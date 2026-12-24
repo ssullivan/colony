@@ -71,17 +71,31 @@ const Habitat=(()=>{
    if(clear(o,pad))return
   }
  }
+ // Broad surface flow and weaker return at depth. Both basins share
+ // the same physical direction, with a smaller transverse oscillation.
+ function stream(p,z){
+  if(!p.anticipation||!p.currents)return {x:0,y:0}
+  const m=p.basin,profile=1-z/145
+  return {x:.42*profile*(m.i?-m.flow:m.flow),y:.10*profile*m.swell}
+ }
+ // Depth-dependent part of the local velocity, shared by advection and
+ // the paired sensors. A uniform background cancels in their difference.
+ function water(p,o,z){
+  const v=stream(p,z),m=p.basin
+  if(!p.currents||!m?.flow)return v
+  const dx=m.x-o.x,dy=m.y-o.y,r=Math.hypot(dx,dy,(m.z-z)*1.55)
+  if(r<148){
+   const pull=m.flow*1.6*(1-r/148)/Math.max(22,r)
+   v.x+=pull*dx;v.y+=pull*dy
+  }
+  return v
+ }
  function drift(p,o,pad,dx=0,dy=0){
   const {x,y}=o, tile=tiles[index(x,y)]
   if(p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
-  if(p.basin?.flow&&p.currents){
-   const mouth=p.basin
-   const u=mouth.x-x,v=mouth.y-y,w=(mouth.z-o.z)*1.55
-   const r=Math.hypot(u,v,w)
-   if(r<148){
-    const pull=mouth.flow*1.6*(1-r/148)/Math.max(22,r)
-    dx+=pull*u;dy+=pull*v
-   }
+  if(p.basin&&p.currents){
+   const v=water(p,o,o.z)
+   dx+=v.x;dy+=v.y
   }
   o.x=(x+dx+(p.currents?tile.u:0)+width)%width
   o.y=(y+dy+(p.currents?tile.v:0)+height)%height
@@ -163,6 +177,6 @@ const Habitat=(()=>{
   for(const c of p.cells)relocate(c,7)
   for(const f of p.food)relocate(f,3)
  }
- return {rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,drift,blocked,whiskers,mix,sense,emit,initialize}
+ return {rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,stream,water,drift,blocked,whiskers,mix,sense,emit,initialize}
 })()
 if(typeof module!=='undefined')module.exports=Habitat

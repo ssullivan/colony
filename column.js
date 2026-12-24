@@ -157,11 +157,13 @@ const Column=(()=>{
    const o=sites[i]
    if(o.solid)continue
    const [l,r,t,b,u,d]=o.edges
+   const stream=p.anticipation?reef.stream(p,o.z):null
+   const vx=o.u+(stream?.x||0),vy=o.v+(stream?.y||0)
    const flow=current(p,o)*4*L/D
    for(let k=0;k<field.length;k+=N){
     const v=field[k+i]
     const spread=(field[k+l]+field[k+r]+field[k+t]+field[k+b]+field[k+u]+field[k+d]-6*v)*(p.language?diffusion[k/N]:.096)
-    const carry=p.currents?(Math.abs(o.u)*(field[k+(o.u>0?l:r)]-v)+Math.abs(o.v)*(field[k+(o.v>0?t:b)]-v))*4/30+Math.abs(flow)*(field[k+(flow>0?u:d)]-v):0
+    const carry=p.currents?(Math.abs(vx)*(field[k+(vx>0?l:r)]-v)+Math.abs(vy)*(field[k+(vy>0?t:b)]-v))*4/30+Math.abs(flow)*(field[k+(flow>0?u:d)]-v):0
     const next=(v+spread+carry)*(p.language?persistence[k/N]:.93)
     scratch[i+k]=next<.00002?0:next
    }

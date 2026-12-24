@@ -20,6 +20,7 @@ const Passage=(()=>{
   const [a,b]=w.basins
   const flow=w.open?Math.sin((a.t-w.since)*2*Math.PI/period):0
   a.basin.flow=flow;b.basin.flow=-flow
+  if(a.anticipation)a.basin.swell=b.basin.swell=w.open?Math.sin((a.t-w.since)*2*Math.PI/320):0
   return flow
  }
  function connect(a,open=true){

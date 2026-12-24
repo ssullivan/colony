@@ -179,3 +179,27 @@
 #events25{max-height:228px;overflow:auto;color:#c4e0dd;font:14px/1.6 Arial}
 #events25 .row{border-top:1px solid #335260;padding:7px 0}
 #languageLab #events25 button{padding:6px 11px}
+#trace26{display:block;width:100%;border-radius:14px}
+#legend26{display:flex;flex-wrap:wrap;gap:6px 15px;justify-content:center;font:13px Arial;margin:12px 0 16px;color:#90f6dc}
+#legend26 span:before{content:'━';padding-right:5px}
+#legend26 span:nth-child(2){color:#ffb570}
+#legend26 span:nth-child(3){color:#9eadce}
+#legend26 span:nth-child(4){color:#d09bff}
+#offset26{display:block;width:100%;margin-top:6px;accent-color:#ffc586}
+#tick26{color:#ffc586}
+#motor26{display:grid;grid-template-columns:1.2fr repeat(3,1fr);font:14px monospace;text-align:right;color:#b2d2de}
+#motor26 div{padding:9px;border-bottom:1px solid #335260}
+#motor26 div:nth-child(4n+1){text-align:left}
+#motor26 .active{background:#1c544f;color:#c3ffdc}
+#languageLab #outcome26{color:#edf7da;border-bottom:1px solid #335260;padding-bottom:14px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+#languageLab #inspect26{margin:4px 0}
+@media(max-width:560px){
+ #motor26 div{font-size:12px;padding:7px 3px}
+ #legend26{font-size:11px;gap:7px}
+}
+#study26{border-top:1px solid #34545c;margin-top:22px}
+#study26 table{width:100%;font:14px/1.5 Arial;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right}
+#study26 :is(th,td){padding:8px 5px;border-bottom:1px solid #34545c}
+#study26 :is(th,td):first-child{text-align:left}
+#rows26 tr:first-child{background:#1c544f;color:#c3ffdc}
+@media(max-width:560px){#study26 table{font-size:12px}#study26 :is(th,td){padding:7px 2px}}

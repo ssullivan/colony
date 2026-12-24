@@ -1,18 +1,55 @@
-# Colony · The Tidal Passage
+# Colony · Before the Turn
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## Before the Turn · v26
+
+**[Try the flow chamber](https://ssullivan.github.io/colony/#flow)** · **[Watch migration](https://ssullivan.github.io/colony/#tides)** · **[All 36 runs](undertow-results.json)**
+
+Can a swimmer anticipate a change in the current? In **Combined · before the turn**, every swimmer forecasts what its body will feel 40 ticks ahead. Both the inherited deep network and the hybrid recurrent network use this information. The older motion planner still evaluates candidate actions over 12 ticks.
+
+- Open **Test a forecast**. A stationary copy faces a changing current. At tick 732 its reading is positive. Choose **Reveal outcome** to see whether the current turns as predicted. Try a sudden stop at the same time. Both trials have identical histories up to that forecast.
+- The copy keeps its trained coefficients, starts with empty short-term traces and continues learning inside the chamber. The second cycle can run faster or slower. Moving the slider reviews the recorded predictions in issue order. Each prediction is drawn at the time it comes due.
+- Choose **Actual swim** for observations made by the live animal since its last interruption. The chart projects recent readings onto the swimmer’s estimated forward axis. The motor table tests three inputs on the same paused brain. Its numbers concern the live swimmer even when the chamber is displayed.
+- Existing saves keep their original physics. Open **Test a forecast → Enable current sensing** to upgrade both basins in place. An older single column also gains the second basin. Choose **v25 · tidal passage** during setup for the earlier world.
+
+### What the animal learns
+
+Surface water travels with the tide. The current weakens with depth and reverses below 145 m. A weaker transverse oscillation has a different period. This broad flow moves swimmers, loose food, dissolved tracers and chemical trails. The funnel near the passage adds local motion to swimmers and loose food. Kelp bends in the local current. These are prescribed velocity fields in simulation units.
+
+Two virtual sensors three units above and below the body measure the difference between local water velocities. A uniform current cancels. The animal gets rounded forward and sideways components, plus an estimate of its own turn. The model gets no position, tide phase, absolute heading or future water samples. It keeps a local reference frame by accumulating rounded turns, so orientation errors can build up.
+
+Two fading traces follow the sensation at different rates. Their difference supplies a trend. A swimmer starts with linear extrapolation, then fits a level and trend coefficient shared across both axes using discounted least squares. Separate fits handle steady readings and abrupt changes. The forecast is recorded every four awake ticks and scored against the sensation 40 ticks later, before that target can train the model. Sleep cancels pending forecasts. Offspring inherit mutable sensory projections and start with untrained coefficients.
+
+### Better forecasts, fewer survivors
+
+The first model used one fit and started by repeating the current reading. On the development seed, delta, it lost to linear extrapolation. I separated smooth and turbulent observations and used the trend as the starting estimate. Delta is excluded from the following comparison.
+
+Twelve other seeds, each run three ways for 30 days with predators and 54 deep founders per basin. The physical world, inherited projections and sensing cost are matched. All three groups train the same model. They differ in what reaches the four sensory channels, with two for the present reading and two for the selected prediction.
+
+| Prediction given to the brain | Error ↓ | Alive on day 30 | Births | Crossings | Returns |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Learned | 0.333 | 354 | 2,639 | 223 | 41 |
+| Fixed trend | 0.364 | 410 | 3,013 | 206 | 27 |
+| Current reading | 0.440 | 376 | 2,962 | 194 | 25 |
+
+The error column uses the **same 388,421 overlapping observations** in the learned group for all three estimates. Error is the root mean squared length of the two-component miss. The learned prediction beat both comparisons on every seed, reducing pooled error by 8.6% against the fixed trend and 24.3% against the current reading. It anticipated 23,841 of 48,259 changes greater than 90° and made 26,990 such predictions. These are changes in local shear, which can also occur as a swimmer moves through the water.
+
+The other columns compare separate populations. The learned group finished with fewer survivors than the fixed trend on eight seeds and fewer than the current reading on seven. Every 20 ticks we also replaced just the forecast for one decision. Across 96,511 awake probes, substituting the trend changed turn, thrust or dive by at least 0.01 in 2.7% of decisions. Substituting the present reading did so in 8.6%. A forecast can influence a decision without helping the animal. These crossings do not establish intentional migration.
+
+Run `node undertow.cjs` to test sensory isolation, delayed training, an unfamiliar period, neural effects, inheritance, crossing and save replay. Run `node undertow-study.cjs > undertow-results.json` for the full paired study.
+
 ## The Tidal Passage · v25
 
 **[Track migrations](https://ssullivan.github.io/colony/#tides)** · **[Follow a swimmer](https://ssullivan.github.io/colony/#portrait)** · **[All 24 runs](passage-results.json)**
 
-In **Combined · tidal passage**, both populations run at once. Sunlit Reef has the original nine kelp beds. Shaded Sound receives 68% as much light and has broader, deeper canopies. Each has its own plankton, water chemistry, food patches, predators and descendants. Both use the combined brain from v24.
+In **v25 · tidal passage**, both populations run at once. Sunlit Reef has the original nine kelp beds. Shaded Sound receives 68% as much light and has broader, deeper canopies. Each has its own plankton, water chemistry, food patches, predators and descendants. Both use the combined brain from v24.
 
-- Select **Sunlit Reef** or **Shaded Sound** to switch views. The population count is local. **Track migrations** pauses both basins and shows the latest 12 crossings. Choose **Follow** on a living traveler to track it, even if it crosses again.
+- Select **Sunlit Reef** or **Shaded Sound** to switch views. The population count is local. **Migration** pauses both basins and shows the latest 12 crossings. Choose **Follow** on a living traveler to track it, even if it crosses again.
 - **Close passage** isolates the two populations. Open it again to resume at the current tidal phase. The predator switch affects both sides. Other local controls, such as food supply, apply to the displayed basin. The lab previews run isolated copies.
-- Existing saves stay in their original world. In an older water column, choose **Track migrations → Connect to Shaded Sound** to add a second basin without replacing residents or rerolling their brains. A new setup can also start with a closed passage or a single v24 reef.
+- Existing saves stay in their original world. In an older water column, choose **Migration → Connect to Shaded Sound** to add a second basin without replacing residents or rerolling their brains. A new setup can also start with a closed passage or a single v24 reef.
 
 ### What a crossing means
 

@@ -32,10 +32,11 @@ function fronds(pool,visit){
    const a=j*2.4+bed.x,r=bed.radius*.79*Math.sqrt(j/11)
    const x=bed.x+r*Math.cos(a),y=bed.y+r*Math.sin(a)
    const height=h*(1-.43*j/11)
+   const current=pool.anticipation?Habitat.water(pool,{x,y},180-height):{x:0,y:0}
    const curve=t=>{
     const sway=7*Math.sin(phase+x*.012+t*3)+4*Math.sin(phase*.61+y*.02+t*6)
     const fan=bed.kind===1?24:9
-    return [x+t*(sway+fan*Math.cos(a)),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)),540-t*height*3]
+    return [x+t*(sway+fan*Math.cos(a)+42*t*current.x),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)+42*t*current.y),540-t*height*3]
    }
    visit(bed,curve,a,j)
   }

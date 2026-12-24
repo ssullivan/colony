@@ -1,0 +1,854 @@
+[
+  {
+    "seed": "shoal",
+    "mode": "predict",
+    "exposure": 259950,
+    "traffic": [
+      11,
+      7
+    ],
+    "returns": 3,
+    "travelers": 15,
+    "score": {
+      "n": 45001,
+      "model": 3405.5465447771608,
+      "hold": 7197.514587628409,
+      "linear": 4316.105250466501,
+      "turns": 5617,
+      "hits": 3004,
+      "calls": 3207
+    },
+    "probes": {
+      "awake": 11079,
+      "hold": 1122,
+      "trend": 260
+    },
+    "alive": 33,
+    "births": 321
+  },
+  {
+    "seed": "shoal",
+    "mode": "trend",
+    "exposure": 249630,
+    "traffic": [
+      8,
+      5
+    ],
+    "returns": 0,
+    "travelers": 13,
+    "score": {
+      "n": 43189,
+      "model": 3562.370042155584,
+      "hold": 7134.1198367325205,
+      "linear": 4421.218050748461,
+      "turns": 5256,
+      "hits": 2688,
+      "calls": 2907
+    },
+    "alive": 40,
+    "births": 336
+  },
+  {
+    "seed": "shoal",
+    "mode": "hold",
+    "exposure": 219895,
+    "traffic": [
+      3,
+      7
+    ],
+    "returns": 1,
+    "travelers": 9,
+    "score": {
+      "n": 38374,
+      "model": 2604.0880771892753,
+      "hold": 5705.65002426657,
+      "linear": 3315.030895217201,
+      "turns": 4602,
+      "hits": 2502,
+      "calls": 2675
+    },
+    "alive": 8,
+    "births": 259
+  },
+  {
+    "seed": "shelf",
+    "mode": "predict",
+    "exposure": 187363,
+    "traffic": [
+      6,
+      8
+    ],
+    "returns": 3,
+    "travelers": 11,
+    "score": {
+      "n": 32136,
+      "model": 2145.7926385651604,
+      "hold": 4811.039454816437,
+      "linear": 2810.1203797913777,
+      "turns": 3734,
+      "hits": 2021,
+      "calls": 2127
+    },
+    "probes": {
+      "awake": 8046,
+      "hold": 920,
+      "trend": 287
+    },
+    "alive": 22,
+    "births": 201
+  },
+  {
+    "seed": "shelf",
+    "mode": "trend",
+    "exposure": 175854,
+    "traffic": [
+      6,
+      6
+    ],
+    "returns": 2,
+    "travelers": 10,
+    "score": {
+      "n": 30480,
+      "model": 2489.5378667752525,
+      "hold": 5028.971494940244,
+      "linear": 3170.25696162457,
+      "turns": 3456,
+      "hits": 1765,
+      "calls": 1920
+    },
+    "alive": 24,
+    "births": 184
+  },
+  {
+    "seed": "shelf",
+    "mode": "hold",
+    "exposure": 182163,
+    "traffic": [
+      7,
+      5
+    ],
+    "returns": 2,
+    "travelers": 9,
+    "score": {
+      "n": 31533,
+      "model": 2187.964300879911,
+      "hold": 4847.4057194777,
+      "linear": 2784.44936001402,
+      "turns": 3679,
+      "hits": 1991,
+      "calls": 2150
+    },
+    "alive": 9,
+    "births": 205
+  },
+  {
+    "seed": "kelp",
+    "mode": "predict",
+    "exposure": 240653,
+    "traffic": [
+      20,
+      13
+    ],
+    "returns": 6,
+    "travelers": 24,
+    "score": {
+      "n": 40506,
+      "model": 4540.881593640932,
+      "hold": 8030.295804681664,
+      "linear": 5373.379126549482,
+      "turns": 5051,
+      "hits": 2416,
+      "calls": 2697
+    },
+    "probes": {
+      "awake": 10127,
+      "hold": 702,
+      "trend": 209
+    },
+    "alive": 48,
+    "births": 326
+  },
+  {
+    "seed": "kelp",
+    "mode": "trend",
+    "exposure": 306014,
+    "traffic": [
+      18,
+      11
+    ],
+    "returns": 2,
+    "travelers": 27,
+    "score": {
+      "n": 52668,
+      "model": 5010.695430956611,
+      "hold": 9080.09662810494,
+      "linear": 5963.8145742984725,
+      "turns": 6621,
+      "hits": 3356,
+      "calls": 3811
+    },
+    "alive": 78,
+    "births": 453
+  },
+  {
+    "seed": "kelp",
+    "mode": "hold",
+    "exposure": 229756,
+    "traffic": [
+      9,
+      7
+    ],
+    "returns": 0,
+    "travelers": 16,
+    "score": {
+      "n": 38645,
+      "model": 3191.7215922844844,
+      "hold": 6273.610560516181,
+      "linear": 3926.8982169938627,
+      "turns": 4575,
+      "hits": 2370,
+      "calls": 2611
+    },
+    "alive": 58,
+    "births": 293
+  },
+  {
+    "seed": "tide",
+    "mode": "predict",
+    "exposure": 168054,
+    "traffic": [
+      8,
+      8
+    ],
+    "returns": 4,
+    "travelers": 11,
+    "score": {
+      "n": 29016,
+      "model": 3322.8093065266667,
+      "hold": 5655.536200719615,
+      "linear": 3925.1567546633605,
+      "turns": 3502,
+      "hits": 1683,
+      "calls": 1981
+    },
+    "probes": {
+      "awake": 7187,
+      "hold": 626,
+      "trend": 230
+    },
+    "alive": 18,
+    "births": 191
+  },
+  {
+    "seed": "tide",
+    "mode": "trend",
+    "exposure": 157065,
+    "traffic": [
+      7,
+      4
+    ],
+    "returns": 1,
+    "travelers": 10,
+    "score": {
+      "n": 26902,
+      "model": 3643.2327173417866,
+      "hold": 5706.109023406978,
+      "linear": 4321.397172380366,
+      "turns": 3413,
+      "hits": 1661,
+      "calls": 1923
+    },
+    "alive": 21,
+    "births": 179
+  },
+  {
+    "seed": "tide",
+    "mode": "hold",
+    "exposure": 189138,
+    "traffic": [
+      7,
+      10
+    ],
+    "returns": 1,
+    "travelers": 15,
+    "score": {
+      "n": 32738,
+      "model": 4534.631110241863,
+      "hold": 7143.297042511223,
+      "linear": 5243.034162049873,
+      "turns": 4182,
+      "hits": 1812,
+      "calls": 2124
+    },
+    "alive": 32,
+    "births": 249
+  },
+  {
+    "seed": "coral",
+    "mode": "predict",
+    "exposure": 161457,
+    "traffic": [
+      8,
+      4
+    ],
+    "returns": 1,
+    "travelers": 11,
+    "score": {
+      "n": 27358,
+      "model": 2548.350038990342,
+      "hold": 4989.984009715188,
+      "linear": 3117.78333432671,
+      "turns": 3283,
+      "hits": 1668,
+      "calls": 1761
+    },
+    "probes": {
+      "awake": 6887,
+      "hold": 472,
+      "trend": 119
+    },
+    "alive": 9,
+    "births": 169
+  },
+  {
+    "seed": "coral",
+    "mode": "trend",
+    "exposure": 254912,
+    "traffic": [
+      6,
+      8
+    ],
+    "returns": 3,
+    "travelers": 10,
+    "score": {
+      "n": 44554,
+      "model": 3477.4039468000165,
+      "hold": 7142.50195899615,
+      "linear": 4389.397791973506,
+      "turns": 5547,
+      "hits": 2818,
+      "calls": 3017
+    },
+    "alive": 53,
+    "births": 307
+  },
+  {
+    "seed": "coral",
+    "mode": "hold",
+    "exposure": 188335,
+    "traffic": [
+      5,
+      9
+    ],
+    "returns": 1,
+    "travelers": 12,
+    "score": {
+      "n": 32599,
+      "model": 3545.589191799546,
+      "hold": 6286.663890241019,
+      "linear": 4512.850701339088,
+      "turns": 3903,
+      "hits": 1775,
+      "calls": 2094
+    },
+    "alive": 42,
+    "births": 207
+  },
+  {
+    "seed": "inlet",
+    "mode": "predict",
+    "exposure": 137871,
+    "traffic": [
+      14,
+      6
+    ],
+    "returns": 4,
+    "travelers": 15,
+    "score": {
+      "n": 23150,
+      "model": 3007.3254871855597,
+      "hold": 4815.475273395831,
+      "linear": 3528.488952953945,
+      "turns": 2978,
+      "hits": 1336,
+      "calls": 1558
+    },
+    "probes": {
+      "awake": 5866,
+      "hold": 370,
+      "trend": 124
+    },
+    "alive": 17,
+    "births": 140
+  },
+  {
+    "seed": "inlet",
+    "mode": "trend",
+    "exposure": 187798,
+    "traffic": [
+      8,
+      7
+    ],
+    "returns": 1,
+    "travelers": 14,
+    "score": {
+      "n": 31133,
+      "model": 3481.005980431084,
+      "hold": 5900.020969095047,
+      "linear": 4241.854662435785,
+      "turns": 3741,
+      "hits": 1730,
+      "calls": 1953
+    },
+    "alive": 43,
+    "births": 234
+  },
+  {
+    "seed": "inlet",
+    "mode": "hold",
+    "exposure": 167279,
+    "traffic": [
+      8,
+      5
+    ],
+    "returns": 3,
+    "travelers": 10,
+    "score": {
+      "n": 28260,
+      "model": 3341.5292511433254,
+      "hold": 5649.8599692610915,
+      "linear": 4037.351972544464,
+      "turns": 3367,
+      "hits": 1644,
+      "calls": 1940
+    },
+    "alive": 38,
+    "births": 211
+  },
+  {
+    "seed": "mangrove",
+    "mode": "predict",
+    "exposure": 202725,
+    "traffic": [
+      8,
+      10
+    ],
+    "returns": 4,
+    "travelers": 14,
+    "score": {
+      "n": 35415,
+      "model": 4741.205119889168,
+      "hold": 7822.875310055616,
+      "linear": 5866.430548068402,
+      "turns": 4633,
+      "hits": 2225,
+      "calls": 2618
+    },
+    "probes": {
+      "awake": 8696,
+      "hold": 931,
+      "trend": 336
+    },
+    "alive": 40,
+    "births": 231
+  },
+  {
+    "seed": "mangrove",
+    "mode": "trend",
+    "exposure": 182454,
+    "traffic": [
+      9,
+      6
+    ],
+    "returns": 2,
+    "travelers": 12,
+    "score": {
+      "n": 31021,
+      "model": 2646.1784927240865,
+      "hold": 5396.892901447225,
+      "linear": 3439.1773516715725,
+      "turns": 3814,
+      "hits": 1950,
+      "calls": 2126
+    },
+    "alive": 26,
+    "births": 185
+  },
+  {
+    "seed": "mangrove",
+    "mode": "hold",
+    "exposure": 203883,
+    "traffic": [
+      9,
+      3
+    ],
+    "returns": 2,
+    "travelers": 10,
+    "score": {
+      "n": 35355,
+      "model": 2783.660247504902,
+      "hold": 5633.490778845708,
+      "linear": 3570.5188180990694,
+      "turns": 4035,
+      "hits": 2042,
+      "calls": 2199
+    },
+    "alive": 24,
+    "births": 239
+  },
+  {
+    "seed": "seagrass",
+    "mode": "predict",
+    "exposure": 234279,
+    "traffic": [
+      15,
+      15
+    ],
+    "returns": 7,
+    "travelers": 22,
+    "score": {
+      "n": 40459,
+      "model": 4810.692171756515,
+      "hold": 8375.20220607945,
+      "linear": 5743.086959703143,
+      "turns": 5298,
+      "hits": 2636,
+      "calls": 3034
+    },
+    "probes": {
+      "awake": 9931,
+      "hold": 606,
+      "trend": 200
+    },
+    "alive": 54,
+    "births": 281
+  },
+  {
+    "seed": "seagrass",
+    "mode": "trend",
+    "exposure": 187113,
+    "traffic": [
+      13,
+      8
+    ],
+    "returns": 3,
+    "travelers": 18,
+    "score": {
+      "n": 31854,
+      "model": 3947.7389578871725,
+      "hold": 6662.290676653022,
+      "linear": 4615.033826410716,
+      "turns": 4080,
+      "hits": 2040,
+      "calls": 2462
+    },
+    "alive": 32,
+    "births": 224
+  },
+  {
+    "seed": "seagrass",
+    "mode": "hold",
+    "exposure": 160981,
+    "traffic": [
+      9,
+      11
+    ],
+    "returns": 3,
+    "travelers": 15,
+    "score": {
+      "n": 27381,
+      "model": 3233.314027557665,
+      "hold": 5565.479862690419,
+      "linear": 3835.834490030291,
+      "turns": 3379,
+      "hits": 1710,
+      "calls": 2027
+    },
+    "alive": 31,
+    "births": 144
+  },
+  {
+    "seed": "atoll",
+    "mode": "predict",
+    "exposure": 169087,
+    "traffic": [
+      8,
+      7
+    ],
+    "returns": 3,
+    "travelers": 12,
+    "score": {
+      "n": 29659,
+      "model": 4196.053490692686,
+      "hold": 6597.068993681614,
+      "linear": 4924.740714610367,
+      "turns": 3884,
+      "hits": 1798,
+      "calls": 2137
+    },
+    "probes": {
+      "awake": 7324,
+      "hold": 662,
+      "trend": 237
+    },
+    "alive": 20,
+    "births": 183
+  },
+  {
+    "seed": "atoll",
+    "mode": "trend",
+    "exposure": 198244,
+    "traffic": [
+      11,
+      15
+    ],
+    "returns": 5,
+    "travelers": 19,
+    "score": {
+      "n": 34478,
+      "model": 4197.01892993903,
+      "hold": 6983.4174540779195,
+      "linear": 5065.1316492782735,
+      "turns": 4386,
+      "hits": 2089,
+      "calls": 2437
+    },
+    "alive": 25,
+    "births": 252
+  },
+  {
+    "seed": "atoll",
+    "mode": "hold",
+    "exposure": 214501,
+    "traffic": [
+      8,
+      8
+    ],
+    "returns": 3,
+    "travelers": 13,
+    "score": {
+      "n": 36398,
+      "model": 3443.1515262346998,
+      "hold": 6373.694009437078,
+      "linear": 4183.425512906417,
+      "turns": 4441,
+      "hits": 2131,
+      "calls": 2413
+    },
+    "alive": 23,
+    "births": 250
+  },
+  {
+    "seed": "brine",
+    "mode": "predict",
+    "exposure": 197682,
+    "traffic": [
+      10,
+      5
+    ],
+    "returns": 4,
+    "travelers": 10,
+    "score": {
+      "n": 32631,
+      "model": 3387.143591471632,
+      "hold": 5938.407199246608,
+      "linear": 4112.687568338045,
+      "turns": 3959,
+      "hits": 1971,
+      "calls": 2250
+    },
+    "probes": {
+      "awake": 8221,
+      "hold": 497,
+      "trend": 156
+    },
+    "alive": 55,
+    "births": 256
+  },
+  {
+    "seed": "brine",
+    "mode": "trend",
+    "exposure": 209650,
+    "traffic": [
+      12,
+      10
+    ],
+    "returns": 4,
+    "travelers": 17,
+    "score": {
+      "n": 34856,
+      "model": 3501.097235384479,
+      "hold": 6308.84199174561,
+      "linear": 4257.005145130968,
+      "turns": 4231,
+      "hits": 2115,
+      "calls": 2355
+    },
+    "alive": 42,
+    "births": 268
+  },
+  {
+    "seed": "brine",
+    "mode": "hold",
+    "exposure": 258273,
+    "traffic": [
+      13,
+      6
+    ],
+    "returns": 2,
+    "travelers": 17,
+    "score": {
+      "n": 42942,
+      "model": 5093.89129661257,
+      "hold": 8685.648356169238,
+      "linear": 6084.74935948829,
+      "turns": 5371,
+      "hits": 2638,
+      "calls": 3007
+    },
+    "alive": 50,
+    "births": 320
+  },
+  {
+    "seed": "lagoon",
+    "mode": "predict",
+    "exposure": 140001,
+    "traffic": [
+      5,
+      5
+    ],
+    "returns": 0,
+    "travelers": 10,
+    "score": {
+      "n": 23808,
+      "model": 2893.775482144943,
+      "hold": 4683.560110911446,
+      "linear": 3359.9132760486723,
+      "turns": 2740,
+      "hits": 1354,
+      "calls": 1552
+    },
+    "probes": {
+      "awake": 5944,
+      "hold": 390,
+      "trend": 100
+    },
+    "alive": 15,
+    "births": 147
+  },
+  {
+    "seed": "lagoon",
+    "mode": "trend",
+    "exposure": 183241,
+    "traffic": [
+      3,
+      8
+    ],
+    "returns": 0,
+    "travelers": 11,
+    "score": {
+      "n": 31902,
+      "model": 2464.580690173326,
+      "hold": 5185.007457844033,
+      "linear": 3110.184044646383,
+      "turns": 3584,
+      "hits": 1934,
+      "calls": 2059
+    },
+    "alive": 21,
+    "births": 207
+  },
+  {
+    "seed": "lagoon",
+    "mode": "hold",
+    "exposure": 201574,
+    "traffic": [
+      11,
+      10
+    ],
+    "returns": 0,
+    "travelers": 21,
+    "score": {
+      "n": 33347,
+      "model": 3754.9299225893283,
+      "hold": 6367.552948389377,
+      "linear": 4280.269229281292,
+      "turns": 3851,
+      "hits": 1877,
+      "calls": 2122
+    },
+    "alive": 32,
+    "births": 270
+  },
+  {
+    "seed": "bight",
+    "mode": "predict",
+    "exposure": 168103,
+    "traffic": [
+      15,
+      7
+    ],
+    "returns": 2,
+    "travelers": 19,
+    "score": {
+      "n": 29282,
+      "model": 4071.4378858915275,
+      "hold": 6338.350205377616,
+      "linear": 4476.103249610387,
+      "turns": 3580,
+      "hits": 1729,
+      "calls": 2068
+    },
+    "probes": {
+      "awake": 7203,
+      "hold": 987,
+      "trend": 389
+    },
+    "alive": 23,
+    "births": 193
+  },
+  {
+    "seed": "bight",
+    "mode": "trend",
+    "exposure": 152403,
+    "traffic": [
+      9,
+      8
+    ],
+    "returns": 4,
+    "travelers": 12,
+    "score": {
+      "n": 27292,
+      "model": 2688.9394195289988,
+      "hold": 4782.19516663005,
+      "linear": 3214.265216397712,
+      "turns": 3133,
+      "hits": 1655,
+      "calls": 1868
+    },
+    "alive": 5,
+    "births": 184
+  },
+  {
+    "seed": "bight",
+    "mode": "hold",
+    "exposure": 253034,
+    "traffic": [
+      15,
+      9
+    ],
+    "returns": 7,
+    "travelers": 16,
+    "score": {
+      "n": 45275,
+      "model": 4736.122474714,
+      "hold": 8499.262487654674,
+      "linear": 5809.051285618482,
+      "turns": 5459,
+      "hits": 2710,
+      "calls": 3106
+    },
+    "alive": 29,
+    "births": 315
+  }
+]

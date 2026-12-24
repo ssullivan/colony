@@ -18,6 +18,7 @@ const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):req
 const places=typeof module==='undefined'?(typeof Places==='undefined'?null:Places):require('./places')
 const socialBrain=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
 const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
+const undertow=typeof module==='undefined'?(typeof Undertow==='undefined'?null:Undertow):require('./undertow')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -329,6 +330,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
+ const shear=p.anticipation?undertow.project(p,c,nerves):null
  const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion,nerves):null
  // A residual pathway retains ancestral movement and signal policies.
  if(deep)for(let i=0;i<raw.length;i++)raw[i]=.4*raw[i]+.6*deep.outputs[i]
@@ -339,6 +341,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(view)Object.assign(action,{view,route,range,heading:c.a,pressure:c.body.pressure,breath:c.body.breath,ache:c.body.distress})
  if(listener?.contact)action.contact=listener.contact
  if(c.body)action.nerves=nerves
+ if(shear)action.shear=shear
  if(p.outcomes)action.poor=c.body.breath>.5
  if(p.integrated)integrated.plan(p,c,action,danger?.[0])
  if(action.contact&&!action.integration.sky.hazard&&!action.integration.next.asleep)
@@ -447,6 +450,7 @@ function step(p){
   if(!asleep&&p.memory)remember(c,action)
   const {x,y,a}=c
   move(c,action,p)
+  if(p.anticipation)undertow.commit(p,c,action)
   if(asleep){c.pending=null;c.track=null}
   else if(p.frozen)cognition.advanceTrack(c,action,wrap(c.x-x,W),wrap(c.y-y,H))
   else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
@@ -494,6 +498,7 @@ function step(p){
   if(p.social)socialBrain.hatch(p,child,c)
   if(p.physiology)bodySense.hatch(p,child,c)
   if(p.navigation)places.hatch(child)
+  if(p.anticipation)undertow.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

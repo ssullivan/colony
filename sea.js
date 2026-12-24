@@ -67,9 +67,11 @@ const Sea=(()=>{
   const algae=A.slice(),nutrients=F.slice(),debris=D.slice(),oxygen=O.slice()
   const phase=b.phase+p.t*Math.PI/1300
   for(let i=0;i<N;i++){
-   const {solid,edges,u,v,x,y,z}=cells[i]
+   const {solid,edges,x,y,z}=cells[i]
    if(solid)continue
    const [l,r,t,h,up,down]=edges
+   const stream=p.anticipation?reef.stream(p,z):null
+   const u=cells[i].u+(stream?.x||0),v=cells[i].v+(stream?.y||0)
    const flow=p.currents?interval/60:0
    function mix(a){
     const q=a[i]
