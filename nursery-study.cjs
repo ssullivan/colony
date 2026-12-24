@@ -1,7 +1,8 @@
 'use strict'
 const N=require('./nursery'),S=require('./pursuit-study.cjs'),{habitat}=require('./reach.cjs')
 const seeds=Array.from({length:6},(_,i)=>'fry-pilot-'+i)
-const modes=Object.keys(N.names)
+// The original 900-tick pilot predates the long-life intervention.
+const modes=['standard','small','shelter','spacing','haven']
 function setup(seed,mode){
  return N.seed(habitat(seed),mode)
 }

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Safe in the Shade</title>
+<title>Colony · A Longer Life</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=52">
+<link rel="stylesheet" href="language.css?v=53">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>52 &nbsp; / &nbsp; Safe in the Shade</small><h1>Safe in<br><em>shade?</em></h1><button class="listen21 safetyLink">Try the light test →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>53 &nbsp; / &nbsp; A Longer Life</small><h1>Longer<br><em>lives?</em></h1><button class="listen21 lifeLink">Compare lifetimes →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 52</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">Safe in <em>the Shade</em></h2>
+<div class="row"><small id="version21">Colony · 53</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A <em>Longer Life</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="life53">Lifetimes</button>
 <button data-page="safe52">Light &amp; memory</button>
 <button data-page="shadow51">Silhouettes</button>
 <button data-page="wait50">Patience</button>
@@ -423,6 +424,52 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="life53" hidden>
+<p id="intro53">Each of 24 seas started twice with the same 93 grazers and 15 hunters. Long lives gives grazers more protection and more time between broods. Both roles spend less energy on their bodies.</p>
+<div id="curves53" hidden>
+<div class="row"><select id="group53" aria-label="Measurements"><option value="survival">Founder survival</option><option value="grazers">All grazers</option><option value="hunters">All hunters</option></select><select id="seed53" aria-label="Paired sea"></select></div>
+<section id="plot53">
+<div class="row" id="legend53"><span>Original <b id="old53"></b></span><span>Long lives <b id="new53"></b></span></div>
+<svg viewBox="0 0 380 202" role="img" id="graph53"></svg>
+<label for="tick53" class="row"><b id="day53"></b><span id="at53"></span></label>
+<input type="range" id="tick53" min="0" max="3000" value="1800" step="10">
+</section>
+<p id="caption53"></p>
+<p id="trade53"></p>
+<details id="family53"><summary>Follow one founder in both seas</summary>
+<div class="row"><select id="oneSea53" aria-label="Founder’s sea"></select><select id="one53" aria-label="Founder to compare"></select></div>
+<table><thead><tr><th>Grazer</th><th>Original</th><th>Long lives</th></tr></thead><tbody id="twins53"></tbody></table>
+<p>Each pair starts with identical genes. After the first changed action, their neighbors, food and descendants can diverge. A plus sign means the grazer was still alive when the study ended. Meals count the start of digestion. Young count direct offspring seen alive at age 180.</p>
+<button id="trySeed53">Use this seed in a new sea →</button>
+<p>Opens setup with Long lives and your other settings. Switch to Original to try the other life history. These charts show the recorded trials. A live browser replay can drift even with the same seed.</p>
+</details>
+<details id="gate53"><summary>Did the new rules pass?</summary>
+<table><thead><tr><th>Test</th><th>Target</th><th>Measured</th></tr></thead><tbody id="tests53"></tbody></table>
+<p id="verdict53"></p>
+<p>Each sea counts once. Lifespan averages the 24 founding schools’ median lifetimes, rounded up to the next ten ticks in each sea. Grazer counts average seven readings from day 12 through day 30. Hunter presence uses day 30 alone.</p>
+<p><a href="longevity-results.json">Download the paired records ↗</a> · <a href="https://github.com/ssullivan/colony/blob/main/A-LONGER-LIFE.md">Study notes ↗</a></p>
+</details>
+</div>
+<p id="load53">Loading the paired records…</p>
+<section id="school53" hidden>
+<h3>Your founding school</h3>
+<div id="counts53"><span>Still alive<b id="alive53"></b></span><span>Median life<b id="age53"></b></span><span>Adult young<b id="offspring53"></b></span></div>
+<p id="where53"></p>
+</section>
+<section id="rules53">
+<h3>How a life changes</h3>
+<table><thead><tr><th></th><th>Original</th><th>Long lives</th></tr></thead><tbody>
+<tr><th>Protection until</th><td>35 ticks</td><td>180 ticks</td></tr>
+<tr><th>Body cost</th><td>100%</td><td>60%</td></tr>
+<tr><th>First conception</th><td>180 ticks</td><td>400 ticks</td></tr>
+<tr><th>Energy needed</th><td>118</td><td>170</td></tr>
+<tr><th>Wait after birth</th><td>None</td><td>500 ticks</td></tr>
+</tbody></table>
+<p>The body discount applies to hunters and grazers. Only grazers delay breeding. Gestation still takes 75 ticks and costs 63 energy at conception. The nursery lagoon protects young to 180 in both seas.</p>
+<p id="now53"></p>
+<div class="row"><button id="start53" class="primary">Set up long lives →</button><button id="prior52">Try the light test →</button></div>
+</section>
 </div>
 <div id="safe52" hidden>
 <div id="early52" hidden><p>Start a Combined sea with at least one living grazer to try the light test.</p><button id="setup52">Set up a sea →</button></div>
@@ -956,7 +1003,7 @@
 <p>These are simulated sensory and motor responses. They cannot tell us whether a swimmer has a subjective experience.</p>
 <p id="result38">Across six 600-tick seas, swimmers averaged 5.57 rapid repeat impacts per 1,000 living ticks with a body map, 6.54 with pooled touch and 5.83 with the new signals muted. The samples are small. The benefit of knowing the impact location is still uncertain.</p>
 <details><summary>More time to learn?</summary>
-<p>Try 63 founders, protection through the first 100 ticks and longer recovery between broods. In six pilot seas, 48% of the founding grazers survived 900 ticks, compared with 31% in the original population. Fewer hunters survived, too. These trials ran before the body signals were added.</p>
+<p>For the 108-founder life history experiment, choose Lifetimes. To try the earlier pilot, select 63 founders, protection through the first 100 ticks and longer recovery between broods. In six pilot seas, 48% of the founding grazers survived 900 ticks, compared with 31% in the original population. Fewer hunters survived, too. These trials ran before the body signals were added.</p>
 <p>In 24 separate seas, steering toward one visible food gained energy and increased harmful bites. It gave 3.6% of founders two later opportunities to reuse a clear lesson, up from 2.2%. Most swimmers still had fewer than two.</p>
 </details>
 </div></div>
@@ -1702,7 +1749,7 @@
 <p><strong>Predators.</strong> By default, new water columns start with seven hunters. Toggle Predators in the aquarium or under Habitat. Follow cycles through living hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
 <p><strong>The arms race.</strong> In 3D, coral pursuers chase in open water, amber ambushers hide by reefs and pink anglers lure grazers with a cyan light below 104 m. Hunters inherit a style and attack power. Stronger strikes cost energy. Young can mutate to another hunting style.</p>
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
-<p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
+<p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Grazers have 35 ticks of protection under the original rules, 100 with longer protection and 180 with Long lives. The pale rings inside caves mark safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
 <p><strong>The Tidal Passage.</strong> Select a swimmer and choose Close-up to follow its body and gill motion. Drag to rotate the view or choose Show habitat to return. Look for green ribbons, amber fans and turquoise pearls. Kelp slows swimmers, limits sight and shelters grazers. Its growth and respiration change oxygen in the surrounding water. Place memory shows estimates of earlier meals and easier breathing. Use the drift slider to test the same memory with and without a visible landmark.</p>
 <p><strong>The Breathing Sea.</strong> Open Body senses to change the pressure and oxygen around a copy of a swimmer. The fins and tail follow effort, gill covers pump faster as breathing gets harder, and a red glow marks severe distress. In the new water column, swimmers coast, turn against drag and can be carried by currents.</p>
@@ -1781,6 +1828,8 @@
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
+<label class="startOption">Life history <select id="life38"><option value="standard">108 · Original</option><option value="long" selected>108 · Long lives</option><option value="small">63 · Smaller schools</option><option value="shelter">108 · Longer protection</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Protection + recovery</option></select></label>
+<p id="terms53" hidden>Grazers are protected to age 180. They need 170 energy and 400 ticks of age to breed, then wait 500 ticks after delivery. Body costs are 40% lower for both roles.</p>
 <label class="startOption">Silhouettes <select id="shadows51"><option value="off">Off</option></select></label>
 <label class="startOption">Ripple sense <select id="sense46"><option value="off">Off</option></select></label>
 <label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
@@ -1794,7 +1843,6 @@
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
-<label class="startOption">Childhood <select id="life38"><option value="standard">108 · Original</option><option value="small">63 · Smaller schools</option><option value="shelter">108 · Longer protection</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Protection + recovery</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
 </div>
@@ -1804,7 +1852,7 @@
 </form>
 </dialog>
 <script src="pain.js?v=40"></script>
-<script src="nursery.js?v=38"></script>
+<script src="nursery.js?v=53"></script>
 <script src="pursuit.js?v=38"></script>
 <script src="ledges.js?v=38"></script>
 <script src="habitat.js?v=37"></script>
@@ -1861,8 +1909,8 @@
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
-<script src="pond.js?v=51"></script>
-<script src="passage.js?v=51"></script>
+<script src="pond.js?v=53"></script>
+<script src="passage.js?v=53"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -1923,6 +1971,8 @@
 <script src="shadow-ui.js?v=52"></script>
 <script src="safety-trial.js?v=52"></script>
 <script src="safety-ui.js?v=52"></script>
-<script src="language-ui.js?v=52"></script>
-<script src="app.js?v=51"></script>
+<script src="longevity.js?v=53"></script>
+<script src="longevity-ui.js?v=53"></script>
+<script src="language-ui.js?v=53"></script>
+<script src="app.js?v=53"></script>
 </html>

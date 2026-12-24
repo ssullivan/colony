@@ -583,6 +583,8 @@ function step(p){
   let metabolism=p.column ? .45:p.regions ? .74:1
   if(p.race&&p.predation&&c.hunter)metabolism=action.rest ? .17:.32
   if(asleep)metabolism*=.3
+  // Only this body debit changes. Keep brain, fins, breathing and meals intact.
+  if(p.nursery?.bodyCost!=null)metabolism*=p.nursery.bodyCost
   c.e-=metabolism*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
   if(c.deep){
    c.e-=c.build.cost*p.cost
@@ -600,14 +602,14 @@ function step(p){
   // Conception reserves 55 energy for one offspring and spends 8. A
   // gestating parent still has to survive until delivery.
   if(p.regime){
-   const recovering=p.nursery?.spacing&&!c.hunter
-   if(!c.due&&c.age>=(recovering?270:changing.maturity)&&c.e>=(recovering?145:118)&&
+   const recovering=p.nursery?.spacing&&!c.hunter?p.nursery:null
+   if(!c.due&&c.age>=(recovering?recovering.ripe??270:changing.maturity)&&c.e>=(recovering?recovering.need??145:118)&&
       (!recovering||p.t>=(c.nextBrood??0))){
     c.e-=63
     c.due=p.t+changing.gestation
    }
    if(!c.due||p.t<c.due)continue
-   if(recovering)c.nextBrood=p.t+240
+   if(recovering)c.nextBrood=p.t+(recovering.gap??240)
    delete c.due
   }else{
    if(c.e<118)continue

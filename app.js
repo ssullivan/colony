@@ -67,7 +67,10 @@ function configureColumn(mode,fresh=false){
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
    if(garden)Orchards.enable(strait,wide||mode==='v36'?'return':mode.slice(0,-2))
    if(mode==='combined'){
-    if(fresh)Nursery.seed(strait,$('life38').value)
+    if(fresh){
+     Nursery.seed(strait,$('life38').value)
+     Longevity.begin(strait)
+    }
     Pain.enable(strait,$('pain38').value)
     Pursuit.enable(strait,$('steer38').value)
     Grounds.enable(strait,$('ground39').value)
@@ -376,13 +379,17 @@ function inspect(c,action){
  $('identity').textContent=(hunter?(c.arms?arms.names[c.arms.style]+' #':'Hunter #'):'Swimmer #')+c.id
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
-  'Grazer · '+(sheltered(c)?'Sheltered':(c.age<35||(p.regions&&regions.zone(c)===5&&c.age<changing.maturity))?'Juvenile protection':'Exposed')
+  'Grazer · '+(sheltered(c)?'Sheltered':(c.age<(p.nursery?.guard??35)||(p.regions&&regions.zone(c)===5&&c.age<changing.maturity))?'Juvenile protection':'Exposed')
  showKnowledge(c,action)
  if(p.race&&p.predation&&hunter){
   $('role').textContent=(c.captures||0)+' captures · '+(c.originalHunter?'Original hunter line':'Switched line')
  }
  $('life').hidden=!p.regime
  $('life').textContent=changing.stage(c)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
+ if(p.nursery?.mode==='long'&&!c.hunter&&!c.due){
+  const wait=Math.max(p.nursery.ripe-c.age,(c.nextBrood??0)-p.t)
+  $('life').textContent+=wait>0?' · Breeding in ≥'+wait+' ticks':' · Breeding needs '+p.nursery.need+' energy'
+ }
  if(c.tastes&&p.reinforce&&!p.regions){
   const avoid=changing.foods.filter((_,kind)=>changing.taste(c,{kind},p.t)<-.35)
   if(avoid.length)$('life').textContent+=' · Avoids '+avoid.join(', ')
@@ -536,6 +543,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
+ $('terms53').hidden=$('life38').value!=='long'
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
  $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'
  $('setupInquiry49').hidden=$('setupTail48').hidden||$('tailsRule48').value!=='local'
@@ -544,12 +552,13 @@ function options38(){
 }
 $('regime').addEventListener('change',options38)
 $('system21').addEventListener('change',options38)
+$('life38').addEventListener('change',options38)
 $('reset').onclick=()=>{
  $('newseed').value=strait?.basins[0].seed??p.seed
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
- $('life38').value=p.nursery?.mode??'standard'
+ $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'

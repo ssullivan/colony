@@ -1,4 +1,4 @@
-# Colony · Safe in the Shade
+# Colony · A Longer Life
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,16 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Longer Life · v53
+
+[Compare lifetimes](https://ssullivan.github.io/colony/#lifespan) in 24 new paired seas. Drag the day slider, switch from founding grazers to the whole population, or follow the same grazer under both sets of rules. In a new Combined sea you can also track how many of your founders are alive and how many of their offspring reach adulthood.
+
+**Long lives is the new default for fresh Combined seas.** Both roles spend 40% less on ordinary metabolism. Grazers are protected from capture until age 180 and breed later and less often. Existing saves keep their rules. To replay the previous setting, choose **Life history → 108 · Original** in setup.
+
+The mean of the founding grazer medians rose from **655 to 1,045 ticks**. Grazer numbers averaged 1.8% higher from day 12 through day 30. Hunters survived to the last census in all 24 Long lives seas. The final grazer census alone was up 20.9%, just outside the target band. Founders averaged 18.3 meals instead of 10.7, but fewer of their offspring reached adulthood by day 30. The study leaves the value of memory open.
+
+[Methods, uncertainty and food web plan](A-LONGER-LIFE.md) · [Paired records](longevity-results.json) · [Run the study](longevity-study.cjs)
 
 ## Safe in the Shade · v52
 

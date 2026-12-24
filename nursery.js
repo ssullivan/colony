@@ -3,7 +3,7 @@
 // Select a smaller founding school after generating all traits, chemistry
 // and habitats. This keeps the same individuals comparable across copies.
 const Nursery=(()=>{
- const names={standard:'Standard',small:'Smaller schools',shelter:'Longer protection',
+ const names={standard:'Standard',long:'Long lives',small:'Smaller schools',shelter:'Longer protection',
   spacing:'Recovery between broods',haven:'Small schools + protection + recovery'}
  function sample(p){
   const keep=new Set()
@@ -25,7 +25,9 @@ const Nursery=(()=>{
    throw Error('Set founding school size only at world creation')
   for(const p of w.basins){
    const fewer=mode==='small'||mode==='haven'
-   p.nursery={mode,guard:mode==='shelter'||mode==='haven'?100:35,spacing:mode==='spacing'||mode==='haven'}
+   p.nursery=mode==='long'?
+    {mode,guard:180,spacing:true,ripe:400,need:170,gap:500,bodyCost:.6}:
+    {mode,guard:mode==='shelter'||mode==='haven'?100:35,spacing:mode==='spacing'||mode==='haven'}
    if(fewer){
     const keep=sample(p)
     for(const c of p.cells)if(!keep.has(c))delete p.origins[c.root]

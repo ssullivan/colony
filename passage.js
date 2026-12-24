@@ -154,6 +154,7 @@ const Passage=(()=>{
  function advance(w){
   for(const p of w.basins)P.step(p)
   exchange(w)
+  if(w.lifetimes)(typeof module==='undefined'?Longevity:require('./longevity')).census(w)
  }
  return {connect,expand,advance,exchange,mix,tide,period,radius,halfDepth}
 })()

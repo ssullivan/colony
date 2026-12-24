@@ -800,3 +800,34 @@
  #study52 table{font-size:12px}
  #pair52 small{font-size:12px}
 }
+
+#life53 .row{gap:8px;margin:12px 0}
+#life53 details{padding:15px 0;border-top:1px solid #385e68}
+#life53 summary{color:#b8efda;cursor:pointer}
+#plot53,#rules53{background:#061e2b;border:1px solid #365d6b;border-radius:16px;padding:4px 15px 6px}
+#life53 #legend53{justify-content:space-evenly;color:#ffc18d;font:15px Arial}
+#legend53 span+span{color:#79edbc}
+#legend53 span{text-align:center}
+#legend53 b{display:block;font:normal clamp(26px,5vw,39px) Georgia;margin:4px 0 0}
+#graph53{width:100%;max-width:620px;display:block;margin:auto;fill:#c1dada;font:13px Arial}
+#plot53 #tick53{cursor:pointer;margin:0 0 8px;accent-color:#8ef1c2;width:100%}
+#plot53 #at53{color:#a6cdd3}
+#life53 table{font:14px Arial;text-align:right;width:100%;font-variant-numeric:tabular-nums;color:#d1ebe9;border-collapse:collapse}
+#life53 :is(th,td){text-align:right;padding:10px 2px;border-bottom:1px solid #345763;font-weight:400}
+#life53 :is(th,td):first-child{text-align:left}
+#life53 thead th{font-weight:bold;color:#f2fff8}
+#life53 #rules53 :is(td,th):last-child,#family53 tr :last-child{color:#79edbc}
+#life53 #rules53 td:nth-child(2),#family53 tr :nth-child(2){color:#ffc18d}
+#languageLab #start53:hover{background:#effff5;color:#0b4239}
+@media(max-width:540px){
+ #languageLab #life53 :is(button,select){padding:8px 10px}
+ #life53 #plot53,#life53 #rules53{padding-left:9px;padding-right:9px}
+ #life53 table,#life53 #legend53{font-size:13px}
+ #graph53{font-size:14px}
+}
+#counts53{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#counts53 span{background:#103742;border-radius:10px;padding:12px 2px;color:#b3d6d8;text-align:center;font:13px Arial}
+#counts53 b{color:#9ae7c8;font:normal clamp(17px,3vw,24px) Georgia;display:block;margin-top:5px}
+@media(max-width:380px){#counts53 span{font-size:12px}}
+#newpond #system21,#newpond #settings38 select{min-width:0;max-width:68%;padding:5px 6px;border-radius:8px;border:1px solid #b7cdc2;background:#fff;color:#123735}
+#newpond #terms53{font:13px/1.45 Arial;color:#315056;margin:9px 0 0}
