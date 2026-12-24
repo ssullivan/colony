@@ -391,6 +391,14 @@ $('next').onclick=()=>browse(1)
 $('inspect').onclick=()=>select(selected?null:focusSwimmer())
 
 function update(){
+ // The experiment's charts and trials refresh on entry to that view.
+ if(deck?.showing()){
+  if(selected)selected=focusSwimmer()
+  $('neural').hidden=!selected
+  deck.update()
+  if(!p.cells.length)sync()
+  return
+ }
  const deepCount=p.cells.filter(c=>c.deep).length
  $('findDeep').textContent=!p.architecture?'Try mixed pond ↗':deepCount?(selected?.deep?'Next deep brain →':'Inspect deep brain ↗'):'Restart to reseed ↻'
  $('findDeep').disabled=!p.cells.length
@@ -466,6 +474,7 @@ for(const button of $('speeds').children){
  button.setAttribute("aria-pressed",parseInt(button.textContent)===speed)
  button.onclick=()=>{
   speed=parseInt(button.textContent)
+  remainder=0
   deck?.sync()
   save()
   for(const other of $('speeds').children)other.setAttribute('aria-pressed',other===button)
@@ -503,10 +512,17 @@ function loop(now){
  if(!paused&&inhabited()&&!document.hidden&&!document.querySelector('dialog[open]')){
   remainder+=dt*speed
   if(remainder>=50){
+   // Bound catch-up work. Even when a tick alone exceeds the budget,
+   // finish it in both basins before returning control to the browser.
+   const deadline=performance.now()+(speed===1?14:24)
    while(remainder>=50){
     if(strait)Passage.advance(strait)
     else step(p)
     remainder-=50
+    if(remainder>=50&&performance.now()>=deadline){
+     remainder%=50
+     break
+    }
    }
    if(strait&&selected&&strait.basins[1-strait.focus].cells.includes(selected)){
     focusBasin(1-strait.focus,selected)

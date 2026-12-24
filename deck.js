@@ -3,7 +3,17 @@
 function setupDeck(){
  const main=document.querySelector('main'),viewport=$('viewport'),canvas=$('ocean')
  let mode='experiment',camera='side',yaw=0,pitch=0,zoom=1,pose,renderer,drag,shift=false
- let portrait=false
+ let portrait=false,dragFrame
+ const detail=$('reefDetail')
+ const mobile=matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 700px), (pointer: coarse) and (max-width: 1024px)')
+ try{
+  const saved=localStorage.getItem('colony.reefDetail')
+  if(['full','light'].includes(saved))detail.value=saved
+ }catch{}
+ detail.onchange=()=>{
+  try{localStorage.setItem('colony.reefDetail',detail.value)}catch{}
+  draw()
+ }
  const showing=()=>mode!=='experiment'&&!!p.column
  const inspecting=()=>mode==='inspect'
  const activate=(buttons,attr,value)=>{
@@ -89,16 +99,20 @@ function setupDeck(){
   switchTo(next);update();render()
  }
  function draw(){
+  if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=null}
   if(!showing())return
   const width=viewport.clientWidth,height=viewport.clientHeight
   if(!width||!height)return
-  const ratio=Math.min(window.devicePixelRatio||1,1.6,1920/width)
+  const light=!portrait&&(detail.value==='light'||(detail.value==='auto'&&mobile.matches))
+  $('viewer').classList.toggle('light',light)
+  const ratio=Math.min(window.devicePixelRatio||1,light?1.125:1.6,1920/width)
   const w=Math.round(width*ratio),h=Math.round(height*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   if(!renderer)renderer=makeAquarium(canvas)
   canvas.dataset.renderer=renderer.backend
   pose=portrait&&selected?portraitPose(width,height,selected):
    cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
+  pose.light=light
   renderer.paint(p,pose,ratio,selected)
   PassageView.draw(p,pose,w,h,ratio,portrait)
   if(portrait&&selected){
@@ -309,10 +323,13 @@ function setupDeck(){
   if(!drag||!e.isPrimary)return
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
   if(Math.hypot(dx,dy)<5&&!shift)return
+  const first=!shift
   shift=true;camera='orbit'
   yaw=drag.yaw+dx*.007
   pitch=Math.max(0,Math.min(Math.PI/2,drag.pitch-dy*.006))
-  sync();draw()
+  if(first)sync()
+  // A tick drawing the latest camera also satisfies this request.
+  if(!dragFrame)dragFrame=requestAnimationFrame(draw)
  }
  canvas.onpointercancel=()=>{drag=null}
  canvas.onpointerup=e=>{

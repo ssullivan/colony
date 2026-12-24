@@ -4,6 +4,19 @@
 
 Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+**On a phone**, open **? → Aquarium detail**. Automatic picks Light for narrow windows and small touch screens. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to both basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs both basins and every brain.
+
+<details>
+<summary>Mobile rendering checks · v30.1</summary>
+
+The WebGL renderer reuses buffers and shares vertices between neighboring triangles on each swimmer. With seed `delta` at tick 50 in a 390 × 844 Chromium viewport at device scale 3, the original v30 side view uploaded 1,406,724 bytes per frame. Full now uploads 994,596 bytes. Light uploads 805,092 bytes and draws 417,050 pixels per aquarium canvas, down from 842,400. These measure rendering work in emulation. Frame rate on a physical phone depends on its browser, processor and graphics hardware.
+
+With Playwright and its Chromium browser installed, run `node aquarium.cjs` from the project directory. Pass a site URL to check a deployment. This optional test covers WebGL, Canvas, close-ups, the brain panel, settings persistence and a slow frame at 16×. It compares the entire two-basin state against a regular simulation step.
+
+</details>
+
+**[World model research](WORLD-MODELS.md)** · Can a swimmer predict how a movement will feel? Recent papers and a 24-world feasibility check with the current brain.
+
 ## A Change of Mind · v30
 
 **[Try the return test](https://ssullivan.github.io/colony/#return)**. Train a copy on two blooms at the coral reef. Give it up to four local bites in another habitat, then compare what it would choose there and back home. Change the gap from 4 to 130 ticks to separate the digestive reactions. Checks mark the higher-energy choice. The cohort table below the swimmer shows how often each rule got it right.

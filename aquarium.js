@@ -71,6 +71,11 @@ function aquariumScents(pool,emit){
  }
 }
 
+// Stagger haze samples across depth, keeping their positions stable in motion.
+function hazeSample(i){
+ return ((i+(i>>4)+2*(i>>8))&3)===0
+}
+
 function makeAquarium(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
@@ -213,7 +218,30 @@ function makeAquarium(canvas){
   gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride,offset)
  }
  const rng={state:74615},rnd=()=>random(rng)
- const skin=[],pts=[],glows=[],dust=[],fixed=[],flora=[],moving=[]
+ // Keep the backing arrays between frames. WebGL copies only the filled prefix.
+ class Stream {
+  constructor(Type=Float32Array){
+   this.data=new Type(4096)
+   this.length=0
+  }
+  push(a,b,c,d,e,f,g,h,i){
+   let n=this.length
+   if(n+9>this.data.length){
+    const larger=new this.data.constructor(this.data.length*2)
+    larger.set(this.data)
+    this.data=larger
+   }
+   const v=this.data
+   v[n++]=a;v[n++]=b;v[n++]=c;v[n++]=d;v[n++]=e;v[n++]=f
+   if(arguments.length>=7)v[n++]=g
+   if(arguments.length===9){v[n++]=h;v[n++]=i}
+   this.length=n
+  }
+  view(){return this.data.subarray(0,this.length)}
+ }
+ const dust=[],fixed=[],flora=[]
+ const skin=new Stream(),indices=new Stream(Uint16Array),indexBuffer=gl.createBuffer()
+ const pts=new Stream(),glows=new Stream(),moving=new Stream()
  const mul=(rgb,k)=>[rgb[0]*k,rgb[1]*k,rgb[2]*k]
  const vertex=(arr,xyz,color,r=0)=>arr.push(xyz[0],xyz[1],xyz[2],color[0],color[1],color[2],r)
  function tri(arr,a,b,c,base,tone=1){
@@ -386,7 +414,6 @@ function makeAquarium(canvas){
   // Share positions through the ring. Tint varies continuously from
   // the dark dorsal surface through an iridescent flank to a pale belly.
   const belly=color.map(n=>.54+.46*n)
-  let prev
   if(pose.portrait){
    // Smooth longitudinal contour for isolated portraits.
    const original=sections.slice()
@@ -398,8 +425,11 @@ function makeAquarium(canvas){
     sections.splice(j+1,0,[(x+x1)*.5,(r+r1)*.5+(x1-x)*(start-end)*.125])
    }
   }
+  // Flush before a new animal could overflow WebGL 1's 16-bit indices.
+  if(skin.length/9+sections.length*segments>65535)draw(skin,-1)
+  let prev
   for(const [x,r] of sections){
-   const ring=[]
+   const ring=skin.length/9
    for(let j=0;j<segments;j++){
     const ang=j*TAU/segments,v=Math.sin(ang),side=Math.cos(ang)
     // Stomach expansion is localized behind the pectoral fins.
@@ -408,12 +438,13 @@ function makeAquarium(canvas){
     const xyz=pt(x,side*width*r*(1+.06*bellyLift),v*girth*r+1.35*bellyLift+drop)
     const mix=Math.min(1,Math.max(0,(v-.12)*1.46))
     const shine=Math.exp(-((v+.49)**2)*16)*.27
-    const col=color.map((n,i)=>(n*(1-mix)+belly[i]*mix)*(.96-.29*v*v-.065*v)+shine*(i===0 ? .57:.92))
-    ring.push([...xyz,...col,pattern,x,v])
+    const tone=.96-.29*v*v-.065*v
+    const channel=i=>(color[i]*(1-mix)+belly[i]*mix)*tone+shine*(i===0 ? .57:.92)
+    skin.push(xyz[0],xyz[1],xyz[2],channel(0),channel(1),channel(2),pattern,x,v)
    }
-   if(prev)for(let j=0;j<segments;j++){
+   if(prev!==undefined)for(let j=0;j<segments;j++){
     const k=(j+1)%segments
-    skin.push(...prev[j],...prev[k],...ring[j],...prev[k],...ring[k],...ring[j])
+    indices.push(prev+j,prev+k,ring+j,prev+k,ring+k,ring+j)
    }
    prev=ring
   }
@@ -514,18 +545,24 @@ function makeAquarium(canvas){
   attribute(geo,'pos',3,stride*4,0);attribute(geo,'rgb',3,stride*4,12);attribute(geo,'radius',1,stride*4,24)
   if(type===-1)attribute(geo,'uv',2,stride*4,28)
   gl.uniform1f(uni(geo,'kind'),type)
-  gl.drawArrays(type>0?gl.POINTS:gl.TRIANGLES,0,n/stride)
-  if(type===-1)gl.disableVertexAttribArray(loc(geo,'uv'))
+  if(type===-1){
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer)
+   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices.view(),gl.STREAM_DRAW)
+   gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
+   gl.disableVertexAttribArray(loc(geo,'uv'))
+   indices.length=skin.length=0
+  }else gl.drawArrays(type>0?gl.POINTS:gl.TRIANGLES,0,n/stride)
  }
  function draw(data,type){
   if(!data.length)return
   gl.bindBuffer(gl.ARRAY_BUFFER,dynamic)
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW)
+  gl.bufferData(gl.ARRAY_BUFFER,data.view(),gl.STREAM_DRAW)
   batch(dynamic,data.length,type)
  }
  function paint(pool,pose,ratio,selected){
   gl.viewport(0,0,canvas.width,canvas.height)
   const time=pool.t*.018,sun=pool.weather.light
+  const light=pose.light
   gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)
   gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT)
   gl.useProgram(sky)
@@ -556,8 +593,9 @@ function makeAquarium(canvas){
    fronds(pool,(bed,curve,angle,j)=>{
     const color=Kelp.colors[bed.kind]
     let root=curve(0)
-    for(let k=1;k<=10;k++){
-     const t=k/10,tip=curve(t),a=angle+k*2.52+time*.15
+    const steps=light?6:10
+    for(let k=1;k<=steps;k++){
+     const t=k/steps,tip=curve(t),a=angle+k*2.52+time*.15
      const shade=.23+.53*t
      stalk(moving,root,tip,1.75-t,mul(color,shade*.74))
      const breadth=bed.kind===1?6:bed.kind===0?3:2
@@ -566,7 +604,7 @@ function makeAquarium(canvas){
      const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
      tri(moving,root,ridge,end,color,shade)
      tri(moving,root,tip,end,color,shade*.63)
-     if(bed.kind===2&&k>6)vertex(pts,end,mul(color,1.18),3.8)
+     if(bed.kind===2&&t>.6)vertex(pts,end,mul(color,1.18),3.8)
      root=tip
     }
     if(j<3)vertex(glows,root,mul(color,.15),49)
@@ -583,7 +621,13 @@ function makeAquarium(canvas){
     if(a+w<.035)continue
     const {x,y,z}=Sea.cells[i],q=i*2.39996
     const xyz=[x+21*Math.sin(q+time*.26),y+21*Math.cos(q*.7+time*.23),z*3+32*Math.sin(q*.3)]
-    vertex(glows,xyz,[.034*a+.027*w,.082*a+.019*w,.019*a+.008*w],128)
+    // These broad additive halos overlap across many depth slices.
+    // Use a stable staggered quarter sample on phones. Keep all the
+    // sharp particles and every signal. Never subsample the simulation.
+    if(!light||hazeSample(i)){
+     const gain=light?4:1
+     vertex(glows,xyz,[gain*(.034*a+.027*w),gain*(.082*a+.019*w),gain*(.019*a+.008*w)],128)
+    }
     if(a>.12){
      const rgb=pool.plumes?mul(Plumes.tint(pool.plumes.field.map(v=>v[i])),a*1.6):[a*.7,a,a*.42]
      vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],rgb,4.2)
@@ -657,11 +701,11 @@ function simpleAquarium(canvas){
    }
    if(pool.sea)for(let i=0;i<Sea.N;i++){
     const a=pool.sea.algae[i]
-    if(a<.05)continue
+    if(a<.05||(pose.light&&!hazeSample(i)))continue
     const {x,y}=pose.project(Sea.cells[i])
     const r=65*Math.max(.7,pose.sx)
     const haze=g.createRadialGradient(x,y,0,x,y,r)
-    haze.addColorStop(0,'rgba(163,221,89,'+a*.085+')');haze.addColorStop(1,'rgba(163,221,89,0)')
+    haze.addColorStop(0,'rgba(163,221,89,'+a*(pose.light?.34:.085)+')');haze.addColorStop(1,'rgba(163,221,89,0)')
     g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
    }
    fronds(pool,(bed,curve,angle)=>{
@@ -669,11 +713,12 @@ function simpleAquarium(canvas){
     const color=['#90c151','#d89b49','#57cec1'][bed.kind]
     g.save();g.lineWidth=1.6;g.strokeStyle=color;g.globalAlpha=.5
     let root=project(curve(0))
-    for(let k=1;k<=10;k++){
-     const tip=project(curve(k/10)),side=Math.cos(angle+k*2.52)
+    const steps=pose.light?6:10
+    for(let k=1;k<=steps;k++){
+     const t=k/steps,point=curve(t),tip=project(point),side=Math.cos(angle+k*2.52)
      g.beginPath();g.moveTo(root.x,root.y);g.lineTo(tip.x,tip.y)
      g.lineTo(tip.x+side*pose.sx*(bed.kind===1?15:9),tip.y-4);g.stroke()
-     if(k>6&&bed.kind===2)dot({x:curve(k/10)[0],y:curve(k/10)[1],z:curve(k/10)[2]/3},2,color)
+     if(t>.6&&bed.kind===2)dot({x:point[0],y:point[1],z:point[2]/3},2,color)
      root=tip
     }
     g.restore()
