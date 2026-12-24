@@ -1,0 +1,128 @@
+[
+  {
+    "seed": "coral",
+    "mode": "off",
+    "ticks": 14400,
+    "living": 31,
+    "births": 86
+  },
+  {
+    "seed": "coral",
+    "mode": "fixed",
+    "ticks": 14400,
+    "living": 33,
+    "births": 53
+  },
+  {
+    "seed": "coral",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 32,
+    "births": 71
+  },
+  {
+    "seed": "egret",
+    "mode": "off",
+    "ticks": 14400,
+    "living": 32,
+    "births": 82
+  },
+  {
+    "seed": "egret",
+    "mode": "fixed",
+    "ticks": 14400,
+    "living": 4,
+    "births": 38
+  },
+  {
+    "seed": "egret",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 17,
+    "births": 47
+  },
+  {
+    "seed": "inlet",
+    "mode": "off",
+    "ticks": 14400,
+    "living": 31,
+    "births": 126
+  },
+  {
+    "seed": "inlet",
+    "mode": "fixed",
+    "ticks": 14400,
+    "living": 23,
+    "births": 75
+  },
+  {
+    "seed": "inlet",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 30,
+    "births": 84
+  },
+  {
+    "seed": "gull",
+    "mode": "off",
+    "ticks": 14400,
+    "living": 31,
+    "births": 112
+  },
+  {
+    "seed": "gull",
+    "mode": "fixed",
+    "ticks": 14400,
+    "living": 32,
+    "births": 110
+  },
+  {
+    "seed": "gull",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 107
+  },
+  {
+    "seed": "surf",
+    "mode": "off",
+    "ticks": 14400,
+    "living": 34,
+    "births": 131
+  },
+  {
+    "seed": "surf",
+    "mode": "fixed",
+    "ticks": 14400,
+    "living": 9,
+    "births": 102
+  },
+  {
+    "seed": "surf",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 109
+  },
+  {
+    "seed": "cove",
+    "mode": "off",
+    "ticks": 14400,
+    "living": 32,
+    "births": 109
+  },
+  {
+    "seed": "cove",
+    "mode": "fixed",
+    "ticks": 14400,
+    "living": 33,
+    "births": 88
+  },
+  {
+    "seed": "cove",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 34,
+    "births": 75
+  }
+]

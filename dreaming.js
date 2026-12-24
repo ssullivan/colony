@@ -2,6 +2,7 @@
 
 // The environment owns the calendar. The learner receives current observations only.
 const Dreaming=(()=>{
+ const S=typeof module==='undefined'?Skepticism:require('./skepticism')
  const C=typeof module==='undefined'?Calibration:require('./calibration')
  const M=typeof module==='undefined'?MetaClock:require('./metaclock')
  const cap=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
@@ -19,6 +20,12 @@ const Dreaming=(()=>{
   return w
  }
  function setCycle(w){
+  if(w.law==='shift'||w.law==='steady'){
+   w.period=400;w.open=300
+   w.lead=w.law==='shift'&&Math.floor(w.cycle/6)%2?265:120
+   w.missing=w.raid=false
+   return
+  }
   // Change the interval in blocks so there is some structure to discover.
   if(w.cycle%4===0){
    w.period=w.law==='regular'?400:[300,360,440,520,600][Math.floor(draw(w)*5)]
@@ -38,6 +45,9 @@ const Dreaming=(()=>{
  }
  function weather(w){
   const d=w.t-w.start-w.open
+  if(w.law==='shift'||w.law==='steady'){
+   return {on:d>=0&&d<65,cue:d>=-w.lead&&d<65-w.lead ? .9:0,hazard:false,west:1}
+  }
   return {on:!w.missing&&d>=0&&d<65,
    cue:w.cue&&Math.abs(d+w.lead-28)<36?w.strength:0,
    hazard:w.raid&&d>=24&&d<76,
@@ -54,6 +64,7 @@ const Dreaming=(()=>{
   m.replayRng={seed:rng.seed};m.ruleRng={seed:m.seed};m.maskRng={seed:(rng.seed^0x6c6543ab)>>>0}
   if(parent?.mind.cal)m.cal=C.create()
   if(parent?.mind.plan)m.plan=true
+  if(parent?.mind.reason)m.reason=S.create(parent.mind.reason.mode)
   m.lastBloom=-1;m.choice=0
  }
  const span=c=>Math.round(480+1920*c.g.reg[0])
@@ -128,7 +139,7 @@ const Dreaming=(()=>{
  }
  function update(c,sky,sun,kind,wasAsleep){
   const m=c.mind
-  let fee=0
+  let fee=m.reason?S.fee:0
   while(m.episodes.length&&m.episodes[0].t<c.age-span(c))m.episodes.shift()
   if(c.asleep&&!wasAsleep&&m.episodes.length>=12){
    if(!m.trial){begin(c);fee+=.14}
@@ -142,9 +153,11 @@ const Dreaming=(()=>{
   if(old&&!c.asleep){
    const label=+(sky.on&&!sky.hazard)
    const loss=(old.value-label)**2
-   m.error+=((old.blend?.value??old.value)-label)**2;m.n++;m.residual+=.06*(loss-m.residual)
+   const issued=old.reason?.value??old.blend?.value??old.value
+   if(old.reason)S.confirm(m.reason,old.reason,label,c.age)
+   m.error+=(issued-label)**2;m.n++;m.residual+=.06*(loss-m.residual)
    if(old.blend)C.confirm(m.cal,old.blend,label)
-   m.episodes.push({x:old.x,label,t:c.age,forecast:old.blend?.value??old.value})
+   m.episodes.push({x:old.x,label,t:c.age,forecast:issued})
    if(m.episodes.length>160)m.episodes.shift()
    // Only predictions issued by this specific candidate can qualify.
    const paired=r&&old.id===r.id
@@ -162,6 +175,11 @@ const Dreaming=(()=>{
    ticket={x,value:neural(m,x,c)}
    if(m.cal)ticket.blend=C.estimate(m.cal,x,ticket.value)
    m.forecast=ticket.blend?.value??ticket.value
+   if(m.reason){
+    S.observe(m.reason,c.age,sky.cue>0,sky.on)
+    ticket.reason=S.issue(m.reason,c.age,m.forecast)
+    m.forecast=ticket.reason.value
+   }
    if(m.trial){ticket.id=m.trial.id;ticket.alternative=predict(m.trial,x,c)}
   }
   m.pending.push(ticket)

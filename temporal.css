@@ -193,3 +193,33 @@ small{font-size:11px}
 }
 #strategyResults{margin-top:14px;font-size:14px}
 #strategyResults a{color:var(--mint);text-decoration:underline}
+#previousMind{font-size:13px;color:#b9cfd2}
+#reasoning,#recovery{margin:20px 0;background:#102e3a;border-color:#31505e}
+#reasoning{background:linear-gradient(120deg,#142e3d,#262a4a)}
+#reasonState,#condition,#cohort20,#trajectory,.evidence{font-size:14px;color:#b6cbd6}
+#reasonTitle,#recovery h2{margin:8px 0}
+#reasonForecast,#cohort20,#recovery a{color:#a6ebcf}
+#reasonGrid{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:38px;margin:12px 0}
+#explanations{font-size:14px}
+#explanations span{color:#afc7ce;margin-right:auto}
+.track{height:5px;margin:6px 0 14px;background:#45677766;border-radius:4px;overflow:hidden}
+.track div{height:100%}
+#surprise,#trajectory svg{margin:8px 0;background:#091e2f;border-radius:10px}
+.evidence i{background:#83f5d2}
+.evidence i+i{background:#ffd076}
+.evidence i+i+i{background:#ffb099}
+#trajectory{margin-top:16px}
+#trajectory svg{width:100%;height:clamp(125px,18vw,235px)}
+#trajectory .row{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+#trajectory .row span:first-child{text-align:left}
+#trajectory .row span:last-child{text-align:right}
+#saveWarning{color:#ffbc93}
+@media(max-width:850px){
+ #reasonGrid{grid-template-columns:1fr;gap:12px}
+ #reasonTitle{margin:0}
+ #explanations,#reasonState,.evidence,#trajectory{font-size:12px}
+ #explanations .row{gap:6px}
+ #explanations span{display:none}
+ #reasoning>.row{gap:5px}
+ #recovery label{width:100%;display:flex;justify-content:space-between}
+}

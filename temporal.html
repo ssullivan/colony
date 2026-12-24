@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Dreaming Mind · Colony</title>
-<link rel="stylesheet" href="temporal.css?v=19.1">
+<title>The Skeptical Mind · Colony</title>
+<link rel="stylesheet" href="temporal.css?v=20">
 </head>
 <body data-edition="19">
 <header><a href="index.html" class="brand">◌ Colony</a><span>19.1 &nbsp; / &nbsp; Dream lab</span><a href="index.html">← Back to pond</a></header>
@@ -12,6 +12,7 @@
 <div class="intro">
 <div><h1 id="title">The Dreaming <em>Mind</em></h1><p id="subtitle">Can imagined experiences help a swimmer survive unfamiliar waters?</p></div>
 <a id="openDreamStudy" class="cta" href="#generalization">Generalization Observatory ↓</a>
+<a id="previousMind" href="temporal.html?version=19" hidden>v19 ↗</a>
 <a id="archive" href="temporal.html?version=18">v18 ↗</a>
 <a id="originalLab" href="temporal.html?legacy=1">v17 ↗</a>
 </div>
@@ -40,15 +41,55 @@
 <details id="genes"><summary>Sleep traits and motor commands</summary><div id="traits"></div></details>
 </section>
 </div>
+<p id="saveWarning" role="alert" hidden>Lab storage is full or unavailable. This run will continue in memory.</p>
+<section id="reasoning" hidden>
+<div class="row"><small id="reasonWorld"></small><span id="reasonState"></span></div>
+<div class="row"><h2 id="reasonTitle"></h2><b id="reasonForecast"></b></div>
+<div id="reasonGrid">
+<div id="explanations"></div>
+<div class="evidence">
+<div class="row"><span>Forecast vs outcome</span><small id="records"></small></div>
+<canvas id="surprise" width="1120" height="166" aria-label="Forecast in mint, actual safe blooms in gold and latest reset in coral"></canvas>
+<div class="row"><span><i></i> Forecast &nbsp; <i></i> Safe bloom &nbsp; <i></i> Reset</span><span id="resets"></span></div>
+</div>
+</div>
+<details><summary>What makes a swimmer reconsider?</summary>
+<p>The first estimate comes from the original brain. Two more estimates use the last observed cue delay and the gap between blooms. Bars show each estimate’s influence on the forecast. Sleeping through an event can throw off either timer.</p>
+<p>Every eight ticks, the swimmer predicts whether the east patch will be safe to feed at in 120 ticks. Predictions are scored only when the swimmer is awake at both ends. Repeated surprises can erase 85% of the old evidence, giving competing explanations another chance. The chart shows up to 100 scored predictions and the most recent reset.</p>
+<p>Choose New run to compare adaptive trust with equal weights or to disable both timers. The extra computation costs 0.0015 energy per tick. Newborns inherit the experiment setting and start with empty memories.</p>
+</details>
+</section>
+<section id="recovery" hidden>
+<small>Controlled experiment · online learning</small>
+<div class="row"><h2>How fast can they recover?</h2><button class="cta" id="tryBrain">Test selected genome</button></div>
+<p>Three copies start with the same genes. The first uses the v19.1 brain. The second gives every explanation equal weight. The third can change its mind. Compare six familiar cycles, six test cycles and six cycles back home.</p>
+<div class="row opts">
+<label>World <select id="challenge"><option value="shift">Misleading cue</option><option value="rhythm">Slower rhythm</option><option value="both">Both changes</option><option value="steady">No change</option></select></label>
+<label>Measure <select id="score20"><option value="loss">Forecast error ↓</option><option value="visits">Safe feeding ↑</option><option value="idle">Idle at east ↓</option><option value="misses">Missed blooms ↓</option></select></label>
+<button id="published" hidden>Show 72 founders</button>
+</div>
+<p id="condition"></p>
+<div id="cohort20" role="status"></div>
+<div id="result20" hidden>
+<div id="trajectory"></div>
+<div class="scroll"><table><thead><tr><th>Brain</th><th>First 6</th><th>Cycle 7</th><th>Cycles 8–12</th><th>Last 6</th></tr></thead><tbody id="scores20"></tbody></table></div>
+</div>
+<details><summary>Method and live tank results</summary>
+<p>Each test starts awake at the west patch. Hunger stays fixed, learning continues, and no peers or predators interfere. Each colored line tracks one brain across 18 cycles. Mean squared error scores forecasts when their outcomes arrive. Safe feeding is the share of bloom ticks spent at the east patch. Idle time measures the same share outside blooms. A missed bloom means no visit during that window.</p>
+<p>Published scores pool twelve founders per seed across six seeds and all six architectures. Test selected genome starts fresh copies with the selected genes, standard body phase and no learned memories. It leaves the live tank alone.</p>
+<p id="field20">In six separate seasonal tanks per condition, v19.1 ended with 191 swimmers, the fixed mix with 134, and adaptive trust with 179. These runs include sleep, timed hunter raids, energy costs and reproduction through 14,400 ticks. Counts include descendants.</p>
+<a download href="skeptic-results.json">Download per-cycle data ↓</a> &nbsp; <a download href="skeptic-live.json">Live tanks ↓</a>
+</details>
+</section>
 <section id="dreamLog" hidden>
 <div class="row"><h2 id="dreamer"></h2><small id="sleepState"></small></div>
 <div id="strategy" hidden>
 <div class="row"><b id="destination"></b><small id="controllerName"></small></div>
 <div id="trustWeights"></div>
 <details><summary>How does it choose a destination?</summary>
-<p>The neural forecast competes with two counts of safe blooms following comparable cues. One count fades quickly and the other more slowly. Each estimate gains influence when later observations confirm it. The colored bars show that influence. A misleading cue can still fool all three.</p>
+<p>Within the original forecast, the neural network competes with two counts of safe blooms following comparable cues. One count fades quickly and the other more slowly. Each estimate gains influence when later observations confirm it. The colored bars show that influence. A misleading cue can still fool all three.</p>
 <p>The optional travel planner estimates whether reaching the east patch is worth leaving the west. It estimates swimming time, expected food and return cost. It can hold a course as confidence fluctuates. Danger and low reserves can cut the trip short. The planning rule is programmed. The forecasts it uses can change with experience.</p>
-<p>Use New run to switch either feature off. The cue estimates cost 0.001 energy per tick and travel planning costs 0.002. The original v19 Observatory below keeps both additions disabled for its replay comparison.</p>
+<p>Use New run to switch either feature off. The cue estimates cost 0.001 energy per tick and travel planning costs 0.002. The original v19 Observatory below keeps these additions disabled for its replay comparison.</p>
 </details>
 </div>
 <details id="strategyResults">
@@ -179,6 +220,7 @@
 <label>Seed <input id="seed" maxlength="32" required pattern=".*\S.*"></label>
 <label><input type="checkbox" id="light"> Daylight cycle</label>
 <div id="options19">
+<label id="reasonMode" hidden>Trust <select id="reason"><option value="adaptive">Adaptive</option><option value="fixed">Equal weights</option><option value="off">Original brain</option></select></label>
 <label><input type="checkbox" id="calibrate" checked> Learn cue reliability</label>
 <label><input type="checkbox" id="planner" checked> Plan travel and energy</label>
 <label>Sleep <select id="sleepMode"><option value="2">Dream replay</option><option value="1">Real replay</option><option value="0">No replay</option></select></label>
@@ -205,13 +247,16 @@
 <script src="cortex.js?v=16"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
-<script src="dreaming.js?v=19.1"></script>
+<script src="skepticism.js?v=20"></script>
+<script src="dreaming.js?v=20"></script>
 <script src="temporal.js?v=19.1"></script>
 <script src="dream-trial.js?v=19.1"></script>
-<script src="dream-ui.js?v=19.1"></script>
+<script src="dream-ui.js?v=20"></script>
 <script src="revision-trial.js?v=18"></script>
 <script src="revision-ui.js?v=19"></script>
 <script src="time-trial.js?v=17"></script>
-<script src="time-ui.js?v=19.1"></script>
+<script src="skeptic-trial.js?v=20"></script>
+<script src="skeptic-ui.js?v=20"></script>
+<script src="time-ui.js?v=20"></script>
 </body>
 </html>

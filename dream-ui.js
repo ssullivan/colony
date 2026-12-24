@@ -105,7 +105,7 @@ const DreamView=(()=>{
   g.beginPath();g.arc(52+bar*start,494,6,0,Math.PI*2);g.fillStyle='#e0c8ff';g.fill()
   g.font='17px monospace';g.fillStyle='#b5d7d4';g.textAlign='left'
   g.fillText('CYCLE '+(w.cycle+1),52,523);g.textAlign='right';g.fillText(w.period+' TICKS',908,523);g.textAlign='left'
-  $('clock').textContent=sky.hazard?'Hunter nearby':sky.on?'Bloom · '+(w.open+65-start)+' left':sky.cue?'Early cue':w.missing?'Skipped bloom':'Season '+(1+Math.floor(w.cycle/4))
+  $('clock').textContent=sky.hazard?'Hunter nearby':sky.on?'Bloom · '+(w.open+65-start)+' left':sky.cue?'Early cue':w.missing?'Skipped bloom':w.law==='shift'||w.law==='steady'?'Cycle '+(w.cycle+1):'Season '+(1+Math.floor(w.cycle/4))
  }
  function summary(data){
   const id=+$('lineage').value
@@ -162,7 +162,7 @@ const DreamView=(()=>{
    finish({foundersPerSeed:n,architectures:Temporal.names,conditions:D.names,tests:L.names,runs,total:L.merge(runs)})
   }
   if(location.protocol!=='file:'&&typeof Worker!=='undefined'){
-   const worker=run.worker=new Worker('dream-worker.js?v=19.1')
+   const worker=run.worker=new Worker('dream-worker.js?v=20')
    worker.onmessage=({data})=>{
     if(job!==run)return
     if(data.result)runs.push(data.result)

@@ -5,9 +5,17 @@
  const colors=['#fee899','#fa9977','#8adfff','#bcabff','#7af6bb','#ffa8d3']
  const legacy=new URLSearchParams(location.search).get('legacy')==='1'
  const v19=!legacy&&new URLSearchParams(location.search).get('version')!=='18'
- const key='colony.temporal.v'+(legacy?17:v19?19:18)
+ const v20=v19&&new URLSearchParams(location.search).get('version')!=='19'
+ const key='colony.temporal.v'+(v20?20:legacy?17:v19?19:18)
  if(v19){
   DreamView.init()
+  if(v20)SkepticView.init(()=>selected)
+  else{
+   document.title='The Dreaming Mind · Colony'
+   $('previousMind').hidden=false
+   $('previousMind').href='temporal.html'
+   $('previousMind').textContent='v20 ↗'
+  }
   $('revisionStudy').hidden=$('modeLabel').hidden=$('priorHabitat').hidden=true
  }else{
   document.body.dataset.edition=legacy?'17':'18'
@@ -15,7 +23,7 @@
   $('originalLab').textContent='Open v17 save ↗'
   $('title').innerHTML='The Self-Improving <em>Brain</em>'
   $('subtitle').textContent='Can a swimmer learn to make better forecasts while it sleeps?'
-  $('archive').textContent='Return to v19 ↗'
+  $('archive').textContent='Return to v20 ↗'
   $('archive').href='temporal.html'
   document.querySelector('header span').textContent='18 / Time lab'
   document.title='The Self-Improving Brain · Colony'
@@ -25,7 +33,7 @@
   $('title').innerHTML='The Temporal <em>Brain</em>'
   $('subtitle').textContent='Original v17 experiment · no forecast head or sleep revisions'
   $('archive').href='temporal.html'
-  $('archive').textContent='Return to v19 ↗'
+  $('archive').textContent='Return to v20 ↗'
   $('revisionStudy').hidden=$('modeLabel').hidden=true
   document.querySelector('header span').textContent='17 / Time lab'
   document.title='The Temporal Brain · Colony'
@@ -38,10 +46,14 @@
  if(!p){
   p=T.create('lagoon',true,v19?'dream':legacy?'legacy':'adaptive')
   if(v19)Dreaming.calibrate(p,true)
+  if(v20){
+   p.calendar=Dreaming.tide(p.seed,'shift')
+   Skepticism.equip(p)
+  }
  }
  const save=()=>{
   try{localStorage.setItem(key,JSON.stringify({p,paused,rate,unit,id:selected?.id}))}
-  catch{$('population').title='Local storage unavailable'}
+  catch{$('saveWarning').hidden=false}
  }
  const pct=n=>Math.round(n*100)+'%'
  const points=n=>(n>0?'+':'')+(100*n).toFixed(1)+' pp'
@@ -64,6 +76,7 @@
   const c=selected
   RevisionView.inspect(c,p.mode)
   if(v19)DreamView.inspect(c,p)
+  if(v20)SkepticView.inspect(c,p)
   for(const id of ['prev','next','probe','ablate'])$(id).disabled=!c
   if(!c){
    $('who').textContent='Extinct'
@@ -245,6 +258,7 @@
  for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{rate=+b.dataset.rate;debt=0;controls();save()}
  $('setup').onclick=()=>{
   if(v19){
+   if(v20)$('reason').value=p.reasoning
    $('worldMode').value=p.calendar.law;$('sleepMode').value=p.replay
    $('calibrate').checked=p.cells.length?!!p.cells[0].mind.cal:true
    $('planner').checked=p.cells.length?!!p.cells[0].mind.plan:true
@@ -261,6 +275,7 @@
    if($('calibrate').checked)Dreaming.calibrate(p,$('planner').checked)
    else if($('planner').checked)for(const c of p.cells)c.mind.plan=true
   }
+  if(v20)Skepticism.equip(p,$('reason').value)
   rate=1;paused=false;debt=0
   focus(p.cells[10],16);controls();census();paint();save()
   $('config').close()

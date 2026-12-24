@@ -1,12 +1,45 @@
-# Colony · The Dreaming Mind
+# Colony · The Skeptical Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Skeptical Mind · v20
+
+**[Open the mind lab](https://ssullivan.github.io/colony/temporal.html)** and try 64×. The violet signal arrives 120 ticks before a bloom. In cycle 7 it arrives 265 ticks ahead. The food schedule stays the same. Watch the selected swimmer’s trust bars as the cue moves, then returns in cycle 13. Only the observer sees the schedule. The 3D pond and the [v19 dream lab](https://ssullivan.github.io/colony/temporal.html?version=19) keep their own saves.
+
+### Three explanations compete
+
+- **Original forecast** uses the existing network and optional v19.1 cue memories.
+- **Cue delay** times the interval from the last observed cue onset to a bloom. It applies that delay to a new cue.
+- **Bloom rhythm** extrapolates from the gap between the last two observed bloom onsets, even without a cue.
+
+The two timers use observed bloom duration. Sleep can hide events and distort either estimate. Each awake observation every eight ticks produces three forecasts of safe food 120 ticks ahead. Only awake outcomes score the estimates saved at issue time. Sleep replay still proposes changes to the neural forecast separately.
+
+Each explanation’s squared errors accumulate with 0.98 decay. Smaller errors earn more influence through exponential weighting with a 3% minimum per explanation. Repeated surprises in the combined prediction trigger a partial reset. The swimmer keeps both timers and discounts accumulated scores by 85%. The timing models and reset rule are programmed. Delays, trust and forecast weights are learned within a lifetime. Descendants start with empty timing memories. Both timer treatments cost an extra 0.0015 energy per tick.
+
+### Does changing your mind help?
+
+[Compare recovery](https://ssullivan.github.io/colony/temporal.html#recovery) or choose **Test selected genome** for fresh copies of a living swimmer. The fixed mix gives each estimate one third of the vote. All three treatments continue learning. The test holds hunger constant, keeps swimmers awake and removes peers and hunters. Unlike v19’s frozen tests, this measures recovery over repeated encounters.
+
+The [published comparison](skeptic-results.json) covers 72 matched founders from six seeds, with two of each architecture per seed. Each world has six training cycles, six test cycles and six cycles back home. The table pools the middle six cycles. Lower mean squared error (MSE) is better. Safe feeding measures the share of bloom time spent at the east patch.
+
+| Test | v19.1 MSE | Fixed mix MSE | Adaptive MSE | Safe feeding, v19.1 → adaptive |
+| --- | ---: | ---: | ---: | ---: |
+| Cue leads by 265 ticks | 0.1274 | 0.0433 | 0.0238 | 81.4% → 90.5% |
+| Period grows from 400 to 512 ticks | 0.0064 | 0.0124 | 0.0094 | 90.8% → 90.9% |
+| Both changes | 0.1419 | 0.0553 | 0.0413 | 39.8% → 84.9% |
+| No change | 0.0060 | 0.0084 | 0.0079 | 90.9% → 90.1% |
+
+With the misleading cue, adaptive error fell from **0.0765 in cycle 7 to 0.0133 in cycle 8**. The original brain scored 0.2140 then 0.1128. It spent 69.6% of non-bloom time at the east patch during the test, compared with 17.8% for adaptive trust. The fixed mix reached 90.7% safe feeding, a little above adaptive trust. The timers account for much of the feeding gain.
+
+**v19.1 still won in changing seasons.** In [18 separate competitive tanks](skeptic-live.json), final populations totaled 191 with v19.1, 134 with the fixed mix and 179 with adaptive trust. Births totaled 646, 466 and 493 respectively. Each run started with 36 founders and ran through 14,400 ticks or extinction. These tanks include sleep, energy costs, variable seasons, missed cues, hunter raids and reproduction. Counts include descendants. Six seeds give a limited picture of survival.
+
+Run `node skepticism.cjs` to check the timers, evidence, energy, inheritance, saves and paired controls. Reproduce the data with `node skeptic-study.cjs > skeptic-results.json` and `node skeptic-live.cjs > skeptic-live.json`.
+
 ## Learning which cues to trust · v19.1
 
-[Open the dream lab](https://ssullivan.github.io/colony/temporal.html) and select a swimmer. Watch the three bars under its destination to see which predictions it trusts. Fresh tanks start with both features enabled. Existing saves keep their settings. To try the new brain on an older save, choose **New run** and check **Learn cue reliability** and **Plan travel and energy**. Starting a run replaces that lab save.
+[Open the dream lab](https://ssullivan.github.io/colony/temporal.html?version=19) and select a swimmer. Watch the three bars under its destination to see which predictions it trusts. Fresh tanks start with both features enabled. Existing saves keep their settings. To try the new brain on an older save, choose **New run** and check **Learn cue reliability** and **Plan travel and energy**. Starting a run replaces that lab save.
 
 - **Cue memory** combines the neural forecast with two estimates of how often a safe bloom followed a similar observation. The swimmer groups observations by cue presence, current bloom and danger. Each confirmed result discounts previous counts by 0.92 or 0.994. A weighted average favors estimates with lower recent squared error, keeping at least 4% influence for each. Only real outcomes 120 ticks later count. Dream rehearsal and the trial comparing neural rules remain separate. Newborns start with empty counts.
 - **Travel planning** uses a programmed rule to estimate the value of an eastern trip from travel time, food left behind, energy reserves and forecast. The swimmer can commit to a trip, turn back in danger and slow down near its destination. It needs landmark signals. The network still steers and regulates thrust. Cue memory costs 0.001 energy per tick and the planner costs 0.002.
@@ -28,7 +61,7 @@ Run `node calibration.cjs` for checks. Reproduce the two data files with `node c
 
 ## The Dreaming Mind · v19
 
-**[Open the dream lab](https://ssullivan.github.io/colony/temporal.html)** and try 8× speed. Choose a swimmer and watch its first sleep. Gold marks real safe blooms, violet marks the outcomes it rehearses, and the blue line tracks its forecasts. **New run** lets you switch between dream replay, real replay and no replay. You can also hold the food schedule constant. The 3D pond and the v17, v18 and v19 labs keep separate saves.
+**[Open the dream lab](https://ssullivan.github.io/colony/temporal.html?version=19)** and try 8× speed. Choose a swimmer and watch its first sleep. Gold marks real safe blooms, violet marks the outcomes it rehearses, and the blue line tracks its forecasts. **New run** lets you switch between dream replay, real replay and no replay. You can also hold the food schedule constant. The 3D pond and the v17, v18 and v19 labs keep separate saves.
 
 ### What the swimmers experience
 
@@ -53,7 +86,7 @@ Dreams perturb actual memories. They draw no samples from the future schedule. E
 
 ### Generalization Observatory
 
-The [Observatory](https://ssullivan.github.io/colony/temporal.html#generalization) shows the published 108-founder run. Rerun it or choose 18 founders for a faster check. Filter by architecture and switch between forecast error, safe feeding, arrival delay and exposure to hunters. All results can be downloaded.
+The [Observatory](https://ssullivan.github.io/colony/temporal.html?version=19#generalization) shows the published 108-founder run. Rerun it or choose 18 founders for a faster check. Filter by architecture and switch between forecast error, safe feeding, arrival delay and exposure to hunters. All results can be downloaded.
 
 Each trio shares one stationary sensory history, body clock and sleep schedule. Training starts with six regular cycles, then 2,400 ticks of variable conditions. We test the original schedule before and after that change. Six more probes cover an unseen 475-tick rhythm, a phase shift, sensory loss, silencing the first memory state, an earlier hunter and a combination of changes.
 
