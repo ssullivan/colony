@@ -4,6 +4,7 @@
 // and has a single authoritative entry, even while in a swimmer's mouth.
 const Nests=(()=>{
  const H=typeof module==='undefined'?Habitat:require('./habitat')
+ const Q=typeof module==='undefined'?Agency:require('./agency')
  const wrap=(x,w)=>x-w*Math.round(x/w)
  const clip=x=>Math.max(-1,Math.min(1,x))
  const delta=(a,b)=>[wrap(b.x-a.x,960),wrap(b.y-a.y,720),b.z-a.z]
@@ -89,12 +90,19 @@ const Nests=(()=>{
   o.bed=null;o.settled=false
   o.roll={x:b.x+34*Math.cos(angle),y:b.y+34*Math.sin(angle),steps:24}
  }
- function enable(w,mode='pulse',wash=false){
-  if(!['pulse','timer','blank','map','glance'].includes(mode))throw Error('Unknown nest memory')
+ function enable(w,mode='pulse',wash=false,genome=null,options={}){
+  if(genome)Q.unpack(genome)
+  if(!['pulse','timer','blank','map','glance','agency'].includes(mode))throw Error('Unknown nest memory')
   for(const p of w.basins){
    if(p.nests)continue
    const s=p.nests={mode,sites:[],objects:[],lifts:0,drops:0,placed:0,attempts:0,finished:0,skips:0,spills:0,log:[]}
    if(mode==='map'||mode==='glance')s.observations={looks:0,recalls:0,changed:0,lost:0,found:0}
+   if(mode==='agency'){
+    s.policy={founder:genome?{format:genome.format,weights:Q.unpack(genome)}:null,type:Q.types[(p.basin.i+1+(p.state>>>0)%3)%3],state:(p.state^0xa07ee93)>>>0,trials:0,choices:0,changed:0,waits:0,heldWithout:0,heldWith:0}
+    if(options.mixed&&genome)s.policy.mixed=true
+    if(options.adaptive)s.policy.adaptive=true
+    if(options.changing)s.policy.shiftStart=p.t
+   }
    if(wash)s.wash={since:p.t,swept:0}
    for(const c of p.cells)c.nest=mind()
    for(const b of p.forest.beds){
@@ -110,6 +118,7 @@ const Nests=(()=>{
       held:null,bed:null,settled:true,vz:0})
     }
    }
+   if(s.policy)for(const [j,o] of s.objects.entries())o.size=.68+.58*(Math.sin((j+1)*716.3)+1)/2
   }
   return w
  }
@@ -141,9 +150,52 @@ const Nests=(()=>{
   o.held=c.id;o.settled=false;o.vz=0
   m.load=index;m.held=0
   Object.assign(o,lip(p,c))
+  if(p.nests.policy){
+   // A tactile unit calibrates the image of a single shell at the lip.
+   const q=m.cause??=Q.mind(Math.imul(383291,c.id)^0x71bf652d,p.nests.policy.founder,p.nests.policy.adaptive)
+   const image=Q.retina()
+   Q.disc(image,40+.5*Math.sin(c.a),40+.5*Math.cos(c.a),5*o.size)
+   Q.touch(q.eye,image)
+  }
   p.nests.lifts++
   log(p,c,'picked up a shell')
   return true
+ }
+ function agency(p,c,b,i,range){
+  const s=p.nests,a=s.policy,m=c.nest,q=m.cause
+  const image=Q.retina()
+  for(const o of s.objects){
+   if(o.held!=null||!o.settled||Math.abs(o.z-b.z)>2||distance(b,o)>radius)continue
+   if(visible(p,c,o,Math.min(reach,range)))Q.disc(image,40+2*(o.x-b.x),40+2*(o.y-b.y),5*o.size)
+  }
+  const amount=Q.estimate(q.eye,image)
+  const decision=Q.decide(q,true,amount)
+  // Only the world can resolve the structure, after the action.
+  const weather=Q.draw(a)
+  const shifts=a.shiftStart==null?0:Math.floor((p.t-a.shiftStart)/360)
+  const type=Q.types[(Q.types.indexOf(a.type)+shifts)%Q.types.length]
+  const secure=s.objects.filter(x=>x.bed===i).length>=b.need&&Q.hold(type,decision.press,weather)
+  const prior=Q.prefer(q)
+  Q.outcome(q,decision,secure)
+  if(decision.trial)a.trials++
+  else{
+   a.choices++
+   if(decision.press!==prior)a.changed++
+  }
+  if(decision.press){
+   m.attempts++;s.attempts++;c.e-=.32
+   if(secure)a.heldWith++
+  }else{
+   m.skips++;s.skips++;a.waits++
+   if(secure)a.heldWithout++
+  }
+  m.last=(decision.press?'Pressed':'Waited')+(secure?' · rim held':' · loose rim')
+  log(p,c,(decision.press?'pressed':'waited')+(secure?' and the rim held':' and the rim slipped'))
+  if(secure){
+   m.success++;s.finished++;b.until=p.t+life
+   reset(m);m.wait=45
+  }else if(decision.press)m.wait=6
+  return amount
  }
  function release(p,c,spill=false,range=reach){
   const s=p.nests,m=c.nest
@@ -164,6 +216,7 @@ const Nests=(()=>{
   o.bed=i;o.settled=true;o.z=b.z;b.loose=p.t+450
   if(m.site!==i){reset(m);m.site=i}
   m.placed++;s.placed++
+  if(s.policy)return agency(p,c,b,i,range)
   const own=pulse(m,s.mode,p.t)
   const signal=view?review(s,m,view,pixel(b,o)):own
   if(!brace(m,signal)){
@@ -203,7 +256,7 @@ const Nests=(()=>{
    // When the woven shelf gives way, its pieces roll back outwards.
    for(const [j,o] of s.objects.entries())if(o.bed===i)roll(b,o,j*2.4)
    // Retain the old v56 reset rule only in legacy, still-water modes.
-   if(!s.observations&&!s.wash)for(const c of p.cells)if(c.nest.site===i)reset(c.nest)
+   if(!s.observations&&!s.wash&&!s.policy)for(const c of p.cells)if(c.nest.site===i)reset(c.nest)
   }
   for(const o of s.objects){
    if(o.held!=null||o.settled)continue

@@ -1,6 +1,6 @@
 # Bringing a pool-raised family into Colony
 
-This is a proposed handoff for a separate exam and training project. Colony has no trained-family importer yet. The pool can work independently of the sea. Keep its training runs, held-out exams and selection code in its own folder.
+This is a proposed handoff for a separate exam and training project. [Shell school](SHELL-SCHOOL.md) now demonstrates a narrow transfer with five visual weights. The data format is `{format: "colony-shell-eye-v1", weights: [w0, w1, w2, w3, w4]}`. Each fish gets a separate copy, fresh learning state and no history of interventions. Colony trains these weights locally. A full family controller still needs a common observation and action interface. The pool can work independently of the sea. Keep its training runs, held-out exams and selection code in its own folder.
 
 ## First exam
 
@@ -18,7 +18,7 @@ Use separate worlds for evolution, model selection and final evaluation. Freeze 
 
 The separate exam starts from [Colony v53](https://github.com/ssullivan/colony/tree/0f48c02f891fcc36663f047eda7a7eaa0b106c0a). Keep that reference fixed for the first comparison. The v54 food web is optional and still loses hunters in some seas.
 
-* The tank calls `pilot(s, c)`. Its scripted pilots can use the whole fish for steering. For a trainable policy, build a fresh observation from an explicit list of permitted fields, both during guided experience and during free choice. Keep the whole fish, the examiner’s world, absolute time and exact depth outside the policy. The tank already separates the contacted colour from the bed index and sting label used in scoring.
+* Use the gym’s restricted view for both guided experience and free choice. A fresh controller can implement `act(view)` and optionally `watch(view)`. Keep the examiner’s world, true outcomes and object IDs outside the policy. Exchange versioned data for the initial parameters and reconstruct the learner locally.
 * Return `{turn, thrust, dive}`. Negative thrust reverses and positive dive points down. The body handles pitch and can override a command during withdrawal. Log the requested movement and the movement that actually happened. Keep the same motor helper and body feedback for controls that use target steering.
 * The tank keeps the last movement and contact outside the cloned pond. Call `begin()` for a fresh trial as the current tasks do. For a fork in the middle of a swim, save that history alongside the pond and the private policy state. Test replay by interleaving two unrelated trials and comparing their observations with isolated runs.
 * A fixed reserve of 50 still drives [a filtered hunger signal](body.js). Measure that signal during the exam before describing the fish as satiated. Also check whether exact relative motion and elapsed ticks help the patch pilot. Repeat with only the movement feedback and time cues available in the full sea.

@@ -165,6 +165,12 @@ function setupDeck(){
   const m=c.nest
   $('work56').hidden=!m||c.hunter
   if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
+  if(m?.cause){
+   const q=m.cause
+   $('work56').textContent=m.placed+' placed · '+q.eye.lessons+' grips · '+q.press[0]+' press trials · '+q.wait[0]+' wait trials. '+
+     (q.last?'Last estimate '+q.last.amount.toFixed(1)+' shells. '+m.last+'. ':'')+
+     'Predicted hold · press '+percent(Agency.predict(q,true))+' · wait '+percent(Agency.predict(q,false))
+  }
   if(m?.look){
    if(m.look.lost)$('work56').textContent+=' A remembered spot looked empty.'
    if(m.look.found)$('work56').textContent+=' A new shell came into view.'

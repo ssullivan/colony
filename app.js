@@ -70,7 +70,10 @@ function configureColumn(mode,fresh=false){
     if(fresh){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
-     if($('nestRule56').value!=='off')Nests.enable(strait,$('nestRule56').value,$('surge57').checked)
+     const rule=$('nestRule56').value
+     if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
+      rule==='agency'&&$('founder58').value!=='fresh'?Agency.pack(ShellSchool.train(56321,32,$('founder58').value==='mixed')):null,
+      {adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
      const diet=$('webRule54').value
      const shoal=['shoal',...Shoal.modes].includes(diet)?diet:false
      if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
@@ -554,6 +557,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
+ $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
  $('surgeOption57').hidden=$('nestRule56').value==='off'
  $('webNote54').hidden=$('webRule54').value==='draw'
  $('terms53').hidden=$('life38').value!=='long'
@@ -576,6 +580,9 @@ $('reset').onclick=()=>{
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('nestRule56').value=p.nests?.mode??'off'
  $('surge57').checked=!!p.nests?.wash
+ $('adapt58').checked=!!p.nests?.policy?.adaptive
+ $('shift58').checked=p.nests?.policy?.shiftStart!=null
+ $('founder58').value=p.nests?.policy?.mixed?'mixed':p.nests?.policy?.founder?'school':'fresh'
  $('webRule54').value=!p.web?'draw':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'

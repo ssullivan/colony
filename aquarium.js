@@ -591,7 +591,8 @@ function makeAquarium(canvas){
   }
   for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
    const a=2.4*j,u=Math.cos(a),v=Math.sin(a)
-   valve((x,y,z)=>[o.x+x*u-y*v,o.y+x*v+y*u,o.z*3+z],o.bed!=null)
+   const size=o.size??1
+   valve((x,y,z)=>[o.x+size*(x*u-y*v),o.y+size*(x*v+y*u),o.z*3+size*z],o.bed!=null)
    vertex(pts,[o.x,o.y,o.z*3-1.5],o.bed==null?[1,.83,.51]:[.72,1,.88],3.8)
   }
  }
@@ -632,7 +633,10 @@ function makeAquarium(canvas){
    const a=kx*(x*R[0]+y*R[1]),b=ky*(x*B[0]+y*B[1]+z*B[2])
    return [c.x+size*(x+a*R[0]+b*B[0]),c.y+size*(y+a*R[1]+b*B[1]),c.z*3+size*(z+b*B[2])]
   }
-  if(c.nest?.load!=null)valve((x,y,z)=>pt(13+x,y,z),false)
+  if(c.nest?.load!=null){
+   const size=p.nests.objects[c.nest.load].size??1
+   valve((x,y,z)=>pt(13+x*size,y*size,z*size),false)
+  }
   // Narrow edges have a stable thickness even when viewed end-on.
   function ray(from,to,width,col){
    const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2]
@@ -1125,7 +1129,7 @@ function simpleAquarium(canvas){
     }
     for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
      const pt=pose.project(o)
-     NestView.shell(g,pt.x,pt.y,j*2.4,Math.max(2,3.3*pose.sx),o.bed!=null?'#c2f9de':'#ffcf90')
+     NestView.shell(g,pt.x,pt.y,j*2.4,Math.max(2,3.3*pose.sx*(o.size??1)),o.bed!=null?'#c2f9de':'#ffcf90')
     }
    }
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project)
@@ -1203,7 +1207,7 @@ function simpleAquarium(canvas){
     Forage.jet(c,(x,y,z,r)=>{g.beginPath();g.arc(x,z,.56*r,0,TAU);g.fill()})
     g.fillStyle='#0a3240'
    }
-   if(c.nest?.load!=null)NestView.shell(g,12,0,1.57,3.6,'#ffcf90')
+   if(c.nest?.load!=null)NestView.shell(g,12,0,1.57,3.6*(pool.nests.objects[c.nest.load].size??1),'#ffcf90')
    if(c.body||pool.relearning){
     const open=mouthOpening(c,pool.relearning?Forage.gape(c):0)
     g.beginPath();g.moveTo(7,.7);g.lineTo(10,-.5*open);g.lineTo(10,.5+2*open);g.fill()

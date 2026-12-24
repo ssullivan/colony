@@ -1,4 +1,4 @@
-# Colony · The Missing Shell
+# Colony · Cause and Quantity
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Cause and Quantity · v58
+
+**[Try Shell school](https://ssullivan.github.io/colony/#school)**. Can a fish trained with single objects recognize groups of a new shape? Choose **Starfish** and switch between shell and mixed lessons. In 2,048 new starfish images, the mixed learner got every count right. A pinhole in each shell fooled both learners every time.
+
+Then see whether pressing helps a nest hold, reverse the rule and compare three kinds of memory. **Start a school** prepares a new Combined sea with a separate learner in each builder. In twelve steady seas, mixed lessons and shell lessons both produced 411 shelters against 412 with fresh eyes. [Methods and limits](SHELL-SCHOOL.md)
 
 ## The Missing Shell · v57
 

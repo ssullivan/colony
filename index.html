@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Missing Shell</title>
+<title>Colony · Cause and Quantity</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=57">
+<link rel="stylesheet" href="language.css?v=58">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>57 &nbsp; / &nbsp; The Missing Shell</small><h1>Will it notice<br><em>a missing shell?</em></h1><button class="listen21 nestLink">Try the test →</button> <button class="listen21 webLink">Food web ↗</button></div>
+<div id="question"><small>58 &nbsp; / &nbsp; Cause and Quantity</small><h1>Which tray has<br><em>more shells?</em></h1><button class="listen21 schoolLink">Try the test →</button> <button class="listen21 webLink">Food web ↗</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 57</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The <em>Missing Shell</em></h2>
+<div class="row"><small id="version21">Colony · 58</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">Cause <em>and Quantity</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="school58">Shell school</button>
 <button data-page="nest56">Nests</button>
 <button data-page="web54">Food web</button>
 <button data-page="life53">Lifetimes</button>
@@ -426,6 +427,54 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="school58" hidden>
+<div class="row"><h3>How many shells?</h3><button id="spawn58" class="primary">Start a school →</button></div>
+<p>Each lesson shows one object. Can a fish recognise a group of unfamiliar shapes? Try Starfish and switch the lessons. In Equal area, both trays light up the same number of pixels.</p>
+<div class="box58">
+<div class="controls58">
+<label>Lessons <select id="course58"><option value="mixed">Three objects</option><option value="shell">Shells only</option></select></label>
+<label>Arrange <select id="pattern58"><option value="pair">Equal area</option><option value="spread">Separate</option><option value="crowd">Overlapping</option><option value="fish">Fish shapes</option><option value="pebble">Pebbles</option><option value="minnow">Minnows</option><option value="star">Starfish</option><option value="mix">Mixed tray</option><option value="ring">Shells with holes</option></select></label>
+<button id="mix58">Reshuffle ↻</button>
+</div>
+<div id="trays58">
+<figure><canvas id="a58" width="400" height="400" role="img"></canvas><figcaption id="ka58"></figcaption></figure>
+<figure><canvas id="b58" width="400" height="400" role="img"></canvas><figcaption id="kb58"></figcaption></figure>
+</div>
+<div class="slider58"><label for="size58">Smaller set</label><input id="size58" type="range" min="1" max="15" value="6"><output id="n58" for="size58"></output></div>
+<div class="slider58"><label for="grips58">Solo grips</label><input id="grips58" type="range" min="0" max="32" value="32"><output id="g58" for="grips58"></output></div>
+<p id="verdict58" aria-live="polite"></p>
+<details><summary>What reaches the learner?</summary>
+<p>Three objects cycles through shells, fish silhouettes and pebbles. Every lesson shows a single item. The fish has never trained on starfish or mixed trays. Switch the lessons to compare the two learners on exactly the same images.</p>
+<p>Each tray sends an 80 × 80 image of lit and dark pixels. Five adjustable weights respond to local patterns in two-by-two patches. A successful grip provides one unit of feedback. The fish never receives the list of shells. Turn solo grips down to zero to erase the weights.</p>
+<p>With separated silhouettes the learner can use their edges. When they touch, several shells can look like one. Try fish shapes or shells with holes. Even a pinhole can cancel the edge signal around an entire shell.</p></details>
+</div>
+<div class="row"><h3>Did pressing help?</h3><select id="rim58" aria-label="Rim mechanism"><option value="spring">Spring rim</option><option value="automatic">Self-locking rim</option><option value="fragile">Fragile rim</option></select></div>
+<div class="row"><label>Trial series <select id="series58" aria-label="Trial series"></select></label></div>
+<p>The fish tries pressing and waiting in random order on fresh, fully supplied rims. Try self-locking. Many presses succeed even when pressing makes no difference.</p>
+<div class="box58">
+<div id="history58"></div>
+<div class="slider58"><label for="rounds58">Trial pairs</label><input id="rounds58" type="range" min="1" max="32" value="32"><output id="r58" for="rounds58"></output></div>
+<p id="choice58" aria-live="polite"></p>
+<p id="effect58"></p>
+<details><summary>What did the action change?</summary>
+<p>Green means the rim held. Amber means it slipped. The decision compares the success rates after pressing and waiting. Each starts with one imagined hold and one slip to soften early guesses. Pressing must improve the estimate by more than ten percentage points to justify the effort.</p>
+<p>The same randomness drives all three demonstrations. A spring rim benefits from pressure. A fragile rim can come apart under pressure. The mechanism stays hidden from the fish.</p></details>
+</div>
+<div class="row"><h3>When the rules change</h3>
+<select id="shiftTest58" aria-label="Change in rim behavior"><option value="flip">Reverse the rule</option><option value="fixed">Keep it steady</option></select></div>
+<p>Each line shows how much the fish thinks pressing helps, before each pair of trials. Above the dotted line it would press. The fish gets no warning when the rim changes.</p>
+<div class="box58">
+<div class="key58"><span>Adaptive</span><span>Lifetime</span><span>Recent</span></div>
+<svg id="forecast58" viewBox="0 0 360 164" role="img" aria-label="Estimated benefit of pressing over 64 trial pairs"></svg>
+<p id="shiftResult58" aria-live="polite"></p>
+<details><summary>Which memories matter?</summary>
+<p>The adaptive model uses more recent evidence when it predicts outcomes better. The other two use all trials equally or fade old evidence at a fixed rate. Use Trial series above to change all three histories.</p>
+<p>Across 128 series, recent evidence alone adapted fastest after reversal. Lifetime memory gave the most accurate probabilities on steady rims. These trials give fish far more practice than they get in the sea.</p></details>
+</div>
+<div id="live58" hidden><h3>Your builders</h3><p id="status58"></p><button id="follow58">Follow a fish →</button></div>
+<p>In the sea, each grazer learns from its own grips and trials. Start a school uses the selected course with all 32 lessons. Each grazer gets a private copy of the five starting weights. You can also choose fresh eyes. The live rim may lack material, and neighbours can move shells.</p>
+<div class="row"><button id="missing58">Try the missing shell →</button><a href="https://github.com/ssullivan/colony/blob/main/SHELL-SCHOOL.md">Read the results ↗</a></div>
 </div>
 <div id="nest56" hidden>
 <div class="row"><h3>Change the nest</h3><button id="build56" class="primary">Set up nesting fish →</button></div>
@@ -2020,7 +2069,10 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="pulse">Remember deliveries</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption" id="founderOption58" hidden>Shell vision <select id="founder58"><option value="fresh">Fresh eyes</option><option value="school">Shell lessons</option><option value="mixed">Mixed lessons</option></select></label>
+<label class="startOption" id="adaptOption58" hidden><input id="adapt58" type="checkbox"> Adapt to recent outcomes</label>
+<label class="startOption" id="shiftOption58" hidden><input id="shift58" type="checkbox"> Change rim behavior every 360 ticks</label>
 <label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
 <label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="learn">Silvers · Six cells</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
 <p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
@@ -2091,7 +2143,11 @@
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
-<script src="nests.js?v=57"></script>
+<script src="adaptive-effects.js?v=58"></script>
+<script src="agency.js?v=58"></script>
+<script src="shell-school.js?v=58"></script>
+<script src="school-ui.js?v=58"></script>
+<script src="nests.js?v=58"></script>
 <script src="nest-practice.js?v=57"></script>
 <script src="nest-ui.js?v=57"></script>
 <script src="shoal.js?v=56"></script>
@@ -2123,8 +2179,8 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=56"></script>
-<script src="deck.js?v=57"></script>
+<script src="aquarium.js?v=58"></script>
+<script src="deck.js?v=58"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2162,6 +2218,6 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=57"></script>
-<script src="app.js?v=57"></script>
+<script src="language-ui.js?v=58"></script>
+<script src="app.js?v=58"></script>
 </html>
