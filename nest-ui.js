@@ -2,9 +2,15 @@
 const NestView=(()=>{
  const $=id=>document.getElementById(id),tau=Math.PI*2
  let replay,frame=0,playing=false,last=0,animation
- function shell(g,x,y,angle,size,color){
+ function shell(g,x,y,angle,size,color,stone=false){
   g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size)
   g.fillStyle=color;g.strokeStyle='#092b37';g.lineWidth=.12
+  if(stone){
+   g.fillStyle=color==='#c2f9de'?color:'#8cb9dc'
+   g.beginPath();g.ellipse(0,0,1,.78,0,0,tau);g.fill();g.stroke()
+   g.fillStyle='#dcf8ffb8';g.beginPath();g.ellipse(-.2,-.31,.46,.16,-.19,0,tau);g.fill()
+   g.restore();return
+  }
   g.beginPath();g.moveTo(0,.8)
   g.lineTo(-.92,-.25)
   for(let k=0;k<5;k++)g.quadraticCurveTo(-.75+.38*k,-1.22+.18*Math.abs(k-2),-.57+.38*k,-.78+.17*Math.abs(k-1.5))
@@ -168,6 +174,7 @@ const NestView=(()=>{
   if(s){
    const carriers=p.cells.filter(c=>c.nest.load!=null)
    $('census56').textContent=p.basin.name+' · '+carriers.length+' carrying now · '+s.placed+' placed · '+s.finished+' shelters built · '+s.sites.filter(b=>b.until>p.t).length+' active.'
+   if(s.materials)$('census56').textContent+=' Builders placed '+s.materials.placed+' pebbles.'
    if(s.wash)$('census56').textContent+=' Surges moved '+s.wash.swept+' pieces.'
    if(s.observations)$('census56').textContent+=' Looking changed '+s.observations.changed+' of '+s.observations.looks+' decisions compared with deliveries alone.'
    $('log56').replaceChildren()

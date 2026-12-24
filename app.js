@@ -73,7 +73,7 @@ function configureColumn(mode,fresh=false){
      const rule=$('nestRule56').value
      if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
       rule==='agency'&&$('founder58').value!=='fresh'?Agency.pack(ShellSchool.train(56321,32,$('founder58').value==='mixed')):null,
-      {adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
+      {materials:$('stone59').checked&&['pulse','map','glance'].includes(rule),adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
      const diet=$('webRule54').value
      const shoal=['shoal',...Shoal.modes].includes(diet)?diet:false
      if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
@@ -558,6 +558,7 @@ $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
  $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
+ $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
  $('surgeOption57').hidden=$('nestRule56').value==='off'
  $('webNote54').hidden=$('webRule54').value==='draw'
  $('terms53').hidden=$('life38').value!=='long'
@@ -579,6 +580,7 @@ $('reset').onclick=()=>{
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('nestRule56').value=p.nests?.mode??'off'
+ $('stone59').checked=!!p.nests?.materials
  $('surge57').checked=!!p.nests?.wash
  $('adapt58').checked=!!p.nests?.policy?.adaptive
  $('shift58').checked=p.nests?.policy?.shiftStart!=null

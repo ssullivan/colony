@@ -567,7 +567,17 @@ function makeAquarium(canvas){
  const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  // A ridged valve, hinged at the narrow end. Held shells use the same
  // body transform as the mouth, including the phone scale correction.
- function valve(point,placed){
+ function valve(point,placed,stone=false){
+  if(stone){
+   const tint=placed?[.58,.94,.84]:[.5,.73,.89],top=point(.45,-.3,-1.85),base=point(-.5,0,1.55)
+   const rim=i=>point(3.6*Math.cos(i*TAU/8),2.85*Math.sin(i*TAU/8),.25*Math.cos(i*3))
+   for(let j=0;j<8;j++){
+    const a=rim(j),b=rim(j+1)
+    tri(moving,top,a,b,tint,.95+.19*Math.cos(j+1))
+    tri(moving,base,b,a,tint,.58)
+   }
+   return
+  }
   const tint=placed?[.67,1,.84]:[1,.76,.43]
   const hinge=point(-2.7,0,.3),top=point(.5,0,-2)
   let prev=point(-1,-3.25,0)
@@ -581,6 +591,15 @@ function makeAquarium(canvas){
  }
  function shelves(pool){
   for(const b of pool.nests.sites){
+   if(pool.nests.kelp){
+    for(let j=0;j<20;j++){
+     const a=Builder.gate(pool.t)-1.44+2.88*j/19
+     const leaf=(r,d,h)=>[b.x+r*Math.cos(a+d),b.y+r*Math.sin(a+d),b.z*3+h]
+     const root=leaf(18,0,2),tip=leaf(45+.9*Math.cos(j),.06,-8+3*Math.cos(j))
+     const l=leaf(33,-.087,-5),r=leaf(33,.087,-4),color=[.14,.49+.09*Math.cos(j),.38]
+     tri(moving,root,l,r,color,.82);tri(moving,tip,r,l,color,1.12)
+    }
+   }
    const active=b.until>pool.t,tint=active?[.49,1,.78]:[.16,.55,.48]
    const edge=(i,r)=>[b.x+r*Math.cos(i*TAU/24),b.y+r*Math.sin(i*TAU/24),b.z*3+2+Math.cos(i*Math.PI)]
    for(let j=0;j<24;j++){
@@ -592,8 +611,8 @@ function makeAquarium(canvas){
   for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
    const a=2.4*j,u=Math.cos(a),v=Math.sin(a)
    const size=o.size??1
-   valve((x,y,z)=>[o.x+size*(x*u-y*v),o.y+size*(x*v+y*u),o.z*3+size*z],o.bed!=null)
-   vertex(pts,[o.x,o.y,o.z*3-1.5],o.bed==null?[1,.83,.51]:[.72,1,.88],3.8)
+   valve((x,y,z)=>[o.x+size*(x*u-y*v),o.y+size*(x*v+y*u),o.z*3+size*z],o.bed!=null,o.stone)
+   vertex(pts,[o.x,o.y,o.z*3-1.5],o.bed==null?(o.stone?[.68,.83,1]:[1,.83,.51]):[.72,1,.88],3.8)
   }
  }
  function fish(c,p,chosen,pose){
@@ -635,7 +654,7 @@ function makeAquarium(canvas){
   }
   if(c.nest?.load!=null){
    const size=p.nests.objects[c.nest.load].size??1
-   valve((x,y,z)=>pt(13+x*size,y*size,z*size),false)
+   valve((x,y,z)=>pt(13+x*size,y*size,z*size),false,p.nests.objects[c.nest.load].stone)
   }
   // Narrow edges have a stable thickness even when viewed end-on.
   function ray(from,to,width,col){
@@ -1120,6 +1139,15 @@ function simpleAquarium(canvas){
    })
    if(pool.nests){
     for(const b of pool.nests.sites){
+     if(pool.nests.kelp)for(let j=0;j<20;j++){
+      const a=Builder.gate(pool.t)-1.44+2.88*j/19
+      g.beginPath()
+      for(const [r,d] of [[18,0],[33,-.087],[45,.06],[33,.087]]){
+       const pt=pose.project({x:b.x+r*Math.cos(a+d),y:b.y+r*Math.sin(a+d),z:b.z-1})
+       g.lineTo(pt.x,pt.y)
+      }
+      g.fillStyle=j%2?'#308366bb':'#4a9b79bb';g.fill()
+     }
      g.beginPath()
      for(let j=0;j<=24;j++){
       const pt=pose.project({x:b.x+15*Math.cos(j*TAU/24),y:b.y+15*Math.sin(j*TAU/24),z:b.z})
@@ -1129,7 +1157,7 @@ function simpleAquarium(canvas){
     }
     for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
      const pt=pose.project(o)
-     NestView.shell(g,pt.x,pt.y,j*2.4,Math.max(2,3.3*pose.sx*(o.size??1)),o.bed!=null?'#c2f9de':'#ffcf90')
+     NestView.shell(g,pt.x,pt.y,j*2.4,Math.max(2,3.3*pose.sx*(o.size??1)),o.bed!=null?'#c2f9de':'#ffcf90',o.stone)
     }
    }
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project)
@@ -1207,7 +1235,7 @@ function simpleAquarium(canvas){
     Forage.jet(c,(x,y,z,r)=>{g.beginPath();g.arc(x,z,.56*r,0,TAU);g.fill()})
     g.fillStyle='#0a3240'
    }
-   if(c.nest?.load!=null)NestView.shell(g,12,0,1.57,3.6*(pool.nests.objects[c.nest.load].size??1),'#ffcf90')
+   if(c.nest?.load!=null)NestView.shell(g,12,0,1.57,3.6*(pool.nests.objects[c.nest.load].size??1),'#ffcf90',pool.nests.objects[c.nest.load].stone)
    if(c.body||pool.relearning){
     const open=mouthOpening(c,pool.relearning?Forage.gape(c):0)
     g.beginPath();g.moveTo(7,.7);g.lineTo(10,-.5*open);g.lineTo(10,.5+2*open);g.fill()

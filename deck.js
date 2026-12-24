@@ -165,6 +165,19 @@ function setupDeck(){
   const m=c.nest
   $('work56').hidden=!m||c.hunter
   if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
+  if(m&&p.nests.materials){
+   const item=m.load==null?'':p.nests.objects[m.load].stone?'Carrying a pebble. ':'Carrying a shell. '
+   $('work56').textContent=item+m.placed+' pieces placed · '+m.success+' shelters. '
+   if(m.recall){
+    const {prior,visible,amount}=m.recall
+    $('work56').textContent+='Last return · remembered '+prior.toFixed(1)+', saw '+visible.toFixed(1)+' before delivery, estimated '+amount.toFixed(1)+' after.'
+   }
+  }
+  if(m?.builder){
+   const f=m.builder.focus
+   $('work56').textContent+=' '+(f?.age?'Searching for a '+(f.stone?'pebble':'shell')+' last seen '+f.age+' strokes ago. ':'')+
+    m.builder.seenAgain+' reacquired · '+m.builder.trials+' brace lessons.'
+  }
   if(m?.cause){
    const q=m.cause
    $('work56').textContent=m.placed+' placed · '+q.eye.lessons+' grips · '+q.press[0]+' press trials · '+q.wait[0]+' wait trials. '+

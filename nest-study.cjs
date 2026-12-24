@@ -18,8 +18,8 @@ function audit(p){
  assert.equal(s.placed,s.attempts+s.skips)
  assert(s.finished<=s.attempts+(s.policy?.heldWithout??0)&&s.drops>=s.placed+s.spills)
 }
-function run(seed,mode,wash=false,genome=null){
- const w=N.enable(F.enable(setup(seed,'long'),{flexible:false}),mode,wash,genome)
+function run(seed,mode,wash=false,genome=null,options={}){
+ const w=N.enable(F.enable(setup(seed,'long'),{flexible:false}),mode,wash,genome,options)
  const initial=new Set(w.basins.flatMap(p=>p.cells.filter(c=>!c.hunter)))
  const error=[0,0,0],builders=new Set(),returns=new Set()
  let adults=0
