@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Second Look</title>
+<title>Colony · Body Language</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=47">
+<link rel="stylesheet" href="language.css?v=48">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>47 &nbsp; / &nbsp; A Second Look</small><h1>Did that<br><em>hurt?</em></em></h1><button class="listen21 lookLink">Watch a reaction →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>48 &nbsp; / &nbsp; Body Language</small><h1>Who was<br><em>stung?</em></h1><button class="listen21 finLink">Read the tails →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 47</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A Second <em>Look</em></h2>
+<div class="row"><small id="version21">Colony · 48</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">Body <em>Language</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="tails48">Tail types</button>
 <button data-page="look47">Second look</button>
 <button data-page="ripple46">Startle</button>
 <button data-page="faces45">Recognition</button>
@@ -418,6 +419,37 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="tails48" hidden>
+<div id="early48" hidden><p>Choose a Combined sea with a local body map and a living grazer to try this experiment.</p><button id="setup48">Set up a sea →</button></div>
+<div id="ready48">
+<div class="row"><h3>Two strangers, one gesture</h3><select id="fish48" aria-label="Grazer to copy"></select></div>
+<p>Your grazer watched two neighbors touch Rose. Now two copies of the grazer see strangers curl beside Ice. Only one test colony stings.</p>
+<div id="lesson48"></div>
+<div class="row" id="poses48"><button id="held48" aria-pressed="true">Held curl</button><button id="brief48" aria-pressed="false">Brief curl</button><button id="reveal48">Reveal</button></div>
+<div id="pair48" aria-live="polite"></div>
+<div class="row"><select id="rule48" aria-label="Rule for interpreting tails"></select><button id="change48" aria-pressed="false">Change sea</button></div>
+<div class="row"><button id="swap48" aria-pressed="false">Swap memories</button><label><input type="checkbox" id="unchecked48"> Skip checks</label></div>
+<p id="note48"></p>
+<details><summary>What did we change?</summary>
+<p>The same two teachers visit stinging Rose in each training session. One straightens immediately after the first stroke of pain and holds a harmless startle. The other does the opposite. Change sea reverses which tail has each response. The memory swap exchanges only the two learned associations.</p>
+<p>Each test uses a fresh copy of one trained pupil and a new neighbor. We change whether Ice stings between the copies to produce identical gestures through the normal reflexes. The observer never sees the chemistry. Reveal shows the answer to you.</p>
+<p>The bars predict skin pain. Above 0.18 the grazer skips Ice. Skip checks removes the pupil’s own Rose touches. This lab resets discomfort and habituation between demonstrations. The living sea remains unchanged.</p>
+</details>
+<div id="live48"><h3>In the live sea</h3>
+<p id="setupNote48"></p>
+<div class="row"><select id="mode48" aria-label="Live rule for interpreting tails"></select><button id="apply48" class="primary">Apply to all basins</button></div>
+<p id="status48"></p><div id="learning48"></div><p id="last48"></p>
+</div></div>
+<details id="study48" hidden><summary>Do the two populations learn from each other?</summary>
+<p id="finding48">For neighbors with a different tail, learning separate associations lowered prediction error from 0.513 with pooled lessons to 0.233. Staying neutral scored 0.250. Only 83 of 812 sightings had a relevant lesson. Survival differences remained uncertain.</p>
+<div class="row"><select id="seed48" aria-label="Which sea"></select><select id="group48" aria-label="Whose reactions"><option value="same">Same tail</option><option value="other" selected>Other tail</option></select></div>
+<div id="loss48"></div>
+<p id="caption48"></p>
+<table><thead><tr><th>Rule</th><th>Stings</th><th>Energy</th><th>Alive</th></tr></thead><tbody id="rows48"></tbody></table>
+<p>Stings, direct anemone energy and survival per founding grazer over 900 ticks. Each rule steers its own copy of the same sea. <a href="dialect-results.json">All 64 runs ↗</a></p>
+</details>
+<div class="row"><button id="prior47">Take a second look →</button><button id="rippleLink48">Send a ripple →</button></div>
 </div>
 <div id="look47" hidden>
 <div id="early47" hidden><p>Choose a Combined sea with a local body map and a living grazer for this test.</p><button id="setup47">Set up a sea →</button></div>
@@ -1595,6 +1627,7 @@
 <label class="startOption">Ripple sense <select id="sense46"><option value="off">Off</option></select></label>
 <label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
 <label id="setupLook47" class="startOption" hidden>Read a recoil <select id="policy47"><option value="off">Off</option></select></label>
+<label id="setupTail48" class="startOption" hidden>Two tail types <select id="tailsRule48"><option value="off">Off</option></select></label>
 <label class="startOption">Anemone layout <select id="habitat45"><option value="scattered">Scattered</option><option value="garden">Gardens</option></select></label>
 <label class="startOption">Anemone colors <select id="season44"><option value="steady">Stable</option><option value="season">Seasonal</option></select></label>
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
@@ -1659,11 +1692,12 @@
 <script src="warning.js?v=40"></script>
 <script src="markings.js?v=45"></script>
 <script src="thickets.js?v=45"></script>
-<script src="mirror.js?v=47"></script>
-<script src="turnover.js?v=47"></script>
-<script src="anemones.js?v=47"></script>
+<script src="dialect.js?v=48"></script>
+<script src="mirror.js?v=48"></script>
+<script src="turnover.js?v=48"></script>
+<script src="anemones.js?v=48"></script>
 <script src="lateral.js?v=46"></script>
-<script src="pond.js?v=46"></script>
+<script src="pond.js?v=48"></script>
 <script src="passage.js?v=42"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -1690,7 +1724,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=46"></script>
+<script src="aquarium.js?v=48"></script>
 <script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -1712,8 +1746,10 @@
 <script src="markings-ui.js?v=45"></script>
 <script src="lateral-trial.js?v=46"></script>
 <script src="lateral-ui.js?v=46"></script>
-<script src="mirror-trial.js?v=47"></script>
-<script src="mirror-ui.js?v=47"></script>
-<script src="language-ui.js?v=47"></script>
-<script src="app.js?v=47"></script>
+<script src="mirror-trial.js?v=48"></script>
+<script src="mirror-ui.js?v=48"></script>
+<script src="dialect-trial.js?v=48"></script>
+<script src="dialect-ui.js?v=48"></script>
+<script src="language-ui.js?v=48"></script>
+<script src="app.js?v=48"></script>
 </html>

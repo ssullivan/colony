@@ -78,6 +78,6 @@ const LookTrial=(()=>{
   if(swap&&m)m.bins=m.bins.slice(2).concat(m.bins.slice(0,2))
   return Object.keys(I.modes).map(mode=>test(p,mode,hurt,hidden,mask))
  }
- return {train,test,compare}
+ return {train,test,compare,reset,frame,action}
 })()
 if(typeof module!=='undefined')module.exports=LookTrial

@@ -43,7 +43,8 @@ const LookView=(()=>{
   const s=p.anemones,mode=s?.mirror,m=fish.anemone?.context.mirror
   $('mode47').value=mode||'motion'
   $('setupNote47').textContent='This turns on recognition and keeps your current ripple sense, adding one if needed. '+
-   (s?'Existing colonies and their timing stay in place.':'It also adds 12 gardens per basin with stinging colors that change every 450 ticks.')
+   (s?'Existing colonies and their timing stay in place.':'It also adds 12 gardens per basin with stinging colors that change every 450 ticks.')+
+   (s?.fins?' Two tail types are active. Choosing another rule here turns them off.':'')
   $('status47').textContent=mode?I.modes[mode]+' · Grazer #'+fish.id+' has '+(m?.samples??0)+' personal examples and '+
    (m?.watched??0)+' observed curls. It missed '+(m?.lost??0)+' follow-up views.':'Second looks are off.'
   $('learned47').replaceChildren();$('last47').textContent=''
@@ -56,7 +57,7 @@ const LookView=(()=>{
   if(m.last){
    const e=m.last,r=e.scores[e.mode]
    $('last47').textContent='Last sighting · '+Anemones.names[e.k]+' · '+(e.held==null?'Lost sight':e.held?'Held curl':'Brief curl')+
-    (e.ripple?' with a snap.':' without a snap.')+' The warning strength was '+r.value.toFixed(2)+' before updating the color memory.'
+    (e.ripple?' with a snap.':' without a snap.')+' The body memory estimated '+r.value.toFixed(2)+(s.fins?' before the tail rule.':' before updating the color memory.')
   }
  }
  function select(){

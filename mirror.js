@@ -3,6 +3,7 @@
 // Learn from the onset of a curl in one's own body. For a neighbor,
 // only two visible poses and the viewer's own pressure sense are inputs.
 const Mirror=(()=>{
+ const D=typeof module==='undefined'?Dialect:require('./dialect')
  const modes={delay:'Wait only',body:'Any curl',pulse:'Ripple only',motion:'Second look',both:'Motion + ripple'}
  const zero=()=>({n:0,hits:0})
  function memory(){
@@ -15,6 +16,7 @@ const Mirror=(()=>{
    if(mode!=='off'&&(!p.lateral||s?.mode!=='faces'))throw Error('Enable recognition and ripple sense first')
    if(!s)continue
    delete s.follow
+   if(mode!=='motion')delete s.fins
    if(mode==='off')delete s.mirror
    else s.mirror=mode
    for(const c of p.cells){
@@ -31,14 +33,17 @@ const Mirror=(()=>{
   const b=m.bins[Number(held)*2+Number(ripple)]
   b.n++;b.hits+=Number(ache);m.samples++
  }
- function learn(c,previous,awake){
+ function learn(c,previous,awake,tail){
   const ctx=c.anemone.context
   if(!awake){if(ctx.mirror)ctx.mirror.pending=null;return}
   const held=c.anemone.bend===1
   if(!held&&!ctx.mirror?.pending)return
   const m=ctx.mirror??=memory()
   const a=m.pending
-  if(a&&a.age+1===c.age)remember(m,held,a.ripple,a.ache)
+  if(a&&a.age+1===c.age){
+   remember(m,held,a.ripple,a.ache)
+   if(tail!=null)D.own(ctx,tail,held,a.ache)
+  }
   m.pending=held&&previous<1?{age:c.age,ripple:snap(c),ache:c.lateral.skin>.15}:null
  }
  // A prior of one ordinary warning. Missing sight is not evidence of

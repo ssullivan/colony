@@ -687,13 +687,23 @@ function makeAquarium(canvas){
     }
    }
   }
+  const finType=!hunter&&p.anemones?.fins?c.anemone.fin.tail:null
   const tail=5.7+c.g[0]*3.4
   const swing=power*.65*Math.sin(phase-2.1)
   for(const sign of [-1,1]){
-   const ridge=pt(-13.3,0,sign*1.2),fork=pt(-19,swing,0)
-   const outline=[ridge,pt(-17,0,sign*tail*.44),pt(-21,swing,sign*tail*.85),
+   const ridge=pt(-13.3,0,sign*1.2),fork=pt(finType===0?-17:-19,swing,0)
+   // A rounded web and a deeply divided fin ride the same backbone.
+   const outline=finType===1?[ridge,pt(-17,0,sign*tail*.52),pt(-20,swing,sign*tail*.86),
+    pt(-23,1.3*swing,sign*tail*.83),pt(-25,1.45*swing,sign*tail*.63),
+    pt(-26,1.55*swing,sign*tail*.36),pt(-26.5,1.6*swing,0)]:
+    [ridge,pt(-17,0,sign*tail*.44),pt(-21,swing,sign*tail*.85),
     pt(-25,1.5*swing,sign*tail),pt(-23,swing,sign*tail*.64),pt(-21,swing,sign*tail*.27),fork]
    fin(pt(-15,0,0),outline,1.08)
+   if(finType!=null&&detail)for(let j=2;j<outline.length;j++){
+    const root=pt(-15,0,0),edge=outline[j]
+    const mid=edge.map((x,i)=>root[i]+.8*(x-root[i]))
+    ray(mid,edge,.18,[1,.82,.43])
+   }
    const root=pt(2.5,sign*width*6.3,1.5)
    const span=sign*(9+c.g[2]*5)
    const tip=pt(-9,span,finLift+1.3)
@@ -1076,7 +1086,15 @@ function simpleAquarium(canvas){
    const recoil=bodyBend(c,pool)
    g.save()
    if(recoil){g.translate(-6,0);g.rotate((c.id%2?1:-1)*recoil*1.08);g.translate(6,0)}
-   g.beginPath();g.moveTo(-6,0);g.lineTo(-20,-6+flap);g.lineTo(-16,flap);g.lineTo(-20,6+flap);g.fill()
+   g.beginPath();g.moveTo(-6,0)
+   const finType=!hunter&&pool.anemones?.fins?c.anemone.fin.tail:null
+   if(finType===1){
+    g.quadraticCurveTo(-19,-12+flap,-21,-4+flap)
+    g.quadraticCurveTo(-25,12+flap,-14,5+flap)
+   }else{
+    g.lineTo(-20,-6+flap);g.lineTo(finType===0?-13:-16,flap);g.lineTo(-20,6+flap)
+   }
+   g.fill()
    g.restore()
    g.beginPath();g.moveTo(2,0);g.lineTo(-7,7+flap*.4);g.lineTo(-4,1);g.fillStyle='#ffffff65';g.fill()
    if(c.body){

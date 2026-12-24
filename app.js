@@ -74,6 +74,7 @@ function configureColumn(mode,fresh=false){
     if($('sense46').value!=='off')Lateral.enable(strait,$('sense46').value)
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
     if(p.lateral&&p.anemones?.mode==='faces'&&p.pain.mode==='local')Mirror.enable(strait,$('policy47').value)
+    if(p.anemones?.mirror==='motion'&&$('tailsRule48').value!=='off')Dialect.enable(strait,$('tailsRule48').value)
     if(p.anemones&&$('habitat45').value==='garden')Thickets.plant(strait)
     if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
     if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
@@ -528,9 +529,10 @@ for(const button of $('speeds').children){
 $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
-for(const id of ['choice43','sense46','pain38'])$(id).addEventListener('change',options38)
+for(const id of ['choice43','sense46','pain38','policy47'])$(id).addEventListener('change',options38)
 function options38(){
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
+ $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'
  $('settings38').hidden=$('regime').value!=='column'||$('system21').value!=='combined'
 }
 $('regime').addEventListener('change',options38)
@@ -544,6 +546,7 @@ $('reset').onclick=()=>{
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'
+ $('tailsRule48').value=p.anemones?.fins?.mode??'off'
  $('policy47').value=p.anemones?.mirror??'off'
  $('choice43').value=p.anemones?.mode??'off'
  $('habitat45').value=p.anemones?.hubs?'garden':'scattered'

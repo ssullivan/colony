@@ -3,6 +3,7 @@
 // A local cue predicts the next touch. The hidden polarity is consulted
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
+ const D=typeof module==='undefined'?Dialect:require('./dialect')
  const M=typeof module==='undefined'?Markings:require('./markings')
  const R=typeof module==='undefined'?Turnover:require('./turnover')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
@@ -49,7 +50,7 @@ const Anemones=(()=>{
    if(!p.pain||!p.pursuit)throw Error('Enable combined steering and body map first')
    if(p.anemones){
     p.anemones.mode=mode
-    if(mode!=='faces'){delete p.anemones.mirror;delete p.anemones.follow}
+    if(mode!=='faces'){delete p.anemones.mirror;delete p.anemones.follow;delete p.anemones.fins}
     continue
    }
    const rand=random('polyp/'+p.seed),beds=[]
@@ -116,7 +117,7 @@ const Anemones=(()=>{
  function contact(p,c,a){
   if(c.hunter)return
   const m=c.anemone,sys=p.anemones
-  if(!p.memory&&(m.context.samples[0]||m.context.recent||m.context.mirror))m.context=A.hatch()
+  if(!p.memory&&(m.context.samples[0]||m.context.recent||m.context.mirror||m.context.dialect))m.context=A.hatch()
   if(a.polyp)m.turns++
   if(a.declined)m.declines++
   for(const o of nearby(sys.beds,c)){
@@ -141,6 +142,7 @@ const Anemones=(()=>{
     A.learn(m.context,r,delta)
     if(fast){
      const pulse=Math.max(...delta)
+     if(sys.fins)D.touch(m.context,r.x.shape,pulse,c.age+1)
      if(sys.mirror)(m.checked??=[])[r.x.shape]=c.age+1
      if(M.modes[sys.mode])M.check(m.context,r.x.shape,pulse,c.age+1)
      R.update(m.context,r.x.shape,base,pulse,false,recall(m.context,r.x).risk)

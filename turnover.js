@@ -3,6 +3,7 @@
 // Hidden colony chemistry, retinal observations and the private learner
 // are separate. Neither the tide clock nor the color key enters a learner.
 const Turnover=(()=>{
+ const D=typeof module==='undefined'?Dialect:require('./dialect')
  const I=typeof module==='undefined'?Mirror:require('./mirror')
  const M=typeof module==='undefined'?Markings:require('./markings')
  const S=typeof module==='undefined'?Social:require('./social')
@@ -86,9 +87,10 @@ const Turnover=(()=>{
   if(follow)delete s.follow
   for(const c of p.cells){
    const a=actions.get(c),previous=c.anemone.bend||0
-   if(a?.withdraw||a?.startled)c.anemone.bend=1
+   if(s.fins&&!c.hunter)D.posture(c,a)
+   else if(a?.withdraw||a?.startled)c.anemone.bend=1
    else if(c.anemone.bend)c.anemone.bend=Math.max(0,c.anemone.bend-.25)
-   if(mirror&&!c.hunter)I.learn(c,previous,learning&&a&&!a.integration.next.asleep)
+   if(mirror&&!c.hunter)I.learn(c,previous,learning&&a&&!a.integration.next.asleep,s.fins?c.anemone.fin.tail:undefined)
   }
   const old=s.tracks
   if(old?.length)s.tracks=[]
@@ -101,7 +103,8 @@ const Turnover=(()=>{
    if((ctx.recent?.[k]??null)!==tr.previous||c.anemone.checked?.[k]===c.age)continue
    const fish=p.cells.find(v=>v.id===tr.neighbor)
    const held=fish&&sight(p,c,fish,a)?fish.anemone.bend===1:null
-   const level=I.record(ctx,mirror,held,tr.ripple,k,c.age)
+   const body=I.record(ctx,mirror,held,tr.ripple,k,c.age)
+   const level=s.fins?D.read(ctx,s.fins.mode,tr.tail,held,k,c.age):body
    const base=N.recall(ctx,N.features(c,k,p.plumes.mode==='blind')).risk
    const gain=M.watch(ctx,s.mode,tr.mark,k,true,c.age,S.traits(c))
    update(ctx,k,base,level,true,base,gain)
@@ -115,7 +118,9 @@ const Turnover=(()=>{
    const base=N.recall(ctx,N.features(c,k,p.plumes.mode==='blind')).risk
    const bent=fish.anemone.bend===1
    if(mirror&&bent){
-    ;(s.follow??=[]).push({...trace,mark:M.pattern(fish.id),ripple:I.snap(c),age:c.age,previous:ctx.recent?.[k]??null})
+    const next={...trace,mark:M.pattern(fish.id),ripple:I.snap(c),age:c.age,previous:ctx.recent?.[k]??null}
+    if(s.fins)next.tail=fish.anemone.fin.tail
+    ;(s.follow??=[]).push(next)
     continue
    }
    const gain=M.modes[s.mode]?M.watch(ctx,s.mode,M.pattern(fish.id),k,bent,c.age,S.traits(c)):1

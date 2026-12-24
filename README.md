@@ -1,4 +1,4 @@
-# Colony · A Second Look
+# Colony · Body Language
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Body Language · v48
+
+[Read the tails](https://ssullivan.github.io/colony/#tails). A forked tail and a fan tail hold the same curl. Only one of the two test colonies stings. Choose **Reveal**, then **Change sea** or **Swap memories**.
+
+For neighbors from the other population, learning the two associations separately reduced prediction error from **0.513 to 0.233** across 16 seas. A neutral guess scored 0.250. Only 83 of 812 sightings had relevant prior evidence. Survival differences remained uncertain. [Read the study](BODY-LANGUAGE.md).
+
+Choose **Learn by tail** and **Apply to all basins** to try the optional populations in a live Combined sea.
 
 ## A Second Look · v47
 
