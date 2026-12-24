@@ -613,3 +613,27 @@
  #languageLab #faces45 h3{font-size:21px;margin:6px 0}
  #study45 table,#pair45 article,#pair45 small{font-size:12px}
 }
+
+#ripple46 .row{margin:12px 0;gap:7px}
+#tank46,#live46{border-radius:17px;border:1px solid #37606c;background:#051e29;overflow:hidden}
+#scene46{display:block;width:100%;max-height:190px;background:radial-gradient(ellipse at 70% -50%,#258284,transparent 85%),linear-gradient(#114959,#062130)}
+#prompt46{text-align:center;font:16px Georgia;color:#ddfef1;padding:8px}
+#chart46{padding:0 15px 9px}
+.meter46{display:grid;grid-template-columns:74px 1fr 56px;gap:8px;align-items:center;font:14px Arial;margin:10px 0;color:#cae9e1}
+.meter46>div{background:#284553;position:relative;height:7px;border-radius:5px}
+.meter46 b{display:block;height:100%;border-radius:5px}
+.meter46 i{position:absolute;width:2px;height:15px;top:-4px;background:#fff}
+.meter46 span:last-child{text-align:right}
+#live46{margin:18px 0;padding:2px 15px}
+#ripple46 details{margin-top:15px;border-top:1px solid #365763;padding-top:14px}
+#ripple46 summary{cursor:pointer;color:#adf7ce}
+#study46 table{width:100%;text-align:right;color:#c1eddc;border-collapse:collapse;font:14px Arial}
+#study46 :is(td,th){padding:10px 1px;border-bottom:1px solid #365763}
+#study46 :is(td,th):first-child{text-align:left}
+@media(max-width:540px){
+ #languageLab #ripple46 :is(button,select){padding:8px 10px}
+ #languageLab #ripple46 h3{font-size:21px;margin:6px 0}
+ #study46 table{font-size:12px}
+ .meter46{font-size:13px;grid-template-columns:57px 1fr 48px}
+ #ripple46 #chart46{padding:0 11px 7px}
+}

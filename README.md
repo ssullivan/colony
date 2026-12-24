@@ -1,4 +1,4 @@
-# Colony · Familiar Faces
+# Colony · A Ripple in the Water
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Ripple in the Water · v46
+
+[Send a ripple](https://ssullivan.github.io/colony/#ripple). Send three snaps, then a surge of equal strength. Watch three copies of the same grazer respond. Try **Snap + sting** or let the water go quiet for 400 ticks.
+
+Grazers can now feel nearby tail strokes and closing anemones. They inherit a startle threshold and learn to quiet their reflex. In 16 seas, learning separate responses cut startles from **2.07 to 1.08 per grazer** compared with a fixed reflex. It also made body language easier to interpret, although the original sea still had the fewest misleading reactions. Survival gains were uncertain. [Read the results](A-RIPPLE-IN-THE-WATER.md).
+
+The ripple sense is optional in the Combined sea. You can enable it in the lab or choose a rule under Restart.
 
 ## Familiar Faces · v45
 

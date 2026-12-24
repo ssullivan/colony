@@ -81,7 +81,7 @@ const Turnover=(()=>{
   }
   for(const c of p.cells){
    const a=actions.get(c)
-   if(a?.withdraw)c.anemone.bend=1
+   if(a?.withdraw||a?.startled)c.anemone.bend=1
    else if(c.anemone.bend)c.anemone.bend=Math.max(0,c.anemone.bend-.25)
   }
   const old=s.tracks

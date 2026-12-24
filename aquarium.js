@@ -140,6 +140,28 @@ function thicketArms(pool,light,line){
  }
 }
 
+// Pulses spread out from a swimmer after an abrupt increase in thrust.
+// This short wake is a visual trace. Sensing uses the emission position.
+function tailWaves(pool,light,emit){
+ if(!pool.lateral)return
+ for(const c of pool.cells){
+  const elapsed=c.age+10-c.lateral.kick
+  if(elapsed>=8)continue
+  const n=light?12:22,r=5+3.8*elapsed
+  const u=Math.cos(c.a),v=Math.sin(c.a),x=c.x-14*u,y=c.y-14*v
+  for(let i=0;i<n;i++){
+   const theta=(i/(n-1)-.5)*3.8
+   const side=r*Math.sin(theta),behind=r*Math.cos(theta)
+   emit([x-u*behind-v*side,y-v*behind+u*side,c.z*3+.52*side],[.42,.86,.93],2.1,(8-elapsed)*.085)
+  }
+ }
+}
+function bodyBend(c,pool){
+ const old=pool.anemones&&Turnover.modes[pool.anemones.mode]?c.anemone?.bend||0:0
+ const startle=c.lateral?Math.min(1,Math.max(0,(c.lateral.next-c.age-5)/4)):0
+ return Math.max(old,startle)
+}
+
 // Suspension feeders retract after contact. A tiny fan of tips and
 // a central disc share the same geometry in both aquarium renderers.
 function reefBlooms(pool,light,emit){
@@ -540,7 +562,7 @@ function makeAquarium(canvas){
   // During withdrawal the backbone coils into a short circular arc.
   // Rotate each lateral section with its tangent, retaining arc length
   // and the attachment of every fin and body-map marker.
-  const recoil=p.anemones&&Turnover.modes[p.anemones.mode]?c.anemone?.bend||0:0
+  const recoil=bodyBend(c,p)
   const curl=recoil*(c.id%2?1:-1)*.068
   const bend=x=>x<0?Math.sin(phase+x*.12)*(.9+5.6*power)*(x/23)**2:0
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
@@ -841,6 +863,7 @@ function makeAquarium(canvas){
    rosettes(pool,(a,b,color)=>stalk(moving,a,b,1.1,mul(color,.49)),
     (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
    thicketArms(pool,light,(a,b,w)=>stalk(moving,a,b,w,[.13,.43,.43]))
+   tailWaves(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
    reefBlooms(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
    springMist(pool,light,(o,gain,r)=>{
     const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
@@ -1004,6 +1027,7 @@ function simpleAquarium(canvas){
     g.lineWidth=w;g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke()
    })
    g.restore()
+   tailWaves(pool,pose.light,(o,color,r,v)=>dot(groundPoint(o),r*.5,'rgba(107,219,237,'+v+')'))
    reefBlooms(pool,pose.light,(o,color,r,v)=>dot(groundPoint(o),r*.5,
     'rgba('+color.map(x=>Math.round(x*255)).join(',')+','+v+')'))
    springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
@@ -1049,7 +1073,7 @@ function simpleAquarium(canvas){
    }
    g.beginPath();g.ellipse(0,0,10,6,0,0,TAU);g.fill()
    const flap=c.imagine?.active?.arm===3?7*Math.sin(pool.t*1.12):Math.sin(c.stroke??pool.t*.3+c.id)*(1+4*(c.effort??.55))
-   const recoil=pool.anemones&&Turnover.modes[pool.anemones.mode]?c.anemone?.bend||0:0
+   const recoil=bodyBend(c,pool)
    g.save()
    if(recoil){g.translate(-6,0);g.rotate((c.id%2?1:-1)*recoil*1.08);g.translate(6,0)}
    g.beginPath();g.moveTo(-6,0);g.lineTo(-20,-6+flap);g.lineTo(-16,flap);g.lineTo(-20,6+flap);g.fill()

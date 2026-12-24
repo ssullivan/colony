@@ -27,6 +27,7 @@ const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt)
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
+const lateralLine=typeof module==='undefined'?(typeof Lateral==='undefined'?null:Lateral):require('./lateral')
 const seasonModel=typeof module==='undefined'?(typeof Turnover==='undefined'?null:Turnover):require('./turnover')
 const polyps=typeof module==='undefined'?(typeof Anemones==='undefined'?null:Anemones):require('./anemones')
 const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
@@ -366,6 +367,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
+ const vibration=p.lateral?lateralLine.read(p,c,nerves):null
  const hurt=p.pain?nociception.sense(p,c):null
  const warning=p.warning?warningSense.read(p,c,nerves,view):null
  if(hurt)nociception.project(c,hurt,nerves)
@@ -414,6 +416,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
  if(hurt)nociception.reflex(action,hurt)
+ if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
  if(p.ledges)world.ledges.motor(c,action)
  if(race||p.imagination){
@@ -504,6 +507,7 @@ function step(p){
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
+  if(p.lateral)lateralLine.commit(p,c,action)
   if(p.curiosity)curiosityModel.commit(p,c,action)
   if(p.personal)personalModel.commit(p,c,action)
   const energy=c.e
@@ -623,6 +627,7 @@ function step(p){
   if(p.pain)nociception.hatch(child,c)
   if(p.warning)warningSense.hatch(child)
   if(p.anemones)polyps.hatch(child)
+  if(p.lateral)lateralLine.hatch(p,child,c)
   if(p.curiosity)curiosityModel.hatch(p,child,c)
   if(p.personal)personalModel.hatch(child,p.personal.style)
   if(p.pursuit)pursuit.hatch(child)
@@ -690,6 +695,7 @@ function step(p){
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
  }
+ if(p.lateral)lateralLine.finish(p,socialActions)
  if(p.anemones&&p.social)seasonModel.finish(p,socialActions,polyps)
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)

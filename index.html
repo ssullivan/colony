@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Familiar Faces</title>
+<title>Colony · A Ripple in the Water</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=45">
+<link rel="stylesheet" href="language.css?v=46">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>45 &nbsp; / &nbsp; Familiar Faces</small><h1>Who can it<br><em>trust?</em></h1><button class="listen21 markLink">Meet the pair →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>46 &nbsp; / &nbsp; A Ripple in the Water</small><h1>Will it<br><em>flinch?</em></h1><button class="listen21 rippleLink">Send a ripple →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 45</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">Familiar <em>Faces</em></h2>
+<div class="row"><small id="version21">Colony · 46</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A Ripple in the <em>Water</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="ripple46">Startle</button>
 <button data-page="faces45">Recognition</button>
 <button data-page="tide44">Reversal</button>
 <button data-page="reef43">Anemones</button>
@@ -416,6 +417,61 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="ripple46" hidden>
+<div id="early46" hidden><p>Choose a Combined sea with a local body map and a living grazer for this experiment.</p><button id="setup46">Set up a sea →</button></div>
+<div id="ready46">
+<div class="row"><h3>Learning to stay calm</h3><select id="fish46" aria-label="Grazer to copy"></select></div>
+<p>Send an anemone <strong>snap</strong> three times, then try a tail <strong>surge</strong>. Both feel equally strong. Does a grazer that’s used to one still react to the other?</p>
+<div id="tank46">
+<svg id="scene46" viewBox="0 0 400 112" role="img" aria-label="A grazer beside an open anemone">
+<defs>
+<linearGradient id="skin46" x2="0" y2="1"><stop stop-color="#90fff1"/><stop offset=".45" stop-color="#1e99a1"/><stop offset=".89" stop-color="#a7f4d4"/><stop offset="1" stop-color="#ffda90"/></linearGradient>
+<linearGradient id="fin46"><stop stop-color="#ff995c"/><stop offset="1" stop-color="#ffeaa6"/></linearGradient>
+</defs>
+<g id="drift46" fill="#c4f7eb" opacity=".36"></g>
+<g id="press46" fill="none" stroke="#92f9e3" stroke-width="2" opacity=".8"><path d="M285 25Q254 52 285 87"/><path d="M270 15Q230 52 270 97" opacity=".7"/><path d="M255 7Q209 52 255 105" opacity=".35"/></g>
+<g id="petals46" transform="translate(333 56)"></g>
+<g id="fluke46" fill="url(#fin46)" transform="translate(367 56)"><path d="M20 0Q-7 -12 -45 -37Q-21 0 -45 37Q-7 12 20 0"/><path d="M0 -10Q45 -42 120 -17L120 14Q45 38 0 10Z" fill="url(#skin46)"/></g>
+<g transform="translate(146 55)">
+<g id="body46">
+<path d="M24 -11Q-4 -37 -30 -22L-19 -10 M18 11Q-17 39 -27 23L-20 12" fill="url(#fin46)"/>
+<path id="tail46" d="M-42 -2Q-64 -7 -89 -28Q-73 0 -89 28Q-64 7 -42 2" fill="url(#fin46)"/>
+<path d="M-55 -3Q13 -41 53 -5Q60 1 53 6Q8 33 -55 3Z" fill="url(#skin46)"/>
+<path d="M-36 -4Q-9 -16 18 -9" fill="none" stroke="#eaffdc" stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"/>
+<path d="M21 0Q-3 4 -8 20Q18 14 21 0" fill="#98ebd2"/>
+<path d="M30 -11Q19 0 30 11" fill="none" stroke="#226774" stroke-width="2"/>
+<circle cx="40" cy="-5" r="6" fill="#ffeaa6"/><circle cx="41" cy="-5" r="4" fill="#071e2c"/><circle cx="42" cy="-6" r="1.4" fill="#fff"/>
+<path id="ache46" d="M7 0L-3 -3L-1 2L-13 0" fill="none" stroke="#ff784b" stroke-width="3"/>
+</g></g>
+</svg>
+<div id="prompt46" role="status"></div>
+<div id="chart46" aria-live="polite"></div>
+</div>
+<div class="row"><button id="snap46" class="primary">Send snap</button><button id="surge46">Send surge</button><button id="clear46">Reset</button></div>
+<div class="row"><button id="pair46">Snap + sting</button><button id="wait46">Wait 400 ticks</button></div>
+<p id="hint46"></p>
+<details><summary>Inside the experiment</summary>
+<p>Three copies of the same grazer have the same inherited threshold, marked in white. One can quiet each vibration separately, one learns a single response to both, and one keeps its reflex fixed. The bars show the strength reaching the reflex on the last test. After a sting or a wait, they preview the next harmless snap.</p>
+<p>A harmless pulse strengthens inhibition. A simultaneous rise in skin pain weakens it, and the normal withdrawal takes priority. Try a harmless snap again after pairing it with a sting.</p>
+<p>The lab isolates this reflex with 12 ticks between pulses and resets discomfort after each test. It copies your selected grazer or starts near a threshold of 0.56. This leaves the living sea untouched.</p></details>
+<div id="live46"><h3>In the live sea</h3>
+<p>Sense nearby tail strokes in all three basins. Anemones also make a brief snap as they close. Add them in Recognition or Restart.</p>
+<div class="row"><select id="mode46" aria-label="Live ripple sense"></select><button id="apply46" class="primary">Enable in all basins</button></div>
+<p id="current46"></p>
+<div id="observed46" hidden><div id="memory46"></div><p id="record46"></p></div>
+</div>
+</div>
+<details id="study46" hidden><summary>What happened in 16 seas?</summary>
+<p id="finding46">Learning each rhythm separately cut startles from 2.07 to 1.08 per grazer compared with a fixed reflex. Survival differences were uncertain. Learning one response for both rhythms led to even fewer startles.</p>
+<div class="row"><label>Compare seas <select id="seed46"></select></label></div>
+<table><thead><tr><th>Sense</th><th>Flinches</th><th>Stings</th><th>Energy</th><th>Alive</th></tr></thead><tbody id="rows46"></tbody></table>
+<p>Each row shows pressure startles, stings, direct anemone energy and survival per founding grazer over 900 ticks. Every sea has gardens, seasonal changes and recognition.</p>
+<h3>How often did body language mislead?</h3>
+<div id="errors46"></div>
+<p id="reliable46">A recoil beside a safe colony looks like a warning. A calm visit to a stinging one looks like reassurance. The bars count both errors as a fraction of witnessed visits, averaged across seas. We count each reaction once even if several neighbors saw it. These scores use the hidden color key only after observation.</p><p><a href="temperament-results.json">All 64 runs ↗</a></p>
+</details>
+<div class="row"><button id="prior45">Meet the pair →</button><button id="body46link">Explore body map →</button></div>
 </div>
 <div id="faces45" hidden>
 <div id="early45" hidden><p>Choose a Combined sea with a local body map and a living grazer to try recognition.</p><button id="setup45">Set up a sea →</button></div>
@@ -1500,6 +1556,7 @@
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
+<label class="startOption">Ripple sense <select id="sense46"><option value="off">Off</option></select></label>
 <label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
 <label class="startOption">Anemone layout <select id="habitat45"><option value="scattered">Scattered</option><option value="garden">Gardens</option></select></label>
 <label class="startOption">Anemone colors <select id="season44"><option value="steady">Stable</option><option value="season">Seasonal</option></select></label>
@@ -1565,9 +1622,10 @@
 <script src="warning.js?v=40"></script>
 <script src="markings.js?v=45"></script>
 <script src="thickets.js?v=45"></script>
-<script src="turnover.js?v=45"></script>
+<script src="turnover.js?v=46"></script>
 <script src="anemones.js?v=45"></script>
-<script src="pond.js?v=44"></script>
+<script src="lateral.js?v=46"></script>
+<script src="pond.js?v=46"></script>
 <script src="passage.js?v=42"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -1594,7 +1652,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=45"></script>
+<script src="aquarium.js?v=46"></script>
 <script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -1614,6 +1672,8 @@
 <script src="tide-ui.js?v=44"></script>
 <script src="markings-trial.js?v=45"></script>
 <script src="markings-ui.js?v=45"></script>
-<script src="language-ui.js?v=45"></script>
-<script src="app.js?v=45"></script>
+<script src="lateral-trial.js?v=46"></script>
+<script src="lateral-ui.js?v=46"></script>
+<script src="language-ui.js?v=46"></script>
+<script src="app.js?v=46"></script>
 </html>
