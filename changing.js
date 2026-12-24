@@ -32,7 +32,7 @@ const Changing=(()=>{
  function enable(p,regime){
   p.regime=regime
   p.sky=(p.state^0xa54ff53a)>>>0
-  if(regime==='intelligence')regions.init(p)
+  if(regime==='intelligence'||regime==='column')regions.init(p)
   p.weather=conditions(p)
   for(const f of p.food)if(f.kind==null)mark(p,f)
  }
@@ -52,7 +52,7 @@ const Changing=(()=>{
  // strength when they are free. The patch cannot be eaten or tracked by ID.
  function cue(p,c,range,inputs,targets,contacts,place){
   const [x,y]=place?[place.x,place.y]:habitat.patches[p.weather.patch]
-  const dx=x-c.x,dy=y-c.y,d=dx*dx+dy*dy
+  const dx=x-c.x,dy=y-c.y,z=place?.z==null?0:place.z-c.z,d=dx*dx+dy*dy+z*z
   if(!place&&(d>=range*range||habitat.blocked(c,dx,dy,d)))return
   const dist=Math.sqrt(d),cos=Math.cos(c.a),sin=Math.sin(c.a)
   const side=(dy*cos-dx*sin)/Math.max(.001,dist),front=(dx*cos+dy*sin)/Math.max(.001,dist)
@@ -60,7 +60,7 @@ const Changing=(()=>{
   inputs[0]=strength*(1-side)/2
   inputs[1]=strength*Math.max(0,front)
   inputs[2]=strength*(1+side)/2
-  const signal={x:dx,y:dy,d,dist,side,front,strength,weight:1,cue:true,route:!!place}
+  const signal={x:dx,y:dy,z,d,dist,side,front,strength,weight:1,cue:true,route:!!place}
   targets?.push(signal)
   contacts?.push(signal)
  }

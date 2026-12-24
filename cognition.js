@@ -3,6 +3,7 @@
 // Experimental controller. Only the observation and the swimmer's own recent
 // motion are available to the planner. No map or simulator calls in rollouts.
 const Cognition=(()=>{
+ const depth=typeof module==='undefined'?Column:require('./column.js')
  const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
  const tau=2*Math.PI
  const wrap=(d,w)=>d>w/2?d-w:d< -w/2?d+w:d
@@ -79,7 +80,8 @@ const Cognition=(()=>{
    if(model){
     const {x,y}=forecast(model,c,turn,thrust)
     // Expected progress, normalized to typical travel over the horizon.
-    score+=(evade?-1:1)*(target.dist-Math.hypot(aimX-x,aimY-y))/24
+    const remaining=p.column?Math.hypot(aimX-x,aimY-y,(target.z||0)-12*c.vz):Math.hypot(aimX-x,aimY-y)
+    score+=(evade?-1:1)*(target.dist-remaining)/24
    }
    const key=offset+i
    // With a forecast, the deep policy already has a motion-based prior.
@@ -96,13 +98,14 @@ const Cognition=(()=>{
    }
   }
   if(options)action.choice=plastic.choose(p,c,action,options)
-  if(inspect&&model){
-   action.path=[]
-   forecast(model,c,action.choice.turn,action.choice.thrust,action.path)
-  }
   action.base=inherited
   action.turn=action.choice.turn
   action.thrust=action.choice.thrust
+  if(p.column)depth.steer(p,c,action,target,model?forecast(model,c,...inherited):null)
+  if(inspect&&model){
+   action.path=[]
+   forecast(model,c,action.turn,action.thrust,action.path)
+  }
  }
 
  // Incrementally fit angular response and swim speed. The smoothed residual
@@ -128,7 +131,7 @@ const Cognition=(()=>{
   if(!p.reinforce||!action.choice)return
   const {key,target}=action.choice
   const tx=target.x-dx,ty=target.y-dy
-  const dist=Math.hypot(tx,ty)
+  const dist=p.column?Math.hypot(tx,ty,(target.z||0)-c.z+action.startDepth):Math.hypot(tx,ty)
   // A contextual bandit estimates immediate reward per action and bearing.
   // A threat reverses the reward sign and uses its own eight contexts.
   const reward=clamp((action.evade?-1:1)*(target.dist-dist)/3,1.5)

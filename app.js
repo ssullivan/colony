@@ -6,7 +6,7 @@ try{
  const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v10')??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta',true,'mixed','intelligence',true,true)
+if(!p)p=pond('delta',true,'mixed','column',true,true)
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -16,6 +16,7 @@ function save(){
   $('status').textContent='Saved on this device'
  }catch{$('status').textContent='Storage unavailable'}
 }
+$('regime').add(new Option('The Water Column','column'))
 $('regime').add(new Option('Age of Intelligence','intelligence'))
 for(const [id,label] of Object.entries(changing.profiles))$('regime').add(new Option(label,id))
 $('regime').add(new Option('Original habitat',''))
@@ -26,6 +27,7 @@ $('adopt').onclick=()=>{
  update();render();save()
 }
 const paintWater=setupWater()
+let deck
 const switches=['context','routes','attention','forecast','reinforce','seasons','signals','memory','currents']
 for(const name of switches){
  $(name).onchange=()=>{
@@ -48,7 +50,7 @@ for(const button of $('pulses').children){
  button.onclick=()=>{
   if(!selected||!p.signals)return
   const layer=button.dataset.layer
-  world.emit(p,selected,[0,1,2].map(k=>Number(k===+layer)),1)
+  ;(p.column?column:world).emit(p,selected,[0,1,2].map(k=>Number(k===+layer)),1)
   p.overlay=layer
   sync();render();save()
  }
@@ -83,6 +85,7 @@ $('findDeep').onclick=()=>{
  }else $('reset').click()
 }
 function sync(){
+ deck?.sync()
  $('adapt').checked=!!p.adapt
  $('variants').checked=!!p.variants
  $('evolve').checked=!!p.evolve
@@ -166,7 +169,7 @@ function swimmer(c){
 }
 // Draw the same contacts the network senses, including across a pond edge.
 function showSenses(c,contacts,path){
- const range=changing.range(p,c)
+ const range=p.column?column.sight(p,c,32+128*c.g[1]):changing.range(p,c)
  for(const x of [c.x,c.x-W,c.x+W]){
   if(x+range<0||x-range>W)continue
   for(const y of [c.y,c.y-H,c.y+H]){
@@ -198,6 +201,11 @@ function showSenses(c,contacts,path){
  }
 }
 function render(){
+ if(deck?.showing()){
+  deck.draw()
+  if(selected&&deck.inspecting())inspect(selected,decide(p,selected))
+  return
+ }
  ctx.drawImage(bg,0,0)
  paintWater(p)
  drawClimate(p)
@@ -250,6 +258,7 @@ for(const name of OUTPUTS.slice(0,2)){
  $('motors').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="'+name+'Value"></output></div><div class="track"><div id="'+name+'"></div></div>')
 }
 function inspect(c,action){
+ deck?.details(c,action)
  const hunter=p.predation&&c.hunter
  $('scopeOpen').hidden=!c.deep
  $('identity').textContent=(hunter?'Hunter #':'Swimmer #')+c.id
@@ -328,6 +337,7 @@ function update(){
  $('openReversal').disabled=!sample
  if(!selected)showRuleMeans()
  if(selected)selected=sample
+ deck?.update()
  $('overview').hidden=!!selected
  $('neural').hidden=!selected
  $('openLab').disabled=$('inspect').disabled=!sample
@@ -378,6 +388,7 @@ $('water').onclick=e=>{
    const f={x:(x+Math.cos(a)*r+W)%W,y:(y+Math.sin(a)*r+H)%H}
    world.relocate(f,3)
    if(p.regime)f.kind=0
+   if(p.column)f.z=selected?.z??55
    if(p.regions){f.hand=true;f.expires=p.t+300}
    p.food.push(f)
   }
@@ -390,6 +401,7 @@ for(const button of $('speeds').children){
  button.setAttribute("aria-pressed",parseInt(button.textContent)===speed)
  button.onclick=()=>{
   speed=parseInt(button.textContent)
+  deck?.sync()
   save()
   for(const other of $('speeds').children)other.setAttribute('aria-pressed',other===button)
  }
@@ -410,6 +422,7 @@ $('newpond').onsubmit=e=>{
  p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
+ deck.reset()
  sync();render();update();save()
 }
 function loop(now){
@@ -438,4 +451,5 @@ setupObservatory()
 setupWorlds()
 setupReversal()
 setupAtlas(setupScope())
+deck=setupDeck()
 sync();render();update();save();requestAnimationFrame(loop)

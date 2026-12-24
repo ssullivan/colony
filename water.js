@@ -95,7 +95,21 @@ function setupWater(){
    ctx.stroke()
   }
   ctx.restore()
-  if(p.overlay!=='off')clouds(p,p.overlay??'all')
+  if(p.overlay!=='off'&&!p.column)clouds(p,p.overlay??'all')
+  if(p.column&&p.overlay!=='off'){
+   // Collapse the vertical stack to one peak per channel before blending.
+   const projected=Array(N*3).fill(0)
+   for(let i=0;i<N;i++){
+    const x=(i%cols+.5)*16,y=(Math.floor(i/cols)+.5)*16
+    const base=column.voxel({x,y,z:0})
+    for(let k=0;k<3;k++){
+     let peak=0
+     for(let j=base;j<column.N;j+=column.N/8)peak=Math.max(peak,p.field[j+k*column.N])
+     projected[i+k*N]=peak
+    }
+   }
+   clouds({field:projected},p.overlay??'all')
+  }
   if(p.predation){
    ctx.save()
    ctx.strokeStyle='#b5f5e69c';ctx.fillStyle='#90ffe015'

@@ -10,7 +10,7 @@ small,footer,.numbers,.legend,p{color:#586e64}
 .brand small{margin-left:14px;border-left:1px solid #bdc8bd;padding:6px 0 6px 22px}
 button,input{font:inherit;color:inherit;cursor:pointer}
 button{border-radius:30px;border:1px solid #c0cbbf;background:transparent;padding:11px 17px;white-space:nowrap}
-button:hover{background:#e2e8da}
+button:where(:hover){background:#e2e8da}
 #help span{margin-left:8px}
 article{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:4%;margin:28px 0}
 .tank{position:relative;overflow:hidden;border-radius:18px;background:#082726;color:#f4ffea}

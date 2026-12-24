@@ -79,7 +79,7 @@ function setupWorlds(){
     return
    }
    profiles.forEach((regime,i)=>{
-    const worker=new Worker('ecosystem-worker.js?v=14')
+    const worker=new Worker('ecosystem-worker.js?v=15')
     jobs.push(worker)
     worker.onmessage=e=>{if(jobs[i]===worker)receive(i,e.data)}
     worker.onerror=()=>stop('Worker failed · reload and try again')

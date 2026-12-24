@@ -1,0 +1,108 @@
+body:not([data-view=experiment]){overflow:hidden;background:#03141e}
+#pilot{position:fixed;inset:0 0 auto;z-index:4;color:#effff9;pointer-events:none;background:linear-gradient(#071d29b0,transparent)}
+.mast,.mark,#modes,#liveStatus,#viewTools,.glass{display:flex;align-items:center}
+.mast{margin:auto;padding:25px 3.4vw 42px;justify-content:space-between;gap:15px}
+.mark{font:36px Georgia,serif;letter-spacing:-1.8px;gap:11px}
+#modes,.glass{border:1px solid #defff63b;box-shadow:0 5px 22px #00151d1a;border-radius:50px;background:#061f2e80;backdrop-filter:blur(18px);padding:4px;pointer-events:auto}
+#modes{position:absolute;left:50%;transform:translateX(-50%)}
+#pilot button,#viewTools button,#guideOcean{color:#f3fffd;border:none;font:14px Arial,sans-serif}
+#pilot button{padding:10px 21px}
+#pilot button:hover,#viewTools button:hover,#guideOcean:hover{background:#e2fff420}
+#pilot button[aria-pressed=true],#viewTools button[aria-pressed=true]{background:#dcf9df;color:#0c3732}
+#liveStatus{gap:10px;font:12px monospace;letter-spacing:.6px;text-transform:uppercase}
+#liveStatus i{background:#bcf5a3;box-shadow:0 0 9px #a1ffb783}
+#population{border-left:1px solid #ffffff7a;padding-left:12px}
+#viewer{display:flex;position:relative;width:100%;height:100dvh;isolation:isolate}
+#viewport{flex:1;min-width:0;position:relative;color:#edfff7}
+#ocean{position:absolute;inset:0;height:100%;touch-action:none;cursor:grab}
+#ocean:active{cursor:grabbing}
+#question,#depthRuler,#tip,#lock{pointer-events:none;position:absolute}
+#question{left:5vw;bottom:max(149px,19vh);text-shadow:0 3px 24px #031725a1}
+#question small{display:block;color:#b7ebd7;letter-spacing:3px;font-size:12px;margin-bottom:19px}
+#question h1{font:normal clamp(44px,5.1vw,90px)/1.02 Georgia,serif;letter-spacing:-.049em}
+#question em{color:#c3f4d5}
+#depthRuler{inset:0 3.2vw 0 auto;width:118px;text-align:right;text-shadow:0 1px 6px #001728}
+#depthRuler div{position:absolute;right:0;padding-right:16px;font:12px monospace}
+#depthRuler div:after{content:'';position:absolute;right:0;top:6px;width:10px;height:1px;background:#c9f9ec}
+#depthRuler span{display:block;margin-top:4px;color:#def2edc2;font:13px Georgia,serif;font-style:italic}
+#viewTools{position:absolute;bottom:55px;left:0;right:0;justify-content:center;gap:12px}
+#viewTools button{padding:9px 14px;min-height:38px}
+#viewTools button svg{vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.5;width:19px;height:19px;margin-right:7px}
+#viewTools #toggleTime{font-weight:bold;border-right:1px solid #dcf9df42;border-radius:0;margin-right:4px}
+#viewTools #magnify button{font-size:19px;padding:6px 11px}
+#tip{left:0;right:0;bottom:22px;text-align:center;color:#c9ebe1c9;font-size:13px;letter-spacing:.2px}
+#guideOcean{position:absolute;bottom:56px;right:3.2vw;width:38px;height:38px;background:#061f2e90;border:1px solid #defff63b;padding:0;font:20px Georgia}
+#lock{transform:translate(-50%,-50%);height:68px;width:68px;border-radius:50%;border:1px solid #ecffb9cf;color:#efffc9;font:13px monospace;text-indent:-12px;line-height:177px;white-space:nowrap;text-shadow:0 2px 4px #05231b}
+#profile{background:#f7f6ef;width:min(390px,36vw);height:100%;padding:22px 23px 44px;overflow-y:auto;scrollbar-width:thin}
+#profile>.row{border-bottom:1px solid #c8d6c9;padding-bottom:12px;margin-bottom:16px}
+#unfollow{padding:7px 12px;font-size:14px}
+#diver{background:#e4eddf;border-radius:12px;padding:12px 14px;line-height:1.7;font-size:14px;margin-bottom:10px}
+#diver .track{margin:3px 0 10px}
+#diver summary{cursor:pointer;margin-top:5px}
+[data-view=inspect] #pilot{right:min(390px,36vw)}
+[data-view=inspect] #liveStatus{display:none}
+[data-view=inspect] #modes{position:static;transform:none}
+[data-view=experiment] #pilot{position:sticky;top:0;background:#0a3639}
+[data-view=experiment] .mast{max-width:1270px;padding:13px 3.4vw}
+[data-view=experiment] #pilot:not([hidden])~main header .brand{display:none}
+[data-view=experiment] #pilot:not([hidden])~main header{justify-content:flex-end;padding:12px 0}
+#upgradeDepth,#pilotStudy .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#upgradeDepth,#pilotStudy{margin:16px 0;border-radius:14px;padding:18px;background:#e6ecde}
+#upgradeDepth p{margin-bottom:0}
+#pilotStudy label,#pilotStudy button,#pilotStudy p{font:14px/1.45 Arial;letter-spacing:0}
+#pilotStudy select{background:#f7f6ef;color:inherit;border:1px solid #bacfc1;border-radius:6px;padding:5px}
+#pilotStudy .row{margin-bottom:9px}
+#pilotStudy #migration{border-radius:8px;margin-bottom:8px}
+#strata{display:flex;justify-content:space-between;font-size:13px;text-align:center;gap:5px}
+#strata b{display:block;font:23px Georgia}
+@media(max-width:1150px){
+ [data-view=inspect] #viewTools #magnify{display:none}
+ [data-view=inspect] #guideOcean{bottom:120px}
+ [data-view=inspect] #viewTools button{padding:7px 10px}
+}
+@media(max-width:830px){
+ .mark{font-size:28px;gap:6px}.mark svg{width:28px}
+ #liveStatus{font-size:11px;gap:6px}
+ #pilot button{font-size:13px;padding:9px 14px}
+ .mast{padding:18px 4vw 30px}
+ #viewTools #magnify{display:none}
+ #viewTools button{font-size:13px;padding:7px 11px}
+ #question{bottom:22vh}
+ #guideOcean{bottom:122px}
+ #depthRuler{right:2vw}
+ #depthRuler span{display:none}
+ #profile{padding:16px;width:40vw}
+ [data-view=inspect] #pilot{right:40vw}
+}
+@media(max-width:700px){
+ #pilot .mast{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 16px 24px}
+ [data-view=experiment] #pilot .mast{padding-bottom:9px}
+ #modes{grid-row:2;grid-column:1/3;position:static;transform:none;justify-self:center}
+ #liveStatus{grid-column:2}
+ #pilot button{padding:8px 16px}
+ #question{left:6vw;bottom:21vh}
+ #question h1{font-size:clamp(34px,9vw,57px)}
+ #question small{font-size:10px;margin-bottom:12px}
+ #depthRuler div{font-size:10px;padding-right:10px}
+ #depthRuler div:first-child{display:none}
+ #viewTools{bottom:50px;gap:6px}
+ #viewTools button{font-size:12px;padding:6px 9px;min-height:34px}
+ #viewTools button svg{display:none}
+ #tip{font-size:11px;bottom:19px}
+ #guideOcean{bottom:108px;width:30px;height:30px;font-size:17px}
+ [data-view=inspect] #viewer{flex-direction:column}
+ [data-view=inspect] #pilot{right:0}
+ [data-view=inspect] #tip,[data-view=inspect] #guideOcean{display:none}
+ [data-view=inspect] #viewTools{bottom:9px}
+ [data-view=inspect] #viewTools button{padding:5px 8px}
+ [data-view=inspect] #liveStatus{display:flex}
+ #profile{width:100%;height:47%;padding:14px 5% 38px}
+ #profile>.row{padding-bottom:6px;margin-bottom:10px}
+ #strata{font-size:11px}
+}
+@media(max-height:540px){#question{bottom:94px}#question h1{font-size:32px}#question small,#tip,#depthRuler{display:none}#viewTools{bottom:14px}}
+#viewport:after{content:'';pointer-events:none;position:absolute;inset:0;z-index:-1;background:#051722}
+#question:before{content:'';position:absolute;inset:-60% -42% -80% -50%;background:radial-gradient(ellipse at center,#04172890,transparent 72%);z-index:-1}
+#question{isolation:isolate}
+#ocean{mask-image:linear-gradient(black 79%,#0009 91%,#0000)}
+#viewer,#viewport{overflow:clip}

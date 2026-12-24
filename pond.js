@@ -2,6 +2,7 @@
 
 const W=960, H=720, TAU=2*Math.PI
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
+const column=typeof module==='undefined'?Column:require('./column.js')
 const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
 const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
@@ -30,6 +31,7 @@ function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!
  if(variants){p.variants=true;p.cohorts={}}
  if(architecture!=="classic")introduce(p,architecture)
  if(regime)changing.enable(p,regime)
+ if(regime==='column')column.init(p)
  if(adapt){
   p.adapt=true
   for(const c of p.cells){
@@ -82,6 +84,7 @@ function successRate(cells){
 function record(p){
  const mean=i=>p.cells.reduce((s,c)=>s+c.g[i],0)/(p.cells.length||1)
  p.history.push({deep:p.cells.filter(c=>c.deep).length,hunters:p.predation?p.cells.filter(c=>c.hunter).length:0,t:p.t,n:p.cells.length,g:[0,1,2].map(mean),success:successRate(p.cells)})
+ if(p.column&&p.cells.length)p.history.at(-1).z=p.cells.reduce((n,c)=>n+c.z,0)/p.cells.length
  if(p.history.length>151)p.history.shift()
 }
 
@@ -191,7 +194,7 @@ function setPredation(p,enabled){
  if(latest.t===p.t)latest.hunters=enabled?p.cells.filter(c=>c.hunter).length:0
 }
 function sheltered(c){
- return world.caves.some(cave=>(c.x-cave.x)**2+(c.y-cave.y)**2<65**2)
+ return !(c.z<120)&&world.caves.some(cave=>(c.x-cave.x)**2+(c.y-cave.y)**2<65**2)
 }
 function nurseryPrey(c,victim){return edible(c,victim)&&(regions.zone(victim)!==5||victim.age>=changing.maturity)}
 function edible(c,victim){
@@ -202,26 +205,27 @@ function edible(c,victim){
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
 function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet){
- let nearest=-1, best=range*range, x=0, y=0
+ let nearest=-1, best=range*range, x=0, y=0, z=0
+ const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
   const obj=objects[k]
   if(obj===c)continue
-  const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), d=dx*dx+dy*dy
+  const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
-  if(d>=limit||(filter&&!filter(c,obj))||(terrain&&world.blocked(c,dx,dy,d)))continue
+  if(d>=limit||(filter&&!filter(c,obj))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
   const taste=diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
-  if(d>=100&&taste<(diet?.regions?-1.05:-.35))continue
-  if(d<best){nearest=k;best=d;x=dx;y=dy}
+  if(d>=contact&&taste<(diet?.regions?-1.05:-.35))continue
+  if(d<best){nearest=k;best=d;x=dx;y=dy;z=dz}
   if(attention){
    let j=targets.length
    while(j>0&&targets[j-1].d>d)j--
-   targets.splice(j,0,{x:dx,y:dy,d,taste})
+   targets.splice(j,0,{x:dx,y:dy,z:dz,d,taste})
    if(targets.length>4)targets.pop()
   }
  }
  if(nearest<0)return -1
  if(targets){
-  if(!attention)targets.push({x,y,d:best,weight:1})
+  if(!attention)targets.push({x,y,z,d:best,weight:1})
   const cos=Math.cos(c.a),sin=Math.sin(c.a)
   for(const t of targets){
    t.dist=Math.sqrt(t.d)
@@ -231,7 +235,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   }
   if(attention)cognition.attend(targets,signals,memory)
   if(contacts)for(const t of targets)contacts.push({...t,food:left===0})
-  if(attention)return best<100?nearest:-1
+  if(attention)return best<contact?nearest:-1
  }else if(contacts)contacts.push({x,y,food:left===0})
  const dist=Math.sqrt(best), strength=1-dist/range
  const cos=Math.cos(c.a), sin=Math.sin(c.a), scale=strength/Math.max(dist,.001)
@@ -239,7 +243,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
  signals[left]=(strength-side)/2
  signals[right]=(strength+side)/2
  if(left===0)signals[1]=Math.max(0,(x*cos+y*sin)*scale)
- return best<100?nearest:-1
+ return best<contact?nearest:-1
 }
 
 // Each row ends in a bias. The only motor commands come from the output layer.
@@ -258,9 +262,9 @@ function isHunter(_,other){return other.hunter}
 
 function decide(p,c,contacts){
  const hunting=p.predation&&c.hunter
- const range=changing.range(p,c)
+ const range=p.column?column.sight(p,c,32+128*c.g[1]):changing.range(p,c)
  const inputs=[0,0,0,0,0,Math.max(0,1-c.e/118),0,0,0,0,0,0]
- const targets=p.attention||p.forecast||p.reinforce?[]:null
+ const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
  let meal=-1,victim=null
  if(hunting){
@@ -280,7 +284,8 @@ function decide(p,c,contacts){
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger)
  if(p.field){
   world.whiskers(c,inputs,contacts)
-  world.sense(p,c,inputs)
+  if(p.column)column.sense(p,c,inputs)
+  else world.sense(p,c,inputs)
   if(p.regions)regions.sense(p,c,inputs)
  }
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
@@ -297,6 +302,7 @@ function decide(p,c,contacts){
   const evade=threat&&threat.dist<72
   cognition.plan(p,c,action,evade?danger:targets,contacts,evade)
  }
+ if(p.column)column.command(p,c,action)
  return action
 }
 
@@ -310,6 +316,7 @@ function move(c,action,p){
  const stride=p?.predation&&c.hunter?(c.digest ? .72 : 1.24):1
  const speed=(1.25+motor*3)*action.thrust*stride
  c.a=wrap(c.a+(.055+.38*agility)*action.turn,TAU)
+ if(p?.column)column.swim(p,c,action)
  if(p)return world.drift(p,c,7,speed*Math.cos(c.a),speed*Math.sin(c.a))
  c.x=(c.x+speed*Math.cos(c.a)+W)%W
  c.y=(c.y+speed*Math.sin(c.a)+H)%H
@@ -326,12 +333,16 @@ function step(p){
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
  const {factor,patch}=world.climate(p)
- if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
- if(p.t%4===0)world.mix(p)
+ if(p.column)for(const f of p.food)column.drift(p,f)
+ else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
+ if(p.t%4===0)(p.column?column:world).mix(p)
  const deposits=[],attacks=[],learning=new Map()
- const rate=(p.regions?1.55:.83)*p.supply/100*factor
+ const rate=(p.column?2.35:p.regions?1.55:.83)*p.supply/100*factor
  for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
-  if(p.regions)regions.spawn(p,changing.draw)
+  if(p.regions){
+   const food=regions.spawn(p,changing.draw)
+   if(p.column)column.place(p,food)
+  }
   else sprout(p,p.seasons?patch:0)
  }
  for(let i=p.cells.length-1;i>=0;i--){
@@ -344,7 +355,8 @@ function step(p){
   if(c.digest)c.digest--
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
-   const gain=changing.eat(p,c,f)
+   const gain=f.mineral?32:changing.eat(p,c,f)
+   if(f.mineral&&p.assay)p.assay.intake+=gain
    c.e+=gain
    if(p.stats)p.stats[+!!c.deep].intake+=gain
   }
@@ -360,7 +372,7 @@ function step(p){
   c.age++
   if(p.regime&&c.age>=changing.elder)c.e-=.05
   if(p.stats)p.stats[+!!c.deep].ticks++
-  c.e-=(p.regions ? .74 : 1)*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
+  c.e-=(p.column ? .45 : p.regions ? .74 : 1)*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy
@@ -387,6 +399,7 @@ function step(p){
   const genes=p.assay?c.g.slice():c.g.map(x=>Math.min(1,Math.max(0,x+.18*(random(p)-random(p)))))
   const child=hatch(p,c.x,c.y,genes,c.family,c.gen+1,p.regime?55:c.e)
   child.a=wrap(c.a+Math.PI,TAU)
+  if(p.column){child.x=c.x;child.y=c.y;column.hatch(p,child,c)}
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -421,8 +434,8 @@ function step(p){
   p.cells.splice(i,1)
   const gain=Math.min(58,prey.e*.85)
   hunter.e+=gain
-  if(hunter.deep)learning.get(hunter).gain+=gain
-  if(prey.deep)learning.get(prey).dead=true
+  if(learning.has(hunter))learning.get(hunter).gain+=gain
+  if(learning.has(prey))learning.get(prey).dead=true
   hunter.digest=65
   hunter.captures=(hunter.captures||0)+1
   p.hunts++
@@ -431,7 +444,7 @@ function step(p){
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.
- for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
+ for(let j=0;j<deposits.length;j+=2)(p.column?column:world).emit(p,deposits[j],deposits[j+1])
  if(p.t%100===0||!p.cells.length)record(p)
 }
 

@@ -1,0 +1,199 @@
+'use strict'
+
+function setupDeck(){
+ const main=document.querySelector('main'),viewport=$('viewport'),canvas=$('ocean')
+ let mode='experiment',camera='side',yaw=0,pitch=0,zoom=1,pose,renderer,drag,shift=false
+ const showing=()=>mode!=='experiment'&&!!p.column
+ const inspecting=()=>mode==='inspect'
+ const activate=(buttons,attr,value)=>{
+  for(const button of buttons)button.setAttribute('aria-pressed',button.dataset[attr]===value)
+ }
+ const steering={
+  evolved:'Each swimmer inherits its own mix of neural steering and planner commands.',
+  neural:'Inherited weights respond to the predicted miss. Preset moves cannot take over.',
+  planner:'When a target is present, the planner can replace inherited steering with a preset move.'
+ }
+ function sync(){
+  $('toggleTime').textContent=paused?'▶':'Ⅱ'
+  $('toggleTime').setAttribute('aria-label',paused?'Run simulation':'Pause simulation')
+  activate(document.querySelectorAll('[data-speed]'),'speed',String(speed))
+  activate($('modes').children,'mode',mode)
+  activate($('cameras').children,'view',camera)
+  $('authority').value=p.authority||'evolved'
+  $('pilotStudy').hidden=!p.column
+  $('upgradeDepth').hidden=!!p.column
+  $('pilot').hidden=!p.column
+  $('viewer').hidden=!showing()
+  $('profile').hidden=!inspecting()
+  $('question').hidden=inspecting()||camera!=='side'||zoom!==1
+  main.hidden=showing()
+  document.body.dataset.view=mode
+  $('depthRuler').hidden=camera!=='side'||zoom!==1||inspecting()
+
+ }
+ function switchTo(next){
+  if(!p.column)next='experiment'
+  if(next==='inspect'&&!p.cells.length)return
+  mode=next
+  if(next==='inspect'){
+   selected=focusSwimmer()
+   $('individual').append($('neural'))
+  }else{
+   $('food').before($('neural'))
+   if(next==='observe')selected=null
+  }
+  zoom=1
+  sync();window.scrollTo(0,0)
+ }
+ function setCamera(type){
+  camera=type
+  pitch=type==='orbit' ? .47:type==='top'?Math.PI/2:0
+  yaw=type==='orbit'?-.58:0
+  zoom=1
+ }
+ function reset(){
+  setCamera('side')
+  $('obsWorld').value=p.column?'column':'intelligence'
+  $('obsWorld').dispatchEvent(new Event('input'))
+  switchTo(p.column?'observe':'experiment')
+ }
+ function navigate(next){
+  switchTo(next);update();render()
+ }
+ function draw(){
+  if(!showing())return
+  const width=viewport.clientWidth,height=viewport.clientHeight
+  if(!width||!height)return
+  const ratio=Math.min(window.devicePixelRatio||1,1.6,1920/width)
+  const w=Math.round(width*ratio),h=Math.round(height*ratio)
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  if(!renderer)renderer=makeAquarium(canvas)
+  canvas.dataset.renderer=renderer.backend
+  pose=cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
+  renderer.paint(p,pose,ratio,selected)
+  $('lock').hidden=!selected
+  if(selected){
+   const {x,y}=pose.project(selected)
+   $('lock').style.left=x+'px';$('lock').style.top=y+'px'
+   $('lock').textContent='#'+selected.id+' · '+Math.round(selected.z)+' m'
+  }
+ }
+ function details(c,a){
+  $('diver').hidden=!p.column
+  if(!p.column)return
+  const d=c.diving
+  if(!$('airBar')){
+   $('diver').innerHTML='<div class="row"><b id="zoneDepth"></b><span id="temp"></span></div>'+
+    '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
+    '<div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
+    '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
+    '<details><summary>Inherited diving traits</summary></details>'
+   const list=$('diver').lastElementChild
+   for(const name of ['Preferred depth','Buoyancy','Oxygen storage','Fin power','Thermal tolerance','Night vision','Planner share']){
+    list.insertAdjacentHTML('beforeend','<div class="row"><span>'+name+'</span><b></b></div>')
+   }
+  }
+  $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
+  $('temp').textContent=column.temperature(c).toFixed(1)+' °C'
+  $('airValue').textContent=$('airBar').style.width=percent(c.air)
+  $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
+  $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)
+  const values=[Math.round(d[0]*180)+' m',...d.slice(1).map(percent)]
+  $('diver').querySelectorAll('details b').forEach((node,i)=>node.textContent=values[i])
+ }
+ function updateDeck(){
+  if(!p.column)return
+  if(!p.cells.length&&inspecting())switchTo('observe')
+  $('modes').children[1].disabled=!p.cells.length
+  $('liveDay').textContent='Day '+Math.floor(p.t/100)
+  $('population').textContent=p.cells.length+' alive'
+  $('tip').textContent=!p.cells.length?'Extinct · Open Experiment to restart':inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':'Select a swimmer  ·  Drag to orbit  ·  Tap water to feed'
+  if(showing())return
+  const mean=k=>p.cells.reduce((sum,c)=>sum+k(c),0)/Math.max(1,p.cells.length)
+  $('meanZ').textContent=p.cells.length?mean(c=>c.z).toFixed(1)+' m':'Extinct'
+  $('gateMean').textContent='Inherited share '+percent(mean(c=>c.diving[6]))
+  $('authorityText').textContent=steering[p.authority]
+  const g=$('migration').getContext('2d'),series=p.history.filter(s=>s.z!=null&&p.t-s.t<=2000)
+  g.clearRect(0,0,940,220)
+  g.font='19px monospace'
+  $('strata').replaceChildren()
+  column.names.forEach((name,i)=>{
+   const top=column.levels[i],bottom=column.levels[i+1]
+   g.fillStyle=['#29817a','#206a6b','#185466','#163f54','#122d41'][i]
+   g.fillRect(0,top*1.2,940,(bottom-top)*1.2+1)
+   g.fillStyle='#def3ed';g.fillText(top+'m',8,top*1.2+21)
+   const cell=document.createElement('div')
+   cell.innerHTML='<b>'+p.cells.filter(c=>column.band(c.z)===i).length+'</b>'+name
+   $('strata').append(cell)
+  })
+  g.strokeStyle='#edffaf';g.lineWidth=4;g.beginPath()
+  for(const s of series)g.lineTo(930-(p.t-s.t)*.42,s.z*1.2)
+  if(p.cells.length)g.lineTo(930,mean(c=>c.z)*1.2)
+  g.stroke()
+ }
+ $('depthRuler').innerHTML=column.names.map((name,i)=>'<div style="top:'+(12.05+column.levels[i]/180*74.5)+'%"><b>'+column.levels[i]+' m</b><span>'+name+'</span></div>').join('')
+ for(const button of $('modes').children)button.onclick=()=>navigate(button.dataset.mode)
+ for(const button of $('cameras').children)button.onclick=()=>{setCamera(button.dataset.view);sync();draw()}
+ for(const button of document.querySelectorAll('[data-speed]'))button.onclick=()=>{
+  Array.from($('speeds').children).find(b=>parseInt(b.textContent)===+button.dataset.speed).click()
+ }
+ $('toggleTime').onclick=()=>$('play').click()
+ $('guideOcean').onclick=()=>$('guide').showModal()
+ $('unfollow').onclick=()=>navigate('observe')
+ $('addDepth').onclick=()=>{
+  if(!p.regions)changing.enable(p,'column')
+  p.regime='column'
+  column.init(p)
+  reset();update();render();save()
+ }
+ $('authority').onchange=e=>{p.authority=e.target.value;update();render();save()}
+ $('testSteering').onclick=()=>{
+  $('obsWorld').value='column'
+  $('obsControl').value='neural'
+  $('obsControl').dispatchEvent(new Event('input'))
+  $('openObservatory').click()
+ }
+ function magnify(factor){zoom=Math.max(.7,Math.min(3.2,zoom*factor));sync();draw()}
+ $('less').onclick=()=>magnify(.8)
+ $('more').onclick=()=>magnify(1.25)
+ $('home').onclick=()=>{setCamera('side');sync();draw()}
+ canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(e.deltaY<0?1.12:1/1.12)},{passive:false})
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary)return
+  drag={x:e.clientX,y:e.clientY,pitch,yaw}
+  shift=false
+  canvas.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(Math.hypot(dx,dy)<5&&!shift)return
+  shift=true;camera='orbit'
+  yaw=drag.yaw+dx*.007
+  pitch=Math.max(0,Math.min(Math.PI/2,drag.pitch-dy*.006))
+  sync();draw()
+ }
+ canvas.onpointercancel=()=>{drag=null}
+ canvas.onpointerup=e=>{
+  if(!drag||!e.isPrimary)return
+  drag=null
+  if(shift||!p.cells.length)return
+  const bounds=canvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top
+  let best=24,target
+  for(const c of p.cells){
+   const pt=pose.project(c),dist=Math.hypot(x-pt.x,y-pt.y)
+   if(dist<best){best=dist;target=c}
+  }
+  if(target){selected=target;navigate('inspect');return}
+  const pos=pose.unproject(x,y)
+  for(let i=0;i<8;i++){
+   const f={x:(pos.x+W+40*random(p)-20)%W,y:(pos.y+H+40*random(p)-20)%H,z:pos.z,hand:true,kind:0,expires:p.t+300}
+   world.relocate(f,3);p.food.push(f)
+  }
+  if(p.food.length>300)p.food.splice(0,p.food.length-300)
+  draw();save()
+ }
+ new ResizeObserver(()=>draw()).observe(viewport)
+ reset()
+ return {sync,showing,inspecting,draw,reset,details,update:updateDeck}
+}

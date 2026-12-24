@@ -5,6 +5,7 @@ function setupObservatory(){
  let worker,timer,active=false,history=[],days=15
  const options=dialog.querySelectorAll('input,select')
  for(const [key,name] of Object.entries(Observatory.controls))$('obsControl').add(new Option(name,key))
+ const treatment=()=>$('obsWorld').value==='column'?'Evolved blend':'Learning'
  const controlName=()=>Observatory.controls[$('obsControl').value]
  function percentOf(n,d){return d?percent(n/d)+' ('+d+')':'—'}
  function mean(n,d){return d?(n/d).toFixed(1):'—'}
@@ -57,6 +58,7 @@ function setupObservatory(){
  }
  function run(){
   if(active)return stop('Stopped · partial results')
+  const habitat=$('obsWorld').value
   const base=$('obsSeed').value.trim()||p.seed
   const count=+$('obsCount').value,control=$('obsControl').value,architecture=$('obsBrains').value
   days=+$('obsDays').value
@@ -84,18 +86,18 @@ function setupObservatory(){
     if(++repeat<count)return launch()
     const diff=totals[0].offspring-totals[1].offspring
     const outcome=diff===0?'Both groups ended with the same number of living offspring.':
-     'Learning ended with '+Math.abs(diff)+(diff>0?' more':' fewer')+' living offspring.'
+     treatment()+' ended with '+Math.abs(diff)+(diff>0?' more':' fewer')+' living offspring.'
     stop(count+' seed'+(count===1?'':'s')+' · Day '+days+' · '+outcome)
    }
    if(location.protocol!=='file:'&&window.Worker){
-    const job=worker=new Worker('observatory-worker.js?v=14')
+    const job=worker=new Worker('observatory-worker.js?v=15')
     job.onmessage=e=>{if(job===worker)receive(e.data)}
     job.onerror=()=>{if(job===worker)stop('The experiment could not finish. Reload to retry.')}
-    job.postMessage({seed,control,architecture,days})
+    job.postMessage({seed,control,architecture,habitat,days})
    }else{
     let pair,t=0
     function slice(){
-     pair??=Observatory.create(seed,control,architecture)
+     pair??=Observatory.create(seed,control,architecture,habitat)
      const scores=Observatory.advance(pair,t+=5)
      if(t%100===0)receive({day:t/100,scores})
      if(t<days*100)timer=setTimeout(slice,0)
@@ -106,6 +108,12 @@ function setupObservatory(){
   launch()
  }
  function reset(){
+  for(const opt of $('obsControl').options){
+   opt.disabled=$('obsWorld').value!=='column'&&['neural','planner'].includes(opt.value)
+  }
+  if($('obsControl').selectedOptions[0].disabled)$('obsControl').value='frozen'
+
+  $('treatment').textContent=$('treatHeader').textContent=treatment()
   history=[]
   days=+$('obsDays').value
   $('controlLabel').textContent=controlName()
@@ -116,6 +124,7 @@ function setupObservatory(){
  for(const item of options)item.oninput=reset
  $('openObservatory').onclick=()=>{
   if(!$('obsSeed').value)$('obsSeed').value=p.seed
+  if($('obsWorld').value!=='column'&&['neural','planner'].includes($('obsControl').value))reset()
   dialog.showModal()
  }
  start.onclick=run

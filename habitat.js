@@ -46,6 +46,7 @@ const Habitat=(()=>{
   }
  })
  function clear(o,pad){
+  if(o.z<120)return true
   for(const r of tiles[index(o.x,o.y)].near)if(distance(o.x,o.y,r)<square(r[2]+pad))return false
   return true
  }
@@ -75,19 +76,20 @@ const Habitat=(()=>{
   if(p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
   o.x=(x+dx+(p.currents?tile.u:0)+width)%width
   o.y=(y+dy+(p.currents?tile.v:0)+height)%height
-  resolve(o,pad,x,y)
+  if(!(o.z<120))resolve(o,pad,x,y)
  }
- function blocked(c,dx,dy,d){
+ function blocked(c,dx,dy,d,dz=0){
   if(!d)return false
   for(const [x,y,r] of tiles[index(c.x,c.y)].visible){
    const u=x-c.x,v=y-c.y
    const t=(dx*u+dy*v)/d
-   if(t>0&&t<1&&square(u-t*dx)+square(v-t*dy)<r*r)return true
+   if(t>0&&t<1&&!(c.z+dz*t<120)&&square(u-t*dx)+square(v-t*dy)<r*r)return true
   }
   return false
  }
  // Three whiskers measure distance to the first wall along each ray.
  function whiskers(c,inputs,contacts){
+  if(c.z<120)return
   const reach=40+60*c.g[1]
   const obstacles=tiles[index(c.x,c.y)].visible
   for(let j=0;j<3;j++){

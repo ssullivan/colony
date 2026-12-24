@@ -1,0 +1,173 @@
+'use strict'
+
+// Positive z points down. Depth is in simulated metres, time in pond ticks.
+const Column=(()=>{
+ const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
+ const zones=typeof module==='undefined'?Regions:require('./regions.js')
+ const D=180,names=['Surface','Shallows','Twilight','Deep water','Seabed']
+ const levels=[0,25,63,104,149,180]
+ const vents=[[152,547],[557,460],[810,310]]
+ const siteDepth=[116,21,48,163,90,66]
+ const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n))
+ function band(z){return z<25?0:z<63?1:z<104?2:z<149?3:4}
+ function draw(p){
+  p.tideState=(Math.imul(p.tideState,1664525)+1013904223)>>>0
+  return p.tideState/4294967296
+ }
+ function vent(o){
+  if(o.z<105)return 0
+  let v=0
+  for(const [x,y] of vents)v=Math.max(v,1-((o.x-x)**2+(o.y-y)**2)/6400)
+  return v*(o.z-105)/75
+ }
+ function temperature(o){return 24-19*o.z/D+14*vent(o)}
+ function light(p,o){return p.weather.light*Math.exp(-o.z/75)}
+ function current(p,o){
+  return p.currents ? .23*Math.sin(o.x/90+p.t/113)*Math.cos(o.y/110)-.85*vent(o):0
+ }
+ function hatch(p,c,parent){
+  const gene=old=>parent?(p.assay?old:clamp(old+(draw(p)-draw(p))*.15)):.05+.9*draw(p)
+  const weight=(v,scale)=>parent?(p.assay?v:clamp(v+(draw(p)-draw(p))*.26,-4,4)):v+(draw(p)-.5)*scale
+  c.diving=Array.from({length:7},(_,k)=>gene(parent?.diving[k]))
+  // Eight inputs to vertical thrust. The last six weights convert
+  // predicted movement into corrections to the brain's two motor outputs.
+  const init=[1.6,.72,-2.4,.16,-.4,.12,.1,.04,1.25,.15,.2,.45,.25,.05]
+  c.fins=init.map((v,j)=>weight(parent?parent.fins[j]:v,j<3 ? .9 : .38))
+  c.z=parent?parent.z:6+draw(p)*164
+  c.vz=0;c.air=1
+ }
+ // Spend the same draws on every attempted spawn, including rejected
+ // ones. Harvest in one pond must not shift later depth or vent draws.
+ function place(p,f){
+  if(f?.z!=null)return
+  const r=draw(p),v=draw(p),xOffset=draw(p),yOffset=draw(p)
+  if(!f)return
+  if(f.site!=null)f.z=clamp(siteDepth[f.site]+26*(r-.5),3,D-3)
+  else{
+   if(r<.12){
+    const [x,y]=vents[Math.floor(v*vents.length)]
+    f.x=x+70*(xOffset-.5);f.y=y+70*(yOffset-.5);f.z=170;f.mineral=true
+    reef.relocate(f,3)
+   }else f.z=4+164*r*r
+  }
+ }
+ function init(p){
+  p.column=true;p.authority='evolved';p.tideState=(p.state^0xbb67ae85)>>>0
+  for(const c of p.cells){
+   hatch(p,c)
+   if(c.sites)for(const [i,s] of Object.entries(c.sites))s.z=siteDepth[i]
+  }
+  for(const f of p.food)place(p,f)
+  const original=p.field
+  p.field=Array(3*N).fill(0)
+  for(let j=0;j<reef.N;j++)for(let k=0;k<3;k++){
+   const i=voxel({x:(j%reef.cols+.5)*16,y:(Math.floor(j/reef.cols)+.5)*16,z:52})
+   p.field[i+k*N]=Math.max(p.field[i+k*N],original[j+k*reef.N])
+  }
+ }
+ function drift(p,f){
+  place(p,f)
+  if(f.site!=null||f.mineral)return
+  const fall=f.kind===0?-.09:f.kind===2?.22:.05
+  f.z=clamp(f.z+fall+current(p,f),2,D-2)
+  if(f.z>=120&&!reef.clear(f,3))f.z=119
+  if(p.currents)reef.drift(p,f,3)
+ }
+ function sight(p,c,base){
+  const dark=c.diving[5],sun=light(p,c)
+  return Math.max(24,base*zones.sites[zones.zone(c)][4]*(.48+.34*dark+.44*sun))
+ }
+ function command(p,c,a){
+  const target=a.choice?.target||a.targets?.[0]
+  const dz=target?.z||0
+  a.startDepth=c.z
+  const input=[clamp(dz/23,-1,1)*(a.evade?-1:1),c.diving[0]-c.z/D,
+   Math.max(0,.65-c.air),light(p,c)-.35,c.vz/2,(temperature(c)-14)/12,
+   a.deep?.features[0]??a.hidden[0],1]
+  let sum=0
+  for(let k=0;k<input.length;k++)sum+=input[k]*c.fins[k]
+  a.dive=Math.tanh(sum)
+ }
+ function swim(p,c,a){
+  const [,buoyancy,storage,fin,tolerance,dark]=c.diving
+  const temp=temperature(c)
+  const stress=Math.max(0,Math.abs(temp-15)-4-7*tolerance)
+  const effort=a.dive*(.55+1.35*fin)
+  const speed=effort+(.5-buoyancy)*.8+current(p,c)
+  c.vz=.66*c.vz+.34*speed
+  const previous=c.z
+  c.z=clamp(c.z+c.vz,3,D-3)
+  if(c.z>=120&&!reef.clear(c,7))c.z=119
+  c.vz=c.z-previous
+  const oxygen=clamp(1-c.z/148)+.17*vent(c)
+  const demand=.0021+.001*a.thrust+.002*Math.abs(effort)
+  c.air=clamp(c.air+(.0065*oxygen-demand)/(.65+storage*1.5))
+  c.e-=.012*effort**2+.003*stress+.006*(storage+tolerance+dark+fin)+.35*clamp(1-c.air/.14)
+ }
+ // The neural readout sees the forecast error in body coordinates.
+ // It never receives the index of the best preset or its motor values.
+ function steer(p,c,a,target,projected){
+  const [turn,thrust]=a.base
+  const gate=p.authority==='planner'?1:p.authority==='neural'?0:c.diving[6]
+  let u=turn,v=thrust
+  if(projected){
+   const dx=target.x-projected.x,dy=target.y-projected.y
+   const size=Math.max(12,Math.hypot(dx,dy)),f=c.fins
+   const side=(dy*Math.cos(c.a)-dx*Math.sin(c.a))/size*(a.evade?-1:1)
+   const forward=(dx*Math.cos(c.a)+dy*Math.sin(c.a))/size*(a.evade?-1:1)
+   const state=a.deep?.features[1]??a.hidden[1]
+   u=Math.tanh(turn+f[8]*side+f[9]*forward+f[10]*state)
+   v=clamp(thrust+f[11]*forward+f[12]*Math.abs(side)+f[13]*state)
+  }
+  a.gate=gate
+  a.turn=u+gate*(a.choice.turn-u)
+  a.thrust=v+gate*(a.choice.thrust-v)
+  if(!gate){a.choice={...a.choice,index:0,key:a.choice.key-a.choice.index};delete a.policy}
+ }
+ // Eight layers with reflecting surface, bottom and reef boundaries.
+ const X=32,Y=24,L=8,S=X*Y,N=S*L
+ const voxel=o=>Math.floor(o.x/30)+X*Math.floor(o.y/30)+S*clamp(Math.floor(o.z*L/D),0,L-1)
+ const scratch=new Float64Array(3*N)
+ const sites=Array.from({length:N},(_,i)=>{
+  const x=(i%X+.5)*30,y=(Math.floor(i/X)%Y+.5)*30,z=(Math.floor(i/S)+.5)*D/L
+  const tile=reef.tiles[reef.index(x,y)]
+  return {x,y,z,u:tile.u,v:tile.v,solid:z>=120&&tile.solid}
+ })
+ sites.forEach((o,i)=>{
+  const j=i%S
+  o.edges=[i+(i%X?-1:X-1),i+(i%X===X-1?1-X:1),i+(j<X?S-X:-X),i+(j>=S-X?X-S:X),i-S,i+S]
+   .map(k=>k<0||k>=N||sites[k].solid?i:k)
+ })
+ function mix(p){
+  const field=p.field
+  for(let i=0;i<N;i++){
+   const o=sites[i]
+   if(o.solid)continue
+   const [l,r,t,b,u,d]=o.edges
+   const flow=current(p,o)*4*L/D
+   for(let k=0;k<3*N;k+=N){
+    const v=field[k+i]
+    const spread=(field[k+l]+field[k+r]+field[k+t]+field[k+b]+field[k+u]+field[k+d]-6*v)*.096
+    const carry=p.currents?(Math.abs(o.u)*(field[k+(o.u>0?l:r)]-v)+Math.abs(o.v)*(field[k+(o.v>0?t:b)]-v))*4/30+Math.abs(flow)*(field[k+(flow>0?u:d)]-v):0
+    const next=(v+spread+carry)*.93
+    scratch[i+k]=next<.00002?0:next
+   }
+  }
+  for(let i=0;i<field.length;i++)field[i]=scratch[i]
+ }
+ function sample(o){
+  const i=voxel(o)
+  return sites[i].solid?sites[i].edges[4]:i
+ }
+ function emit(p,c,out,amount=.23){
+  const i=sample(c)
+  for(let k=0;k<3;k++)p.field[i+k*N]=Math.min(1,p.field[i+k*N]+amount*out[k])
+ }
+ function sense(p,c,inputs){
+  if(!p.signals)return
+  const i=sample(c)
+  for(let k=0;k<3;k++)inputs[9+k]=p.field[i+k*N]
+ }
+ return {D,N,levels,names,vents,band,sites,voxel,temperature,current,light,init,hatch,place,drift,sight,command,swim,steer,mix,emit,sense}
+})()
+if(typeof module!=='undefined')module.exports=Column

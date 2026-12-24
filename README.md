@@ -1,8 +1,52 @@
-# Colony · Neural ecology
+# Colony · The Water Column
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## The Water Column · v15
+
+**What does intelligence cost?**
+
+- **Observe** opens a full-screen aquarium. Choose Side, Orbit or Above. Drag to rotate the camera, scroll to zoom and use ↺ to return to the side view. Tap open water to feed on the plane through the camera’s focus. Horizontal coordinates wrap. The surface and seabed are boundaries.
+- **Inspect** follows a swimmer. Tap one directly or use the arrows to change individuals. Check depth, temperature, oxygen, vertical thrust, inherited traits and the planner's share of the current steering command. The neural diagrams still show the original horizontal networks.
+- **Experiment** opens the overhead map, a 20-day mean-depth plot, depth counts, steering controls and all earlier labs. The map combines signals from each depth. **Restart** lets you pick older habitats. Earlier saves keep their habitat until you choose **Add depth**. Adding depth keeps residents, age, energy, brains, lineage and history while initializing the new traits, depths and vertical signal grid.
+
+The renderer uses WebGL with an orthographic camera and depth exaggeration for readability. A simpler Canvas renderer supports the same simulation and camera controls without WebGL. Everything runs locally with no graphics libraries or external assets.
+
+### A moving habitat
+
+| Depth in simulated metres | Habitat | Conditions |
+|---|---|---|
+| 0–25 | Surface | Most light and the fastest oxygen recovery |
+| 25–63 | Shallows | Floating food, currents and good visibility |
+| 63–104 | Twilight | Falling light and less oxygen |
+| 104–149 | Deep water | Swimmers can pass over reefs above the 120 m boundary |
+| 149–180 | Seabed | Mineral food, thermal plumes and limited oxygen |
+
+This is a stylized ecosystem. Light decays exponentially, water cools from 24 to 5 °C outside plumes, and storage buffers oxygen loss. Vertical speed responds gradually to thrust, buoyancy and currents. Swimming hard, exposure outside a tolerable temperature range and nearly empty oxygen reserves consume energy. Foraging, predation and routes use three-dimensional distances. The three signal channels diffuse and drift through a 32 × 24 × 8 grid. Plankton rises, pearls sink and minerals near vents supply 32 energy. Food forecasts and taste statistics exclude minerals. The column uses 2.35 base spawn attempts per tick, body metabolism at 45% of the original rate and a contact radius of 16 to balance the additional space and diving costs.
+
+Every swimmer inherits preferred depth, buoyancy, oxygen storage, vertical propulsion, temperature tolerance and dim-light sensitivity, plus its planner share. An extra eight-input neuron controls vertical thrust from the height of a target, depth error, oxygen deficit, light, vertical speed, temperature, a neural feature and bias. Six more weights turn a horizontal forecast into corrections. These traits and weights mutate at birth in the live habitat. The initial diving and forecast weights have directional biases to make basic pursuit possible from the start.
+
+### Who steers?
+
+The earlier planner can replace a neural proposal with one of five preset commands. This can reduce selection pressure on inherited steering. To investigate, choose **Experiment → Compare steering**. Both copies have the same founders and the same opportunities for learning. Each newborn copies its parent's genotype without mutation in this assay.
+
+- **Neural** feeds the forecast miss in body coordinates to inherited weights. The preset selector has zero authority.
+- **Planner** gives the selector full authority when it makes a choice.
+- **Evolved blend** mixes those outputs according to the swimmer's heritable planner share. In all three conditions, a swimmer without a target uses its original neural steering. Diving always runs separately.
+
+Run `node column-study.cjs 15 3` for a paired comparison with delta, delta-1 and delta-2. The values below are living descendants on day 15.
+
+| Steering | delta | delta-1 | delta-2 | Total |
+|---|---:|---:|---:|---:|
+| Neural | 69 | 169 | 124 | 362 |
+| Evolved blend | 71 | 142 | 123 | 336 |
+| Planner | 61 | 133 | 123 | 317 |
+
+Neural control led in two seeds. The blend led in one. Three short runs with fixed genotypes cannot establish whether the planner shields inherited brains from selection over generations. The earlier 12-target score measures only the original horizontal brain in a flat arena. It excludes diving, forecast corrections and the inherited planner share.
+
+Run `node column.cjs` to test contact, light, physical boundaries, oxygen, chemical diffusion, inherited traits, control isolation and save replay. In a local headless Chromium run, 1,000 ticks after a 300-tick warm-up took 2.49 seconds with a mean of 77 swimmers. This measured simulation time only. Rendering and achievable speeds depend on the device and population.
 
 ## The Age of Intelligence · v14
 

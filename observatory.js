@@ -4,13 +4,14 @@
 // between ponds. Weather and spawn attempts have independent seeded streams.
 const Observatory=(()=>{
  const core=typeof module==='undefined'?{pond,step,calibrate}:require('./pond.js')
- const controls={frozen:'Learning off',context:'No local tastes',routes:'No return routes',same:'Identical control'}
- function create(seed,control='frozen',architecture='mixed'){
-  const a=core.pond(seed,true,architecture,'intelligence',true,true)
+ const controls={neural:'Neural steering',planner:'Planner steering',frozen:'Learning off',context:'No local tastes',routes:'No return routes',same:'Identical control'}
+ function create(seed,control='frozen',architecture='mixed',habitat='intelligence'){
+  const a=core.pond(seed,true,architecture,habitat,true,true)
   a.assay={ticks:0,meals:0,intake:0,error:0,safe:0,flips:0,recovered:0,
    newRegion:0,transfer:0,retained:0,returns:0,solved:0,attempts:0}
   for(const c of a.cells)core.calibrate(c)
   const b=structuredClone(a)
+  if(a.column&&(control==='neural'||control==='planner'))b.authority=control
   if(control==='frozen')b.frozen=true
   if(control==='context')b.context=false
   if(control==='routes')b.routes=false
