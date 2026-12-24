@@ -452,3 +452,15 @@
 #water35{border-top:1px solid #395c66;padding-top:12px}
 #languageLab #rule35{margin-top:0}
 @media(max-width:420px){#languageLab #keys35 button{font-size:12px}}
+
+#chart36{width:100%;height:auto;display:block;border-radius:14px}
+#garden36 .row{gap:6px;flex-wrap:wrap}
+#pilot36{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:14px 0}
+#pilot36 label{min-width:0;color:#bce3dc}
+#pilot36 output{display:block;color:#fff;margin:4px 0}
+#pilot36 input{width:100%;accent-color:#8df1bf;margin:7px 0}
+#motion36{font-variant-numeric:tabular-nums}
+@media(max-width:510px){
+ #pilot36{gap:10px;font-size:12px}
+ #languageLab #garden36 button{font-size:12px;padding:9px}
+}

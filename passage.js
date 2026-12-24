@@ -76,6 +76,7 @@ const Passage=(()=>{
    dst.origins[c.root]??=src.origins[c.root]
    c.x+=dst.basin.x-m.x
    c.track=null;c.alarm=null
+   if(src.orchard)(typeof module==='undefined'?Orchards:require('./orchards')).migrate(c)
    const memory=c.places
    const here=memory.records
    memory.records=memory.away||[];memory.away=here

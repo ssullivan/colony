@@ -76,6 +76,23 @@ function hazeSample(i){
  return ((i+(i>>4)+2*(i>>8))&3)===0
 }
 
+// Garden fans attach at the lower lip. Depth is tripled in scene space.
+function gardenFans(pool,branch,glow){
+ if(!pool.orchard)return
+ for(const b of pool.orchard.beds){
+  const root=[b.x-29*b.side,b.y,3*(b.z+18)]
+  const fork=[b.x-16*b.side,b.y,3*(b.z+10)]
+  branch(root,fork,3)
+  for(let k=-2;k<=2;k++){
+   const elbow=[b.x-7*b.side,b.y+7*k,b.z*3+18]
+   const tip=[b.x,b.y+11*k,b.z*3+3*Math.cos(k*2)]
+   branch(fork,elbow,2)
+   branch(elbow,tip,1.4)
+  }
+  if(b.scent>.01)glow(b)
+ }
+}
+
 // Animate loose grains around the same drifting center used by vision.
 // A fan beats harder through the eight ticks after a sweep begins.
 function grains(pool,light,emit){
@@ -710,6 +727,8 @@ function makeAquarium(canvas){
     }
     if(j<3)vertex(glows,root,mul(color,.15),49)
    })
+   gardenFans(pool,(a,b,w)=>stalk(moving,a,b,w,[.88,.39,.24]),
+    b=>vertex(glows,[b.x,b.y,b.z*3],[.67*b.scent,.35*b.scent,.08*b.scent],84))
    grains(pool,light,(o,col,r,gain)=>vertex(glows,[o.x,o.y,o.z*3],mul(col,gain),r))
    // Recently moved deposits and hollows appear just above the sand.
    if(pool.silt)for(let i=0;i<Silt.n;i++){
@@ -748,7 +767,7 @@ function makeAquarium(canvas){
     }
    }
    for(const f of pool.food){
-    const col=f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
+    const col=f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
     if(f.sifted!=null)vertex(glows,xyz,[.86,.46,.06],43)
     if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
@@ -849,6 +868,11 @@ function simpleAquarium(canvas){
     }
     g.restore()
    })
+   gardenFans(pool,(a,b,width)=>{
+    const project=([x,y,z])=>pose.project({x,y,z:z/3}),u=project(a),v=project(b)
+    g.save();g.strokeStyle='#d27455';g.lineWidth=width
+    g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
+   },b=>dot(b,27,'rgba(255,178,76,'+.22*b.scent+')'))
    grains(pool,pose.light,(o,col,r,gain)=>{
     const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)
     const tint=col.map(v=>Math.round(v*255)).join(',')
@@ -868,7 +892,7 @@ function simpleAquarium(canvas){
     const pos=pose.project(f)
     if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)
      Forage.paint(g,f.kind,pos.x,pos.y,pose.sx,Forage.phase(pool,f))
-   }else dot(f,f.bud!=null?3.6:2.4,f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+   }else dot(f,f.bud!=null?3.6:2.4,f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue

@@ -353,7 +353,7 @@ function setupDeck(){
    if(p.ledges)world.ledges.resolve(p.ledges,f,3)
    p.food.push(f)
   }
-  if(p.food.length>300)p.food.splice(0,p.food.length-300)
+  while(p.food.length>300)p.food.splice(p.orchard?p.food.findIndex(f=>f.bud==null):0,1)
   draw();save()
  }
  new ResizeObserver(()=>draw()).observe(viewport)

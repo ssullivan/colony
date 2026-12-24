@@ -26,6 +26,7 @@ const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?nu
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
+const orchards=typeof module==='undefined'?(typeof Orchards==='undefined'?null:Orchards):require('./orchards')
 const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
@@ -348,6 +349,8 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
  if(fan)fanout.project(c,fan,nerves)
+ const nectar=p.orchard&&!hunting?orchards.sense(p,c):null
+ if(nectar)orchards.project(nectar,nerves)
  if(p.digestion)digestion.project(c,nerves)
  if(p.plumes&&p.plumes.mode!=='quiet')plumes.project(c,nerves)
  const shear=p.anticipation?undertow.project(p,c,nerves):null
@@ -380,6 +383,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
   action.base??=[action.turn,action.thrust]
   arms.act(p,c,action,danger)
  }
+ if(p.orchard)orchards.plan(p,c,action,nectar)
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
  if(p.ledges)world.ledges.motor(c,action)
@@ -431,6 +435,7 @@ function step(p){
  p.t++
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
+ if(p.orchard)orchards.tick(p)
  if(p.sea)sea.tick(p)
  if(p.silt)sediment.tick(p)
  if(p.plumes)plumes.tick(p)
@@ -488,7 +493,8 @@ function step(p){
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
    const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
-   if(f.bud!=null)p.forest.garden.eaten++
+   if(f.orchard!=null)orchards.harvest(p,c,f)
+   else if(f.bud!=null)p.forest.garden.eaten++
    if(f.sifted!=null){
     p.silt.eaten++
     if(c.id!==f.sifted)p.silt.shared++
@@ -507,6 +513,7 @@ function step(p){
   const {x,y,a}=c
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   move(c,action,p)
+  if(p.orchard)orchards.track(p,c,x)
   if(p.anticipation)undertow.commit(p,c,action)
   if(asleep){c.pending=null;c.track=null}
   else if(p.frozen)cognition.advanceTrack(c,action,wrap(c.x-x,W),wrap(c.y-y,H))
@@ -564,6 +571,7 @@ function step(p){
   if(p.fly)fanout.hatch(p,child,c)
   if(p.tasting)tasting.hatch(p,child)
   if(p.ledges)world.ledges.hatch(child,c)
+  if(p.orchard)orchards.hatch(child)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -628,6 +636,7 @@ function step(p){
   if(action&&p.judgment)judgment.finish(p,c,action)
   if(action&&p.imagination)imagination.finish(p,c,action)
   if(action&&p.navigation)places.update(p,c,action,action.heading)
+  if(action&&p.orchard)orchards.update(p,c,action)
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.

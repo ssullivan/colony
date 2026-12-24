@@ -109,7 +109,7 @@ const LedgeView=(()=>{
    if(!c.hunter&&!$('live34').hidden){$('fish34').value=c.id;$('fish34').onchange()}
   }
   $('add35').onclick=()=>{
-   configureColumn('combined')
+   configureColumn('v35')
    for(const basin of strait.basins){
     basin.fly.mode='full';basin.tasting.mode='learn';basin.waters.mode='local'
    }

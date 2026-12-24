@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode){
  if(!p.column)return
- const reef=mode==='combined'||mode.endsWith('35')
+ const garden=mode==='combined'||mode.endsWith('36')
+ const reef=garden||mode.endsWith('35')
  const sampling=reef||mode.endsWith('34')
  const expanded=sampling||mode.endsWith('33')
  const calibrating=expanded||mode.endsWith('32')
@@ -58,15 +59,17 @@ function configureColumn(mode){
     if(sampling)Tasting.enable(strait,reef||mode==='v34'?'learn':key)
     if(reef){
      Waters.enable(strait,Waters.names[key]?key:'local')
-     if(mode==='combined'||mode==='reactive35')Ledges.enable(strait,mode==='combined'?'recall':'reactive')
+     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall')
     }
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
+   if(garden)Orchards.enable(strait,mode==='combined'?'return':mode.slice(0,-2))
   }
  }
 }
 function currentSystem(){
- if(p.ledges)return p.ledges.mode==='recall'?'combined':'reactive35'
+ if(p.orchard)return p.orchard.mode==='return'?'combined':p.orchard.mode+'36'
+ if(p.ledges)return p.ledges.mode==='recall'?'v35':'reactive35'
  if(p.waters)return p.waters.mode+'35'
  if(p.tasting)return p.tasting.mode==='learn'?'v34':p.tasting.mode+'34'
  if(p.fly)return p.fly.mode==='full'?'v33':p.fly.mode+'33'
@@ -491,7 +494,7 @@ $('water').onclick=e=>{
    if(p.regions){f.hand=true;f.expires=p.t+300}
    p.food.push(f)
   }
-  if(p.food.length>300)p.food.splice(0,p.food.length-300)
+  while(p.food.length>300)p.food.splice(p.orchard?p.food.findIndex(f=>f.bud==null):0,1)
  }
  update();render()
 }

@@ -1,4 +1,4 @@
-# Colony · The Living Reef
+# Colony · The Tidal Gardens
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Tidal Gardens · v36
+
+**[Pilot a fish](https://ssullivan.github.io/colony/#gardens)**. Set thrust, pitch and yaw on a copy of any resident. Cross the opening, then try backing through it without turning. Watch the live population’s crossings and return visits in the same panel. Existing saves can opt in with **Add tidal gardens**. New combined ponds start with them.
+
+Each side of an arch grows edible buds in turn. The scent lingers after a harvest. Swimmers can remember where they ate and estimate when to come back. Across eight paired seeds, scent alone led to 151 crossings and adding memory led to 156. We saw more return visits with memory, but no clear gain in energy or survival. [Read the trial and controls](TIDAL-GARDENS.md).
+
+**[Can a grazer use a lesson twice?](LEARNING-LIFETIME-PLAN.md)** A plan for measuring which meals give usable feedback, testing longer childhoods and varying nutritional chemistry between seas before trying larger brains.
 
 ## The Living Reef · v35
 

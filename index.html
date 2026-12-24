@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Living Reef</title>
+<title>Colony · The Tidal Gardens</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=31">
-<link rel="stylesheet" href="language.css?v=35">
+<link rel="stylesheet" href="language.css?v=36">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>35 &nbsp; / &nbsp; The Living Reef</small><h1>Remember<br><em>the way?</em></h1><button class="listen21 rimLink">Swim the arches →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>36 &nbsp; / &nbsp; The Tidal Gardens</small><h1>Will they<br><em>return?</em></h1><button class="listen21 gardenLink">Pilot a fish →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary rimLink">The Living Reef · Routes ↗</button>
+<button id="openLanguage" class="listen21 primary gardenLink">Tidal gardens · Pilot a fish ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -386,11 +386,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 35</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Living <em>Reef</em></h2>
+<div class="row"><small id="version21">Colony · 36</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Tidal <em>Gardens</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="garden36">Tidal gardens</button>
 <button data-page="rim35">Reef arches</button>
 <button data-page="mouth34">First taste</button>
 <button data-page="fly33">Sparse brain</button>
@@ -406,6 +407,30 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="garden36" hidden>
+<div id="early36"><p id="invite36"></p><button id="add36" class="primary">Add tidal gardens</button></div>
+<div id="course36" hidden>
+<div class="row"><h3>At the arch</h3><select id="arch36" aria-label="Garden location"><option value="0">Jade arch</option><option value="1">Copper arch</option></select></div>
+<p id="stats36"></p>
+<div class="row"><select id="fish36" aria-label="Choose a resident to copy"></select><button id="track36">Follow in pond ↗</button></div>
+<p id="record36"></p>
+<canvas id="chart36" width="1000" height="650" role="img" aria-label="Side and top views of a trial swimmer between two tidal gardens"></canvas>
+<p id="motion36" aria-live="polite"></p>
+<div id="pilot36">
+<label>Thrust <output id="driveOut36"></output><input id="drive36" type="range" min="-62" max="100" step="1" value="75"></label>
+<label>Pitch <output id="pitchOut36"></output><input id="pitch36" type="range" min="-100" max="100" step="1" value="0"></label>
+<label>Yaw <output id="yawOut36"></output><input id="yaw36" type="range" min="-100" max="100" step="1" value="0"></label>
+</div>
+<div class="row"><button id="step36" class="primary">Swim 10 ticks</button><button id="back36">Back up</button><button id="again36">Reset copy</button></div>
+<p>Try crossing the opening, then back out without turning. Pitch tilts the nose. Yaw turns it left or right. Momentum can carry you forward for a few beats after you reverse.</p>
+<p>You’re driving a copy, starting level with the arch. Its fins stay neutral. The water is still and the gardens draw from a fixed supply. Gold dots are buds. The glow shows scent strength at each source. This trial has no eating or learning.</p>
+<button id="auto36">Compare autonomous dives →</button>
+</div>
+<div class="footer21"><h3>Will they come back?</h3>
+<p>The two faces of each arch bloom in turn. A fish can follow a faint scent, even after a rival has eaten the last bud. It can also learn where it ate and how long it waited between meals. A return counts when the same fish swims away and eats there again during a later bloom.</p>
+<p id="results36">Across eight matched seeds, founding grazers made 156 crossings with garden scent and memory, 151 with scent alone and 34 with randomized steering. Adding memory raised repeat visits from 9 to 17. With so few visits, the difference is uncertain. Survival was similar.</p>
+</div>
 </div>
 <div id="rim35" hidden>
 <div id="early35"><p id="invite35"></p><button id="add35" class="primary">Add the living reef</button></div>
@@ -1112,7 +1137,10 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · the living reef</option>
+<option value="combined">Combined · tidal gardens</option>
+<option value="scent36">Gardens · scent only</option>
+<option value="quiet36">Gardens · no garden scent</option>
+<option value="v35">The living reef · v35</option>
 <option value="reactive35">Reef · visible openings only</option>
 <option value="local35">Open water · scent memory</option>
 <option value="pooled35">Open water · one taste rule everywhere</option>
@@ -1204,8 +1232,9 @@
 <script src="silt.js?v=35"></script>
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=32"></script>
-<script src="pond.js?v=35"></script>
-<script src="passage.js?v=31"></script>
+<script src="orchards.js?v=36"></script>
+<script src="pond.js?v=36"></script>
+<script src="passage.js?v=36"></script>
 <script src="passage-ui.js?v=31"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=31"></script>
@@ -1231,16 +1260,17 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=35"></script>
-<script src="deck.js?v=35"></script>
+<script src="aquarium.js?v=36"></script>
+<script src="deck.js?v=36"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
 <script src="foresight-ui.js?v=33"></script>
 <script src="ledge-trial.js?v=35"></script>
-<script src="ledge-ui.js?v=35"></script>
+<script src="orchard-ui.js?v=36"></script>
+<script src="ledge-ui.js?v=36"></script>
 <script src="tasting-ui.js?v=35"></script>
 <script src="fanout-ui.js?v=34"></script>
-<script src="language-ui.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="language-ui.js?v=36"></script>
+<script src="app.js?v=36"></script>
 </html>

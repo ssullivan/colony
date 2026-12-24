@@ -1,0 +1,100 @@
+[
+  {
+    "seed": "ebb-audit",
+    "version": "v35",
+    "ticks": 3000,
+    "all": {
+      "n": 426,
+      "median": 4,
+      "zero": 52,
+      "bites": 3332,
+      "reactions": 3028,
+      "alone": 2989,
+      "clean": 960,
+      "repeats": 1302,
+      "twice": 714
+    },
+    "deaths": {
+      "n": 354,
+      "median": 3,
+      "zero": 38,
+      "bites": 2601,
+      "reactions": 2343,
+      "alone": 2314,
+      "clean": 752,
+      "repeats": 965,
+      "twice": 517
+    },
+    "survivors": {
+      "n": 72,
+      "median": 6,
+      "zero": 14,
+      "bites": 731,
+      "reactions": 685,
+      "alone": 675,
+      "clean": 208,
+      "repeats": 337,
+      "twice": 197
+    },
+    "founders": {
+      "n": 94,
+      "median": 3,
+      "zero": 17,
+      "bites": 807,
+      "reactions": 740,
+      "alone": 724,
+      "clean": 232,
+      "repeats": 355,
+      "twice": 219
+    }
+  },
+  {
+    "seed": "ebb-audit",
+    "version": "v36",
+    "ticks": 3000,
+    "all": {
+      "n": 333,
+      "median": 3,
+      "zero": 75,
+      "bites": 2123,
+      "reactions": 1954,
+      "alone": 1920,
+      "clean": 620,
+      "repeats": 810,
+      "twice": 435
+    },
+    "deaths": {
+      "n": 259,
+      "median": 2,
+      "zero": 54,
+      "bites": 1475,
+      "reactions": 1344,
+      "alone": 1324,
+      "clean": 451,
+      "repeats": 508,
+      "twice": 261
+    },
+    "survivors": {
+      "n": 74,
+      "median": 3,
+      "zero": 21,
+      "bites": 648,
+      "reactions": 610,
+      "alone": 596,
+      "clean": 169,
+      "repeats": 302,
+      "twice": 174
+    },
+    "founders": {
+      "n": 94,
+      "median": 3,
+      "zero": 15,
+      "bites": 764,
+      "reactions": 714,
+      "alone": 705,
+      "clean": 238,
+      "repeats": 331,
+      "twice": 180
+    }
+  }
+]
