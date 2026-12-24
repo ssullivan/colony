@@ -5,6 +5,11 @@ const positive='#147765', negative='#bb5829'
 function drawNetwork(canvas,c,action){
  const g=canvas.getContext('2d')
  g.clearRect(0,0,720,672)
+ const labels=INPUTS.slice()
+ if(p.predation){
+  if(c.hunter){labels[0]='Prey L';labels[2]='Prey R'}
+  labels[3]='Hunt L';labels[4]='Hunt R'
+ }
  const columns=[action.inputs,action.hidden,[action.turn,action.thrust,...action.emit]]
  const x=[154,360,558], spacing=[55,125,125]
  function y(col,i){return 336+(i-(columns[col].length-1)/2)*spacing[col]}
@@ -38,9 +43,9 @@ function drawNetwork(canvas,c,action){
   g.font='28px Arial'
   g.fillStyle='#193e36'
   g.textAlign=col===0?'right':'left'
-  g.fillText(col===0?INPUTS[i]:OUTPUTS[i],cx+(col===0?-34:34),cy+9)
+  g.fillText(col===0?labels[i]:OUTPUTS[i],cx+(col===0?-34:34),cy+9)
  }))
- canvas.setAttribute('aria-label',INPUTS.map((name,i)=>name+' '+percent(action.inputs[i])).join(', '))
+ canvas.setAttribute('aria-label',labels.map((name,i)=>name+' '+percent(action.inputs[i])).join(', '))
 }
 
 function drawTrend(p){

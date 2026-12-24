@@ -95,7 +95,37 @@ function setupWater(){
   }
   ctx.restore()
   if(p.overlay!=='off')clouds(p,p.overlay??'all')
+  if(p.predation){
+   ctx.save()
+   ctx.strokeStyle='#b5f5e69c';ctx.fillStyle='#90ffe015'
+   for(const cave of world.caves){
+    ctx.beginPath();ctx.arc(cave.x,cave.y,65,0,TAU);ctx.fill();ctx.stroke()
+   }
+   ctx.restore()
+  }
   ctx.drawImage(reef,0,0)
  }
  return paint
+}
+
+function drawCaptures(p){
+ const g=$('map').getContext('2d')
+ g.save()
+ g.scale(352/W,264/H)
+ g.fillStyle='#123b3b'
+ g.fillRect(0,0,W,H)
+ function dot(x,y,r,color){
+  g.fillStyle=color
+  g.beginPath();g.arc(x,y,r,0,TAU);g.fill()
+ }
+ for(const cave of world.caves)dot(cave.x,cave.y,65,'#2b7b6b')
+ for(const [x,y,r] of world.rocks)dot(x,y,r,'#62827c')
+ const count=p.captures.length
+ p.captures.forEach(({x,y},i)=>{
+  g.globalAlpha=.25+.75*(i+1)/count
+  dot(x,y,13,'#ff715c66')
+  dot(x,y,8,'#ffa377')
+ })
+ g.restore()
+ $('recent').textContent=count?'Last '+count+(count===1?' capture':' captures')+'. Brighter dots are newer.':'Capture locations will appear here.'
 }

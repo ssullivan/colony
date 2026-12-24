@@ -58,7 +58,7 @@ function successRate(cells){
 
 function record(p){
  const mean=i=>p.cells.reduce((s,c)=>s+c.g[i],0)/(p.cells.length||1)
- p.history.push({t:p.t,n:p.cells.length,g:[0,1,2].map(mean),success:successRate(p.cells)})
+ p.history.push({hunters:p.predation?p.cells.filter(c=>c.hunter).length:0,t:p.t,n:p.cells.length,g:[0,1,2].map(mean),success:successRate(p.cells)})
  if(p.history.length>151)p.history.shift()
 }
 
@@ -118,15 +118,35 @@ function mutate(p,brain){
  })
 }
 
+// Predation is opt-in. Switching it off makes every resident graze again.
+// Toggling the experiment never rerolls a resident's inherited role.
+function setPredation(p,enabled){
+ p.predation=enabled
+ if(enabled&&p.hunts==null){
+  p.hunts=0
+  p.captures=[]
+  p.cells.forEach((c,i)=>{c.hunter=i%8===0&&i+1<p.cells.length})
+ }
+ const latest=p.history.at(-1)
+ if(latest.t===p.t)latest.hunters=enabled?p.cells.filter(c=>c.hunter).length:0
+}
+function sheltered(c){
+ return world.caves.some(cave=>(c.x-cave.x)**2+(c.y-cave.y)**2<65**2)
+}
+function edible(c,victim){
+ return !victim.hunter&&victim.age>=35&&victim.id!==c.parent&&
+        victim.parent!==c.id&&!sheltered(victim)
+}
+
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter){
  let nearest=-1, best=range*range, x=0, y=0
  for(let k=0;k<objects.length;k++){
   const obj=objects[k]
   if(obj===c)continue
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), d=dx*dx+dy*dy
-  if(d<best&&(!terrain||!world.blocked(c,dx,dy,d))){nearest=k;best=d;x=dx;y=dy}
+  if(d<best&&(!filter||filter(c,obj))&&(!terrain||!world.blocked(c,dx,dy,d))){nearest=k;best=d;x=dx;y=dy}
  }
  if(nearest<0)return -1
  if(contacts)contacts.push({x,y,food:left===0})
@@ -151,11 +171,19 @@ function layer(weights,offset,inputs,count,memory){
  return values
 }
 
+function isHunter(_,other){return other.hunter}
+
 function decide(p,c,contacts){
+ const hunting=p.predation&&c.hunter
  const range=32+128*c.g[1]
  const inputs=[0,0,0,0,0,Math.max(0,1-c.e/118),0,0,0,0,0,0]
- const meal=observe(c,p.food,range,inputs,0,2,contacts,p.field)
- observe(c,p.cells,range,inputs,3,4,contacts,p.field)
+ let meal=-1,victim=null
+ if(hunting){
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,edible)
+  if(index>=0&&!c.digest)victim=p.cells[index]
+ }else meal=observe(c,p.food,range,inputs,0,2,contacts,p.field)
+ // In the experiment the peer receptors distinguish nearby hunters.
+ observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null)
  if(p.field){
   world.whiskers(c,inputs,contacts)
   world.sense(p,c,inputs)
@@ -164,7 +192,7 @@ function decide(p,c,contacts){
  const [turn,drive,a,b,d]=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
- return {inputs,hidden,turn,thrust:(1+drive)/2,meal,emit}
+ return {inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim}
 }
 
 function remember(c,action){
@@ -173,7 +201,8 @@ function remember(c,action){
 
 function move(c,action,p){
  const [motor,,agility]=c.g
- const speed=(1.25+motor*3)*action.thrust
+ const stride=p?.predation&&c.hunter?(c.digest ? .72 : 1.24):1
+ const speed=(1.25+motor*3)*action.thrust*stride
  c.a=wrap(c.a+(.055+.38*agility)*action.turn,TAU)
  if(p)return world.drift(p,c,7,speed*Math.cos(c.a),speed*Math.sin(c.a))
  c.x=(c.x+speed*Math.cos(c.a)+W)%W
@@ -186,12 +215,14 @@ function step(p){
  const {factor,patch}=world.climate(p)
  if(p.currents)for(const f of p.food)world.drift(p,f,3)
  if(p.t%4===0)world.mix(p)
- const deposits=[]
+ const deposits=[],attacks=[]
  const rate=.83*p.supply/100*factor
  for(let j=Math.floor(rate+random(p));j>0;j--)sprout(p,p.seasons?patch:0)
  for(let i=p.cells.length-1;i>=0;i--){
   const c=p.cells[i], [motor,sense,agility]=c.g
   const action=decide(p,c)
+  if(action.victim)attacks.push([c,action.victim])
+  if(c.digest)c.digest--
   if(action.meal>=0){
    p.food.splice(action.meal,1)
    c.e+=23
@@ -215,7 +246,24 @@ function step(p){
    child.root=c.root
    child.brain=mutate(p,c.brain)
    child.score=trial(child.brain)
+   if(p.hunts!=null){
+    child.hunter=c.hunter
+    if(p.predation&&random(p)<.025)child.hunter=!c.hunter
+   }
   }
+ }
+ // Resolve captures after movement and births so removing prey cannot
+ // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
+ for(const [hunter,prey] of attacks){
+  const i=p.cells.indexOf(prey)
+  if(i<0||!p.cells.includes(hunter)||sheltered(prey))continue
+  p.cells.splice(i,1)
+  hunter.e+=Math.min(58,prey.e*.85)
+  hunter.digest=65
+  hunter.captures=(hunter.captures||0)+1
+  p.hunts++
+  p.captures.push({x:prey.x,y:prey.y,t:p.t})
+  if(p.captures.length>100)p.captures.shift()
  }
  // All swimmers sample the same chemical field before anyone deposits.
  for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
@@ -249,4 +297,4 @@ function trial(brain,paths){
  }
  return caught
 }
-if(typeof module!=='undefined')module.exports={pond,step,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}
+if(typeof module!=='undefined')module.exports={pond,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}

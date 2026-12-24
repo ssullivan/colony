@@ -1,8 +1,19 @@
-# Colony · Habitat and Language
+# Colony · Pond ecology
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## Try predators · v5
+
+Enable **Predators** under Habitat to start a food web experiment. This is off by default. The first activation gives about one in eight residents the hunter role. Coral hunters with forked jaws pursue grazers using their own neural controllers. Choose **Inspect hunter** to see the inputs, captures and digestion timer. Close the inspector to compare the populations and see the last 100 capture locations on the map.
+
+- Hunters sense edible prey through the three food inputs. Both roles use their two peer inputs to sense other hunters. A hunter swims 24% faster than its usual speed until it makes a capture.
+- A hunter within ten units can eat a grazer, gaining 85% of its remaining energy up to 58 units. Digestion reduces speed to 72% of normal and blocks another capture for 65 ticks. Two hunters cannot both claim the same prey.
+- Grazers have 35 ticks of protection after birth. Direct parents and children cannot eat each other. The two cave interiors are refuges where captures are impossible.
+- Children inherit their parent's role with a 2.5% chance of switching. This allows a role to reappear after it disappears. Turning predation off makes all survivors graze. Turning it back on restores inherited roles, without undoing earlier captures.
+
+Run `node ecology.cjs` to check these rules and simulate five ponds. With predators enabled from the start, both roles were present on 128 to 147 of the 150 daily observations per seed. These runs demonstrate coexistence for a limited period. They do not guarantee long-term stability.
 
 ## Try a signal experiment
 
@@ -42,6 +53,6 @@ In ten fixed seeds with default settings, the average pond score rose from 7.4% 
 
 The pond pauses in hidden tabs and while dialogs are open. Browser storage saves the pond, memory, fields and settings every five seconds during play and when you leave. Restart replaces the active pond.
 
-An upgrade from v2 preserves the original 47 parameters and adds new inputs, signal outputs and initially zero recurrent weights. A v1 pond receives random controllers. Swimmers and food inside new rocks move to nearby water. Older saves remain under their original keys.
+A v4 pond carries over with predators off. An upgrade from v2 preserves the original 47 parameters and adds new inputs, signal outputs and initially zero recurrent weights. A v1 pond receives random controllers. Swimmers and food inside new rocks move to nearby water. Older saves remain under their original keys.
 
 Run `node test.cjs` with Node 22 for deterministic save restoration, inheritance, sensors, wall contact, seasonal changes, signal transmission, memory, extinction and five 200-day simulations. Use `node test.cjs --extended` for ten seeds. Different engines and interventions may produce different trajectories.

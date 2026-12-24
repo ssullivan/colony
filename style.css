@@ -101,3 +101,15 @@ form .row{margin-top:18px}
 #pulses button{font-size:13px;padding:5px 10px}
 .startOption{display:flex;align-items:center;gap:6px;margin-top:16px;font:14px Arial,sans-serif;letter-spacing:0;cursor:pointer}
 .startOption input{accent-color:#195442}
+#switches .pred{color:#a04424}
+.pred input[type=checkbox]{accent-color:#bb5829}
+#ecology{border-radius:12px;margin:12px 0;background:#f3e7d9;padding:10px 14px;font-size:14px;color:#82351d}
+#refuge{display:block;margin-top:3px;font-size:13px}
+#findHunter{padding:7px 10px;border-color:#c99a7d}
+#role{color:#964623;margin-bottom:4px;font-size:14px}
+#roleKey{margin-top:8px}
+@media(max-width:420px){#ecology{padding:10px 6px;flex-wrap:wrap}#findHunter{font-size:12px}#refuge{font-size:12px}}
+#grounds{padding-top:16px}
+#grounds .row{justify-content:start;gap:16px}
+#map{width:43%;max-width:176px;border-radius:10px}
+#recent{font-size:13px;margin:5px 0 0}

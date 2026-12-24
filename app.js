@@ -1,9 +1,9 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v4', names=['Speed','Sight','Agility']
+const key='colony.pond.v5', names=['Speed','Sight','Agility']
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 try{
- const saved=localStorage.getItem(key)??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
+ const saved=localStorage.getItem(key)??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
 if(!p)p=pond('delta')
@@ -40,7 +40,16 @@ for(const button of $('pulses').children){
   sync();render();save()
  }
 }
+$('predation').onchange=()=>{
+ setPredation(p,$('predation').checked)
+ update();render();save()
+}
+$('findHunter').onclick=()=>{
+ const hunters=p.cells.filter(c=>c.hunter)
+ if(hunters.length)select(hunters[(hunters.indexOf(selected)+1)%hunters.length])
+}
 function sync(){
+ $('predation').checked=!!p.predation
  for(const name of switches)$(name).checked=p[name]
  for(const button of $('layers').children){
   button.setAttribute('aria-pressed',button.dataset.layer===(p.overlay??'all'))
@@ -72,11 +81,23 @@ for(let j=0;j<18;j++){
 }
 function swimmer(c){
  const [s,v,a]=c.g
- const color='hsl('+(170+150*s-135*v-92*a)+' 83% 76%)'
+ const hunter=p.predation&&c.hunter
+ const color=hunter?'#ff8064':'hsl('+(170+150*s-135*v-92*a)+' 83% 76%)'
  const wave=Math.sin(p.t*.52+c.id)
  ctx.save()
  ctx.translate(c.x,c.y)
  ctx.rotate(c.a)
+ if(hunter){
+  ctx.scale(1.3,1.15)
+  ctx.fillStyle='#ffb688'
+  for(const side of [-1,1]){
+   ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(15,side*4);ctx.lineTo(6,side*5);ctx.fill()
+  }
+  if(c.digest>52){
+   ctx.strokeStyle='#ff9576';ctx.globalAlpha=(c.digest-52)/13
+   ctx.beginPath();ctx.arc(0,0,13+(65-c.digest)*1.7,0,TAU);ctx.stroke()
+  }
+ }
  ctx.globalAlpha=.55+.45*Math.min(1,c.e/45)
  ctx.fillStyle=ctx.strokeStyle=color
  ctx.lineWidth=2
@@ -94,7 +115,7 @@ function swimmer(c){
  for(const y of [-2.6,2.6]){
   ctx.beginPath();ctx.arc(6,y,1.55,0,TAU);ctx.fill()
  }
- ctx.fillStyle='#ffffffa8'
+ ctx.fillStyle=hunter?'#812e2c':'#ffffffa8'
  ctx.beginPath();ctx.ellipse(-2,0,4,3,0,0,TAU);ctx.fill()
  ctx.restore()
 }
@@ -114,7 +135,7 @@ function showSenses(c,contacts){
    ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.stroke()
    ctx.setLineDash([5,5])
    for(const contact of contacts){
-    ctx.strokeStyle=contact.wall?(contact.hit?'#ffb841':'#ffffff40'):contact.food?'#deff92':'#8ddfff'
+    ctx.strokeStyle=contact.wall?(contact.hit?'#ffb841':'#ffffff40'):contact.food?'#deff92':p.predation?'#ff8b6a':'#8ddfff'
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(contact.x,contact.y);ctx.stroke()
    }
    ctx.restore()
@@ -144,12 +165,27 @@ function chart(){
  for(let y=12;y<=172;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(660,y);g.stroke()}
  const x=t=>6+648*(t-data[0].t)/Math.max(1000,p.t-data[0].t)
  const y=n=>172-160*n/peak
- const end=x(p.t),height=y(p.cells.length)
- g.beginPath()
- for(const d of data)g.lineTo(x(d.t),y(d.n))
- g.lineTo(end,height);g.strokeStyle='#236750';g.lineWidth=4;g.stroke()
- g.lineTo(end,172);g.lineTo(6,172);g.fillStyle='#6fbb8936';g.fill()
- g.beginPath();g.arc(end,height,6,0,TAU);g.fillStyle='#236750';g.fill()
+ const hunters=p.predation?p.cells.filter(c=>c.hunter).length:0
+ const grazers=p.cells.length-hunters
+ function line(color,value,get){
+  g.strokeStyle=g.fillStyle=color;g.lineWidth=4
+  g.beginPath()
+  for(const d of data)g.lineTo(x(d.t),y(get(d)))
+  g.lineTo(x(p.t),y(value));g.stroke()
+  g.beginPath();g.arc(x(p.t),y(value),6,0,TAU);g.fill()
+ }
+ if(p.predation){
+  drawCaptures(p)
+  line('#147765',grazers,d=>d.n-(d.hunters||0))
+  line('#bb5829',hunters,d=>d.hunters||0)
+  $('grazers').textContent=grazers+' grazers'
+  $('hunters').textContent=hunters+' hunters'
+  $('kills').textContent=p.hunts+' captures'
+  $('refuge').textContent=p.cells.filter(c=>!c.hunter&&sheltered(c)).length+' grazers in shelter'
+  $('findHunter').disabled=!hunters
+  $('findHunter').textContent=hunters?(selected?.hunter?'Next hunter →':'Inspect hunter ↗'):'No hunters'
+ }else line('#236750',grazers,d=>d.n)
+ $('grounds').hidden=$('roleKey').hidden=$('ecology').hidden=!p.predation
  $('span').textContent=Math.floor((p.t-data[0].t)/100)+' days'
 }
 names.forEach((name,i)=>{
@@ -162,7 +198,11 @@ for(const name of OUTPUTS.slice(0,2)){
  $('motors').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="'+name+'Value"></output></div><div class="track"><div id="'+name+'"></div></div>')
 }
 function inspect(c,action){
- $('identity').textContent='Swimmer #'+c.id
+ const hunter=p.predation&&c.hunter
+ $('identity').textContent=(hunter?'Hunter #':'Swimmer #')+c.id
+ $('role').hidden=!p.predation
+ $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
+  'Grazer · '+(sheltered(c)?'Sheltered':c.age<35?'Juvenile protection':'Exposed')
  $('bio').textContent='Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
  drawNetwork($('network'),c,action)
  const {turn,thrust}=action
