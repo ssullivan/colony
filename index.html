@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Body Language</title>
+<title>Colony · The Curious Fin</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=48">
+<link rel="stylesheet" href="language.css?v=49">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>48 &nbsp; / &nbsp; Body Language</small><h1>Who was<br><em>stung?</em></h1><button class="listen21 finLink">Read the tails →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>49 &nbsp; / &nbsp; The Curious Fin</small><h1>Worth the<br><em>risk?</em></h1><button class="listen21 inquiryLink">Try a fin tap →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 48</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">Body <em>Language</em></h2>
+<div class="row"><small id="version21">Colony · 49</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The <em>Curious Fin</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="inquire49">Fin taps</button>
 <button data-page="tails48">Tail types</button>
 <button data-page="look47">Second look</button>
 <button data-page="ripple46">Startle</button>
@@ -419,6 +420,34 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="inquire49" hidden>
+<div id="early49" hidden><p>Choose a Combined sea with a local body map and a living grazer to try a fin tap.</p><button id="setup49">Set up a sea →</button></div>
+<div id="ready49">
+<div class="row"><h3>What did the curl mean?</h3><select id="fish49" aria-label="Grazer to copy"></select></div>
+<p>A fan tail touched Rose and quickly relaxed. Was it stung? Your grazer can eat at nearby Honey or check another Rose.</p>
+<div class="row"><select id="rule49" aria-label="Trial route"></select><button id="shift49" aria-pressed="false">Make Rose safe</button></div>
+<div id="water49"><div id="map49"></div>
+<div class="row"><button id="replay49">Replay</button><input type="range" min="0" max="1" id="frame49" aria-label="Stroke in trial"><output for="frame49" id="tick49"></output></div></div>
+<div id="outcome49" aria-live="polite"></div>
+<p id="test49"></p>
+<details><summary>How does the check work?</summary>
+<p>A copy of the selected grazer watches two neighbors recoil at stinging Rose. The fan tail goes last. The first colony closes, so the copy must swim to another one. Make Rose safe changes its chemistry after the demonstration. The fish can only discover this by touch.</p>
+<p>We isolate the approach in still, shallow water. A tap costs one energy, provides no food and can sting. A full visit pays ten energy or loses ten. Pain is the strongest new skin signal.</p>
+<p>Then a new fan tail stays curled beside harmless Ice. The grazer uses the lesson from Rose to interpret the stranger. It skips Ice if predicted pain exceeds 0.18. The lab clears immediate discomfort before this test.</p>
+</details>
+<div id="live49"><h3>In the live sea</h3><p id="status49"></p>
+<div class="row"><select id="mode49" aria-label="Live investigation rule"></select><button id="apply49" class="primary">Apply to all basins</button></div>
+<p id="setupNote49"></p></div>
+</div>
+<details id="study49" hidden><summary>Did the detours pay off in open water?</summary>
+<p>Across 16 seas, checking the right color answered 52 questions. Tapping the nearest eligible colony answered 22. Matching taps led to more stings than staying on course, with no clear survival gain.</p>
+<div class="row"><select id="seed49" aria-label="Which sea"></select><select id="score49" aria-label="What to compare"><option value="learning">Learning</option><option value="cost">Costs</option></select></div>
+<table><thead><tr id="head49"></tr></thead><tbody id="rows49"></tbody></table>
+<p id="caption49"></p><p id="shadow49"></p><p id="example49"></p>
+<p>Each rule starts with the same founders and runs for 900 ticks. <a href="inquiry-results.json">All 64 runs ↗</a></p>
+</details>
+<div class="row"><button id="prior48">Read the tails →</button></div>
 </div>
 <div id="tails48" hidden>
 <div id="early48" hidden><p>Choose a Combined sea with a local body map and a living grazer to try this experiment.</p><button id="setup48">Set up a sea →</button></div>
@@ -1628,6 +1657,7 @@
 <label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
 <label id="setupLook47" class="startOption" hidden>Read a recoil <select id="policy47"><option value="off">Off</option></select></label>
 <label id="setupTail48" class="startOption" hidden>Two tail types <select id="tailsRule48"><option value="off">Off</option></select></label>
+<label id="setupInquiry49" class="startOption" hidden>Investigation <select id="inquiry49"></select></label>
 <label class="startOption">Anemone layout <select id="habitat45"><option value="scattered">Scattered</option><option value="garden">Gardens</option></select></label>
 <label class="startOption">Anemone colors <select id="season44"><option value="steady">Stable</option><option value="season">Seasonal</option></select></label>
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
@@ -1695,7 +1725,8 @@
 <script src="dialect.js?v=48"></script>
 <script src="mirror.js?v=48"></script>
 <script src="turnover.js?v=48"></script>
-<script src="anemones.js?v=48"></script>
+<script src="inquiry.js?v=49"></script>
+<script src="anemones.js?v=49"></script>
 <script src="lateral.js?v=46"></script>
 <script src="pond.js?v=48"></script>
 <script src="passage.js?v=42"></script>
@@ -1724,7 +1755,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=48"></script>
+<script src="aquarium.js?v=49"></script>
 <script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -1750,6 +1781,8 @@
 <script src="mirror-ui.js?v=48"></script>
 <script src="dialect-trial.js?v=48"></script>
 <script src="dialect-ui.js?v=48"></script>
-<script src="language-ui.js?v=48"></script>
-<script src="app.js?v=48"></script>
+<script src="inquiry-trial.js?v=49"></script>
+<script src="inquiry-ui.js?v=49"></script>
+<script src="language-ui.js?v=49"></script>
+<script src="app.js?v=49"></script>
 </html>

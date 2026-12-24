@@ -687,3 +687,23 @@
  #languageLab #tails48 h3{font-size:21px;margin:6px 0}
  #study48 table{font-size:12px}
 }
+
+#inquire49 .row{margin:12px 0;gap:7px}
+#inquire49 details{margin-top:15px;border-top:1px solid #365763;padding-top:14px}
+#inquire49 summary{cursor:pointer;color:#adf7ce}
+#water49,#live49{border:1px solid #37606c;border-radius:17px;background:#051e29;overflow:hidden}
+#water49 .row,#live49{padding:0 14px}
+#water49 .row{flex-wrap:nowrap}
+#water49 input{min-width:36px;flex:1;accent-color:#90edc4}
+#tick49{font:14px Arial;color:#bafadd;font-variant-numeric:tabular-nums}
+#map49{background:radial-gradient(ellipse at 52% 0%,#246e72,transparent 87%),#052337}
+#map49 svg{display:block;margin:auto;width:100%;max-height:300px;font:bold 5px Georgia}
+#outcome49{font:17px/1.5 Georgia;color:#adf7ce;margin-top:14px}
+#study49 table{width:100%;text-align:right;color:#c1eddc;border-collapse:collapse;font:14px Arial}
+#study49 :is(td,th){padding:10px 1px;border-bottom:1px solid #365763}
+#study49 :is(td,th):first-child{text-align:left}
+@media(max-width:540px){
+ #languageLab #inquire49 :is(button,select){padding:8px 10px}
+ #languageLab #inquire49 h3{font-size:21px;margin:6px 0}
+ #study49 table{font-size:12px}
+}

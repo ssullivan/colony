@@ -4,6 +4,7 @@
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
  const D=typeof module==='undefined'?Dialect:require('./dialect')
+ const Q=typeof module==='undefined'?Inquiry:require('./inquiry')
  const M=typeof module==='undefined'?Markings:require('./markings')
  const R=typeof module==='undefined'?Turnover:require('./turnover')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
@@ -93,31 +94,40 @@ const Anemones=(()=>{
    a.integration.sky.hazard||a.integration.next.asleep||c.body.breath>.3||c.body.distress>.12||
    sys.mode==='passive')return
   let radius=Math.min(120,a.range+40)
+  const query=sys.fins?.inquiry&&Q.open(p,c,a)
+  const scan=query?Math.min(radius,96):0,views=query?[]:null
   for(const t of a.targets)if(!t.cue&&!t.route)radius=Math.min(radius,t.dist)
   let best
   for(const o of nearby(sys.beds,c)){
    if(o.shut>p.t)continue
    const dx=wrap(o.x-c.x,960)
-   if(Math.abs(dx)>=radius)continue
+   if(Math.abs(dx)>=Math.max(radius,scan))continue
    const dy=wrap(o.y-c.y,720),dz=o.z-c.z,d=dx*dx+dy*dy,d2=d+dz*dz
-   if(d2>=radius*radius||H.blocked(c,dx,dy,d,dz,p.ledges))continue
+   if(d2>=Math.max(radius*radius,scan*scan)||H.blocked(c,dx,dy,d,dz,p.ledges))continue
    const x=features(c,o.kind,p.plumes.mode==='blind')
    const risk=sys.mode!=='naive'&&p.memory&&p.forecast&&p.pain.mode==='local'?forecast(sys.mode,c.anemone.context,x):0
-   if(risk>.18){a.declined=true;continue}
    const u=Math.cos(c.a),v=Math.sin(c.a)
+   if(query&&d2<scan*scan)views.push({kind:o.kind,risk,...G.view({dist:Math.sqrt(d2),side:dy*u-dx*v,front:dx*u+dy*v,z:dz})})
+   if(d2>=radius*radius)continue
+   if(risk>.18){a.declined=true;continue}
    radius=Math.sqrt(d2)
    best={kind:o.kind,risk,...G.view({dist:radius,side:dy*u-dx*v,front:dx*u+dy*v,z:dz})}
+  }
+  if(query){
+   const target=Q.select(query,views)
+   if(target){best=target;a.inquiry={...query,target:best.kind}}
   }
   if(!best)return
   a.polyp=best
   Object.assign(a,G.motor(best,c.yawRate,c.body.change))
-  a.behavior='Visiting an anemone'
+  a.behavior=a.inquiry?'Checking a warning':'Visiting an anemone'
   delete a.policy;delete a.choice;delete a.pursuit;delete a.orient
  }
  function contact(p,c,a){
   if(c.hunter)return
   const m=c.anemone,sys=p.anemones
   if(!p.memory&&(m.context.samples[0]||m.context.recent||m.context.mirror||m.context.dialect))m.context=A.hatch()
+  const q=sys.fins?.inquiry&&Q.commit(c,a)
   if(a.polyp)m.turns++
   if(a.declined)m.declines++
   for(const o of nearby(sys.beds,c)){
@@ -130,11 +140,19 @@ const Anemones=(()=>{
    const before=c.pain.levels.slice(0,6)
    o.shut=p.t+120
    m.visits++;sys.visits++
+   const tap=q&&q.mode!=='visit'&&q.target===o.kind
+   if(tap){
+    c.e-=Q.fee
+    m.taps=(m.taps||0)+1
+    m.probe={age:c.age+1,side:Math.sign(dy*Math.cos(c.a)-dx*Math.sin(c.a))||1}
+   }
    if(sys.sting.includes(o.kind)){
-    c.e-=10
-    P.strike(c,dx,dy,dz||(!dx&&!dy?1:0),2.3)
+    if(tap)m.tapStings=(m.tapStings||0)+1
+    else c.e-=10
+    P.strike(c,dx,dy,dz||(!dx&&!dy?1:0),tap?Q.force:2.3)
     m.stings++;sys.stings++
-   }else c.e+=10
+   }else if(!tap)c.e+=10
+   let lesson=null
    if(p.memory&&p.forecast&&p.reinforce&&!p.frozen&&!a.integration.next.asleep&&p.pain.mode==='local'){
     const delta=before.map((v,j)=>Math.max(0,c.pain.levels[j]-v))
     const fast=R.modes[sys.mode]&&Math.max(...before)<.55
@@ -142,12 +160,14 @@ const Anemones=(()=>{
     A.learn(m.context,r,delta)
     if(fast){
      const pulse=Math.max(...delta)
-     if(sys.fins)D.touch(m.context,r.x.shape,pulse,c.age+1)
+     lesson=pulse
      if(sys.mirror)(m.checked??=[])[r.x.shape]=c.age+1
      if(M.modes[sys.mode])M.check(m.context,r.x.shape,pulse,c.age+1)
      R.update(m.context,r.x.shape,base,pulse,false,recall(m.context,r.x).risk)
     }
    }
+   if(sys.fins?.inquiry)Q.end(c,q,o.kind,lesson)
+   if(sys.fins&&lesson!=null)D.touch(m.context,o.kind,lesson,c.age+1)
    return
   }
  }

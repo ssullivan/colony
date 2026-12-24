@@ -156,6 +156,12 @@ function tailWaves(pool,light,emit){
   }
  }
 }
+// On contact one pectoral fin sweeps forward and slowly folds back.
+function finReach(c,side){
+ const probe=c.anemone?.probe
+ if(probe?.side!==side||c.age<probe.age)return 0
+ return Math.max(0,1-(c.age-probe.age)/7)**2
+}
 function bodyBend(c,pool){
  const old=pool.anemones&&Turnover.modes[pool.anemones.mode]?c.anemone?.bend||0:0
  const startle=c.lateral?Math.min(1,Math.max(0,(c.lateral.next-c.age-5)/4)):0
@@ -705,10 +711,10 @@ function makeAquarium(canvas){
     ray(mid,edge,.18,[1,.82,.43])
    }
    const root=pt(2.5,sign*width*6.3,1.5)
-   const span=sign*(9+c.g[2]*5)
-   const tip=pt(-9,span,finLift+1.3)
-   fin(root,[pt(-2,sign*6.5,1),pt(-6,.84*span,finLift*.5+.4),tip,
-    pt(-8,span*.93,finLift+3.1),pt(-6,span*.78,finLift*.64+4.1),pt(-1,sign*5,3.6)],.92)
+   const reach=finReach(c,sign),span=sign*(9+c.g[2]*5+reach*3)
+   const tip=pt(-9+20*reach,span,finLift+1.3)
+   fin(root,[pt(-2+6*reach,sign*6.5,1),pt(-6+12*reach,.84*span,finLift*.5+.4),tip,
+    pt(-8+21*reach,span*.93,finLift+3.1),pt(-6+16*reach,span*.78,finLift*.64+4.1),pt(-1+6*reach,sign*5,3.6)],.92)
    // Dark seam behind the moving operculum. Distress warms the gill.
    const pump=c.body?(.5+.5*Math.sin(c.body.phase))*(.24+.84*c.body.breath):.25
    const red=c.body?.distress||0
@@ -1096,7 +1102,13 @@ function simpleAquarium(canvas){
    }
    g.fill()
    g.restore()
-   g.beginPath();g.moveTo(2,0);g.lineTo(-7,7+flap*.4);g.lineTo(-4,1);g.fillStyle='#ffffff65';g.fill()
+   for(const side of [-1,1]){
+    const reach=finReach(c,side)
+    if(side<0&&!reach)continue
+    g.beginPath();g.moveTo(2,0)
+    g.quadraticCurveTo(1+8*reach,side*6,-7+16*reach,side*(7+flap*.4+4*reach))
+    g.quadraticCurveTo(-5+8*reach,side*3,-4,1);g.fillStyle=reach?'#ffebadb0':'#ffffff65';g.fill()
+   }
    if(c.body){
     g.strokeStyle=c.body.distress>.12?'#ff815e':'#265958';g.lineWidth=.8+c.body.breath
     g.beginPath();g.moveTo(2,-3);g.quadraticCurveTo(-1+Math.sin(c.body.phase),0,2,3);g.stroke()
