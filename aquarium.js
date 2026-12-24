@@ -42,6 +42,21 @@ function fronds(pool,visit){
  }
 }
 
+// Older water columns store three chemical fields. Language adds three.
+function aquariumScents(pool,emit){
+ if(pool.overlay==='off')return
+ const colors=[[.1,.69,1],[1,.22,.56],[1,.55,.11],[1,.59,.53],[.6,.87,1],[.96,.87,.47]]
+ for(let k=0;k<pool.field.length/column.N;k++){
+  if(pool.overlay!=null&&pool.overlay!=='all'&&+pool.overlay!==k)continue
+  for(let i=0;i<column.N;i++){
+   const f=pool.field[i+k*column.N]
+   if(f<.018)continue
+   const site=column.sites[i],jitter=i*5249%83-41
+   emit(site.x+jitter*.27,site.y,site.z+jitter*.197,colors[k],f)
+  }
+ }
+}
+
 function makeAquarium(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
@@ -558,19 +573,7 @@ function makeAquarium(canvas){
      vertex(glows,[x+10*Math.sin(q*.15+j),y+j,527-q],[.85,.26,.095],12)
     }
    }
-   if(pool.overlay!=='off'){
-    for(let k=0;k<3;k++){
-     if(pool.overlay!=null&&pool.overlay!=='all'&&+pool.overlay!==k)continue
-     const color=[[.1,.69,1],[1,.22,.56],[1,.55,.11]][k]
-     for(let i=0;i<column.N;i++){
-      const f=pool.field[i+k*column.N]
-      if(f<.018)continue
-      const site=column.sites[i]
-      const jitter=(i*5249%83)-41
-      vertex(glows,[site.x+jitter*.27,site.y,site.z*3+jitter*.59],mul(color,f*.15),95)
-     }
-    }
-   }
+   aquariumScents(pool,(x,y,z,color,f)=>vertex(glows,[x,y,z*3],mul(color,f*.15),95))
    draw(skin,-1);draw(moving,0)
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
    draw(pts,1);batch(tips,flora.length,1)
@@ -640,6 +643,14 @@ function simpleAquarium(canvas){
      root=tip
     }
     g.restore()
+   })
+   aquariumScents(pool,(x,y,z,color,f)=>{
+    const pt=pose.project({x,y,z}),r=32*Math.max(.7,pose.sx)
+    const haze=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,r)
+    const rgb=color.map(v=>Math.round(v*255)).join(',')
+    haze.addColorStop(0,'rgba('+rgb+','+Math.min(.4,f*.16)+')')
+    haze.addColorStop(1,'rgba('+rgb+',0)')
+    g.fillStyle=haze;g.fillRect(pt.x-r,pt.y-r,2*r,2*r)
    })
    for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }

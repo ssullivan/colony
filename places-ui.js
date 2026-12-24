@@ -63,7 +63,7 @@ const PlacesView=(()=>{
   g.restore()
   if(!r)return
   const anchor=r.anchors.map(v=>Kelp.kinds[v.kind]).join(' and ')
-  $('error24').textContent=(anchor?'Remembered '+anchor+'. ':'No landmark at the time of this memory. ')+
+  $('error24').textContent=(pond.navigation.mode==='landmarks'?'':'This test enables landmark matching in a copy. ')+(anchor?'Remembered '+anchor+'. ':'No landmark at the time of this memory. ')+
    (corrected.fixed?'The canopy moves the estimate '+corrected.shift.toFixed(1)+' units from the uncorrected position. ':
     'No clear match is visible. The estimate follows motion alone. ')+
    (offset||corrected.shift>2?'The red ring marks the uncorrected estimate. ':'')+'A wider halo means more uncertainty.'
