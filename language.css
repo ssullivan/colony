@@ -203,3 +203,29 @@
 #study26 :is(th,td):first-child{text-align:left}
 #rows26 tr:first-child{background:#1c544f;color:#c3ffdc}
 @media(max-width:560px){#study26 table{font-size:12px}#study26 :is(th,td){padding:7px 2px}}
+#odds27{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0;font:14px Arial;color:#c9dfdf;font-variant-numeric:tabular-nums}
+#odds27[hidden]{display:none}
+#odds27 b{display:block;color:var(--color)}
+#odds27 span{display:block;height:7px;border-radius:5px;margin:10px 0;background:linear-gradient(90deg,var(--color) var(--odds),#31515e var(--odds))}
+#choice27 table{width:100%;font:14px/1.45 Arial;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#choice27 :is(th,td){padding:9px 5px;border-bottom:1px solid #355764}
+#choice27 :is(th,td):first-child{text-align:left}
+#plot27{display:block;width:100%;border-radius:14px;margin:12px auto 8px}
+#scrub27{display:block;width:100%;margin:9px 0;accent-color:#c0eaca}
+#languageLab #inspect27{margin:4px 0}
+#languageLab #run27,#languageLab #add27{white-space:normal}
+#languageLab #run27{scroll-margin-top:15px}
+#languageLab #wait27{letter-spacing:1px}
+#study27{border-top:1px solid #355764;margin-top:18px}
+@media(max-width:540px){
+ #odds27{font-size:12px;gap:7px}
+ #odds27 b{font-weight:400}
+ #choice27 table{font-size:12px}
+ #choice27 :is(th,td){padding:6px 2px}
+}
+.keys27{display:grid;grid-template-columns:repeat(3,1fr);font:14px Arial;color:#ffbd80;text-align:center}
+.keys27 span:nth-child(2){color:#c6acff}
+.keys27 span:nth-child(3){color:#8cddd9}
+#rows27 tr:first-child{background:#1c544f;color:#c3ffdc}
+#examples27{scroll-margin-top:18px;padding:14px 0;border-top:1px solid #34545c}
+#caseNote27:empty{display:none}

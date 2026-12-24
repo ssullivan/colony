@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Before the Turn</title>
+<title>Colony · A Second Thought</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=26">
-<link rel="stylesheet" href="language.css?v=26">
+<link rel="stylesheet" href="column.css?v=27">
+<link rel="stylesheet" href="language.css?v=27">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>26 &nbsp; / &nbsp; Before the Turn</small><h1>Can they feel<br><em>the tide turn?</em></h1><button class="listen21 flowLink">Test a forecast →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>27 &nbsp; / &nbsp; A Second Thought</small><h1>Which forecast<br><em>can they trust?</em></h1><button class="listen21 choiceLink">Try three paths →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary flowLink">Before the Turn · Forecasts and migration ↗</button>
+<button id="openLanguage" class="listen21 primary choiceLink">A Second Thought · Forecasts and choices ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,11 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 26</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">Before the <em>Turn</em></h2>
+<div class="row"><small id="version21">Colony · 27</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A Second <em>Thought</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="choice27">Three paths</button>
 <button data-page="flow26">Flow forecast</button>
 <button data-page="tides25">Migration</button>
 <button data-page="places24">Place memory</button>
@@ -397,6 +398,49 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="choice27" hidden>
+<div id="start27"><p id="old27"></p><button id="add27" class="primary">Add forecast choices</button></div>
+<div id="living27" hidden>
+<div class="row"><h3>One swimmer, three paths</h3><select id="animal27" aria-label="Choose a swimmer for a trial"></select></div>
+<p id="now27"></p>
+<div id="odds27"></div>
+<p id="why27"></p>
+<div class="row"><button id="run27" class="primary">Try all three for 40 ticks</button><small id="wait27" role="status"></small></div>
+<p id="trialNote27">Each copy starts a fresh choice now. The whole world runs in each copy. The live swimmer never sees these results.</p>
+<div id="livePaths27"></div>
+<div id="trials27" hidden>
+<div class="keys27"><span>Learned</span><span>Trend</span><span>Steady</span></div>
+<canvas id="plot27" width="1400" height="414" aria-label="Top view of three alternative swims from the same point"></canvas>
+<label>Tick <output id="time27"></output><input id="scrub27" type="range" min="0" max="40" value="40"></label>
+<table><thead><tr><th>Input</th><th>Depth</th><th>Hunger</th><th>Strain</th><th>Payoff</th></tr></thead><tbody id="end27"></tbody></table>
+<p id="verdict27"></p><button id="long27">Follow to tick 160</button>
+<p id="later27">What happens after the choice ends? The copies resume making their own choices after 40 ticks, or earlier if they sleep.</p></div>
+<details id="past27"><summary>Recent experience</summary><p id="count27"></p>
+<table><thead><tr><th>Input</th><th>Start</th><th>Meals</th><th>Threats</th><th>Payoff</th></tr></thead><tbody id="history27"></tbody></table><p id="traits27"></p></details>
+<details><summary>What can it learn?</summary>
+<p>Every 40 awake ticks the swimmer samples a forecast. Learned uses its own trained model. Trend extends the recent rate of change. Steady assumes the current sensation will persist. The chosen source keeps updating throughout the swim.</p>
+<p>In the combined brain, good meals and hunger relief raise the score. A bad taste, hard breathing, distress and nearby threats lower it. The score updates only for the chosen forecast. Sleep interrupts the trial. The swimmer cannot learn from a fatal choice.</p>
+<p>The brain combines recent experience with past choices made under similar bodily conditions. It always leaves some chance for exploration. Offspring inherit tendencies to explore, specialize and forget. Their own experience starts empty.</p>
+<p>The odds show the start of the current choice, or the next draw when between choices. Each copy in the test takes one input from this moment. The plot aligns the two passage mouths and unwraps the edges. A death leaves a marker at the last position recorded. Strain is the larger of distress and half the breathing effort.</p></details>
+</div>
+<div id="study27">
+<div class="row"><h3>Does the payoff help?</h3><select id="seed27" aria-label="Choose a study seed" disabled><option value="">All 12 seeds</option></select></div>
+<table><thead><tr><th>Choice by</th><th>Alive</th><th>Births</th><th>Completed</th></tr></thead>
+<tbody id="rows27">
+<tr><td>Payoff</td><td>333</td><td>2,626</td><td>43,842</td></tr>
+<tr><td>Accuracy</td><td>399</td><td>2,828</td><td>45,294</td></tr>
+<tr><td>Chance</td><td>330</td><td>2,577</td><td>42,844</td></tr>
+</tbody></table>
+<p id="summary27">The payoff policy finished ahead of accuracy on five seeds, behind on six and tied on one.</p>
+<h3>Replaying the same decision</h3>
+<p>Of 72 decisions, all three paths finished in 52 cases. Every one of those 52 payoff spreads was below 0.01. All three copies slept in 12 cases and died in eight. The feedback often gave the swimmer little evidence about which choice helped.</p>
+<p>We then let the copies choose for themselves through tick 160. In 44 trials all three survived. In 26 all three died. The other two trials changed survival despite identical initial scores.</p>
+<div id="examples27" hidden><div class="row"><button id="prawn27">Replay #19 · Prawn</button><button id="oyster27">Replay #279 · Oyster</button></div>
+<p id="caseNote27"></p><div id="archivePaths27"></div></div>
+<details><summary>How the study works</summary>
+<p>Each seed starts with identical pairs of basins under three policies, with predators and 54 deep founders per basin. All three train the same water models, pay equal per-tick review costs and track the same outcomes. Only the way they sample a forecast changes. Completed counts uninterrupted 40-tick choices over 30 days.</p>
+<p>We took six snapshots per seed from the payoff group at five-day intervals starting on day three. Each followed an experienced swimmer at a new choice. Replays only change the forecast used by that swimmer. In the follow-up we changed nothing after the original choice ended.</p>
+<a href="judgment-results.json">All 36 runs and 72 trials ↗</a> · <a href="judgment-followup.json">Later outcomes ↗</a></details></div></div>
 <div id="flow26" hidden>
 <div id="start26"><p id="old26"></p><button id="add26" class="primary">Enable current sensing</button></div>
 <div id="living26" hidden>
@@ -441,7 +485,7 @@
 <div id="events25"></div>
 <details><summary>How the passage works</summary>
 <p>A five-day tide pulls swimmers toward the bright ring in one basin and pushes them away in the other. The flow reverses every 2½ days. Swimmers can cross between 24 and 96 m once the current reaches 35% of its peak. Each crossing starts a one-day wait before the next.</p>
-<p>The basins exchange oxygen, nutrients, algae and debris. Closing the passage stops that exchange, the local tidal current and migration. Both ecosystems keep running. Predators switch on or off together. Food supply and other experiments apply to the basin you’re viewing. Lab previews simulate a single basin in isolation.</p>
+<p>The basins exchange oxygen, nutrients, algae and debris. Closing the passage stops that exchange, the local tidal current and migration. Both ecosystems keep running. Predators switch on or off together. Food supply and other experiments apply to the basin you’re viewing. Three paths simulates both basins. Other isolated lab previews use one basin.</p>
 <p>Travelers keep their brain, pregnancies and social memories. They keep estimating the direction of old meals as they swim. Crossing switches which memories they can recall. The brain never receives a map, a basin number or the time of the tide.</p>
 </details>
 </div>
@@ -672,7 +716,9 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · before the turn</option>
+<option value="combined">Combined · a second thought</option>
+<option value="accuracy27">Choice · forecast accuracy</option><option value="random27">Choice · random</option>
+<option value="v26">v26 · before the turn</option>
 <option value="trend26">Flow · fixed trend</option><option value="hold26">Flow · current sensation only</option>
 <option value="v25">v25 · tidal passage</option>
 <option value="closed25">Twin basins · closed passage</option>
@@ -691,20 +737,20 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=26"></script>
+<script src="habitat.js?v=27"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=26"></script>
-<script src="places.js?v=26"></script>
-<script src="regions.js?v=26"></script>
-<script src="sea.js?v=26"></script>
-<script src="body.js?v=26"></script>
-<script src="column.js?v=26"></script>
+<script src="kelp.js?v=27"></script>
+<script src="places.js?v=27"></script>
+<script src="regions.js?v=27"></script>
+<script src="sea.js?v=27"></script>
+<script src="body.js?v=27"></script>
+<script src="column.js?v=27"></script>
 <script src="cognition.js?v=16"></script>
-<script src="changing.js?v=26"></script>
+<script src="changing.js?v=27"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=26"></script>
+<script src="arms.js?v=27"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -712,14 +758,17 @@
 <script src="temporal.js?v=23"></script>
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
-<script src="language.js?v=26"></script>
-<script src="integrated.js?v=26"></script>
+<script src="language.js?v=27"></script>
+<script src="integrated.js?v=27"></script>
 <script src="pond-storage.js?v=21"></script>
-<script src="undertow.js?v=26"></script>
-<script src="pond.js?v=26"></script>
-<script src="passage.js?v=26"></script>
-<script src="passage-ui.js?v=26"></script>
-<script src="undertow-ui.js?v=26"></script>
+<script src="judgment.js?v=27"></script>
+<script src="undertow.js?v=27"></script>
+<script src="pond.js?v=27"></script>
+<script src="passage.js?v=27"></script>
+<script src="passage-ui.js?v=27"></script>
+<script src="judgment-trial.js?v=27"></script>
+<script src="judgment-ui.js?v=27"></script>
+<script src="undertow-ui.js?v=27"></script>
 <script src="neural.js?v=21"></script>
 <script src="water.js?v=21"></script>
 <script src="trials.js?v=16"></script>
@@ -733,12 +782,12 @@
 <script src="reversal-lab.js?v=16"></script>
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
-<script src="biomes.js?v=26"></script>
-<script src="aquarium.js?v=26"></script>
-<script src="deck.js?v=26"></script>
-<script src="places-ui.js?v=26"></script>
+<script src="biomes.js?v=27"></script>
+<script src="aquarium.js?v=27"></script>
+<script src="deck.js?v=27"></script>
+<script src="places-ui.js?v=27"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="language-ui.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="language-ui.js?v=27"></script>
+<script src="app.js?v=27"></script>
 </html>

@@ -120,7 +120,7 @@ const PassageView=(()=>{
  function start(reload){
   $('west25').onclick=()=>visit(0)
   $('east25').onclick=()=>visit(1)
-  $('add25').onclick=()=>{configureColumn('combined');sync();reload();render();save()}
+  $('add25').onclick=()=>{configureColumn('v25');sync();reload();render();save()}
   $('gate25').onclick=()=>{
    strait.open=!strait.open
    Passage.tide(strait)

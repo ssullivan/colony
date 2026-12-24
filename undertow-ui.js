@@ -90,7 +90,7 @@ const UndertowView=(()=>{
   shown=false
   if($('test26').value!=='live')trial=channel(animal,$('test26').value)
   chart()
-  const s=animal.line.score,policy=p.anticipation.mode
+  const s=animal.line.score,policy=p.forecast&&p.memory?decide(p,animal).shear.mode:'hold'
   $('policy26').textContent=modes[policy]+' input · '+p.basin.name
   const error=key=>Math.sqrt(s[key]/s.n).toFixed(3)
   $('score26').textContent=s.n?'Lifetime prediction error over '+s.n+' samples · Learned '+error('model')+
@@ -156,7 +156,7 @@ const UndertowView=(()=>{
  function start(refreshAll){
   matchMedia('(max-width:640px)').addEventListener('change',()=>{if(animal&&$('languageLab').open&&p.anticipation)chart()})
   study()
-  $('add26').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add26').onclick=()=>{configureColumn('v26');sync();refreshAll();update();render();save()}
   $('animal26').onchange=$('test26').onchange=select
   $('offset26').oninput=()=>{shown=false;chart()}
   $('reveal26').onclick=()=>{shown=!shown;chart()}

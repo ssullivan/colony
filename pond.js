@@ -19,6 +19,7 @@ const places=typeof module==='undefined'?(typeof Places==='undefined'?null:Place
 const socialBrain=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
 const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
 const undertow=typeof module==='undefined'?(typeof Undertow==='undefined'?null:Undertow):require('./undertow')
+const judgment=typeof module==='undefined'?(typeof Judgment==='undefined'?null:Judgment):require('./judgment')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -499,6 +500,7 @@ function step(p){
   if(p.physiology)bodySense.hatch(p,child,c)
   if(p.navigation)places.hatch(child)
   if(p.anticipation)undertow.hatch(p,child,c)
+  if(p.judgment)judgment.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -556,6 +558,7 @@ function step(p){
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)
+  if(action&&p.judgment)judgment.finish(p,c,action)
   if(action&&p.navigation)places.update(p,c,action,action.heading)
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)

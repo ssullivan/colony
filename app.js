@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode){
  if(!p.column)return
- const anticipating=mode==='combined'||mode.endsWith('26')
+ const reviewing=mode==='combined'||mode.endsWith('27')
+ const anticipating=reviewing||mode.endsWith('26')
  const tidal=anticipating||mode==='v25'||mode==='closed25'
  const forest=tidal||mode.endsWith('24')
  const living=forest||mode.endsWith('23')
@@ -33,11 +34,13 @@ function configureColumn(mode){
   Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
   if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
   if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25')
-  if(anticipating)Undertow.enable(strait,mode==='combined'?'predict':mode.slice(0,-2))
+  if(anticipating)Undertow.enable(strait,reviewing||mode==='v26'?'predict':mode.slice(0,-2))
+  if(reviewing)Judgment.enable(strait,mode==='combined'?'utility':mode.slice(0,-2))
  }
 }
 function currentSystem(){
- if(p.anticipation)return p.anticipation.mode==='predict'?'combined':p.anticipation.mode+'26'
+ if(p.judgment)return p.judgment.policy==='utility'?'combined':p.judgment.policy+'27'
+ if(p.anticipation)return p.anticipation.mode==='predict'?'v26':p.anticipation.mode+'26'
  if(strait)return strait.open?'v25':'closed25'
  if(p.outcomes){
   const version=p.navigation?'24':'23'

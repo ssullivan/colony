@@ -1,19 +1,62 @@
-# Colony · Before the Turn
+# Colony · A Second Thought
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## A Second Thought · v27
+
+**[Try three paths](https://ssullivan.github.io/colony/#choice)** · **[Watch #19](https://ssullivan.github.io/colony/#prawn)** · **[Watch #279](https://ssullivan.github.io/colony/#oyster)**
+
+Swimmer #19 got the same payoff from all three forecasts over 40 ticks. Then the three copies resumed making their own choices. At tick 157 the one that had started with the steady forecast died. The other two were still alive at tick 160. Only two of the 72 decisions we studied led to different survival outcomes within that time. Both are available as recorded replays.
+
+- Open **Try three paths** to see which forecast an animal is using and the odds when it made that choice. **Recent experience** lists its last eight completed choices and inherited tendencies.
+- Select **Try all three for 40 ticks**. Each copy runs both basins and starts a fresh choice for the selected animal. The only intervention is the forecast source. Other animals can react, the current keeps changing and migration is possible. The original world stays paused.
+- Select **Follow to tick 160** and drag the slider to compare the paths. A dashed line starts when the intervention ends. The payoff shown is still the result of the original trial. A cross marks the last position before death. Each chart uses the same scale with the passage mouths aligned.
+- New **Combined · a second thought** worlds use experienced payoff. Existing worlds stay on their current version until you choose **Add forecast choices**. The upgrade retains both basins, existing forecasts and resident memories. Older single columns also gain the second basin and missing systems. The setup menu still offers v26 and both of its controls.
+
+### How a choice works
+
+The three sources are the learned forecast, the fixed trend and the current sensation. Each makes a fresh prediction on every tick. One source feeds the deep network and hybrid temporal network for 40 consecutive awake ticks. Both networks also get the current sensation.
+
+An animal can check all three predictions against later water sensations. It can only experience the outcome of the one it used. After a completed choice, it updates a running estimate for that source using signed taste, hunger relief, breathing effort, distress and sensed danger. The payoff is bounded between −1 and +1. Sleep interrupts the choice. Death produces no training signal for that animal. These are deliberately limited proxies for well-being.
+
+The payoff policy blends experience in three bodily conditions (settled, hungry and breathing hard) with the animal’s general experience. The accuracy policy favors smaller recent squared misses in similar water. Both reserve 15% of draws for uniform exploration. A third policy samples uniformly throughout. All pay the same per-tick cost. Offspring inherit mutable tendencies affecting context weighting, decisiveness and memory decay. Their own experience starts empty. Inspection and replay never update the live animal.
+
+### Does learning from payoff help?
+
+Twelve new seeds, three policies, 30 days, 54 deep founders per basin and predators enabled. Each seed uses matched initial states and a separate deterministic random stream for each animal’s choices. Totals from [all 36 runs and the 72 decision snapshots](judgment-results.json) follow.
+
+| Choice based on | Alive on day 30 | Births | Completed choices |
+| --- | ---: | ---: | ---: |
+| Experienced payoff | 333 | 2,626 | 43,842 |
+| Forecast accuracy | 399 | 2,828 | 45,294 |
+| Uniform chance | 330 | 2,577 | 42,844 |
+
+The payoff group finished ahead of accuracy on five seeds, behind on six and tied on one. Against random choice it led on six, trailed on five and tied on one. These runs show no clear survival benefit from the chosen payoff. The policies also alter the lives of other swimmers, so population totals alone cannot explain individual outcomes.
+
+At days 3, 8, 13, 18, 23 and 28 in each payoff run, we looked for the first new choice within one day by an awake swimmer with at least two completed choices. We took the lowest eligible ID. Of 72 snapshots, all three copies slept during the intervention in 12 cases and died in eight. All three completed the intervention in the remaining 52 cases. In each of those, the difference between the best and worst payoff was below 0.01.
+
+That weak feedback prompted an [exploratory follow-up](judgment-followup.json). We repeated exactly those 72 decisions and checked that every original score or interruption matched. We then left each copy free to make its own choices through tick 160. All three survived in 44 cases, all died in 26 and two had mixed survival. The two recorded examples were selected for this difference. Both had identical payoffs at tick 40. The result suggests that a short feedback window can miss consequences. It does not establish that extending the window would improve learning.
+
+Run `node judgment.cjs` for the checks. To reproduce the data, run these commands in order.
+
+```sh
+node judgment-study.cjs > judgment-results.json
+node judgment-followup.cjs > judgment-followup.json
+node judgment-replay.cjs > judgment-cases.json
+```
+
 ## Before the Turn · v26
 
 **[Try the flow chamber](https://ssullivan.github.io/colony/#flow)** · **[Watch migration](https://ssullivan.github.io/colony/#tides)** · **[All 36 runs](undertow-results.json)**
 
-Can a swimmer anticipate a change in the current? In **Combined · before the turn**, every swimmer forecasts what its body will feel 40 ticks ahead. Both the inherited deep network and the hybrid recurrent network use this information. The older motion planner still evaluates candidate actions over 12 ticks.
+Can a swimmer anticipate a change in the current? In **v26 · before the turn**, every swimmer forecasts what its body will feel 40 ticks ahead. Both the inherited deep network and the hybrid recurrent network use this information. The older motion planner still evaluates candidate actions over 12 ticks.
 
-- Open **Test a forecast**. A stationary copy faces a changing current. At tick 732 its reading is positive. Choose **Reveal outcome** to see whether the current turns as predicted. Try a sudden stop at the same time. Both trials have identical histories up to that forecast.
+- Open **Flow forecast**. A stationary copy faces a changing current. At tick 732 its reading is positive. Choose **Reveal outcome** to see whether the current turns as predicted. Try a sudden stop at the same time. Both trials have identical histories up to that forecast.
 - The copy keeps its trained coefficients, starts with empty short-term traces and continues learning inside the chamber. The second cycle can run faster or slower. Moving the slider reviews the recorded predictions in issue order. Each prediction is drawn at the time it comes due.
 - Choose **Actual swim** for observations made by the live animal since its last interruption. The chart projects recent readings onto the swimmer’s estimated forward axis. The motor table tests three inputs on the same paused brain. Its numbers concern the live swimmer even when the chamber is displayed.
-- Existing saves keep their original physics. Open **Test a forecast → Enable current sensing** to upgrade both basins in place. An older single column also gains the second basin. Choose **v25 · tidal passage** during setup for the earlier world.
+- Existing saves keep their original physics. Open **Flow forecast → Enable current sensing** to upgrade both basins in place. An older single column also gains the second basin. Choose **v25 · tidal passage** during setup for the earlier world.
 
 ### What the animal learns
 

@@ -4,6 +4,7 @@
 // Only the receptor needs the physical heading or the environment.
 const Undertow=(()=>{
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
+ const judge=typeof module==='undefined'?(typeof Judgment==='undefined'?null:Judgment):require('./judgment')
  const horizon=40,interval=4,fee=.0015
  const clip=x=>Math.max(-1,Math.min(1,x))
  const metric=()=>({n:0,model:0,hold:0,linear:0,turns:0,hits:0,calls:0})
@@ -64,7 +65,8 @@ const Undertow=(()=>{
  function project(p,c,nerves){
   const m=c.line,now=sense(p,c),q=predict(m,now)
   const future=rotate(q.px,q.py,-m.yaw)
-  const mode=p.anticipation.mode
+  const choice=p.anticipation.mode==='review'?judge.choose(p,c,q.rough):null
+  const mode=choice?judge.modes[choice.arm]:p.anticipation.mode
   const linear=rotate(...limit(q.fx+q.dx,q.fy+q.dy),-m.yaw)
   const forecast=mode==='predict'?future:mode==='trend'?linear:now
   const values=now.concat(p.memory&&p.forecast?forecast:now)
@@ -72,7 +74,7 @@ const Undertow=(()=>{
    const [channel,weight]=m.genes[i]
    nerves[i]+=weight*values[channel]
   }
-  return {now,future,linear,q}
+  return {now,future,linear,q,choice,mode}
  }
  // Discounted least squares with a small ridge prior for constant rate of change.
  function fit(m,q,x,y){
@@ -97,8 +99,9 @@ const Undertow=(()=>{
  function learn(m,q,stats,frozen){
   m.fast=[q.fx,q.fy];m.slow=[q.sx,q.sy]
   if(m.clock++%interval)return
+  let old
   if(m.queue.length===horizon/interval){
-   const old=m.queue.shift()
+   old=m.queue.shift()
    score(m.score,old,q.x,q.y)
    score(stats,old,q.x,q.y)
    if(!frozen)fit(m.banks[old.rough],old,q.x,q.y)
@@ -107,6 +110,7 @@ const Undertow=(()=>{
    if(m.history.length>64)m.history.shift()
   }
   m.queue.push(q)
+  return old
  }
  function commit(p,c,action){
   const m=c.line,sys=p.anticipation
@@ -115,7 +119,11 @@ const Undertow=(()=>{
    m.fast=m.slow=null
    if(!p.memory){m.banks=[bank(),bank()]}
   }else{
-   learn(m,action.shear.q,sys.score,p.frozen)
+   const old=learn(m,action.shear.q,sys.score,p.frozen)
+   if(p.judgment){
+    if(old&&!p.frozen)judge.calibrate(c.review,old.rough,m.history.at(-1))
+    c.e-=judge.fee;p.judgment.energy+=judge.fee
+   }
    c.e-=fee;sys.energy+=fee
   }
   const yaw=c.a-action.heading
