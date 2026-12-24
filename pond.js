@@ -6,13 +6,14 @@ const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
 const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
+const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed,adaptive=false,architecture="classic",regime=null){
+function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
@@ -24,6 +25,7 @@ function pond(seed,adaptive=false,architecture="classic",regime=null){
   hatch(p,random(p)*W,random(p)*H,traits,i,0,52+random(p)*42)
  }
  initializeBrains(p)
+ if(variants){p.variants=true;p.cohorts={}}
  if(architecture!=="classic")introduce(p,architecture)
  if(regime)changing.enable(p,regime)
  record(p)
@@ -143,6 +145,7 @@ function introduce(p,architecture){
   }
   c.deep=cortex.create(rng)
   c.build=cortex.size(c.deep)
+  neurons.record(p,c,sheltered(c))
   c.score=trial(c.brain,null,c.deep)
   Object.assign(p.origins[c.root],{deep:c.deep,score:c.score})
  })
@@ -362,7 +365,7 @@ function step(p){
   child.brain=mutate(p,c.brain)
   if(c.deep){
    const rng=genetics(p)
-   child.deep=cortex.mutate(c.deep,rng,p.evolve?undefined:1)
+   child.deep=cortex.mutate(c.deep,rng,p.evolve?undefined:1,p.variants?neurons.rng(p):null)
    child.build=cortex.size(child.deep)
   }
   // In isolated comparisons the open-water assay never affects fitness.
@@ -372,6 +375,7 @@ function step(p){
    child.hunter=c.hunter
    if(p.predation&&random(p)<.025)child.hunter=!c.hunter
   }
+  if(child.deep)neurons.record(p,child,sheltered(child))
  }
  // Resolve captures after movement and births so removing prey cannot
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.

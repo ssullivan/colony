@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Changing World</title>
-<link rel="stylesheet" href="style.css?v=11">
+<title>Colony · The Evolving Neuron</title>
+<link rel="stylesheet" href="style.css?v=12">
 <main>
 <header>
-<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>The Changing World</small></div>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>The Evolving Neuron</small></div>
 <div class="row"><button class="primary" id="openLab">Brain lab</button><button id="help">Field guide</button></div>
 </header>
 <article>
@@ -34,6 +34,8 @@
 <div id="mix"><div></div></div>
 <div class="row" id="evolution">
 <label><input type="checkbox" id="evolve"> Evolve structure</label>
+<label><input type="checkbox" id="variants"> Evolve neurons</label>
+<button id="openAtlas">Neuron atlas ↗</button>
 <label>Extra brain cost <select id="cost"><option value="0">Off</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
 </div>
 <p id="upgradeInfo">Try a mixed pond by giving alternating residents a deep brain. This starts a new comparison baseline.</p>
@@ -133,6 +135,18 @@
 </div>
 <footer><span>Seed &nbsp; <b id="seed"></b></span><span id="status"></span></footer>
 </main>
+<dialog id="atlas" aria-labelledby="atlasHeading">
+<form method="dialog"><button class="x" aria-label="Close neuron atlas">×</button></form>
+<h2 id="atlasHeading">Neuron atlas</h2>
+<div class="row"><p id="atlasCount"></p><button id="exampleUnit">Inspect example ↗</button></div>
+<div id="curves"></div>
+<div class="row"><h2 id="atlasTitle"></h2>
+<div class="settings"><label>Compare <select id="split"><option value="all">All deep brains</option><option value="hunter,grazer">Hunters and grazers</option><option value="cave,open">Caves and open water</option></select></label></div></div>
+<canvas id="distribution" width="1160" height="334" aria-label="Neuron type share by birth generation"></canvas>
+<div class="legend" id="series"></div>
+<p id="noBirths" hidden>Enable Evolve neurons and let a deep swimmer reproduce to start recording.</p>
+<p class="fine">Pick a shape to chart its share of all neurons in deep networks. The tiles show living swimmers. The chart groups them at birth by role or location, including founders when recorded, for up to 101 generations. A missing point means no recorded births in that group. Turn on Predators to follow hunter lineages.</p>
+</dialog>
 <dialog id="worlds" aria-labelledby="worldTitle">
 <form method="dialog"><button class="x" aria-label="Close worlds">×</button></form>
 <h2 id="worldTitle">Compare worlds</h2>
@@ -142,6 +156,7 @@
 <label>Days <select id="trialDays"><option>5</option><option selected>15</option><option>40</option><option>80</option></select></label>
 <label>Seeds <select id="trialCount"><option>1</option><option>3</option><option>5</option></select></label>
 <label>Brain cost <select id="trialCost"><option value="1">1×</option><option value="0">Off</option></select></label>
+<label><input type="checkbox" id="trialVariants" checked> Evolve neurons</label>
 <button id="runWorlds" class="primary">Run comparison</button>
 </div>
 <div class="legend"><i class="pos"></i>Classic<i style="background:#9166ac"></i>Deep</div>
@@ -182,6 +197,7 @@
 <label>Neuron <input id="unit" type="number" min="1" value="1"></label>
 <label><input type="checkbox" id="mute"> Silence</label>
 </div>
+<div class="row" id="curve"><div><h3 id="functionName"></h3><output id="functionDetails"></output></div><canvas id="transfer" width="360" height="128"></canvas></div>
 <div class="row"><output id="activation"></output><small id="gate"></small></div>
 </div>
 <div>
@@ -227,7 +243,7 @@
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
-<p><strong>The Changing World.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
+<p><strong>The Evolving Neuron.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
 <p><strong>Attention.</strong> Up to four visible food or prey contacts share the green lines. Thicker lines indicate more weight. Proximity, heading, hunger and recurrent activity affect the blend.</p>
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
 <p><strong>Reward.</strong> The classic controller scores the inherited command and five alternatives by their progress toward a target. A deep controller also learns from energy changes and future returns. It remembers results for eight directions. The network diagram shows inherited commands. The bars show the final action. Experience stays with the swimmer until death, even if a switch is temporarily off.</p>
@@ -256,19 +272,21 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=11"></script>
-<script src="cortex.js?v=11"></script>
-<script src="plasticity.js?v=11"></script>
-<script src="cognition.js?v=11"></script>
-<script src="changing.js?v=11"></script>
-<script src="pond.js?v=11"></script>
-<script src="neural.js?v=11"></script>
-<script src="water.js?v=11"></script>
-<script src="trials.js?v=11"></script>
-<script src="brain-lab.js?v=11"></script>
-<script src="research.js?v=11"></script>
-<script src="scope.js?v=11"></script>
-<script src="ecosystems.js?v=11"></script>
-<script src="worlds.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="habitat.js?v=12"></script>
+<script src="cortex.js?v=12"></script>
+<script src="plasticity.js?v=12"></script>
+<script src="cognition.js?v=12"></script>
+<script src="changing.js?v=12"></script>
+<script src="neurons.js?v=12"></script>
+<script src="pond.js?v=12"></script>
+<script src="neural.js?v=12"></script>
+<script src="water.js?v=12"></script>
+<script src="trials.js?v=12"></script>
+<script src="brain-lab.js?v=12"></script>
+<script src="research.js?v=12"></script>
+<script src="scope.js?v=12"></script>
+<script src="ecosystems.js?v=12"></script>
+<script src="worlds.js?v=12"></script>
+<script src="atlas.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </html>

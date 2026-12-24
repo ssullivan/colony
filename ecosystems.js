@@ -2,8 +2,8 @@
 
 const Ecosystems=(()=>{
  const sim=typeof module==='undefined'?{pond,step}:require('./pond.js')
- function create(seed,regime,cost=1,repeat=0){
-  const pool=sim.pond(repeat?seed+'-'+repeat:seed,true,'mixed',regime)
+ function create(seed,regime,cost=1,repeat=0,variants=true){
+  const pool=sim.pond(repeat?seed+'-'+repeat:seed,true,'mixed',regime,variants)
   pool.cost=cost
   pool.stats=[0,1].map(()=>({ticks:0,births:0,intake:0}))
   // One copy of each body, position and ancestral controller per group.

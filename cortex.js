@@ -38,9 +38,32 @@ const Cortex=(()=>{
   })
   return {units,edges,depth:net.layers.length,cost:edges*.000018+units*.00006}
  }
- function mutate(net,rng,forced){
+ // One compact integer per neuron. The low three bits select a curve.
+ // Gain is quantized in twentieths, so 160 encodes the original tanh.
+ const types=['Tanh','ReLU','SiLU','Gaussian','Sine','Sigmoid','Identity','Threshold']
+ const standard=160
+ function gene(net,i,k){return net.functions?.[i][k]??standard}
+ function activate(code,sum,output=false){
+  const x=sum*(code>>3)/20
+  let y
+  switch(code&7){
+   case 0:return Math.tanh(x)
+   case 1:y=Math.max(0,x);break
+   case 2:y=x*logistic(x);break
+   case 3:return Math.exp(-x*x)
+   case 4:return Math.sin(x)
+   case 5:return logistic(x)
+   case 6:y=x;break
+   case 7:return x>0?1:0
+  }
+  return clamp(y,output?1:3)
+ }
+ function mutate(net,rng,forced,variants){
   const layers=net.layers.map(rows=>rows.map(r=>r.slice()))
   const next={layers,edit:'Weights'}
+  const genes=net.functions?.map(layer=>layer.slice())||
+   (variants?layers.map((_,i)=>Array(width(net,i)).fill(standard)):null)
+  if(genes)next.functions=genes
   for(const rows of layers)for(const r of rows)for(let j=0;j<r.length;j+=2){
    if(rng()<.035)r[j]=clamp(r[j]+pick(rng,21)-10,96)
   }
@@ -50,10 +73,12 @@ const Cortex=(()=>{
    const i=3+pick(rng,layers.length-4)
    const block=layers[i-1].map((_,k)=>[0,k,48])
    layers.splice(i,0,block)
+   genes?.splice(i,0,Array(block.length).fill(standard))
    next.edit='Inserted layer'
   }else if(roll<.07&&layers.length>5){
    // Remove a block and remap its outgoing connections.
    const i=3+pick(rng,layers.length-5)
+   genes?.splice(i,1)
    const removed=layers.splice(i,1)[0]
    for(const r of layers[i])for(let j=1;j<r.length;j+=2)r[j]=removed[r[j]][1]
    next.edit='Pruned layer'
@@ -64,10 +89,12 @@ const Cortex=(()=>{
    if((roll<.20&&rows.length<32)||rows.length<=6){
     const dest=downstream[pick(rng,downstream.length)]
     dest.push(rows.length,weight(rng))
+    genes?.[i].push(standard)
     rows.push(row(rng,width(next,i-1),4))
     next.edit='Added neuron'
    }else{
     const deleted=pick(rng,rows.length)
+    genes?.[i].splice(deleted,1)
     rows.splice(deleted,1)
     for(const r of downstream)for(let j=r.length-2;j>0;j-=2){
      if(r[j]===deleted){
@@ -90,6 +117,12 @@ const Cortex=(()=>{
     next.edit=r[k]<0?'Pruned feedback':'Pruned connection'
     r.splice(k,2)
    }
+  }
+  if(variants)for(const layer of genes)for(let k=0;k<layer.length;k++){
+   let kind=layer[k]&7,gain=layer[k]>>3
+   if(variants()<.025)kind=(kind+1+pick(variants,7))%8
+   if(variants()<.06)gain=Math.min(60,Math.max(5,gain+pick(variants,11)-5))
+   layer[k]=gain*8+kind
   }
   return next
  }
@@ -116,16 +149,20 @@ const Cortex=(()=>{
     }
     const out=zeros(16)
     for(let k=0;k<16;k++){
-     const proposal=Math.tanh(dot(rows[k+32],x,gated))
+     const sum=dot(rows[k+32],x,gated)
+     const proposal=net.functions?activate(net.functions[i][k],sum):Math.tanh(sum)
      out[k]=h[k]+update[k]*(proposal-h[k])
     }
     x=out
+   }else if(net.functions){
+    const output=i===net.layers.length-1
+    x=rows.map((r,k)=>activate(net.functions[i][k],dot(r,x,h),output))
    }else x=rows.map(r=>Math.tanh(dot(r,x,h)))
    if(lesion?.layer===i)x[lesion.unit]=0
    activity.push(x)
   }
   return {activity,update,reset,state:activity[2],features:activity.at(-2),outputs:x}
  }
- return {create,mutate,forward,size,width}
+ return {create,mutate,forward,size,width,types,gene,activate}
 })()
 if(typeof module!=='undefined')module.exports=Cortex

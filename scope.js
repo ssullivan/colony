@@ -41,10 +41,11 @@ function drawDeep(canvas,c,action,selected=null,muted=false){
   const radius=Math.min(16,(h-105)/values.length*.42)
   coords[i].forEach(({x,y},j)=>{
    const focus=selected?.layer===i-1&&selected.unit===j
-   g.beginPath();g.arc(x,y,radius,0,TAU)
+   const kind=i?cortex.gene(c.deep,i-1,j)&7:0
+   shape(g,x,y,radius,kind)
    g.fillStyle=focus&&muted?'#e7b294':'#f7f6ef';g.fill()
    g.lineWidth=focus?4:1.8;g.strokeStyle=focus?'#122c2a':'#92ada3';g.stroke()
-   g.beginPath();g.arc(x,y,(radius-2)*Math.sqrt(Math.abs(values[j])),0,TAU)
+   shape(g,x,y,(radius-2)*Math.sqrt(Math.min(1,Math.abs(values[j]))),kind)
    g.fillStyle=values[j]<0?negative:positive;g.fill()
   })
   g.fillStyle='#193e36';g.textAlign='center';g.font='22px monospace'
@@ -72,6 +73,7 @@ function setupScope(){
   const copy={...subject,lesion:muted?pick:null}
   const action=decide(p,copy)
   points=drawDeep($('circuit'),copy,action,pick,muted)
+  responseCurve(copy.deep,pick)
   const state=action.deep.activity[pick.layer+1][pick.unit]
   $('unit').max=points[pick.layer+1].length
   $('unit').value=pick.unit+1
@@ -97,7 +99,7 @@ function setupScope(){
     ' · critic '+number(Plasticity.dot(head.critic,0,Plasticity.features(action)))
   }else $('prediction').textContent='The motion and sensor models need experience. Enable Forecast and run the pond.'
  }
- $('scopeOpen').onclick=()=>{
+ function open(picked={layer:1,unit:0}){
   if(!selected?.deep)return
   subject={...selected}
   const root=p.origins[subject.root]
@@ -108,10 +110,11 @@ function setupScope(){
   $('lineage').textContent='Ancestor #'+origin.id+' · '+subject.build.units+' units · '+subject.build.edges+' links · '+subject.deep.edit
   $('region').innerHTML=layerNames(subject.deep).slice(1).map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')
   $('mute').checked=false
-  pick={layer:1,unit:0}
+  pick=picked
   dialog.showModal()
   renderScope()
  }
+ $('scopeOpen').onclick=()=>open()
  $('region').onchange=()=>{pick={layer:+$('region').value,unit:0};renderScope()}
  $('unit').onchange=()=>{
   pick.unit=Math.max(0,Math.min(+$('unit').max-1,Math.round(+$('unit').value)-1))
@@ -129,6 +132,7 @@ function setupScope(){
   }))
   renderScope()
  }
+ return open
 }
 
 function drawShare(p,count){

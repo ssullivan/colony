@@ -4,6 +4,32 @@
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Evolving Neuron · v12
+
+Deep founders begin with tanh and unit gain. **Evolve neurons** gives each child a chance to inherit a new response curve or sensitivity at each neuron. New worlds start with it enabled. The switch affects future births and preserves existing brains. The classic pathway remains a fixed comparison architecture. Older saves use the same rules they had before. Choose **Enable the changing world** in an original pond or check **Evolve neurons** in a v11 world to join the experiment.
+
+1. Start a mixed pond, turn on **Predators** and let a few generations pass at 16×.
+2. Open **Neuron atlas** under Brain evolution. Select a shape to follow its share across birth generations. Compare hunters with grazers, or births in caves with births in open water.
+3. Choose **Inspect** on a type with living examples. The lab selects a real neuron and shows its response curve, gain and bias. Silence it to measure its effect on a copy.
+4. Use **Compare worlds** with the same seed and toggle **Evolve neurons** between runs. The comparison has its own settings.
+
+Each deep unit stores an activation and gain alongside its existing incoming weights and bias. A birth has a 2.5% chance per unit of exchanging its activation for one of the other seven, and a 6% chance of a gain mutation attempt in 0.05 steps, bounded between 0.25 and 3. Biases mutate with the existing 3.5% weight rule. The input to the curve is gain times the sum of weighted inputs and bias. Hidden responses are capped at ±3, motor outputs at ±1. Memory candidates can change curves while their update and reset gates stay sigmoid. New structural units start with tanh and unit gain.
+
+| Shape | Function | Response |
+|---|---|---|
+| Circle | Tanh | Smooth signed saturation |
+| Triangle | ReLU | Positive input only |
+| Pentagon | SiLU | Input scaled by its sigmoid |
+| Diamond | Gaussian | Bell centered at zero |
+| Star | Sine | Periodic response |
+| Hexagon | Sigmoid | Smooth step from zero to one |
+| Square | Identity | Linear response |
+| Cross | Threshold | One for positive input, zero otherwise |
+
+The atlas counts deep neurons, including the memory candidates and five outputs. Tiles describe the living population. The chart includes recorded founders and offspring, pooled by generation at birth, with up to 101 generation numbers retained. Switching predators on later leaves earlier cohorts unchanged. Roles and locations in the current population can differ from birth groups. Rare types and small groups can fluctuate widely. An activation alone does not establish what a neuron detects.
+
+Run `node neurons.cjs` to test curve math, bounds, inheritance, 1,500 rounds of structural changes, population counts and deterministic reloads. With `node survey.cjs delta 15 3 1 1`, deep swimmers accounted for 44% of living swimmers in the combined world on day 15 and 48% in tidal blooms. Turning neuron evolution off gave 42% and 53%, respectively. These are three-seed observations, too few to establish a general advantage.
+
 ## The Changing World · v11
 
 Restart offers five worlds and the original habitat. Existing saves retain their rules until you choose **Enable the changing world**. New ponds combine three pressures.
@@ -16,7 +42,7 @@ Young swimmers need 180 ticks to mature. Conception at 118 energy costs eight pl
 
 **Compare worlds** pauses the live pond. Five isolated worlds share 27 founder pairs, a separate food generator and the same seasons. Each pair shares a body, initial position, energy and classic controller. Alternate pairs swap feeding order. Clear water is the long-life control. Repeat seeds append `-1`, `-2` and so on. The browser uses workers over HTTP and time slices locally.
 
-Run `node changing.cjs` for regression checks. Run `node survey.cjs delta 15 3 1` for 15 days across three seeds, or replace the last argument with 0 to remove neural cost. Columns after day show classic and deep living population, births, surviving founders and intake per swimmer-day separated by slashes. The isolated simulations skip inherited test swims, which have no effect on selection.
+Run `node changing.cjs` for regression checks. Run `node survey.cjs delta 15 3 1 0` for the v11 comparison over 15 days across three seeds. The last two arguments control brain cost and activation evolution, respectively. Use `0 0` for the v11 cost-off treatment. Columns after day show classic and deep living population, births, surviving founders and intake per swimmer-day separated by slashes. The isolated simulations skip inherited test swims, which have no effect on selection.
 
 | v11 deep share at day 15, pooled over three seeds | 1× cost | Cost off |
 |---|---:|---:|

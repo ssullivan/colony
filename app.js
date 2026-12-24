@@ -20,6 +20,8 @@ for(const [id,label] of Object.entries(changing.profiles))$('regime').add(new Op
 $('regime').add(new Option('Original habitat',''))
 $('adopt').onclick=()=>{
  changing.enable(p,'changing')
+ p.variants=true;p.cohorts??={}
+ sync()
  update();render();save()
 }
 const paintWater=setupWater()
@@ -59,6 +61,11 @@ $('findHunter').onclick=()=>{
  const hunters=p.cells.filter(c=>c.hunter)
  if(hunters.length)select(hunters[(hunters.indexOf(selected)+1)%hunters.length])
 }
+$('variants').onchange=()=>{
+ p.variants=$('variants').checked
+ if(p.variants)p.cohorts??={}
+ save()
+}
 $('evolve').onchange=()=>{p.evolve=$('evolve').checked;save()}
 $('cost').onchange=()=>{p.cost=+$('cost').value;update();render();save()}
 $('findDeep').onclick=()=>{
@@ -74,6 +81,7 @@ $('findDeep').onclick=()=>{
  }else $('reset').click()
 }
 function sync(){
+ $('variants').checked=!!p.variants
  $('evolve').checked=!!p.evolve
  $('cost').value=p.cost??1
  $('upgradeInfo').hidden=!!p.architecture
@@ -417,6 +425,6 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',save)
 setupReplay()
 setupBrainLab()
-setupScope()
 setupWorlds()
+setupAtlas(setupScope())
 sync();render();update();save();requestAnimationFrame(loop)
