@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Curious Fin</title>
+<title>Colony · The Patient Grazer</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=49">
+<link rel="stylesheet" href="language.css?v=50">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>49 &nbsp; / &nbsp; The Curious Fin</small><h1>Worth the<br><em>risk?</em></h1><button class="listen21 inquiryLink">Try a fin tap →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>50 &nbsp; / &nbsp; The Patient Grazer</small><h1>Can it<br><em>wait?</em></h1><button class="listen21 patienceLink">Meet the twins →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 49</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The <em>Curious Fin</em></h2>
+<div class="row"><small id="version21">Colony · 50</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The <em>Patient Grazer</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="wait50">Patience</button>
 <button data-page="inquire49">Fin taps</button>
 <button data-page="tails48">Tail types</button>
 <button data-page="look47">Second look</button>
@@ -420,6 +421,37 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="wait50" hidden>
+<div id="early50" hidden><p>Choose a Combined sea with a local body map and a living grazer.</p><button id="setup50">Set up a sea →</button></div>
+<div id="ready50">
+<div class="row"><h3>One meal, two memories</h3><select id="fish50" aria-label="Grazer to copy"></select></div>
+<p>Both twins tested Honey. The first stayed and ate. A rival beat the second to its meal. Now they face a new color, Rose.</p>
+<div id="twins50" aria-live="polite"></div>
+<div id="controls50" class="row"><button id="swap50" aria-pressed="false">Swap memories</button><button id="sting50" aria-pressed="false">Make Rose sting</button></div>
+<div class="slider50"><label for="hunger50">Hunger</label><input type="range" min="0" max="100" value="30" id="hunger50"><output for="hunger50" id="hungerVal50"></output></div>
+<div class="slider50"><label for="gene50">Patience</label><input type="range" min="0" max="100" value="70" id="gene50"><output for="gene50" id="geneVal50"></output></div>
+<p id="note50"></p>
+<details><summary>Inside the choice</summary>
+<div class="row"><select id="rule50" aria-label="Rule in the twin experiment"></select><button id="reset50">Reset twins</button></div>
+<table><thead><tr><th>Estimate</th><th>First</th><th>Second</th></tr></thead><tbody id="values50"></tbody></table>
+<p>Each twin gets a light touch, a safe Honey meal and a sting from Violet. When a rival takes Honey at tick 10, the second twin finds another Honey at tick 38. Only the first got a meal within 32 ticks. Swap memories exchanges just the counts of timely meals and missed ones.</p>
+<p>A test costs one energy. Tentacles fold for ten ticks. Both twins start the Rose test in the same pose, with matched hunger and patience. After a quiet touch they can wait for the tentacles to reopen. A full meal gives ten energy or costs ten if it stings. The tank ends at the first sting or full meal.</p>
+<p>Values use units of one meal. The grazer compares eating now with testing first. Hunger makes waiting costly. The live grazer inherits patience with a small mutation. The sliders set both copies to the same values.</p>
+</details>
+<section id="live50"><h3>In the live sea</h3>
+<p id="status50"></p><div id="memory50"></div><p id="last50"></p>
+<div class="row"><select id="mode50" aria-label="Live feeding rule"></select><button id="apply50" class="primary">Apply to all basins</button></div>
+<p id="setupNote50"></p></section>
+</div>
+<details id="study50" hidden><summary>Did the fish benefit from waiting?</summary>
+<p>Learning changed 625 of 2,184 ordinary decisions. Across 16 seas, survival was 38.1% with learning and 34.6% on inherited preferences alone. Always testing reached 37.4%. The difference between learning and always testing remains uncertain.</p>
+<div class="row"><select id="seed50" aria-label="Sea in the study"></select><select id="group50" aria-label="Which results"><option value="life">Outcomes</option><option value="test">Tests</option><option value="memory">Predictions</option></select></div>
+<table><thead><tr id="head50"></tr></thead><tbody id="rows50"></tbody></table>
+<p id="caption50"></p><p id="example50"></p>
+<p>Five rules, 16 matched seas, 900 ticks per run. <a href="patience-results.json">Download all 80 runs ↗</a></p>
+</details>
+<div class="row"><button id="prior49">Investigate a warning →</button><button id="go48">Read the tails →</button><button id="wide50">Compare 2,048 cells →</button></div>
 </div>
 <div id="inquire49" hidden>
 <div id="early49" hidden><p>Choose a Combined sea with a local body map and a living grazer to try a fin tap.</p><button id="setup49">Set up a sea →</button></div>
@@ -953,6 +985,33 @@
 <a href="https://github.com/ssullivan/colony/blob/main/FIRST-TASTE.md">Methods and uncertainty ↗</a> · <a href="tasting-results.json">Feeding study data ↗</a> · <a href="oracle.html">How much is perfect information worth? ↗</a></div>
 </div>
 <div id="fly33" hidden>
+<details id="shared50"><summary>Can 2,048 cells learn more than 512?</summary>
+<p>Seven forecasts share one pattern of active cells. Each grazer learns its own corrections from delayed outcomes. The pilot replays six seas without changing how the fish swim. At 5% activity, neither width beat the existing forecasts on more than one of seven tasks.</p>
+<p id="loading50">Open the hosted site to explore the study. <a href="https://ssullivan.github.io/colony/#shared">View online ↗</a></p>
+<div id="results50" hidden>
+<div class="row"><select id="task50" aria-label="Prediction to compare"></select><select id="water50" aria-label="Sparse study sea"></select></div>
+<p id="target50"></p>
+<div id="errors50"></div>
+<p id="compare50"></p>
+<div id="transfer50"><h3>Borrowing a danger lesson</h3>
+<p>Can the eight-tick danger forecast help predict danger within 24 ticks of a call? We combine the learned corrections. The control reduces the call correction by the same amount without borrowing.</p>
+<table><thead><tr><th>Cells</th><th>Call only</th><th>75% call</th><th>+25% danger</th></tr></thead><tbody id="borrow50"></tbody></table>
+<p id="effect50"></p></div>
+<details id="trustStudy50"><summary>When should a grazer trust the correction?</summary>
+<p>Six new seas, using the original 512 cells. The grazer starts by giving the sparse correction 25% weight. It learns a separate weight for each forecast from its own past errors. For danger, one personal bias matched the full sparse correction. Neither reliably distinguished a new threat from calm water.</p>
+<p id="trustTask50"></p>
+<table><thead><tr><th>Rule</th><th>Error</th><th id="rankTitle50">Rank</th></tr></thead><tbody id="trustRows50"></tbody></table>
+<p id="ranking50"></p>
+<p>Change the prediction menu above to see another task. This table always uses the six new seas. <a href="https://github.com/ssullivan/colony/tree/main/experiments/trust-sparse">Read the follow-up ↗</a></p>
+</details>
+<details id="spend50"><summary>Inputs, time and memory</summary>
+<p>Every expansion reads 48 signals. The original inputs include scent, hunger, the clock and recurrent state. The richer set replaces 22 temporal signals with cues including skin pain, movement and calls. The linear comparison uses those same richer inputs.</p>
+<table><thead><tr><th>Cells</th><th>Active</th><th>µs</th><th>KiB</th></tr></thead><tbody id="cost50"></tbody></table>
+<p>Median CPU time per expansion and seven forecasts on a busy Ryzen 9 6900HX. Memory counts packed wiring and seven output arrays for one animal. This excludes the rest of the brain and the time to simulate and draw the sea.</p>
+</details>
+<p><a href="https://github.com/ssullivan/colony/tree/main/experiments/shared-sparse">Methods and data ↗</a></p>
+</div>
+</details>
 <div id="older33"><p id="msg33"></p><button id="add33" class="primary">Add the sparse layer</button></div>
 <div id="current33" hidden>
 <div class="row"><h3>26 active cells out of 512</h3><select id="fish33" aria-label="Swimmer to inspect"></select></div>
@@ -1658,6 +1717,7 @@
 <label id="setupLook47" class="startOption" hidden>Read a recoil <select id="policy47"><option value="off">Off</option></select></label>
 <label id="setupTail48" class="startOption" hidden>Two tail types <select id="tailsRule48"><option value="off">Off</option></select></label>
 <label id="setupInquiry49" class="startOption" hidden>Investigation <select id="inquiry49"></select></label>
+<label id="setupWait50" class="startOption" hidden>Feeding rule <select id="patience50"></select></label>
 <label class="startOption">Anemone layout <select id="habitat45"><option value="scattered">Scattered</option><option value="garden">Gardens</option></select></label>
 <label class="startOption">Anemone colors <select id="season44"><option value="steady">Stable</option><option value="season">Seasonal</option></select></label>
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
@@ -1724,11 +1784,12 @@
 <script src="thickets.js?v=45"></script>
 <script src="dialect.js?v=48"></script>
 <script src="mirror.js?v=48"></script>
-<script src="turnover.js?v=48"></script>
+<script src="turnover.js?v=50"></script>
 <script src="inquiry.js?v=49"></script>
-<script src="anemones.js?v=49"></script>
-<script src="lateral.js?v=46"></script>
-<script src="pond.js?v=48"></script>
+<script src="patience.js?v=50"></script>
+<script src="anemones.js?v=50"></script>
+<script src="lateral.js?v=50"></script>
+<script src="pond.js?v=50"></script>
 <script src="passage.js?v=42"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -1755,7 +1816,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=49"></script>
+<script src="aquarium.js?v=50"></script>
 <script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -1768,6 +1829,7 @@
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
 <script src="tasting-ui.js?v=35"></script>
+<script src="shared-view.js?v=50"></script>
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
 <script src="reef-learning-ui.js?v=44"></script>
@@ -1783,6 +1845,8 @@
 <script src="dialect-ui.js?v=48"></script>
 <script src="inquiry-trial.js?v=49"></script>
 <script src="inquiry-ui.js?v=49"></script>
-<script src="language-ui.js?v=49"></script>
-<script src="app.js?v=49"></script>
+<script src="patience-trial.js?v=50"></script>
+<script src="patience-ui.js?v=50"></script>
+<script src="language-ui.js?v=50"></script>
+<script src="app.js?v=50"></script>
 </html>

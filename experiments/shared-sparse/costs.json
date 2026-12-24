@@ -1,0 +1,23 @@
+[
+ {
+  "arm": "rich512",
+  "units": 512,
+  "winners": 26,
+  "bytes": 31744,
+  "us": 15.12
+ },
+ {
+  "arm": "rich2048",
+  "units": 2048,
+  "winners": 104,
+  "bytes": 126976,
+  "us": 70.47
+ },
+ {
+  "arm": "fixed26",
+  "units": 2048,
+  "winners": 26,
+  "bytes": 126976,
+  "us": 42.13
+ }
+]

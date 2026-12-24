@@ -127,7 +127,7 @@ const Turnover=(()=>{
    update(ctx,k,base,bent?.8:0,true,base,gain)
   }
   for(const o of s.beds){
-   if(o.shut!==p.t+120)continue
+   if(o.shut!==p.t+120&&o.fold!==p.t)continue
    let nearest,d=15**2
    for(const c of p.cells){
     if(c.hunter)continue

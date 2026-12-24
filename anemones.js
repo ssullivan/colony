@@ -4,6 +4,7 @@
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
  const D=typeof module==='undefined'?Dialect:require('./dialect')
+ const S=typeof module==='undefined'?Patience:require('./patience')
  const Q=typeof module==='undefined'?Inquiry:require('./inquiry')
  const M=typeof module==='undefined'?Markings:require('./markings')
  const R=typeof module==='undefined'?Turnover:require('./turnover')
@@ -94,15 +95,25 @@ const Anemones=(()=>{
    a.integration.sky.hazard||a.integration.next.asleep||c.body.breath>.3||c.body.distress>.12||
    sys.mode==='passive')return
   let radius=Math.min(120,a.range+40)
-  const query=sys.fins?.inquiry&&Q.open(p,c,a)
+  const policy=sys.fins?.patience
+  const feeding=policy&&S.ready(p,a)&&!a.hurt?.levels.some(x=>x>.1)&&!(a.warning?.peak>=.14)
+  const wait=feeding&&S.waiting(c)
+  const query=!wait&&sys.fins?.inquiry&&Q.open(p,c,a)
   const scan=query?Math.min(radius,96):0,views=query?[]:null
   for(const t of a.targets)if(!t.cue&&!t.route)radius=Math.min(radius,t.dist)
-  let best
+  let best,folded
   for(const o of nearby(sys.beds,c)){
-   if(o.shut>p.t)continue
+   if(o.shut>p.t&&(!wait||o.kind!==wait.k))continue
    const dx=wrap(o.x-c.x,960)
-   if(Math.abs(dx)>=Math.max(radius,scan))continue
+   if(Math.abs(dx)>=Math.max(radius,scan,wait?24:0))continue
    const dy=wrap(o.y-c.y,720),dz=o.z-c.z,d=dx*dx+dy*dy,d2=d+dz*dz
+   if(o.shut>p.t){
+    if(d2<24**2&&(!folded||d2<folded.d2)&&!H.blocked(c,dx,dy,d,dz,p.ledges)){
+     const u=Math.cos(c.a),v=Math.sin(c.a)
+     folded={d2,kind:o.kind,...G.view({dist:Math.sqrt(d2),side:dy*u-dx*v,front:dx*u+dy*v,z:dz})}
+    }
+    continue
+   }
    if(d2>=Math.max(radius*radius,scan*scan)||H.blocked(c,dx,dy,d,dz,p.ledges))continue
    const x=features(c,o.kind,p.plumes.mode==='blind')
    const risk=sys.mode!=='naive'&&p.memory&&p.forecast&&p.pain.mode==='local'?forecast(sys.mode,c.anemone.context,x):0
@@ -117,16 +128,27 @@ const Anemones=(()=>{
    const target=Q.select(query,views)
    if(target){best=target;a.inquiry={...query,target:best.kind}}
   }
+  if(folded&&!a.route&&!a.targets.some(t=>!t.cue&&!t.route&&t.dist<16)){
+   const {d2,...view}=folded
+   best=view;a.hover=true
+  }
   if(!best)return
+  if(feeding&&!a.inquiry&&!a.hover&&best.range<=24)a.feeding=S.choose(c,best,policy)
   a.polyp=best
   Object.assign(a,G.motor(best,c.yawRate,c.body.change))
   a.behavior=a.inquiry?'Checking a warning':'Visiting an anemone'
+  if(a.hover){
+   a.thrust=0
+   a.behavior='Waiting for tentacles'
+  }else if(a.feeding?.tap)a.behavior='Testing a meal'
   delete a.policy;delete a.choice;delete a.pursuit;delete a.orient
  }
  function contact(p,c,a){
   if(c.hunter)return
   const m=c.anemone,sys=p.anemones
   if(!p.memory&&(m.context.samples[0]||m.context.recent||m.context.mirror||m.context.dialect))m.context=A.hatch()
+  const policy=sys.fins?.patience
+  if(policy)S.tick(p,c,a)
   const q=sys.fins?.inquiry&&Q.commit(c,a)
   if(a.polyp)m.turns++
   if(a.declined)m.declines++
@@ -140,7 +162,10 @@ const Anemones=(()=>{
    const before=c.pain.levels.slice(0,6)
    o.shut=p.t+120
    m.visits++;sys.visits++
-   const tap=q&&q.mode!=='visit'&&q.target===o.kind
+   const choice=policy&&a.feeding?.k===o.kind&&S.allowed(a)?a.feeding:null
+   const tap=!!(choice?.tap||q&&q.mode!=='visit'&&q.target===o.kind)
+   if(tap&&policy){o.shut=p.t+S.delay;o.fold=p.t}
+   else delete o.fold
    if(tap){
     c.e-=Q.fee
     m.taps=(m.taps||0)+1
@@ -166,11 +191,12 @@ const Anemones=(()=>{
      R.update(m.context,r.x.shape,base,pulse,false,recall(m.context,r.x).risk)
     }
    }
+   if(policy&&lesson!=null)S.learn(c,o.kind,lesson,tap,choice)
    if(sys.fins?.inquiry)Q.end(c,q,o.kind,lesson)
    if(sys.fins&&lesson!=null)D.touch(m.context,o.kind,lesson,c.age+1)
    return
   }
  }
- return {names,colors,modes,hatch,enable,features,recall,forecast,plan,contact}
+ return {names,colors,modes,hatch,born:S.born,enable,features,recall,forecast,plan,contact}
 })()
 if(typeof module!=='undefined')module.exports=Anemones

@@ -629,6 +629,7 @@ function step(p){
   if(p.warning)warningSense.hatch(child)
   if(p.anemones)polyps.hatch(child)
   if(p.anemones?.fins)tailTypes.born(child,p.anemones,c)
+  if(p.anemones?.fins?.patience)polyps.born(child,c,p.anemones.fins.seed)
   if(p.lateral)lateralLine.hatch(p,child,c)
   if(p.curiosity)curiosityModel.hatch(p,child,c)
   if(p.personal)personalModel.hatch(child,p.personal.style)

@@ -75,7 +75,10 @@ function configureColumn(mode,fresh=false){
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
     if(p.lateral&&p.anemones?.mode==='faces'&&p.pain.mode==='local')Mirror.enable(strait,$('policy47').value)
     if(p.anemones?.mirror==='motion'&&$('tailsRule48').value!=='off')Dialect.enable(strait,$('tailsRule48').value)
-    if(p.anemones?.fins?.mode==='local')Inquiry.enable(strait,$('inquiry49').value)
+    if(p.anemones?.fins?.mode==='local'){
+     Inquiry.enable(strait,$('inquiry49').value)
+     Patience.enable(strait,$('patience50').value)
+    }
     if(p.anemones&&$('habitat45').value==='garden')Thickets.plant(strait)
     if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
     if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
@@ -535,6 +538,7 @@ function options38(){
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
  $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'
  $('setupInquiry49').hidden=$('setupTail48').hidden||$('tailsRule48').value!=='local'
+ $('setupWait50').hidden=$('setupInquiry49').hidden
  $('settings38').hidden=$('regime').value!=='column'||$('system21').value!=='combined'
 }
 $('regime').addEventListener('change',options38)
@@ -548,6 +552,7 @@ $('reset').onclick=()=>{
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'
+ $('patience50').value=p.anemones?.fins?.patience??'off'
  $('inquiry49').value=p.anemones?.fins?.inquiry??'passive'
  $('tailsRule48').value=p.anemones?.fins?.mode??'off'
  $('policy47').value=p.anemones?.mirror??'off'

@@ -2,6 +2,10 @@
 
 A swimmer can update its prediction about amber after a bad reaction without changing its predictions about pearls or plankton. [The mushroom body layer](mushroom.js) shares an expanded sensory code across those three food classes. Each class has its own set of learned output weights. The separation between foods comes from the separate outputs. The sparse code limits interference **within** a food class when two experiences activate different cells.
 
+## Beyond food
+
+[Compare 512 and 2,048 cells](https://ssullivan.github.io/colony/#shared) across seven body and social forecasts. The [shared-code pilot](experiments/shared-sparse/README.md) replays each grazer’s observations with several readouts and compares the extra processing cost. The [follow-up](experiments/trust-sparse/README.md) gives each output a learned trust weight on six new seas. Both experiments keep the new readouts out of live steering.
+
 ## What the fly suggests
 
 In the fruit fly, many Kenyon cells combine small subsets of smell inputs. [Caron and colleagues](https://www.nature.com/articles/nature12063) found highly varied input combinations. [Zheng and colleagues](https://pubmed.ncbi.nlm.nih.gov/35797998/) later identified structure in that sampling, including groups of food-responsive inputs that converge more often than chance would predict.

@@ -72,7 +72,7 @@ const Lateral=(()=>{
    }
    m.effort=force
   }
-  if(p.anemones)for(const o of p.anemones.beds)if(o.shut===p.t+120)deliver(p,o,5,1)
+  if(p.anemones)for(const o of p.anemones.beds)if(o.shut===p.t+120||o.fold===p.t)deliver(p,o,5,1)
  }
  function read(p,c,nerves){
   const m=c.lateral,r=m.pulse

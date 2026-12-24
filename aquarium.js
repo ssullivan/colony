@@ -168,27 +168,38 @@ function bodyBend(c,pool){
  return Math.max(old,startle)
 }
 
-// Suspension feeders retract after contact. A tiny fan of tips and
-// a central disc share the same geometry in both aquarium renderers.
-function reefBlooms(pool,light,emit){
+// The crown retracts quickly after touch. A short check and a full
+// feeding both send a ripple. Tips spread again just before reopening.
+function crownSpread(o,t){
+ if(o.shut<=t)return 1
+ const elapsed=t-(o.fold??o.shut-120)
+ const x=Math.max(0,1-elapsed/2,1-(o.shut-t)/5)
+ return .13+.87*x*x*(3-2*x)
+}
+function reefBlooms(pool,light,emit,petal){
  if(pool.anemones)for(const o of pool.anemones.beds){
-  const shade=Anemones.colors[o.kind]
+  const shade=Anemones.colors[o.kind],spread=crownSpread(o,pool.t)
   if(o.shut>pool.t){
-   // A brief ripple marks any closing colony, regardless of its chemistry.
-   const age=pool.t-o.shut+120
+   const age=pool.t-(o.fold??o.shut-120)
    if(age<9)for(let i=0;i<10;i++){
     const a=i*Math.PI/5,r=6+age*1.7
     emit([o.x+r*Math.cos(a),o.y+r*.72*Math.sin(a),o.z*3+r*.7*Math.sin(a)],[.67,.95,1],2.7,.8-age*.08)
    }
-   emit([o.x,o.y,o.z*3],shade,3,.35);continue
+   if(spread<.14){emit([o.x,o.y,o.z*3],shade,3,.35);continue}
   }
-  const wind=1.8*Math.sin(pool.t*.13+o.x)
+  const wind=1.8*Math.sin(pool.t*.13+o.x)*spread,base=[o.x,o.y,o.z*3]
   const n=light?4:7
   for(let i=0;i<n;i++){
-   const a=i*2*Math.PI/n+o.y
-   emit([o.x+wind+5*Math.cos(a),o.y+5*Math.sin(a),o.z*3-3+4*Math.sin(a)],shade,light?3.4:3,.85)
+   const a=i*2*Math.PI/n+o.y,dx=Math.cos(a),dy=Math.sin(a)
+   const lift=5+1.4*Math.sin(.12*pool.t+3*a)
+   const tip=[o.x+wind+6*spread*dx,o.y+6*spread*dy,o.z*3+spread*(-lift+2*dy)]
+   if(!light&&petal){
+    const foot=[o.x+spread*(dx+2*dy),o.y+spread*(dy-2*dx),o.z*3-2*spread]
+    petal(base,foot,tip,shade)
+   }
+   emit(tip,shade,(light?3.4:3)*(.6+.4*spread),.45+.4*spread)
   }
-  emit([o.x,o.y,o.z*3],shade,6,.63)
+  emit(base,shade,3+3*spread,.63)
  }
  if(!pool.curiosity)return
  for(const b of pool.forest.beds){
@@ -880,7 +891,8 @@ function makeAquarium(canvas){
     (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
    thicketArms(pool,light,(a,b,w)=>stalk(moving,a,b,w,[.13,.43,.43]))
    tailWaves(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
-   reefBlooms(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
+   reefBlooms(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r),
+    (a,b,c,color)=>tri(moving,a,b,c,color,.53))
    springMist(pool,light,(o,gain,r)=>{
     const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
     vertex(pts,point,tint,r)
@@ -1045,7 +1057,11 @@ function simpleAquarium(canvas){
    g.restore()
    tailWaves(pool,pose.light,(o,color,r,v)=>dot(groundPoint(o),r*.5,'rgba(107,219,237,'+v+')'))
    reefBlooms(pool,pose.light,(o,color,r,v)=>dot(groundPoint(o),r*.5,
-    'rgba('+color.map(x=>Math.round(x*255)).join(',')+','+v+')'))
+    'rgba('+color.map(x=>Math.round(x*255)).join(',')+','+v+')'),(a,b,c,color)=>{
+     const u=pose.project(groundPoint(a)),v=pose.project(groundPoint(b)),w=pose.project(groundPoint(c))
+     g.fillStyle='rgba('+color.map(x=>Math.round(x*255)).join(',')+',.55)'
+     g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.lineTo(w.x,w.y);g.fill()
+    })
    springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
    grains(pool,pose.light,(o,col,r,gain)=>{
     const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)

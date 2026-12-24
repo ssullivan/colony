@@ -707,3 +707,40 @@
  #languageLab #inquire49 h3{font-size:21px;margin:6px 0}
  #study49 table{font-size:12px}
 }
+
+#wait50 .row{margin:12px 0;gap:7px}
+#twins50{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+#twins50 article{padding:13px 0;border:1px solid #386172;border-radius:17px;background:radial-gradient(ellipse at 46% 0%,#266e70,transparent 78%),#062633;font:16px Georgia}
+#twins50 svg{display:block;width:100%;max-width:240px;margin:0 auto}
+#twins50 strong{display:block;font:normal clamp(21px,4.9vw,30px) Georgia;color:#b9ffce}
+#twins50 span,#twins50 small{display:block;margin-top:6px;font:14px Arial;color:#ffdf9d}
+#twins50 small{font-size:12px;color:#c1e4e2}
+#controls50{justify-content:center}
+.slider50{display:grid;grid-template-columns:65px 1fr 46px;gap:7px;align-items:center;margin:8px 0}
+.slider50 input{min-width:0;width:100%;accent-color:#9ae3c8;cursor:pointer}
+.slider50 output{text-align:right;font:14px Arial;color:#adf7ce}
+#live50{background:#051e29;border-radius:17px;border:1px solid #386172;padding:0 14px}
+#memory50{font:16px/1.4 Georgia;color:#ffdf9d}
+#wait50 details{border-top:1px solid #365763;padding-top:14px}
+#wait50 table{width:100%;text-align:right;color:#c1eddc;border-collapse:collapse;font:14px Arial}
+#wait50 :is(td,th){padding:10px 1px;border-bottom:1px solid #365763}
+#wait50 :is(td,th):first-child{text-align:left}
+@media(max-width:540px){
+ #languageLab #wait50 :is(button,select){padding:8px 10px}
+ #languageLab #wait50 h3{font-size:21px;margin:6px 0}
+ #twins50 article{font-size:14px}
+ #wait50 table{font-size:12px}
+}
+#shared50{border:1px solid #37606c;border-radius:16px;background:#051e29;padding:14px;scroll-margin-top:14px}
+#shared50 .row{margin-bottom:8px}
+#errors50>div{display:grid;grid-template-columns:126px 1fr 86px;gap:10px;align-items:center;margin:9px 0;color:#c5e9e2;font:14px Arial;font-variant-numeric:tabular-nums}
+#errors50>div>div{height:9px;border-radius:5px;background:#17414e}
+#errors50 b{display:block;background:#6babc8;height:100%;border-radius:5px}
+#errors50 .lowest50 b{background:#9feeb6}
+#errors50>div span:last-child{text-align:right}
+#shared50 #transfer50 h3{font-size:20px}
+@media(max-width:540px){
+ #errors50>div{grid-template-columns:98px 1fr 61px;gap:4px;font-size:12px}
+ #shared50{padding:12px 9px}
+ #fly33 #shared50 table{font-size:12px}
+}

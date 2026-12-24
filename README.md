@@ -1,4 +1,4 @@
-# Colony · The Curious Fin
+# Colony · The Patient Grazer
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,20 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Patient Grazer · v50
+
+[Meet the twins](https://ssullivan.github.io/colony/#patience). A rival beats one twin to a meal. The other gets its food quickly after a light touch. Both eventually eat the same food. Now watch them choose between testing and eating at an unfamiliar anemone. **Swap memories** exchanges only their records of timely and missed meals.
+
+Across 16 seas, experience changed **625 of 2,184 ordinary choices**. Survival was 38.1% with learning, 34.6% with inherited preferences and 37.4% with testing at every eligible opportunity. The difference from always testing remains uncertain.
+
+The optional feeding rule adds brief tentacle closures, an inherited tendency to wait and personal estimates of danger and the chance of getting a meal in time. Choose **Learn from touch** and **Apply to all basins** to try it. [Read the experiment](THE-PATIENT-GRAZER.md).
+
+### Seven forecasts from one sparse layer
+
+[Explore 512 versus 2,048 cells](https://ssullivan.github.io/colony/#shared). The new offline pilot replays body sensations and responses to calls. At roughly 5% activity, expanding to 2,048 cells took **4.7 times the CPU time** for the projection and seven readouts. The wider model showed no consistent advantage. The live Combined brain retains its 512-cell food circuit.
+
+A [second experiment](experiments/trust-sparse/README.md) tested how much to trust the correction in six new seas. One learned bias matched the 512-cell danger predictor. Neither reliably ranked a future alarm above a quiet interval when both started without a danger cue. [Pilot and benchmarks](experiments/shared-sparse/README.md) · [Mushroom body design](MUSHROOM-BODY.md)
 
 ## The Curious Fin · v49
 
