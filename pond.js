@@ -11,6 +11,8 @@ const adaptation=typeof module==='undefined'?Adaptation:require('./adaptation.js
 const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
+const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -294,9 +296,11 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  // In the experiment the peer receptors distinguish nearby hunters.
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race)
+ let reception
  if(p.field){
   world.whiskers(c,inputs,contacts)
-  if(p.column)column.sense(p,c,inputs)
+  if(p.language)reception=language.receive(p,c,inputs)
+  else if(p.column)column.sense(p,c,inputs)
   else world.sense(p,c,inputs)
   if(p.regions)regions.sense(p,c,inputs)
  }
@@ -309,6 +313,7 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(p.integrated)integrated.plan(p,c,action,danger?.[0])
  if(targets){
   const threat=danger?.[0]
   const evade=threat&&threat.dist<72
@@ -323,6 +328,8 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
    cognition.forecast(c.experience.motion,c,action.turn,action.thrust,action.path)
   }
  }
+ if(p.language)language.encode(p,c,action,reception)
+ if(action.integration?.next.asleep)integrated.rest(action)
  return action
 }
 
@@ -356,7 +363,8 @@ function step(p){
  if(p.column)for(const f of p.food)column.drift(p,f)
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
- const deposits=[],attacks=[],alerts=[],learning=new Map()
+ if(p.language)language.begin(p)
+ const launches=[],deposits=[],attacks=[],alerts=[],learning=new Map()
  const rate=(p.column?2.35:p.regions?1.55:.83)*p.supply/100*factor
  for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
   if(p.regions){
@@ -371,6 +379,8 @@ function step(p){
   if(p.assay)p.assay.ticks++
   const action=decide(p,c)
   const energy=c.e
+  const asleep=p.integrated&&integrated.commit(p,c,action)
+  if(p.language)language.commit(p,c,action,launches)
   if(p.predation&&p.race){
    c.e-=action.cost
    alerts.push([c,action.alarm])
@@ -386,25 +396,27 @@ function step(p){
    c.e+=gain
    if(p.stats)p.stats[+!!c.deep].intake+=gain
   }
-  if(p.memory)remember(c,action)
+  if(!asleep&&p.memory)remember(c,action)
   const {x,y,a}=c
   move(c,action,p)
-  if(p.frozen)cognition.advanceTrack(c,action,wrap(c.x-x,W),wrap(c.y-y,H))
+  if(asleep){c.pending=null;c.track=null}
+  else if(p.frozen)cognition.advanceTrack(c,action,wrap(c.x-x,W),wrap(c.y-y,H))
   else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
   if(p.signals){
    deposits.push(c,action.emit)
-   c.e-=.006*(action.emit[0]+action.emit[1]+action.emit[2])
+   c.e-=.006*action.emit.reduce((sum,v)=>sum+v,0)
   }
   c.age++
   if(p.regime&&c.age>=changing.elder)c.e-=.05
   if(p.stats)p.stats[+!!c.deep].ticks++
   let metabolism=p.column ? .45:p.regions ? .74:1
   if(p.race&&p.predation&&c.hunter)metabolism=action.rest ? .17:.32
+  if(asleep)metabolism*=.3
   c.e-=metabolism*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy
-   if(!p.frozen)learning.set(c,action)
+   if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
    action.dead=true
@@ -428,6 +440,8 @@ function step(p){
   const child=hatch(p,c.x,c.y,genes,c.family,c.gen+1,p.regime?55:c.e)
   child.a=wrap(c.a+Math.PI,TAU)
   if(p.column){child.x=c.x;child.y=c.y;column.hatch(p,child,c)}
+  if(p.language)language.hatch(p,child,c)
+  if(p.integrated)integrated.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -483,6 +497,7 @@ function step(p){
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.
+ if(p.language)language.finish(p,launches)
  if(p.column)column.deposit(p,deposits)
  else for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
  if(p.t%100===0||!p.cells.length)record(p)

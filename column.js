@@ -127,7 +127,7 @@ const Column=(()=>{
  // Eight layers with reflecting surface, bottom and reef boundaries.
  const X=32,Y=24,L=8,S=X*Y,N=S*L
  const voxel=o=>Math.floor(o.x/30)+X*Math.floor(o.y/30)+S*clamp(Math.floor(o.z*L/D),0,L-1)
- const scratch=new Float64Array(3*N)
+ const scratch=new Float64Array(6*N)
  const sites=Array.from({length:N},(_,i)=>{
   const x=(i%X+.5)*30,y=(Math.floor(i/X)%Y+.5)*30,z=(Math.floor(i/S)+.5)*D/L
   const tile=reef.tiles[reef.index(x,y)]
@@ -138,6 +138,9 @@ const Column=(()=>{
   o.edges=[i+(i%X?-1:X-1),i+(i%X===X-1?1-X:1),i+(j<X?S-X:-X),i+(j>=S-X?X-S:X),i-S,i+S]
    .map(k=>k<0||k>=N||sites[k].solid?i:k)
  })
+ // Independent diffusion and survival per four-tick update. Older
+ // water columns retain the original three identical fields.
+ const diffusion=[.096,.065,.108,.045,.075,.10],persistence=[.93,.97,.83,.987,.89,.76]
  function mix(p){
   const field=p.field
   for(let i=0;i<N;i++){
@@ -145,11 +148,11 @@ const Column=(()=>{
    if(o.solid)continue
    const [l,r,t,b,u,d]=o.edges
    const flow=current(p,o)*4*L/D
-   for(let k=0;k<3*N;k+=N){
+   for(let k=0;k<field.length;k+=N){
     const v=field[k+i]
-    const spread=(field[k+l]+field[k+r]+field[k+t]+field[k+b]+field[k+u]+field[k+d]-6*v)*.096
+    const spread=(field[k+l]+field[k+r]+field[k+t]+field[k+b]+field[k+u]+field[k+d]-6*v)*(p.language?diffusion[k/N]:.096)
     const carry=p.currents?(Math.abs(o.u)*(field[k+(o.u>0?l:r)]-v)+Math.abs(o.v)*(field[k+(o.v>0?t:b)]-v))*4/30+Math.abs(flow)*(field[k+(flow>0?u:d)]-v):0
-    const next=(v+spread+carry)*.93
+    const next=(v+spread+carry)*(p.language?persistence[k/N]:.93)
     scratch[i+k]=next<.00002?0:next
    }
   }
@@ -166,7 +169,7 @@ const Column=(()=>{
   const sites=new Map()
   for(let j=0;j<batch.length;j+=2){
    const c=batch[j],i=sample(c),out=batch[j+1]
-   if(!sites.has(i))sites.set(i,{prior:[p.field[i],p.field[i+N],p.field[i+2*N]],doses:new Map()})
+   if(!sites.has(i))sites.set(i,{prior:Array.from({length:p.language?6:3},(_,k)=>p.field[i+k*N]),doses:new Map()})
    sites.get(i).doses.set(c.id,out)
    emit(p,c,out)
   }
@@ -184,7 +187,7 @@ const Column=(()=>{
  function emit(p,c,out,amount=.23){
   fresh.delete(p)
   const i=sample(c)
-  for(let k=0;k<3;k++)p.field[i+k*N]=Math.min(1,p.field[i+k*N]+amount*out[k])
+  for(let k=0;k<out.length&&i+k*N<p.field.length;k++)p.field[i+k*N]=Math.min(1,p.field[i+k*N]+amount*out[k])
  }
  function sense(p,c,inputs){
   if(!p.signals||p.muteScent)return
@@ -195,6 +198,6 @@ const Column=(()=>{
   const i=sample(c)
   for(let k=0;k<3;k++)inputs[9+k]=p.field[i+k*N]
  }
- return {D,N,levels,names,vents,band,sites,voxel,temperature,current,light,init,hatch,place,drift,sight,command,swim,steer,mix,emit,sense,deposit,withoutPeers}
+ return {D,N,levels,names,vents,band,sites,voxel,sample,temperature,current,light,init,hatch,place,drift,sight,command,swim,steer,mix,emit,sense,deposit,withoutPeers}
 })()
 if(typeof module!=='undefined')module.exports=Column

@@ -71,6 +71,7 @@ function setupDeck(){
   canvas.dataset.renderer=renderer.backend
   pose=cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
   renderer.paint(p,pose,ratio,selected)
+  LanguageView.draw(p,pose,w,h,ratio,selected)
   $('lock').hidden=!selected
   if(selected){
    const {x,y}=pose.project(selected)
@@ -81,6 +82,7 @@ function setupDeck(){
  function details(c,a){
   $('diver').hidden=!p.column
   if(!p.column)return
+  LanguageView.inspect(c,a)
   const d=c.diving
   if(!$('airBar')){
    $('diver').innerHTML='<div class="row"><b id="zoneDepth"></b><span id="temp"></span></div>'+
@@ -238,6 +240,7 @@ function setupDeck(){
   p.regime='column'
   column.init(p)
   arms.init(p)
+  configureColumn('combined')
   reset();update();render();save()
  }
  $('authority').onchange=e=>{p.authority=e.target.value;update();render();save()}

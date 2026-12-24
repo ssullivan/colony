@@ -1,8 +1,59 @@
-# Colony · The Skeptical Mind
+# Colony · The Living Language
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## The Living Language · v21
+
+**[Watch the combined brain in the 3D pond](https://ssullivan.github.io/colony/)** · **[Compare all 36 ponds](https://ssullivan.github.io/colony/#combined)**
+
+Fresh ponds run the combined treatment with deep founders and predators. Select a swimmer and choose **Probe this brain** to see what it sent, what it sensed and which predictions it trusts. **Explore signals → Combined test** shows results for all seeds or one seed at a time. The observatory pauses the live pond.
+
+Existing ponds retain their residents and controller settings. In an older water column choose **Signals → Add hybrid memory and language** to keep the swimmers and attach both systems. This leaves classic and deep lineages intact. For the same starting conditions as the study choose **Set up a pond**, keep **Deep**, **Combined** and predators enabled, then start a new pond. Restart replaces the current population. Large pond saves now use IndexedDB with a local storage fallback. The earlier local save stays intact.
+
+### What runs together?
+
+The pond previously had a deep controller and separate [time and learning labs](https://ssullivan.github.io/colony/temporal.html). In v21 a single swimmer can use the following systems at once.
+
+- **Body and environment.** Depth, oxygen, light, food chemistry, seasonal shifts, currents, gestation, predator tactics, defense, schooling and the original escape alarm.
+- **Existing controller.** The classic recurrent pathway plus the deep network with evolvable activations, sensory attention, a motion model, reward learning, local taste memories, routes and vertical control.
+- **Hybrid memory.** A parallel pathway with 16 GRU cells and 32 selective state-space units operates on the same sensory observation. It contributes 28% of the initial turn and thrust and 30% of the first three secretion commands before further steering. In the optional competition treatment the six memory architectures start with nine founders each. Each swimmer inherits one architecture.
+- **Learning during life.** The oscillator regulates sleep. During rest, altered episodes train candidate learning rules. The original future-only validation, cue calibration and inherited trust settings operate on real encounters. Newborns inherit a mutated network and learning traits, then start with fresh experiences. Sleep prevents feeding, attack and secretion. Low oxygen and imminent danger can interrupt it.
+- **A forecast for this habitat.** Every eight ticks an awake animal forecasts a sensed target or remembered route cue within 50 units with no detected threat within 72 units, 120 ticks ahead. This measures an opportunity, not a guaranteed meal. A travel rule adjusts thrust using target distance, energy, estimated speed and forecast. The flat lab’s two fixed landmarks would have no meaning here.
+
+### What do they say?
+
+Signals have no assigned vocabulary. Both predators and prey can send and receive. An inherited projection mixes six chemical levels, three acoustic bands, three light colors and directional observations into the existing three social inputs. Eleven additional output neurons control three new secretions and each pulse's strength, band, duration and rest interval. Gains, input projections and output weights mutate at birth. These are communication channels in the simulation. The browser remains silent.
+
+| Medium | How it travels | How to see it |
+| --- | --- | --- |
+| Chemicals A–F | Six 32 × 24 × 8 fields drift, diffuse and fade at different rates. Older trails can include the receiver’s own scent. | Choose a layer in Experiment. Inspect a swimmer to add a pulse. |
+| Sound | Low, mid and high bands travel 36 units per tick up to 360 units. Higher bands attenuate faster. | Expanding amber rings mark launches. |
+| Light | Blue, green and violet travel up to 150 units with a one-tick delay. Reefs can block them. | Colored flares mark the source. |
+
+Pulses last one to five ticks. The source location is fixed at launch. Receivers sense strength and body-relative direction, and cannot receive their own calls or flashes. Chemical release costs 0.006 energy per unit. A call costs 0.052 times strength times duration, and light costs 0.036 times strength times duration. Active scent, sound and light receptors cost 0.0012, 0.0016 and 0.001 energy per tick respectively. The original one-hop predator alarm remains a distinct reflex.
+
+The observatory shows the last 120 ticks and compares each channel’s emission context with all decisions. **Test a swimmer** compares a silent input with one recorded pulse or synthetic signal in copies at fixed memory. Recorded calls and flashes are tested at the first arrival from 24 units away. No test changes the live brain. Send and receive switches affect the live simulation when it resumes.
+
+### Does combining everything work?
+
+Six 60-day runs per condition, 54 deep founders per run. Each seed starts with matching bodies, food and predators. Counts include descendants. Blocked controls still pay for reception and transmission but cannot sense any of the twelve channels. Other environmental cues and the predator alarm remain available. The hybrid-only treatment retains the original three scents.
+
+| Treatment | Alive at day 24 | Alive at day 60 | Births | Mean population per pond over time |
+| --- | ---: | ---: | ---: | ---: |
+| Original 3D pond | 234 | 100 | 1,462 | 30.7 |
+| Language | 322 | 256 | 1,956 | 38.8 |
+| Language, reception blocked | 227 | 378 | 2,190 | 39.3 |
+| Hybrid | 261 | 238 | 1,778 | 35.9 |
+| Combined | 259 | 320 | 1,994 | 38.0 |
+| Combined, reception blocked | 198 | 196 | 1,630 | 32.8 |
+
+**The combined brain finished ahead of its blocked control on all six seeds.** Without hybrid memory, blocking reception produced the largest total. The combined populations recorded 3,025 replays and adopted 44 of 133 completed rule trials. Only six hunters remained among 320 swimmers. Predation, extinction and family size can all affect population counts. Six seeds cannot establish a general advantage, and the ordering changed between days 24 and 60.
+
+Every ten ticks we also probed awake swimmers in the combined treatment, removing one medium at a time from a copy. Turn, thrust or dive changed by at least 0.01 in 64,812 of 117,239 exposed scent decisions (55.3%), 8,458 of 64,890 acoustic decisions (13.0%) and 4,028 of 24,544 light decisions (16.4%). Exposure means an input above 0.01. Repeated observations are correlated. These responses show sensitivity, not a shared language.
+
+[Download the raw results](language-results.json). Run `node language.cjs` for checks. Reproduce the full study with `node language-study.cjs > language-results.json` or use `node language-study.cjs delta` for one seed.
 
 ## Inherited trust, hunger and communication · v20.1
 

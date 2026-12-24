@@ -2,9 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Skeptical Mind</title>
+<title>Colony · The Living Language</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=17">
+<link rel="stylesheet" href="language.css?v=21">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -17,12 +18,13 @@
 <div id="viewer" hidden>
 <div id="viewport">
 <canvas id="ocean" aria-label="The water column. Pick a swimmer to inspect it, tap open water to feed or drag to orbit."></canvas>
+<canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div>
-<div id="question"><small>20.1 &nbsp; / &nbsp; The skeptical mind</small><h1>When should a<br><em>mind change?</em></h1><a id="timeLab" href="temporal.html">Explore the mind lab →</a></div>
+<div id="question"><small>21 &nbsp; / &nbsp; The Living Language</small><h1>Can they learn<br><em>to speak?</em></h1><button class="listen21">Explore signals →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
-<button id="followHunter" hidden>Follow ↗</button></div>
+<button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
 <div id="viewTools">
 <div id="runTools" class="glass"><button id="toggleTime" aria-label="Pause simulation">Ⅱ</button><button data-speed="1">1×</button><button data-speed="4">4×</button><button data-speed="16">16×</button></div>
 <div id="cameras" class="glass" role="group" aria-label="Camera">
@@ -59,6 +61,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
+<button id="openLanguage" class="listen21 primary">The Living Language · Signal observatory ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -128,7 +131,7 @@
 <div id="layers" role="group" aria-label="Visible chemical channels">
 <button data-layer="all">All</button>
 <button data-layer="0"><i></i> A</button><button data-layer="1"><i></i> B</button><button data-layer="2"><i></i> C</button>
-<button data-layer="off">Off</button></div></div>
+<button data-extra hidden data-layer="3"><i></i> D</button><button data-extra hidden data-layer="4"><i></i> E</button><button data-extra hidden data-layer="5"><i></i> F</button><button data-layer="off">Off</button></div></div>
 </div>
 </div>
 <aside>
@@ -168,7 +171,10 @@
 <div id="neural" hidden>
 <div class="row"><h2 id="identity"></h2>
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
-<p id="bio"></p><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
+<p id="bio"></p><div id="mind21" hidden>
+<div class="row"><b id="model21"></b><small id="rest21"></small></div>
+<p id="memory21"></p><div id="bars21"></div>
+<button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
 <canvas id="network" width="720" height="672" aria-label="Activity in twelve sensors, five recurrent neurons and five outputs"></canvas>
@@ -179,7 +185,7 @@
 <div class="row" id="probe"><span>Add a pulse</span>
 <div id="pulses"><button data-layer="0"><i></i> A</button>
 <button data-layer="1"><i></i> B</button>
-<button data-layer="2"><i></i> C</button></div></div>
+<button data-layer="2"><i></i> C</button><button data-extra hidden data-layer="3"><i></i> D</button><button data-extra hidden data-layer="4"><i></i> E</button><button data-extra hidden data-layer="5"><i></i> F</button></div></div>
 <div class="row" id="recall"><span>Memory</span><div id="states"></div></div>
 <div id="body"></div>
 <p id="follow"></p>
@@ -374,6 +380,69 @@
 </div>
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
+<dialog id="languageLab" aria-labelledby="languageTitle">
+<div class="row"><small id="version21">Colony · 21</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Living <em>Language</em></h2>
+<p id="intro21"></p>
+<div class="tabs21" role="group" aria-label="Signal observatory views">
+<button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">Combined test</button>
+</div>
+<div id="activity21">
+<div id="activityBody">
+<div class="row"><h3>Transmissions</h3><small>Last 120 ticks</small></div>
+<canvas id="timeline21" width="1440" height="264" aria-label="Number of chemical releases, calls and flashes by channel over 120 ticks"></canvas>
+<div id="filters21"></div>
+<p>Send and receive switches change the live pond. Signals already in the water can still arrive. Predator alarms use a separate reflex.</p>
+<div class="row"><h3>When do they signal?</h3><label>Channel <select id="channel21"></select></label></div>
+<div id="context21"></div>
+<p id="contextNote"></p>
+<details><summary>How the signals work</summary>
+<p>Scents A–F spread and fade at different rates. Amber rings mark silent acoustic pulses with three frequency bands. They travel up to 360 units. Blue, green and violet light travels up to 150 units and reefs can block it. Every call and flash has a strength, duration and rest interval. Hunters receive signals too.</p>
+<p>The history counts swimmer-ticks above 0.1 output per channel. Calls and flashes count once at launch. Reception counts raw signals above 0.01. Context compares those emissions with all decisions during signaling. Targets are visible food or prey. Threat means a visible hunter for a grazer. Hunger means the hunger input exceeds half. These context counts use receptor strength above 0.1 and can include remembered route cues. A correlation cannot establish intent or shared meaning.</p>
+</details></div>
+<button class="primary" id="upgrade21">Add hybrid memory and language</button>
+<button id="enable21">Add language only</button>
+</div>
+<div id="receiver21" hidden>
+<div class="row"><h3>Receiver</h3><select id="animal21" aria-label="Choose a swimmer"></select></div>
+<div id="live21"></div><div id="hybrid21" hidden></div>
+<div id="replay21">
+<p>Last tick · channel, output, input</p><div id="channels21"></div>
+<div class="row"><h3>Play a signal to a copy</h3><select id="sample21" aria-label="Signal to replay"></select></div>
+<div class="row"><label>Source <select id="bearing21"><option value="-1">Left</option><option value="1">Right</option><option value="0">Ahead</option></select></label>
+<small>One decision · fixed memory</small></div>
+<div id="response21"></div>
+<p id="replayNote"></p>
+</div></div>
+<div id="study21" hidden>
+<h3>Do the systems help each other?</h3>
+<p>Six seeds, 54 deep founders per pond, 60 days. All groups start with the same bodies, food and predators for each seed. The original pond includes its three scent channels and predator alarms. Counts include descendants.</p>
+<div class="row"><label>Compare <select id="compare21"><option value="all">All six seeds</option></select></label><small>Living swimmers and births</small></div>
+<div id="totals21">
+<table><thead><tr><th>Controller</th><th>Day 24</th><th>Day 60</th><th>Births</th></tr></thead>
+<tbody id="rows21">
+<tr><td>Original pond</td><td>234</td><td>100</td><td>1,462</td></tr>
+<tr><td>Language</td><td>322</td><td>256</td><td>1,956</td></tr>
+<tr><td>Language · reception blocked</td><td>227</td><td>378</td><td>2,190</td></tr>
+<tr><td>Hybrid</td><td>261</td><td>238</td><td>1,778</td></tr>
+<tr class="combined"><td>Combined</td><td>259</td><td>320</td><td>1,994</td></tr>
+<tr><td>Combined · reception blocked</td><td>198</td><td>196</td><td>1,630</td></tr>
+</tbody></table>
+</div>
+<p id="conclusion21">The combined brain finished with more survivors than its blocked control on every seed. With language alone, the blocked group had the highest total. The six runs varied widely.</p>
+<p>Over 60 days, combined ponds averaged 38.0 swimmers per tick, close to 38.8 with language alone. Only 6 of the 320 final swimmers were hunters. A larger population can reflect weaker predation.</p>
+<details><summary>Did a signal change the next movement?</summary>
+<p>In the combined ponds, removing a channel changed 55.3% of exposed decisions for scent, 13.0% for sound and 16.4% for light. Each comparison removed one medium at a time. Scents include the animal’s own trails.</p>
+<p>We sampled every ten ticks. A response means turn, thrust or dive changed by at least 0.01 with memory fixed. This tests sensitivity, not whether swimmers agree on a meaning.</p></details>
+<details><summary>What went into the combined brain?</summary>
+<p>One animal runs the original deep network alongside 16 GRU cells and 32 selective state-space units. Both shape swimming and secretion. The body clock drives sleep. A dream replays altered experiences to a candidate learning rule, which must beat the existing rule on real observations. Cue memory and inherited trust weight the forecast.</p>
+<p>Here the forecast is for a sensed target or remembered route cue within 50 units, without an immediate predator threat, in 120 ticks. The travel rule considers distance, expected speed, energy and forecast in the moving 3D habitat. The flat lab’s two fixed feeding sites stay in that lab.</p>
+<p>Language adds six scents in total, three call bands and three flash colors. Each blocked group still pays signaling costs. It cannot receive any of those twelve channels. Regional cues and reflex alarms stay on.</p>
+</details>
+<a href="language-results.json" download>Download observations ↓</a>
+</div>
+<div class="row footer21"><span id="now21"></span><button id="restart21">Set up a pond ↗</button></div>
+</dialog>
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
@@ -395,7 +464,9 @@
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
-<p><strong>Language.</strong> Brains can release three chemicals that drift, diffuse and fade. A, B and C have no preset meanings. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
+<p><strong>The Living Language.</strong> Fresh water columns start with the deep and hybrid controllers working together. Sleep, dreams, calibration and evolving trust run in the same body. Signals opens a paused snapshot to test what a receiver would do. Under Restart you can isolate the new systems or let six memory architectures compete.</p>
+<p>Three additional chemical trails, acoustic pulses and colored flashes have no preset meanings. Sound is simulated silently. Expanding amber rings mark acoustic pulses. Blue, green and violet flares mark light. The original alarm reflex is separate.</p>
+<p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
 <p><strong>Selection.</strong> The 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
@@ -412,6 +483,10 @@
 <div class="row"><input id="newseed" required maxlength="30" pattern=".*\S.*"><button type="button" id="shuffle">Random</button></div>
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
+<label class="startOption" id="systemOption">3D system <select id="system21">
+<option value="combined">Combined · hybrid + language</option><option value="language">Language only</option>
+<option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
+<option value="competition">Six memories + language</option></select></label>
 <label class="startOption" id="startHunt"><input id="withHunters" type="checkbox" checked> Start with predators</label>
 <label class="startOption"><input id="hold" type="checkbox"> Start paused so I can set up an experiment</label>
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
@@ -422,14 +497,22 @@
 <script src="plasticity.js?v=16"></script>
 <script src="adaptation.js?v=16"></script>
 <script src="regions.js?v=16"></script>
-<script src="column.js?v=20.1"></script>
+<script src="column.js?v=21"></script>
 <script src="cognition.js?v=16"></script>
 <script src="changing.js?v=16"></script>
 <script src="neurons.js?v=16"></script>
 <script src="arms.js?v=16"></script>
-<script src="pond.js?v=20.1"></script>
-<script src="neural.js?v=16"></script>
-<script src="water.js?v=16"></script>
+<script src="metaclock.js?v=18"></script>
+<script src="calibration.js?v=19.1"></script>
+<script src="skepticism.js?v=20.1"></script>
+<script src="dreaming.js?v=20.1"></script>
+<script src="temporal.js?v=20.1"></script>
+<script src="language.js?v=21"></script>
+<script src="integrated.js?v=21"></script>
+<script src="pond-storage.js?v=21"></script>
+<script src="pond.js?v=21"></script>
+<script src="neural.js?v=21"></script>
+<script src="water.js?v=21"></script>
 <script src="trials.js?v=16"></script>
 <script src="brain-lab.js?v=16"></script>
 <script src="research.js?v=16"></script>
@@ -443,6 +526,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=16"></script>
 <script src="aquarium.js?v=16"></script>
-<script src="deck.js?v=20.1"></script>
-<script src="app.js?v=16"></script>
+<script src="deck.js?v=21"></script>
+<script src="language-ui.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </html>

@@ -1,23 +1,16 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v11', names=['Speed','Sight','Agility']
+const names=['Speed','Sight','Agility']
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
-try{
- const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v10')??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
- if(saved)p=initializeBrains(JSON.parse(saved))
-}catch{}
-if(!p){
- p=pond('delta',true,'mixed','column',true,true)
- setPredation(p,true)
-}
-paused=!!p.paused
-speed=p.speed||1
 function save(){
+ if(!p)return
  p.paused=paused;p.speed=speed
- try{
-  localStorage.setItem(key,JSON.stringify(p))
-  $('status').textContent='Saved on this device'
- }catch{$('status').textContent='Storage unavailable'}
+ PondStorage.write(p,$('status'))
+}
+function configureColumn(mode){
+ if(!p.column)return
+ if(['combined','language','competition'].includes(mode))Language.enable(p)
+ if(['combined','hybrid','competition'].includes(mode))Integrated.enable(p,mode==='competition'?mode:'hybrid')
 }
 $('regime').add(new Option('The Water Column','column'))
 $('regime').add(new Option('Age of Intelligence','intelligence'))
@@ -53,7 +46,7 @@ for(const button of $('pulses').children){
  button.onclick=()=>{
   if(!selected||!p.signals)return
   const layer=button.dataset.layer
-  ;(p.column?column:world).emit(p,selected,[0,1,2].map(k=>Number(k===+layer)),1)
+  ;(p.column?column:world).emit(p,selected,Array.from({length:p.language?6:3},(_,k)=>Number(k===+layer)),1)
   p.overlay=layer
   sync();render();save()
  }
@@ -89,6 +82,8 @@ $('findDeep').onclick=()=>{
 }
 function sync(){
  deck?.sync()
+ for(const b of document.querySelectorAll('[data-extra]'))b.hidden=!p.language
+ $('openLanguage').hidden=!p.column
  $('adapt').checked=!!p.adapt
  $('variants').checked=!!p.variants
  $('evolve').checked=!!p.evolve
@@ -286,7 +281,7 @@ function inspect(c,action){
  else drawNetwork($('network'),c,action)
  showExperience(c,action)
  const {turn,thrust}=action
- const silent=decide({...p,signals:false},c)
+ const silent=decide({...p,muteScent:true,signals:p.language?p.signals:false},c)
  const turnLabel=t=>Math.abs(t)<.005?'straight':percent(Math.abs(t))+(t<0?' left':' right')
  $('probe').hidden=!p.signals
  $('response').textContent=p.signals?'Without scent · '+turnLabel(silent.turn)+' · '+percent(silent.thrust)+' thrust':'Chemical sensing and release disabled'
@@ -417,11 +412,12 @@ for(const button of $('speeds').children){
 }
 $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
-$('regime').addEventListener('change',()=>{$('startHunt').hidden=$('regime').value!=='column'})
+$('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 $('reset').onclick=()=>{
  $('newseed').value=p.seed
  $('regime').value=p.regime||'intelligence'
- $('startHunt').hidden=!p.column
+ $('systemOption').hidden=$('startHunt').hidden=!p.column
+ $('system21').value=p.integrated?(p.language?(p.integrated.mode==='competition'?'competition':'combined'):'hybrid'):p.language?'language':p.column?'pond':'combined'
  $('withHunters').checked=!p.column||!!p.predation
  $('founders').value=p.architecture||'mixed'
  $('restart').showModal()
@@ -433,6 +429,7 @@ $('newpond').onsubmit=e=>{
  const regime=$('regime').value||null
  p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
+ configureColumn($('system21').value)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  deck.reset()
@@ -457,12 +454,26 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)save()
 })
 window.addEventListener('pagehide',save)
-setupReplay()
-setupBrainLab()
-setupBiomes()
-setupObservatory()
-setupWorlds()
-setupReversal()
-setupAtlas(setupScope())
-deck=setupDeck()
-sync();render();update();save();requestAnimationFrame(loop)
+async function startColony(){
+ const saved=await PondStorage.read()
+ if(saved)p=initializeBrains(saved)
+ else{
+  p=pond('delta',true,'deep','column',true,true)
+  setPredation(p,true)
+  configureColumn('combined')
+ }
+ paused=!!p.paused
+ speed=p.speed||1
+ for(const b of $('speeds').children)b.setAttribute('aria-pressed',parseInt(b.textContent)===speed)
+ setupLanguage()
+ setupReplay()
+ setupBrainLab()
+ setupBiomes()
+ setupObservatory()
+ setupWorlds()
+ setupReversal()
+ setupAtlas(setupScope())
+ deck=setupDeck()
+ sync();render();update();save();requestAnimationFrame(loop)
+}
+startColony()

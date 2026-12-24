@@ -1,0 +1,83 @@
+#waves21{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#question .listen21,#question #timeLab{pointer-events:auto;border-radius:36px;font:15px Arial,sans-serif;letter-spacing:0;margin-top:17px;padding:13px 20px;border:1px solid #dcffe975}
+#question .listen21{background:#d1ffe5;color:#062f36}
+#question .listen21:hover{background:white}
+#question #timeLab{display:inline-block;background:#08273b80;color:#e2fff8;backdrop-filter:blur(9px)}
+#question #timeLab:hover{background:#175461}
+#huntTools #radio21{color:#ffe1a9}
+#layers,#pulses{flex-wrap:wrap}
+[data-layer="3"] i{background:#ff9788}
+[data-layer="4"] i{background:#98ddff}
+[data-layer="5"] i{background:#f5df79}
+#openLanguage{margin-top:14px;width:100%}
+#mind21{background:#092f39;color:#e0fff4;padding:16px;border-radius:14px;margin:12px 0}
+#mind21 small,#mind21 p{color:#aed5d5;font-size:13px}
+#mind21 p{margin:8px 0}
+#mind21 button{color:#c9f8e6;border-color:#71aea676;background:none;padding:7px 10px;font-size:13px}
+#mind21 button:hover{background:#19515b}
+#bars21{display:flex;align-items:end;height:28px;gap:4px;margin-bottom:14px}
+#bars21 span{flex:1;border-radius:3px;background:var(--tone);height:max(3px,var(--level))}
+#languageLab{width:min(94%,890px);max-height:92dvh;background:radial-gradient(ellipse at 90% 0,#254056,transparent 540px),#092730;border:1px solid #497379;color:#e9fff9;box-shadow:0 16px 130px #00182780;padding:clamp(15px,3vw,38px);scrollbar-color:#62b8ac #0c313c}
+#languageLab::backdrop{backdrop-filter:blur(8px);background:#061725aa}
+#languageLab :is(small,p,#live21,#now21){color:#aacdce}
+#languageLab .row{flex-wrap:wrap}
+#languageTitle{font:normal clamp(31px,5vw,55px)/1.15 Georgia;letter-spacing:-.045em;margin:6px 0}
+#languageTitle em,#languageLab a,#version21{color:#adf7ce}
+#languageLab p,#live21{font:14px/1.5 Arial;margin:10px 0 18px}
+#languageLab h3{font:normal 24px Georgia;letter-spacing:-.025em;margin:14px 0}
+#languageLab :is(button,select){color:#d2f3ea;border:1px solid #446574;background:#123b46;padding:9px 15px;font:14px Arial;border-radius:30px;max-width:100%}
+#languageLab button:hover{background:#1f5962}
+#languageLab [aria-pressed=true],#languageLab .primary{color:#10373b;background:#c6f5db}
+#languageLab .tabs21{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #385860;padding-bottom:18px}
+#timeline21{background:#061e29;border-radius:12px;border:1px solid #294957}
+#filters21,#context21,#channels21,#response21{display:grid;gap:8px;margin:14px 0;grid-template-columns:repeat(4,1fr)}
+#filters21>div,#channels21>div,#response21>div,#context21>div{background:#123843;border-radius:12px;padding:13px;font-size:14px;color:#badad9}
+#filters21 b{color:#edfff6}
+#languageLab label{color:#c7eae3;font:14px Arial;letter-spacing:0}
+#filters21 label{display:block;margin-top:9px}
+#filters21 input{margin:0;accent-color:#bbfbe1;vertical-align:middle}
+#channels21{grid-template-columns:repeat(6,1fr)}
+#channels21 b,#channels21 span{display:block}
+#channels21 b{color:var(--tone);margin-bottom:5px}
+#channels21 span{font:14px/1.45 monospace}
+#channels21 span+span{color:#96c2d7}
+#context21,#response21{grid-template-columns:repeat(3,1fr)}
+#context21 b,#response21 b{display:block;color:#eaffee;margin:7px 0;font:25px Georgia}
+#response21 b{font:16px monospace}
+#languageLab details{margin:18px 0}
+#languageLab summary{cursor:pointer;color:#b0f1d6}
+#languageLab .footer21{border-top:1px solid #34525d;padding-top:18px;margin-top:22px;font:13px Arial}
+#totals21{overflow:auto}
+#totals21 table{color:#dcfff6;border-collapse:collapse;text-align:right;width:100%;font-size:14px;white-space:nowrap}
+#totals21 td,#totals21 th{padding:10px 9px;border-bottom:1px solid #30535c}
+#totals21 :first-child:is(th,td){text-align:left}
+#totals21 tr.combined{background:#295454;color:#caffd1}
+@media(max-width:660px){
+ #languageLab :is(button,select){padding:8px 10px;font-size:12px}
+ #filters21{grid-template-columns:repeat(2,1fr)}
+ #channels21{grid-template-columns:repeat(3,1fr)}
+ #response21{grid-template-columns:1fr}
+ #response21 b{float:right;margin:0}
+ #context21>div{font-size:12px;padding:9px}
+ #question .listen21,#question #timeLab{font-size:13px;padding:11px 13px}
+ #timeline21{height:150px}
+ #languageLab h3{margin:10px 0}
+ #huntTools #radio21{font-size:12px}
+ #layers button,#pulses button{padding:6px 8px}
+}
+#hybrid21{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#hybrid21 div{border-top:2px solid #7edacb;padding-top:10px;color:#b4d5dd;font-size:13px}
+#hybrid21 b{display:block;font:22px Georgia;color:#d1ffe5;margin-top:5px}
+#hybrid21 p{grid-column:1/-1}
+#totals21{margin-top:15px}
+#filters21 label{line-height:1.4}
+#social a{color:#17594d}
+@media(max-width:530px){
+ #layers,#pulses{max-width:100%;justify-content:flex-start}
+ #probe{flex-wrap:wrap}
+ #totals21 :is(th,td){padding:8px 4px;font-size:12px}
+ #totals21 :is(th,td):first-child{white-space:normal;min-width:90px}
+ #intro21{font-size:13px}
+}
+#languageLab button[aria-pressed=true]:hover,#languageLab button.primary:hover{color:#0b3438;background:#edfff6}
+#languageLab #upgrade21,#languageLab #enable21{margin:10px 0;white-space:normal}

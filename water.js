@@ -47,11 +47,11 @@ function setupWater(){
  const mist=document.createElement('canvas')
  mist.width=cols;mist.height=rows
  const g=mist.getContext('2d'), image=g.createImageData(cols,rows)
- const colors=[[56,218,255],[255,93,170],[255,184,65]]
+ const colors=[[56,218,255],[255,93,170],[255,184,65],[255,151,136],[152,221,255],[245,223,121]]
  function clouds(p,mode){
   for(let i=0;i<N;i++){
    let r=0,b=0,v=0
-   for(let k=0;k<3;k++){
+   for(let k=0;k<p.field.length/N;k++){
     if(mode!=='all'&&mode!==String(k))continue
     const f=Math.sqrt(p.field[i+k*N])
     r+=colors[k][0]*f;v+=colors[k][1]*f;b+=colors[k][2]*f
@@ -98,11 +98,11 @@ function setupWater(){
   if(p.overlay!=='off'&&!p.column)clouds(p,p.overlay??'all')
   if(p.column&&p.overlay!=='off'){
    // Collapse the vertical stack to one peak per channel before blending.
-   const projected=Array(N*3).fill(0)
+   const channels=p.language?6:3,projected=Array(N*channels).fill(0)
    for(let i=0;i<N;i++){
     const x=(i%cols+.5)*16,y=(Math.floor(i/cols)+.5)*16
     const base=column.voxel({x,y,z:0})
-    for(let k=0;k<3;k++){
+    for(let k=0;k<channels;k++){
      let peak=0
      for(let j=base;j<column.N;j+=column.N/8)peak=Math.max(peak,p.field[j+k*column.N])
      projected[i+k*N]=peak
