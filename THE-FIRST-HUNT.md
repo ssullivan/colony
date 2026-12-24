@@ -79,7 +79,7 @@ Use a new cache directory after changing the simulation. The runner saves comple
 ```sh
 node first-hunt.cjs
 node food-web.cjs
-node hunter-batch.cjs /tmp/first-hunt 4
+node hunter-batch.cjs /tmp/first-hunt 4 draw early fry overlap diagnostic pods
 node hunter-report.cjs /tmp/first-hunt draw > hunter-draw-results.json
 node hunter-report.cjs /tmp/first-hunt fry > web-fry-results.json
 node short-studies.cjs /tmp/first-hunt overlap

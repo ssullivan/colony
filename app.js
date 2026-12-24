@@ -71,7 +71,9 @@ function configureColumn(mode,fresh=false){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
      const diet=$('webRule54').value
-     if(diet!=='draw')FoodWeb.enable(strait,{pods:diet==='pods',nursery:diet==='fry'||diet==='pods',flexible:diet==='cycle',larger:diet==='larger'})
+     const shoal=['learn','shoal','mute'].includes(diet)?diet:false
+     if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
+      flexible:diet==='cycle',larger:diet==='larger'})
     }
     Pain.enable(strait,$('pain38').value)
     Pursuit.enable(strait,$('steer38').value)
@@ -569,7 +571,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
- $('webRule54').value=!p.web?'draw':p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
+ $('webRule54').value=!p.web?'draw':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'

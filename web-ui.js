@@ -98,7 +98,7 @@ const WebView=(()=>{
   $('phase55').textContent=live?(animal?'Generation '+pod.gen:'No survivors'):'Separate 15-day trial'
   $('counts55').textContent=s?(live?'Your sea':demo.seed+' · Day 15')+' · '+basins[idx]+'. '+
    s.founders+' founders, '+whole(s.births)+' births, '+whole(live?animals.length:s.n)+' alive. Grazers ate '+
-   whole(s.grazer)+' and young hunters ate '+whole(s.hunter)+'. '+whole(s.deaths)+' died uneaten.'+
+   whole(s.grazer)+', young hunters ate '+whole(s.hunter)+(s.silver!=null?' and silvers ate '+whole(s.silver):'')+'. '+whole(s.deaths)+' died uneaten.'+
    (live?'':' This separate trial starts with some plankton replaced by copepods. The ledger below follows the selected diet.') :
    'Start with up to 16 copepods in each basin. They replace some of the starting plankton.'
   $('growth55').hidden=!s
@@ -115,15 +115,48 @@ const WebView=(()=>{
    for(const value of [j*2.5,n,g,h])row.insertCell().textContent=value
   }
  }
+ function silvers(b,idx){
+  const s=!archived()&&b?.web?.shoal,menu=$('whichSilver55')
+  const last=menu.value
+  menu.replaceChildren()
+  if(s)for(const c of s.fish)menu.add(new Option('Silver '+(-c.id),c.id))
+  if(s&&s.fish.some(c=>String(c.id)===last))menu.value=last
+  menu.hidden=!menu.length
+  const c=s&&s.fish.find(c=>c.id===+menu.value)
+  const g=$('silverModel55').getContext('2d')
+  g.clearRect(0,0,620,236)
+  Forage.drawSilver(g,{x:0,y:0,z:0,a:.36,vz:-.35,age:c?c.age:180,id:c?c.id:-1},c?b.t:1,
+   o=>({x:345+35*o.x,y:116+105*o.z,d:-o.y}))
+  $('shoalStats55').textContent=s?basins[idx]+' · '+s.fish.length+' silvers alive. '+s.births+' born, '+s.eaten+
+   ' eaten by hunters and '+s.deaths+' lost to age or starvation. The school ate '+s.bites+' copepods.':
+   'Try a third kind of fish. Start a new school, let it swim, then reopen the food web to inspect a learner.'
+  const m=c?.mind
+  $('tinyBrain55').hidden=!m
+  if(c&&!m)$('shoalStats55').textContent+=' This school uses reflexes only.'
+  if(!m)return
+  const strip=$('cells55')
+  strip.replaceChildren()
+  for(const x of m.x){
+   const cell=document.createElement('span')
+   cell.style.background=x>=0?'#85efca':'#ffbf77'
+   cell.style.opacity=.18+.82*Math.abs(x)
+   strip.append(cell)
+  }
+  strip.setAttribute('aria-label','Cell activity '+m.x.map(x=>x.toFixed(2)).join(', '))
+  $('risk55').textContent='Silver '+(-c.id)+' · Age '+c.age+' ticks · '+m.lessons+' lessons. '+
+   (c.age===0?'Waiting for the first stroke.':m.alarm===Shoal.horizon?'A hunter is visible. Escape comes first.':
+    'Forecast '+Math.round(100*m.risk)+'% risk. '+(s.mode==='mute'?'The forecast is muted.':m.caution?'Holding back if food appears.':'No extra caution.'))+
+   ' Green shows positive activity, amber negative.'
+ }
  function ledger(){
   const idx=+$('basin54').value,live=!archived(),b=strait?.basins[idx]
-  pods(b,idx)
+  pods(b,idx);silvers(b,idx)
   const book=live?(b?.web?{...b.web,...F.audit(b)}:null):rows[+$('source54').value].basins[idx]
   const a=book?.pools,values=a?[a.algae+a.plants,a.food,a.fish,a.debris+a.buried]:null
   for(const [i,id] of ['producer54','food54','fishEnergy54','remains54'].entries())$(id).textContent=values?whole(values[i]):'—'
   $('books54').hidden=!book
   $('dietPanel54').hidden=live
-  const name=live?(p.web?.pods?'Copepods':p.web?.nursery?'Plankton first':p.web?.larger?'Larger meals':p.web?.flexible?'Mixed diet':'Prey only'):rows[+$('source54').value].seed
+  const name=live?(p.web?.shoal?'Silvers':p.web?.pods?'Copepods':p.web?.nursery?'Plankton first':p.web?.larger?'Larger meals':p.web?.flexible?'Mixed diet':'Prey only'):rows[+$('source54').value].seed
   $('origin54').textContent=book?name+' · '+basins[idx]+' · Day '+(live?Math.floor(b.t/100):100)+
    '. Numbers show stored energy. The dotted arrow carries minerals.':
    'Your school uses the earlier food rules. Start a new living sea for live accounts, or select an archived sea above.'
@@ -197,7 +230,8 @@ const WebView=(()=>{
   $('diet54').value=!p.web||p.web.nursery?'fry':p.web.larger?'larger':p.web?.flexible===false?'hunt':'cycle'
   $('how54').textContent='Setup keeps Long lives on. In a food web, tapping the water gathers food from algae only if the patch can pay. Your current school stays intact until you start a new one.'
   select()
-  if(location.hash==='#copepods')requestAnimationFrame(()=> $('pods55').scrollIntoView({block:'start'}))
+  const focus=location.hash==='#shoal'?'silver55':location.hash==='#copepods'?'pods55':null
+  if(focus)requestAnimationFrame(()=> $(focus).scrollIntoView({block:'start'}))
   if(rows||loading)return
   if(location.protocol==='file:'){
    $('load54').textContent='The hosted lab also has the 12 archived seas.'
@@ -211,7 +245,7 @@ const WebView=(()=>{
     return response.json()
    }))
    install(...data)
-   if(location.hash==='#copepods')$('pods55').scrollIntoView({block:'start'})
+   if(focus)$(focus).scrollIntoView({block:'start'})
    $('load54').textContent=''
   }catch(e){
    $('load54').textContent='Could not load the study. Reopen the food web to retry.'
@@ -220,7 +254,9 @@ const WebView=(()=>{
  }
  function start(tab){
   $('prior53').onclick=()=>{tab('life53');$('languageLab').scrollTop=0}
-  $('start54').onclick=()=>setup(!archived()&&p.web?.pods?'pods':$('diet54').value)
+  $('start54').onclick=()=>setup(!archived()&&p.web?.shoal?p.web.shoal.mode||'shoal':!archived()&&p.web?.pods?'pods':$('diet54').value)
+  $('spawnSchool55').onclick=()=>setup('learn')
+  $('whichSilver55').onchange=ledger
   $('spawn55').onclick=()=>setup('pods')
   function setup(diet){
    $('languageLab').close();$('reset').click()

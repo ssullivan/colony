@@ -145,6 +145,47 @@ const Forage=(()=>{
   const since=last?.spit?c.age-last.age:Infinity
   return Math.max(age<12?Math.sin(Math.PI*(age+1)/13):0,since<8?Math.sin(Math.PI*since/8):0)
  }
- return {visit,paint,phase,gape,jet}
+ // A tapered silver flank and a forked yellow tail. Tail motion builds
+ // towards the caudal fin. Canvas and WebGL share the same triangles.
+ function silver(c,t,face){
+  const u=Math.cos(c.a),v=Math.sin(c.a),wave=.47*t+c.id
+  const size=.68+.32*Math.min(1,c.age/180),pitch=.25*c.vz
+  const point=(x,y,z)=>{
+   y+=Math.sin(wave+x*.45)*Math.max(0,-x/8)**2*1.38
+   return [c.x+size*(u*x-v*y),c.y+size*(v*x+u*y),3*c.z+size*(z+pitch*x)]
+  }
+  const back=[.12,.43,.57],stripe=[.52,.87,.95],silver=[.88,.98,1],gold=[1,.75,.28]
+  const bands=[back,stripe,silver,silver,stripe,back]
+  let prior
+  for(const [x,r] of [[-6,.38],[-2.5,1.55],[1.8,2.13],[4.8,1.42],[6,.18]]){
+   const ring=bands.map((_,j)=>point(x,.68*r*Math.sin(j*tau/6),-r*Math.cos(j*tau/6)))
+   if(prior)for(let j=0;j<6;j++){
+    const k=(j+1)%6,tint=bands[j]
+    face(prior[j],ring[j],ring[k],tint,1)
+    face(prior[j],ring[k],prior[k],tint,.92)
+   }
+   prior=ring
+  }
+  face(point(-3,0,-1),point(0,0,-3.4),point(.8,0,-1.9),stripe,1)
+  for(const side of [-1,1]){
+   face(point(-5,0,0),point(-9,0,side*2.65),point(-7.4,0,0),gold,1)
+   face(point(1,side,0),point(-2,side*2.6,1.4),point(.5,side,1),gold,.96)
+   face(point(3.2,1.32*side,-.3),point(4.15,1.22*side,-.84),point(4.4,1.28*side,.2),[.02,.1,.15],1)
+  }
+ }
+ function drawSilver(g,c,t,project){
+  const mesh=[]
+  silver(c,t,(a,b,d,color,shade)=>{
+   const points=[a,b,d].map(([x,y,z])=>project({x,y,z:z/3}))
+   mesh.push({points,color,shade,depth:points.reduce((n,p)=>n+p.d,0)})
+  })
+  mesh.sort((a,b)=>a.depth-b.depth)
+  for(const {points:[a,b,d],color,shade} of mesh){
+   g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(d.x,d.y);g.closePath()
+   g.fillStyle='rgb('+color.map(v=>Math.round(255*v*shade)).join(',')+')'
+   g.fill();g.lineWidth=.42;g.strokeStyle=g.fillStyle;g.stroke()
+  }
+ }
+ return {visit,paint,phase,gape,jet,silver,drawSilver}
 })()
 if(typeof module!=='undefined')module.exports=Forage

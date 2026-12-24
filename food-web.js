@@ -7,6 +7,7 @@ const FoodWeb=(()=>{
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const D=typeof module==='undefined'?Digestion:require('./digestion')
  const K=typeof module==='undefined'?Kelp:require('./kelp')
+ const school=typeof module==='undefined'?Shoal:require('./shoal')
  const unit=1800,meal=.025,bud=.018,tissue=6,kelpSize=3
  const sum=xs=>xs.reduce((a,b)=>a+b,0)
  const price=f=>f.pod?.energy??(f.bud==null?meal:bud)*unit
@@ -19,6 +20,7 @@ const FoodWeb=(()=>{
   const b=p.sea
   let fish=0,food=0,plants=0
   for(const c of p.cells)fish+=animal(c)
+  if(p.web?.shoal)for(const c of p.web.shoal.fish)fish+=c.e
   for(const f of p.food)food+=price(f)
   if(p.grounds)for(const bed of p.grounds.beds)if(bed.reserve)food+=price(bed.reserve)
   for(const bed of p.orchard.beds)plants+=bed.reserve
@@ -80,7 +82,8 @@ const FoodWeb=(()=>{
   respire(p,c,used*.92)
   c.intakeWeb=c.toxin=0
  }
- function enable(w,{pods=false,nursery=pods,flexible=!nursery,larger=false}={}){
+ function enable(w,{shoal=false,pods=shoal,nursery=pods,flexible=!nursery,larger=false}={}){
+  if(shoal&&!pods)throw Error('Silvers need copepods')
   if(pods&&!nursery)throw Error('Copepods use the juvenile diet')
   if(nursery&&(flexible||larger))throw Error('Juvenile diet uses the regular prey-only adult diet')
   if(w.basins.some(p=>p.t||p.web||!p.orchard||!p.silt||!p.digestion))throw Error('Start the food web in a fresh Combined sea')
@@ -93,6 +96,7 @@ const FoodWeb=(()=>{
     flexible,larger,incidental:0,initial:p.cells.length}
    if(nursery)Object.assign(p.web,{nursery:true,plankton:0})
    if(pods)seedPods(p)
+   if(shoal)school.seed(p,{price},shoal)
   }
   return w
  }
@@ -216,7 +220,7 @@ const FoodWeb=(()=>{
   if(p.food.length>=300||!pay(p,f,price(f)))return false
   p.food.push(f);return true
  }
- return {unit,tissue,kelpSize,enable,pay,price,animal,inventory,audit,transfer,expire,carcass,portion,
+ return {unit,tissue,kelpSize,school,enable,pay,price,animal,inventory,audit,transfer,expire,carcass,portion,
   respire,debris,digest,spend,cycle,bloom,hand,kick,graze}
 })()
 if(typeof module!=='undefined')module.exports=FoodWeb

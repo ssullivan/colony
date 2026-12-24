@@ -19,6 +19,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## The silver school · v55.1
+
+**[Meet the silvers](https://ssullivan.github.io/colony/#shoal)** and choose **Set up a silver school**. These gold-tailed forage fish school together, eat copepods and flee hunters. Open the food web again to watch the six memory cells of an individual fish as it learns to predict danger.
+
+Across 12 matched seas, forecasts changed 1,055 pursuit strokes. A simple running rate predicted sightings more accurately, and we found no clear population advantage over reflexes. You can try both or mute the forecast while the brain keeps learning. [See the three-way comparison](SILVER-SCHOOL.md).
+
 ## The First Hunt · v55
 
 **[Meet the copepods](https://ssullivan.github.io/colony/#copepods)** and choose **Set up a sea with copepods**. Look for cyan specks. Zoom in to see them kick through the water. Copepods have no neural network. They graze on algae, grow, reproduce, run out of energy and get eaten by both grazers and young hunters. Food, tissue and waste all count in the basin ledger.

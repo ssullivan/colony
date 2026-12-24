@@ -5,7 +5,7 @@
 <title>Colony · The First Hunt</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=55">
+<link rel="stylesheet" href="language.css?v=55.1">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>55 &nbsp; / &nbsp; The First Hunt</small><h1>What do young<br><em>hunters eat?</em></h1><button class="listen21 webLink">Follow the first hunt →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>55.1 &nbsp; / &nbsp; The First Hunt</small><h1>What do young<br><em>hunters eat?</em></h1><button class="listen21 webLink">Follow the first hunt →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -448,6 +448,19 @@
 <p>Each row follows the same 180 founders. Absorbed counts hunters that started digesting a captured fish. Overlap allowed another 100 ticks of plankton feeding at mouth contact while hunting fish. Only 13 hunters used it. <a href="transition-results.json">Read the records ↗</a></p>
 <p>What if a harmful bite just passed through? In a <a href="diagnostic-results.json">separate test</a>, 176 survived when bad plankton meals gave no energy and caused no harm. With living copepods and the usual chemistry, 142 survived.</p>
 </details>
+</section>
+<section id="silver55">
+<div class="row"><h3>The silver school</h3><select id="whichSilver55" aria-label="Inspect a silver fish" hidden></select></div>
+<canvas id="silverModel55" width="620" height="236" aria-label="Silver forage fish with a gold forked tail"></canvas>
+<p id="shoalStats55"></p>
+<div id="tinyBrain55" hidden>
+<h4>Six memory cells</h4>
+<div id="cells55" role="img" aria-label="Activity of each recurrent neuron"></div>
+<p id="risk55"></p>
+</div>
+<p>A silver eats copepods. A hunter can eat the silver. Each learner predicts whether a hunter will appear in the next 12 ticks. A strong warning can slow its chase and keep it near the school or kelp.</p>
+<button id="spawnSchool55" class="primary">Set up a silver school →</button>
+<p><a href="https://github.com/ssullivan/colony/blob/main/SILVER-SCHOOL.md">How the tiny brain works ↗</a></p>
 </section>
 <section id="pods55">
 <div class="row"><h3>Copepods</h3><small id="phase55">Small prey study</small></div>
@@ -1951,8 +1964,8 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
-<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first or Copepods, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
+<label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="learn">Silvers · Learning</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
+<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
@@ -1994,7 +2007,7 @@
 <script src="pond-storage.js?v=31"></script>
 <script src="plumes.js?v=40"></script>
 <script src="relearning.js?v=31"></script>
-<script src="forage.js?v=55"></script>
+<script src="forage.js?v=55.1"></script>
 <script src="mushroom.js?v=51"></script>
 <script src="fanout.js?v=33"></script>
 <script src="waters.js?v=35"></script>
@@ -2020,8 +2033,9 @@
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
-<script src="food-web.js?v=55"></script>
-<script src="pond.js?v=55"></script>
+<script src="shoal.js?v=55.1"></script>
+<script src="food-web.js?v=55.1"></script>
+<script src="pond.js?v=55.1"></script>
 <script src="passage.js?v=54"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2048,7 +2062,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=55"></script>
+<script src="aquarium.js?v=55.1"></script>
 <script src="deck.js?v=54"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -2060,7 +2074,7 @@
 <script src="pain-ui.js?v=38"></script>
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
-<script src="tasting-ui.js?v=55"></script>
+<script src="tasting-ui.js?v=55.1"></script>
 <script src="shared-view.js?v=50"></script>
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
@@ -2086,7 +2100,7 @@
 <script src="longevity.js?v=53"></script>
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
-<script src="web-ui.js?v=55"></script>
-<script src="language-ui.js?v=55"></script>
-<script src="app.js?v=55"></script>
+<script src="web-ui.js?v=55.1"></script>
+<script src="language-ui.js?v=55.1"></script>
+<script src="app.js?v=55.1"></script>
 </html>

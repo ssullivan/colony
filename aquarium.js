@@ -935,6 +935,10 @@ function makeAquarium(canvas){
      vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],rgb,4.2)
     }
    }
+   if(pool.web?.shoal)for(const c of pool.web.shoal.fish){
+    Forage.silver(c,pool.t,(a,b,d,tint,s)=>tri(moving,a,b,d,tint,s))
+    vertex(glows,[c.x,c.y,c.z*3],[.12,.26,.32],24)
+   }
    for(const f of pool.food){
     const col=f.pod?[.38,.91,1]:f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
@@ -1078,6 +1082,7 @@ function simpleAquarium(canvas){
     haze.addColorStop(1,'rgba('+rgb+',0)')
     g.fillStyle=haze;g.fillRect(pt.x-r,pt.y-r,2*r,2*r)
    })
+   if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project)
    for(const f of pool.food)if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
     const pos=pose.project(f)
     if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)

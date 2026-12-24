@@ -9,6 +9,9 @@ const runs={
  early:['hunter-study.cjs','hunt','1000'],
  overlap:['transition-study.cjs'],
  diagnostic:['transition-study.cjs','diagnostic'],
+ shoal:['copepods.cjs','shoal'],
+ learn:['copepods.cjs','learn'],
+ mute:['copepods.cjs','mute'],
  pods:['copepods.cjs']
 }
 async function batch(root,count,arms){
@@ -37,7 +40,7 @@ async function batch(root,count,arms){
    const result=JSON.parse(raw)
    for(const r of [result].flat()){
     assert.equal(r.seed,seed)
-    assert.equal(r.end,script==='transition-study.cjs'?500:arm==='pods'?1500:+args[1])
+    assert.equal(r.end,script==='transition-study.cjs'?500:script==='copepods.cjs'?1500:+args[1])
     if(script==='hunter-study.cjs')assert.equal(r.mode,args[0])
    }
    if(!saved){

@@ -881,3 +881,10 @@
 #web54 #podTable55 th{font-weight:normal;text-align:right;color:#a5e1ef}
 #web54 #podTable55 th:first-child{text-align:left}
 @media(max-width:400px){#web54 #podTable55{font-size:12px}}
+#silver55{margin:15px 0;padding:0 14px 3px;background:#0f2d3a;border:1px solid #3b6371;border-radius:17px}
+#silver55 h3{margin:4px 0}
+#silver55 .row{flex-wrap:wrap}
+#silverModel55{width:100%;max-width:360px;display:block;margin:auto;background:radial-gradient(ellipse,#24556c,transparent 72%)}
+#cells55{display:flex;gap:8px;margin:8px 0}
+#cells55 span{height:19px;flex:1;border-radius:8px}
+#tinyBrain55 h4{font:18px Georgia;margin:10px 0 4px}

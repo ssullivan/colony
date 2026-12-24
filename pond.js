@@ -342,8 +342,9 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const fan=p.fly&&p.memory?fanout.begin(p,c):null
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting&&!fry){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
-  if(index>=0&&!c.digest&&!full)victim=p.cells[index]
+  const prey=p.web?.shoal?p.cells.concat(p.web.shoal.fish):p.cells
+  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
+  if(index>=0&&!c.digest&&!full)victim=prey[index]
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,fry?plankton:null,targets,p.attention,memory,
    p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges)
@@ -509,6 +510,7 @@ function step(p){
  }
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
+ if(p.web?.shoal)foodWeb.school.step(p,foodWeb)
  if(p.language)language.begin(p)
  const socialActions=p.social?new Map():null
  const launches=[],deposits=[],attacks=[],alerts=[],learning=new Map()
@@ -714,21 +716,23 @@ function step(p){
  // Resolve captures after movement and births so removing prey cannot
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
  for(const [hunter,prey] of attacks){
-  const i=p.cells.indexOf(prey)
+  const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
   if(i<0||!p.cells.includes(hunter)||sheltered(prey))continue
   if(p.race&&!nurseryPrey(hunter,prey,p.nursery?.guard))continue
-  if(p.race&&arms.defend(p,hunter,prey)){
+  if(p.race&&!prey.silver&&arms.defend(p,hunter,prey)){
    if(p.pain)nociception.defend(hunter,prey)
    continue
   }
   if(p.race)p.race.kills[hunter.arms.style]++
-  p.cells.splice(i,1)
-  if(p.curiosity)p.curiosity.missed+=prey.curiosity.pending.length
-  if(p.personal)personalModel.lost(p,prey)
+  if(!prey.silver){
+   p.cells.splice(i,1)
+   if(p.curiosity)p.curiosity.missed+=prey.curiosity.pending.length
+   if(p.personal)personalModel.lost(p,prey)
+  }
   // In the column even a hungry swimmer has body mass. A kill supplies
   // tissue plus some stored energy, with a hard limit per meal.
-  const gain=p.web?foodWeb.portion(prey,p.web.larger):p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
-  if(p.web)foodWeb.carcass(p,prey,gain)
+  const gain=prey.silver?foodWeb.school.take(p,prey,foodWeb):p.web?foodWeb.portion(prey,p.web.larger):p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
+  if(p.web&&!prey.silver)foodWeb.carcass(p,prey,gain)
   if(p.digestion){
    digestion.swallow(p,hunter,socialActions.get(hunter),4,gain)
    if(p.web)hunter.gut.packets.at(-1).organic=gain
