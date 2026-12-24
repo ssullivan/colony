@@ -51,6 +51,16 @@ const DreamView=(()=>{
   $('dreamLog').hidden=!c
   if(!c)return
   const m=c.mind,r=m.trial,last=m.last
+  $('strategy').hidden=!m.cal&&!m.plan
+  $('controllerName').textContent=m.cal?(m.plan?'Cue memory + travel':'Cue memory'):'Travel planner'
+  $('destination').textContent=c.asleep?'Resting':!m.plan?'Neural steering':
+   m.until>c.age?'East · bloom patch':m.danger?'West · avoiding hunter':'West · steady food'
+  $('trustWeights').hidden=!m.cal
+  if(m.cal){
+   const weights=Calibration.weights(m.cal)
+   $('trustWeights').innerHTML=weights.map((v,i)=>'<div>'+Calibration.labels[i]+' <b>'+pct(v)+
+    '</b><span style="background:'+colors[i]+';width:'+pct(v)+'"></span></div>').join('')
+  }
   $('method').textContent=D.names[p.replay]
   $('forecastLabel').textContent='Safe bloom in 120 ticks'
   $('verdict').hidden=true
@@ -152,7 +162,7 @@ const DreamView=(()=>{
    finish({foundersPerSeed:n,architectures:Temporal.names,conditions:D.names,tests:L.names,runs,total:L.merge(runs)})
   }
   if(location.protocol!=='file:'&&typeof Worker!=='undefined'){
-   const worker=run.worker=new Worker('dream-worker.js?v=19')
+   const worker=run.worker=new Worker('dream-worker.js?v=19.1')
    worker.onmessage=({data})=>{
     if(job!==run)return
     if(data.result)runs.push(data.result)

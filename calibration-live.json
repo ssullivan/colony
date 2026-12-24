@@ -1,0 +1,170 @@
+[
+  {
+    "seed": "dune",
+    "mode": "original",
+    "ticks": 14400,
+    "alive": 5,
+    "births": 23
+  },
+  {
+    "seed": "dune",
+    "mode": "calibrated",
+    "ticks": 14400,
+    "alive": 1,
+    "births": 25
+  },
+  {
+    "seed": "dune",
+    "mode": "travel",
+    "ticks": 14400,
+    "alive": 28,
+    "births": 128
+  },
+  {
+    "seed": "dune",
+    "mode": "planner",
+    "ticks": 14400,
+    "alive": 32,
+    "births": 91
+  },
+  {
+    "seed": "moss",
+    "mode": "original",
+    "ticks": 14400,
+    "alive": 13,
+    "births": 29
+  },
+  {
+    "seed": "moss",
+    "mode": "calibrated",
+    "ticks": 14400,
+    "alive": 10,
+    "births": 16
+  },
+  {
+    "seed": "moss",
+    "mode": "travel",
+    "ticks": 14400,
+    "alive": 28,
+    "births": 82
+  },
+  {
+    "seed": "moss",
+    "mode": "planner",
+    "ticks": 14400,
+    "alive": 26,
+    "births": 74
+  },
+  {
+    "seed": "fjord",
+    "mode": "original",
+    "ticks": 14400,
+    "alive": 20,
+    "births": 43
+  },
+  {
+    "seed": "fjord",
+    "mode": "calibrated",
+    "ticks": 14400,
+    "alive": 12,
+    "births": 25
+  },
+  {
+    "seed": "fjord",
+    "mode": "travel",
+    "ticks": 14400,
+    "alive": 35,
+    "births": 123
+  },
+  {
+    "seed": "fjord",
+    "mode": "planner",
+    "ticks": 14400,
+    "alive": 33,
+    "births": 92
+  },
+  {
+    "seed": "alder",
+    "mode": "original",
+    "ticks": 14400,
+    "alive": 0,
+    "births": 32
+  },
+  {
+    "seed": "alder",
+    "mode": "calibrated",
+    "ticks": 14400,
+    "alive": 4,
+    "births": 33
+  },
+  {
+    "seed": "alder",
+    "mode": "travel",
+    "ticks": 14400,
+    "alive": 31,
+    "births": 116
+  },
+  {
+    "seed": "alder",
+    "mode": "planner",
+    "ticks": 14400,
+    "alive": 31,
+    "births": 97
+  },
+  {
+    "seed": "rain",
+    "mode": "original",
+    "ticks": 14400,
+    "alive": 30,
+    "births": 86
+  },
+  {
+    "seed": "rain",
+    "mode": "calibrated",
+    "ticks": 14400,
+    "alive": 33,
+    "births": 90
+  },
+  {
+    "seed": "rain",
+    "mode": "travel",
+    "ticks": 14400,
+    "alive": 34,
+    "births": 102
+  },
+  {
+    "seed": "rain",
+    "mode": "planner",
+    "ticks": 14400,
+    "alive": 29,
+    "births": 95
+  },
+  {
+    "seed": "cliff",
+    "mode": "original",
+    "ticks": 14400,
+    "alive": 19,
+    "births": 78
+  },
+  {
+    "seed": "cliff",
+    "mode": "calibrated",
+    "ticks": 14400,
+    "alive": 24,
+    "births": 77
+  },
+  {
+    "seed": "cliff",
+    "mode": "travel",
+    "ticks": 14400,
+    "alive": 30,
+    "births": 165
+  },
+  {
+    "seed": "cliff",
+    "mode": "planner",
+    "ticks": 14400,
+    "alive": 33,
+    "births": 144
+  }
+]

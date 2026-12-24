@@ -3,6 +3,7 @@
 // A shared, sparse front end and motor head surround six different memories.
 // Genomes are plain data. Active state belongs to the swimmer, never the parent.
 const Temporal=(()=>{
+ const calibration=typeof module==='undefined'?(typeof Calibration==='undefined'?null:Calibration):require('./calibration')
  const dream=typeof module==='undefined'?(typeof Dreaming==='undefined'?null:Dreaming):require('./dreaming')
  const clock=typeof module==='undefined'?MetaClock:require('./metaclock')
  const cortex=typeof module==='undefined'?Cortex:require('./cortex')
@@ -158,9 +159,11 @@ const Temporal=(()=>{
   // between two fixed landmarks. The optional forecast biases this decision.
   const bias=c.mind?1.35*(c.mind.forecast-.16):0
   const target=480+420*Math.tanh(4*out[0]+bias-(c.mind?.danger?1.2:0))
-  const angle=Math.atan2(mid-c.y,target-c.x)-c.a
+  const landmarks=inputs[4]!==0||inputs[5]!==0
+  const plan=c.mind?.plan&&landmarks?calibration.plan(c,inputs,target,.5+.5*out[1]):null
+  const angle=Math.atan2(mid-c.y,(plan?.x??target)-c.x)-c.a
   c.a+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.25,.25)
-  c.thrust=.5+.5*out[1]
+  c.thrust=plan?.effort??(.5+.5*out[1])
   c.x=clamp(c.x+5*c.thrust*Math.cos(c.a),12,948)
   c.y=clamp(c.y+5*c.thrust*Math.sin(c.a),12,528)
   c.signals=out.slice(2).map(v=>Math.max(0,v))
@@ -215,7 +218,7 @@ const Temporal=(()=>{
    const fee=sky?dream.update(c,sky,sun,p.replay,wasAsleep):c.mind?clock.update(c,on,p.mode==='adaptive',wasAsleep).fee:0
    if(resting)s.sleeping++
    else move(c,input)
-   const cost=costs[c.g.type]*(resting ? .24:1)+(c.mind ? .002:0)+fee
+   const cost=costs[c.g.type]*(resting ? .24:1)+(c.mind ? .002:0)+(c.mind?.plan ? .002:0)+(c.mind?.cal ? .001:0)+fee
    if(p.mode)s.fees=(s.fees||0)+fee
    s.cost+=cost
    c.e-=cost+(resting ? .012:.046+.033*c.thrust**2+.003*(c.signals[0]+c.signals[1]+c.signals[2]))

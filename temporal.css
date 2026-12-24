@@ -182,3 +182,14 @@ small{font-size:11px}
  [data-edition="19"] #openDreamStudy{font-size:12px;padding:10px}
  #dreamSettings label{display:flex;align-items:center;justify-content:space-between;width:100%}
 }
+#strategy{padding:16px 0;border-bottom:1px solid #44606d}
+#strategy details{margin-top:10px;font-size:14px}
+#trustWeights{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;font-size:14px;color:#cadee5;margin:14px 0}
+#trustWeights b{float:right;color:#edfff7}
+#trustWeights span{display:block;margin-top:6px;height:5px;border-radius:7px}
+@media(max-width:650px){
+ #trustWeights{font-size:12px;gap:10px}
+ #trustWeights b{display:block;float:none}
+}
+#strategyResults{margin-top:14px;font-size:14px}
+#strategyResults a{color:var(--mint);text-decoration:underline}

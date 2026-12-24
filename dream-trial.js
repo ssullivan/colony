@@ -19,7 +19,8 @@ const DreamTrial=(()=>{
   const d=t%period-(phase?160:period-100)
   const hazard=(test===6||test===7)&&d>=-24&&d<18
   const blind=test===4||test===7
-  return {on:d>=0&&d<65,hazard,cue:!blind&&d>=-120&&d< -55 ? .9:0,
+  const hint=test===8?d>=-265&&d< -200:d>=-120&&d< -55
+  return {on:d>=0&&d<65,hazard,cue:!blind&&hint ? .9:0,
    sun:blind?0:Math.sin(2*Math.PI*t/400),blind}
  }
  function inputs(c,sky,sun){
@@ -33,6 +34,7 @@ const DreamTrial=(()=>{
   // A standardized, awake probe. Keep learned weights and uncertainty,
   // reset dynamic memories and body phase, leave any shadow rule behind.
   c.mind={...source.mind,x:1,y:0,lastBloom:-1,forecast:.16}
+  c.mind.until=0
   const pending=[]
   let wasSafe=false,waiting=false
   for(let t=0;t<1200;t++){
@@ -111,6 +113,6 @@ const DreamTrial=(()=>{
   }
   return all
  }
- return {study,merge,names,seeds,scene,testCopy}
+ return {study,merge,names,seeds,scene,testCopy,inputs,empty}
 })()
 if(typeof module!=='undefined')module.exports=DreamTrial

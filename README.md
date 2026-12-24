@@ -4,6 +4,28 @@
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## Learning which cues to trust · v19.1
+
+[Open the dream lab](https://ssullivan.github.io/colony/temporal.html) and select a swimmer. Watch the three bars under its destination to see which predictions it trusts. Fresh tanks start with both features enabled. Existing saves keep their settings. To try the new brain on an older save, choose **New run** and check **Learn cue reliability** and **Plan travel and energy**. Starting a run replaces that lab save.
+
+- **Cue memory** combines the neural forecast with two estimates of how often a safe bloom followed a similar observation. The swimmer groups observations by cue presence, current bloom and danger. Each confirmed result discounts previous counts by 0.92 or 0.994. A weighted average favors estimates with lower recent squared error, keeping at least 4% influence for each. Only real outcomes 120 ticks later count. Dream rehearsal and the trial comparing neural rules remain separate. Newborns start with empty counts.
+- **Travel planning** uses a programmed rule to estimate the value of an eastern trip from travel time, food left behind, energy reserves and forecast. The swimmer can commit to a trip, turn back in danger and slow down near its destination. It needs landmark signals. The network still steers and regulates thrust. Cue memory costs 0.001 energy per tick and the planner costs 0.002.
+
+### What changed in the water?
+
+| Features | Forecast MSE ↓ | Safe feeding ↑ | Population at end | Births |
+| --- | ---: | ---: | ---: | ---: |
+| Original v19 | 0.1401 | 15.4% | 87 | 291 |
+| Cue memory | 0.1105 | 14.7% | 84 | 266 |
+| Travel planner | 0.1401 | 20.5% | 186 | 716 |
+| Both | 0.1105 | 27.0% | 184 | 593 |
+
+**Planning drove the population gain.** The combined brain made more accurate forecasts and spent the most safe bloom time at the east patch overall. It also made a costly mistake when a cue arrived 145 ticks earlier than usual. Safe feeding fell from 12.4% for the original brain to 0.5% for the combined brain. With the new hunter it fell from 10.4% to 0.6%. The tests freeze learning, so they measure immediate transfer, not recovery after repeated surprises.
+
+The first two columns pool [seven challenges](calibration-results.json) for 216 founders across six seeds. Each trained for 4,800 ticks with dreams, then four copies with identical neural weights tried the six v19 challenges and an early cue. The last two columns sum [live tank runs](calibration-live.json) with 36 founders per tank, capped at 36 residents, through 14,400 ticks or extinction. Final counts include descendants. The first three seeds helped identify the steering problem. On the remaining three (alder, rain, cliff), final populations totaled 49 for the original and 93 for both features. These small experiments describe this habitat.
+
+Run `node calibration.cjs` for checks. Reproduce the two data files with `node calibration-study.cjs > calibration-results.json` and `node calibration-live.cjs > calibration-live.json`. The original replay comparison below keeps both new features off.
+
 ## The Dreaming Mind · v19
 
 **[Open the dream lab](https://ssullivan.github.io/colony/temporal.html)** and try 8× speed. Choose a swimmer and watch its first sleep. Gold marks real safe blooms, violet marks the outcomes it rehearses, and the blue line tracks its forecasts. **New run** lets you switch between dream replay, real replay and no replay. You can also hold the food schedule constant. The 3D pond and the v17, v18 and v19 labs keep separate saves.

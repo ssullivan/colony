@@ -35,7 +35,10 @@
   const saved=JSON.parse(localStorage.getItem(key))
   if(saved){p=saved.p;paused=saved.paused;rate=saved.rate;unit=saved.unit||0;selected=p.cells.find(c=>c.id===saved.id)}
  }catch{}
- p??=T.create('lagoon',true,v19?'dream':legacy?'legacy':'adaptive')
+ if(!p){
+  p=T.create('lagoon',true,v19?'dream':legacy?'legacy':'adaptive')
+  if(v19)Dreaming.calibrate(p,true)
+ }
  const save=()=>{
   try{localStorage.setItem(key,JSON.stringify({p,paused,rate,unit,id:selected?.id}))}
   catch{$('population').title='Local storage unavailable'}
@@ -241,7 +244,11 @@
  $('play').onclick=()=>{paused=!paused;controls();inspect();census();paint();save()}
  for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{rate=+b.dataset.rate;debt=0;controls();save()}
  $('setup').onclick=()=>{
-  if(v19){$('worldMode').value=p.calendar.law;$('sleepMode').value=p.replay}
+  if(v19){
+   $('worldMode').value=p.calendar.law;$('sleepMode').value=p.replay
+   $('calibrate').checked=p.cells.length?!!p.cells[0].mind.cal:true
+   $('planner').checked=p.cells.length?!!p.cells[0].mind.plan:true
+  }
   $('revise').checked=p.mode==='adaptive'
   $('seed').value=p.seed;$('light').checked=p.light;$('config').showModal()
  }
@@ -250,6 +257,10 @@
   e.preventDefault()
   const mode=v19?'dream':legacy?'legacy':$('revise').checked?'adaptive':'fixed'
   p=T.create($('seed').value.trim(),$('light').checked,mode,+$('sleepMode').value,$('worldMode').value)
+  if(v19){
+   if($('calibrate').checked)Dreaming.calibrate(p,$('planner').checked)
+   else if($('planner').checked)for(const c of p.cells)c.mind.plan=true
+  }
   rate=1;paused=false;debt=0
   focus(p.cells[10],16);controls();census();paint();save()
   $('config').close()

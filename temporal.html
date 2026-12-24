@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dreaming Mind · Colony</title>
-<link rel="stylesheet" href="temporal.css?v=19">
+<link rel="stylesheet" href="temporal.css?v=19.1">
 </head>
 <body data-edition="19">
-<header><a href="index.html" class="brand">◌ Colony</a><span>19 &nbsp; / &nbsp; Dream lab</span><a href="index.html">← Back to pond</a></header>
+<header><a href="index.html" class="brand">◌ Colony</a><span>19.1 &nbsp; / &nbsp; Dream lab</span><a href="index.html">← Back to pond</a></header>
 <main>
 <div class="intro">
 <div><h1 id="title">The Dreaming <em>Mind</em></h1><p id="subtitle">Can imagined experiences help a swimmer survive unfamiliar waters?</p></div>
@@ -42,6 +42,21 @@
 </div>
 <section id="dreamLog" hidden>
 <div class="row"><h2 id="dreamer"></h2><small id="sleepState"></small></div>
+<div id="strategy" hidden>
+<div class="row"><b id="destination"></b><small id="controllerName"></small></div>
+<div id="trustWeights"></div>
+<details><summary>How does it choose a destination?</summary>
+<p>The neural forecast competes with two counts of safe blooms following comparable cues. One count fades quickly and the other more slowly. Each estimate gains influence when later observations confirm it. The colored bars show that influence. A misleading cue can still fool all three.</p>
+<p>The optional travel planner estimates whether reaching the east patch is worth leaving the west. It estimates swimming time, expected food and return cost. It can hold a course as confidence fluctuates. Danger and low reserves can cut the trip short. The planning rule is programmed. The forecasts it uses can change with experience.</p>
+<p>Use New run to switch either feature off. The cue estimates cost 0.001 energy per tick and travel planning costs 0.002. The original v19 Observatory below keeps both additions disabled for its replay comparison.</p>
+</details>
+</div>
+<details id="strategyResults">
+<summary>Did cue memory and travel planning help?</summary>
+<p>Across six tanks, the original brain ended with <b>87</b> swimmers. Cue memory alone ended with <b>84</b>, planning alone with <b>186</b> and both together with <b>184</b>. Each tank started with 36 swimmers and ran for 14,400 ticks or until extinction. Counts include descendants.</p>
+<p>In seven separate challenges, swimmers with both features spent <b>27.0%</b> of safe bloom time at the east patch, up from <b>15.4%</b>. But a misleading cue dropped that figure to <b>0.5%</b>, compared with <b>12.4%</b> for the original brain. The tests froze learning.</p>
+<p>Try either feature under New run. <a href="https://github.com/ssullivan/colony#learning-which-cues-to-trust--v191">Read the method</a> or download the <a download href="calibration-results.json">challenge data</a> and <a download href="calibration-live.json">tank data</a>.</p>
+</details>
 <div class="dreamGrid">
 <div>
 <div class="row"><small>Recent episodes</small><span id="episodeCount"></span></div>
@@ -64,7 +79,7 @@
 </details>
 </section>
 <section id="generalization" hidden>
-<small>Controlled experiment · held-out worlds</small>
+<small>Original v19 experiment · held-out worlds</small>
 <div class="row"><h2>Generalization Observatory</h2><button id="dreamRun" class="cta">Run comparison</button></div>
 <p>Three copies of each swimmer get the same observations. One skips replay, one rehearses real memories and one dreams variations. We then freeze learning and send each copy into unfamiliar waters.</p>
 <div class="row" id="dreamSettings">
@@ -164,6 +179,8 @@
 <label>Seed <input id="seed" maxlength="32" required pattern=".*\S.*"></label>
 <label><input type="checkbox" id="light"> Daylight cycle</label>
 <div id="options19">
+<label><input type="checkbox" id="calibrate" checked> Learn cue reliability</label>
+<label><input type="checkbox" id="planner" checked> Plan travel and energy</label>
 <label>Sleep <select id="sleepMode"><option value="2">Dream replay</option><option value="1">Real replay</option><option value="0">No replay</option></select></label>
 <label>World <select id="worldMode"><option value="seasons">Changing seasons</option><option value="regular">Regular blooms</option></select></label></div>
 <label id="modeLabel"><input type="checkbox" id="revise" checked> Try new learning rules during sleep</label>
@@ -187,13 +204,14 @@
 </dialog>
 <script src="cortex.js?v=16"></script>
 <script src="metaclock.js?v=18"></script>
-<script src="dreaming.js?v=19"></script>
-<script src="temporal.js?v=19"></script>
-<script src="dream-trial.js?v=19"></script>
-<script src="dream-ui.js?v=19"></script>
+<script src="calibration.js?v=19.1"></script>
+<script src="dreaming.js?v=19.1"></script>
+<script src="temporal.js?v=19.1"></script>
+<script src="dream-trial.js?v=19.1"></script>
+<script src="dream-ui.js?v=19.1"></script>
 <script src="revision-trial.js?v=18"></script>
 <script src="revision-ui.js?v=19"></script>
 <script src="time-trial.js?v=17"></script>
-<script src="time-ui.js?v=19"></script>
+<script src="time-ui.js?v=19.1"></script>
 </body>
 </html>

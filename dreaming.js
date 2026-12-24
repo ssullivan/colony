@@ -2,6 +2,7 @@
 
 // The environment owns the calendar. The learner receives current observations only.
 const Dreaming=(()=>{
+ const C=typeof module==='undefined'?Calibration:require('./calibration')
  const M=typeof module==='undefined'?MetaClock:require('./metaclock')
  const cap=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
  const names=['No replay','Real replay','Dream replay']
@@ -51,6 +52,8 @@ const Dreaming=(()=>{
   m.w=Array(12).fill(0)
   m.episodes=[];m.trace=[];m.dreams=0;m.residual=.16
   m.replayRng={seed:rng.seed};m.ruleRng={seed:m.seed};m.maskRng={seed:(rng.seed^0x6c6543ab)>>>0}
+  if(parent?.mind.cal)m.cal=C.create()
+  if(parent?.mind.plan)m.plan=true
   m.lastBloom=-1;m.choice=0
  }
  const span=c=>Math.round(480+1920*c.g.reg[0])
@@ -59,10 +62,14 @@ const Dreaming=(()=>{
   if(sky.on)m.lastBloom=c.age
   return M.features(c,sky.on).concat(sky.cue,+sky.hazard,m.lastBloom<0?1:cap((c.age-m.lastBloom)/600),sun)
  }
- function predict(rule,x,c){
+ function neural(rule,x,c){
   // Shrink toward the base rate in proportion to past forecast errors.
   const trust=1-cap(c.mind.residual*2)*c.g.reg[5]
   return .16+trust*(M.predict(rule.w,x)-.16)
+ }
+ function predict(rule,x,c){
+  const raw=neural(rule,x,c)
+  return rule.cal?C.estimate(rule.cal,x,raw).value:raw
  }
  function learn(rule,x,label,g,strength=1){
   let norm=0
@@ -135,8 +142,9 @@ const Dreaming=(()=>{
   if(old&&!c.asleep){
    const label=+(sky.on&&!sky.hazard)
    const loss=(old.value-label)**2
-   m.error+=loss;m.n++;m.residual+=.06*(loss-m.residual)
-   m.episodes.push({x:old.x,label,t:c.age,forecast:old.value})
+   m.error+=((old.blend?.value??old.value)-label)**2;m.n++;m.residual+=.06*(loss-m.residual)
+   if(old.blend)C.confirm(m.cal,old.blend,label)
+   m.episodes.push({x:old.x,label,t:c.age,forecast:old.blend?.value??old.value})
    if(m.episodes.length>160)m.episodes.shift()
    // Only predictions issued by this specific candidate can qualify.
    const paired=r&&old.id===r.id
@@ -151,13 +159,18 @@ const Dreaming=(()=>{
   let ticket=null
   if(!c.asleep){
    const x=features(c,sky,sun)
-   m.forecast=predict(m,x,c)
-   ticket={x,value:m.forecast}
+   ticket={x,value:neural(m,x,c)}
+   if(m.cal)ticket.blend=C.estimate(m.cal,x,ticket.value)
+   m.forecast=ticket.blend?.value??ticket.value
    if(m.trial){ticket.id=m.trial.id;ticket.alternative=predict(m.trial,x,c)}
   }
   m.pending.push(ticket)
   return fee
  }
- return {tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
+ function calibrate(p,plan=false){
+  for(const c of p.cells){c.mind.cal=C.create();c.mind.plan=plan}
+  return p
+ }
+ return {calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
 })()
 if(typeof module!=='undefined')module.exports=Dreaming
