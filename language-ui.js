@@ -141,7 +141,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='36 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='37 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l
@@ -267,7 +267,7 @@ const LanguageView=(()=>{
   $('add23').onclick=$('upgrade21').onclick
   SocialView.start()
   $('add22').onclick=$('upgrade21').onclick
-  const page={'#gardens':'garden36','#arches':'rim35','#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
+  const page={'#reach':'tides25','#gardens':'garden36','#arches':'rim35','#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
   if(page){
    refresh();tab(page);$('languageLab').showModal()
   }

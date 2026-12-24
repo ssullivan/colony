@@ -26,7 +26,12 @@ const Column=(()=>{
  function temperature(o){return 24-19*o.z/D+14*vent(o)}
  function light(p,o){return p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)}
  function current(p,o){
-  return p.currents ? .23*Math.sin(o.x/90+p.t/113)*Math.cos(o.y/110)-.85*vent(o):0
+  if(!p.currents)return 0
+  let flow=.23*Math.sin(o.x/90+p.t/113)*Math.cos(o.y/110)-.85*vent(o)
+  if(p.basin?.springs)for(const s of p.basin.springs){
+   flow-=.78*Math.min(1,o.z/60)*Math.max(0,1-((o.x-s.x)**2+(o.y-s.y)**2)/100**2)
+  }
+  return flow
  }
  function hatch(p,c,parent){
   const gene=old=>parent?(p.assay?old:clamp(old+(draw(p)-draw(p))*.15)):.05+.9*draw(p)

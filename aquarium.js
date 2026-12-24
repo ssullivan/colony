@@ -76,6 +76,21 @@ function hazeSample(i){
  return ((i+(i>>4)+2*(i>>8))&3)===0
 }
 
+// Rising suspended specks trace the two nutrient springs. Deterministic
+// phase offsets keep them attached to the water when the camera turns.
+function springMist(pool,light,emit){
+ if(!pool.basin?.springs)return
+ for(const s of pool.basin.springs){
+  const n=light?42:88
+  for(let k=0;k<n;k++){
+   const phase=(k*.618034+(pool.currents?pool.t/245:0))%1
+   const angle=k*2.4+phase*3,r=12+(k*13%44)+22*phase
+   emit({x:s.x+Math.cos(angle)*r,y:s.y+Math.sin(angle)*r,z:175-152*phase},
+    .18+.7*Math.sin(phase*Math.PI),k%7===0?5:2.4)
+  }
+ }
+}
+
 // Garden fans attach at the lower lip. Depth is tripled in scene space.
 function gardenFans(pool,branch,glow){
  if(!pool.orchard)return
@@ -214,7 +229,10 @@ function makeAquarium(canvas){
   col+=vec3(.10,.33,.29)*window*exp(-d*2.)*(.72+ray*.67);
   col+=vec3(.25,.41,.32)*top*(.65+.23*glint+.4*window);
   col+=vec3(.33,.42,.29)*top*pow(max(0.,glint*.36),4.);
-  col=mix(col,vec3(col.r*.84+col.g*.08,col.g*.68,col.b*1.14),shade);
+  if(shade>1.5){
+   col=mix(col,vec3(col.g*1.52,col.g*1.10,col.b*.54),.78*(1.-d));
+   col+=vec3(.042,.052,.009)*window;
+  }else col=mix(col,vec3(col.r*.84+col.g*.08,col.g*.68,col.b*1.14),shade);
   col*=.5+.5*sun;
   for(int i=0;i<3;i++){
    float j=float(i);
@@ -729,6 +747,11 @@ function makeAquarium(canvas){
    })
    gardenFans(pool,(a,b,w)=>stalk(moving,a,b,w,[.88,.39,.24]),
     b=>vertex(glows,[b.x,b.y,b.z*3],[.67*b.scent,.35*b.scent,.08*b.scent],84))
+   springMist(pool,light,(o,gain,r)=>{
+    const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
+    vertex(pts,point,tint,r)
+    if(r>4)vertex(glows,point,mul(tint,.39),31)
+   })
    grains(pool,light,(o,col,r,gain)=>vertex(glows,[o.x,o.y,o.z*3],mul(col,gain),r))
    // Recently moved deposits and hollows appear just above the sand.
    if(pool.silt)for(let i=0;i<Silt.n;i++){
@@ -821,7 +844,7 @@ function simpleAquarium(canvas){
   g.setTransform(ratio,0,0,ratio,0,0)
   const bg=g.createLinearGradient(0,0,0,h)
   const shade=pool.basin?.i
-  bg.addColorStop(0,shade?'#336494':'#39918e');bg.addColorStop(.44,shade?'#102e55':'#0b4253');bg.addColorStop(1,'#031322')
+  bg.addColorStop(0,shade===2?'#bc995a':shade?'#336494':'#39918e');bg.addColorStop(.44,shade===2?'#1f4e52':shade?'#102e55':'#0b4253');bg.addColorStop(1,'#031322')
   g.fillStyle=bg;g.fillRect(0,0,w,h)
   const dot=(o,size,col)=>{
    const {x,y}=pose.project(o)
@@ -873,6 +896,7 @@ function simpleAquarium(canvas){
     g.save();g.strokeStyle='#d27455';g.lineWidth=width
     g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
    },b=>dot(b,27,'rgba(255,178,76,'+.22*b.scent+')'))
+   springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
    grains(pool,pose.light,(o,col,r,gain)=>{
     const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)
     const tint=col.map(v=>Math.round(v*255)).join(',')

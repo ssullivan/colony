@@ -124,7 +124,7 @@ const OrchardView=(()=>{
   $('track36').onclick=()=>PassageView.visit(strait.focus,original)
   $('auto36').onclick=()=>{tab('rim35');$('fish35').value=original.id;LedgeView.show()}
   $('add36').onclick=()=>{
-   configureColumn('combined')
+   configureColumn('v36')
    for(const b of strait.basins){
     b.fly.mode='full';b.tasting.mode='learn';b.waters.mode='local';b.ledges.mode='recall'
    }

@@ -34,7 +34,7 @@ const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime,adapt=false,basin=null){
+function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime,adapt=false,basin=null,founders=54){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
@@ -42,9 +42,9 @@ function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!
  if(adaptive)Object.assign(p,{attention:true,reinforce:true,forecast:true})
  world.initialize(p)
  for(let i=0;i<100;i++)sprout(p)
- for(let i=0;i<54;i++){
+ for(let i=0;i<founders;i++){
   const traits=Array.from({length:3},()=>.08+.84*random(p))
-  hatch(p,random(p)*W,random(p)*H,traits,i+(basin?54:0),0,52+random(p)*42)
+  hatch(p,random(p)*W,random(p)*H,traits,i+54*(basin?.i??0),0,52+random(p)*42)
  }
  initializeBrains(p)
  if(variants){p.variants=true;p.cohorts={}}
@@ -90,7 +90,7 @@ function sprout(p,patch=0){
 function hatch(p,x,y,g,family,gen,e){
  p.births++
  const id=p.basin?p.basin.nextId:p.births
- if(p.basin)p.basin.nextId+=2
+ if(p.basin)p.basin.nextId+=p.basin.stride??2
  const child={x,y,g,family,gen,e,id,age:0,a:random(p)*TAU}
  world.relocate(child,7)
  child.memory=[0,0,0,0,0]

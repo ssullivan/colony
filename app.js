@@ -17,7 +17,7 @@ function focusBasin(i,animal=null){
  selected=animal;compared=null
  sync()
 }
-function configureColumn(mode){
+function configureColumn(mode,fresh=false){
  if(!p.column)return
  const garden=mode==='combined'||mode.endsWith('36')
  const reef=garden||mode.endsWith('35')
@@ -42,7 +42,9 @@ function configureColumn(mode){
   Body.enable(p)
   Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
   if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
-  if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25')
+  const wide=mode==='combined'
+  if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25',wide&&fresh?36:54)
+  if(wide)Passage.expand(strait,fresh?36:0)
   if(anticipating)Undertow.enable(strait,reviewing||mode==='v26'?'predict':mode.slice(0,-2))
   if(reviewing)Judgment.enable(strait,digesting||mode==='v27'?'utility':mode.slice(0,-2))
   if(digesting){
@@ -63,12 +65,12 @@ function configureColumn(mode){
     }
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
-   if(garden)Orchards.enable(strait,mode==='combined'?'return':mode.slice(0,-2))
+   if(garden)Orchards.enable(strait,wide||mode==='v36'?'return':mode.slice(0,-2))
   }
  }
 }
 function currentSystem(){
- if(p.orchard)return p.orchard.mode==='return'?'combined':p.orchard.mode+'36'
+ if(p.orchard)return p.orchard.mode==='return'?(strait.reach?'combined':'v36'):p.orchard.mode+'36'
  if(p.ledges)return p.ledges.mode==='recall'?'v35':'reactive35'
  if(p.waters)return p.waters.mode+'35'
  if(p.tasting)return p.tasting.mode==='learn'?'v34':p.tasting.mode+'34'
@@ -528,9 +530,9 @@ $('newpond').onsubmit=e=>{
  const regime=$('regime').value||null
  timing=null
  strait=null
- p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
+ p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&$('system21').value==='combined'?36:54)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
- configureColumn($('system21').value)
+ configureColumn($('system21').value,true)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  deck.reset()
@@ -559,7 +561,7 @@ $('measure32').onclick=()=>{
  timingReport()
 }
 function populationSize(){
- return strait?strait.basins[0].cells.length+strait.basins[1].cells.length:p.cells.length
+ return strait?strait.basins.reduce((n,b)=>n+b.cells.length,0):p.cells.length
 }
 function loop(now){
  const dt=Math.min(200,now-previous)
@@ -568,7 +570,7 @@ function loop(now){
   remainder+=dt*speed
   if(remainder>=50){
    // Bound catch-up work. Even when a tick alone exceeds the budget,
-   // finish it in both basins before returning control to the browser.
+   // finish it in every basin before returning control to the browser.
    const measuring=timing&&timing.frames.length<120
    const start=performance.now(),deadline=start+(speed===1?14:24)
    let tickStart=start
@@ -586,9 +588,9 @@ function loop(now){
      break
     }
    }
-   if(strait&&selected&&strait.basins[1-strait.focus].cells.includes(selected)){
-    focusBasin(1-strait.focus,selected)
-    lastUI=-Infinity
+   if(strait&&selected&&!p.cells.includes(selected)){
+    const next=strait.basins.findIndex(b=>b.cells.includes(selected))
+    if(next>=0){focusBasin(next,selected);lastUI=-Infinity}
    }
    if((selected&&!p.cells.includes(selected))||now-lastUI>=150||!inhabited()){update();lastUI=now}
    render()
@@ -614,9 +616,9 @@ async function startColony(){
   p=strait.basins[strait.focus]
  }else if(saved)p=initializeBrains(saved)
  else{
-  p=pond('delta',true,'deep','column',true,true)
+  p=pond('delta',true,'deep','column',true,true,null,36)
   setPredation(p,true)
-  configureColumn('combined')
+  configureColumn('combined',true)
  }
  paused=!!p.paused
  speed=p.speed||1

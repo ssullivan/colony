@@ -464,3 +464,12 @@
  #pilot36{gap:10px;font-size:12px}
  #languageLab #garden36 button{font-size:12px;padding:9px}
 }
+#charts25.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+#currents37{color:#ffe595}
+#expand37{padding-bottom:16px}
+@media(max-width:560px){
+ #languageLab #charts25.wide{grid-template-columns:1fr;gap:7px}
+ #languageLab #charts25.wide button{display:grid;grid-template-columns:36% 1fr;align-items:center;padding:0;font-size:12px}
+ #charts25.wide canvas{grid-row:span 2;margin:0}
+ #charts25.wide strong{align-self:end;font-size:18px}
+}

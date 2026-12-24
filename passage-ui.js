@@ -5,12 +5,16 @@ const PassageView=(()=>{
  function sync(){
   $('basins25').hidden=!strait
   if(!strait)return
+  $('reach37').hidden=!strait.reach
+  $('basins25').classList.toggle('wide',!!strait.reach)
+  $('reach37').setAttribute('aria-pressed',strait.focus===2)
   $('west25').setAttribute('aria-pressed',strait.focus===0)
   $('east25').setAttribute('aria-pressed',strait.focus===1)
   status()
  }
  function status(){
   if(!strait)return
+  if(strait.reach){$('tide25').textContent='Map ↗';return}
   const flow=strait.basins[0].basin.flow
   $('tide25').textContent=!strait.open?'Closed':Math.abs(flow)<.35?'Slack':flow>0?'Tide →':'← Tide'
  }
@@ -21,6 +25,12 @@ const PassageView=(()=>{
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const g=canvas.getContext('2d'),m=pool.basin
   g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w/ratio,h/ratio)
+  drawGate(g,m,pool,pose,w,h,ratio)
+  if(m.branch)drawGate(g,m.branch,pool,pose,w,h,ratio)
+ }
+ function drawGate(g,m,pool,pose,w,h,ratio){
+  g.lineWidth=1
+  const radius=m.radius??Passage.radius
   const active=Math.abs(m.flow)>=.35
   const color=active?(m.flow>0?'#ffe595':'#9efcff'):'#d6f6ed'
   const point=(angle,r,z)=>pose.project({x:m.x+r*Math.cos(angle),y:m.y+r*Math.sin(angle),z:m.z+z})
@@ -34,10 +44,10 @@ const PassageView=(()=>{
   g.setLineDash([4,5])
   // Trace the same cylindrical volume in the side, overhead and orbit cameras.
   for(const z of [-Passage.halfDepth,Passage.halfDepth])
-   path(Array.from({length:65},(_,k)=>point(k*Math.PI/32,Passage.radius,z)))
+   path(Array.from({length:65},(_,k)=>point(k*Math.PI/32,radius,z)))
   for(const s of [-1,1]){
    const a=Math.atan2(pose.right[1],pose.right[0])
-   path([-1,1].map(d=>point(a,s*Passage.radius,d*Passage.halfDepth)))
+   path([-1,1].map(d=>point(a,s*radius,d*Passage.halfDepth)))
   }
   if(!active)return
   g.setLineDash([])
@@ -67,7 +77,7 @@ const PassageView=(()=>{
   canvas.width=960;canvas.height=720
   const g=canvas.getContext('2d')
   const bg=g.createLinearGradient(0,0,950,710)
-  bg.addColorStop(0,i?'#245260':'#1c615e');bg.addColorStop(1,'#071d30')
+  bg.addColorStop(0,i===2?'#867036':i?'#245260':'#1c615e');bg.addColorStop(1,'#071d30')
   g.fillStyle=bg;g.fillRect(0,0,960,720)
   function dot(o,r,color,outline){
    g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2)
@@ -76,7 +86,12 @@ const PassageView=(()=>{
   }
   for(const bed of pool.forest.beds)dot(bed,bed.radius,'#a4e59c21','#bde87753')
   for(const [x,y,r] of Habitat.rocks)dot({x,y},r,'#06152a88')
-  dot(m,Passage.radius,'#ffd78a33','#ffe595')
+  if(pool.ledges)for(const wall of pool.ledges.walls){
+   g.fillStyle=wall.band?'#d8956e':'#63d7bf'
+   g.fillRect(wall.x-13,wall.y-106,26,212)
+  }
+  for(const s of m.springs||[])dot(s,100,'#ffca5529','#ffd166')
+  for(const gate of m.branch?[m,m.branch]:[m])dot(gate,gate.radius??Passage.radius,'#ffd78a33','#ffe595')
   for(const c of pool.cells)dot(c,c.trips?13:9,pool.predation&&c.hunter?'#ff946d':'#c5ffee',c.trips?'#ffe595':null)
   const title=document.createElement('strong')
   title.textContent=m.name+' ↗'
@@ -93,20 +108,33 @@ const PassageView=(()=>{
    return
   }
   const w=strait,[a,b]=w.basins,flow=a.basin.flow
-  const slack=Math.abs(flow)<.35
-  $('heading25').textContent=!w.open?'Passage closed':slack?'Slack water':flow>0?'Reef → Sound':'Sound → Reef'
-  $('gate25').textContent=w.open?'Close passage':'Open passage'
-  $('charts25').replaceChildren(map(a,0),map(b,1))
-  $('forecast25').textContent='Choose a basin to visit. Coral dots are predators. Gold rings mark travelers and the passage. '+(w.open?'Flow is at '+Math.round(Math.abs(flow)*100)+'% of peak.':'The two basins are isolated.')
-  $('totals25').textContent=count(w.travelers,'traveler')+' · '+w.traffic[0]+' to the sound · '+w.traffic[1]+' to the reef · '+
-   count(w.returns,'return trip')+' · '+count(w.hunters,'predator crossing')
+  $('charts25').replaceChildren(...w.basins.map(map))
+  $('charts25').classList.toggle('wide',!!w.reach)
+  $('expand37').hidden=!!w.reach||(a.orchard?a.orchard.mode!=='return':a.ledges?.mode!=='recall')
+  $('newGardens37').hidden=!!a.orchard
+  $('springs37').hidden=!w.reach
+  if(w.reach){
+   const tide=(v,left,right)=>Math.abs(v)<.35?left+' ↔ '+right+' slack':v>0?left+' → '+right:right+' → '+left
+   $('heading25').textContent=w.open?'Two passages':'Passages closed'
+   $('gate25').textContent=w.open?'Close both':'Open both'
+   $('currents37').textContent=w.open?tide(flow,'Reef','Sound')+'  ·  '+tide(b.basin.branch.flow,'Sound','Reach'):'The three basins are isolated.'
+   $('forecast25').textContent='Choose a basin to visit. Gold outlines mark passages and traveling fish. Amber circles mark rising water. Coral dots are hunters.'
+   $('totals25').textContent=count(w.travelers,'traveler')+' · '+w.traffic[0]+' Reef → Sound · '+w.traffic[1]+' Sound → Reef · '+w.traffic[2]+' Sound → Reach · '+w.traffic[3]+' Reach → Sound · '+count(w.returns,'homecoming')+' · '+count(w.hunters,'predator crossing')
+  }else{
+   const slack=Math.abs(flow)<.35
+   $('heading25').textContent=!w.open?'Passage closed':slack?'Slack water':flow>0?'Reef → Sound':'Sound → Reef'
+   $('gate25').textContent=w.open?'Close passage':'Open passage'
+   $('forecast25').textContent='Choose a basin to visit. Coral dots are predators. Gold rings mark travelers and the passage. '+(w.open?'Flow is at '+Math.round(Math.abs(flow)*100)+'% of peak.':'The two basins are isolated.')
+   $('totals25').textContent=count(w.travelers,'traveler')+' · '+w.traffic[0]+' to the sound · '+w.traffic[1]+' to the reef · '+
+    count(w.returns,'return trip')+' · '+count(w.hunters,'predator crossing')
+  }
   const log=$('events25')
   log.replaceChildren()
   if(!w.events.length)log.textContent='No crossings yet. Try 16× to watch the tide turn.'
   for(const e of w.events){
    const row=document.createElement('div')
    row.className='row'
-   row.textContent='Day '+(e.t/100).toFixed(2)+' · #'+e.id+(e.hunter?' hunter':' grazer')+' → '+w.basins[1-e.from].basin.name+' · '+Math.round(e.z)+' m'
+   row.textContent='Day '+(e.t/100).toFixed(2)+' · #'+e.id+(e.hunter?' hunter':' grazer')+' → '+w.basins[e.to??1-e.from].basin.name+' · '+Math.round(e.z)+' m'
    const i=w.basins.findIndex(q=>q.cells.some(c=>c.id===e.id))
    if(i>=0){
     const follow=document.createElement('button')
@@ -120,6 +148,11 @@ const PassageView=(()=>{
  function start(reload){
   $('west25').onclick=()=>visit(0)
   $('east25').onclick=()=>visit(1)
+  $('reach37').onclick=()=>visit(2)
+  $('add37').onclick=()=>{
+   configureColumn('combined')
+   sync();reload();render();save()
+  }
   $('add25').onclick=()=>{configureColumn('v25');sync();reload();render();save()}
   $('gate25').onclick=()=>{
    strait.open=!strait.open

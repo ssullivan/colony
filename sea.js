@@ -85,7 +85,10 @@ const Sea=(()=>{
    const decay=.085*waste
    // Sinking moves detritus to the layer below, stopping at rock or bed.
    const sinking=.16*((up===i?0:D[up])-(down===i?0:D[i]))
-   const upwelling=(.5+.5*Math.cos(x*Math.PI/240+phase)*Math.sin(y*Math.PI/180-phase*.5))**5
+   let upwelling=(.5+.5*Math.cos(x*Math.PI/240+phase)*Math.sin(y*Math.PI/180-phase*.5))**5
+   if(p.basin?.springs&&z>45)for(const s of p.basin.springs){
+    upwelling+=.93*Math.max(0,1-((x-s.x)**2+(y-s.y)**2)/100**2)
+   }
    algae[i]=clamp(plankton+growth-death)
    debris[i]=clamp(waste+death-decay+sinking,3)
    nutrients[i]=clamp(food-growth+decay+.095*upwelling-.012*food,2)

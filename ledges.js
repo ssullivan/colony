@@ -4,11 +4,12 @@
 // X and Y wrap in open water. Both walls are well away from the seams.
 const Ledges=(()=>{
  const half=13,span=106,lip=18,top=17,opening=83
- function layout(seed){
+ function layout(seed,reach=false){
   let n=0
   for(const ch of seed)n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0
   const gaps=n&1?[52,98]:[98,52]
-  return [[378,210],[594,524]].map(([x,y],i)=>{
+  const sites=reach?[[426,216],[524,506]]:[[378,210],[594,524]]
+  return sites.map(([x,y],i)=>{
    const z=gaps[i],boxes=[[top,z-lip],[z+lip,180]].map(([low,high])=>
     [x-half,x+half,y-span,y+span,low,high])
    for(const side of [-1,1])boxes.push([x-half,x+half,y+(side<0?-span:opening),
@@ -28,7 +29,7 @@ const Ledges=(()=>{
  function enable(w,mode='recall'){
   for(const p of w.basins){
    if(p.ledges)continue
-   p.ledges={walls:layout(p.seed),mode,since:p.t,bumps:0,looks:0,recalls:0,reverse:0}
+   p.ledges={walls:layout(p.seed,p.basin?.i===2),mode,since:p.t,bumps:0,looks:0,recalls:0,reverse:0}
    for(const c of p.cells){hatch(c);resolve(p.ledges,c,7)}
    for(const f of p.food)resolve(p.ledges,f,3)
   }

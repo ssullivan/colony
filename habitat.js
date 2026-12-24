@@ -83,13 +83,18 @@ const Habitat=(()=>{
  // the paired sensors. A uniform background cancels in their difference.
  function water(p,o,z){
   const v=stream(p,z),m=p.basin
-  if(!p.currents||!m?.flow)return v
+  if(!p.currents||!m)return v
+  if(m.branch)pullAt(v,m.branch,o,z)
+  pullAt(v,m,o,z)
+  return v
+ }
+ function pullAt(v,m,o,z){
+  if(!m.flow)return
   const dx=m.x-o.x,dy=m.y-o.y,r=Math.hypot(dx,dy,(m.z-z)*1.55)
   if(r<148){
    const pull=m.flow*1.6*(1-r/148)/Math.max(22,r)
    v.x+=pull*dx;v.y+=pull*dy
   }
-  return v
  }
  function drift(p,o,pad,dx=0,dy=0){
   const {x,y}=o, tile=tiles[index(x,y)]

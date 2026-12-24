@@ -81,7 +81,7 @@ const JudgmentView=(()=>{
   let x=0,y=0
   return path.map((o,i)=>{
    const prev=path[Math.max(0,i-1)]
-   const shift=o.i===prev.i?0:strait.basins[o.i].basin.x-strait.basins[prev.i].basin.x
+   const shift=660*Math.sign(prev.i-o.i)
    x+=wrap(o.x-prev.x-shift,960);y+=wrap(o.y-prev.y,720)
    return {...o,x,y}
   })

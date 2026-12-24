@@ -42,7 +42,7 @@ async function check(browser){
   const snapshot=()=>JSON.stringify(strait.basins.map(b=>b.cells.map(c=>[c.id,c.rim,c.mouth,c.fly,c.gut])))
   const prev=snapshot()
   $('openLanguage').click();$('add36').click()
-  return prev===snapshot()&&currentSystem()==='combined'&&strait.basins.every(b=>b.orchard.since===3)
+  return prev===snapshot()&&currentSystem()==='v36'&&strait.basins.every(b=>b.orchard.since===3)
  }))
  await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
  await page.reload()

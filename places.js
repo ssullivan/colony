@@ -93,7 +93,7 @@ const Places=(()=>{
  function update(p,c,a,heading){
   const m=c.places,b=c.body,sys=p.navigation
   if(!p.memory||!p.routes){
-   m.records.length=0;m.relief=false;delete m.away
+   m.records.length=0;m.relief=false;delete m.away;delete m.offshore
    return
   }
   const awake=!c.temporal.asleep,learning=awake&&p.reinforce&&!p.frozen
@@ -138,6 +138,10 @@ const Places=(()=>{
   if(m.away?.length){
    while(m.away.length&&p.t-m.away.at(-1).at>life)m.away.pop()
    integrate({records:m.away},yaw,forward,lateral)
+  }
+  if(m.offshore)for(const records of Object.values(m.offshore)){
+   while(records.length&&p.t-records.at(-1).at>life)records.pop()
+   integrate({records},yaw,forward,lateral)
   }
   m.travel+=Math.hypot(b.vx,b.vy)
  }

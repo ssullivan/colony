@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Tidal Gardens</title>
+<title>Colony · Amber Reach</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=31">
-<link rel="stylesheet" href="language.css?v=36">
+<link rel="stylesheet" href="column.css?v=37">
+<link rel="stylesheet" href="language.css?v=37">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,14 +22,15 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>36 &nbsp; / &nbsp; The Tidal Gardens</small><h1>Will they<br><em>return?</em></h1><button class="listen21 gardenLink">Pilot a fish →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>37 &nbsp; / &nbsp; Amber Reach</small><h1>Where will<br><em>they go?</em></h1><button class="listen21 tideLink">Explore the sea →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
 <div id="basins25" class="glass" hidden>
 <button id="west25" aria-pressed="true">Sunlit Reef</button>
 <button id="tide25" class="listen21 tideLink" aria-label="Tidal passage and migrations"></button>
-<button id="east25" aria-pressed="false">Shaded Sound</button></div>
+<button id="east25" aria-pressed="false">Shaded Sound</button>
+<button id="reach37" hidden aria-pressed="false">Amber Reach</button></div>
 <div id="viewTools">
 <div id="runTools" class="glass"><button id="toggleTime" aria-label="Pause simulation">Ⅱ</button><button data-speed="1">1×</button><button data-speed="4">4×</button><button data-speed="16">16×</button></div>
 <div id="cameras" class="glass" role="group" aria-label="Camera">
@@ -386,8 +387,8 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 36</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Tidal <em>Gardens</em></h2>
+<div class="row"><small id="version21">Colony · 37</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">Amber <em>Reach</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
@@ -882,17 +883,23 @@
 <p>Alive and crossings come from separate 30-day runs with the same initial conditions and energy costs. All models keep learning. Only the forecast passed to the brain changes. Every 20 ticks a separate probe changed the input for one decision. We counted a change of at least 0.01 in turn, thrust or dive.</p>
 <a href="undertow-results.json">View all 36 runs ↗</a></details></div></div>
 <div id="tides25" hidden>
-<div id="start25"><p id="old25"></p><button id="add25" class="primary">Connect to Shaded Sound</button></div>
+<div id="start25"><p id="old25"></p><button id="add25" class="primary">Connect to Shaded Sound</button>
+<button id="reach37" hidden aria-pressed="false">Amber Reach</button></div>
 <div id="living25" hidden>
 <div class="row"><h3 id="heading25"></h3><button id="gate25"></button></div>
+<div id="springs37" hidden>
+<p id="currents37"></p>
+<p>Amber Reach expands the sea by 50%. Swim through Shaded Sound’s eastern passage to find a crescent of fan kelp and two golden currents. They carry swimmers upward through nutrient-rich water.</p>
+</div>
+<div id="expand37" hidden><p>Open a third basin with fan kelp, two upwellings and a second tidal passage. The new basin starts empty. Your fish can settle it on their own. <span id="newGardens37">This also adds tidal gardens to the arches in both existing basins.</span></p><button id="add37" class="primary">Open Amber Reach</button></div>
 <div id="charts25"></div>
 <p id="forecast25"></p>
 <h3>Crossing log</h3>
 <p id="totals25"></p>
 <div id="events25"></div>
 <details><summary>How the passage works</summary>
-<p>A five-day tide pulls swimmers toward the bright ring in one basin and pushes them away in the other. The flow reverses every 2½ days. Swimmers can cross between 24 and 96 m once the current reaches 35% of its peak. Each crossing starts a one-day wait before the next.</p>
-<p>The basins exchange oxygen, nutrients, algae and debris. Closing the passage stops that exchange, the local tidal current and migration. Both ecosystems keep running. Predators switch on or off together. Food supply and other experiments apply to the basin you’re viewing. Three paths simulates both basins. Other isolated lab previews use one basin.</p>
+<p>The western passage reverses every 2½ days. The eastern passage to Amber Reach reverses every 1.9 days. A bright ring draws swimmers in at one end and pushes them away at the other. Swimmers can cross between 24 and 96 m once the current reaches 35% of its peak. Each crossing starts a one-day wait before the next.</p>
+<p>The basins exchange oxygen, nutrients, algae and debris. Closing the passage stops that exchange, the local tidal current and migration. Each ecosystem keeps running. Predators switch on or off together. Food supply and other experiments apply to the basin you’re viewing. Three paths simulates the whole sea. Other isolated lab previews use one basin.</p>
 <p>Travelers keep their brain, pregnancies and social memories. They keep estimating the direction of old meals as they swim. Crossing switches which memories they can recall. The brain never receives a map, a basin number or the time of the tide.</p>
 </details>
 </div>
@@ -1122,7 +1129,7 @@
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
-<p><strong>Selection.</strong> Each basin’s 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
+<p><strong>Selection.</strong> New three-basin seas start with 36 founders per basin. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
 <p>Older ponds keep their residents, inherited weights and history. To try adaptive control on an existing pond, turn on Attention, Forecast and Reward under the water.</p>
@@ -1137,7 +1144,8 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · tidal gardens</option>
+<option value="combined">Combined · three basins</option>
+<option value="v36">Tidal gardens · two basins</option>
 <option value="scent36">Gardens · scent only</option>
 <option value="quiet36">Gardens · no garden scent</option>
 <option value="v35">The living reef · v35</option>
@@ -1194,17 +1202,17 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="ledges.js?v=35"></script>
-<script src="habitat.js?v=35"></script>
+<script src="ledges.js?v=37"></script>
+<script src="habitat.js?v=37"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
 <script src="kelp.js?v=35"></script>
-<script src="places.js?v=31"></script>
+<script src="places.js?v=37"></script>
 <script src="regions.js?v=31"></script>
-<script src="sea.js?v=31"></script>
+<script src="sea.js?v=37"></script>
 <script src="body.js?v=35"></script>
-<script src="column.js?v=35"></script>
+<script src="column.js?v=37"></script>
 <script src="cognition.js?v=16"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
@@ -1233,13 +1241,13 @@
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=32"></script>
 <script src="orchards.js?v=36"></script>
-<script src="pond.js?v=36"></script>
-<script src="passage.js?v=36"></script>
-<script src="passage-ui.js?v=31"></script>
+<script src="pond.js?v=37"></script>
+<script src="passage.js?v=37"></script>
+<script src="passage-ui.js?v=37"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=31"></script>
 <script src="imagination-ui.js?v=32"></script>
-<script src="judgment-ui.js?v=31"></script>
+<script src="judgment-ui.js?v=37"></script>
 <script src="plume-trial.js?v=31"></script>
 <script src="relearning-trial.js?v=31"></script>
 <script src="relearning-ui.js?v=31"></script>
@@ -1260,17 +1268,17 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=36"></script>
+<script src="aquarium.js?v=37"></script>
 <script src="deck.js?v=36"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
 <script src="foresight-ui.js?v=33"></script>
 <script src="ledge-trial.js?v=35"></script>
-<script src="orchard-ui.js?v=36"></script>
+<script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
 <script src="tasting-ui.js?v=35"></script>
 <script src="fanout-ui.js?v=34"></script>
-<script src="language-ui.js?v=36"></script>
-<script src="app.js?v=36"></script>
+<script src="language-ui.js?v=37"></script>
+<script src="app.js?v=37"></script>
 </html>
