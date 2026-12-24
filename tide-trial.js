@@ -50,7 +50,7 @@ const TideTrial=(()=>{
   N.plan({...p,anemones:{...s,beds:[{x:75,y:70,z:52,kind,shut:0}]}},c,a)
   return {risk,visit:!!a.polyp}
  }
- function present(g,kind,social,hidden=false){
+ function present(g,kind,social,hidden=false,incidental=false){
   let flinch=false
   for(const p of g.copies){
    const [c,d]=p.cells,s=p.anemones
@@ -60,8 +60,11 @@ const TideTrial=(()=>{
    s.beds=[{x:actor.x+10,y:70,z:52,kind,shut:0}]
    const first=action()
    N.contact(p,actor,first)
+   if(incidental&&social)P.pulse(actor,2,.9)
+   c.age++;d.age++
    R.finish(p,new Map([[c,action()],[d,action()]]),N)
    p.t++
+   c.age++;d.age++
    P.tick(actor)
    const next=action()
    P.reflex(next,P.sense(p,actor))
@@ -75,6 +78,6 @@ const TideTrial=(()=>{
   if(g.log.length>8)g.log.length=8
   return event
  }
- return {group,change,probe,present,modes}
+ return {tank,group,change,probe,present,modes}
 })()
 if(typeof module!=='undefined')module.exports=TideTrial

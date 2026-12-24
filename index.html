@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Change of Tide</title>
+<title>Colony · Familiar Faces</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=44">
+<link rel="stylesheet" href="language.css?v=45">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>44 &nbsp; / &nbsp; A Change of Tide</small><h1>Can it change<br><em>its mind?</em></h1><button class="listen21 seasonLink">Reverse the reef →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>45 &nbsp; / &nbsp; Familiar Faces</small><h1>Who can it<br><em>trust?</em></h1><button class="listen21 markLink">Meet the pair →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 44</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A Change of <em>Tide</em></h2>
+<div class="row"><small id="version21">Colony · 45</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">Familiar <em>Faces</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="faces45">Recognition</button>
 <button data-page="tide44">Reversal</button>
 <button data-page="reef43">Anemones</button>
 <button data-page="curious42">Curiosity</button>
@@ -415,6 +416,37 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="faces45" hidden>
+<div id="early45" hidden><p>Choose a Combined sea with a local body map and a living grazer to try recognition.</p><button id="setup45">Set up a sea →</button></div>
+<div id="ready45">
+<div class="row"><h3>One warning, two neighbors</h3><select id="fish45" aria-label="Grazer to copy"></select></div>
+<p>One neighbor recoils from a Rose sting. The other bumps its side beside a harmless Honey. Your grazer checks both colors by touch. Now each neighbor recoils beside <strong>Ice</strong>, a color the grazer hasn’t tried.</p>
+<div id="pair45" aria-live="polite"></div>
+<div class="row"><label>Checks per neighbor <select id="checks45"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><select id="gate45" aria-label="How to use warnings"></select></div>
+<div class="row"><button id="swap45" aria-pressed="false">Swap histories</button><label><input type="checkbox" id="blind45"> Look away during training</label></div>
+<p id="caption45"></p>
+<details><summary>How to read the test</summary>
+<p>These are two copies of the same trained grazer. The number forecasts the strength of a skin sensation, on a scale from 0 to 1. Above 0.18 the grazer skips the colony. Trust starts at 75%. Each check asks whether a neighbor’s reaction predicted what the grazer felt.</p>
+<p>Try zero checks, swap which neighbor gave the false alarm, or pool the checks to ignore individual markings. Record only gives each warning its usual strength. Looking away hides the training reactions, leaving the grazer’s own touches intact. The final warning stays visible. Ice really does sting here. Ignoring a useful warning can hurt.</p>
+<p>The test uses fresh anemone memories and staged encounters. It copies the selected grazer or starts with the most attentive one here. The live sea stays paused and unchanged.</p></details>
+<div id="live45"><h3>In the live sea</h3>
+<p>Group 240 anemones into 12 gardens per basin. Neighbors can meet again in the branches. One safe and one stinging color trade places every 450 ticks.</p>
+<div class="row"><select id="mode45" aria-label="Recognition in all basins"></select><button id="apply45" class="primary">Plant in all basins</button></div>
+<p id="status45"></p><div id="ratings45"></div>
+</div></div>
+<details id="study45" hidden><summary>Do familiar faces help in open water?</summary>
+<p id="finding45">Grouping the same colonies tripled sightings of familiar markings, from 56 to 174. Learning who to trust gave no clear advantage over pooling. In the Faces group, grazers checked only 39 of 176 familiar sightings by touch.</p>
+<div class="row"><label>Compare seas <select id="seed45"></select></label></div>
+<table><thead><tr><th>Reef</th><th>Familiar</th><th>Stings</th><th>Energy</th><th>Alive</th></tr></thead><tbody id="rows45"></tbody></table>
+<p>Familiar counts sightings of a pattern the observer had already checked. Other columns give stings, direct anemone energy and survival per founding grazer over 900 ticks. Scattered and Gardens use equal warning strength. Pooled and Faces learn in gardens.</p>
+<h3>Two decisions in open water</h3>
+<p>Including offspring, 160 sightings with a changed weight had a later chance to affect steering. Giving one sighting its usual weight changed both target and motion in two cases. Both chosen colors were safe in those seas.</p>
+<p><strong>Violet · brocade-0.</strong> #30 discounted a recoil from #194. A tick later it turned toward Violet. With ordinary trust it would have passed by.</p>
+<p><strong>Ice · brocade-2.</strong> #160 trusted a calm reaction from #170. After 117 ticks it aimed for Ice with 0.12 thrust. With ordinary trust it would have aimed for Rose with 0.29 thrust.</p>
+<p><a href="markings-decisions.json">Motor commands ↗</a> · <a href="recognition-habitat.json">Pilot data ↗</a> · <a href="markings-results.json">All results ↗</a></p>
+</details>
+<div class="row"><button id="back44">Reverse the reef →</button><button id="transfer45">Borrow a memory →</button></div>
 </div>
 <div id="tide44" hidden>
 <div id="early44" hidden><p>Choose a Combined sea with a local body map and a living grazer to try this experiment.</p><button id="setup44">Set up a sea →</button></div>
@@ -1469,6 +1501,7 @@
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
 <label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
+<label class="startOption">Anemone layout <select id="habitat45"><option value="scattered">Scattered</option><option value="garden">Gardens</option></select></label>
 <label class="startOption">Anemone colors <select id="season44"><option value="steady">Stable</option><option value="season">Seasonal</option></select></label>
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
@@ -1530,8 +1563,10 @@
 <script src="orchards.js?v=40"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
-<script src="turnover.js?v=44"></script>
-<script src="anemones.js?v=44"></script>
+<script src="markings.js?v=45"></script>
+<script src="thickets.js?v=45"></script>
+<script src="turnover.js?v=45"></script>
+<script src="anemones.js?v=45"></script>
 <script src="pond.js?v=44"></script>
 <script src="passage.js?v=42"></script>
 <script src="passage-ui.js?v=38"></script>
@@ -1559,7 +1594,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=44"></script>
+<script src="aquarium.js?v=45"></script>
 <script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -1575,8 +1610,10 @@
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
 <script src="reef-learning-ui.js?v=44"></script>
-<script src="tide-trial.js?v=44"></script>
+<script src="tide-trial.js?v=45"></script>
 <script src="tide-ui.js?v=44"></script>
-<script src="language-ui.js?v=44"></script>
-<script src="app.js?v=44"></script>
+<script src="markings-trial.js?v=45"></script>
+<script src="markings-ui.js?v=45"></script>
+<script src="language-ui.js?v=45"></script>
+<script src="app.js?v=45"></script>
 </html>

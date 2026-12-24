@@ -9,8 +9,9 @@ const {create}=require('./personal-study.cjs'),{batch}=require('./curiosity-stud
 const seeds=Array.from({length:8},(_,i)=>'lookout-'+i)
 const cmd=a=>[a.turn,a.thrust,a.dive]
 const different=(a,b)=>cmd(a).some((v,i)=>Math.abs(v-cmd(b)[i])>1e-6)
-function run(seed,ticks=900){
- const w=N.enable(create(seed),'witness')
+function run(seed,ticks=900,recognition=false){
+ const w=N.enable(create(seed),recognition?'faces':'witness')
+ if(recognition)require('./thickets').plant(w)
  R.cycle(w)
  const pending=new WeakMap()
  const row={seed,ticks,seen:0,ambiguous:0,recoils:0,falseAlarms:0,misses:0,eligible:0,probes:0,decisions:[]}
@@ -45,8 +46,22 @@ function run(seed,ticks=900){
    const harmful=p.anemones.sting.includes(kind)
    if(r.level>0){row.recoils++;if(!harmful)row.falseAlarms++}
    else if(harmful)row.misses++
+   // For recognition keep the same sighting but give it ordinary
+   // strength. Preserve all earlier gains. The comparison changes only
+   // the most recent update and expires on any new same-color lesson.
+   let alternative=previous,details={}
+   if(recognition){
+    if(pending.has(c))delete pending.get(c)[kind]
+    const {gain,trust,mark}=ctx.sources.last
+    if(gain===1)continue
+    const prior=previous??r.before
+    alternative=prior+(r.level>0?.68:.5)*(r.level-prior)
+    assert(Math.abs(ctx.recent[kind]-(prior+gain*(alternative-prior)))<1e-10)
+    details={gain,trust,mark,ordinary:r.before+.9*(alternative-prior)}
+    row.weighted=(row.weighted||0)+1
+   }
    if(!pending.has(c))pending.set(c,[])
-   pending.get(c)[kind]={previous,at:p.t,neighbor,viewer:c.id,kind,harmful,
+   pending.get(c)[kind]={previous:alternative,...details,at:p.t,neighbor,viewer:c.id,kind,harmful,
     before:r.before,after:r.after,bent:r.level>0,basin:p.basin.i}
   }
  }

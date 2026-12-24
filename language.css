@@ -589,3 +589,27 @@
 }
 
 @media(max-width:380px){#audit44 :is(th,td){padding:8px 1px;font-size:11px}}
+
+#faces45 .row{margin:12px 0;gap:8px}
+#pair45{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:center}
+#pair45 article{padding:11px 5px 16px;border:1px solid #386172;background:radial-gradient(ellipse at 42% 12%,#1c5361,transparent 85%),#051d2c;border-radius:17px;font:14px/1.55 Arial}
+#pair45 svg{width:100%;max-width:245px;display:block;margin:auto}
+#pair45 strong{display:block;font:normal clamp(19px,4.5vw,30px) Georgia;color:var(--tone);margin-top:6px}
+#pair45 small{display:block;font:13px Arial;text-transform:none;letter-spacing:0}
+#pair45 .track45{height:5px;margin:9px auto 0;background:#051d2c;width:80%;border-radius:4px;position:relative}
+.track45 div{height:100%;background:var(--tone);border-radius:4px}
+.track45:after{content:'';position:absolute;left:18%;top:-3px;height:11px;background:white;width:1px}
+#live45{margin:18px 0;padding:2px 15px;background:#051e29;border-radius:17px;border:1px solid #315660}
+#ratings45 div{border-top:1px solid #315660;padding:9px 0;font:14px Arial}
+#ratings45 i{display:inline-block;width:9px;height:9px;margin-right:3px;border-radius:50%}
+#faces45 details{margin-top:15px;border-top:1px solid #365763;padding-top:14px}
+#faces45 summary{cursor:pointer;color:#adf7ce}
+#faces45 input{accent-color:#adf7ce;vertical-align:middle}
+#study45 table{width:100%;text-align:right;color:#c1eddc;border-collapse:collapse;font:14px Arial}
+#study45 :is(td,th){padding:10px 1px;border-bottom:1px solid #365763}
+#study45 :is(td,th):first-child{text-align:left}
+@media(max-width:540px){
+ #languageLab #faces45 :is(button,select){padding:8px 10px}
+ #languageLab #faces45 h3{font-size:21px;margin:6px 0}
+ #study45 table,#pair45 article,#pair45 small{font-size:12px}
+}

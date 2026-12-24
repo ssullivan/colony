@@ -3,8 +3,10 @@
 // Hidden colony chemistry, retinal observations and the private learner
 // are separate. Neither the tide clock nor the color key enters a learner.
 const Turnover=(()=>{
+ const M=typeof module==='undefined'?Markings:require('./markings')
+ const S=typeof module==='undefined'?Social:require('./social')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
- const modes={revise:'Revise after touch',witness:'Watch neighbors',shifted:'Misbound colors'}
+ const modes={revise:'Revise after touch',witness:'Watch neighbors',shifted:'Misbound colors',...M.modes}
  const period=450
  function cycle(w,on=true){
   const seed=w.basins[0].seed
@@ -38,10 +40,10 @@ const Turnover=(()=>{
   const fast=context.recent?.[k]
   return fast==null?base:.9*fast+.1*base
  }
- function update(context,k,base,level,seen,next=base){
+ function update(context,k,base,level,seen,next=base,gain=1){
   const state=context.recent??=[null,null,null,null]
   const prior=state[k]??base
-  const rate=seen?(level>0?.68:.5):.96
+  const rate=seen?(level>0?.68:.5)*gain:.96
   state[k]=prior+rate*(level-prior)
   const before=.9*prior+.1*base
   const after=score(context,k,next)
@@ -92,7 +94,9 @@ const Turnover=(()=>{
    const k=s.mode==='shifted'?(trace.kind+1)%4:trace.kind
    const ctx=c.anemone.context
    const base=N.recall(ctx,N.features(c,k,p.plumes.mode==='blind')).risk
-   update(ctx,k,base,fish.anemone.bend===1?.8:0,true)
+   const bent=fish.anemone.bend===1
+   const gain=M.modes[s.mode]?M.watch(ctx,s.mode,M.pattern(fish.id),k,bent,c.age,S.traits(c)):1
+   update(ctx,k,base,bent?.8:0,true,base,gain)
   }
   for(const o of s.beds){
    if(o.shut!==p.t+120)continue

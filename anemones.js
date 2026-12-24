@@ -3,6 +3,7 @@
 // A local cue predicts the next touch. The hidden polarity is consulted
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
+ const M=typeof module==='undefined'?Markings:require('./markings')
  const R=typeof module==='undefined'?Turnover:require('./turnover')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const A=typeof module==='undefined'?Associations:require('./associations')
@@ -134,7 +135,11 @@ const Anemones=(()=>{
     const fast=R.modes[sys.mode]&&Math.max(...before)<.55
     const base=fast?recall(m.context,r.x).risk:0
     A.learn(m.context,r,delta)
-    if(fast)R.update(m.context,r.x.shape,base,Math.max(...delta),false,recall(m.context,r.x).risk)
+    if(fast){
+     const pulse=Math.max(...delta)
+     if(M.modes[sys.mode])M.check(m.context,r.x.shape,pulse,c.age+1)
+     R.update(m.context,r.x.shape,base,pulse,false,recall(m.context,r.x).risk)
+    }
    }
    return
   }

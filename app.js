@@ -72,6 +72,7 @@ function configureColumn(mode,fresh=false){
     Pursuit.enable(strait,$('steer38').value)
     Grounds.enable(strait,$('ground39').value)
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
+    if(p.anemones&&$('habitat45').value==='garden')Thickets.plant(strait)
     if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
     if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
     if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
@@ -539,6 +540,7 @@ $('reset').onclick=()=>{
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('choice43').value=p.anemones?.mode??'off'
+ $('habitat45').value=p.anemones?.hubs?'garden':'scattered'
  $('season44').value=p.anemones?.season?.next?'season':'steady'
  $('choice42').value=p.curiosity?.mode??'off'
  $('choice41').value=p.personal?.mode??'off'

@@ -1,4 +1,4 @@
-# Colony · A Change of Tide
+# Colony · Familiar Faces
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Familiar Faces · v45
+
+[Meet two neighbors](https://ssullivan.github.io/colony/#faces). Both recoil beside the same anemone. One has given reliable warnings before. The other has given false alarms. **Swap histories** to see whether the decision follows the spots or the experience.
+
+In 16 free-swimming seas, grouping anemones into gardens raised sightings of previously checked markings from **56 to 174** with ordinary warning strength. Giving each pattern a separate trust score showed **no clear advantage** over pooling all neighbors. Only 39 familiar sightings got a follow-up check in the recognition group. [Read the experiment](FAMILIAR-FACES.md).
+
+Choose **Recognize markings** and **Plant in all basins** to try it in the live Combined sea. Restart can vary the layout, trust rule and seasonal changes independently. Existing seas stay as they are until you opt in.
 
 ## A Change of Tide · v44
 

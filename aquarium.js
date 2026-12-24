@@ -126,6 +126,20 @@ function rosettes(pool,line,bud){
  }
 }
 
+// Flexible gorgonian branches. Both views use the same endpoints.
+function thicketArms(pool,light,line){
+ const reef=pool.anemones
+ if(!reef?.hubs)return
+ for(const o of reef.beds){
+  const h=reef.hubs[o.hub]
+  const a=[h.x,h.y,h.z*3],b=[o.x,o.y,o.z*3]
+  if(light){line(a,b,.68);continue}
+  const lift=5+Math.sin(pool.t*.04+h.phase)*2
+  const elbow=[.6*a[0]+.4*b[0],.6*a[1]+.4*b[1],.6*a[2]+.4*b[2]+lift]
+  line(a,elbow,1.25);line(elbow,b,.62)
+ }
+}
+
 // Suspension feeders retract after contact. A tiny fan of tips and
 // a central disc share the same geometry in both aquarium renderers.
 function reefBlooms(pool,light,emit){
@@ -688,6 +702,13 @@ function makeAquarium(canvas){
     previous=edge;outer=lip
    }
    if(red>.08)vertex(glows,cheek,[red*.66,.05,.03],12+pump*6)
+   if(!hunter&&Markings.modes[p.anemones?.mode]){
+    const mark=Markings.pattern(c.id)
+    for(let i=0;i<5;i++){
+     const r=[6.2,6.6,6.1,5.25,3.8][i]
+     vertex(pts,pt(4-i*3,sign*width*r,-.4*girth*r),Markings.colors[Markings.pigment(mark,i)],2.45*size)
+    }
+   }
    const eye=pt(7.34,sign*(4.78*width+.28),-1.05*girth)
    const view=pose.near,facing=sign*(co*view[1]-si*view[0])
    // A convex cornea projects slightly above the cheek. Advance the
@@ -696,7 +717,7 @@ function makeAquarium(canvas){
    vertex(pts,eye,hunter?[1,.7,.23]:[.96,1,.76],hunter?-4.24:-3.63)
    if(detail||feeding>.1){
     const accent=mul(belly,1.08)
-    for(let j=0;j<6;j++){
+    if(hunter||!Markings.modes[p.anemones?.mode])for(let j=0;j<6;j++){
      const x=-2.5-1.92*j,r=6.08-.49*j-.075*j*j
      vertex(pts,pt(x,sign*width*r,-r*.34*girth),accent,.88-j*.061)
     }
@@ -819,6 +840,7 @@ function makeAquarium(canvas){
     b=>vertex(glows,[b.x,b.y,b.z*3],[.67*b.scent,.35*b.scent,.08*b.scent],84))
    rosettes(pool,(a,b,color)=>stalk(moving,a,b,1.1,mul(color,.49)),
     (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
+   thicketArms(pool,light,(a,b,w)=>stalk(moving,a,b,w,[.13,.43,.43]))
    reefBlooms(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
    springMist(pool,light,(o,gain,r)=>{
     const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
@@ -975,6 +997,13 @@ function simpleAquarium(canvas){
     g.save();g.lineWidth=1;g.strokeStyle='rgba('+color.map(x=>Math.round(x*255)).join(',')+',.65)'
     g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
    },(o,color,r)=>dot(groundPoint(o),1.1+.7*r,'rgb('+color.map(x=>Math.round(x*255)).join(',')+')'))
+   g.save()
+   g.strokeStyle='rgba(69,180,160,.52)'
+   thicketArms(pool,pose.light,(a,b,w)=>{
+    const u=pose.project(groundPoint(a)),v=pose.project(groundPoint(b))
+    g.lineWidth=w;g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke()
+   })
+   g.restore()
    reefBlooms(pool,pose.light,(o,color,r,v)=>dot(groundPoint(o),r*.5,
     'rgba('+color.map(x=>Math.round(x*255)).join(',')+','+v+')'))
    springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
@@ -1037,6 +1066,14 @@ function simpleAquarium(canvas){
      g.fillStyle='rgba(255,109,57,'+v+')'
      g.beginPath();g.arc(.8*x,.8*z+.5*y,2+v*3,0,TAU);g.fill()
     })
+   }
+   if(!hunter&&Markings.modes[pool.anemones?.mode]){
+    const mark=Markings.pattern(c.id)
+    for(let i=0;i<5;i++){
+     const color=Markings.colors[Markings.pigment(mark,i)]
+     g.fillStyle='rgb('+color.map(x=>Math.round(x*255)).join(',')+')'
+     g.beginPath();g.arc(1.75-i*2.26,-2.1,1,0,TAU);g.fill()
+    }
    }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
    if(c.mouth?.log[0]?.spit){
