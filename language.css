@@ -172,3 +172,10 @@
  #results24 table{font-size:12px}
  #results24 :is(th,td){padding:7px 3px}
 }
+#charts25{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#languageLab #charts25 button{border-radius:18px;padding:0 0 14px;overflow:hidden}
+#charts25 canvas{width:100%;display:block;margin-bottom:12px}
+#charts25 strong{display:block;font:normal clamp(15px,2.3vw,23px) Georgia;margin-bottom:6px}
+#events25{max-height:228px;overflow:auto;color:#c4e0dd;font:14px/1.6 Arial}
+#events25 .row{border-top:1px solid #335260;padding:7px 0}
+#languageLab #events25 button{padding:6px 11px}

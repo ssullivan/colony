@@ -1,14 +1,43 @@
-# Colony · The Remembered Reef
+# Colony · The Tidal Passage
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## The Tidal Passage · v25
+
+**[Track migrations](https://ssullivan.github.io/colony/#tides)** · **[Follow a swimmer](https://ssullivan.github.io/colony/#portrait)** · **[All 24 runs](passage-results.json)**
+
+In **Combined · tidal passage**, both populations run at once. Sunlit Reef has the original nine kelp beds. Shaded Sound receives 68% as much light and has broader, deeper canopies. Each has its own plankton, water chemistry, food patches, predators and descendants. Both use the combined brain from v24.
+
+- Select **Sunlit Reef** or **Shaded Sound** to switch views. The population count is local. **Track migrations** pauses both basins and shows the latest 12 crossings. Choose **Follow** on a living traveler to track it, even if it crosses again.
+- **Close passage** isolates the two populations. Open it again to resume at the current tidal phase. The predator switch affects both sides. Other local controls, such as food supply, apply to the displayed basin. The lab previews run isolated copies.
+- Existing saves stay in their original world. In an older water column, choose **Track migrations → Connect to Shaded Sound** to add a second basin without replacing residents or rerolling their brains. A new setup can also start with a closed passage or a single v24 reef.
+
+### What a crossing means
+
+Each basin still wraps horizontally. A cylindrical passage joins two points 24–96 m deep. The tide has a five-day period and reverses halfway through. At 35% of peak flow or more, swimmers inside the upstream mouth travel to the matching offset downstream. The transfer takes one simulation step and starts a 100-tick cooldown. This is a simplified connection with no simulated tunnel. Every eight ticks, equal volumes in the two central pairs of water cells exchange up to 16% of their oxygen, nutrients, algae and debris. Each exchange conserves the total of each tracer.
+
+A traveler keeps its identity, family, body, pregnancy, brain and social associations. Old place estimates stay in a separate list while away. Swimmers keep estimating their displacement through the water, but only correct and recall places on the current side. The crossing switches the active list. The controller gets no basin label, tidal clock or global coordinates. This memory switch is programmed. A round trip alone says nothing about learned navigation.
+
+### Do more survive with an open passage?
+
+Twelve seeds, each run open and closed with the same two groups of 54 deep founders, predators enabled, for 3,000 ticks. These are totals over all seeds.
+
+| Passage | Reef to Sound | Sound to Reef | Return trips | Alive on day 30 | Living across from founding family |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Open | 132 | 98 | 38 | 399 | 87 |
+| Closed | 0 | 0 | 0 | 448 | 0 |
+
+187 distinct swimmers crossed. Predators made 19 of the 230 trips. A return trip counts each crossing back to a swimmer’s birth basin. The last column includes descendants born abroad. The open pair had more survivors on 5 of 12 seeds. This comparison changes local currents, tracer exchange and migration together, so it cannot identify the cause of the population difference.
+
+Run `node passage.cjs` to check identity, gestation, empty basins, mixing, memory, upgrades and save replay. Run `node passage-study.cjs > passage-results.json` to reproduce the paired runs.
 
 ## The Remembered Reef · v24
 
 **[See the swimmers up close](https://ssullivan.github.io/colony/#portrait)** · **[Explore place memory](https://ssullivan.github.io/colony/#reef)** · **[All 36 runs](places-results.json)**
 
-Can a swimmer find its way back after a current carries it off course? The default **Combined · remembered reef** pond adds place memory to the social brain, breathing body and hybrid networks.
+Can a swimmer find its way back after a current carries it off course? The **v24 · remembered reef** pond adds place memory to the social brain, breathing body and hybrid networks.
 
 - In **Inspect**, choose **Close-up** to follow one swimmer. Drag to rotate the view, use the arrows to change swimmers, and choose **Show habitat** to return. The pond keeps running at the selected speed. Pause for a closer look.
 - In **Place memory**, select an earlier meal or a place where breathing became easier. The arrow faces forward. A wide halo means a less certain estimate. Shift the estimate sideways to try a landmark correction. The red ring marks the uncorrected estimate. The panel pauses the live pond.

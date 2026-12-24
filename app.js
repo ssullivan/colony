@@ -1,15 +1,26 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
 const names=['Speed','Sight','Agility']
+let strait=null
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 function save(){
  if(!p)return
  p.paused=paused;p.speed=speed
- PondStorage.write(p,$('status'))
+ PondStorage.write(strait||p,$('status'))
+}
+function inhabited(){
+ return strait?strait.basins.some(b=>b.cells.length):!!p.cells.length
+}
+function focusBasin(i,animal=null){
+ strait.focus=i
+ p=strait.basins[i]
+ selected=animal;compared=null
+ sync()
 }
 function configureColumn(mode){
  if(!p.column)return
- const forest=mode==='combined'||mode.endsWith('24')
+ const tidal=mode==='combined'||mode==='closed25'
+ const forest=tidal||mode.endsWith('24')
  const living=forest||mode.endsWith('23')
  const competition=mode.startsWith('competition')
  if(living||competition||['v22','anonymous','v21','language'].includes(mode))Language.enable(p)
@@ -20,16 +31,18 @@ function configureColumn(mode){
   Body.enable(p)
   Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
   if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
+  if(tidal&&!strait)strait=Passage.connect(p,mode==='combined')
  }
 }
 function currentSystem(){
+ if(strait)return strait.open?'combined':'closed25'
  if(p.outcomes){
   const version=p.navigation?'24':'23'
   if(p.integrated.mode==='competition')return 'competition'+version
   if(p.social.mode==='anonymous')return 'anonymous'+version
   if(p.outcomes.policy!=='selective')return p.outcomes.policy+version
   if(!p.navigation)return 'v23'
-  return p.navigation.mode==='landmarks'?'combined':p.navigation.mode+'24'
+  return p.navigation.mode==='landmarks'?'v24':p.navigation.mode+'24'
  }
  if(p.integrated?.mode==='competition')return p.social?'competition22':'competition'
  if(p.social)return p.social.mode==='individual'?'v22':'anonymous'
@@ -76,8 +89,10 @@ for(const button of $('pulses').children){
  }
 }
 $('predation').onchange=()=>{
- setPredation(p,$('predation').checked)
- for(const c of p.cells)c.track=null
+ for(const basin of strait?.basins||[p]){
+  setPredation(basin,$('predation').checked)
+  for(const c of basin.cells)c.track=null
+ }
  update();render();save()
 }
 $('findHunter').onclick=()=>{
@@ -94,7 +109,7 @@ $('evolve').onchange=()=>{p.evolve=$('evolve').checked;save()}
 $('cost').onchange=()=>{p.cost=+$('cost').value;update();render();save()}
 $('findDeep').onclick=()=>{
  if(!p.architecture){
-  introduce(p,'mixed')
+  for(const q of strait?.basins||[p])introduce(q,'mixed')
   compared=null
   sync()
   save()
@@ -123,8 +138,8 @@ function sync(){
  $('supply').value=p.supply
  $('rate').textContent=p.supply+'%'
  $('play').textContent=paused?'▶  Run':'Ⅱ  Pause'
- $('play').disabled=!p.cells.length
- if(!p.cells.length)$('play').textContent='Extinct'
+ $('play').disabled=!inhabited()
+ if(!inhabited())$('play').textContent='Extinct'
 }
 const bg=document.createElement('canvas')
 bg.width=W;bg.height=H
@@ -395,7 +410,7 @@ function update(){
  })
  chart()
  if(!p.cells.length){
-  $('hint').textContent='Extinct · Restart to begin again'
+  $('hint').textContent=inhabited()?'Empty basin · Migrants can arrive':'Extinct · Restart to begin again'
   sync()
  }else $('hint').textContent=selected?'#'+selected.id+' · Gen '+selected.gen+' · '+Math.ceil(selected.e)+' energy':'Tap water to feed · Select a swimmer'
 }
@@ -438,12 +453,12 @@ $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 $('reset').onclick=()=>{
- $('newseed').value=p.seed
+ $('newseed').value=strait?.basins[0].seed??p.seed
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('withHunters').checked=!p.column||!!p.predation
- $('founders').value=p.architecture||'mixed'
+ $('founders').value=p.architecture||(p.column?'classic':'mixed')
  $('restart').showModal()
 }
 $('shuffle').onclick=()=>$('newseed').value=Math.random().toString(36).slice(2,9)
@@ -451,6 +466,7 @@ $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
  const regime=$('regime').value||null
+ strait=null
  p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
  configureColumn($('system21').value)
@@ -462,13 +478,21 @@ $('newpond').onsubmit=e=>{
 function loop(now){
  const dt=Math.min(200,now-previous)
  previous=now
- if(!paused&&p.cells.length&&!document.hidden&&!document.querySelector('dialog[open]')){
+ if(!paused&&inhabited()&&!document.hidden&&!document.querySelector('dialog[open]')){
   remainder+=dt*speed
   if(remainder>=50){
-   while(remainder>=50){step(p);remainder-=50}
-   if((selected&&!p.cells.includes(selected))||now-lastUI>=150||!p.cells.length){update();lastUI=now}
+   while(remainder>=50){
+    if(strait)Passage.advance(strait)
+    else step(p)
+    remainder-=50
+   }
+   if(strait&&selected&&strait.basins[1-strait.focus].cells.includes(selected)){
+    focusBasin(1-strait.focus,selected)
+    lastUI=-Infinity
+   }
+   if((selected&&!p.cells.includes(selected))||now-lastUI>=150||!inhabited()){update();lastUI=now}
    render()
-   if(now-lastSave>5000||!p.cells.length){save();lastSave=now}
+   if(now-lastSave>5000||!inhabited()){save();lastSave=now}
   }
  }
  requestAnimationFrame(loop)
@@ -480,7 +504,11 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',save)
 async function startColony(){
  const saved=await PondStorage.read()
- if(saved)p=initializeBrains(saved)
+ if(saved?.basins){
+  strait=saved
+  for(const basin of strait.basins)initializeBrains(basin)
+  p=strait.basins[strait.focus]
+ }else if(saved)p=initializeBrains(saved)
  else{
   p=pond('delta',true,'deep','column',true,true)
   setPredation(p,true)

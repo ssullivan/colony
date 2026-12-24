@@ -147,3 +147,23 @@ body:not([data-view=experiment]){overflow:hidden;background:#03141e}
  #portrait24,#unfollow{padding:6px 9px;font-size:12px}
  #portraitInfo24{bottom:65px;font-size:12px}
 }
+#flow25{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#basins25{position:absolute;right:3.4vw;top:92px}
+#basins25 button{color:#edfffa;border:0;font:14px Arial;padding:8px 13px}
+#basins25 button:hover{background:#ffffff29}
+#basins25 [aria-pressed=true],#basins25 [aria-pressed=true]:hover{background:#cdf4d6;color:#092e35}
+#basins25 #tide25{color:#ffdc96;width:78px;font-size:13px}
+#basins25[hidden],#viewport.portrait #basins25{display:none}
+@media(max-width:1020px){
+ #basins25{left:3.4vw;top:142px;right:auto}
+ #basins25 button{font-size:12px;padding:7px 10px}
+}
+@media(max-width:700px){
+ #basins25{left:4vw;top:154px}
+}
+@media(max-height:540px){
+ #basins25{top:75px}
+}
+@media(max-height:540px) and (max-width:1020px){
+ #basins25{top:118px}
+}

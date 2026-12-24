@@ -20,6 +20,7 @@ function setupDeck(){
   activate(document.querySelectorAll('[data-speed]'),'speed',String(speed))
   activate($('modes').children,'mode',mode)
   activate($('cameras').children,'view',camera)
+  PassageView.sync()
   $('portrait24').setAttribute('aria-pressed',portrait)
   $('portrait24').textContent=portrait?'Show habitat':'Close-up'
   $('portraitInfo24').hidden=!portrait
@@ -99,6 +100,7 @@ function setupDeck(){
   pose=portrait&&selected?portraitPose(width,height,selected):
    cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
   renderer.paint(p,pose,ratio,selected)
+  PassageView.draw(p,pose,w,h,ratio,portrait)
   if(portrait&&selected){
    $('waves21').hidden=true
    $('lock').hidden=true
@@ -234,9 +236,10 @@ function setupDeck(){
   if(!p.column)return
   if(!p.cells.length&&inspecting())switchTo('observe')
   $('modes').children[1].disabled=!p.cells.length
+  PassageView.status()
   $('liveDay').textContent='Day '+Math.floor(p.t/100)
   $('population').textContent=p.cells.length+' alive'
-  $('tip').textContent=!p.cells.length?'Extinct · Open Experiment to restart':inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':'Select a swimmer  ·  Drag to orbit  ·  Tap water to feed'
+  $('tip').textContent=!p.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':'Select a swimmer  ·  Drag to orbit  ·  Tap water to feed'
   const hunters=p.predation?p.cells.filter(c=>c.hunter).length:0
   $('huntToggle').setAttribute('aria-pressed',!!p.predation)
   $('huntToggle').textContent=p.predation?'Predators · '+hunters:'Predators off'
@@ -333,5 +336,5 @@ function setupDeck(){
  }
  new ResizeObserver(()=>draw()).observe(viewport)
  reset()
- return {sync,showing,inspecting,draw,reset,details,update:updateDeck}
+ return {sync,showing,inspecting,draw,reset,navigate,details,update:updateDeck}
 }

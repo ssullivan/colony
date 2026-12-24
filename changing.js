@@ -14,7 +14,7 @@ const Changing=(()=>{
   const tide=all||p.regime==='bloom',diet=all||p.regime==='diet'||!!p.regions
   const phase=p.t%400,cycle=Math.floor(p.t/400)
   const light=(all||p.regions||p.regime==='night') ? .6+.4*Math.cos(phase*Math.PI/200):1
-  return {light,diet,values:diet?(Math.floor(p.t/500)%2?[22,-6,38]:[22,38,-6]):[23],
+  return {light:light*(p.basin?.sun??1),diet,values:diet?(Math.floor(p.t/500)%2?[22,-6,38]:[22,38,-6]):[23],
    patch:tide?(cycle+1)%4:-1,phase,flash:tide&&phase<50,bloom:tide&&phase>=100&&phase<180}
  }
  function range(p,c){

@@ -1,0 +1,626 @@
+[
+  {
+    "seed": "delta",
+    "open": true,
+    "traffic": [
+      11,
+      7
+    ],
+    "returns": 4,
+    "travelers": 14,
+    "hunters": 1,
+    "exposure": 197114,
+    "distress": 9274,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 29,
+        "births": 103,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 24,
+        "births": 152,
+        "foreignLineage": 18
+      }
+    ]
+  },
+  {
+    "seed": "delta",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 183395,
+    "distress": 6934,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 20,
+        "births": 117,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 6,
+        "births": 89,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "shelf",
+    "open": true,
+    "traffic": [
+      4,
+      6
+    ],
+    "returns": 3,
+    "travelers": 7,
+    "hunters": 6,
+    "exposure": 161528,
+    "distress": 4316,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 6,
+        "births": 67,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 14,
+        "births": 93,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "shelf",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 165068,
+    "distress": 4670,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 1,
+        "births": 83,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 7,
+        "births": 81,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "kelp",
+    "open": true,
+    "traffic": [
+      20,
+      15
+    ],
+    "returns": 4,
+    "travelers": 28,
+    "hunters": 0,
+    "exposure": 181886,
+    "distress": 4630,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 20,
+        "births": 134,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 14,
+        "births": 86,
+        "foreignLineage": 4
+      }
+    ]
+  },
+  {
+    "seed": "kelp",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 236688,
+    "distress": 11048,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 33,
+        "births": 196,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 13,
+        "births": 102,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "tide",
+    "open": true,
+    "traffic": [
+      16,
+      9
+    ],
+    "returns": 4,
+    "travelers": 21,
+    "hunters": 3,
+    "exposure": 195457,
+    "distress": 6570,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 24,
+        "births": 116,
+        "foreignLineage": 11
+      },
+      {
+        "alive": 8,
+        "births": 109,
+        "foreignLineage": 2
+      }
+    ]
+  },
+  {
+    "seed": "tide",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 169330,
+    "distress": 4080,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 31,
+        "births": 125,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 16,
+        "births": 79,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "coral",
+    "open": true,
+    "traffic": [
+      16,
+      9
+    ],
+    "returns": 4,
+    "travelers": 20,
+    "hunters": 0,
+    "exposure": 206321,
+    "distress": 12311,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 19,
+        "births": 93,
+        "foreignLineage": 6
+      },
+      {
+        "alive": 22,
+        "births": 132,
+        "foreignLineage": 4
+      }
+    ]
+  },
+  {
+    "seed": "coral",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 218765,
+    "distress": 15091,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 32,
+        "births": 145,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 4,
+        "births": 97,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "inlet",
+    "open": true,
+    "traffic": [
+      15,
+      5
+    ],
+    "returns": 4,
+    "travelers": 16,
+    "hunters": 2,
+    "exposure": 175678,
+    "distress": 9982,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 20,
+        "births": 116,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 7,
+        "births": 74,
+        "foreignLineage": 6
+      }
+    ]
+  },
+  {
+    "seed": "inlet",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 199171,
+    "distress": 8062,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 16,
+        "births": 137,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 41,
+        "births": 111,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "shoal",
+    "open": true,
+    "traffic": [
+      16,
+      14
+    ],
+    "returns": 2,
+    "travelers": 28,
+    "hunters": 1,
+    "exposure": 278529,
+    "distress": 16075,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 18,
+        "births": 127,
+        "foreignLineage": 5
+      },
+      {
+        "alive": 8,
+        "births": 224,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "shoal",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 274189,
+    "distress": 11015,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 12,
+        "births": 177,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 26,
+        "births": 193,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "mangrove",
+    "open": true,
+    "traffic": [
+      0,
+      2
+    ],
+    "returns": 0,
+    "travelers": 2,
+    "hunters": 0,
+    "exposure": 164318,
+    "distress": 8280,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 16,
+        "births": 80,
+        "foreignLineage": 4
+      },
+      {
+        "alive": 8,
+        "births": 93,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "mangrove",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 163224,
+    "distress": 8660,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 7,
+        "births": 59,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 8,
+        "births": 108,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "seagrass",
+    "open": true,
+    "traffic": [
+      9,
+      11
+    ],
+    "returns": 5,
+    "travelers": 14,
+    "hunters": 5,
+    "exposure": 207409,
+    "distress": 7425,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 22,
+        "births": 140,
+        "foreignLineage": 6
+      },
+      {
+        "alive": 6,
+        "births": 93,
+        "foreignLineage": 5
+      }
+    ]
+  },
+  {
+    "seed": "seagrass",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 193525,
+    "distress": 5595,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 14,
+        "births": 108,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 21,
+        "births": 107,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "atoll",
+    "open": true,
+    "traffic": [
+      15,
+      12
+    ],
+    "returns": 4,
+    "travelers": 23,
+    "hunters": 1,
+    "exposure": 288783,
+    "distress": 19121,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 21,
+        "births": 100,
+        "foreignLineage": 12
+      },
+      {
+        "alive": 42,
+        "births": 268,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "atoll",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 249711,
+    "distress": 12215,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 24,
+        "births": 84,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 26,
+        "births": 219,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "brine",
+    "open": true,
+    "traffic": [
+      5,
+      6
+    ],
+    "returns": 3,
+    "travelers": 8,
+    "hunters": 0,
+    "exposure": 203168,
+    "distress": 12460,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 13,
+        "births": 76,
+        "foreignLineage": 3
+      },
+      {
+        "alive": 28,
+        "births": 162,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "brine",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 232222,
+    "distress": 15919,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 31,
+        "births": 155,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 24,
+        "births": 135,
+        "foreignLineage": 0
+      }
+    ]
+  },
+  {
+    "seed": "lagoon",
+    "open": true,
+    "traffic": [
+      5,
+      2
+    ],
+    "returns": 1,
+    "travelers": 6,
+    "hunters": 0,
+    "exposure": 118530,
+    "distress": 3853,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 4,
+        "births": 59,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 6,
+        "births": 59,
+        "foreignLineage": 1
+      }
+    ]
+  },
+  {
+    "seed": "lagoon",
+    "open": false,
+    "traffic": [
+      0,
+      0
+    ],
+    "returns": 0,
+    "travelers": 0,
+    "hunters": 0,
+    "exposure": 220075,
+    "distress": 14009,
+    "empty": 0,
+    "residents": [
+      {
+        "alive": 21,
+        "births": 132,
+        "foreignLineage": 0
+      },
+      {
+        "alive": 14,
+        "births": 173,
+        "foreignLineage": 0
+      }
+    ]
+  }
+]

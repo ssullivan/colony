@@ -74,6 +74,15 @@ const Habitat=(()=>{
  function drift(p,o,pad,dx=0,dy=0){
   const {x,y}=o, tile=tiles[index(x,y)]
   if(p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
+  if(p.basin?.flow&&p.currents){
+   const mouth=p.basin
+   const u=mouth.x-x,v=mouth.y-y,w=(mouth.z-o.z)*1.55
+   const r=Math.hypot(u,v,w)
+   if(r<148){
+    const pull=mouth.flow*1.6*(1-r/148)/Math.max(22,r)
+    dx+=pull*u;dy+=pull*v
+   }
+  }
   o.x=(x+dx+(p.currents?tile.u:0)+width)%width
   o.y=(y+dy+(p.currents?tile.v:0)+height)%height
   if(!(o.z<120))resolve(o,pad,x,y)

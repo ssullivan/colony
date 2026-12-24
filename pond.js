@@ -24,16 +24,17 @@ const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime,adapt=false){
+function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime,adapt=false,basin=null){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
+ if(basin)p.basin=basin
  if(adaptive)Object.assign(p,{attention:true,reinforce:true,forecast:true})
  world.initialize(p)
  for(let i=0;i<100;i++)sprout(p)
  for(let i=0;i<54;i++){
   const traits=Array.from({length:3},()=>.08+.84*random(p))
-  hatch(p,random(p)*W,random(p)*H,traits,i,0,52+random(p)*42)
+  hatch(p,random(p)*W,random(p)*H,traits,i+(basin?54:0),0,52+random(p)*42)
  }
  initializeBrains(p)
  if(variants){p.variants=true;p.cohorts={}}
@@ -77,7 +78,10 @@ function sprout(p,patch=0){
 }
 
 function hatch(p,x,y,g,family,gen,e){
- const child={x,y,g,family,gen,e,id:++p.births,age:0,a:random(p)*TAU}
+ p.births++
+ const id=p.basin?p.basin.nextId:p.births
+ if(p.basin)p.basin.nextId+=2
+ const child={x,y,g,family,gen,e,id,age:0,a:random(p)*TAU}
  world.relocate(child,7)
  child.memory=[0,0,0,0,0]
  p.cells.push(child)
@@ -151,7 +155,7 @@ function genetics(p){
  return ()=>{p.geneState=(Math.imul(p.geneState,1664525)+1013904223)>>>0;return p.geneState/4294967296}
 }
 function introduce(p,architecture){
- if(p.architecture||!p.cells.length)return
+ if(p.architecture||(!p.cells.length&&!p.basin))return
  p.architecture=architecture
  p.geneState=p.state
  p.evolve=true
@@ -388,7 +392,7 @@ function calibrate(c){
 }
 
 function step(p){
- if(!p.cells.length)return
+ if(!p.cells.length&&!p.basin)return
  p.t++
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
@@ -554,7 +558,7 @@ function step(p){
  if(p.language)language.finish(p,launches)
  if(p.column)column.deposit(p,deposits)
  else for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
- if(p.t%100===0||!p.cells.length)record(p)
+ if(p.t%100===0||(!p.cells.length&&p.history.at(-1)?.n))record(p)
 }
 
 // Standardized assay. Only the controller changes between swimmers.

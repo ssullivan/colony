@@ -1,0 +1,131 @@
+'use strict'
+
+const PassageView=(()=>{
+ const $=id=>document.getElementById(id)
+ function sync(){
+  $('basins25').hidden=!strait
+  if(!strait)return
+  $('west25').setAttribute('aria-pressed',strait.focus===0)
+  $('east25').setAttribute('aria-pressed',strait.focus===1)
+  status()
+ }
+ function status(){
+  if(!strait)return
+  const flow=strait.basins[0].basin.flow
+  $('tide25').textContent=!strait.open?'Closed':Math.abs(flow)<.35?'Slack':flow>0?'Tide →':'← Tide'
+ }
+ function draw(pool,pose,w,h,ratio,portrait){
+  const canvas=$('flow25')
+  canvas.hidden=!pool.basin||portrait
+  if(canvas.hidden)return
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const g=canvas.getContext('2d'),m=pool.basin
+  g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w/ratio,h/ratio)
+  const active=Math.abs(m.flow)>=.35
+  const color=active?(m.flow>0?'#ffe595':'#9efcff'):'#d6f6ed'
+  const point=(angle,r,z)=>pose.project({x:m.x+r*Math.cos(angle),y:m.y+r*Math.sin(angle),z:m.z+z})
+  function path(points){
+   g.beginPath()
+   for(const pt of points)g.lineTo(pt.x,pt.y)
+   g.stroke()
+  }
+  g.strokeStyle=g.fillStyle=color
+  g.globalAlpha=active ? .54:.23
+  g.setLineDash([4,5])
+  // Trace the same cylindrical volume in the side, overhead and orbit cameras.
+  for(const z of [-Passage.halfDepth,Passage.halfDepth])
+   path(Array.from({length:65},(_,k)=>point(k*Math.PI/32,Passage.radius,z)))
+  for(const s of [-1,1]){
+   const a=Math.atan2(pose.right[1],pose.right[0])
+   path([-1,1].map(d=>point(a,s*Passage.radius,d*Passage.halfDepth)))
+  }
+  if(!active)return
+  g.setLineDash([])
+  g.lineWidth=1.6
+  const center=pose.project(m)
+  const halo=g.createRadialGradient(center.x,center.y,0,center.x,center.y,Math.max(1,pose.sx*116))
+  halo.addColorStop(0,color+'55');halo.addColorStop(1,color+'00')
+  g.fillStyle=halo;g.fillRect(0,0,w/ratio,h/ratio)
+  for(let i=0;i<44;i++){
+   const u=(i*.618+pool.t/80)%1
+   const r=m.flow>0?121-91*u:30+91*u
+   const angle=i*2.4,z=32*Math.sin(i*1.7)
+   g.globalAlpha=Math.abs(m.flow)*Math.sin(u*Math.PI)
+   path([point(angle,r,z),point(angle,r+9,z)])
+  }
+ }
+ function visit(i,animal){
+  if($('languageLab').open)$('languageLab').close()
+  focusBasin(i,animal)
+  deck.navigate(animal?'inspect':'observe')
+  save()
+ }
+ const count=(n,word)=>n+' '+word+(n===1?'':'s')
+ function map(pool,i){
+  const m=pool.basin,button=document.createElement('button')
+  const canvas=document.createElement('canvas')
+  canvas.width=960;canvas.height=720
+  const g=canvas.getContext('2d')
+  const bg=g.createLinearGradient(0,0,950,710)
+  bg.addColorStop(0,i?'#245260':'#1c615e');bg.addColorStop(1,'#071d30')
+  g.fillStyle=bg;g.fillRect(0,0,960,720)
+  function dot(o,r,color,outline){
+   g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2)
+   g.fillStyle=color;g.fill()
+   if(outline){g.lineWidth=4;g.strokeStyle=outline;g.stroke()}
+  }
+  for(const bed of pool.forest.beds)dot(bed,bed.radius,'#a4e59c21','#bde87753')
+  for(const [x,y,r] of Habitat.rocks)dot({x,y},r,'#06152a88')
+  dot(m,Passage.radius,'#ffd78a33','#ffe595')
+  for(const c of pool.cells)dot(c,c.trips?13:9,pool.predation&&c.hunter?'#ff946d':'#c5ffee',c.trips?'#ffe595':null)
+  const title=document.createElement('strong')
+  title.textContent=m.name+' ↗'
+  button.append(canvas,title,pool.cells.length+' alive · '+count(pool.cells.filter(c=>c.trips).length,'traveler'))
+  button.setAttribute('aria-pressed',p===pool)
+  button.onclick=()=>visit(i)
+  return button
+ }
+ function refresh(){
+  $('start25').hidden=!!strait;$('living25').hidden=!strait
+  if(!strait){
+   $('old25').textContent=p.column?'Keep the current population and add a second basin with 54 founders. This also enables the combined brain and place memory where missing.':'Set up a water column to connect two basins.'
+   $('add25').hidden=!p.column
+   return
+  }
+  const w=strait,[a,b]=w.basins,flow=a.basin.flow
+  const slack=Math.abs(flow)<.35
+  $('heading25').textContent=!w.open?'Passage closed':slack?'Slack water':flow>0?'Reef → Sound':'Sound → Reef'
+  $('gate25').textContent=w.open?'Close passage':'Open passage'
+  $('charts25').replaceChildren(map(a,0),map(b,1))
+  $('forecast25').textContent='Choose a basin to visit. Coral dots are predators. Gold rings mark travelers and the passage. '+(w.open?'Flow is at '+Math.round(Math.abs(flow)*100)+'% of peak.':'The two basins are isolated.')
+  $('totals25').textContent=count(w.travelers,'traveler')+' · '+w.traffic[0]+' to the sound · '+w.traffic[1]+' to the reef · '+
+   count(w.returns,'return trip')+' · '+count(w.hunters,'predator crossing')
+  const log=$('events25')
+  log.replaceChildren()
+  if(!w.events.length)log.textContent='No crossings yet. Try 16× to watch the tide turn.'
+  for(const e of w.events){
+   const row=document.createElement('div')
+   row.className='row'
+   row.textContent='Day '+(e.t/100).toFixed(2)+' · #'+e.id+(e.hunter?' hunter':' grazer')+' → '+w.basins[1-e.from].basin.name+' · '+Math.round(e.z)+' m'
+   const i=w.basins.findIndex(q=>q.cells.some(c=>c.id===e.id))
+   if(i>=0){
+    const follow=document.createElement('button')
+    follow.textContent='Follow #'+e.id
+    follow.onclick=()=>visit(i,w.basins[i].cells.find(c=>c.id===e.id))
+    row.append(follow)
+   }
+   log.append(row)
+  }
+ }
+ function start(reload){
+  $('west25').onclick=()=>visit(0)
+  $('east25').onclick=()=>visit(1)
+  $('add25').onclick=()=>{configureColumn('combined');sync();reload();render();save()}
+  $('gate25').onclick=()=>{
+   strait.open=!strait.open
+   Passage.tide(strait)
+   sync();refresh();render();save()
+  }
+ }
+ return {sync,status,draw,start,refresh}
+})()

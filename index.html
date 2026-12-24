@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Remembered Reef</title>
+<title>Colony · The Tidal Passage</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=24">
-<link rel="stylesheet" href="language.css?v=24">
+<link rel="stylesheet" href="column.css?v=25">
+<link rel="stylesheet" href="language.css?v=25">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -18,13 +18,18 @@
 <div id="viewer" hidden>
 <div id="viewport">
 <canvas id="ocean" aria-label="The water column. Pick a swimmer to inspect it, tap open water to feed or drag to orbit."></canvas>
+<canvas id="flow25" aria-hidden="true"></canvas>
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>24 &nbsp; / &nbsp; The Remembered Reef</small><h1>Can they find<br><em>their way back?</em></h1><button class="listen21 placeLink">Explore memories →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>25 &nbsp; / &nbsp; The Tidal Passage</small><h1>Who crosses<br><em>with the tide?</em></h1><button class="listen21 tideLink">Track migrations →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
+<div id="basins25" class="glass" hidden>
+<button id="west25" aria-pressed="true">Sunlit Reef</button>
+<button id="tide25" class="listen21 tideLink" aria-label="Tidal passage and migrations"></button>
+<button id="east25" aria-pressed="false">Shaded Sound</button></div>
 <div id="viewTools">
 <div id="runTools" class="glass"><button id="toggleTime" aria-label="Pause simulation">Ⅱ</button><button data-speed="1">1×</button><button data-speed="4">4×</button><button data-speed="16">16×</button></div>
 <div id="cameras" class="glass" role="group" aria-label="Camera">
@@ -61,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary placeLink">The Remembered Reef · Memory and senses ↗</button>
+<button id="openLanguage" class="listen21 primary tideLink">The Tidal Passage · Migration and memory ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -381,14 +386,35 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 24</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Remembered <em>Reef</em></h2>
+<div class="row"><small id="version21">Colony · 25</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Tidal <em>Passage</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="tides25">Migration</button>
 <button data-page="places24">Place memory</button>
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="tides25" hidden>
+<div id="start25"><p id="old25"></p><button id="add25" class="primary">Connect to Shaded Sound</button></div>
+<div id="living25" hidden>
+<div class="row"><h3 id="heading25"></h3><button id="gate25"></button></div>
+<div id="charts25"></div>
+<p id="forecast25"></p>
+<h3>Crossing log</h3>
+<p id="totals25"></p>
+<div id="events25"></div>
+<details><summary>How the passage works</summary>
+<p>A five-day tide pulls swimmers toward the bright ring in one basin and pushes them away in the other. The flow reverses every 2½ days. Swimmers can cross between 24 and 96 m once the current reaches 35% of its peak. Each crossing starts a one-day wait before the next.</p>
+<p>The basins exchange oxygen, nutrients, algae and debris. Closing the passage stops that exchange, the local tidal current and migration. Both ecosystems keep running. Predators switch on or off together. Food supply and other experiments apply to the basin you’re viewing. Lab previews simulate a single basin in isolation.</p>
+<p>Travelers keep their brain, pregnancies and social memories. They keep estimating the direction of old meals as they swim. Crossing switches which memories they can recall. The brain never receives a map, a basin number or the time of the tide.</p>
+</details>
+</div>
+<details id="study25"><summary>Does opening the passage help the population?</summary>
+<p>Across 12 seeds, 187 swimmers made 230 crossings in 30 days. Predators made 19 of those trips. At the end, 87 of 399 survivors lived across the passage from their founding family.</p>
+<p>Closed pairs finished with 448 survivors. Open pairs finished ahead on 5 of 12 seeds. Opening the gate changes both water exchange and migration, so this comparison can’t isolate either effect. A return trip can happen by drift alone.</p>
+<a href="passage-results.json">See all 24 runs ↗</a></details>
 </div>
 <div id="places24" hidden>
 <div id="start24"><p id="old24"></p><button id="add24" class="primary">Add kelp and place memory</button></div>
@@ -590,14 +616,14 @@
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
-<p><strong>The Remembered Reef.</strong> Select a swimmer and choose Close-up to follow its body and gill motion. Drag to rotate the view or choose Show habitat to return. Look for green ribbons, amber fans and turquoise pearls. Kelp slows swimmers, limits sight and shelters grazers. Its growth and respiration change oxygen in the surrounding water. Place memory shows estimates of earlier meals and easier breathing. Use the drift slider to test the same memory with and without a visible landmark.</p>
+<p><strong>The Tidal Passage.</strong> Select a swimmer and choose Close-up to follow its body and gill motion. Drag to rotate the view or choose Show habitat to return. Look for green ribbons, amber fans and turquoise pearls. Kelp slows swimmers, limits sight and shelters grazers. Its growth and respiration change oxygen in the surrounding water. Place memory shows estimates of earlier meals and easier breathing. Use the drift slider to test the same memory with and without a visible landmark.</p>
 <p><strong>The Breathing Sea.</strong> Open Body senses to change the pressure and oxygen around a copy of a swimmer. The fins and tail follow effort, gill covers pump faster as breathing gets harder, and a red glow marks severe distress. In the new water column, swimmers coast, turn against drag and can be carried by currents.</p>
 <p><strong>The Social Brain.</strong> Choose Social memory to inspect a swimmer’s last eight callers and test how identity changes its response. Existing water columns can add social memory in place. Fresh water columns start with the deep and hybrid controllers working together. Sleep, dreams, calibration and evolving trust run in the same body. Signals opens a paused snapshot to test what a receiver would do. Under Restart you can isolate the new systems or let six memory architectures compete.</p>
 <p>Three additional chemical trails, acoustic pulses and colored flashes have no preset meanings. Sound is simulated silently. Expanding amber rings mark acoustic pulses. Blue, green and violet flares mark light. The original alarm reflex is separate.</p>
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
-<p><strong>Selection.</strong> The 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
+<p><strong>Selection.</strong> Each basin’s 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
 <p>Older ponds keep their residents, inherited weights and history. To try adaptive control on an existing pond, turn on Attention, Forecast and Reward under the water.</p>
@@ -612,7 +638,9 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · remembered reef</option>
+<option value="combined">Combined · tidal passage</option>
+<option value="closed25">Twin basins · closed passage</option>
+<option value="v24">v24 · remembered reef</option>
 <option value="motion24">Reef · motion alone</option><option value="none24">Reef · no return guidance</option>
 <option value="split24">Reef · always use forecasts</option><option value="score24">Reef · v22 social policy</option>
 <option value="anonymous24">Reef · anonymous callers</option><option value="competition24">Reef · six memory types</option>
@@ -627,20 +655,20 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=16"></script>
+<script src="habitat.js?v=25"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=24"></script>
-<script src="places.js?v=24"></script>
-<script src="regions.js?v=24"></script>
-<script src="sea.js?v=24"></script>
-<script src="body.js?v=24"></script>
-<script src="column.js?v=24"></script>
+<script src="kelp.js?v=25"></script>
+<script src="places.js?v=25"></script>
+<script src="regions.js?v=25"></script>
+<script src="sea.js?v=25"></script>
+<script src="body.js?v=25"></script>
+<script src="column.js?v=25"></script>
 <script src="cognition.js?v=16"></script>
-<script src="changing.js?v=23"></script>
+<script src="changing.js?v=25"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=24"></script>
+<script src="arms.js?v=25"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -648,10 +676,12 @@
 <script src="temporal.js?v=23"></script>
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
-<script src="language.js?v=24"></script>
-<script src="integrated.js?v=24"></script>
+<script src="language.js?v=25"></script>
+<script src="integrated.js?v=25"></script>
 <script src="pond-storage.js?v=21"></script>
-<script src="pond.js?v=24"></script>
+<script src="pond.js?v=25"></script>
+<script src="passage.js?v=25"></script>
+<script src="passage-ui.js?v=25"></script>
 <script src="neural.js?v=21"></script>
 <script src="water.js?v=21"></script>
 <script src="trials.js?v=16"></script>
@@ -665,12 +695,12 @@
 <script src="reversal-lab.js?v=16"></script>
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
-<script src="biomes.js?v=24"></script>
-<script src="aquarium.js?v=24"></script>
-<script src="deck.js?v=24"></script>
-<script src="places-ui.js?v=24"></script>
+<script src="biomes.js?v=25"></script>
+<script src="aquarium.js?v=25"></script>
+<script src="deck.js?v=25"></script>
+<script src="places-ui.js?v=25"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="language-ui.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="language-ui.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </html>

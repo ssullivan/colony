@@ -93,7 +93,7 @@ const Places=(()=>{
  function update(p,c,a,heading){
   const m=c.places,b=c.body,sys=p.navigation
   if(!p.memory||!p.routes){
-   m.records.length=0;m.relief=false
+   m.records.length=0;m.relief=false;delete m.away
    return
   }
   const awake=!c.temporal.asleep,learning=awake&&p.reinforce&&!p.frozen
@@ -131,7 +131,14 @@ const Places=(()=>{
   }
   const cos=Math.cos(c.a),sin=Math.sin(c.a)
   const yaw=Math.atan2(Math.sin(c.a-heading),Math.cos(c.a-heading))
-  integrate(m,yaw,b.vx*cos+b.vy*sin,b.vy*cos-b.vx*sin)
+  const forward=b.vx*cos+b.vy*sin,lateral=b.vy*cos-b.vx*sin
+  integrate(m,yaw,forward,lateral)
+  // The mouths have matching orientation and offsets. Keep dead reckoning
+  // on both sides, but compare landmarks only with memories on this side.
+  if(m.away?.length){
+   while(m.away.length&&p.t-m.away.at(-1).at>life)m.away.pop()
+   integrate({records:m.away},yaw,forward,lateral)
+  }
   m.travel+=Math.hypot(b.vx,b.vy)
  }
  return {limit,life,enable,hatch,locate,recall,guide,remember,integrate,update}

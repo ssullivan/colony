@@ -78,7 +78,7 @@ function makeAquarium(canvas){
  void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`,`
  precision highp float;
  varying vec2 uv;
- uniform float time,sun,tilt;
+ uniform float time,sun,tilt,shade;
  float wave(vec2 p){
    return sin(p.x*13.+sin(p.y*17.+time)*2.+time)+sin(p.x*32.-p.y*19.+time*.6)+.7*sin(p.x*55.+p.y*41.-time);
  }
@@ -95,6 +95,7 @@ function makeAquarium(canvas){
   col+=vec3(.10,.33,.29)*window*exp(-d*2.)*(.72+ray*.67);
   col+=vec3(.25,.41,.32)*top*(.65+.23*glint+.4*window);
   col+=vec3(.33,.42,.29)*top*pow(max(0.,glint*.36),4.);
+  col=mix(col,vec3(col.r*.84+col.g*.08,col.g*.68,col.b*1.14),shade);
   col*=.5+.5*sun;
   for(int i=0;i<3;i++){
    float j=float(i);
@@ -508,6 +509,7 @@ function makeAquarium(canvas){
   gl.bindBuffer(gl.ARRAY_BUFFER,quad)
   attribute(sky,'position',2,0,0)
   gl.uniform1f(uni(sky,'time'),time);gl.uniform1f(uni(sky,'sun'),sun)
+  gl.uniform1f(uni(sky,'shade'),pool.basin?.i||0)
   gl.uniform1f(uni(sky,'tilt'),-pose.near[2])
   gl.drawArrays(gl.TRIANGLES,0,3)
   gl.useProgram(geo)
@@ -609,7 +611,8 @@ function simpleAquarium(canvas){
   const w=canvas.width/ratio,h=canvas.height/ratio
   g.setTransform(ratio,0,0,ratio,0,0)
   const bg=g.createLinearGradient(0,0,0,h)
-  bg.addColorStop(0,'#39918e');bg.addColorStop(.44,'#0b4253');bg.addColorStop(1,'#031322')
+  const shade=pool.basin?.i
+  bg.addColorStop(0,shade?'#336494':'#39918e');bg.addColorStop(.44,shade?'#102e55':'#0b4253');bg.addColorStop(1,'#031322')
   g.fillStyle=bg;g.fillRect(0,0,w,h)
   const dot=(o,size,col)=>{
    const {x,y}=pose.project(o)
