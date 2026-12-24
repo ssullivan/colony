@@ -936,13 +936,13 @@ function makeAquarium(canvas){
     }
    }
    for(const f of pool.food){
-    const col=f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
+    const col=f.pod?[.38,.91,1]:f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
     if(f.sifted!=null)vertex(glows,xyz,[.86,.46,.06],43)
     if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
      const pos=pose.project(f)
      if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
-     Forage.visit(f.kind,pose.sx>2.35,Forage.phase(pool,f),...xyz,(a,b,c,tint,s)=>tri(moving,a,b,c,tint,s))
+     Forage.visit(f.kind,pose.sx>2.35,Forage.phase(pool,f),...xyz,(a,b,c,tint,s)=>tri(moving,a,b,c,tint,s),f.pod)
     }else vertex(pts,xyz,col,f.bud!=null?6.5:4.3)
     vertex(glows,xyz,mul(col,.48),f.bud!=null?29:22)
    }
@@ -1081,8 +1081,8 @@ function simpleAquarium(canvas){
    for(const f of pool.food)if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
     const pos=pose.project(f)
     if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)
-     Forage.paint(g,f.kind,pos.x,pos.y,pose.sx,Forage.phase(pool,f))
-   }else dot(f,f.bud!=null?3.6:2.4,f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+     Forage.paint(g,f.kind,pos.x,pos.y,pose.sx,Forage.phase(pool,f),false,f.pod)
+   }else dot(f,f.bud!=null?3.6:2.4,f.pod?'#6be8ff':f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue

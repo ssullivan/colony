@@ -3,8 +3,53 @@ const WebView=(()=>{
  const $=id=>document.getElementById(id),F=FoodWeb,R=WebReport
  const whole=v=>Math.round(v).toLocaleString('en-US')
  const basins=['Sunlit Reef','Shaded Sound','Amber Reach']
- let rows,trials,loading=false
+ let rows,trials,draws,study,loading=false
  const archived=()=>$('source54').value!=='live'
+ // Compare the same founding body in the two runs. Censor both at
+ // tick 1,000 even when the longer archive contains a later first kill.
+ function twins(){
+  const panel=$('fry55')
+  panel.hidden=!archived()||$('diet54').value!=='fry'||!rows
+  if(panel.hidden)return
+  const index=+$('source54').value,r=rows[index],fish=r.founders,menu=$('fish55')
+  if(menu.dataset.seed!==r.seed){
+   const previous=menu.value
+   menu.replaceChildren()
+   for(const c of fish)menu.add(new Option(Arms.names[c.style]+' #'+c.id,c.id))
+   if(fish.some(c=>String(c.id)===previous))menu.value=previous
+   menu.dataset.seed=r.seed
+  }
+  const c=fish.find(c=>c.id===+menu.value)
+  const meals=c.small===1?'one plankton meal':(c.small||'no')+' plankton meals'
+  const harmful=c.bad===1?'One was harmful. ':c.bad?c.bad+' were harmful. ':''
+  $('story55').textContent='Hunter #'+c.id+' ate '+meals+' before age 180. '+
+   (c.small===1&&c.bad?'It was harmful. ':harmful)+'Both copies could hunt fish as adults.'
+  const x=t=>12+.316*t
+  let svg='<rect x="12" y="21" width="'+(x(180)-12)+'" height="90" rx="4" fill="#24505b"/>'+
+   '<text x="'+x(180)+'" y="14" fill="#b5d9d5" font-size="13">Age 180</text>'+
+   '<text x="290" y="14" fill="#b5d9d5" font-size="13">Tick 1,000</text>'
+  const lines=[]
+  for(const [i,name] of ['Prey only','Plankton first'].entries()){
+   const y=51+i*50,t=c.first[i],end=c.death[i],stop=x(end??1000)
+   svg+='<text x="16" y="'+(y-10)+'" style="text-anchor:start" font-size="14" fill="#e7fffa">'+name+'</text>'+
+    '<path d="M12 '+y+' H328" stroke="#54767e" stroke-dasharray="2 4"/>'+
+    '<path d="M12 '+y+' H'+stop+'" stroke="'+(i?'#8ce6bf':'#9abdd7')+'" stroke-width="5" stroke-linecap="round"/>'
+   if(t!=null)svg+='<circle cx="'+x(t)+'" cy="'+y+'" r="6" fill="#ffcf84" stroke="#102f3c" stroke-width="2"/>'
+   if(end!=null)svg+='<path d="M'+(stop-4)+' '+(y-5)+'l9 10m0 -10l-9 10" stroke="#ff9088" stroke-width="3"/>'
+   const reason={'no sighting':' without seeing eligible prey','no contact':' after seeing prey but never reaching it',
+    'missed strike':' after reaching prey','juvenile':' before maturity'}[c.loss[i]]||''
+   lines.push(name+' · '+(t?'first catch at '+t:'no catch')+(end?', died at '+end+reason:', alive at 1,000')+'.')
+  }
+  $('path55').innerHTML=svg+'<path d="M'+x(180)+' 20V112" stroke="#aad8d5" stroke-dasharray="2 3"/>'
+  $('pair55').textContent=lines.join(' ')+' A gold dot marks a first catch and × marks death.'
+  const counts=f=>[0,1].map(i=>fish.filter(c=>f(c,i)).length).join(' → ')
+  $('cohort55').textContent=r.seed+' · Prey only → Plankton first. Reached age 180 · '+counts((c,i)=>c.energy[i]!=null)+
+   '. Caught fish by tick 1,000 · '+counts((c,i)=>c.first[i]!=null)+'. Alive at tick 1,000 · '+counts((c,i)=>!c.death[i])+'.'
+  const draw=draws[index],old=trials.hunt.data[index]
+  const gap=row=>row.missing[1]==null?'no gap':'first gap at tick '+whole(row.missing[1])
+  $('draw55').textContent='All generations over 100 days. Hunters in the original food draw · '+gap(draw)+
+   '. Prey only · '+gap(old)+'. Plankton first · '+gap(r)+'.'
+ }
  function plot(){
   if(!rows)return
   const archivedSea=archived(),r=rows[archivedSea?+$('source54').value:0]
@@ -37,14 +82,48 @@ const WebView=(()=>{
    ' of their young reached adulthood by this day. The lowest counts over the full run were '+r.min[0]+' grazers and '+r.min[1]+' hunters.'+missing+(missing?' Red marks a first absence.':'')+
    (archivedSea?'':' Select an archived sea above to change this trace.')
  }
+ function pods(b,idx){
+  const demo=archived()?study?.[+$('source54').value]:null
+  const live=!archived()&&b?.web?.pods
+  const panel=$('pods55')
+  panel.hidden=archived()&&$('diet54').value!=='fry'
+  if(panel.hidden)return
+  const animals=live?b.food.filter(f=>f.pod):[]
+  const animal=animals[0]
+  const s=live||demo?.basins[idx]
+  const pod=animal?.pod??{energy:45,heading:.42,phase:0}
+  const g=$('pod55').getContext('2d')
+  g.clearRect(0,0,640,280)
+  Forage.paint(g,0,293,150,38,animal?Forage.phase(b,animal):1.25,true,{...pod,heading:.42})
+  $('phase55').textContent=live?(animal?'Generation '+pod.gen:'No survivors'):'Separate 15-day trial'
+  $('counts55').textContent=s?(live?'Your sea':demo.seed+' · Day 15')+' · '+basins[idx]+'. '+
+   s.founders+' founders, '+whole(s.births)+' births, '+whole(live?animals.length:s.n)+' alive. Grazers ate '+
+   whole(s.grazer)+' and young hunters ate '+whole(s.hunter)+'. '+whole(s.deaths)+' died uneaten.'+
+   (live?'':' This separate trial starts with some plankton replaced by copepods. The ledger below follows the selected diet.') :
+   'Start with up to 16 copepods in each basin. They replace some of the starting plankton.'
+  $('growth55').hidden=!s
+  if(!s)return
+  const stored=live?animals.reduce((v,f)=>v+F.price(f),0):s.energy
+  $('grazing55').textContent=basins[idx]+' · Copepods grazed '+whole(s.grazed)+' units from algae. Survivors hold '+
+   whole(stored)+' units. Other energy passed to fish, waste, remains and heat. The highest generation reached here was '+s.peakGen+'.'
+  $('podTable55').hidden=!demo
+  if(!demo)return
+  $('podRows55').replaceChildren()
+  const start=demo.basins.reduce((n,b)=>n+b.founders,0)
+  for(const [j,[g,h,n]] of [[93,15,start],...demo.history].entries()){
+   const row=$('podRows55').insertRow()
+   for(const value of [j*2.5,n,g,h])row.insertCell().textContent=value
+  }
+ }
  function ledger(){
   const idx=+$('basin54').value,live=!archived(),b=strait?.basins[idx]
+  pods(b,idx)
   const book=live?(b?.web?{...b.web,...F.audit(b)}:null):rows[+$('source54').value].basins[idx]
   const a=book?.pools,values=a?[a.algae+a.plants,a.food,a.fish,a.debris+a.buried]:null
   for(const [i,id] of ['producer54','food54','fishEnergy54','remains54'].entries())$(id).textContent=values?whole(values[i]):'—'
   $('books54').hidden=!book
   $('dietPanel54').hidden=live
-  const name=live?(p.web?.larger?'Larger meals':p.web?.flexible?'Mixed diet':'Prey only'):rows[+$('source54').value].seed
+  const name=live?(p.web?.pods?'Copepods':p.web?.nursery?'Plankton first':p.web?.larger?'Larger meals':p.web?.flexible?'Mixed diet':'Prey only'):rows[+$('source54').value].seed
   $('origin54').textContent=book?name+' · '+basins[idx]+' · Day '+(live?Math.floor(b.t/100):100)+
    '. Numbers show stored energy. The dotted arrow carries minerals.':
    'Your school uses the earlier food rules. Start a new living sea for live accounts, or select an archived sea above.'
@@ -67,6 +146,7 @@ const WebView=(()=>{
   $('recycled54').textContent='Since day zero, '+whole(book.carcasses)+' energy returned as remains, '+whole(book.waste)+
    ' as waste and '+whole(book.expired)+' as uneaten food. Algae funded '+whole(book.spawned)+' new drifting particles.'+
    (live?' The basin recorded '+whole(b.digestion.absorbed)+' net energy absorbed from meals and '+whole(b.births-book.initial)+' births.':'')+
+   (book.nursery?' Juvenile hunters ate '+whole(book.plankton)+' plankton meals.':'')+
    (book.flexible?' Hungry hunters swallowed '+whole(book.incidental)+' particles on contact.':'')
  }
  function select(){
@@ -80,19 +160,22 @@ const WebView=(()=>{
    const feeding=r.feeding?.at(-1)
    const atEnd=rows.filter(row=>row.history.at(-1)[1]>0).length
    const returned=rows.filter(row=>!row.min[1]&&row.history.at(-1)[1]>0).length
-   $('answer54').textContent=({hunt:'With prey alone',cycle:'With contact feeding',larger:'With larger prey meals'})[diet]+
+   $('answer54').textContent=({fry:'With plankton first',hunt:'With prey alone',cycle:'With contact feeding',larger:'With larger prey meals'})[diet]+
     ', '+atEnd+' of 12 seas had hunters on day 100. '+returned+' of those had already lost all hunters at least once. A newborn can switch roles and bring them back.'
    $('comparison54').textContent=r.seed+' had '+whole(births)+' births over 100 days.'+
+    (r.stats?' Juvenile hunters ate '+whole(r.stats.plankton)+' plankton meals and adults made '+whole(r.stats.captures)+' captures.':'')+
     (feeding?' Across both roles, swimmers absorbed '+whole(feeding.absorbed)+' net energy from meals. Hunters made '+
      whole(feeding.captures)+' captures and swallowed '+whole(feeding.incidental)+' other meals.':'')
    $('precision54').textContent='The Long lives baseline was '+whole(s.baseline)+' ticks. Largest energy discrepancy across the study was '+s.worst.toExponential(2)+
     ' units. We required less than 0.00001, both roles continuously present in every sea and a mean median within 10% of the earlier experiment.'
   }
-  ledger();plot()
+  ledger();twins();plot()
  }
- function install(cycle,hunt,larger){
-  trials={cycle:{data:cycle,stats:R.assess(cycle)},hunt:{data:hunt,stats:R.assess(hunt)},larger:{data:larger,stats:R.assess(larger)}}
-  for(const [key,label] of [['hunt','Prey only'],['cycle','Mixed diet'],['larger','Larger meals']]){
+ function install(cycle,hunt,larger,fry,draw,copepods){
+  study=copepods
+  draws=draw
+  trials={fry:{data:fry,stats:R.assess(fry)},cycle:{data:cycle,stats:R.assess(cycle)},hunt:{data:hunt,stats:R.assess(hunt)},larger:{data:larger,stats:R.assess(larger)}}
+  for(const [key,label] of [['fry','Plankton first'],['hunt','Prey only'],['cycle','Mixed diet'],['larger','Larger meals']]){
    const {stats}=trials[key],tr=$('scores54').insertRow(),button=document.createElement('button')
    button.textContent=label;button.value=key
    button.onclick=()=>{
@@ -111,9 +194,10 @@ const WebView=(()=>{
  async function show(){
   $('basin54').value=String(strait?.focus??0)
   $('source54').value=p.web||!rows?'live':'0'
-  $('diet54').value=p.web?.larger?'larger':p.web?.flexible===false?'hunt':'cycle'
+  $('diet54').value=!p.web||p.web.nursery?'fry':p.web.larger?'larger':p.web?.flexible===false?'hunt':'cycle'
   $('how54').textContent='Setup keeps Long lives on. In a food web, tapping the water gathers food from algae only if the patch can pay. Your current school stays intact until you start a new one.'
   select()
+  if(location.hash==='#copepods')requestAnimationFrame(()=> $('pods55').scrollIntoView({block:'start'}))
   if(rows||loading)return
   if(location.protocol==='file:'){
    $('load54').textContent='The hosted lab also has the 12 archived seas.'
@@ -121,12 +205,13 @@ const WebView=(()=>{
   }
   loading=true
   try{
-   const data=await Promise.all(['web-results','web-hunt-results','web-larger-results'].map(async name=>{
-    const response=await fetch(name+'.json?v=54')
+   const data=await Promise.all(['web-results','web-hunt-results','web-larger-results','web-fry-results','hunter-draw-results','copepod-results'].map(async name=>{
+    const response=await fetch(name+'.json?v=55')
     if(!response.ok)throw Error('Study unavailable')
     return response.json()
    }))
    install(...data)
+   if(location.hash==='#copepods')$('pods55').scrollIntoView({block:'start'})
    $('load54').textContent=''
   }catch(e){
    $('load54').textContent='Could not load the study. Reopen the food web to retry.'
@@ -135,13 +220,17 @@ const WebView=(()=>{
  }
  function start(tab){
   $('prior53').onclick=()=>{tab('life53');$('languageLab').scrollTop=0}
-  $('start54').onclick=()=>{
+  $('start54').onclick=()=>setup(!archived()&&p.web?.pods?'pods':$('diet54').value)
+  $('spawn55').onclick=()=>setup('pods')
+  function setup(diet){
    $('languageLab').close();$('reset').click()
    $('regime').value='column';$('regime').dispatchEvent(new Event('change'))
    if(archived())$('newseed').value=rows[+$('source54').value].seed
-   $('system21').value='combined';$('life38').value='long';$('webRule54').value=$('diet54').value
+   $('system21').value='combined';$('life38').value='long';$('webRule54').value=diet
+   $('withHunters').checked=true
    options38();$('webRule54').focus()
   }
+  $('fish55').onchange=twins
   $('diet54').onchange=select
   $('source54').onchange=select
   $('basin54').onchange=ledger

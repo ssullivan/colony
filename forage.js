@@ -8,7 +8,7 @@ const Forage=(()=>{
  function build(kind,detail){
   const points=[],faces=[]
   const vertex=(x,y,z)=>points.push([x,y,z])-1
-  const color=palette[kind],light=color.map(x=>.6+.4*x)
+  const color=kind===3?[.35,.84,.96]:palette[kind],light=color.map(x=>.6+.4*x)
   function spindle(cx,cy,cz,length,width,profile,n,tint){
    let previous
    for(const [x,r,shade] of profile){
@@ -27,7 +27,32 @@ const Forage=(()=>{
   }
   const ball=detail?[[-1,0],[-.8,.6,1.08],[-.36,.93,1],[.24,.98,.94],[.78,.63,1],[1,0,1.15]]:
    [[-1,0],[0,1,1],[1,0,1.1]]
-  if(kind===1){
+  if(kind===3){
+   // Copepod. A single eye, segmented abdomen, paired swimming legs,
+   // long antennules and two tail rami. Joint motion follows the kick.
+   const joint=(a,b,r,tint)=>{
+    const left=vertex(...a),right=vertex(...b)
+    const mid=b.map((x,i)=>(a[i]+x)*.5)
+    for(const [y,z] of [[0,r],[r,0]]){
+     const top=vertex(mid[0],mid[1]-y,mid[2]-z)
+     const bottom=vertex(mid[0],mid[1]+y,mid[2]+z)
+     faces.push([left,top,right,tint,1],[left,right,bottom,tint,.89])
+    }
+   }
+   spindle(.4,0,0,3.1,1.48,[[-1,0],[-.8,.54,.76],[-.38,.9,.88],[.3,1,1.04],[.8,.73,1],[1,0,1.2]],detail?10:5,color)
+   spindle(2.5,0,-.88,.57,.53,ball,detail?8:4,[.92,.28,.13])
+   for(let i=0;i<3;i++)spindle(-2.24-.84*i,0,.12*i,.76,.84-.18*i,ball,detail?8:4,i%2?color:light)
+   for(const sign of [-1,1]){
+    joint([-4,0,.2],[-5.8,sign*1.15,.55],.32,color)
+    joint([2.1,0,-.6],[4.8,sign*1.8,-2.6],.15,light)
+    joint([4.8,sign*1.8,-2.6],[6.7,sign*4,-3.25],.09,light)
+    for(let i=0;i<3;i++){
+     const a=[1-i,sign*.8,.55],b=[.6-i,sign*1.8,1.86],tip=[-1.1-i,sign*2,2.6]
+     joint(a,b,.24,color)
+     joint(b,tip,.18,light)
+    }
+   }
+  }else if(kind===1){
    // A ribbed golden shell tapers towards two glassy tips.
    const bands=[[-1,0],[-.76,.52,1.18]]
    if(detail)for(let i=-7;i<=7;i++){
@@ -66,12 +91,19 @@ const Forage=(()=>{
   }
   return {points,mesh}
  }
- const forms=[false,true].map(detail=>palette.map((_,k)=>build(k,detail)))
- function visit(k,detail,phase,x,y,z,face){
-  const {points,mesh}=forms[+detail][k]
-  const u=Math.cos(phase),v=Math.sin(phase),a=.45*Math.sin(phase*1.24)+.19
+ const forms=[false,true].map(detail=>[0,1,2,3].map(k=>build(k,detail)))
+ function visit(k,detail,phase,x,y,z,face,pod){
+  const {points,mesh}=forms[+detail][pod?3:k]
+  const angle=pod?pod.heading:phase
+  const u=Math.cos(angle),v=Math.sin(angle),a=pod?-.14+.08*Math.sin(phase):.45*Math.sin(phase*1.24)+.19
   const s=Math.sin(a),c=Math.cos(a)
+  const size=pod ? .7+.3*Math.min(1,pod.energy/45) : 1
   const rotated=points.map(([i,j,h])=>{
+   if(pod){
+    if(h>1.6)i-=.66*(h-1.6)*Math.cos(phase)
+    if(h< -2)h+=.25*Math.sin(phase)
+    i*=size;j*=size;h*=size
+   }
    const q=i*c-h*s
    return [x+q*u-j*v,y+q*v+j*u,z+i*s+h*c]
   })
@@ -81,9 +113,9 @@ const Forage=(()=>{
    face(rotated[i],rotated[j],rotated[h],tint,shade*strength)
   }
  }
- function paint(g,kind,x,y,scale,phase,detail=false){
+ function paint(g,kind,x,y,scale,phase,detail=false,pod){
   const list=[]
-  visit(kind,detail,phase,0,0,0,(a,b,c,color,s)=>list.push([a,b,c,color,s,a[1]+b[1]+c[1]]))
+  visit(kind,detail,phase,0,0,0,(a,b,c,color,s)=>list.push([a,b,c,color,s,a[1]+b[1]+c[1]]),pod)
   list.sort((a,b)=>a[5]-b[5])
   g.save();g.translate(x,y);g.scale(scale,scale)
   for(const [a,b,c,color,s] of list){
@@ -93,7 +125,7 @@ const Forage=(()=>{
   }
   g.restore()
  }
- const phase=(p,f)=>.016*p.t+f.expires*.79+f.x*.014
+ const phase=(p,f)=>f.pod?tau*((p.t+f.pod.phase)%23)/23:.016*p.t+f.expires*.79+f.x*.014
  // A short fan of water leaving the lips. Draw from the recorded
  // reaction age, independently of frame rate or simulation randomness.
  function jet(c,emit){

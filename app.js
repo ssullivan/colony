@@ -71,7 +71,7 @@ function configureColumn(mode,fresh=false){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
      const diet=$('webRule54').value
-     if(diet!=='draw')FoodWeb.enable(strait,{flexible:diet==='cycle',larger:diet==='larger'})
+     if(diet!=='draw')FoodWeb.enable(strait,{pods:diet==='pods',nursery:diet==='fry'||diet==='pods',flexible:diet==='cycle',larger:diet==='larger'})
     }
     Pain.enable(strait,$('pain38').value)
     Pursuit.enable(strait,$('steer38').value)
@@ -385,6 +385,11 @@ function inspect(c,action){
  showKnowledge(c,action)
  if(p.race&&p.predation&&hunter){
   $('role').textContent=(c.captures||0)+' captures · '+(c.originalHunter?'Original hunter line':'Switched line')
+  if(p.web?.nursery){
+   const left=changing.maturity-c.age
+   $('role').textContent=(c.planktonMeals??0)+' plankton meal'+(c.planktonMeals===1?'':'s')+' · '+
+    (left>0?'Hunts fish in '+left+(left===1?' tick':' ticks'):(c.captures||0)+(c.captures===1?' capture':' captures'))
+  }
  }
  $('life').hidden=!p.regime
  $('life').textContent=changing.stage(c)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
@@ -564,7 +569,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
- $('webRule54').value=!p.web?'draw':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
+ $('webRule54').value=!p.web?'draw':p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'

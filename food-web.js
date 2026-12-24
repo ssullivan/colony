@@ -9,7 +9,7 @@ const FoodWeb=(()=>{
  const K=typeof module==='undefined'?Kelp:require('./kelp')
  const unit=1800,meal=.025,bud=.018,tissue=6,kelpSize=3
  const sum=xs=>xs.reduce((a,b)=>a+b,0)
- const price=f=>(f.bud==null?meal:bud)*unit
+ const price=f=>f.pod?.energy??(f.bud==null?meal:bud)*unit
  function animal(c){
   let total=tissue+Math.max(0,c.e)+(c.due?55+tissue:0)
   for(const q of c.gut.packets)total+=q.organic*(1-q.steps/D.absorption)
@@ -51,7 +51,10 @@ const FoodWeb=(()=>{
   p.sea.nutrients[S.index(o)]+=n/unit
   p.web.heat+=n
  }
- function expire(p,f){debris(p,f,price(f),'expired')}
+ function expire(p,f){
+  if(f.pod)p.web.pods.deaths++
+  debris(p,f,price(f),'expired')
+ }
  function portion(prey,larger=false){
   if(larger)return Math.min(85,.80*animal(prey))
   return Math.min(58,17+prey.e*.63,.94*animal(prey))
@@ -77,7 +80,9 @@ const FoodWeb=(()=>{
   respire(p,c,used*.92)
   c.intakeWeb=c.toxin=0
  }
- function enable(w,{flexible=true,larger=false}={}){
+ function enable(w,{pods=false,nursery=pods,flexible=!nursery,larger=false}={}){
+  if(pods&&!nursery)throw Error('Copepods use the juvenile diet')
+  if(nursery&&(flexible||larger))throw Error('Juvenile diet uses the regular prey-only adult diet')
   if(w.basins.some(p=>p.t||p.web||!p.orchard||!p.silt||!p.digestion))throw Error('Start the food web in a fresh Combined sea')
   for(const p of w.basins){
    // The opening plankton must be affordable too, including vent particles.
@@ -86,8 +91,56 @@ const FoodWeb=(()=>{
    p.web={opening:sum(Object.values(inventory(p))),sun:0,heat:0,imports:0,exports:0,
     expired:0,carcasses:0,waste:0,deaths:0,spawned:0,phase,serial:0,
     flexible,larger,incidental:0,initial:p.cells.length}
+   if(nursery)Object.assign(p.web,{nursery:true,plankton:0})
+   if(pods)seedPods(p)
   }
   return w
+ }
+ // Turn part of the paid starting plankton into drifting micrograzers.
+ // No replacements appear after extinction. Even a newborn occupies a
+ // regular food slot, carries real tissue and has to graze to reproduce.
+ function seedPods(p){
+  const s=p.web.pods={founders:0,births:0,deaths:0,grazer:0,hunter:0,grazed:0,peakGen:0}
+  for(const f of p.food){
+   if(s.founders>=16)break
+   if(f.kind!==0||f.site!=null||f.bud!=null||f.mineral||f.hand||f.sifted!=null)continue
+   const n=++s.founders
+   f.pod={energy:price(f),gen:0,born:0,next:96,heading:n*2.4,phase:n%23}
+   f.expires=400+8*n
+  }
+ }
+ function kick(p,f){
+  const a=f.pod
+  const t=(p.t+a.phase)%23
+  if(!t)a.heading=(a.heading+1.7+.7*Math.sin(p.t*.13+a.phase))%(2*Math.PI)
+  if(t<5){
+   const step=1.25*(1-t/5)
+   H.drift({currents:false},f,3,step*Math.cos(a.heading),step*Math.sin(a.heading))
+  }
+ }
+ function graze(p){
+  const s=p.web.pods,algae=p.sea.algae
+  let room=280-(p.grounds?.pending||0)
+  for(const f of p.food)if(f.bud==null)room--
+  for(let j=p.food.length-1;j>=0;j--){
+   const f=p.food[j],a=f.pod
+   if(!a)continue
+   const i=S.index(f),bite=Math.min(algae[i]*unit,3*algae[i]/(.08+algae[i]),(72-a.energy)/.8)
+   algae[i]-=bite/unit;s.grazed+=bite
+   a.energy+=.8*bite
+   debris(p,f,.2*bite,'waste')
+   const burn=Math.min(.46,a.energy)
+   respire(p,f,burn);a.energy-=burn
+   if(a.energy<=0){
+    s.deaths++;p.food.splice(j,1);room++;continue
+   }
+   if(room<=0||a.energy<60||p.t<a.next)continue
+   a.energy-=26;a.next=p.t+96
+   respire(p,f,2)
+   const pod={energy:24,gen:a.gen+1,born:p.t,next:p.t+96,heading:a.heading+Math.PI,phase:(a.phase+11)%23}
+   p.food.push({x:f.x,y:f.y,z:f.z,kind:0,payload:f.payload,film:f.film,expires:p.t+480,pod})
+   s.births++;s.peakGen=Math.max(s.peakGen,pod.gen);room--
+  }
  }
  // Conservative transport. Move each flux out of the donor and into the
  // recipient, including at seams, blocked faces and the sea floor.
@@ -130,6 +183,7 @@ const FoodWeb=(()=>{
   }
   w.sun+=unit*growth;w.heat+=unit*loss
   K.cycle(p,{index:S.index,cells:S.cells})
+  if(w.pods)graze(p)
  }
  // Replace the global random draw with local budding. Each voxel has
  // its own phase. High biomass reaches a release sooner. Blocked buds
@@ -163,6 +217,6 @@ const FoodWeb=(()=>{
   p.food.push(f);return true
  }
  return {unit,tissue,kelpSize,enable,pay,price,animal,inventory,audit,transfer,expire,carcass,portion,
-  respire,debris,digest,spend,cycle,bloom,hand}
+  respire,debris,digest,spend,cycle,bloom,hand,kick,graze}
 })()
 if(typeof module!=='undefined')module.exports=FoodWeb

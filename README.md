@@ -1,4 +1,4 @@
-# Colony · The Living Food Web
+# Colony · The First Hunt
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,18 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The First Hunt · v55
+
+**[Meet the copepods](https://ssullivan.github.io/colony/#copepods)** and choose **Set up a sea with copepods**. Look for cyan specks. Zoom in to see them kick through the water. Copepods have no neural network. They graze on algae, grow, reproduce, run out of energy and get eaten by both grazers and young hunters. Food, tissue and waste all count in the basin ledger.
+
+**[Follow the first hunt](https://ssullivan.github.io/colony/#food-web)** to compare the same hunter across two childhoods. In **Plankton first**, young hunters compete for plankton before switching to fish at age 180. In **Prey only**, they start by hunting eligible fish. Pick an individual to see its first catch and how long it lasted. In a live sea, use **Follow** to see a hunter’s plankton meals and taste memories.
+
+At tick 500, 142 of 180 hunters survived with Plankton first and 175 with prey only. When harmful plankton meals were made neutral after swallowing, 176 survived. The fish could still make poor choices. This control suggests that harmful meals explain much of the early survival loss.
+
+The copepod pilot ran for 15 days. All 36 basins still contained copepods at the end. The new food webs remain opt-in while we study predator persistence. Long lives with the original food draw remains the default.
+
+[Results and methods](THE-FIRST-HUNT.md) · [Fish ecology research](FISH-ECOLOGY.md) · [Rivals, neighbours and hunting partners](FISH-BEHAVIOR.md)
 
 ## The Living Food Web · v54
 

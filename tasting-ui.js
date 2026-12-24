@@ -41,9 +41,9 @@ const TastingView=(()=>{
   Forage.paint(g,k,150,100,21,.43,true)
   $('food34').setAttribute('aria-label',Digestion.names[k])
   $('story34').textContent=event?Digestion.names[k]+' · '+(c.age-event.age)+' ticks ago. '+
-   'Bitterness '+event.b+'/4. This grazer '+(event.spit?'spat it out.':'swallowed it.')+
+   'Bitterness '+event.b+'/4. This swimmer '+(event.spit?'spat it out.':'swallowed it.')+
    (event.reflex!==event.spit?' Learning reversed the starting reflex.':''):
-   'This grazer has yet to sample food. Try an unfamiliar plankton meal with a neutral forecast.'
+   'This swimmer has yet to sample food. Try an unfamiliar plankton meal with a neutral forecast.'
   $('instruction34').textContent=event?'Replay with today’s brain and the hunger and forecast from that moment. Change the bitterness below.':
    'Try a taste in a paused copy. The pond stays unchanged.'
   for(const el of $('recent34').children)el.setAttribute('aria-pressed',+el.value===i)
@@ -71,14 +71,14 @@ const TastingView=(()=>{
   choose(0)
  }
  function refresh(){
-  const s=p.tasting,fish=p.cells.filter(o=>!o.hunter)
+  const s=p.tasting,fish=p.cells.filter(o=>!o.hunter||p.web?.nursery||p.web?.flexible)
   const ready=s&&fish.length&&p.memory&&p.reinforce&&p.context&&p.weather.diet
   $('live34').hidden=!ready;$('old34').hidden=!!ready
   $('add34').hidden=!p.column||!!s
   $('msg34').textContent=!p.column?'Start a water column to try contact tasting.':!s?
    'Add tasting to both basins. Residents keep their memories. Earlier columns also gain the intervening systems.'+
     (p.fly&&p.fly.mode!=='full'?' This also turns on both timing and sparse learning.':''):
-   !fish.length?'There are no grazers in this basin. Try the other side.':'Turn on Memory, Reward and Local tastes to use contact tasting.'
+   !fish.length?'No swimmers with a particle diet here. Try another basin.':'Turn on Memory, Reward and Local tastes to use contact tasting.'
   if(!ready)return
   $('counts34').textContent=(p.waters?Waters.names[p.waters.mode]:M.names[s.mode])+' · '+s.samples+' tests costing '+(s.samples*M.fee).toFixed(1)+' energy. '+
    s.spit+' spat out, '+(s.samples-s.spit)+' swallowed after testing and '+s.skip+' swallowed on trust. '+
@@ -86,7 +86,7 @@ const TastingView=(()=>{
   const menu=$('fish34')
   menu.replaceChildren()
   const rank=o=>10*Number(o.mouth.log.some(e=>e.spit!==e.reflex))+o.mouth.log.length
-  for(const o of fish.sort((a,b)=>rank(b)-rank(a)))menu.add(new Option('Grazer #'+o.id,o.id))
+  for(const o of fish.sort((a,b)=>rank(b)-rank(a)))menu.add(new Option((o.hunter?'Hunter #':'Grazer #')+o.id,o.id))
   if(fish.includes(selected))menu.value=selected.id
   show()
  }

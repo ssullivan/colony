@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Living Food Web</title>
+<title>Colony · The First Hunt</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=54">
+<link rel="stylesheet" href="language.css?v=55">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>54 &nbsp; / &nbsp; The Living Food Web</small><h1>Where does<br><em>food go?</em></h1><button class="listen21 webLink">Trace the food web →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>55 &nbsp; / &nbsp; The First Hunt</small><h1>What do young<br><em>hunters eat?</em></h1><button class="listen21 webLink">Follow the first hunt →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,8 +387,8 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 54</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The <em>Living Food Web</em></h2>
+<div class="row"><small id="version21">Colony · 55</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The <em>First Hunt</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
@@ -427,12 +427,41 @@
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
 <div id="web54" hidden>
-<p>In this experimental sea, algae and kelp use sunlight to grow. Waste, leftovers and dead swimmers sink and release nutrients for the next bloom.</p>
+<p>Founding grazers are protected until age 180. Can a hunter grow up on plankton, then switch to fish?</p>
 <div class="row">
 <select id="source54" aria-label="Food web data"><option value="live">Your sea</option></select>
 <select id="basin54" aria-label="Food web basin"><option value="0">Sunlit Reef</option><option value="1">Shaded Sound</option><option value="2">Amber Reach</option></select>
 </div>
-<div id="dietPanel54" hidden><label>Hunter diet <select id="diet54"><option value="cycle">Prey + contact feeding</option><option value="hunt">Prey only</option><option value="larger">Prey · Larger meals</option></select></label></div>
+<div id="dietPanel54" hidden><label>Hunter diet <select id="diet54"><option value="fry">Plankton first</option><option value="cycle">Prey + contact feeding</option><option value="hunt">Prey only</option><option value="larger">Prey · Larger meals</option></select></label></div>
+<section id="fry55" hidden>
+<div class="row"><h3>First ten days</h3><select id="fish55" aria-label="Founding hunter"></select></div>
+<p id="story55"></p>
+<svg id="path55" viewBox="0 0 340 128" role="img" aria-label="Paired lives through tick 1,000"></svg>
+<p id="pair55"></p>
+<details><summary>All 15 founding hunters</summary><p id="cohort55"></p><p id="draw55"></p></details>
+<details><summary>Did plankton help across all 12 seas?</summary>
+<p>At tick 500, fewer hunters were alive after a plankton childhood. Nearly half of their early meals were harmful.</p>
+<table id="switch55"><thead><tr><th>Diet</th><th>First catch</th><th>Absorbed</th><th>Alive</th></tr></thead>
+<tbody><tr><td>Prey only</td><td>74</td><td>66</td><td>175</td></tr>
+<tr><td>Plankton first</td><td>80</td><td>69</td><td>142</td></tr>
+<tr><td>Overlap</td><td>79</td><td>66</td><td>141</td></tr></tbody></table>
+<p>Each row follows the same 180 founders. Absorbed counts hunters that started digesting a captured fish. Overlap allowed another 100 ticks of plankton feeding at mouth contact while hunting fish. Only 13 hunters used it. <a href="transition-results.json">Read the records ↗</a></p>
+<p>What if a harmful bite just passed through? In a <a href="diagnostic-results.json">separate test</a>, 176 survived when bad plankton meals gave no energy and caused no harm. With living copepods and the usual chemistry, 142 survived.</p>
+</details>
+</section>
+<section id="pods55">
+<div class="row"><h3>Copepods</h3><small id="phase55">Small prey study</small></div>
+<canvas id="pod55" width="640" height="280" aria-label="A blue copepod with long antennae, three pairs of paddles and a forked tail"></canvas>
+<p>These tiny animals graze on algae and kick through the water. They can grow, reproduce and starve. A simple movement cycle takes the place of a brain.</p>
+<p id="counts55"></p>
+<details id="growth55" hidden><summary>Where did the energy go?</summary>
+<p id="grazing55"></p>
+<table id="podTable55" hidden><caption>Population across all three basins</caption>
+<thead><tr><th>Day</th><th>Copepods</th><th>Grazers</th><th>Hunters</th></tr></thead>
+<tbody id="podRows55"></tbody></table>
+</details>
+<button id="spawn55">Set up a sea with copepods →</button>
+</section>
 <div id="cycle54">
 <svg viewBox="0 0 364 264" role="img" aria-labelledby="name54 desc54">
 <title id="name54">A basin’s food web</title>
@@ -497,9 +526,9 @@
 <input type="range" id="day54" min="0" max="40" value="40" aria-label="Census day">
 <p id="pop54"></p>
 <details><summary>How we tested the web</summary>
-<p>All three food webs are experimental. We followed the first twelve seas from the lifespan study for 10,000 ticks each with Long lives on. Each tick we checked both roles across all three basins and compared stored energy with each basin’s ledger. The chart samples every 250 ticks. The accounts above show the last day of each archived sea.</p>
+<p>These food webs are experimental. We followed the first twelve seas from the lifespan study for 10,000 ticks each with Long lives on. Each tick we checked both roles across all three basins and compared stored energy with each basin’s ledger. The chart samples every 250 ticks. The accounts above show the last day of each archived sea.</p>
 <p id="precision54"></p>
-<p><a href="web-results.json">Contact feeding ↗</a> · <a href="web-hunt-results.json">Prey only ↗</a> · <a href="web-larger-results.json">Larger meals ↗</a> · <a href="https://github.com/ssullivan/colony/blob/main/THE-LIVING-FOOD-WEB.md">Methods and results ↗</a></p>
+<p><a href="web-fry-results.json">Plankton first ↗</a> · <a href="web-results.json">Contact feeding ↗</a> · <a href="web-hunt-results.json">Prey only ↗</a> · <a href="web-larger-results.json">Larger meals ↗</a> · <a href="https://github.com/ssullivan/colony/blob/main/THE-FIRST-HUNT.md">Methods and results ↗</a></p>
 </details>
 </section>
 <p id="load54"></p>
@@ -1138,7 +1167,7 @@
 <div id="mouth34" hidden>
 <div id="old34"><p id="msg34"></p><button id="add34" class="primary">Add contact tasting</button></div>
 <div id="live34" hidden>
-<div class="row"><h3>At the mouth</h3><select id="fish34" aria-label="Grazer to inspect"></select></div>
+<div class="row"><h3>At the mouth</h3><select id="fish34" aria-label="Swimmer to inspect"></select></div>
 <p id="story34"></p>
 <div id="water35" hidden>
 <label for="odor35" class="row">Background scent <output id="level35"></output></label>
@@ -1825,7 +1854,7 @@
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
 <p><strong>Reward.</strong> The classic controller scores the inherited command and five alternatives by their progress toward a target. A deep controller also learns from energy changes and future returns. It remembers results for eight directions. The network diagram shows inherited commands. The bars show the final action. Experience stays with the swimmer until death, even if a switch is temporarily off.</p>
 <p><strong>Brain lab.</strong> Test copies of the inspected swimmer or one from the deepest generation. A crosscurrent pushes the copies down past three fixed targets. Orbit tests a slower body against a circling target. Toggle Track motion to compare aiming at the present and predicted locations. Every copy gets the same body and conditions.</p>
-<p><strong>Predators.</strong> By default, new water columns start with seven hunters. Toggle Predators in the aquarium or under Habitat. Follow cycles through living hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
+<p><strong>Predators.</strong> A new Combined sea starts with five hunters in each of three basins. Toggle Predators in the aquarium or under Habitat. Follow cycles through living hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
 <p><strong>The arms race.</strong> In 3D, coral pursuers chase in open water, amber ambushers hide by reefs and pink anglers lure grazers with a cyan light below 104 m. Hunters inherit a style and attack power. Stronger strikes cost energy. Young can mutate to another hunting style.</p>
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Grazers have 35 ticks of protection under the original rules, 100 with longer protection and 180 with Long lives. The pale rings inside caves mark safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
@@ -1837,7 +1866,7 @@
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
-<p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately.</p>
+<p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately. With Plankton first and Copepods, hunters compete with grazers for loose plankton during their first 180 ticks. They can taste it, spit it out or get sick from a bad meal. They switch to hunting fish at maturity. In the Copepods setting, look for cyan specks. Zoom in to see their antennae and paired swimming legs.</p>
 <p><strong>Selection.</strong> New three-basin seas start with 36 founders per basin. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
@@ -1922,8 +1951,8 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
-<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With a mixed diet, hungry hunters can also taste food that reaches their mouths. Prey only disables this. Larger meals lets hunters take 80% of prey energy up to 85 units, with no contact feeding.</p>
+<label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
+<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first or Copepods, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
@@ -1965,7 +1994,7 @@
 <script src="pond-storage.js?v=31"></script>
 <script src="plumes.js?v=40"></script>
 <script src="relearning.js?v=31"></script>
-<script src="forage.js?v=34"></script>
+<script src="forage.js?v=55"></script>
 <script src="mushroom.js?v=51"></script>
 <script src="fanout.js?v=33"></script>
 <script src="waters.js?v=35"></script>
@@ -1991,8 +2020,8 @@
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
-<script src="food-web.js?v=54"></script>
-<script src="pond.js?v=54"></script>
+<script src="food-web.js?v=55"></script>
+<script src="pond.js?v=55"></script>
 <script src="passage.js?v=54"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2019,7 +2048,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=51"></script>
+<script src="aquarium.js?v=55"></script>
 <script src="deck.js?v=54"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -2031,7 +2060,7 @@
 <script src="pain-ui.js?v=38"></script>
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
-<script src="tasting-ui.js?v=35"></script>
+<script src="tasting-ui.js?v=55"></script>
 <script src="shared-view.js?v=50"></script>
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
@@ -2057,7 +2086,7 @@
 <script src="longevity.js?v=53"></script>
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
-<script src="web-ui.js?v=54"></script>
-<script src="language-ui.js?v=54"></script>
-<script src="app.js?v=54"></script>
+<script src="web-ui.js?v=55"></script>
+<script src="language-ui.js?v=55"></script>
+<script src="app.js?v=55"></script>
 </html>

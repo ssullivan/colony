@@ -321,6 +321,9 @@ function layer(weights,offset,inputs,count,memory){
 }
 
 function isHunter(_,other){return other.hunter}
+// Only the smallest loose prey fit a juvenile hunter's mouth. Use the
+// ordinary food path so neither the payload nor its eventual sign leaks.
+function plankton(_,f){return f.kind===0&&f.site==null&&f.ground==null&&tasting.ordinary(f)}
 
 // The close alarm is also used in the isolated silhouette experiment.
 function peerSight(p,c,range,inputs,contacts,danger,race){
@@ -328,6 +331,7 @@ function peerSight(p,c,range,inputs,contacts,danger,race){
 }
 function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hunting=p.predation&&c.hunter
+ const fry=hunting&&p.web?.nursery&&c.age<changing.maturity
  const race=p.predation&&p.race
  const range=p.column?column.sight(p,c,32+128*c.g[1],race&&hunting?38:0):changing.range(p,c)
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
@@ -337,11 +341,11 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  let meal=-1,victim=null,route
  const fan=p.fly&&p.memory?fanout.begin(p,c):null
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
- if(hunting){
+ if(hunting&&!fry){
   const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
   if(index>=0&&!c.digest&&!full)victim=p.cells[index]
  }else if(!full){
-  meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
+  meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,fry?plankton:null,targets,p.attention,memory,
    p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges)
   if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
@@ -435,10 +439,11 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  }
  if(p.language)language.encode(p,c,action,reception)
  if(action.integration?.next.asleep)integrated.rest(action)
- else if(p.web?.flexible&&hunting&&!victim&&!c.digest&&!full&&c.body.hunger>.65){
-  // Hungry hunters may take food already within mouth range, after
-  // steering. Keep the existing tasting, rejection and digestion rules.
-  action.meal=observe(c,p.food,16,[],0,2,null,p.field,null,null,false,memory,p,null,null,fan,p.ledges)
+ else if(hunting&&!victim&&!c.digest&&!full&&(p.web?.flexible&&c.body.hunger>.65||
+         p.web?.overlap&&c.age>=changing.maturity&&c.age<changing.maturity+100)){
+  // After steering, a mixed diet allows a hungry hunter to eat on
+  // contact. The separate overlap trial admits only small plankton.
+  action.meal=observe(c,p.food,16,[],0,2,null,p.field,p.web.overlap?plankton:null,null,false,memory,p,null,null,fan,p.ledges)
   if(fan?.mouthPrior!=null)action.mouthPrior=fan.mouthPrior
  }
  return action
@@ -496,6 +501,7 @@ function step(p){
  if(p.plumes)plumes.tick(p)
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food){
+  if(f.pod)foodWeb.kick(p,f)
   column.drift(p,f)
   if(p.ledges)world.ledges.resolve(p.ledges,f,3)
   if(p.relearning)relearning.condition(p,f)
@@ -555,8 +561,15 @@ function step(p){
   if(p.tasting)tasting.contact(p,c,action)
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
-   if(p.web&&p.predation&&c.hunter)p.web.incidental++
-   const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
+   if(p.web&&p.predation&&c.hunter){
+    if(p.web.nursery){p.web.plankton++;c.planktonMeals=(c.planktonMeals??0)+1}
+    else p.web.incidental++
+   }
+   let gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
+   if(f.pod){
+    p.web.pods[p.predation&&c.hunter?'hunter':'grazer']++
+    gain=Math.min(gain,f.pod.energy)
+   }
    if(f.ground!=null)grounds.harvest(p,c,f)
    if(f.orchard!=null)orchards.harvest(p,c,f)
    else if(f.bud!=null)p.forest.garden.eaten++
