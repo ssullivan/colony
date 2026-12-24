@@ -1,14 +1,65 @@
-# Colony · Adaptive brains
+# Colony · Neural ecology
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## Neural lab · v10
+
+New ponds start with 27 classic v6 and 27 deep swimmers. **Restart** lets you choose classic, deep or mixed founders. Older ponds keep their current controllers. **Try mixed pond** adds a deep pathway to alternating residents and establishes a new score baseline. It preserves food, age, energy and existing network weights.
+
+1. Choose **Inspect deep brain** and watch the controller react to nearby food. Green dots indicate positive activity and orange dots indicate negative activity. Lines show weighted signals. The deep diagram shows the additional pathway. The turn and thrust bars include the classic pathway and planning.
+2. Open **Neural lab**. Click a neuron or select a layer and number. For memory units, inspect the reset and update gates. The chart compares 12 current sensors with the learned prediction for the next tick. F, P and W stand for food, peer and wall. The output scores are estimates, not calibrated probabilities.
+3. Select **Silence**. The lab holds the chosen unit at zero in a test copy. It compares the original deep ancestor, the current inherited network and the modified copy. The live swimmer, pond state and random sequence remain intact. The current scene uses the swimmer's learned heads. The standardized tests start fresh.
+4. Try **Brain lab → Orbit**. Check and uncheck **Deep pathway** to compare the same inherited v6 weights with and without the deeper controller. This uses the same body and scenarios for both.
+
+**Food** measures the inherited command alone. **Orbit** gives each network six practice swims with the combined controller. **Delayed turn** briefly shows food on the left or right, holds the body still and measures steering after 1, 3, 6, 9, 12 or 15 blank observations. A swimmer that always turns the same way scores 6/12. **Cue contrast** is the mean absolute difference between the paired turns, divided by the full turn range. Large contrast can also mean consistently turning away from food.
+
+### Structural evolution · v9
+
+Each deep brain inherits a sparse network. Every extra weight or bias has a 3.5% chance to mutate. Structural mutations can insert or remove planning layers, change perception and planning widths, or add or prune forward and recurrent links. Layer count is bounded between five and seven after the sensory inputs. This is asexual mutation and selection without crossover or a speciation algorithm. **Evolve structure** controls changes to topology. Ordinary weight mutation continues when it is off.
+
+At 1×, each deep unit costs 0.00006 energy per tick and each extra link costs 0.000018. A founder's 65 units and 466 links cost about 1.23 extra energy per day. Use **Extra brain cost** to change that experimental surcharge. It approximates metabolic burden and does not measure processor use. The **Brain mix** chart tracks the share of each type in the living population. Either type can disappear.
+
+### Actor–critic and world model · v8
+
+The inherited network supplies nonlinear features. A swimmer learns a six-action softmax actor, a critic and an action-conditioned predictor during its life. The critic bootstraps the next state's value with a discount of 0.94. A temporal-difference error updates the critic and the log probability of the chosen action. Rewards include energy gained or lost, approach or escape progress and a terminal penalty. With forecasting off, the v6 directional reward estimates also guide the policy. With forecasting on, the 12-tick movement planner supplies the starting action scores.
+
+An online linear readout over the decision layer, sensory state, proposed command and interaction terms predicts the next 12 inputs, energy change, feeding and danger. Expected gain, feeding and danger influence action selection. The separate movement model rolls trajectories forward. Neither model sees the future simulation. These heads reset at birth. The network itself evolves through reproduction.
+
+### Deeper networks · v7
+
+The additional pathway starts with 24 perception neurons, 16 gated recurrent cells, 12 planning units, eight decision units and five outputs. Reset and update gates regulate each memory cell. The five output proposals blend 60% deep and 40% classic before adaptive action selection. Memory, decision and output widths stay fixed so the learning heads remain compatible with structural mutations.
+
+### What the experiments showed
+
+The following counts use 81 paired founder brains from `brine`, `opal` and `moss`. Each copy gets six practice swims and 12 scored trials. These are results on selected scenarios, not a general measure of intelligence.
+
+| Reached within 60 ticks | Classic | Deep |
+|---|---:|---:|
+| Stationary target, reward only | 819/972 | 897/972 |
+| Stationary target, combined | 972/972 | 972/972 |
+| Orbit, reward only | 298/972 | 302/972 |
+| Orbit, combined | 809/972 | 820/972 |
+
+In the combined stationary test the classic controller was faster, averaging 30.5 ticks against 32.6. In three mixed ponds the day-30 deep counts were 9 of 60 (`delta`), 8 of 68 (`fern`, predators enabled) and 9 of 53 (`sand`). Turning the extra cost off increased the day-20 deep population in two of three separate predator-free runs. Predation, mutations, births and subsequent food placement can diverge rapidly. These short runs do not isolate an evolutionary advantage.
+
+Run the following scripts with Node 22. No dependencies are needed.
+
+| Command | Checks |
+|---|---|
+| `node cortex.cjs` | 2,500 structural mutations, memory gates, silencing, reward credit, learning, energy accounting, inheritance and migration |
+| `node compare.cjs` | Paired v6 and deep trials, including actor-only and hybrid variants |
+| `node tournament.cjs` | Three mixed populations, genetic depth and save sizes |
+| `node cost.cjs` | Paired energy cost and exploration settings |
+
+The following sections document the original controls and **classic** benchmark results.
+
 ## Adaptive brains · v6
 
 Select **Brain lab → Orbit**. Leave practice at six swims, choose **Combined**, and turn **Track motion** off and on. The colored trails show the paths of two copies of the same swimmer. The orange dashed path uses the original inherited network. The tick slider lets you follow the moving target. These experiments pause the pond and leave it unchanged.
 
-New ponds start with three independent switches enabled. Older saves start with all three off so existing experiments can continue. Toggle them below the pond. Switching off a component suspends it. Its learned values are kept for that swimmer. Children inherit the network and start with no learned values.
+New ponds start with three independent switches enabled. Saves from before v6 start with all three off. Existing v6 saves retain their settings. Toggle them below the pond. Switching off a component suspends it. Its learned values are kept for that swimmer. Children inherit the network and start with no learned values.
 
 - **Attention** weights the four nearest visible feeding targets with a single softmax head. The query uses hunger and recurrent activity. Keys represent proximity and direction. The query coefficients are fixed. The network sees a weighted blend, and planning uses the highest-weight contact. Physical feeding still requires actual contact.
 - **Forecast** learns a local motion model from the swimmer's own turns and displacements. It estimates turn response, speed and drift. It also tracks apparent target velocity across sightings. After six movement samples, it evaluates the inherited command and five alternative turn/thrust pairs over 12 ticks. The white line shows the chosen forecast. It assumes steady drift and target velocity and cannot predict future wall collisions.

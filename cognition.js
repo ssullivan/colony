@@ -3,6 +3,7 @@
 // Experimental controller. Only the observation and the swimmer's own recent
 // motion are available to the planner. No map or simulator calls in rollouts.
 const Cognition=(()=>{
+ const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
  const tau=2*Math.PI
  const wrap=(d,w)=>d>w/2?d-w:d< -w/2?d+w:d
  const clamp=(x,limit)=>Math.max(-limit,Math.min(limit,x))
@@ -69,6 +70,7 @@ const Cognition=(()=>{
   const aimX=target.x+12*(action.velocity?.vx||0)
   const aimY=target.y+12*(action.velocity?.vy||0)
   const offset=(state(target)+(evade?8:0))*commands.length
+  const options=action.deep?[]:null
   let best=-Infinity
   const inherited=[action.turn,action.thrust]
   for(let i=0;i<commands.length;i++){
@@ -80,16 +82,20 @@ const Cognition=(()=>{
     score+=(evade?-1:1)*(target.dist-Math.hypot(aimX-x,aimY-y))/24
    }
    const key=offset+i
-   if(p.reinforce){
+   // With a forecast, the deep policy already has a motion-based prior.
+   // Without one, retain the fast directional estimates during practice.
+   if(p.reinforce&&(!options||(p.prior??!p.forecast))){
     const visits=learner?.visits[key]||0
     const value=learner?.values[key]||0
     score+=model ? .22*value : value+.36/Math.sqrt(1+visits)
    }
-   if(score>best){
+   if(options)options.push({turn,thrust,key,index:i,target,score})
+   else if(score>best){
     best=score
     action.choice={turn,thrust,key,index:i,target}
    }
   }
+  if(options)action.choice=plastic.choose(p,c,action,options)
   if(inspect&&model){
    action.path=[]
    forecast(model,c,action.choice.turn,action.choice.thrust,action.path)
@@ -126,6 +132,8 @@ const Cognition=(()=>{
   // A contextual bandit estimates immediate reward per action and bearing.
   // A threat reverses the reward sign and uses its own eight contexts.
   const reward=clamp((action.evade?-1:1)*(target.dist-dist)/3,1.5)
+  action.progress=reward
+  if(action.deep&&!(p.prior??!p.forecast))return
   const step=Math.max(.12,1/++exp.visits[key])
   exp.values[key]+=step*(reward-exp.values[key])
   exp.updates++

@@ -142,3 +142,33 @@ form .row{margin-top:18px}
 #tracking{accent-color:#195442}
 #scrub #labTick{margin:0;min-width:0}
 #labTime{white-space:nowrap}
+#lineages{margin-top:20px;padding-top:16px;border-top:1px solid #cad1c5}
+#counts,#evolution{font-size:14px;margin:10px 0}
+#deepCount{color:#6e4d89}
+#mix{background:#388271;height:8px;border-radius:8px;overflow:hidden}
+#mix div{float:right;height:100%;background:#9166ac}
+#findDeep,#scopeOpen{font-size:14px;padding:8px 12px}
+#scopeOpen{margin-bottom:8px}
+#evolution,.settings{flex-wrap:wrap}
+#evolution label{font:14px Arial;letter-spacing:0}
+#evolution input,#mute{accent-color:#195442}
+#cost,#founders,#unit{padding:5px 7px;border-radius:6px;color:inherit;background:transparent;border:1px solid #c2cabe;font:14px Arial}
+#states{flex-wrap:wrap;justify-content:flex-end;max-width:180px}
+#scope{width:min(1070px,96%)}
+.scopeGrid{display:grid;grid-template-columns:1.3fr 1fr;gap:30px}
+#scope p{font-size:14px}
+#scope h3{font:23px Georgia;margin:10px 0}
+#scope table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#scope th,#scope td{padding:9px 3px;border-bottom:1px solid #c2cabe;text-align:right}
+#scope th:first-child{text-align:left;font-weight:400}
+#scope td:last-child{font-weight:bold;color:#934b2f}
+#circuit{cursor:crosshair;background:#e9efe5;border-radius:14px;padding:4px;margin-bottom:15px}
+#scopeTitle{padding-right:27px}
+#scope .row{flex-wrap:wrap}
+@media(max-width:850px){.scopeGrid{grid-template-columns:1fr;gap:12px}#scope{max-width:580px;padding:18px}#scope table{font-size:13px}}
+@media(max-width:440px){#findDeep{font-size:12px;padding:7px}#lineages h2{font-size:20px}#scope table{font-size:12px}}
+#pathway{accent-color:#195442}
+#share{margin:6px 0}
+#brainHistory{padding-top:15px}
+#brainHistory .legend{gap:10px}
+#scope .settings{gap:10px}

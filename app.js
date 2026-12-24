@@ -1,12 +1,12 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v6', names=['Speed','Sight','Agility']
+const key='colony.pond.v10', names=['Speed','Sight','Agility']
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 try{
- const saved=localStorage.getItem(key)??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
+ const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta',true)
+if(!p)p=pond('delta',true,'mixed')
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -22,7 +22,10 @@ for(const name of switches){
  $(name).onchange=()=>{
   p[name]=$(name).checked
   if(name==='forecast'||name==='attention')for(const c of p.cells)c.track=null
-  if(!p.memory)for(const c of p.cells)c.memory.fill(0)
+  for(const c of p.cells){
+   if(!p.memory){c.memory.fill(0);c.gated=null}
+   if(c.deep)c.pending=null
+  }
   update();render();save()
  }
 }
@@ -50,7 +53,25 @@ $('findHunter').onclick=()=>{
  const hunters=p.cells.filter(c=>c.hunter)
  if(hunters.length)select(hunters[(hunters.indexOf(selected)+1)%hunters.length])
 }
+$('evolve').onchange=()=>{p.evolve=$('evolve').checked;save()}
+$('cost').onchange=()=>{p.cost=+$('cost').value;update();render();save()}
+$('findDeep').onclick=()=>{
+ if(!p.architecture){
+  introduce(p,'mixed')
+  compared=null
+  sync()
+  save()
+ }
+ const deep=p.cells.filter(c=>c.deep)
+ if(deep.length){
+  select(deep[(deep.indexOf(selected)+1)%deep.length])
+ }else $('reset').click()
+}
 function sync(){
+ $('evolve').checked=!!p.evolve
+ $('cost').value=p.cost??1
+ $('upgradeInfo').hidden=!!p.architecture
+ $('evolution').hidden=!p.architecture
  $('predation').checked=!!p.predation
  for(const name of switches)$(name).checked=p[name]
  for(const button of $('layers').children){
@@ -211,19 +232,25 @@ for(const name of OUTPUTS.slice(0,2)){
 }
 function inspect(c,action){
  const hunter=p.predation&&c.hunter
+ $('scopeOpen').hidden=!c.deep
  $('identity').textContent=(hunter?'Hunter #':'Swimmer #')+c.id
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
   'Grazer · '+(sheltered(c)?'Sheltered':c.age<35?'Juvenile protection':'Exposed')
- $('bio').textContent='Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
- drawNetwork($('network'),c,action)
+ $('bio').textContent=brainType(c)+' · Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
+ if(c.deep)drawDeep($('network'),c,action)
+ else drawNetwork($('network'),c,action)
  showExperience(c,action)
  const {turn,thrust}=action
  const silent=decide({...p,signals:false},c)
  const turnLabel=t=>Math.abs(t)<.005?'straight':percent(Math.abs(t))+(t<0?' left':' right')
  $('probe').hidden=!p.signals
  $('response').textContent=p.signals?'Without scent · '+turnLabel(silent.turn)+' · '+percent(silent.thrust)+' thrust':'Chemical sensing and release disabled'
- c.memory.forEach((v,i)=>{
+ const traces=c.deep?c.gated||Array(16).fill(0):c.memory
+ if($('states').children.length!==traces.length){
+  $('states').replaceChildren(...traces.map(()=>document.createElement('span')))
+ }
+ traces.forEach((v,i)=>{
   const dot=$('states').children[i]
   dot.style.background=v<0?negative:positive
   dot.style.opacity=.15+.85*Math.abs(v)
@@ -264,6 +291,13 @@ $('next').onclick=()=>browse(1)
 $('inspect').onclick=()=>select(selected?null:focusSwimmer())
 
 function update(){
+ const deepCount=p.cells.filter(c=>c.deep).length
+ $('findDeep').textContent=!p.architecture?'Try mixed pond ↗':deepCount?(selected?.deep?'Next deep brain →':'Inspect deep brain ↗'):'Restart to reseed ↻'
+ $('findDeep').disabled=!p.cells.length
+ $('classicCount').textContent=(p.cells.length-deepCount)+' classic'
+ $('deepCount').textContent=deepCount+' deep'
+ $('mix').firstElementChild.style.width=percent(deepCount/(p.cells.length||1))
+ drawShare(p,deepCount)
  const sample=focusSwimmer()
  if(selected)selected=sample
  $('overview').hidden=!!selected
@@ -333,13 +367,14 @@ $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('reset').onclick=()=>{
  $('newseed').value=p.seed
+ $('founders').value=p.architecture||'mixed'
  $('restart').showModal()
 }
 $('shuffle').onclick=()=>$('newseed').value=Math.random().toString(36).slice(2,9)
 $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
- p=pond($('newseed').value.trim(),true)
+ p=pond($('newseed').value.trim(),true,$('founders').value)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  sync();render();update();save()
@@ -365,4 +400,5 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',save)
 setupReplay()
 setupBrainLab()
+setupScope()
 sync();render();update();save();requestAnimationFrame(loop)

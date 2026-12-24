@@ -50,8 +50,8 @@ function drawNetwork(canvas,c,action){
 
 function drawTrend(p){
  const g=$('trend').getContext('2d')
- const data=p.history.filter(d=>d.success!=null)
- const start=data[0]?.t??p.neuralStart
+ const data=p.history.filter(d=>d.success!=null&&(!p.brainStart||d.t>p.brainStart))
+ const start=data[0]?.t??p.brainStart??p.neuralStart
  const end=p.t
  const x=t=>10+700*(t-start)/Math.max(1000,end-start)
  const y=s=>159-148*s
@@ -119,15 +119,15 @@ function pathScale(a,b){
 function compareBrains(p,c){
  const origin=p.origins[c.root]
  const a=[],b=[]
- trial(origin.brain,a)
- trial(c.brain,b)
+ trial(origin.brain,a,origin.deep)
+ trial(c.brain,b,c.deep)
  const scale=pathScale(a,b)
  drawPaths('origin',origin,a,scale)
  drawPaths('sample',c,b,scale)
  const changes=c.brain.filter((w,i)=>w!==origin.brain[i]).length
  $('comparison').textContent=c.id===origin.id
   ? 'This is an original brain. Select a descendant to compare paths.'
-  : changes+' of '+WEIGHTS+' parameters differ from the original brain in this line.'
+  : changes+' of '+WEIGHTS+' classic weights differ.'+(c.deep?' Deep pathway · '+c.build.edges+' links · '+c.deep.edit:'')
 }
 
 // Use the recorded paths for replay. The pond stays untouched while the dialog is open.
@@ -205,8 +205,8 @@ function setupReplay(){
   $('leftName').textContent='Ancestor #'+origin.id
   $('rightName').textContent='Swimmer #'+compared.id
   paths=[[],[]]
-  trial(origin.brain,paths[0])
-  trial(compared.brain,paths[1])
+  trial(origin.brain,paths[0],origin.deep)
+  trial(compared.brain,paths[1],compared.deep)
   scale=pathScale(paths[0],paths[1])
   const different=paths[0].findIndex((path,i)=>path.hit!==paths[1][i].hit)
   dialog.showModal()

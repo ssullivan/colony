@@ -3,13 +3,15 @@
 const W=960, H=720, TAU=2*Math.PI
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
+const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
+const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed,adaptive=false){
+function pond(seed,adaptive=false,architecture="classic"){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
@@ -21,6 +23,7 @@ function pond(seed,adaptive=false){
   hatch(p,random(p)*W,random(p)*H,traits,i,0,52+random(p)*42)
  }
  initializeBrains(p)
+ if(architecture!=="classic")introduce(p,architecture)
  record(p)
  p.start=p.history[0]
  return p
@@ -60,7 +63,7 @@ function successRate(cells){
 
 function record(p){
  const mean=i=>p.cells.reduce((s,c)=>s+c.g[i],0)/(p.cells.length||1)
- p.history.push({hunters:p.predation?p.cells.filter(c=>c.hunter).length:0,t:p.t,n:p.cells.length,g:[0,1,2].map(mean),success:successRate(p.cells)})
+ p.history.push({deep:p.cells.filter(c=>c.deep).length,hunters:p.predation?p.cells.filter(c=>c.hunter).length:0,t:p.t,n:p.cells.length,g:[0,1,2].map(mean),success:successRate(p.cells)})
  if(p.history.length>151)p.history.shift()
 }
 
@@ -112,6 +115,37 @@ function initializeBrains(p){
  return p
 }
 
+// Use a separate stream for structural changes. Do not perturb the food RNG.
+function genetics(p){
+ return ()=>{p.geneState=(Math.imul(p.geneState,1664525)+1013904223)>>>0;return p.geneState/4294967296}
+}
+function introduce(p,architecture){
+ if(p.architecture||!p.cells.length)return
+ p.architecture=architecture
+ p.geneState=p.state
+ p.evolve=true
+ p.cost=1
+ const rng=genetics(p)
+ // Keep existing lineages intact when upgrading an older pond.
+ const upgrade=p.history.length>0
+ p.cells.forEach((c,i)=>{
+  if(architecture==='mixed'&&i%2)return
+  if(upgrade){
+   c.root='deep-'+c.id
+   p.origins[c.root]={id:c.id,brain:c.brain}
+  }
+  c.deep=cortex.create(rng)
+  c.build=cortex.size(c.deep)
+  c.score=trial(c.brain,null,c.deep)
+  Object.assign(p.origins[c.root],{deep:c.deep,score:c.score})
+ })
+
+ p.baseline=successRate(p.cells)
+ if(p.history.length){
+  p.brainStart=p.t
+  // Preserve earlier history. Only compare scores since this intervention.
+ }
+}
 function mutate(p,brain){
  return brain.map(w=>{
   if(random(p)>=.12)return w
@@ -127,7 +161,12 @@ function setPredation(p,enabled){
  if(enabled&&p.hunts==null){
   p.hunts=0
   p.captures=[]
-  p.cells.forEach((c,i)=>{c.hunter=i%8===0&&i+1<p.cells.length})
+  // Alternate the offset so hunters are not all drawn from the even
+  // positions occupied by deep founders in mixed ponds.
+  p.cells.forEach((c,i)=>{
+   const offset=p.architecture==='mixed'?Math.floor(i/8)%2:0
+   c.hunter=i%8===offset&&i+1<p.cells.length
+  })
  }
  const latest=p.history.at(-1)
  if(latest.t===p.t)latest.hunters=enabled?p.cells.filter(c=>c.hunter).length:0
@@ -214,10 +253,14 @@ function decide(p,c,contacts){
   world.sense(p,c,inputs)
  }
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
- const [turn,drive,a,b,d]=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
+ const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
+ const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion):null
+ // A residual pathway retains ancestral movement and signal policies.
+ if(deep)for(let i=0;i<raw.length;i++)raw[i]=.4*raw[i]+.6*deep.outputs[i]
+ const [turn,drive,a,b,d]=raw
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
- const action={inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
  if(targets){
   const threat=danger?.[0]
   const evade=threat&&threat.dist<72
@@ -227,6 +270,7 @@ function decide(p,c,contacts){
 }
 
 function remember(c,action){
+ if(action.deep)c.gated=action.deep.state
  for(let j=0;j<HIDDEN;j++)c.memory[j]+=.25*(action.hidden[j]-c.memory[j])
 }
 
@@ -246,12 +290,13 @@ function step(p){
  const {factor,patch}=world.climate(p)
  if(p.currents)for(const f of p.food)world.drift(p,f,3)
  if(p.t%4===0)world.mix(p)
- const deposits=[],attacks=[]
+ const deposits=[],attacks=[],learning=new Map()
  const rate=.83*p.supply/100*factor
  for(let j=Math.floor(rate+random(p));j>0;j--)sprout(p,p.seasons?patch:0)
  for(let i=p.cells.length-1;i>=0;i--){
   const c=p.cells[i], [motor,sense,agility]=c.g
   const action=decide(p,c)
+  const energy=c.e
   if(action.victim)attacks.push([c,action.victim])
   if(c.digest)c.digest--
   if(action.meal>=0){
@@ -268,7 +313,13 @@ function step(p){
   }
   c.age++
   c.e-=.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2
+  if(c.deep){
+   c.e-=c.build.cost*p.cost
+   action.gain=c.e-energy
+   learning.set(c,action)
+  }
   if(c.e<=0||c.age>=1300){
+   action.dead=true
    p.cells.splice(i,1)
   }else if(c.e>=118){
    c.e=(c.e-8)/2
@@ -278,7 +329,12 @@ function step(p){
    child.parent=c.id
    child.root=c.root
    child.brain=mutate(p,c.brain)
-   child.score=trial(child.brain)
+   if(c.deep){
+    const rng=genetics(p)
+    child.deep=cortex.mutate(c.deep,rng,p.evolve?undefined:1)
+    child.build=cortex.size(child.deep)
+   }
+   child.score=trial(child.brain,null,child.deep)
    if(p.hunts!=null){
     child.hunter=c.hunter
     if(p.predation&&random(p)<.025)child.hunter=!c.hunter
@@ -291,21 +347,25 @@ function step(p){
   const i=p.cells.indexOf(prey)
   if(i<0||!p.cells.includes(hunter)||sheltered(prey))continue
   p.cells.splice(i,1)
-  hunter.e+=Math.min(58,prey.e*.85)
+  const gain=Math.min(58,prey.e*.85)
+  hunter.e+=gain
+  if(hunter.deep)learning.get(hunter).gain+=gain
+  if(prey.deep)learning.get(prey).dead=true
   hunter.digest=65
   hunter.captures=(hunter.captures||0)+1
   p.hunts++
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
  }
+ for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.
  for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
  if(p.t%100===0||!p.cells.length)record(p)
 }
 
 // Standardized assay. Only the controller changes between swimmers.
-function trial(brain,paths){
- const c={x:0,y:0,a:0,e:59,g:[.5,.5,.5],brain}
+function trial(brain,paths,deep,lesion){
+ const c={x:0,y:0,a:0,e:59,g:[.5,.5,.5],brain,deep,lesion}
  const food={x:0,y:0}
  const arena={cells:[],food:[food]}
  let caught=0
@@ -313,7 +373,7 @@ function trial(brain,paths){
   const angle=TAU*(i+.5)/12
   food.x=W/2+56*Math.cos(angle)
   food.y=H/2+56*Math.sin(angle)
-  c.x=W/2;c.y=H/2;c.a=0;c.memory=[0,0,0,0,0]
+  c.x=W/2;c.y=H/2;c.a=0;c.gated=null;c.memory=[0,0,0,0,0]
   const path=paths&&{x:food.x-W/2,y:food.y-H/2,points:[],hit:false}
   for(let j=0;j<60;j++){
    if(path)path.points.push([c.x-W/2,c.y-H/2])
@@ -330,4 +390,4 @@ function trial(brain,paths){
  }
  return caught
 }
-if(typeof module!=='undefined')module.exports={pond,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}
+if(typeof module!=='undefined')module.exports={pond,introduce,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}
