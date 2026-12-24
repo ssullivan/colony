@@ -27,11 +27,43 @@ const Kelp=(()=>{
   }
   return cover
  }
+ // Each attached bud costs part of the bed's nutrient uptake. Old buds
+ // fall back into the local detritus pool on the next exchange.
+ const budCost=.018
+ function garden(p){
+  if(!p.forest||p.forest.garden)return
+  p.forest.garden={grown:0,eaten:0,shed:0}
+  for(const b of p.forest.beds){b.reserve=0;b.serial=0}
+ }
+ function fruit(p,b,i,gain){
+  const stats=p.forest.garden
+  let count=0
+  for(const f of p.food)if(f.bud===i)count++
+  if(count>=4)return 0
+  const cost=Math.min(gain*.25,budCost-b.reserve)
+  b.reserve+=cost
+  if(b.reserve>=budCost){
+   const a=2.39996*++b.serial+i,r=b.radius*(.22+.1*(b.serial%5))
+   const f={x:b.x+r*Math.cos(a),y:b.y+r*Math.sin(a),z:crown(b)+6,
+    kind:5,bud:i,expires:p.t+416}
+   if(f.z>=120&&!reef.clear(f,4))f.z=119
+   p.food.push(f)
+   b.reserve=0;stats.grown++
+  }
+  return cost
+ }
  // Coarse exchange on the same eight-tick clock as plankton. Fixed beds
  // use nutrients and light, respire at night and shed detritus.
  function cycle(p,sea){
   const water=p.sea
-  for(const b of p.forest.beds){
+  if(p.forest.garden)for(let k=p.food.length-1;k>=0;k--){
+   const f=p.food[k]
+   if(f.bud==null||f.expires>p.t)continue
+   const j=sea.index(f)
+   water.debris[j]=Math.min(3,water.debris[j]+budCost)
+   p.food.splice(k,1);p.forest.garden.shed++
+  }
+  for(const [i,b] of p.forest.beds.entries()){
    const top=crown(b)
    let gain=0,loss=0,n=0
    for(let z=15;z<180;z+=30){
@@ -47,6 +79,7 @@ const Kelp=(()=>{
     water.oxygen[i]=Math.max(0,Math.min(1,water.oxygen[i]+2.8*uptake-respiration))
     gain+=uptake;loss+=shed+.32*respiration;n++
    }
+   if(p.forest.garden)gain-=fruit(p,b,i,gain)
    if(n)b.mass=Math.max(.28,Math.min(1,b.mass+(gain-loss)/n))
   }
  }
@@ -65,6 +98,6 @@ const Kelp=(()=>{
   }
   return view.sort((a,b)=>a.front*a.front+a.side*a.side-b.front*b.front-b.side*b.side)
  }
- return {kinds,colors,enable,crown,density,cycle,glimpse}
+ return {kinds,colors,enable,garden,crown,density,cycle,glimpse}
 })()
 if(typeof module!=='undefined')module.exports=Kelp

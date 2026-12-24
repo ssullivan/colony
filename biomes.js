@@ -37,6 +37,11 @@ function showKnowledge(c,action){
  if(!p.regions)return
  const i=regions.zone(c)
  const strategy=c.strategy||regions.founder
+ if(p.digestion){
+  const taste=changing.foods.map((name,k)=>name+' '+Digestion.estimate(p,c,k).toFixed(2))
+  $('knowledge').textContent='Fullness '+percent(c.gut.full)+' · Nausea '+percent(c.gut.nausea)+' · '+taste.join(' / ')
+  return
+ }
  const estimate=changing.foods.map((name,k)=>name+' '+Math.round(22+16*regions.estimate(p,c,k)))
  $('knowledge').textContent=regions.sites[i][0]+' · '+regions.cueName(p.regions[i].signal)+
   (p.predation&&c.hunter?' · Hunting':(p.reinforce?' · Estimates in energy units — '+estimate.join(' / '):' · Reward off'))+

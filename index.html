@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Second Thought</title>
+<title>Colony · A Gut Feeling</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=27">
-<link rel="stylesheet" href="language.css?v=27">
+<link rel="stylesheet" href="column.css?v=28">
+<link rel="stylesheet" href="language.css?v=28">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>27 &nbsp; / &nbsp; A Second Thought</small><h1>Which forecast<br><em>can they trust?</em></h1><button class="listen21 choiceLink">Try three paths →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>28 &nbsp; / &nbsp; A Gut Feeling</small><h1>Which bite<br><em>made them sick?</em></h1><button class="listen21 tasteLink">Try a feeding test →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary choiceLink">A Second Thought · Forecasts and choices ↗</button>
+<button id="openLanguage" class="listen21 primary tasteLink">A Gut Feeling · Feeding and learning ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,11 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 27</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A Second <em>Thought</em></h2>
+<div class="row"><small id="version21">Colony · 28</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A Gut <em>Feeling</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="taste28">Taste memory</button>
 <button data-page="choice27">Three paths</button>
 <button data-page="flow26">Flow forecast</button>
 <button data-page="tides25">Migration</button>
@@ -398,11 +399,59 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="taste28" hidden>
+<div id="start28"><p id="old28"></p><button id="add28" class="primary">Enable delayed digestion</button></div>
+<div id="living28" hidden>
+<div class="row"><h3>Two bites, one stomach</h3><select id="animal28" aria-label="Choose a swimmer"></select></div>
+<p id="scene28"></p>
+<div class="row"><label>Water <select id="water28"><option value="warm">Warm shallows</option><option value="cold">Cold depths</option><option value="dive">Dive after eating</option></select></label>
+<label>Harmful bite <select id="bad28"><option value="0">First · plankton</option><option value="1">Second · amber</option></select></label></div>
+<label id="gapLabel28">Time between bites <output id="gapOut28"></output><input id="gap28" type="range" min="1" max="38" step="1" value="26"></label>
+<canvas id="chart28" width="1420" height="360" aria-label="Bite times and the later onset of relief and nausea in a simulated feeding trial"></canvas>
+<div class="row" id="pulse28"><button id="first28" aria-pressed="true">First reaction</button><button id="second28">Second reaction</button></div>
+<p id="effect28"></p>
+<div id="shares28"></div>
+<p id="explain28"></p>
+<details id="memory28"><summary>Inside the live swimmer</summary>
+<p id="body28"></p><div id="food28"></div><p id="arms28"></p>
+<div id="history28"></div></details>
+<details><summary>How does it learn?</summary>
+<p>Swallowing stretches the stomach. Up to four bites fit at once. Digestion slows in colder water and speeds up near warm vents. After a delay, the body absorbs each meal over 12 ticks. Harmful food drains energy. The brain feels nausea or relief without a label identifying the source.</p>
+<p>Each bite leaves a 128-tick memory of its flavor, pressure band and the forecast in use. The swimmer estimates digestion time when only one candidate remains. It divides responsibility across other plausible bites by age and how much credit they have already received. These associations change what it approaches or refuses and which forecasts it trusts.</p>
+<p>Fullness, relief and nausea also reach the deep and hybrid networks. Finding food still reinforces a location or a social signal even when the meal later turns out badly. The test copies start with empty stomachs and the live swimmer’s current timing estimate. Their meals never change the pond.</p></details>
+</div>
+<div id="study28">
+<h3>Can they learn which flavor is safe?</h3>
+<p>648 founder copies each tasted 12 pairs. The safe flavor switched halfway through. Before every pair we checked which flavor the swimmer rated higher. Ties earned half a point.</p>
+<table aria-label="Preference for the safer flavor by time between bites">
+<thead><tr><th>Rule</th><th>4 ticks apart</th><th>26 ticks apart</th></tr></thead>
+<tbody><tr><td>Learned delay</td><td>60.3%</td><td>86.1%</td></tr>
+<tr><td>Newest bite</td><td>33.7%</td><td>12.5%</td></tr>
+<tr><td>Oldest bite</td><td>66.3%</td><td>87.5%</td></tr>
+<tr><td>No credit</td><td>50.0%</td><td>50.0%</td></tr></tbody></table>
+<p>With a longer gap the older bite always arrived first. That made the simplest queue a strong predictor. These were preference scores under controlled feeding. What happened when swimmers chose their own meals?</p>
+<div class="row"><h3>Free swimming · day 30</h3>
+<select id="seed28" aria-label="Filter populations by seed" disabled><option value="">All 12 seeds</option></select></div>
+<table aria-label="Living population and average credit assigned to the correct bite">
+<thead><tr><th rowspan="2">Rule</th><th colspan="2">Edible buds</th><th colspan="2">No buds</th></tr>
+<tr><th>Alive</th><th>Credit</th><th>Alive</th><th>Credit</th></tr></thead>
+<tbody id="rows28">
+<tr><td>Learned delay</td><td>506</td><td>58.8%</td><td>164</td><td>62.1%</td></tr>
+<tr><td>Newest bite</td><td>389</td><td>9.3%</td><td>105</td><td>9.9%</td></tr>
+<tr><td>Oldest bite</td><td>536</td><td>91.9%</td><td>160</td><td>91.9%</td></tr>
+<tr><td>No credit</td><td>399</td><td>—</td><td>187</td><td>—</td></tr></tbody></table>
+<p>Alive counts all residents across both basins, including descendants. Credit measures the share assigned to the correct bite when several bites were remembered and only one caused a reaction. Only the observer can check this.</p>
+<p>With buds, learned timing finished ahead of newest bite in 11 of 12 worlds and tied once. It split the comparison with oldest bite six to six. The bigger difference came from the habitat. All 12 populations using learned timing were larger with edible buds.</p>
+<details><summary>Where do the buds come from?</summary>
+<p>Look for bright mint green food on the kelp. Each bed can spend a quarter of its nutrient uptake on buds. It can hold four at once. Unpicked buds decay into debris after 416 ticks. This gives grazers a dependable food source, adds energy to the food supply and slows canopy growth. The comparison cannot separate those effects.</p>
+<p>Each run began with the same 54 founders per basin for its seed. The no-credit group still felt hunger, fullness, nausea and relief. It could learn from finding food. It never assigned later digestive feedback to a flavor or a forecast.</p>
+<a href="digestion-assay.json">Feeding test data ↗</a> · <a href="digestion-garden.json">With buds ↗</a> · <a href="digestion-results.json">Without buds ↗</a></details>
+</div></div>
 <div id="choice27" hidden>
 <div id="start27"><p id="old27"></p><button id="add27" class="primary">Add forecast choices</button></div>
 <div id="living27" hidden>
 <div class="row"><h3>One swimmer, three paths</h3><select id="animal27" aria-label="Choose a swimmer for a trial"></select></div>
-<p id="now27"></p>
+<p id="now27"></p><p id="digestNote28" hidden>Digestion is active. The 40-tick payoff covers hunger changes, breathing strain and threats. Later digestive sensations can change the value of earlier choices. The recorded v27 trials below used immediate taste.</p>
 <div id="odds27"></div>
 <p id="why27"></p>
 <div class="row"><button id="run27" class="primary">Try all three for 40 ticks</button><small id="wait27" role="status"></small></div>
@@ -419,7 +468,7 @@
 <table><thead><tr><th>Input</th><th>Start</th><th>Meals</th><th>Threats</th><th>Payoff</th></tr></thead><tbody id="history27"></tbody></table><p id="traits27"></p></details>
 <details><summary>What can it learn?</summary>
 <p>Every 40 awake ticks the swimmer samples a forecast. Learned uses its own trained model. Trend extends the recent rate of change. Steady assumes the current sensation will persist. The chosen source keeps updating throughout the swim.</p>
-<p>In the combined brain, good meals and hunger relief raise the score. A bad taste, hard breathing, distress and nearby threats lower it. The score updates only for the chosen forecast. Sleep interrupts the trial. The swimmer cannot learn from a fatal choice.</p>
+<p>Hunger relief raises the score. Hard breathing, distress and nearby threats lower it. In v27, each meal also gave an immediate good or bad taste. The score updates only for the chosen forecast. Sleep interrupts the trial. The swimmer cannot learn from a fatal choice.</p>
 <p>The brain combines recent experience with past choices made under similar bodily conditions. It always leaves some chance for exploration. Offspring inherit tendencies to explore, specialize and forget. Their own experience starts empty.</p>
 <p>The odds show the start of the current choice, or the next draw when between choices. Each copy in the test takes one input from this moment. The plot aligns the two passage mouths and unwraps the edges. A death leaves a marker at the last position recorded. Strain is the larger of distress and half the breathing effort.</p></details>
 </div>
@@ -716,7 +765,12 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · a second thought</option>
+<option value="combined">Combined · a gut feeling</option>
+<option value="latest28">Digestion · newest bite</option><option value="fifo28">Digestion · oldest bite</option>
+<option value="none28">Digestion · no delayed credit</option>
+<option value="traceBare28">No buds · learned delay</option><option value="fifoBare28">No buds · oldest bite</option>
+<option value="latestBare28">No buds · newest bite</option><option value="noneBare28">No buds · no delayed credit</option>
+<option value="v27">v27 · a second thought</option>
 <option value="accuracy27">Choice · forecast accuracy</option><option value="random27">Choice · random</option>
 <option value="v26">v26 · before the turn</option>
 <option value="trend26">Flow · fixed trend</option><option value="hold26">Flow · current sensation only</option>
@@ -737,20 +791,20 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=27"></script>
+<script src="habitat.js?v=28"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=27"></script>
-<script src="places.js?v=27"></script>
-<script src="regions.js?v=27"></script>
-<script src="sea.js?v=27"></script>
-<script src="body.js?v=27"></script>
-<script src="column.js?v=27"></script>
+<script src="kelp.js?v=28"></script>
+<script src="places.js?v=28"></script>
+<script src="regions.js?v=28"></script>
+<script src="sea.js?v=28"></script>
+<script src="body.js?v=28"></script>
+<script src="column.js?v=28"></script>
 <script src="cognition.js?v=16"></script>
-<script src="changing.js?v=27"></script>
+<script src="changing.js?v=28"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=27"></script>
+<script src="arms.js?v=28"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -758,19 +812,21 @@
 <script src="temporal.js?v=23"></script>
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
-<script src="language.js?v=27"></script>
-<script src="integrated.js?v=27"></script>
+<script src="language.js?v=28"></script>
+<script src="integrated.js?v=28"></script>
 <script src="pond-storage.js?v=21"></script>
-<script src="judgment.js?v=27"></script>
-<script src="undertow.js?v=27"></script>
-<script src="pond.js?v=27"></script>
-<script src="passage.js?v=27"></script>
-<script src="passage-ui.js?v=27"></script>
-<script src="judgment-trial.js?v=27"></script>
-<script src="judgment-ui.js?v=27"></script>
-<script src="undertow-ui.js?v=27"></script>
+<script src="digestion.js?v=28"></script>
+<script src="judgment.js?v=28"></script>
+<script src="undertow.js?v=28"></script>
+<script src="pond.js?v=28"></script>
+<script src="passage.js?v=28"></script>
+<script src="passage-ui.js?v=28"></script>
+<script src="judgment-trial.js?v=28"></script>
+<script src="judgment-ui.js?v=28"></script>
+<script src="digestion-ui.js?v=28"></script>
+<script src="undertow-ui.js?v=28"></script>
 <script src="neural.js?v=21"></script>
-<script src="water.js?v=21"></script>
+<script src="water.js?v=28"></script>
 <script src="trials.js?v=16"></script>
 <script src="brain-lab.js?v=16"></script>
 <script src="research.js?v=16"></script>
@@ -782,12 +838,12 @@
 <script src="reversal-lab.js?v=16"></script>
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
-<script src="biomes.js?v=27"></script>
-<script src="aquarium.js?v=27"></script>
-<script src="deck.js?v=27"></script>
-<script src="places-ui.js?v=27"></script>
+<script src="biomes.js?v=28"></script>
+<script src="aquarium.js?v=28"></script>
+<script src="deck.js?v=28"></script>
+<script src="places-ui.js?v=28"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="language-ui.js?v=27"></script>
-<script src="app.js?v=27"></script>
+<script src="language-ui.js?v=28"></script>
+<script src="app.js?v=28"></script>
 </html>

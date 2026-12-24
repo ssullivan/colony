@@ -48,14 +48,16 @@ const JudgmentView=(()=>{
    !p.reinforce?'Reinforcement is off. New payoffs will not change the odds.':
    !m.completed?'No completed choices yet. All three start equally likely.':
    'Higher estimated payoff makes an input more likely. The swimmer can still try another.'
-  $('count27').textContent=m.completed+' completed choices · Most recent first · Meals count good tastes. Threats count ticks in danger.'
+  $('count27').textContent=m.completed+' completed choices · Most recent first · Threats count ticks in danger. '+
+   (p.digestion?'Meals count bites. Delayed food associations affect future choices separately from this 40-tick score.':'Meals count good tastes.')
+  $('digestNote28').hidden=!p.digestion
   const [focus,decisiveness,memory]=m.genes
   $('traits27').textContent='Inherited tendencies · '+pct(focus)+' context focus · '+pct(decisiveness)+
    ' decisiveness · '+pct(.73+.26*memory)+' of older evidence retained per update'
   $('history27').replaceChildren()
   for(const b of m.history){
    const i=b.choice.arm
-   row('history27',[J.names[i],J.needs[b.choice.need],b.good,b.threats,signed(b.reward)],i)
+   row('history27',[J.names[i],J.needs[b.choice.need],b.bites??b.good,b.threats,signed(b.reward)],i)
   }
  }
  function refresh(){
@@ -212,7 +214,7 @@ const JudgmentView=(()=>{
   }).catch(()=>{select.disabled=true})
  }
  function start(refreshAll){
-  $('add27').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add27').onclick=()=>{configureColumn('v27');sync();refreshAll();update();render();save()}
   $('run27').onclick=()=>run(J.duration)
   $('long27').onclick=()=>run(JudgmentTrial.horizon)
   study()

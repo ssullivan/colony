@@ -72,7 +72,7 @@ const Body=(()=>{
   const old=b.pressure
   b.pressure+=.24*(pressure(c.z)-old)
   b.change+=.34*(Math.tanh(65*(b.pressure-old))-b.change)
-  b.hunger+=.13*(signal(1-c.e/118)-b.hunger)
+  b.hunger+=.13*(signal(1-c.e/118-.22*(c.gut?.full??0))-b.hunger)
   const demand=.0021+.001*a.thrust**2+.00135*effort**2+.00038*b.breath**2
   const oxygen=clamp(p.sea.oxygen[sea.index(c)]+.17*vent)
   const need=clamp(.74*clamp((.65-oxygen)/.56)+.85*clamp((.68-c.air)/.58))

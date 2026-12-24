@@ -45,13 +45,13 @@ const Judgment=(()=>{
    row.sum[i]=.94*row.sum[i]+miss
   }
  }
- function evaluate(m,need,rough,policy){
+ function evaluate(m,need,rough,policy,delayed){
   const [focus,decisiveness]=m.genes
   const g=m.global,l=m.local[need],e=m.errors[rough]
   const values=modes.map((_,i)=>{
    const general=g.sum[i]/(1+g.mass[i])
    const prior=3-.75*focus*3
-   return (l.sum[i]+prior*general)/(l.mass[i]+prior)
+   return clamp((l.sum[i]+prior*general)/(l.mass[i]+prior)+.6*(delayed?.[i]??0))
   })
   const errors=modes.map((_,i)=>e.sum[i]/Math.max(1,e.mass[i]))
   const weights=modes.map((_,i)=>{
@@ -68,7 +68,7 @@ const Judgment=(()=>{
   if(!p.memory||!p.forecast)return null
   const m=c.review
   if(m.active)return m.active.choice
-  const choice=evaluate(m,context(c.body),rough,p.judgment.policy)
+  const choice=evaluate(m,context(c.body),rough,p.judgment.policy,c.palate?.advisers)
   const draw=next(m.state)/4294967296
   const i=draw<choice.odds[0]?0:draw<choice.odds[0]+choice.odds[1]?1:2
   choice.arm=m.override??i
@@ -97,7 +97,8 @@ const Judgment=(()=>{
   }
   const b=m.active
   b.ticks++
-  b.good+=+(a.intake>0);b.bad+=+(a.intake<0)
+  if(p.digestion)b.bites=(b.bites||0)+Number(!!a.swallowed)
+  if(!a.swallowed){b.good+=+(a.intake>0);b.bad+=+(a.intake<0)}
   b.threats+=+a.integration.sky.hazard
   b.strain+=Math.max(c.body.distress,c.body.breath*.5)
   b.endHunger=c.body.hunger

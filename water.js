@@ -169,11 +169,12 @@ function drawClimate(p){
  }
  for(const f of p.food){
   const kind=w?.diet?f.kind:0
-  const color=['#dbff89','#ffd078','#ff9ece'][kind]
+  const color=f.bud!=null?'#52ffbf':['#dbff89','#ffd078','#ff9ece'][kind]
   ctx.fillStyle=color+'28';ctx.beginPath();ctx.arc(f.x,f.y,8,0,TAU);ctx.fill()
   ctx.fillStyle=ctx.strokeStyle=color
   ctx.beginPath()
-  if(kind===1){
+  if(f.bud!=null)ctx.ellipse(f.x,f.y,3,5,.65,0,TAU)
+  else if(kind===1){
    ctx.moveTo(f.x,f.y-5);ctx.lineTo(f.x+4,f.y);ctx.lineTo(f.x,f.y+5);ctx.lineTo(f.x-4,f.y)
   }else ctx.arc(f.x,f.y,3.4,0,TAU)
   if(kind===2){ctx.lineWidth=2;ctx.stroke()}else ctx.fill()

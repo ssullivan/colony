@@ -565,9 +565,9 @@ function makeAquarium(canvas){
     if(a>.12)vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],[a*.7,a,a*.42],4.2)
    }
    for(const f of pool.food){
-    const col=f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
+    const col=f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
-    vertex(pts,xyz,col,4.3);vertex(glows,xyz,mul(col,.48),22)
+    vertex(pts,xyz,col,f.bud!=null?6.5:4.3);vertex(glows,xyz,mul(col,.48),f.bud!=null?29:22)
    }
    for(const [x,y] of column.vents){
     vertex(glows,[x,y,492],[1,.32,.09],112)
@@ -656,7 +656,7 @@ function simpleAquarium(canvas){
     haze.addColorStop(1,'rgba('+rgb+',0)')
     g.fillStyle=haze;g.fillRect(pt.x-r,pt.y-r,2*r,2*r)
    })
-   for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+   for(const f of pool.food)dot(f,f.bud!=null?3.6:2.4,f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue

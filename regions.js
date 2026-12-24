@@ -64,7 +64,7 @@ const Regions=(()=>{
     schedule(r,p.t)
    }
   }
-  for(let i=p.food.length-1;i>=0;i--)if(p.food[i].expires<=p.t)p.food.splice(i,1)
+  for(let i=p.food.length-1;i>=0;i--)if(p.food[i].bud==null&&p.food[i].expires<=p.t)p.food.splice(i,1)
  }
  function nutrition(p,i,kind){
   return values[p.regions[i].state][(kind+sites[i][5])%3]
@@ -74,7 +74,7 @@ const Regions=(()=>{
  function spawn(p,draw){
   const i=Math.floor(draw(p)*6),r=p.regions[i]
   const local=draw(p)<.57,u=draw(p),v=draw(p),kind=Math.floor(draw(p)*3)
-  if(p.food.length>=280)return
+  if(p.food.length>=280&&(!p.forest?.garden||p.food.filter(f=>f.bud==null).length>=280))return
   let f
   if(local){
    if(!r.stock)return
@@ -118,7 +118,7 @@ const Regions=(()=>{
    const patch=p.regions[f.site]
    if(--patch.stock===0)patch.until=p.t+180+15*f.site
   }
-  if(f.hand)return value
+  if(f.hand||p.digestion)return value
   if(p.assay)measure(p,c,i,f.kind,value)
   if(!p.reinforce||p.frozen)return value
   if(p.context){

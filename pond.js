@@ -20,6 +20,7 @@ const socialBrain=typeof module==='undefined'?(typeof Social==='undefined'?null:
 const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
 const undertow=typeof module==='undefined'?(typeof Undertow==='undefined'?null:Undertow):require('./undertow')
 const judgment=typeof module==='undefined'?(typeof Judgment==='undefined'?null:Judgment):require('./judgment')
+const digestion=typeof module==='undefined'?(typeof Digestion==='undefined'?null:Digestion):require('./digestion')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -238,7 +239,8 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
   if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
   if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
-  const taste=diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
+  const taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
+  if(diet?.digestion&&taste<-.34&&c.body.hunger<.87)continue
   if(d>=contact&&taste<(diet?.regions?-1.05:-.35))continue
   if(d<best){nearest=k;best=d;x=dx;y=dy;z=dz}
   if(attention){
@@ -294,10 +296,11 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const memory=p.memory===false?null:c.memory
  const view=p.navigation?kelp.glimpse(p,c,range):null
  let meal=-1,victim=null,route
+ const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting){
   const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null)
-  if(index>=0&&!c.digest)victim=p.cells[index]
- }else{
+  if(index>=0&&!c.digest&&!full)victim=p.cells[index]
+ }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
    p.reinforce&&p.weather?.diet?p:null)
   if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
@@ -331,6 +334,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
+ if(p.digestion)digestion.project(c,nerves)
  const shear=p.anticipation?undertow.project(p,c,nerves):null
  const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion,nerves):null
  // A residual pathway retains ancestral movement and signal policies.
@@ -421,6 +425,7 @@ function step(p){
   const c=p.cells[i], [motor,sense,agility]=c.g
   if(p.regions&&!p.navigation)regions.arrive(p,c)
   if(p.assay)p.assay.ticks++
+  if(p.digestion)digestion.tick(p,c)
   const action=decide(p,c)
   const energy=c.e
   const asleep=p.integrated&&integrated.commit(p,c,action)
@@ -442,10 +447,14 @@ function step(p){
   if(c.digest)c.digest--
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
-   const gain=f.mineral?32:changing.eat(p,c,f)
+   const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
+   if(f.bud!=null)p.forest.garden.eaten++
    if(f.mineral&&p.assay)p.assay.intake+=gain
-   c.e+=gain
-   if(p.social)action.intake=gain
+   if(p.digestion)digestion.swallow(p,c,action,f.mineral?3:f.kind,gain)
+   else{
+    c.e+=gain
+    if(p.social)action.intake=gain
+   }
    if(p.stats)p.stats[+!!c.deep].intake+=gain
   }
   if(!asleep&&p.memory)remember(c,action)
@@ -468,8 +477,8 @@ function step(p){
   c.e-=metabolism*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
   if(c.deep){
    c.e-=c.build.cost*p.cost
-   action.gain=c.e-energy
-   if(c.body)action.discomfort=c.body.distress
+   action.gain=c.e-energy+(action.swallowed?4:0)
+   if(c.body)action.discomfort=Math.max(c.body.distress,c.gut?.nausea??0)
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
@@ -501,6 +510,7 @@ function step(p){
   if(p.navigation)places.hatch(child)
   if(p.anticipation)undertow.hatch(p,child,c)
   if(p.judgment)judgment.hatch(p,child,c)
+  if(p.digestion)digestion.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -545,9 +555,12 @@ function step(p){
   // In the column even a hungry swimmer has body mass. A kill supplies
   // tissue plus some stored energy, with a hard limit per meal.
   const gain=p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
-  hunter.e+=gain
-  if(p.social)socialActions.get(hunter).intake=gain
-  if(learning.has(hunter))learning.get(hunter).gain+=gain
+  if(p.digestion)digestion.swallow(p,hunter,socialActions.get(hunter),4,gain)
+  else{
+   hunter.e+=gain
+   if(p.social)socialActions.get(hunter).intake=gain
+  }
+  if(learning.has(hunter))learning.get(hunter).gain+=p.digestion?4:gain
   if(learning.has(prey))learning.get(prey).dead=true
   hunter.digest=65
   hunter.captures=(hunter.captures||0)+1

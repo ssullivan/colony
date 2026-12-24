@@ -1,0 +1,166 @@
+'use strict'
+
+// The stomach knows what was swallowed. The learner sees a sequence of
+// flavors and later, separate, signed sensations with no source labels.
+const Digestion=(()=>{
+ const column=typeof module==='undefined'?Column:require('./column')
+ const names=['Plankton','Amber','Pearl','Vent food','Prey','Kelp bud']
+ const policies={trace:'Learned delay',latest:'Newest bite',fifo:'Oldest bite',none:'No credit'}
+ const capacity=4,absorption=12,lifetime=128
+ const clamp=x=>Math.max(0,Math.min(1,x))
+ const band=pressure=>Math.min(3,Math.floor(4*pressure))
+ const next=s=>(Math.imul(1664525,s)+1013904223)>>>0
+ const scores=()=>Array(names.length).fill(0)
+ function empty(m){
+  m.traces=[];m.history=[];m.delay=m.genes[0];m.samples=0;m.isolated=0
+  m.taste=scores();m.local=Array.from({length:4},scores)
+  m.advisers=[0,0,0]
+ }
+ function hatch(p,c,parent){
+  let state=(p.digestion.seed^Math.imul(c.id,0xa37c941b))>>>0
+  function draw(){return (state=next(state))/4294967296}
+  const gene=(i,min,max)=>{
+   const prior=parent?.palate.genes[i]
+   return prior==null?min+draw()*(max-min):
+    Math.max(min,Math.min(max,prior+.12*(max-min)*(draw()-draw())))
+  }
+  const m=c.palate={genes:[gene(0,36,88),gene(1,10,26),gene(2,.25,.7)]}
+  empty(m)
+  const nerves=Array.from({length:24},(_,i)=>{
+   const old=parent?.gut.nerves[i]
+   return old?[draw()<.04?Math.floor(draw()*3):old[0],Math.max(-1,Math.min(1,old[1]+.1*(draw()-draw())))]:
+    [i%3,(draw()-.5)*.5]
+  })
+  c.gut={state,nerves,packets:[],full:0,nausea:0,relief:0}
+ }
+ function enable(w,mode='trace'){
+  for(const p of w.basins){
+   if(p.digestion)continue
+   p.digestion={mode,seed:(p.state^0x2dbac9fd)>>>0,since:p.t,bites:0,aversive:0,
+    meals:0,overlap:0,matched:0,ambiguous:0,absorbed:0,lag:0,tagged:0}
+   for(const c of p.cells)hatch(p,c)
+  }
+  return w
+ }
+ function project(c,nerves){
+  const g=c.gut,signals=[g.full,g.nausea,g.relief]
+  for(let i=0;i<g.nerves.length;i++){
+   const [key,w]=g.nerves[i]
+   nerves[i]+=w*signals[key]
+  }
+ }
+ // A flavor and a memory of the strategy in use at the time. The animal
+ // does not know how good the meal is or when it will start to digest.
+ function remember(m,kind,pressure,arm){
+  m.traces.push({kind,band:band(pressure),arm,age:0,left:1})
+ }
+ function advance(m){
+  for(const r of m.traces)r.age++
+  while(m.traces.length&&m.traces[0].age>lifetime)m.traces.shift()
+  for(let i=0;i<names.length;i++){
+   m.taste[i]*=.996
+   for(const row of m.local)row[i]*=.998
+  }
+  for(let i=0;i<3;i++)m.advisers[i]*=.997
+ }
+ function estimate(p,c,kind){
+  if(!p.memory||!p.reinforce)return 0
+  const m=c.palate
+  const general=m.taste[kind]
+  const local=m.local[band(c.body.pressure)][kind]
+  const weight=p.context?Math.abs(local)*(c.strategy?.trust??.85):0
+  return general+weight*(local-general)
+ }
+ function assign(m,policy){
+  const candidates=m.traces.filter(r=>r.left>.02)
+  if(!candidates.length||policy==='none')return []
+  if(policy!=='trace')return [{r:policy==='latest'?candidates.at(-1):candidates[0],share:1}]
+  const width=6+(m.genes[1]-6)/(1+m.isolated/3)
+  const weights=candidates.map(r=>r.left*Math.exp(-.5*((r.age-m.delay)/width)**2))
+  const total=weights.reduce((a,b)=>a+b,0)
+  return candidates.map((r,i)=>({r,share:weights[i]/total}))
+ }
+ // Learn the lag on relatively unambiguous experiences, then distribute
+ // credit across overlapping memories. Never pass a physical packet here.
+ function feel(m,signal,policy){
+  const shares=assign(m,policy)
+  if(!shares.length)return []
+  const old=m.delay
+  if(policy==='trace'&&shares.length===1){
+   const age=shares[0].r.age
+   if(age>=24){
+    m.delay+=(m.isolated ? .3:.65)*(Math.min(106,age)-m.delay)
+    m.isolated++
+   }
+  }
+  const credit=[]
+  for(const {r,share} of shares){
+   const i=r.kind,alpha=m.genes[2]*share
+   const local=m.local[r.band]
+   m.taste[i]+=alpha*(signal-m.taste[i])
+   local[i]+=alpha*(signal-local[i])
+   if(r.arm!=null)m.advisers[r.arm]+=.45*share*(signal-m.advisers[r.arm])
+   r.left=Math.max(0,r.left-share)
+   credit.push({kind:i,age:r.age,share,arm:r.arm})
+  }
+  m.samples++
+  m.history.unshift({signal,delay:old,credit})
+  if(m.history.length>6)m.history.pop()
+  return credit
+ }
+ function swallow(p,c,a,kind,value){
+  const g=c.gut
+  const draw=()=>{g.state=next(g.state);return g.state/4294967296}
+  const remaining=56+10*(draw()-draw())
+  g.packets.push({value,remaining,age:0,steps:0})
+  if(p.memory&&p.reinforce&&!p.frozen)remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
+  g.full=clamp(g.full+1/capacity)
+  // Other systems can learn that food was found. The physical value
+  // cannot become an immediate label for a call, a place or an action.
+  a.swallowed=true;a.intake=16
+  p.digestion.bites++
+  if(value<0)p.digestion.aversive++
+ }
+ function tick(p,c){
+  const sys=p.digestion,g=c.gut,m=c.palate
+  if(!p.memory){
+   if(m.samples||m.traces.length)empty(m)
+  }else advance(m)
+  g.nausea*=.94;g.relief*=.92
+  let onset=0,release=0
+  const arrivals=[]
+  // Transit integrates the water actually visited, including warm vents.
+  // The individual cannot sense the remaining work or its packet timers.
+  const speed=.65+.5*clamp((column.temperature(c)-5)/19)
+  for(let i=g.packets.length-1;i>=0;i--){
+   const packet=g.packets[i]
+   packet.age++
+   if(packet.remaining>0){
+    packet.remaining-=speed
+    if(packet.remaining>0)continue
+    onset+=packet.value;arrivals.push(packet.age)
+    sys.lag+=packet.age
+   }
+   release+=packet.value/absorption
+   if(++packet.steps===absorption)g.packets.splice(i,1)
+  }
+  c.e+=release;sys.absorbed+=release
+  g.full=g.packets.length/capacity
+  if(!arrivals.length)return
+  sys.meals+=arrivals.length
+  const signal=Math.round(8*Math.tanh(onset/18))/8
+  g.nausea=clamp(g.nausea-Math.min(0,signal))
+  g.relief=clamp(g.relief+Math.max(0,signal))
+  if(!signal||!p.memory||!p.reinforce||p.frozen)return
+  const credit=feel(m,signal,sys.mode)
+  // Only observer counters compare the inferred ages with true arrivals.
+  if(arrivals.length>1){sys.ambiguous++;return}
+  sys.tagged+=credit.filter(r=>r.arm!=null).reduce((n,r)=>n+r.share,0)
+  if(m.traces.length>1){
+   sys.overlap++
+   sys.matched+=credit.find(r=>r.age===arrivals[0])?.share??0
+  }
+ }
+ return {capacity,absorption,lifetime,names,policies,hatch,enable,project,remember,advance,estimate,assign,feel,swallow,tick}
+})()
+if(typeof module!=='undefined')module.exports=Digestion

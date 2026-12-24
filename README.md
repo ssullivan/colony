@@ -1,8 +1,54 @@
-# Colony · A Second Thought
+# Colony · A Gut Feeling
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## A Gut Feeling · v28
+
+**[Try the feeding test](https://ssullivan.github.io/colony/#taste)**. Give four copies of a swimmer two bites. One will make them sick. Choose which bite is harmful, change the gap between bites and send them diving after the second. The white line marks the selected reaction. Compare how much blame goes to each flavor. The copies borrow the animal’s current timing estimate and start with empty stomachs. The pond stays paused and unchanged.
+
+New **Combined · a gut feeling** worlds include delayed digestion, a learned estimate of digestion time and edible kelp buds. In an existing column, open **Taste memory → Enable delayed digestion** to upgrade in place. Current residents retain their memories and any existing forecast policy. A single column gains the second basin and earlier systems. The setup menu offers all four rules with or without buds, plus the older worlds.
+
+### What reaches the brain
+
+- Each grazer or hunter has four stomach slots. Swallowing stretches the stomach and reduces hunger. The swimmer can learn that it found food. Every bite gives the same immediate feedback to action, place and social learning, even if it will cause nausea.
+- A meal has a random amount of digestive work. Progress depends on the temperature of the water the animal swims through. At onset, the body combines simultaneous arrivals into one coarse sensation of relief or nausea. Energy enters or leaves the body over 12 ticks. No packet timer, meal identifier or calorie label reaches the learner.
+- Fullness, nausea and relief reach the deep network and the temporal network through 24 inherited, mutable connections. Offspring inherit tendencies for the initial delay, timing uncertainty and learning rate. They start with empty stomachs and no flavor associations.
+- The animal remembers flavors, pressure bands and the forecast it was following at each bite for up to 128 ticks. When only one eligible memory remains and it is at least 24 ticks old, the swimmer adjusts its estimate of digestion time. With several candidates it divides credit by timing and remaining unassigned weight. The alternatives choose the oldest or newest eligible bite, or assign no delayed credit. All four still experience digestion and can learn through other pathways.
+- These associations influence food targeting and the expected value of forecast choices. Grazers can refuse familiar harmful flavors even on contact, unless very hungry. Open **Inside the live swimmer** for its recent reactions, current preferences and digestive feedback by forecast. The v27 40-tick score now tracks hunger relief, breathing and threats separately from delayed feedback.
+
+### When does remembering help?
+
+In the controlled test, 648 founder copies each received 12 pairs of bites at one of two depths. The order varied and the safe flavor reversed after six pairs. Each score measures how often the safer flavor ranked higher **before** the next pair, counting ties as half. That gives 7,776 rankings per condition. The copies received both meals regardless of preference.
+
+| Rule | 4 ticks apart | 26 ticks apart |
+| --- | ---: | ---: |
+| Learned delay | 60.3% | 86.1% |
+| Newest bite | 33.7% | 12.5% |
+| Oldest bite | 66.3% | 87.5% |
+| No delayed credit | 50.0% | 50.0% |
+
+At 26 ticks the older bite always arrived first. Both learned delay and oldest bite scored **zero** on the first ranking after reversal. The copies had learned the old rule well enough to be systematically wrong when it changed.
+
+In 96 free-swimming runs, each of 12 seeds started two connected basins with 54 founders each, hunters enabled. These are totals at day 30, including descendants. Credit measures the mean share assigned to the actual source for reactions with one arrival and multiple remembered bites, including previously assigned bites. Only the observer sees the source.
+
+| Rule | Alive with buds | Births | Correct credit | Alive without buds | Births | Correct credit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Learned delay | 506 | 2,560 | 58.8% | 164 | 1,472 | 62.1% |
+| Newest bite | 389 | 2,135 | 9.3% | 105 | 1,176 | 9.9% |
+| Oldest bite | 536 | 2,680 | 91.9% | 160 | 1,347 | 91.9% |
+| No delayed credit | 399 | 2,233 | — | 187 | 1,451 | — |
+
+With buds, learned delay finished ahead of newest bite on 11 seeds and tied on one. It beat no delayed credit on nine and tied on one. Against oldest bite the two split six to six. Without buds it beat no delayed credit on only five seeds. The results give no clear population advantage for learning a delay over using a simple queue.
+
+### Edible kelp
+
+The original digestion run on the default seed, `delta`, went extinct on day 88.89. I added edible buds as an exploratory follow-up. Each bed can spend up to a quarter of its nutrient uptake to grow mint-green buds near the canopy, with room for four at once. Each costs 0.018 nutrient units, supplies 26 energy through digestion and returns to the local debris pool if uneaten after 416 ticks. Buds stay attached as water moves past. They have their own flavor and leave the regular food cap unchanged.
+
+With learned delay, all 12 populations were larger with buds at day 30. In a separate long run, `delta` still had 21 residents at day 100. The new beds add reliable food, change the total energy available and divert resources from canopy growth. The experiment cannot distinguish these effects or establish long-term stability. These rates are simulation parameters.
+
+Run `node digestion.cjs` for sensory isolation, energy accounting, attribution, neural integration, controls, inheritance, migration, save replay and kelp. With Node 22, `node digestion-assay.cjs`, `node digestion-study.cjs` and `node digestion-garden.cjs` print the [feeding assay](digestion-assay.json), [worlds without buds](digestion-results.json) and [worlds with buds](digestion-garden.json) as JSON. The world studies run one process per seed. Use `node digestion-study.cjs sargasso buds` for a single seed or omit `buds` to disable the new food.
 
 ## A Second Thought · v27
 
@@ -13,7 +59,7 @@ Swimmer #19 got the same payoff from all three forecasts over 40 ticks. Then the
 - Open **Try three paths** to see which forecast an animal is using and the odds when it made that choice. **Recent experience** lists its last eight completed choices and inherited tendencies.
 - Select **Try all three for 40 ticks**. Each copy runs both basins and starts a fresh choice for the selected animal. The only intervention is the forecast source. Other animals can react, the current keeps changing and migration is possible. The original world stays paused.
 - Select **Follow to tick 160** and drag the slider to compare the paths. A dashed line starts when the intervention ends. The payoff shown is still the result of the original trial. A cross marks the last position before death. Each chart uses the same scale with the passage mouths aligned.
-- New **Combined · a second thought** worlds use experienced payoff. Existing worlds stay on their current version until you choose **Add forecast choices**. The upgrade retains both basins, existing forecasts and resident memories. Older single columns also gain the second basin and missing systems. The setup menu still offers v26 and both of its controls.
+- **v27 · a second thought** worlds use experienced payoff. Existing worlds stay on their current version until you choose **Add forecast choices**. The upgrade retains both basins, existing forecasts and resident memories. Older single columns also gain the second basin and missing systems. The setup menu still offers v26 and both of its controls.
 
 ### How a choice works
 

@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode){
  if(!p.column)return
- const reviewing=mode==='combined'||mode.endsWith('27')
+ const digesting=mode==='combined'||mode.endsWith('28')
+ const reviewing=digesting||mode.endsWith('27')
  const anticipating=reviewing||mode.endsWith('26')
  const tidal=anticipating||mode==='v25'||mode==='closed25'
  const forest=tidal||mode.endsWith('24')
@@ -35,11 +36,19 @@ function configureColumn(mode){
   if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
   if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25')
   if(anticipating)Undertow.enable(strait,reviewing||mode==='v26'?'predict':mode.slice(0,-2))
-  if(reviewing)Judgment.enable(strait,mode==='combined'?'utility':mode.slice(0,-2))
+  if(reviewing)Judgment.enable(strait,digesting||mode==='v27'?'utility':mode.slice(0,-2))
+  if(digesting){
+   Digestion.enable(strait,mode==='combined'?'trace':mode.slice(0,-2).replace('Bare',''))
+   if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
+  }
  }
 }
 function currentSystem(){
- if(p.judgment)return p.judgment.policy==='utility'?'combined':p.judgment.policy+'27'
+ if(p.digestion){
+  if(!p.forest.garden)return p.digestion.mode+'Bare28'
+  return p.digestion.mode==='trace'?'combined':p.digestion.mode+'28'
+ }
+ if(p.judgment)return p.judgment.policy==='utility'?'v27':p.judgment.policy+'27'
  if(p.anticipation)return p.anticipation.mode==='predict'?'v26':p.anticipation.mode+'26'
  if(strait)return strait.open?'v25':'closed25'
  if(p.outcomes){
