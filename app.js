@@ -72,6 +72,7 @@ function configureColumn(mode,fresh=false){
     Pursuit.enable(strait,$('steer38').value)
     Grounds.enable(strait,$('ground39').value)
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
+    if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
     if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
     if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
     if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
@@ -538,6 +539,7 @@ $('reset').onclick=()=>{
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('choice43').value=p.anemones?.mode??'off'
+ $('season44').value=p.anemones?.season?.next?'season':'steady'
  $('choice42').value=p.curiosity?.mode??'off'
  $('choice41').value=p.personal?.mode??'off'
  $('warn40').value=p.warning?.mode??'off'

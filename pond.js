@@ -27,6 +27,7 @@ const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt)
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
+const seasonModel=typeof module==='undefined'?(typeof Turnover==='undefined'?null:Turnover):require('./turnover')
 const polyps=typeof module==='undefined'?(typeof Anemones==='undefined'?null:Anemones):require('./anemones')
 const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
 const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
@@ -461,6 +462,7 @@ function calibrate(c){
 function step(p){
  if(!p.cells.length&&!p.basin)return
  p.t++
+ if(p.anemones)seasonModel.tick(p)
  if(p.curiosity)curiosityModel.phase(p)
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
@@ -688,6 +690,7 @@ function step(p){
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
  }
+ if(p.anemones&&p.social)seasonModel.finish(p,socialActions,polyps)
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)

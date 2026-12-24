@@ -1,4 +1,4 @@
-# Colony · The Stinging Reef
+# Colony · A Change of Tide
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Change of Tide · v44
+
+[Reverse the reef](https://ssullivan.github.io/colony/#tide). Rose used to sting. Reverse the colors and choose **Watch a visit** three times. Try again with **Look away** checked. The lab also lets you inspect 120 real decisions that changed when we removed one witnessed lesson.
+
+In 24 seas, **29.1%** of previously wary grazers accepted the newly safe color on a later test with fast touch learning and sight. Fast touch alone reached **23.7%** and the original memory reached **3.0%**. The observers took fewer stings. Survival remained uncertain. [Read the experiment](A-CHANGE-OF-TIDE.md).
+
+To try it in the live Combined pond, choose **Watch neighbors** and **Seasonal**, then **Add to all basins**. The color change is hidden from fish. The original settings stay in place until you opt in.
 
 ## The Stinging Reef · v43
 

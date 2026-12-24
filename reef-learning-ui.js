@@ -11,7 +11,7 @@ const ReefLearning=(()=>{
  const meter=(label,value,note,color)=>'<div class="score43"><span>'+label+'</span><i><b style="background:'+color+';width:'+pct(value)+'"></b></i><span>'+note+'</span></div>'
  let morph=0,given=false,donor,recipient,models
  function risk(c,kind){
-  return N.recall(c.anemone.context,N.features(c,kind,p.plumes.mode==='blind')).risk
+  return N.forecast(p.anemones?.mode,c.anemone.context,N.features(c,kind,p.plumes.mode==='blind'))
  }
  function compare(){
   const k=+$('test43').value

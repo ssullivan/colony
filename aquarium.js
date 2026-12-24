@@ -131,7 +131,15 @@ function rosettes(pool,line,bud){
 function reefBlooms(pool,light,emit){
  if(pool.anemones)for(const o of pool.anemones.beds){
   const shade=Anemones.colors[o.kind]
-  if(o.shut>pool.t){emit([o.x,o.y,o.z*3],shade,3,.35);continue}
+  if(o.shut>pool.t){
+   // A brief ripple marks any closing colony, regardless of its chemistry.
+   const age=pool.t-o.shut+120
+   if(age<9)for(let i=0;i<10;i++){
+    const a=i*Math.PI/5,r=6+age*1.7
+    emit([o.x+r*Math.cos(a),o.y+r*.72*Math.sin(a),o.z*3+r*.7*Math.sin(a)],[.67,.95,1],2.7,.8-age*.08)
+   }
+   emit([o.x,o.y,o.z*3],shade,3,.35);continue
+  }
   const wind=1.8*Math.sin(pool.t*.13+o.x)
   const n=light?4:7
   for(let i=0;i<n;i++){
@@ -515,6 +523,11 @@ function makeAquarium(canvas){
   const finLift=(.6+power*3.4)*Math.cos(phase)
   // A caudal wave builds in amplitude towards the tail. All attached
   // fins share the same travelling backbone, including in orbit view.
+  // During withdrawal the backbone coils into a short circular arc.
+  // Rotate each lateral section with its tangent, retaining arc length
+  // and the attachment of every fin and body-map marker.
+  const recoil=p.anemones&&Turnover.modes[p.anemones.mode]?c.anemone?.bend||0:0
+  const curl=recoil*(c.id%2?1:-1)*.068
   const bend=x=>x<0?Math.sin(phase+x*.12)*(.9+5.6*power)*(x/23)**2:0
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
@@ -525,7 +538,12 @@ function makeAquarium(canvas){
   const kx=scale/pose.sx-1,ky=scale/pose.sy-1
   const R=pose.right,B=pose.down
   function pt(f,l,h){
-   l+=bend(f)
+   l+=bend(f)*(1-.85*recoil)
+   if(curl&&f<0){
+    const angle=f*curl,r=1/curl-l
+    f=r*Math.sin(angle)
+    l=1/curl-r*Math.cos(angle)
+   }
    const k=f*cp-h*sp
    const x=k*co-l*si,y=k*si+l*co,z=h*cp+f*sp
    const a=kx*(x*R[0]+y*R[1]),b=ky*(x*B[0]+y*B[1]+z*B[2])
@@ -1002,7 +1020,11 @@ function simpleAquarium(canvas){
    }
    g.beginPath();g.ellipse(0,0,10,6,0,0,TAU);g.fill()
    const flap=c.imagine?.active?.arm===3?7*Math.sin(pool.t*1.12):Math.sin(c.stroke??pool.t*.3+c.id)*(1+4*(c.effort??.55))
+   const recoil=pool.anemones&&Turnover.modes[pool.anemones.mode]?c.anemone?.bend||0:0
+   g.save()
+   if(recoil){g.translate(-6,0);g.rotate((c.id%2?1:-1)*recoil*1.08);g.translate(6,0)}
    g.beginPath();g.moveTo(-6,0);g.lineTo(-20,-6+flap);g.lineTo(-16,flap);g.lineTo(-20,6+flap);g.fill()
+   g.restore()
    g.beginPath();g.moveTo(2,0);g.lineTo(-7,7+flap*.4);g.lineTo(-4,1);g.fillStyle='#ffffff65';g.fill()
    if(c.body){
     g.strokeStyle=c.body.distress>.12?'#ff815e':'#265958';g.lineWidth=.8+c.body.breath

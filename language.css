@@ -556,3 +556,36 @@
  .score43{font-size:12px;grid-template-columns:57px 1fr 76px}
  #languageLab :is(#reef43,#curious42) table{font-size:12px}
 }
+
+#tide44 .row{gap:8px;margin:12px 0}
+.tank44,#live44{background:#051e29;border-radius:17px;overflow:hidden;border:1px solid #315660}
+#surface44{background:radial-gradient(ellipse at 65% -15%,#3c9291,transparent 65%),linear-gradient(#10566a,#092b39)}
+#scene44{display:block;width:100%;max-width:550px;margin:auto}
+#scene44 text{font:14px Arial;fill:#cfefe9;text-anchor:middle}
+.pad44{padding:3px 18px 10px}
+#flowers44{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#languageLab #flowers44 button{background:#102d3d;color:var(--hue);padding:9px 0;border-radius:12px}
+#languageLab #flowers44 button:is(:hover,[aria-pressed=true]){background:#23505d;border-color:var(--hue);box-shadow:inset 0 0 0 1px var(--hue)}
+#languageLab #tide44 :is(button,select){max-width:100%}
+#languageLab #tide44 :is(#event44,#caption44,#rule44){font-size:13px;margin:10px 0}
+#tide44 #event44{color:#ddfcef}
+#hide44{accent-color:#91e5ca;vertical-align:middle}
+.read44{display:grid;align-items:center;gap:6px;grid-template-columns:92px minmax(0,1fr) 96px;margin:12px 0;font:14px Arial}
+.read44>div,.read44 b{display:block;height:8px;background:#295161;border-radius:6px;position:relative}
+.read44>div::after{content:'';position:absolute;left:18%;width:1px;background:#fff9;top:-3px;bottom:-3px}
+.read44 span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#scores44 .read44{grid-template-columns:66px 1fr 60px}
+#lessons44 div{font:13px/1.6 Arial;color:#bce9e1}
+:is(#study44,#audit44) table{width:100%;text-align:right;color:#c1eddc;border-collapse:collapse;font:14px Arial}
+:is(#study44,#audit44) :is(td,th){padding:10px 2px;border-bottom:1px solid #365763}
+:is(#study44,#audit44) :is(td,th):first-child{text-align:left}
+@media(max-width:520px){
+ .pad44{padding:1px 10px 8px}
+ #tide44 .read44{font-size:12px;grid-template-columns:74px minmax(0,1fr) 75px}
+ #languageLab #tide44 :is(button,select){padding:9px 10px}
+ #languageLab #tide44 h3{font-size:21px;margin:0}
+ #languageLab #live44 h3{margin:14px 0}
+ :is(#study44,#audit44) table{font-size:12px}
+}
+
+@media(max-width:380px){#audit44 :is(th,td){padding:8px 1px;font-size:11px}}

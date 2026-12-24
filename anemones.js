@@ -3,14 +3,33 @@
 // A local cue predicts the next touch. The hidden polarity is consulted
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
+ const R=typeof module==='undefined'?Turnover:require('./turnover')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const A=typeof module==='undefined'?Associations:require('./associations')
  const P=typeof module==='undefined'?Pain:require('./pain')
  const G=typeof module==='undefined'?Pursuit:require('./pursuit')
  const names=['Rose','Honey','Ice','Violet']
  const colors=[[1,.36,.48],[1,.78,.24],[.3,.9,1],[.76,.58,1]]
- const modes={learn:'Remember touches',naive:'Approach all',passive:'Swim past'}
+ const modes={learn:'Remember touches',...R.modes,naive:'Approach all',passive:'Swim past'}
  const wrap=(x,d)=>x-d*Math.round(x/d)
+ // Fixed colonies can only change their open/closed state. A 120-unit
+ // tile and its eight neighbors cover the largest visual search, even
+ // across a seam. Append in original order to preserve exact tie breaks.
+ const tiles=new WeakMap()
+ function nearby(beds,c){
+  if(beds.length<48)return beds
+  let grid=tiles.get(beds)
+  if(!grid){
+   grid=Array.from({length:48},()=>[])
+   for(const b of beds){
+    const x=Math.floor(b.x/120),y=Math.floor(b.y/120)
+    for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)
+     grid[((j+6)%6)*8+(i+8)%8].push(b)
+   }
+   tiles.set(beds,grid)
+  }
+  return grid[(Math.floor(c.y/120)+6)%6*8+(Math.floor(c.x/120)+8)%8]
+ }
  function random(key){
   let s=2166136261
   for(const ch of key)s=Math.imul(s^ch.charCodeAt(0),16777619)
@@ -58,6 +77,10 @@ const Anemones=(()=>{
   const odor=Math.max(...r.votes[1]),episode=Math.max(...r.votes[2])
   return {odor,episode,w,risk:w*odor+(1-w)*episode}
  }
+ function forecast(mode,context,x){
+  const base=recall(context,x).risk
+  return R.modes[mode]?R.score(context,x.shape,base):base
+ }
  function plan(p,c,a){
   const sys=p.anemones
   if(c.hunter||a.meal>=0||a.victim||a.rest||a.evade||a.alarm||a.relay||a.surfacing||a.contact?.ascent||
@@ -66,14 +89,14 @@ const Anemones=(()=>{
   let radius=Math.min(120,a.range+40)
   for(const t of a.targets)if(!t.cue&&!t.route)radius=Math.min(radius,t.dist)
   let best
-  for(const o of sys.beds){
+  for(const o of nearby(sys.beds,c)){
    if(o.shut>p.t)continue
    const dx=wrap(o.x-c.x,960)
    if(Math.abs(dx)>=radius)continue
    const dy=wrap(o.y-c.y,720),dz=o.z-c.z,d=dx*dx+dy*dy,d2=d+dz*dz
    if(d2>=radius*radius||H.blocked(c,dx,dy,d,dz,p.ledges))continue
    const x=features(c,o.kind,p.plumes.mode==='blind')
-   const risk=sys.mode==='learn'&&p.memory&&p.forecast&&p.pain.mode==='local'?recall(c.anemone.context,x).risk:0
+   const risk=sys.mode!=='naive'&&p.memory&&p.forecast&&p.pain.mode==='local'?forecast(sys.mode,c.anemone.context,x):0
    if(risk>.18){a.declined=true;continue}
    const u=Math.cos(c.a),v=Math.sin(c.a)
    radius=Math.sqrt(d2)
@@ -88,10 +111,10 @@ const Anemones=(()=>{
  function contact(p,c,a){
   if(c.hunter)return
   const m=c.anemone,sys=p.anemones
-  if(!p.memory&&m.context.samples[0])m.context=A.hatch()
+  if(!p.memory&&(m.context.samples[0]||m.context.recent))m.context=A.hatch()
   if(a.polyp)m.turns++
   if(a.declined)m.declines++
-  for(const o of sys.beds){
+  for(const o of nearby(sys.beds,c)){
    if(o.shut>p.t)continue
    const dx=wrap(o.x-c.x,960)
    if(Math.abs(dx)>13)continue
@@ -108,11 +131,14 @@ const Anemones=(()=>{
    }else c.e+=10
    if(p.memory&&p.forecast&&p.reinforce&&!p.frozen&&!a.integration.next.asleep&&p.pain.mode==='local'){
     const delta=before.map((v,j)=>Math.max(0,c.pain.levels[j]-v))
+    const fast=R.modes[sys.mode]&&Math.max(...before)<.55
+    const base=fast?recall(m.context,r.x).risk:0
     A.learn(m.context,r,delta)
+    if(fast)R.update(m.context,r.x.shape,base,Math.max(...delta),false,recall(m.context,r.x).risk)
    }
    return
   }
  }
- return {names,colors,modes,hatch,enable,features,recall,plan,contact}
+ return {names,colors,modes,hatch,enable,features,recall,forecast,plan,contact}
 })()
 if(typeof module!=='undefined')module.exports=Anemones
