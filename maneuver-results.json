@@ -1,0 +1,2258 @@
+[
+  {
+    "seed": "nautilus",
+    "id": 10,
+    "effort": false,
+    "initialBreath": 0.30638468174873745,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.19728760787916336,
+            "breath": 0.32108213275989156,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5204939366319863
+          },
+          "40": {
+            "hunger": 0.15129982684073962,
+            "breath": 0.06991858264096991,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4500604564543382
+          },
+          "120": {
+            "hunger": 0.09510302507620289,
+            "breath": 0.018332402440171258,
+            "distress": 0,
+            "nausea": 0.04365997917300681,
+            "hazard": 0,
+            "pressure": 0.2795269148600466
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.19728760787916336,
+            "breath": 0.32108213275989156,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5204939366319863
+          },
+          "40": {
+            "hunger": 0.15129982684073962,
+            "breath": 0.07601758598815003,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4289557755301665
+          },
+          "120": {
+            "hunger": 0.12261606832950755,
+            "breath": 0.004197923520633395,
+            "distress": 0,
+            "nausea": 0.03408748333294672,
+            "hazard": 0,
+            "pressure": 0.3443403415001947
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.19728760787916336,
+            "breath": 0.2524189133874164,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.49179124828382625
+          },
+          "40": {
+            "hunger": 0.1532684281974319,
+            "breath": 0.05246717662049166,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4241747087037329
+          },
+          "120": {
+            "hunger": 0.12444580373349591,
+            "breath": 0.003417994782540906,
+            "distress": 0,
+            "nausea": 0.03408748333294672,
+            "hazard": 0,
+            "pressure": 0.3594020568716419
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "kestrel",
+    "id": 4,
+    "effort": false,
+    "initialBreath": 0.14182591621095594,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": 67,
+        "samples": {
+          "8": {
+            "hunger": 0.41877924350818324,
+            "breath": 0.11295097514670943,
+            "distress": 0,
+            "nausea": 0.05389801040748468,
+            "hazard": 0,
+            "pressure": 0.3695957408681106
+          },
+          "40": {
+            "hunger": 0.47390831729619426,
+            "breath": 0.021076876031395974,
+            "distress": 0,
+            "nausea": 0.3871652164884495,
+            "hazard": 0,
+            "pressure": 0.1078397884848708
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": 67,
+        "samples": {
+          "8": {
+            "hunger": 0.41877924350818324,
+            "breath": 0.11295097514670943,
+            "distress": 0,
+            "nausea": 0.05389801040748468,
+            "hazard": 0,
+            "pressure": 0.3695957408681106
+          },
+          "40": {
+            "hunger": 0.46956983080266423,
+            "breath": 0.021076876031395974,
+            "distress": 0,
+            "nausea": 0.3871652164884495,
+            "hazard": 0,
+            "pressure": 0.11791351162947242
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": 67,
+        "samples": {
+          "8": {
+            "hunger": 0.41877924350818324,
+            "breath": 0.11295097514670943,
+            "distress": 0,
+            "nausea": 0.05389801040748468,
+            "hazard": 0,
+            "pressure": 0.36419958086811055
+          },
+          "40": {
+            "hunger": 0.46899873110854207,
+            "breath": 0.021076876031395974,
+            "distress": 0,
+            "nausea": 0.3871652164884495,
+            "hazard": 0,
+            "pressure": 0.11109119555553598
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "zephyr",
+    "id": 3,
+    "effort": false,
+    "initialBreath": 0.3458306384560555,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.8062926930897251,
+            "breath": 0.3433033171260326,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5590274423492285
+          },
+          "40": {
+            "hunger": 0.854847485141093,
+            "breath": 0.35913175304216877,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5780871661743683
+          },
+          "120": {
+            "hunger": 0.929100286100947,
+            "breath": 0.336926743002581,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5644476749309668
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.8062926930897251,
+            "breath": 0.3432352252245133,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5590274423492285
+          },
+          "40": {
+            "hunger": 0.854847485141093,
+            "breath": 0.3348860930058194,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5780753869496906
+          },
+          "120": {
+            "hunger": 0.9315288739550924,
+            "breath": 0.3329206098143495,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6474164562695688
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.8062926930897251,
+            "breath": 0.3434136717175268,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5398133787332285
+          },
+          "40": {
+            "hunger": 0.854847485141093,
+            "breath": 0.35913204795084663,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5468272341535895
+          },
+          "120": {
+            "hunger": 0.9295807711805462,
+            "breath": 0.3369679974420129,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5603142288809141
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "nacre",
+    "id": 2,
+    "effort": false,
+    "initialBreath": 0.5718499812365394,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.3111996015064103,
+            "breath": 0.568446551814572,
+            "distress": 0,
+            "nausea": 0.4586900139999998,
+            "hazard": 0,
+            "pressure": 0.7968499123392809
+          },
+          "40": {
+            "hunger": 0.40829883899688446,
+            "breath": 0.7334037647656928,
+            "distress": 0,
+            "nausea": 0.0633301622287945,
+            "hazard": 0,
+            "pressure": 0.8276556899904349
+          },
+          "120": {
+            "hunger": 0.07589241683512943,
+            "breath": 0.6275278460058829,
+            "distress": 0,
+            "nausea": 0.00044857894842098485,
+            "hazard": 0,
+            "pressure": 0.781255521751971
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.3111996015064103,
+            "breath": 0.568446551814572,
+            "distress": 0,
+            "nausea": 0.4586900139999998,
+            "hazard": 0,
+            "pressure": 0.7968499123392809
+          },
+          "40": {
+            "hunger": 0.39447198421087964,
+            "breath": 0.7331870784297848,
+            "distress": 0,
+            "nausea": 0.0633301622287945,
+            "hazard": 0,
+            "pressure": 0.8123881902586579
+          },
+          "120": {
+            "hunger": 0.08060624859883543,
+            "breath": 0.6187454878114939,
+            "distress": 0,
+            "nausea": 0.00044857894842098485,
+            "hazard": 0,
+            "pressure": 0.7502811937876516
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.30816234902089473,
+            "breath": 0.568446551814572,
+            "distress": 0,
+            "nausea": 0.4586900139999998,
+            "hazard": 0,
+            "pressure": 0.785186670739281
+          },
+          "40": {
+            "hunger": 0.4157587000888157,
+            "breath": 0.7295618374933786,
+            "distress": 0,
+            "nausea": 0.0633301622287945,
+            "hazard": 0,
+            "pressure": 0.8248797645874476
+          },
+          "120": {
+            "hunger": 0.07197476263291663,
+            "breath": 0.6266004482662717,
+            "distress": 0,
+            "nausea": 0.00044857894842098485,
+            "hazard": 0,
+            "pressure": 0.7812518565621126
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "cockatoo",
+    "id": 2,
+    "effort": false,
+    "initialBreath": 0.12244249603051971,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": 47,
+        "samples": {
+          "8": {
+            "hunger": 0.9250557635379517,
+            "breath": 0.11768587680994753,
+            "distress": 0,
+            "nausea": 0.17511858792079787,
+            "hazard": 0,
+            "pressure": 0.46831886134376527
+          },
+          "40": {
+            "hunger": 0.9804762991941206,
+            "breath": 0.09040958381901842,
+            "distress": 0,
+            "nausea": 0.024178177513804664,
+            "hazard": 0,
+            "pressure": 0.4531273318634313
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": 47,
+        "samples": {
+          "8": {
+            "hunger": 0.9250557635379517,
+            "breath": 0.11768587680994753,
+            "distress": 0,
+            "nausea": 0.17511858792079787,
+            "hazard": 0,
+            "pressure": 0.46831886134376527
+          },
+          "40": {
+            "hunger": 0.9804762991941206,
+            "breath": 0.09000323637352307,
+            "distress": 0,
+            "nausea": 0.024178177513804664,
+            "hazard": 0,
+            "pressure": 0.4619410034624733
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": 47,
+        "samples": {
+          "8": {
+            "hunger": 0.9250557635379517,
+            "breath": 0.11768587680994753,
+            "distress": 0,
+            "nausea": 0.17511858792079787,
+            "hazard": 0,
+            "pressure": 0.4456669781991636
+          },
+          "40": {
+            "hunger": 0.980558847124374,
+            "breath": 0.09000323637352307,
+            "distress": 0,
+            "nausea": 0.024178177513804664,
+            "hazard": 0,
+            "pressure": 0.4374868963085555
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "wrasse",
+    "id": 2,
+    "effort": false,
+    "initialBreath": 0.11922533562464538,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": 41,
+        "samples": {
+          "8": {
+            "hunger": 0.9467727574233961,
+            "breath": 0.12363963476975924,
+            "distress": 0,
+            "nausea": 0.003664853957923529,
+            "hazard": 0,
+            "pressure": 0.4448627069259609
+          },
+          "40": {
+            "hunger": 0.9341454518150673,
+            "breath": 0.020229054562321824,
+            "distress": 0,
+            "nausea": 0.0005059970538188713,
+            "hazard": 0,
+            "pressure": 0.4687415440758674
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": 42,
+        "samples": {
+          "8": {
+            "hunger": 0.9467727574233961,
+            "breath": 0.12363963476975924,
+            "distress": 0,
+            "nausea": 0.003664853957923529,
+            "hazard": 0,
+            "pressure": 0.4448627069259609
+          },
+          "40": {
+            "hunger": 0.9344207930014938,
+            "breath": 0.02549946036685089,
+            "distress": 0,
+            "nausea": 0.0005059970538188713,
+            "hazard": 0,
+            "pressure": 0.47065283580761746
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": 42,
+        "samples": {
+          "8": {
+            "hunger": 0.9467727574233961,
+            "breath": 0.12363963476975924,
+            "distress": 0,
+            "nausea": 0.003664853957923529,
+            "hazard": 0,
+            "pressure": 0.4256845469259609
+          },
+          "40": {
+            "hunger": 0.9339534386489969,
+            "breath": 0.0458397783071575,
+            "distress": 0,
+            "nausea": 0.0005059970538188713,
+            "hazard": 0,
+            "pressure": 0.41305812504628203
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "sandbar",
+    "id": 2,
+    "effort": false,
+    "initialBreath": 0.09209465198198657,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6895903280882366,
+            "breath": 0.06994696275287934,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3790627710553145
+          },
+          "40": {
+            "hunger": 0.7163691722009717,
+            "breath": 0.07192684393989349,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.40599352845059644
+          },
+          "120": {
+            "hunger": 0.7604046938716034,
+            "breath": 0.003638932670833841,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4445268732333134
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6895903280882366,
+            "breath": 0.06994696275287934,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3790627710553145
+          },
+          "40": {
+            "hunger": 0.7163691722009717,
+            "breath": 0.07531044461222712,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.39062322549790013
+          },
+          "120": {
+            "hunger": 0.7596246532887857,
+            "breath": 0.0038727881732115044,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4303058722652152
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6895903280882366,
+            "breath": 0.06994696275287934,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3498108879107129
+          },
+          "40": {
+            "hunger": 0.7166582620983714,
+            "breath": 0.06969245905733927,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.34375093018901254
+          },
+          "120": {
+            "hunger": 0.7610713780228926,
+            "breath": 0.0036147389500013572,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.39874838623717357
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "rainfall",
+    "id": 2,
+    "effort": false,
+    "initialBreath": 0.375186367875038,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.7442103702653285,
+            "breath": 0.3750583090198092,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5083278418280905
+          },
+          "40": {
+            "hunger": 0.776820580546697,
+            "breath": 0.15626733215830096,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4883380365076107
+          },
+          "120": {
+            "hunger": 0.8166946660422794,
+            "breath": 0.010811434079450725,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4010854940890226
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.7442103702653285,
+            "breath": 0.3750583090198092,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5083278418280905
+          },
+          "40": {
+            "hunger": 0.776820580546697,
+            "breath": 0.08748215763083779,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4697652497355975
+          },
+          "120": {
+            "hunger": 0.8564636214325966,
+            "breath": 0.0008370354979259691,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.40973416960169734
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.7442103702653285,
+            "breath": 0.30865545488557977,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.49787977821209045
+          },
+          "40": {
+            "hunger": 0.7768830610751056,
+            "breath": 0.07040081877216957,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4796280215235061
+          },
+          "120": {
+            "hunger": 0.8166535233332076,
+            "breath": 0.01030229978505229,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4012687016998437
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "osprey",
+    "id": 5,
+    "effort": false,
+    "initialBreath": 0.3376829953000466,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.09261774879314719,
+            "breath": 0.34122898789459377,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5740803614035487
+          },
+          "40": {
+            "hunger": 0.005306048340225925,
+            "breath": 0.34396829986503846,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6071337354077792
+          },
+          "120": {
+            "hunger": 0.00041546562802692496,
+            "breath": 0.012351695371830307,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.22262032634174772
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.09261774879314719,
+            "breath": 0.34122898789459377,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5740803614035487
+          },
+          "40": {
+            "hunger": 0.005175370716377115,
+            "breath": 0.3420234859194599,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6272762603970655
+          },
+          "120": {
+            "hunger": 0.05064603689074806,
+            "breath": 0.12483805577536318,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.4118176358048624
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.09173694557234767,
+            "breath": 0.34122898789459377,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5482041377875487
+          },
+          "40": {
+            "hunger": 0.005260032357419552,
+            "breath": 0.3360372893757029,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6032644809214364
+          },
+          "120": {
+            "hunger": 0.0003542597125860131,
+            "breath": 0.011356764040979695,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.05450022456929853
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "mussel",
+    "id": 2,
+    "effort": false,
+    "initialBreath": 0.11116655980407888,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6505555704399497,
+            "breath": 0.08776418276333489,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3965245413135659
+          },
+          "40": {
+            "hunger": 0.6965826896964866,
+            "breath": 0.09274629957513998,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3518102359049341
+          },
+          "120": {
+            "hunger": 0.7928304937448887,
+            "breath": 0.027611767376517257,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3460387647770799
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6505555704399497,
+            "breath": 0.08776418276333489,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3965245413135659
+          },
+          "40": {
+            "hunger": 0.6965826896964866,
+            "breath": 0.053565002851177636,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3712102904137141
+          },
+          "120": {
+            "hunger": 0.8075768282123785,
+            "breath": 0.016801810767947057,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3267226749977724
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6505555704399497,
+            "breath": 0.08776418276333489,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.39527345971356587
+          },
+          "40": {
+            "hunger": 0.6965826896964866,
+            "breath": 0.0924725548561546,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.3451394193427298
+          },
+          "120": {
+            "hunger": 0.8068427942373081,
+            "breath": 0.012336142885815035,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.2838383084549229
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "barnacle",
+    "id": 3,
+    "effort": false,
+    "initialBreath": 0.4030101716758866,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.49936848445338144,
+            "breath": 0.5770233122133361,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6889304397267733
+          },
+          "40": {
+            "hunger": 0.5632504570114664,
+            "breath": 0.5400991401139439,
+            "distress": 0,
+            "nausea": 0.3164363795307534,
+            "hazard": 0,
+            "pressure": 0.6565093755206595
+          },
+          "120": {
+            "hunger": 0.8935768979027239,
+            "breath": 0.373786463582025,
+            "distress": 0,
+            "nausea": 0.040845475651797934,
+            "hazard": 0,
+            "pressure": 0.6037437937544681
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.49936848445338144,
+            "breath": 0.5770233122133361,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6889304397267733
+          },
+          "40": {
+            "hunger": 0.5644348878287941,
+            "breath": 0.6164811095804851,
+            "distress": 0,
+            "nausea": 0.3164363795307534,
+            "hazard": 0,
+            "pressure": 0.6733383280601513
+          },
+          "120": {
+            "hunger": 0.8933448128473991,
+            "breath": 0.368059751170412,
+            "distress": 0,
+            "nausea": 0.0516863341811198,
+            "hazard": 0,
+            "pressure": 0.6382484089666278
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.49936848445338144,
+            "breath": 0.5770233122133361,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6697163761107732
+          },
+          "40": {
+            "hunger": 0.5640553571149864,
+            "breath": 0.5448645953334896,
+            "distress": 0,
+            "nausea": 0.3164363795307534,
+            "hazard": 0,
+            "pressure": 0.6564557496435806
+          },
+          "120": {
+            "hunger": 0.8919901782223488,
+            "breath": 0.36892463357099786,
+            "distress": 0,
+            "nausea": 0.04871963668331404,
+            "hazard": 0,
+            "pressure": 0.63406861430696
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "starfish",
+    "id": 3,
+    "effort": false,
+    "initialBreath": 0.5586402348926028,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.7877924829499607,
+            "breath": 0.5612923931629307,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7819066570876747
+          },
+          "40": {
+            "hunger": 0.7681205847876699,
+            "breath": 0.5655430672748372,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.781332675224984
+          },
+          "120": {
+            "hunger": 0.8098770450516012,
+            "breath": 0.5869170554787869,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7343781654291134
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.7877924829499607,
+            "breath": 0.5612923931629307,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7819066570876747
+          },
+          "40": {
+            "hunger": 0.7698909770993344,
+            "breath": 0.5885772271571552,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7815023997950994
+          },
+          "120": {
+            "hunger": 0.8122094692603783,
+            "breath": 0.5879186299833298,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7343754681934265
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.7877924829499607,
+            "breath": 0.5612923931629307,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7655425934716746
+          },
+          "40": {
+            "hunger": 0.768584339656721,
+            "breath": 0.56806243382782,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7812445245665548
+          },
+          "120": {
+            "hunger": 0.8098845026512299,
+            "breath": 0.587924762987721,
+            "distress": 0,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7343753538322526
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "delta",
+    "id": 5,
+    "effort": true,
+    "initialBreath": 0.9999999999970921,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.4910277819885879,
+            "breath": 0.9999999999994056,
+            "distress": 0.6580269067242475,
+            "nausea": 0.0001219238368003301,
+            "hazard": 0,
+            "pressure": 0.7648051827694464
+          },
+          "40": {
+            "hunger": 0.5409255385192276,
+            "breath": 0.999999999999999,
+            "distress": 0.7496591544741846,
+            "nausea": 0.000016833713681244374,
+            "hazard": 0,
+            "pressure": 0.6968555980037638
+          },
+          "120": {
+            "hunger": 0.666720493087143,
+            "breath": 0.9085969754007391,
+            "distress": 0.46125556870634493,
+            "nausea": 1.192362267109304e-7,
+            "hazard": 1,
+            "pressure": 0.6440811761061473
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.4910277819885879,
+            "breath": 0.9999999999994056,
+            "distress": 0.6580269067242475,
+            "nausea": 0.0001219238368003301,
+            "hazard": 0,
+            "pressure": 0.7648051827694464
+          },
+          "40": {
+            "hunger": 0.5409255385192276,
+            "breath": 0.999999999999999,
+            "distress": 0.7496591544741846,
+            "nausea": 0.000016833713681244374,
+            "hazard": 0,
+            "pressure": 0.6968555980037638
+          },
+          "120": {
+            "hunger": 0.666720493087143,
+            "breath": 0.9085969754007391,
+            "distress": 0.46125556870634493,
+            "nausea": 1.192362267109304e-7,
+            "hazard": 1,
+            "pressure": 0.6440811761061473
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.4910277819885879,
+            "breath": 0.9999999999994056,
+            "distress": 0.6580269067242475,
+            "nausea": 0.0001219238368003301,
+            "hazard": 0,
+            "pressure": 0.7648051827694464
+          },
+          "40": {
+            "hunger": 0.5409255385192276,
+            "breath": 0.999999999999999,
+            "distress": 0.7496591544741846,
+            "nausea": 0.000016833713681244374,
+            "hazard": 0,
+            "pressure": 0.6968555980037638
+          },
+          "120": {
+            "hunger": 0.666720493087143,
+            "breath": 0.9085969754007391,
+            "distress": 0.46125556870634493,
+            "nausea": 1.192362267109304e-7,
+            "hazard": 1,
+            "pressure": 0.6440811761061473
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "shelf",
+    "id": 51,
+    "effort": true,
+    "initialBreath": 0.999999999997201,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": 74,
+        "samples": {
+          "8": {
+            "hunger": 0.41953742852975967,
+            "breath": 0.9999999999994278,
+            "distress": 0.713554711569316,
+            "nausea": 0.6627,
+            "hazard": 0,
+            "pressure": 0.7838691193825701
+          },
+          "40": {
+            "hunger": 0.6675820413737326,
+            "breath": 0.999999999999999,
+            "distress": 0.894567975001017,
+            "nausea": 0.0914973015065947,
+            "hazard": 0,
+            "pressure": 0.8035538895526412
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": 74,
+        "samples": {
+          "8": {
+            "hunger": 0.41953742852975967,
+            "breath": 0.9999999999994278,
+            "distress": 0.713554711569316,
+            "nausea": 0.6627,
+            "hazard": 0,
+            "pressure": 0.7838691193825701
+          },
+          "40": {
+            "hunger": 0.6675820413737326,
+            "breath": 0.999999999999999,
+            "distress": 0.894567975001017,
+            "nausea": 0.0914973015065947,
+            "hazard": 0,
+            "pressure": 0.8035538895526412
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": 74,
+        "samples": {
+          "8": {
+            "hunger": 0.41953742852975967,
+            "breath": 0.9999999999994278,
+            "distress": 0.713554711569316,
+            "nausea": 0.6627,
+            "hazard": 0,
+            "pressure": 0.7838691193825701
+          },
+          "40": {
+            "hunger": 0.6675820413737326,
+            "breath": 0.999999999999999,
+            "distress": 0.894567975001017,
+            "nausea": 0.0914973015065947,
+            "hazard": 0,
+            "pressure": 0.8035538895526412
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "kelp",
+    "id": 100,
+    "effort": true,
+    "initialBreath": 0.9999999999999897,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": 75,
+        "samples": {
+          "8": {
+            "hunger": 0.6793814111457414,
+            "breath": 0.9999999999999979,
+            "distress": 0.9975682762415427,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7545137079005849
+          },
+          "40": {
+            "hunger": 0.8164663066614088,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999165022947516,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.769304405422336
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": 75,
+        "samples": {
+          "8": {
+            "hunger": 0.6793814111457414,
+            "breath": 0.9999999999999979,
+            "distress": 0.9975682762415427,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7545137079005849
+          },
+          "40": {
+            "hunger": 0.8164663066614088,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999165022947516,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.769304405422336
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": 75,
+        "samples": {
+          "8": {
+            "hunger": 0.6793814111457414,
+            "breath": 0.9999999999999979,
+            "distress": 0.9975682762415427,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7545137079005849
+          },
+          "40": {
+            "hunger": 0.8164663066614088,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999165022947516,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.769304405422336
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "tide",
+    "id": 116,
+    "effort": true,
+    "initialBreath": 0.9999996699264938,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.44153450568298086,
+            "breath": 0.999999932528326,
+            "distress": 0.312194616759392,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9232816819895535
+          },
+          "40": {
+            "hunger": 0.09786073730931419,
+            "breath": 0.9999999998821947,
+            "distress": 0.5733413283713087,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9089753333153928
+          },
+          "120": {
+            "hunger": 0.22073447411833597,
+            "breath": 0.9999999999999998,
+            "distress": 0.9453474377696942,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8361057996680736
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.44153450568298086,
+            "breath": 0.999999932528326,
+            "distress": 0.30313595894689194,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9232816819895535
+          },
+          "40": {
+            "hunger": 0.13353377500439884,
+            "breath": 0.9999999998821947,
+            "distress": 0.5475063810280897,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9081022426439268
+          },
+          "120": {
+            "hunger": 0.48090670097284377,
+            "breath": 0.9999999999999998,
+            "distress": 0.9209617615792823,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8481811322353328
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 8,
+        "interrupted": false,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.44153450568298086,
+            "breath": 0.999999932528326,
+            "distress": 0.31926387910314197,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9128695219895536
+          },
+          "40": {
+            "hunger": 0.11641736540009019,
+            "breath": 0.9999999998821947,
+            "distress": 0.6381179263826898,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.924066910714882
+          },
+          "120": {
+            "hunger": 0.27146940843455974,
+            "breath": 0.9999999999999998,
+            "distress": 0.9945957386977521,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.800596264014073
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "coral",
+    "id": 66,
+    "effort": true,
+    "initialBreath": 0.9999999999999735,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.2520359307888647,
+            "breath": 0.9999999999999946,
+            "distress": 0.9931461964807626,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7188535602182203
+          },
+          "40": {
+            "hunger": 0.38312051540115966,
+            "breath": 0.9914062499999998,
+            "distress": 0.9997646620574853,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5210964834710716
+          },
+          "120": {
+            "hunger": 0.5054498214256286,
+            "breath": 0.9997613207425372,
+            "distress": 0.8522413273521966,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6601546522797332
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.2520359307888647,
+            "breath": 0.9999999999999946,
+            "distress": 0.9931461964807626,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7188535602182203
+          },
+          "40": {
+            "hunger": 0.38312051540115966,
+            "breath": 0.9914062499999998,
+            "distress": 0.9997646620574853,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5210964834710716
+          },
+          "120": {
+            "hunger": 0.5054498214256286,
+            "breath": 0.9997613207425372,
+            "distress": 0.8522413273521966,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6601546522797332
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.2520359307888647,
+            "breath": 0.9999999999999946,
+            "distress": 0.9931461964807626,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7188535602182203
+          },
+          "40": {
+            "hunger": 0.38312051540115966,
+            "breath": 0.9914062499999998,
+            "distress": 0.9997646620574853,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.5210964834710716
+          },
+          "120": {
+            "hunger": 0.5054498214256286,
+            "breath": 0.9997613207425372,
+            "distress": 0.8522413273521966,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6601546522797332
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "inlet",
+    "id": 6,
+    "effort": true,
+    "initialBreath": 0.9999999999999937,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.09813090294280923,
+            "breath": 0.9999999999999988,
+            "distress": 0.5927842082055785,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8750646305220666
+          },
+          "40": {
+            "hunger": 0.1431260237191676,
+            "breath": 0.9999999999999998,
+            "distress": 0.751410706043176,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8306100466321972
+          },
+          "120": {
+            "hunger": 0.307627862418764,
+            "breath": 0.9999999999999998,
+            "distress": 0.9297118027211488,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6799629557500481
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.09813090294280923,
+            "breath": 0.9999999999999988,
+            "distress": 0.5927842082055785,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8750646305220666
+          },
+          "40": {
+            "hunger": 0.1431260237191676,
+            "breath": 0.9999999999999998,
+            "distress": 0.751410706043176,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8306100466321972
+          },
+          "120": {
+            "hunger": 0.307627862418764,
+            "breath": 0.9999999999999998,
+            "distress": 0.9297118027211488,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6799629557500481
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.09813090294280923,
+            "breath": 0.9999999999999988,
+            "distress": 0.5927842082055785,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8750646305220666
+          },
+          "40": {
+            "hunger": 0.1431260237191676,
+            "breath": 0.9999999999999998,
+            "distress": 0.751410706043176,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8306100466321972
+          },
+          "120": {
+            "hunger": 0.307627862418764,
+            "breath": 0.9999999999999998,
+            "distress": 0.9297118027211488,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6799629557500481
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "shoal",
+    "id": 3,
+    "effort": true,
+    "initialBreath": 0.9999999999999998,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": 14,
+        "samples": {
+          "8": {
+            "hunger": 0.8888482428515037,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999971155064326,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.5160533433949696
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": 14,
+        "samples": {
+          "8": {
+            "hunger": 0.8888482428515037,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999971155064326,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.5160533433949696
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": 14,
+        "samples": {
+          "8": {
+            "hunger": 0.8888482428515037,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999971155064326,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.5160533433949696
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "mangrove",
+    "id": 66,
+    "effort": true,
+    "initialBreath": 0.9999066800025764,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6545070451368982,
+            "breath": 0.9999809240780337,
+            "distress": 0.16848821024886246,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.948806466780184
+          },
+          "40": {
+            "hunger": 0.7013817292572377,
+            "breath": 0.9999999666935141,
+            "distress": 0.5587979566633356,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9572669224199614
+          },
+          "120": {
+            "hunger": 0.8981536357997151,
+            "breath": 0.9999999999999957,
+            "distress": 0.9995846805370813,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7994599833046219
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6545070451368982,
+            "breath": 0.9999809240780337,
+            "distress": 0.16848821024886246,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.948806466780184
+          },
+          "40": {
+            "hunger": 0.7013817292572377,
+            "breath": 0.9999999666935141,
+            "distress": 0.5587979566633356,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9572669224199614
+          },
+          "120": {
+            "hunger": 0.8981536357997151,
+            "breath": 0.9999999999999957,
+            "distress": 0.9995846805370813,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7994599833046219
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.6545070451368982,
+            "breath": 0.9999809240780337,
+            "distress": 0.16848821024886246,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.948806466780184
+          },
+          "40": {
+            "hunger": 0.7013817292572377,
+            "breath": 0.9999999666935141,
+            "distress": 0.5587979566633356,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.9572669224199614
+          },
+          "120": {
+            "hunger": 0.8981536357997151,
+            "breath": 0.9999999999999957,
+            "distress": 0.9995846805370813,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7994599833046219
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "seagrass",
+    "id": 112,
+    "effort": true,
+    "initialBreath": 0.999999999999996,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": 97,
+        "samples": {
+          "8": {
+            "hunger": 0.7627441419635677,
+            "breath": 0.9999999999999992,
+            "distress": 0.9988628880732867,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.727938700559482
+          },
+          "40": {
+            "hunger": 0.8972861949828843,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999609551717539,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6115508685116423
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": 97,
+        "samples": {
+          "8": {
+            "hunger": 0.7627441419635677,
+            "breath": 0.9999999999999992,
+            "distress": 0.9988628880732867,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.727938700559482
+          },
+          "40": {
+            "hunger": 0.8972861949828843,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999609551717539,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6115508685116423
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": 97,
+        "samples": {
+          "8": {
+            "hunger": 0.7627441419635677,
+            "breath": 0.9999999999999992,
+            "distress": 0.9988628880732867,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.727938700559482
+          },
+          "40": {
+            "hunger": 0.8972861949828843,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999609551717539,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6115508685116423
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "atoll",
+    "id": 10,
+    "effort": true,
+    "initialBreath": 0.9636352269920715,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 6,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.5494943942851311,
+            "breath": 0.9817700674425479,
+            "distress": 0.009607812500000002,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8072599717683078
+          },
+          "40": {
+            "hunger": 0.6021507950376639,
+            "breath": 0.9999126665130091,
+            "distress": 0.38503887425354666,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7586245519102796
+          },
+          "120": {
+            "hunger": 0.7336776213939974,
+            "breath": 0.9999999999888753,
+            "distress": 0.7093437632544063,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7759665119018387
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 6,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.5494943942851311,
+            "breath": 0.9817700674425479,
+            "distress": 0.004234375,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8072599717683078
+          },
+          "40": {
+            "hunger": 0.6059015606229201,
+            "breath": 0.999954169387522,
+            "distress": 0.4119105191904849,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7590409183355632
+          },
+          "120": {
+            "hunger": 0.737645565466539,
+            "breath": 0.9999999999941621,
+            "distress": 0.7328118486401078,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7781982577900828
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 6,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.5494943942851311,
+            "breath": 0.9780993791239576,
+            "distress": 0.01498125,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8056138117683077
+          },
+          "40": {
+            "hunger": 0.603070322088603,
+            "breath": 0.9998836743956239,
+            "distress": 0.38732063570365993,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.750122779502433
+          },
+          "120": {
+            "hunger": 0.7357927702795773,
+            "breath": 0.9999999999851823,
+            "distress": 0.7014801430383991,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.7772345454043712
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "brine",
+    "id": 142,
+    "effort": true,
+    "initialBreath": 0.9999999999708898,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.3725824414648116,
+            "breath": 0.9999999999940494,
+            "distress": 0.9205263850785199,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.9259872932345187
+          },
+          "40": {
+            "hunger": 0.49716214310570733,
+            "breath": 0.9999999999999897,
+            "distress": 0.9972711273430396,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.8782826387518851
+          },
+          "120": {
+            "hunger": 0.8100399609771145,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999994038109092,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6652693433427931
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.3725824414648116,
+            "breath": 0.9999999999940494,
+            "distress": 0.9205263850785199,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.9259872932345187
+          },
+          "40": {
+            "hunger": 0.49716214310570733,
+            "breath": 0.9999999999999897,
+            "distress": 0.9972711273430396,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.8782826387518851
+          },
+          "120": {
+            "hunger": 0.8100399609771145,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999994038109092,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6652693433427931
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": null,
+        "samples": {
+          "8": {
+            "hunger": 0.3725824414648116,
+            "breath": 0.9999999999940494,
+            "distress": 0.9205263850785199,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.9259872932345187
+          },
+          "40": {
+            "hunger": 0.49716214310570733,
+            "breath": 0.9999999999999897,
+            "distress": 0.9972711273430396,
+            "nausea": 0,
+            "hazard": 1,
+            "pressure": 0.8782826387518851
+          },
+          "120": {
+            "hunger": 0.8100399609771145,
+            "breath": 0.9999999999999998,
+            "distress": 0.9999994038109092,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.6652693433427931
+          }
+        }
+      }
+    ]
+  },
+  {
+    "seed": "lagoon",
+    "id": 52,
+    "effort": true,
+    "initialBreath": 0.9999999999998942,
+    "branches": [
+      {
+        "move": "normal",
+        "applied": 0,
+        "interrupted": true,
+        "died": 36,
+        "samples": {
+          "8": {
+            "hunger": 0.8512464223013733,
+            "breath": 0.9999999999999785,
+            "distress": 0.9285845826221019,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8424080996188528
+          }
+        }
+      },
+      {
+        "move": "ease",
+        "applied": 0,
+        "interrupted": true,
+        "died": 36,
+        "samples": {
+          "8": {
+            "hunger": 0.8512464223013733,
+            "breath": 0.9999999999999785,
+            "distress": 0.9285845826221019,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8424080996188528
+          }
+        }
+      },
+      {
+        "move": "rise",
+        "applied": 0,
+        "interrupted": true,
+        "died": 36,
+        "samples": {
+          "8": {
+            "hunger": 0.8512464223013733,
+            "breath": 0.9999999999999785,
+            "distress": 0.9285845826221019,
+            "nausea": 0,
+            "hazard": 0,
+            "pressure": 0.8424080996188528
+          }
+        }
+      }
+    ]
+  }
+]
