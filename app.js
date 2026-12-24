@@ -70,7 +70,7 @@ function configureColumn(mode,fresh=false){
     if(fresh){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
-     if($('nestRule56').value!=='off')Nests.enable(strait,$('nestRule56').value)
+     if($('nestRule56').value!=='off')Nests.enable(strait,$('nestRule56').value,$('surge57').checked)
      const diet=$('webRule54').value
      const shoal=['shoal',...Shoal.modes].includes(diet)?diet:false
      if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
@@ -554,6 +554,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
+ $('surgeOption57').hidden=$('nestRule56').value==='off'
  $('webNote54').hidden=$('webRule54').value==='draw'
  $('terms53').hidden=$('life38').value!=='long'
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
@@ -565,6 +566,7 @@ function options38(){
 $('regime').addEventListener('change',options38)
 $('system21').addEventListener('change',options38)
 $('life38').addEventListener('change',options38)
+$('nestRule56').addEventListener('change',options38)
 $('webRule54').addEventListener('change',options38)
 $('reset').onclick=()=>{
  $('newseed').value=strait?.basins[0].seed??p.seed
@@ -573,6 +575,7 @@ $('reset').onclick=()=>{
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('nestRule56').value=p.nests?.mode??'off'
+ $('surge57').checked=!!p.nests?.wash
  $('webRule54').value=!p.web?'draw':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'

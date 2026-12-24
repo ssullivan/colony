@@ -165,6 +165,12 @@ function setupDeck(){
   const m=c.nest
   $('work56').hidden=!m||c.hunter
   if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
+  if(m?.look){
+   if(m.look.lost)$('work56').textContent+=' A remembered spot looked empty.'
+   if(m.look.found)$('work56').textContent+=' A new shell came into view.'
+   if(m.look.remembered)$('work56').textContent+=' A hidden shell was recalled.'
+   if(m.look.corrected)$('work56').textContent+=' The picture changed its decision.'
+  }
   $('airValue').textContent=$('airBar').style.width=percent(c.air)
   $('appetite').textContent=percent(a.inputs[5])
   $('breathing23').hidden=!c.body

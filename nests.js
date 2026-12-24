@@ -13,7 +13,7 @@ const Nests=(()=>{
   return {load:null,trace:0,inhibit:0,attempts:0,success:0,placed:0,skips:0,
    site:null,start:null,wait:0,held:0,last:null}
  }
- function reset(m){m.trace=0;m.site=m.start=null}
+ function reset(m){m.trace=0;m.site=m.start=null;delete m.image}
  // A pulse follows a successful placement. This variable has no clock
  // input. The learned bias changes only when a brace is actually tried.
  function pulse(m,mode,t){
@@ -32,11 +32,70 @@ const Nests=(()=>{
    m.inhibit*=.96
   }else m.inhibit=Math.min(.83,Math.max(m.inhibit,signal+.045))
  }
- function enable(w,mode='pulse'){
-  if(!['pulse','timer','blank'].includes(mode))throw Error('Unknown nest memory')
+ // A coarse picture of the rim. Two shells in one square look like
+ // one patch. A square outside close sight is unknown, never empty.
+ const width=9,step=4,reach=26
+ const picture=()=>Array(width*width).fill(null)
+ function pixel(b,o){
+  const x=Math.round((o.x-b.x)/step),y=Math.round((o.y-b.y)/step)
+  return (y+4)*width+x+4
+ }
+ function glimpse(p,c,b,range){
+  const view=picture(),r=Math.min(reach,range)
+  for(let i=0;i<view.length;i++){
+   const x=(i%width-4)*step,y=(Math.floor(i/width)-4)*step
+   const patch={x:b.x+x,y:b.y+y,z:b.z}
+   // Leave a two-dimensional margin so a partially visible square
+   // cannot be mistaken for a missing shell at the edge of vision.
+   if(x*x+y*y<=18**2&&visible(p,c,patch,r-3))view[i]=0
+  }
+  for(const o of p.nests.objects){
+   if(o.held!=null||!o.settled||Math.abs(o.z-b.z)>2||distance(b,o)>radius)continue
+   const k=pixel(b,o)
+   if(view[k]!=null)view[k]=visible(p,c,o,r)?1:null
+  }
+  return view
+ }
+ function update(previous,view){
+  let trace=0,lost=0,found=0,remembered=0
+  const next=view.map((x,i)=>{
+   const old=previous?.[i]
+   if(x===0&&old===1)lost++
+   if(x===1&&old===0)found++
+   if(x==null&&old===1)remembered++
+   const present=x??old??null
+   if(present)trace+=.28*(1-trace)
+   return present
+  })
+  // Include the tactile pulse from the shell now being pressed in.
+  return {next,signal:trace+.28*(1-trace),lost,found,remembered}
+ }
+ function review(s,m,view,slot){
+  const prior=s.mode==='map'?m.image:null
+  const result=update(prior,view)
+  const a=s.observations
+  a.looks++;a.lost+=result.lost;a.found+=result.found
+  a.recalls+=+(result.remembered>0)
+  a.changed+=+(brace(m,result.signal)!==brace(m,m.trace))
+  m.look={lost:result.lost,found:result.found,remembered:result.remembered,
+   corrected:brace(m,result.signal)!==brace(m,m.trace)}
+  if(s.mode==='map'){
+   m.image=result.next
+   m.image[slot]=1
+  }
+  return result.signal
+ }
+ function roll(b,o,angle){
+  o.bed=null;o.settled=false
+  o.roll={x:b.x+34*Math.cos(angle),y:b.y+34*Math.sin(angle),steps:24}
+ }
+ function enable(w,mode='pulse',wash=false){
+  if(!['pulse','timer','blank','map','glance'].includes(mode))throw Error('Unknown nest memory')
   for(const p of w.basins){
    if(p.nests)continue
    const s=p.nests={mode,sites:[],objects:[],lifts:0,drops:0,placed:0,attempts:0,finished:0,skips:0,spills:0,log:[]}
+   if(mode==='map'||mode==='glance')s.observations={looks:0,recalls:0,changed:0,lost:0,found:0}
+   if(wash)s.wash={since:p.t,swept:0}
    for(const c of p.cells)c.nest=mind()
    for(const b of p.forest.beds){
     const i=s.sites.length
@@ -86,7 +145,7 @@ const Nests=(()=>{
   log(p,c,'picked up a shell')
   return true
  }
- function release(p,c,spill=false){
+ function release(p,c,spill=false,range=reach){
   const s=p.nests,m=c.nest
   if(m.load==null)return
   const o=s.objects[m.load]
@@ -101,10 +160,12 @@ const Nests=(()=>{
   const b=s.sites[i]
   // A shell pressed into the woven rim stays there. The structure alone
   // knows how many shells are supporting it, including a neighbour's work.
+  const view=s.observations?glimpse(p,c,b,range):null
   o.bed=i;o.settled=true;o.z=b.z;b.loose=p.t+450
   if(m.site!==i){reset(m);m.site=i}
   m.placed++;s.placed++
-  const signal=pulse(m,s.mode,p.t)
+  const own=pulse(m,s.mode,p.t)
+  const signal=view?review(s,m,view,pixel(b,o)):own
   if(!brace(m,signal)){
    m.skips++;s.skips++;m.last='Collect again'
    log(p,c,'added a shell and kept building')
@@ -131,14 +192,18 @@ const Nests=(()=>{
  function tick(p){
   const s=p.nests
   for(const [i,b] of s.sites.entries()){
+   // A surge rolls one exposed piece out of an unbraced rim. No
+   // notification or memory reset reaches a swimmer away from it.
+   if(s.wash&&!b.until&&b.loose>p.t&&(p.t-s.wash.since+37*i)%180===0){
+    const loose=s.objects.find(o=>o.bed===i)
+    if(loose){roll(b,loose,i*2.4+p.t*.07);s.wash.swept++}
+   }
    if((b.until||b.loose)!==p.t)continue
    b.until=b.loose=0
    // When the woven shelf gives way, its pieces roll back outwards.
-   for(const [j,o] of s.objects.entries())if(o.bed===i){
-    o.bed=null;o.settled=false
-    o.roll={x:b.x+34*Math.cos(j*2.4),y:b.y+34*Math.sin(j*2.4),steps:24}
-   }
-   for(const c of p.cells)if(c.nest.site===i)reset(c.nest)
+   for(const [j,o] of s.objects.entries())if(o.bed===i)roll(b,o,j*2.4)
+   // Retain the old v56 reset rule only in legacy, still-water modes.
+   if(!s.observations&&!s.wash)for(const c of p.cells)if(c.nest.site===i)reset(c.nest)
   }
   for(const o of s.objects){
    if(o.held!=null||o.settled)continue
@@ -197,7 +262,7 @@ const Nests=(()=>{
   const m=c.nest
   if(m.wait)m.wait--
   if(a.grip?.spill)release(p,c,true)
-  else if(a.grip?.drop)a.placement=release(p,c)
+  else if(a.grip?.drop)a.placement=release(p,c,false,a.range)
   else if(a.grip?.lift!=null)load(p,c,a.grip.lift)
   if(m.load!=null){
    m.held++;c.e-=.014
@@ -207,6 +272,6 @@ const Nests=(()=>{
  function follow(p,c){
   if(c.nest.load!=null)Object.assign(p.nests.objects[c.nest.load],lip(p,c))
  }
- return {enable,mind,pulse,brace,feedback,reset,lip,cover,load,release,leave,tick,plan,commit,follow,life,radius}
+ return {enable,mind,pulse,brace,feedback,reset,lip,cover,load,release,leave,tick,plan,commit,follow,life,radius,glimpse,update,pixel,reach}
 })()
 if(typeof module!=='undefined')module.exports=Nests

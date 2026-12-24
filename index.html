@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Nest Builders</title>
+<title>Colony · The Missing Shell</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=56">
+<link rel="stylesheet" href="language.css?v=57">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>56 &nbsp; / &nbsp; The Nest Builders</small><h1>Can a fish<br><em>count shells?</em></h1><button class="listen21 nestLink">Build a nest →</button> <button class="listen21 webLink">Food web ↗</button></div>
+<div id="question"><small>57 &nbsp; / &nbsp; The Missing Shell</small><h1>Will it notice<br><em>a missing shell?</em></h1><button class="listen21 nestLink">Try the test →</button> <button class="listen21 webLink">Food web ↗</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,8 +387,8 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 56</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The <em>Nest Builders</em></h2>
+<div class="row"><small id="version21">Colony · 57</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The <em>Missing Shell</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
@@ -428,11 +428,15 @@
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
 <div id="nest56" hidden>
-<div class="row"><h3>When is the rim ready?</h3><button id="build56" class="primary">Set up nesting fish →</button></div>
+<div class="row"><h3>Change the nest</h3><button id="build56" class="primary">Set up nesting fish →</button></div>
 <div id="live56" hidden>
 <p id="census56"></p><ol id="log56"></ol><button id="follow56">Follow a builder</button>
 </div>
-<p>A grazer carries one shell at a time. It can try to brace the nest after any delivery. If the rim slips, it learns to wait longer next time.</p>
+<p id="premise57">A grazer practises on an undisturbed shelf. On the next swim, change one shell during its second pickup. Will it test the rim too soon?</p>
+<div id="change57" role="group" aria-label="Change the rim on the second trip">
+<button value="none" aria-pressed="true">No change</button><button value="take" aria-pressed="false">Remove one</button>
+<button value="add" aria-pressed="false">Add one</button><button value="shift" aria-pressed="false">Move one</button>
+</div>
 <div id="trial56">
 <div>
 <canvas id="nestTank56" width="740" height="510" aria-label="Overhead view of a practice grazer carrying shells to the woven ring"></canvas>
@@ -442,16 +446,38 @@
 <div id="controls56">
 <label>Shelf<select id="phase56"><option value="lesson">First practice</option><option value="test" selected>After practice</option></select></label>
 <label>Rim holds with<select id="need56"><option value="2">2 shells</option><option value="3">3 shells</option><option value="4" selected>4 shells</option></select></label>
-<label>Memory<select id="policy56"><option value="pulse">Deliveries</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label>Memory<select id="policy56"><option value="pulse">Deliveries</option><option value="map">Remember rim</option><option value="glance">Look once</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
 <label>Test speed<select id="pace56"><option value=".6">Slow</option><option value="1">Ordinary</option><option value="1.45" selected>Fast</option></select></label>
+<label>Approach<select id="approach57" aria-label="Starting heading for the paired swims"></select></label>
 <div id="trace56"><span id="event56"></span><i id="bias56"></i></div>
 <small id="memory56"></small>
 <p id="result56"></p>
 </div>
 </div>
+<div id="record57" hidden>
+<div class="row"><h4>At the rim</h4><button id="return57">See first return</button></div>
+<div id="pictures57">
+<div><canvas id="prior57" width="180" height="180" role="img"></canvas>Before</div>
+<div><canvas id="view57" width="180" height="180" role="img"></canvas>In sight</div>
+<div><canvas id="map57" width="180" height="180" role="img"></canvas>Belief</div>
+</div>
+<p id="reading57"></p>
+<p>Gold marks a visible shell. Mint marks a remembered shell outside the current view. Dark squares are unknown. All three pictures show the rim just before the latest delivery.</p>
+</div>
+<div id="compare57" hidden>
+<h4>When did each fish first brace?</h4>
+<div id="outcomes57"></div>
+<p id="trialNote57"></p>
+</div>
+<details><summary>How well did memory work?</summary>
+<p>When one shell disappeared, a grazer that remembered the rim first braced at exactly the required number in 170 of 192 practice cases. With only the latest view it did so 77 times. Tracking deliveries alone always led to an early attempt.</p>
+<p>The fish checks a coarse picture of the shelf on each delivery. It can miss a shell behind the rim or mistake two overlapping shells for one. When a shell moves, it can even remember it in two places.</p>
+<button id="mistake57">Replay a double count →</button>
+<p>The setup button starts a new Combined sea. Turn on surges to loosen exposed shells. Neighbours can add shells to the same nest. The practice controls only change the separate demonstration.</p>
+<a href="https://github.com/ssullivan/colony/blob/main/MISSING-SHELL.md">Methods and open-water results ↗</a></details>
 <details><summary>Is the grazer counting?</summary>
-<p>Each placement strengthens a signal. The white mark is the threshold for testing the rim. The fish learns that threshold from slips and successes. It never sees the shell total or required number. Try switching to time alone, then change speed.</p>
-<p>In 288 practice tests the delivery rule first tried at exactly the required number 288 times. Time alone did so 188 times. Neither had a clear survival advantage in 12 free-swimming seas.</p>
+<p>In the original delivery test, each placement strengthens a signal. The white mark is the threshold for testing the rim. The fish learns that threshold from slips and successes. It never sees the shell total or required number. Try switching to time alone, then change speed.</p>
+<p>In 288 undisturbed practice tests the delivery rule first tried at exactly the required number 288 times. Time alone did so 188 times. Neither had a clear survival advantage in 12 free-swimming seas.</p>
 <p>The practice fish uses the same grip and learning rules as a grazer in the sea. It swims on a level shelf with simple movement and no currents or rivals. The second swim starts with the learned threshold and an empty shelf. Only your practice settings affect these two swims.</p>
 <p>In the sea, other grazers can add shells. A braced rim shelters nearby fish for 150 ticks. The pieces then roll loose. Escape and breathing take priority over construction. A fish cannot eat while its mouth is full.</p>
 <a href="https://github.com/ssullivan/colony/blob/main/NESTS.md">Read the trials ↗</a> · <a href="temporal.html">Mind lab ↗</a></details>
@@ -1994,7 +2020,8 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="pulse">Remember deliveries</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="pulse">Remember deliveries</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
 <label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="learn">Silvers · Six cells</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
 <p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
@@ -2064,9 +2091,9 @@
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
-<script src="nests.js?v=56"></script>
-<script src="nest-practice.js?v=56"></script>
-<script src="nest-ui.js?v=56"></script>
+<script src="nests.js?v=57"></script>
+<script src="nest-practice.js?v=57"></script>
+<script src="nest-ui.js?v=57"></script>
 <script src="shoal.js?v=56"></script>
 <script src="food-web.js?v=55.1"></script>
 <script src="pond.js?v=56"></script>
@@ -2097,7 +2124,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=56"></script>
-<script src="deck.js?v=56"></script>
+<script src="deck.js?v=57"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2135,6 +2162,6 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=56"></script>
-<script src="app.js?v=56"></script>
+<script src="language-ui.js?v=57"></script>
+<script src="app.js?v=57"></script>
 </html>
