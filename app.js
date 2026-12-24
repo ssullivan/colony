@@ -6,7 +6,10 @@ try{
  const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v10')??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta',true,'mixed','column',true,true)
+if(!p){
+ p=pond('delta',true,'mixed','column',true,true)
+ setPredation(p,true)
+}
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -125,7 +128,7 @@ for(let j=0;j<18;j++){
 function swimmer(c){
  const [s,v,a]=c.g
  const hunter=p.predation&&c.hunter
- const color=hunter?'#ff8064':'hsl('+(170+150*s-135*v-92*a)+' 83% 76%)'
+ const color=hunter?(c.arms?['#ff8064','#ffaf54','#ff608b'][c.arms.style]:'#ff8064'):'hsl('+(170+150*s-135*v-92*a)+' 83% 76%)'
  const wave=Math.sin(p.t*.52+c.id)
  ctx.save()
  ctx.translate(c.x,c.y)
@@ -137,6 +140,9 @@ function swimmer(c){
  }
  if(hunter){
   ctx.scale(1.3,1.15)
+  if(arms.lit(c)){
+   ctx.fillStyle='#7ffff9';ctx.beginPath();ctx.arc(21,0,3+wave,0,TAU);ctx.fill()
+  }
   ctx.fillStyle='#ffb688'
   for(const side of [-1,1]){
    ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(15,side*4);ctx.lineTo(6,side*5);ctx.fill()
@@ -261,11 +267,14 @@ function inspect(c,action){
  deck?.details(c,action)
  const hunter=p.predation&&c.hunter
  $('scopeOpen').hidden=!c.deep
- $('identity').textContent=(hunter?'Hunter #':'Swimmer #')+c.id
+ $('identity').textContent=(hunter?(c.arms?arms.names[c.arms.style]+' #':'Hunter #'):'Swimmer #')+c.id
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
   'Grazer · '+(sheltered(c)?'Sheltered':(c.age<35||(p.regions&&regions.zone(c)===5&&c.age<changing.maturity))?'Juvenile protection':'Exposed')
  showKnowledge(c,action)
+ if(p.race&&p.predation&&hunter){
+  $('role').textContent=(c.captures||0)+' captures · '+(c.originalHunter?'Original hunter line':'Switched line')
+ }
  $('life').hidden=!p.regime
  $('life').textContent=changing.stage(c)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
  if(c.tastes&&p.reinforce&&!p.regions){
@@ -408,9 +417,12 @@ for(const button of $('speeds').children){
 }
 $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
+$('regime').addEventListener('change',()=>{$('startHunt').hidden=$('regime').value!=='column'})
 $('reset').onclick=()=>{
  $('newseed').value=p.seed
  $('regime').value=p.regime||'intelligence'
+ $('startHunt').hidden=!p.column
+ $('withHunters').checked=!p.column||!!p.predation
  $('founders').value=p.architecture||'mixed'
  $('restart').showModal()
 }
@@ -420,6 +432,7 @@ $('newpond').onsubmit=e=>{
  e.preventDefault()
  const regime=$('regime').value||null
  p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
+ if(p.column&&$('withHunters').checked)setPredation(p,true)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  deck.reset()

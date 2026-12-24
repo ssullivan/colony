@@ -1,8 +1,57 @@
-# Colony · The Water Column
+# Colony · The Arms Race
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## The Arms Race · v16
+
+**Can hunters survive without new recruits from grazer families?**
+
+New water columns start with 47 grazers and seven hunters. Earlier saves keep their residents and predator setting. Use **Predators** in the aquarium to toggle hunting. **Follow** cycles through the living hunters, even behind a reef. Open **Experiment → The arms race** for captures by hunting style, blocked attacks, hunter ancestry and a 20-day history of inherited traits. Select a style to follow it in 3D. Restart with the same seed to repeat a run.
+
+| Hunter | How to recognize it | Tactic |
+| --- | --- | --- |
+| Pursuer | Coral body, swept dorsal fin | Chases visible prey in open water |
+| Ambusher | Amber body, serrated crest | Seeks reef cover, slows down and strikes at close range |
+| Angler | Pink body, cyan lure | At 104 m or deeper, draws grazers toward its light. Low oxygen forces it to surface. |
+
+Grazers pay for camouflage with energy. It shortens the distance at which a hunter can see them. Spines cost energy and speed, but can block a bite and briefly disable the hunter. Schooling blends alignment, attraction and close-range separation in three dimensions. A direct sighting can send an escape direction to nearby schoolmates on the next tick. Alarms travel one hop, so a school cannot set off a permanent panic loop. In WebGL, a blue flash marks an alarm and a gold flash marks a successful defense.
+
+Each brain has two motor outputs, **turn** and **forward thrust**, and three chemical outputs. A separate inherited controller handles vertical thrust. The planner and the new reflexes adjust steering. Cutting forward thrust still leaves buoyancy and water currents. The tactics and reflexes are programmed. Evolution changes their distribution and strength through differential survival and reproduction.
+
+### Inheritance and costs
+
+- Every swimmer carries a hunting style, attack power, camouflage, spine strength and schooling tendency. Offspring inherit a copy with independent bounded changes to each continuous trait. Style switches to one of the other two with probability 5.5%. Unused traits persist across role changes.
+- Strong strikes are faster and more expensive. A grazer blocks a bite with probability `0.72 × spines × (1 − 0.62 × power)`. A block costs the hunter 28 ticks of recovery. A capture supplies up to 58 energy from tissue and reserves and starts 65 ticks of digestion. Larger hunters have lower base maintenance costs and spend less while waiting, luring or digesting.
+- Roles can switch at birth with probability 2.5%. **Keep offspring in their parent’s role** disables this in both directions. For a comparison from day zero, restart with predators and **Start paused**, then lock roles before pressing play. Disabling predators lets everyone graze. Enabling them again preserves existing roles, including any losses.
+- Original hunter lines count living descendants connected to the initial hunters by an uninterrupted chain of hunter births. On an upgraded pond that baseline starts when the new traits are added. Population averages change with births, deaths and role switches. They cannot establish adaptation on their own.
+
+### A 60-day check
+
+I used five seeds while tuning the food web, then tried three additional seeds without retuning. Each pair starts from the same mixed founders, with learning enabled. The table shows **grazers / hunters** at day 60. Runs end early if the entire pond dies.
+
+| Seed | Role switching | Locked roles |
+| --- | ---: | ---: |
+| delta | 23 / 37 | 116 / 0 |
+| shelf | 14 / 0 | 36 / 0 |
+| kelp | 23 / 3 | 45 / 0 |
+| tide | 61 / 4 | 83 / 0 |
+| coral | 36 / 1 | 84 / 0 |
+| basalt (additional) | extinct | 48 / 3 |
+| foam (additional) | 22 / 0 | extinct |
+| inlet (additional) | 67 / 2 | 57 / 0 |
+
+Five of eight ponds had both roles at day 60 with switching enabled. **Every living hunter in those runs came from a grazer line.** In the locked runs only basalt retained hunters. The default delta pond spent almost 16 days without a single hunter before a new lineage appeared. This small sample shows how easily recruitment can hide the loss of a lineage. Long-term coexistence is still an open question.
+
+Run `node arms.cjs` for behavior, inheritance and replay checks. Reproduce the table with the commands below. Counts and kills are in pursuer, ambusher, angler order. The final four values are mean attack power, camouflage, spine strength and schooling. Alarm responses count individual ticks spent following a neighbor’s alarm.
+
+```sh
+node arms-study.cjs
+node arms-study.cjs --fixed
+node arms-study.cjs 60 basalt foam inlet
+node arms-study.cjs --fixed 60 basalt foam inlet
+```
 
 ## The Water Column · v15
 
@@ -250,7 +299,7 @@ Run `node bench.cjs` to reproduce the table and component comparisons, `node lea
 
 ## Try predators · v5
 
-Enable **Predators** under Habitat to start a food web experiment. This is off by default. The first activation gives about one in eight residents the hunter role. Coral hunters with forked jaws pursue grazers using their own neural controllers. Choose **Inspect hunter** to see the inputs, captures and digestion timer. Close the inspector to compare the populations and see the last 100 capture locations on the map.
+Enable **Predators** under Habitat to start a food web experiment. This is off by default in 2D habitats. The first activation gives about one in eight residents the hunter role. Coral hunters with forked jaws pursue grazers using their own neural controllers. Choose **Inspect hunter** to see the inputs, captures and digestion timer. Close the inspector to compare the populations and see the last 100 capture locations on the map.
 
 - Hunters sense edible prey through the three food inputs. Both roles use their two peer inputs to sense other hunters. A hunter swims 24% faster than its usual speed until it makes a capture.
 - A hunter within ten units can eat a grazer, gaining 85% of its remaining energy up to 58 units. Digestion reduces speed to 72% of normal and blocks another capture for 65 ticks. Two hunters cannot both claim the same prey.

@@ -186,11 +186,14 @@ function makeAquarium(canvas){
  const scene=upload(fixed),specks=upload(dust),tips=upload(flora),dynamic=gl.createBuffer()
  const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  function fish(c,p,chosen,pose){
-  const color=p.predation&&c.hunter?[1,.34,.18]:palette[c.family%palette.length]
+  const hunter=p.predation&&c.hunter,g=p.predation&&c.arms
+  const style=hunter?g.style:-1
+  const color=hunter?[[1,.32,.19],[1,.54,.18],[1,.26,.48]][style]:
+   mul(palette[c.family%palette.length],g?1-.3*g.pattern:1)
   const phase=.31*p.t+c.id*3,wave=Math.sin(phase)
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
   const pitch=Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
-  const size=(c.age<180 ? .81:1.03)*(1+.24*c.g[0])
+  const size=(c.age<180 ? .81:1.03)*(1+.24*c.g[0])*(hunter?1.65+.35*g.power:1)
   const scale=Math.max(.87,Math.sqrt(pose.sx*pose.sy))
   // Keep small animals in proportion on narrow displays, while the water
   // column fits the viewport. Only local vertex offsets are corrected.
@@ -204,6 +207,32 @@ function makeAquarium(canvas){
   }
   const center=pt(0,0,0)
   vertex(glows,center,mul(color,chosen ? .86:.34),chosen?98:57)
+  if(hunter){
+   // A swept dorsal sail, a jagged reef crest or a flexible photophore.
+   if(style===0){
+    tri(moving,pt(4,0,-5),pt(-7,0,-16),pt(-6,0,-4),color,.85)
+    tri(moving,pt(4,0,-5),pt(-7,0,-16),pt(-4,0,-9),[1,.7,.42])
+   }else if(style===1){
+    for(let j=-7;j<6;j+=3)tri(moving,pt(j+3,0,-3),pt(j-3,0,-10-wave),pt(j-1,0,-3),color,1.2)
+   }else{
+    const bulb=pt(16+wave,0,-10+2*wave),light=[.4,1,.97]
+    const stem=pt(5,0,-14),bend=pt(14,0,-16+wave)
+    stalk(moving,pt(3,0,-5),stem,.72,color)
+    stalk(moving,stem,bend,.72,color)
+    stalk(moving,bend,bulb,.72,color)
+    if(arms.lit(c)){
+     vertex(pts,bulb,light,8+wave)
+     vertex(glows,bulb,light,65+15*wave)
+    }else vertex(pts,bulb,color,4)
+   }
+  }else if(g){
+   const flaring=c.flare>p.t
+   if(flaring||c.alarm)vertex(glows,center,flaring?[1,.7,.16]:[.1,.74,1],flaring?84:46)
+   for(let j=0;j<Math.floor(g.spines*6);j++){
+    const x=6-j*2
+    tri(moving,pt(x-2,0,-4),pt(x,0,-4),pt(x-3,0,-6-g.spines*(flaring?12:5)),[.78,1,.88])
+   }
+  }
   let prev
   for(const [x,r] of [[11,0],[8,4],[3,6.6],[-4,5.5],[-10,2.4],[-15,1.1]]){
    const ring=[]
@@ -220,9 +249,19 @@ function makeAquarium(canvas){
    vertex(pts,eye,[.008,.03,.056],3.7)
    const tip=pt(-10,(11+c.g[2]*7)*sign,4*Math.cos(phase))
    tri(moving,pt(5,0,1),tip,pt(-6,sign*3,0),color,.72)
-   const feeler=pt(12+8*c.g[1],sign*6,-5)
-   stalk(moving,pt(6,sign*2,-2),feeler,.59,color)
-   vertex(pts,feeler,color,1.85)
+   if(hunter){
+    const jaw=pt(13,sign*2,4+wave)
+    tri(moving,pt(2,sign*5,3),jaw,pt(7,0,6),color,1.16)
+    tri(moving,pt(7,sign*3,1),pt(10,sign*2,1),pt(9,sign*3,4),[1,.96,.78])
+    for(let j=0;j<3;j++){
+     const x=3-j*2.5,l=sign*(6.9-j*.34)
+     tri(moving,pt(x,l,-3),pt(x-1.5,l,-2),pt(x-2,l,3),color,.43)
+    }
+   }else{
+    const feeler=pt(12+8*c.g[1],sign*6,-5)
+    stalk(moving,pt(6,sign*2,-2),feeler,.59,color)
+    vertex(pts,feeler,color,1.85)
+   }
    const end=pt(-23,wave*6,sign*(5+c.g[0]*3))
    tri(moving,pt(-10,wave,0),end,pt(-20,wave*5,0),color,.88)
   }
@@ -264,7 +303,7 @@ function makeAquarium(canvas){
   gl.enable(gl.DEPTH_TEST)
   batch(scene,fixed.length,0)
   moving.length=pts.length=glows.length=0
-  for(const c of pool.cells)fish(c,pool,c===selected,pose)
+  for(const c of pool.cells)if(c!==selected)fish(c,pool,false,pose)
   for(const f of pool.food){
    const col=f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
    const xyz=[f.x,f.y,f.z*3]
@@ -297,6 +336,16 @@ function makeAquarium(canvas){
   batch(specks,dust.length,3)
   draw(glows,2)
   gl.depthMask(true)
+  // Keep a tracked animal visible when a foreground reef crosses the camera.
+  if(selected){
+   gl.clear(gl.DEPTH_BUFFER_BIT)
+   moving.length=pts.length=glows.length=0
+   fish(selected,pool,true,pose)
+   gl.disable(gl.BLEND);draw(moving,0)
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+   draw(pts,1)
+   gl.blendFunc(gl.SRC_ALPHA,gl.ONE);draw(glows,2)
+  }
  }
  return {paint,backend:'WebGL'}
 }
@@ -323,10 +372,22 @@ function simpleAquarium(canvas){
   for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   for(const c of pool.cells){
    const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+c.vz*.2})
-   const color=pool.predation&&c.hunter?'#ff937d':'hsl('+((c.family*51)%360)+' 88% 75%)'
+   const hunter=pool.predation&&c.hunter
+   const color=hunter?['#ff8064','#ffaf54','#ff608b'][c.arms.style]:'hsl('+((c.family*51)%360)+' 88% 75%)'
    g.save();g.translate(x,y);g.rotate(Math.atan2(tip.y-y,tip.x-x))
    g.scale(Math.max(.7,pose.sx),Math.max(.7,pose.sx))
    g.fillStyle=color;g.shadowColor=color;g.shadowBlur=c===selected?24:8
+   if(hunter){
+    g.scale(1.75,1.75)
+    if(c.arms.style===2){
+     g.strokeStyle=color;g.lineWidth=1;g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(4,-20,14,-9);g.stroke()
+     if(arms.lit(c)){
+      g.fillStyle='#8effff';g.beginPath();g.arc(14,-9,2.6,0,TAU);g.fill();g.fillStyle=color
+     }
+    }else{
+     g.beginPath();g.moveTo(-6,0);g.lineTo(-6,-13);g.lineTo(5,0);g.fill()
+    }
+   }
    g.beginPath();g.ellipse(0,0,10,6,0,0,TAU);g.fill()
    g.beginPath();g.moveTo(-7,0);g.lineTo(-18,-6);g.lineTo(-15,5*Math.sin(pool.t*.3+c.id));g.lineTo(-18,6);g.fill()
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()

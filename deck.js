@@ -85,21 +85,83 @@ function setupDeck(){
   if(!$('airBar')){
    $('diver').innerHTML='<div class="row"><b id="zoneDepth"></b><span id="temp"></span></div>'+
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
+    '<div class="row"><span>Forward thrust</span><b id="forwardValue"></b></div>'+
     '<div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
-    '<details><summary>Inherited diving traits</summary></details>'
+    '<div id="tactic"></div><details><summary>Inherited diving traits</summary></details>'
    const list=$('diver').lastElementChild
    for(const name of ['Preferred depth','Buoyancy','Oxygen storage','Fin power','Thermal tolerance','Night vision','Planner share']){
     list.insertAdjacentHTML('beforeend','<div class="row"><span>'+name+'</span><b></b></div>')
    }
   }
+  const genes=c.arms
+  $('tactic').hidden=!p.predation
+  if(p.predation){
+   const traits=c.hunter?'Attack power '+percent(genes.power):
+    'Camouflage '+percent(genes.pattern)+' · Spines '+percent(genes.spines)+' · Schooling '+percent(genes.school)
+   $('tactic').innerHTML='<b>'+a.behavior+'</b><br>'+traits
+  }
   $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
   $('temp').textContent=column.temperature(c).toFixed(1)+' °C'
   $('airValue').textContent=$('airBar').style.width=percent(c.air)
+  $('forwardValue').textContent=percent(a.thrust)
   $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
   $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)
   const values=[Math.round(d[0]*180)+' m',...d.slice(1).map(percent)]
   $('diver').querySelectorAll('details b').forEach((node,i)=>node.textContent=values[i])
+ }
+ function follow(style){
+  const hunters=p.cells.filter(c=>c.hunter&&(style==null||c.arms.style===style))
+  if(!p.predation||!hunters.length)return
+  selected=hunters[(hunters.indexOf(selected)+1)%hunters.length]
+  navigate('inspect')
+ }
+ $('huntToggle').onclick=()=>$('predation').click()
+ $('followHunter').onclick=()=>follow()
+ $('fixedRoles').onchange=e=>{p.race.fixedRoles=e.target.checked;save()}
+ const tactics=arms.names.map((name,i)=>{
+  const button=document.createElement('button')
+  button.onclick=()=>follow(i)
+  $('tactics').append(button)
+  return button
+ })
+ const metrics=[['power','Power','#ad4327'],['pattern','Camouflage','#18604b'],['spines','Spines','#76529b'],['school','Schooling','#1365a1']]
+ function raceChart(){
+  $('raceStudy').hidden=!p.predation
+  if(!p.predation)return
+  const now=arms.stats(p),r=p.race
+  $('fixedRoles').checked=!!r.fixedRoles
+  $('raceSince').textContent='Since day '+Math.floor(r.since/100)
+  tactics.forEach((button,i)=>{
+   button.disabled=!now.counts[i]
+   button.innerHTML='<b>'+arms.names[i]+'</b>'+now.counts[i]+' alive · '+r.kills[i]+' kills'
+  })
+  $('defenses').textContent=r.blocks+' blocked strikes · '+r.recruits+' hunters born to grazers · '+
+   p.cells.filter(c=>c.originalHunter).length+' from original hunter lines'
+  const g=$('traitsPlot').getContext('2d')
+  g.clearRect(0,0,940,184)
+  g.strokeStyle='#d5c9b9';g.lineWidth=1
+  for(const y of [8,92,176]){g.beginPath();g.moveTo(0,y);g.lineTo(940,y);g.stroke()}
+  const series=p.history.filter(s=>p.t-s.t<=2000).concat({t:p.t,arms:now})
+  $('traitKey').replaceChildren()
+  for(const [key,label,color] of metrics){
+   const item=document.createElement('span')
+   item.style.color=color
+   item.textContent=label+' '+(now[key]==null?'—':percent(now[key]))
+   $('traitKey').append(item)
+   let connected=false
+   g.strokeStyle=g.fillStyle=color;g.lineWidth=4;g.beginPath()
+   for(const s of series){
+    const value=s.arms?.[key]
+    if(value==null){connected=false;continue}
+    const x=932-(p.t-s.t)*.462,y=176-value*168
+    if(connected)g.lineTo(x,y)
+    else g.moveTo(x,y)
+    connected=true
+   }
+   g.stroke()
+   if(now[key]!=null){g.beginPath();g.arc(932,176-now[key]*168,6,0,TAU);g.fill()}
+  }
  }
  function updateDeck(){
   if(!p.column)return
@@ -108,7 +170,14 @@ function setupDeck(){
   $('liveDay').textContent='Day '+Math.floor(p.t/100)
   $('population').textContent=p.cells.length+' alive'
   $('tip').textContent=!p.cells.length?'Extinct · Open Experiment to restart':inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':'Select a swimmer  ·  Drag to orbit  ·  Tap water to feed'
+  const hunters=p.predation?p.cells.filter(c=>c.hunter).length:0
+  $('huntToggle').setAttribute('aria-pressed',!!p.predation)
+  $('huntToggle').textContent=p.predation?'Predators · '+hunters:'Predators off'
+  $('huntToggle').disabled=!p.cells.length
+  $('followHunter').hidden=!hunters
+  $('followHunter').textContent=inspecting()&&selected?.hunter?'Next hunter →':'Follow ↗'
   if(showing())return
+  raceChart()
   const mean=k=>p.cells.reduce((sum,c)=>sum+k(c),0)/Math.max(1,p.cells.length)
   $('meanZ').textContent=p.cells.length?mean(c=>c.z).toFixed(1)+' m':'Extinct'
   $('gateMean').textContent='Inherited share '+percent(mean(c=>c.diving[6]))
@@ -144,6 +213,7 @@ function setupDeck(){
   if(!p.regions)changing.enable(p,'column')
   p.regime='column'
   column.init(p)
+  arms.init(p)
   reset();update();render();save()
  }
  $('authority').onchange=e=>{p.authority=e.target.value;update();render();save()}

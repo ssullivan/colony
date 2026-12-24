@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Water Column</title>
-<link rel="stylesheet" href="style.css?v=15">
-<link rel="stylesheet" href="column.css?v=15">
+<title>Colony · The Arms Race</title>
+<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="column.css?v=16">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -19,7 +19,10 @@
 <canvas id="ocean" aria-label="The water column. Pick a swimmer to inspect it, tap open water to feed or drag to orbit."></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div>
-<div id="question"><small>15 &nbsp; / &nbsp; The water column</small><h1>What does<br><em>intelligence</em> cost?</h1></div>
+<div id="question"><small>16 &nbsp; / &nbsp; The arms race</small><h1>Who evolves<br><em>faster?</em></h1></div>
+<div id="huntTools" class="glass">
+<button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
+<button id="followHunter" hidden>Follow ↗</button></div>
 <div id="viewTools">
 <div id="runTools" class="glass"><button id="toggleTime" aria-label="Pause simulation">Ⅱ</button><button data-speed="1">1×</button><button data-speed="4">4×</button><button data-speed="16">16×</button></div>
 <div id="cameras" class="glass" role="group" aria-label="Camera">
@@ -56,6 +59,15 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
+<section id="raceStudy" hidden>
+<div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
+<div id="tactics"></div>
+<p id="defenses"></p>
+<label><input type="checkbox" id="fixedRoles"> Keep offspring in their parent’s role</label>
+<canvas id="traitsPlot" width="940" height="184" aria-label="Mean inherited traits from zero to one over the last 20 days"></canvas>
+<div id="traitKey"></div>
+<p>Population means over 20 days. A gap means the group was absent or predators were off. Select a hunting style to follow a living example. Locking roles stops future switches. Traits still evolve.</p>
+</section>
 <div id="pilotStudy" hidden>
 <div class="row"><h2>Who steers?</h2><button id="testSteering" class="primary">Compare steering ↗</button></div>
 <div class="row">
@@ -376,11 +388,13 @@
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
 <p><strong>Reward.</strong> The classic controller scores the inherited command and five alternatives by their progress toward a target. A deep controller also learns from energy changes and future returns. It remembers results for eight directions. The network diagram shows inherited commands. The bars show the final action. Experience stays with the swimmer until death, even if a switch is temporarily off.</p>
 <p><strong>Brain lab.</strong> Test copies of the inspected swimmer or one from the deepest generation. A crosscurrent pushes the copies down past three fixed targets. Orbit tests a slower body against a circling target. Toggle Track motion to compare aiming at the present and predicted locations. Every copy gets the same body and conditions.</p>
-<p><strong>Predators.</strong> Enable Predators under Habitat to turn about one in eight swimmers into coral-colored hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
-<p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
+<p><strong>Predators.</strong> By default, new water columns start with seven hunters. Toggle Predators in the aquarium or under Habitat. Follow cycles through living hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
+<p><strong>The arms race.</strong> In 3D, coral pursuers chase in open water, amber ambushers hide by reefs and pink anglers lure grazers with a cyan light below 104 m. Hunters inherit a style and attack power. Stronger strikes cost energy. Young can mutate to another hunting style.</p>
+<p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
+<p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
 <p><strong>Language.</strong> Brains can release three chemicals that drift, diffuse and fade. A, B and C have no preset meanings. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
-<p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
+<p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
 <p><strong>Selection.</strong> The 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
@@ -396,35 +410,37 @@
 <div class="row"><input id="newseed" required maxlength="30" pattern=".*\S.*"><button type="button" id="shuffle">Random</button></div>
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
+<label class="startOption" id="startHunt"><input id="withHunters" type="checkbox" checked> Start with predators</label>
 <label class="startOption"><input id="hold" type="checkbox"> Start paused so I can set up an experiment</label>
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=15"></script>
-<script src="cortex.js?v=15"></script>
-<script src="plasticity.js?v=15"></script>
-<script src="adaptation.js?v=15"></script>
-<script src="regions.js?v=15"></script>
-<script src="column.js?v=15"></script>
-<script src="cognition.js?v=15"></script>
-<script src="changing.js?v=15"></script>
-<script src="neurons.js?v=15"></script>
-<script src="pond.js?v=15"></script>
-<script src="neural.js?v=15"></script>
-<script src="water.js?v=15"></script>
-<script src="trials.js?v=15"></script>
-<script src="brain-lab.js?v=15"></script>
-<script src="research.js?v=15"></script>
-<script src="scope.js?v=15"></script>
-<script src="ecosystems.js?v=15"></script>
-<script src="worlds.js?v=15"></script>
-<script src="atlas.js?v=15"></script>
-<script src="reversal.js?v=15"></script>
-<script src="reversal-lab.js?v=15"></script>
-<script src="observatory.js?v=15"></script>
-<script src="observatory-ui.js?v=15"></script>
-<script src="biomes.js?v=15"></script>
-<script src="aquarium.js?v=15"></script>
-<script src="deck.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="habitat.js?v=16"></script>
+<script src="cortex.js?v=16"></script>
+<script src="plasticity.js?v=16"></script>
+<script src="adaptation.js?v=16"></script>
+<script src="regions.js?v=16"></script>
+<script src="column.js?v=16"></script>
+<script src="cognition.js?v=16"></script>
+<script src="changing.js?v=16"></script>
+<script src="neurons.js?v=16"></script>
+<script src="arms.js?v=16"></script>
+<script src="pond.js?v=16"></script>
+<script src="neural.js?v=16"></script>
+<script src="water.js?v=16"></script>
+<script src="trials.js?v=16"></script>
+<script src="brain-lab.js?v=16"></script>
+<script src="research.js?v=16"></script>
+<script src="scope.js?v=16"></script>
+<script src="ecosystems.js?v=16"></script>
+<script src="worlds.js?v=16"></script>
+<script src="atlas.js?v=16"></script>
+<script src="reversal.js?v=16"></script>
+<script src="reversal-lab.js?v=16"></script>
+<script src="observatory.js?v=16"></script>
+<script src="observatory-ui.js?v=16"></script>
+<script src="biomes.js?v=16"></script>
+<script src="aquarium.js?v=16"></script>
+<script src="deck.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </html>

@@ -2,6 +2,7 @@
 
 const W=960, H=720, TAU=2*Math.PI
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
+const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
 const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
@@ -85,6 +86,7 @@ function record(p){
  const mean=i=>p.cells.reduce((s,c)=>s+c.g[i],0)/(p.cells.length||1)
  p.history.push({deep:p.cells.filter(c=>c.deep).length,hunters:p.predation?p.cells.filter(c=>c.hunter).length:0,t:p.t,n:p.cells.length,g:[0,1,2].map(mean),success:successRate(p.cells)})
  if(p.column&&p.cells.length)p.history.at(-1).z=p.cells.reduce((n,c)=>n+c.z,0)/p.cells.length
+ if(p.race&&p.predation)p.history.at(-1).arms=arms.stats(p)
  if(p.history.length>151)p.history.shift()
 }
 
@@ -132,6 +134,7 @@ function initializeBrains(p){
    c.brain=c.root===c.id?p.origins[c.root].brain:controller(p,c.brain)
   }
  }
+ arms.init(p)
  if(initial)p.baseline=successRate(p.cells)
  return p
 }
@@ -180,7 +183,8 @@ function mutate(p,brain){
 // Toggling the experiment never rerolls a resident's inherited role.
 function setPredation(p,enabled){
  p.predation=enabled
- if(enabled&&p.hunts==null){
+ const first=enabled&&p.hunts==null
+ if(first){
   p.hunts=0
   p.captures=[]
   // Alternate the offset so hunters are not all drawn from the even
@@ -190,7 +194,14 @@ function setPredation(p,enabled){
    c.hunter=i%8===offset&&i+1<p.cells.length
   })
  }
+ arms.init(p,first&&!p.t)
+ if(p.race&&!p.t&&p.cohorts){
+  p.cohorts={}
+  for(const c of p.cells)neurons.record(p,c,sheltered(c))
+ }
+ if(!enabled&&p.race)for(const c of p.cells)delete c.alarm
  const latest=p.history.at(-1)
+ if(p.race&&latest.t===p.t)latest.arms=enabled?arms.stats(p):null
  if(latest.t===p.t)latest.hunters=enabled?p.cells.filter(c=>c.hunter).length:0
 }
 function sheltered(c){
@@ -204,7 +215,7 @@ function edible(c,victim){
 
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race){
  let nearest=-1, best=range*range, x=0, y=0, z=0
  const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
@@ -212,7 +223,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   if(obj===c)continue
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
-  if(d>=limit||(filter&&!filter(c,obj))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
+  if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
   const taste=diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
   if(d>=contact&&taste<(diet?.regions?-1.05:-.35))continue
   if(d<best){nearest=k;best=d;x=dx;y=dy;z=dz}
@@ -262,13 +273,14 @@ function isHunter(_,other){return other.hunter}
 
 function decide(p,c,contacts){
  const hunting=p.predation&&c.hunter
- const range=p.column?column.sight(p,c,32+128*c.g[1]):changing.range(p,c)
+ const race=p.predation&&p.race
+ const range=p.column?column.sight(p,c,32+128*c.g[1])+(race&&hunting?38:0):changing.range(p,c)
  const inputs=[0,0,0,0,0,Math.max(0,1-c.e/118),0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
  let meal=-1,victim=null
  if(hunting){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory)
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race)
   if(index>=0&&!c.digest)victim=p.cells[index]
  }else{
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
@@ -281,7 +293,7 @@ function decide(p,c,contacts){
  }
  // In the experiment the peer receptors distinguish nearby hunters.
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
- observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger)
+ observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race)
  if(p.field){
   world.whiskers(c,inputs,contacts)
   if(p.column)column.sense(p,c,inputs)
@@ -303,6 +315,14 @@ function decide(p,c,contacts){
   cognition.plan(p,c,action,evade?danger:targets,contacts,evade)
  }
  if(p.column)column.command(p,c,action)
+ if(race){
+  action.base??=[action.turn,action.thrust]
+  arms.act(p,c,action,danger)
+  if(action.path){
+   action.path=[]
+   cognition.forecast(c.experience.motion,c,action.turn,action.thrust,action.path)
+  }
+ }
  return action
 }
 
@@ -314,7 +334,7 @@ function remember(c,action){
 function move(c,action,p){
  const [motor,,agility]=c.g
  const stride=p?.predation&&c.hunter?(c.digest ? .72 : 1.24):1
- const speed=(1.25+motor*3)*action.thrust*stride
+ const speed=(1.25+motor*3)*action.thrust*stride*(action.stride??1)
  c.a=wrap(c.a+(.055+.38*agility)*action.turn,TAU)
  if(p?.column)column.swim(p,c,action)
  if(p)return world.drift(p,c,7,speed*Math.cos(c.a),speed*Math.sin(c.a))
@@ -336,7 +356,7 @@ function step(p){
  if(p.column)for(const f of p.food)column.drift(p,f)
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
- const deposits=[],attacks=[],learning=new Map()
+ const deposits=[],attacks=[],alerts=[],learning=new Map()
  const rate=(p.column?2.35:p.regions?1.55:.83)*p.supply/100*factor
  for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
   if(p.regions){
@@ -351,6 +371,12 @@ function step(p){
   if(p.assay)p.assay.ticks++
   const action=decide(p,c)
   const energy=c.e
+  if(p.predation&&p.race){
+   c.e-=action.cost
+   alerts.push([c,action.alarm])
+   if(action.relay)p.race.alarms++
+   if(c.hunter)c.surfacing=!!action.surfacing
+  }
   if(action.victim)attacks.push([c,action.victim])
   if(c.digest)c.digest--
   if(action.meal>=0){
@@ -372,7 +398,9 @@ function step(p){
   c.age++
   if(p.regime&&c.age>=changing.elder)c.e-=.05
   if(p.stats)p.stats[+!!c.deep].ticks++
-  c.e-=(p.column ? .45 : p.regions ? .74 : 1)*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
+  let metabolism=p.column ? .45:p.regions ? .74:1
+  if(p.race&&p.predation&&c.hunter)metabolism=action.rest ? .17:.32
+  c.e-=metabolism*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy
@@ -422,17 +450,28 @@ function step(p){
   else child.score=trial(child.brain,null,child.deep)
   if(p.hunts!=null){
    child.hunter=c.hunter
-   if(p.predation&&random(p)<.025)child.hunter=!c.hunter
+   if(p.race)arms.inherit(p,child,c)
+   if(p.predation&&random(p)<.025&&!p.race?.fixedRoles)child.hunter=!c.hunter
+   if(p.race&&child.hunter){
+    if(c.originalHunter)child.originalHunter=true
+    if(!c.hunter)p.race.recruits++
+   }
   }
   if(child.deep)neurons.record(p,child,sheltered(child))
  }
+ // Only direct sightings propagate, exactly one tick later.
+ for(const [c,alarm] of alerts)c.alarm=alarm??null
  // Resolve captures after movement and births so removing prey cannot
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
  for(const [hunter,prey] of attacks){
   const i=p.cells.indexOf(prey)
   if(i<0||!p.cells.includes(hunter)||sheltered(prey))continue
+  if(p.race&&(!nurseryPrey(hunter,prey)||arms.defend(p,hunter,prey)))continue
+  if(p.race)p.race.kills[hunter.arms.style]++
   p.cells.splice(i,1)
-  const gain=Math.min(58,prey.e*.85)
+  // In the column even a hungry swimmer has body mass. A kill supplies
+  // tissue plus some stored energy, with a hard limit per meal.
+  const gain=p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
   hunter.e+=gain
   if(learning.has(hunter))learning.get(hunter).gain+=gain
   if(learning.has(prey))learning.get(prey).dead=true

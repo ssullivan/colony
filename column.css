@@ -106,3 +106,28 @@ body:not([data-view=experiment]){overflow:hidden;background:#03141e}
 #question{isolation:isolate}
 #ocean{mask-image:linear-gradient(black 79%,#0009 91%,#0000)}
 #viewer,#viewport{overflow:clip}
+#huntTools{position:absolute;left:3.4vw;top:92px}
+#huntTools button{border:0;color:#edfdf7;padding:8px 13px;font:14px Arial}
+#huntTools button:hover{background:#dbfff21c}
+#huntTools #huntToggle[aria-pressed=true]{background:#ffc1a8;color:#482013}
+#huntTools #huntToggle[aria-pressed=true]:hover{background:#ffd2c1}
+#tactic{border-top:1px solid #c8d6c9;margin-top:6px;padding-top:6px}
+#raceStudy{margin:16px 0;padding:18px;border-radius:14px;background:#f4ebe0}
+#raceStudy p{margin:10px 0 0;font:14px/1.45 Arial}
+#tactics,#traitKey{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:12px}
+#tactics button{flex:1;background:#fff9f0;letter-spacing:0;color:#743926;border:1px solid #e7c5ad;font:13px/1.5 Arial;border-radius:10px;padding:8px}
+#tactics button:hover:enabled{background:#ffe0c5}
+#tactics b{display:block;font:20px Georgia}
+#traitsPlot{margin:15px 0 0}
+#traitKey{font:600 13px Arial}
+@media(max-width:700px){
+ #huntTools{top:109px;left:4vw}
+ #huntTools button{font-size:12px;padding:7px 10px}
+ #tactics b{font-size:16px}
+ #tactics button{font-size:12px;padding:7px 4px}
+}
+@media(max-height:540px){
+ #huntTools{top:75px}
+ #question{display:none}
+}
+#raceStudy label{display:flex;align-items:center;gap:6px;margin-top:10px;font:14px/1.4 Arial}
