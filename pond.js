@@ -235,7 +235,7 @@ function edible(c,victim){
 
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys){
  let nearest=-1, best=range*range, x=0, y=0, z=0
  const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
@@ -243,7 +243,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   if(obj===c)continue
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
-  if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
+  if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz,sys)))continue
   if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
   let taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
   if(fan&&diet?.digestion&&!obj.mineral&&obj.bud==null)taste=fanout.taste(diet,c,fan,obj.kind,taste)
@@ -311,11 +311,11 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const fan=p.fly&&p.memory?fanout.begin(p,c):null
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null)
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
   if(index>=0&&!c.digest&&!full)victim=p.cells[index]
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
-   p.reinforce&&p.weather?.diet?p:null,null,null,fan)
+   p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges)
   if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
    if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
@@ -328,7 +328,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  }
  // In the experiment the peer receptors distinguish nearby hunters.
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
- observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race)
+ observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race,null,null,p.ledges)
  let reception
  const listener=p.social&&p.memory?{}:null
  if(listener&&p.outcomes){
@@ -380,7 +380,9 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
   action.base??=[action.turn,action.thrust]
   arms.act(p,c,action,danger)
  }
+ if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
+ if(p.ledges)world.ledges.motor(c,action)
  if(race||p.imagination){
   if(action.path){
    action.path=[]
@@ -400,15 +402,20 @@ function remember(c,action){
 function move(c,action,p){
  const [motor,,agility]=c.g
  const stride=p?.predation&&c.hunter?(c.digest ? .72 : 1.24):1
- const speed=(1.25+motor*3)*action.thrust*stride*(action.stride??1)
- c.a=wrap(c.a+(.055+.38*agility)*action.turn,TAU)
+ let speed=(1.25+motor*3)*action.thrust*stride*(action.stride??1)
+ if(p?.ledges)speed=world.ledges.rotate(c,action,speed)
+ c.a=wrap(c.a+(p?.ledges?c.yawRate:(.055+.38*agility)*action.turn),TAU)
  if(p?.sea){
   // Locomotion phase is visual only. Integrate it once per physical step.
-  c.effort=action.thrust
-  c.stroke=((c.stroke??c.id*3)+(action.rest ? .035:.09+.37*action.thrust))%TAU
+  c.effort=Math.abs(action.thrust)
+  c.stroke=((c.stroke??c.id*3)+(action.rest ? .035:.09+.37*c.effort))%TAU
  }
  if(p?.column)column.swim(p,c,action)
- if(c.body)return bodySense.propel(p,c,speed)
+ if(c.body){
+  bodySense.propel(p,c,speed)
+  if(p.ledges)world.ledges.commit(p,c,action,world.ledges.resolve(p.ledges,c,7)||action.bump)
+  return
+ }
  if(p)return world.drift(p,c,7,speed*Math.cos(c.a),speed*Math.sin(c.a))
  c.x=(c.x+speed*Math.cos(c.a)+W)%W
  c.y=(c.y+speed*Math.sin(c.a)+H)%H
@@ -430,6 +437,7 @@ function step(p){
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food){
   column.drift(p,f)
+  if(p.ledges)world.ledges.resolve(p.ledges,f,3)
   if(p.relearning)relearning.condition(p,f)
   if(p.tasting)tasting.coat(p,f)
  }
@@ -444,6 +452,7 @@ function step(p){
    const food=regions.spawn(p,changing.draw)
    if(p.column)column.place(p,food)
    if(p.sea)sea.place(p,food)
+   if(p.ledges&&food)world.ledges.resolve(p.ledges,food,3)
    if(p.relearning)relearning.condition(p,food)
    if(p.tasting)tasting.coat(p,food)
   }
@@ -554,6 +563,7 @@ function step(p){
   if(p.imagination)imagination.hatch(p,child,c)
   if(p.fly)fanout.hatch(p,child,c)
   if(p.tasting)tasting.hatch(p,child)
+  if(p.ledges)world.ledges.hatch(child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

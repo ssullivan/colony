@@ -65,7 +65,7 @@ function setupDeck(){
  function setCamera(type){
   camera=type
   pitch=type==='orbit' ? .47:type==='top'?Math.PI/2:0
-  yaw=type==='orbit'?-.58:0
+  yaw=type==='orbit'?-.58:p.ledges&&type==='side'&&!portrait ? .58:0
   zoom=1
  }
  // Keep a moving subject in profile as it turns. A constant, square
@@ -140,8 +140,8 @@ function setupDeck(){
    $('diver').innerHTML='<div class="row"><b id="zoneDepth"></b><span id="temp"></span></div>'+
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
     '<div class="row"><span>Hunger</span><b id="appetite"></b></div>'+
-    '<div class="row"><span>Forward thrust</span><b id="forwardValue"></b></div>'+
-    '<div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
+    '<div class="row"><span>Axial thrust</span><b id="forwardValue"></b></div>'+
+    '<p id="attitude35"></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
     '<p id="breathing23"></p><div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
     '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
@@ -185,7 +185,9 @@ function setupDeck(){
     'No new neighbor scent detected in this water sample.'
    $('appetiteEffect').textContent='Full vs hungry · '+delta(decide(p,c,undefined,0),decide(p,c,undefined,1))
   }
-  $('forwardValue').textContent=percent(a.thrust)
+  $('forwardValue').textContent=(a.thrust<0?'Reverse ':'')+percent(Math.abs(a.thrust))
+  $('attitude35').hidden=!c.rim
+  if(c.rim)$('attitude35').textContent='Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
   $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
   $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)
   const values=[Math.round(d[0]*180)+' m',...d.slice(1).map(percent)]
@@ -347,7 +349,9 @@ function setupDeck(){
   const pos=pose.unproject(x,y)
   for(let i=0;i<8;i++){
    const f={x:(pos.x+W+40*random(p)-20)%W,y:(pos.y+H+40*random(p)-20)%H,z:pos.z,hand:true,kind:0,expires:p.t+300}
-   world.relocate(f,3);p.food.push(f)
+   world.relocate(f,3)
+   if(p.ledges)world.ledges.resolve(p.ledges,f,3)
+   p.food.push(f)
   }
   if(p.food.length>300)p.food.splice(0,p.food.length-300)
   draw();save()

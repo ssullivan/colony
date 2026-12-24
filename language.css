@@ -440,3 +440,15 @@
 #risk34 .chosen{background:#235066;outline:1px solid #97dcca}
 #risk34 span{text-align:right;font-variant-numeric:tabular-nums}
 #risk34 div div{height:8px;border-radius:6px;background:linear-gradient(to right,#ffb78b var(--harm),#37606a var(--harm))}
+#rim35 .row{gap:10px}
+#path35{display:block;width:100%;height:auto;border-radius:14px}
+#rim35 input,#odor35{width:100%;accent-color:#91e5ca;margin:12px 0}
+#keys35{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 18px}
+#languageLab #keys35 button{background:#082331;border-radius:10px;padding:10px 3px;color:var(--line);border-color:transparent}
+#languageLab #keys35 button:hover{background:#194859}
+#languageLab #keys35 [aria-pressed=true]{border-color:var(--line)}
+#keys35 b{display:block;color:#f4fffc;margin-top:5px}
+#languageLab #smell35{margin:6px 0}
+#water35{border-top:1px solid #395c66;padding-top:12px}
+#languageLab #rule35{margin-top:0}
+@media(max-width:420px){#languageLab #keys35 button{font-size:12px}}

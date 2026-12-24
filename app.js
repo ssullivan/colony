@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode){
  if(!p.column)return
- const sampling=mode==='combined'||mode.endsWith('34')
+ const reef=mode==='combined'||mode.endsWith('35')
+ const sampling=reef||mode.endsWith('34')
  const expanded=sampling||mode.endsWith('33')
  const calibrating=expanded||mode.endsWith('32')
  const imagining=calibrating||mode.endsWith('31')
@@ -54,14 +55,20 @@ function configureColumn(mode){
     else if(Silt.names[key])Silt.enable(strait,key)
     if(calibrating&&mode!=='brief32')Foresight.enable(strait,expanded||mode==='v32'?'replay':key)
     if(expanded)Fanout.enable(strait,sampling||mode==='v33'?'full':key)
-    if(sampling)Tasting.enable(strait,mode==='combined'?'learn':key)
+    if(sampling)Tasting.enable(strait,reef||mode==='v34'?'learn':key)
+    if(reef){
+     Waters.enable(strait,Waters.names[key]?key:'local')
+     if(mode==='combined'||mode==='reactive35')Ledges.enable(strait,mode==='combined'?'recall':'reactive')
+    }
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
   }
  }
 }
 function currentSystem(){
- if(p.tasting)return p.tasting.mode==='learn'?'combined':p.tasting.mode+'34'
+ if(p.ledges)return p.ledges.mode==='recall'?'combined':'reactive35'
+ if(p.waters)return p.waters.mode+'35'
+ if(p.tasting)return p.tasting.mode==='learn'?'v34':p.tasting.mode+'34'
  if(p.fly)return p.fly.mode==='full'?'v33':p.fly.mode+'33'
  if(p.foresight)return p.foresight.mode==='replay'?'v32':p.foresight.mode+'32'
  if(p.silt)return p.silt.mode==='learn'?(p.imagination.mode==='short'?'brief32':'v31'):p.silt.mode+'31'
@@ -379,8 +386,8 @@ function inspect(c,action){
  $('Turn').style.width=percent(Math.abs(turn/2))
  $('Turn').style.background=turn<0?negative:positive
  $('ThrustValue').textContent=percent(thrust)
- $('Thrust').style.width=percent(thrust)
- $('Thrust').style.background=positive
+ $('Thrust').style.width=percent(Math.abs(thrust))
+ $('Thrust').style.background=thrust<0?negative:positive
  $('body').innerText='Energy '+Math.ceil(c.e)+' · Age '+(c.age/100).toFixed(1)+' days\n'+names.map((name,i)=>name+' '+percent(c.g[i])).join(' · ')
  $('follow').textContent='Following family '+(c.family+1)+' · '+c.score+'/12 targets reached'
 }
@@ -480,6 +487,7 @@ $('water').onclick=e=>{
    world.relocate(f,3)
    if(p.regime)f.kind=0
    if(p.column)f.z=selected?.z??55
+   if(p.ledges)world.ledges.resolve(p.ledges,f,3)
    if(p.regions){f.hand=true;f.expires=p.t+300}
    p.food.push(f)
   }

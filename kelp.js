@@ -91,7 +91,7 @@ const Kelp=(()=>{
   for(const b of p.forest.beds){
    const dx=wrap(b.x-c.x,960),dy=wrap(b.y-c.y,720),d=dx*dx+dy*dy
    const dz=Math.max(0,crown(b)-c.z)
-   if(d+dz*dz>(range+48*b.mass)**2||reef.blocked(c,dx,dy,d,dz))continue
+   if(d+dz*dz>(range+48*b.mass)**2||reef.blocked(c,dx,dy,d,dz,p.ledges))continue
    const step=4+4*Math.floor(Math.sqrt(d)/65)
    view.push({kind:b.kind,front:step*Math.round((dx*cos+dy*sin)/step),
     side:step*Math.round((dy*cos-dx*sin)/step)})

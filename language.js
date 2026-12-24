@@ -41,7 +41,7 @@ const Language=(()=>{
  }
  // Source position and pulse shape are frozen at launch. Receivers can
  // move through a wavefront. Light travels in one tick and reefs block it.
- function strength(c,e,t){
+ function strength(c,e,t,sys){
   const age=t-e.t
   if(age<1||e.id===c.id)return 0
   const dx=wrap(e.x-c.x,960),dy=wrap(e.y-c.y,720),dz=e.z-c.z
@@ -51,7 +51,7 @@ const Language=(()=>{
    if(d>=range||k<0||k>=e.duration)return 0
    return e.power*(1-d/range)**(1+.4*e.band)
   }
-  if(age>e.duration||d>=150||reef.blocked(c,dx,dy,horizontal,dz))return 0
+  if(age>e.duration||d>=150||reef.blocked(c,dx,dy,horizontal,dz,sys))return 0
   return e.power*(1-d/150)**2
  }
  function receive(p,c,inputs,listener){
@@ -65,7 +65,7 @@ const Language=(()=>{
    }
    for(const e of l.waves){
     if(!l.listen[e.kind])continue
-    let level=strength(c,e,p.t)
+    let level=strength(c,e,p.t,p.ledges)
     if(!level)continue
     const j=e.kind==='sound'?0:3
     const dx=wrap(e.x-c.x,960),dy=wrap(e.y-c.y,720),dz=e.z-c.z

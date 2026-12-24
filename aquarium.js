@@ -98,6 +98,67 @@ function mouthOpening(c,feeding){
  return b?Math.max(feeding,(.08+.52*b.breath)*(.5+.5*Math.sin(b.phase+1.65))):feeding
 }
 
+// The solid faces used by the simulation, faceted with irregular seams.
+// A warmer or cooler mineral band marks each wall at every depth.
+// Store mesh data off the pool so drawing and saving never interact.
+const reefMeshes=new WeakMap()
+function reefMesh(wall){
+ if(reefMeshes.has(wall))return reefMeshes.get(wall)
+ const faces=[]
+ const teal=wall.band===0
+ let n=75941+wall.x
+ const random=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)
+ const band=teal?[.24,.68,.58]:[.85,.47,.25]
+ for(const box of wall.boxes){
+  const [x0,x1,y0,y1,z0,z1]=box
+  function panel(point,cols,rows,shade,cap){
+   let last
+   for(let j=0;j<=rows;j++){
+    const row=[]
+    for(let i=0;i<=cols;i++){
+     const x=(i+(i&&i<cols ? .4*(random()-.5):0))/cols
+     const y=(j+(j&&j<rows ? .4*(random()-.5):0))/rows
+     const v=point(x,y)
+     // Fluted rock faces and shallow, weathered bands break up the
+     // outline. Keep the irregularities well inside the body clearance.
+     const a0=v[2]*.046+v[1]*.051
+     v[0]+=Math.sin(a0)*2.1+Math.sin(a0*3.77)*.95
+     v[1]+=Math.cos(v[2]*.084)*1.8
+     v[2]+=Math.sin(v[0]*.13+v[1]*.16)*2.7
+     row.push(v)
+     if(!j||!i)continue
+     const level=(v[2]+last[i-1][2])/6
+     const layer=.58+.18*Math.sin(level*.26)+.3*random()
+     const a=layer*shade*(1.16-level/290)
+     const stone=teal?[.12,.34,.39]:[.29,.29,.34]
+     const color=cap||j%4===1?band:stone
+     faces.push([last[i-1],last[i],row[i-1],color,a],[row[i-1],last[i],v,color,a*(.72+.4*random())])
+    }
+    last=row
+   }
+  }
+  const cols=Math.ceil((y1-y0)/42),rows=Math.ceil((z1-z0)/10)
+  for(const s of [0,1]){
+   panel((u,v)=>[s?x1:x0,y0+(y1-y0)*u,3*(z0+(z1-z0)*v)],cols,rows,s ? .92:1.18,false)
+   panel((u,v)=>[x0+(x1-x0)*u,s?y1:y0,3*(z0+(z1-z0)*v)],2,rows,s?1.08:.88,false)
+   if(!s||z1<180)panel((u,v)=>[x0+(x1-x0)*u,y0+(y1-y0)*v,3*(s?z1:z0)],1,cols,s ? .58:1.54,true)
+  }
+ }
+ // Small branching sea fans grow on the exposed upper ledges.
+ for(const z of [Ledges.top,wall.z+Ledges.lip]){
+  for(let i=0;i<11;i++){
+   const root=[wall.x+random()*19-9.5,wall.y+(random()-.5)*146,z*3+3]
+   const color=teal?[.56,.95,.62]:[1,.54,.35]
+   for(let j=-2;j<=2;j++){
+    const tip=[root[0]+j*3,root[1]+j*4,root[2]-7-13*random()]
+    faces.push([root,[root[0]-2,root[1]+1,root[2]-4],tip,color,.6+random()*.5])
+   }
+  }
+ }
+ reefMeshes.set(wall,faces)
+ return faces
+}
+
 function makeAquarium(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
@@ -374,7 +435,7 @@ function makeAquarium(canvas){
   // fins share the same travelling backbone, including in orbit view.
   const bend=x=>x<0?Math.sin(phase+x*.12)*(.9+5.6*power)*(x/23)**2:0
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
-  const pitch=Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
+  const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
   const size=(c.age<180 ? .81:1.03)*(1+.24*c.g[0])*(hunter?1.65+.35*g.power:1)
   const scale=Math.max(.87,Math.sqrt(pose.sx*pose.sy))
   // Keep small animals in proportion on narrow displays, while the water
@@ -588,6 +649,7 @@ function makeAquarium(canvas){
   gl.bufferData(gl.ARRAY_BUFFER,data.view(),gl.STREAM_DRAW)
   batch(dynamic,data.length,type)
  }
+ let wallSource,wallBuffer,wallSize
  function paint(pool,pose,ratio,selected){
   gl.viewport(0,0,canvas.width,canvas.height)
   const time=pool.t*.018,sun=pool.weather.light
@@ -619,6 +681,16 @@ function makeAquarium(canvas){
    }
    batch(scene,fixed.length,0)
    skin.length=moving.length=pts.length=glows.length=0
+   if(pool.ledges){
+    if(wallSource!==pool.ledges.walls){
+     if(wallBuffer)gl.deleteBuffer(wallBuffer)
+     const faces=[]
+     wallSource=pool.ledges.walls
+     for(const wall of wallSource)for(const face of reefMesh(wall))tri(faces,...face)
+     wallBuffer=upload(faces);wallSize=faces.length
+    }
+    batch(wallBuffer,wallSize,0)
+   }
    fronds(pool,(bed,curve,angle,j)=>{
     const color=Kelp.colors[bed.kind]
     let root=curve(0)
@@ -751,6 +823,17 @@ function simpleAquarium(canvas){
     haze.addColorStop(0,'rgba(163,221,89,'+a*(pose.light?.34:.085)+')');haze.addColorStop(1,'rgba(163,221,89,0)')
     g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
    }
+   if(pool.ledges)for(const wall of pool.ledges.walls){
+    const point=([x,y,z])=>pose.project({x,y,z:z/3})
+    const faces=reefMesh(wall).map(([a,b,c,color,l])=>[point(a),point(b),point(c),color,l])
+    faces.sort((a,b)=>a[0].d+a[1].d+a[2].d-b[0].d-b[1].d-b[2].d)
+    g.save()
+    for(const [a,b,c,rgb,light] of faces){
+     g.fillStyle=g.strokeStyle='rgb('+rgb.map(v=>Math.round(255*light*v)).join(',')+')'
+     g.lineWidth=.55;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.closePath();g.fill();g.stroke()
+    }
+    g.restore()
+   }
    fronds(pool,(bed,curve,angle)=>{
     const project=([x,y,z])=>pose.project({x,y,z:z/3})
     const color=['#90c151','#d89b49','#57cec1'][bed.kind]
@@ -789,7 +872,7 @@ function simpleAquarium(canvas){
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue
-   const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+c.vz*.2})
+   const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+(c.pitch==null?c.vz*.2:Math.tan(c.pitch)/3)})
    const hunter=pool.predation&&c.hunter
    const color=hunter?['#ff8064','#ffaf54','#ff608b'][c.arms.style]:'hsl('+((c.family*51)%360)+' 88% 75%)'
    g.save();g.translate(x,y);g.rotate(Math.atan2(tip.y-y,tip.x-x))

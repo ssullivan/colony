@@ -149,6 +149,7 @@ const Digestion=(()=>{
   if(p.memory&&p.reinforce&&!p.frozen){
    remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
    if(a.sample!=null)c.palate.traces.at(-1).sample=a.sample
+   if(a.odor!=null)c.palate.traces.at(-1).odor=a.odor
    if(p.context&&p.plumes&&plumes.paired(p)&&kind<3){
     const r=c.palate.traces.at(-1)
     r.scent=c.nose.sense.slice()

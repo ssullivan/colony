@@ -2,6 +2,7 @@
 
 // A shared physical map makes experiments with different seeds comparable.
 const Habitat=(()=>{
+ const ledges=typeof module==='undefined'?(typeof Ledges==='undefined'?null:Ledges):require('./ledges')
  const width=960,height=720,size=16,cols=width/size,rows=height/size,N=cols*rows
  const caves=[{x:236,y:216,a:.32},{x:746,y:510,a:3.6}]
  const rocks=[[490,305,49],[523,355,31],[553,375,19],[421,582,39],
@@ -101,7 +102,8 @@ const Habitat=(()=>{
   o.y=(y+dy+(p.currents?tile.v:0)+height)%height
   if(!(o.z<120))resolve(o,pad,x,y)
  }
- function blocked(c,dx,dy,d,dz=0){
+ function blocked(c,dx,dy,d,dz=0,sys){
+  if(sys&&ledges.blocked(sys,c,dx,dy,dz))return true
   if(!d)return false
   for(const [x,y,r] of tiles[index(c.x,c.y)].visible){
    const u=x-c.x,v=y-c.y
@@ -177,6 +179,6 @@ const Habitat=(()=>{
   for(const c of p.cells)relocate(c,7)
   for(const f of p.food)relocate(f,3)
  }
- return {rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,stream,water,drift,blocked,whiskers,mix,sense,emit,initialize}
+ return {ledges,rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,stream,water,drift,blocked,whiskers,mix,sense,emit,initialize}
 })()
 if(typeof module!=='undefined')module.exports=Habitat

@@ -4,6 +4,7 @@
 // different rates. Only the mouth can measure the coating, at contact.
 const Tasting=(()=>{
  const R=typeof module==='undefined'?Regions:require('./regions')
+ const W=typeof module==='undefined'?(typeof Waters==='undefined'?null:Waters):require('./waters')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const names={learn:'Learned taste',reflex:'Fixed taste reflex',sham:'Scrambled taste'}
  const fee=.45
@@ -13,16 +14,19 @@ const Tasting=(()=>{
  const ordinary=f=>f&&f.kind<3&&!f.hand&&!f.mineral&&f.bud==null&&f.sifted==null
  function coat(p,f){
   if(!ordinary(f))return
-  const i=R.zone(f),target=films[p.regions[i].state][(f.kind+R.sites[i][5])%3]
+  const i=R.zone(f),type=R.sites[i][5],base=films[p.regions[i].state][(f.kind+type)%3]
+  const target=p.waters?W.coating(p.waters,type,base):base
   f.film=f.film==null?target:f.film+(target-f.film)/[9,14,22][f.kind]
  }
  function reset(m){
+  if(m.lessons)m.lessons=[]
   m.bins=Array.from({length:5},()=>({total:0,n:0}))
   m.recent=[null,null,null];m.log=[];m.lesson=null
  }
  function hatch(p,c){
   c.mouth={state:(p.tasting.seed^Math.imul(c.id,0xbb67ae85))>>>0}
   reset(c.mouth)
+  if(p.waters)c.mouth.lessons=[]
  }
  function enable(w,mode='learn'){
   if(!Object.hasOwn(names,mode))throw Error('Unknown tasting mode')
@@ -78,7 +82,8 @@ const Tasting=(()=>{
   if(prior>.65){s.skip++;return}
   c.e-=fee;s.samples++
   const b=receptor(p,m,f),hunger=c.body.hunger
-  const choice=decide(prior,hunger,m.bins,b)
+  const choice=p.waters?W.decide(m.lessons,c.nose.sense[3],p.waters.mode,b,hunger,prior):
+   decide(prior,hunger,m.bins,b)
   const reflex=.75*(1-.5*b)+.25*prior<choice.threshold
   if(reflex!==choice.spit)s.flips++
   const event={age:c.age,kind:f.kind,b,hunger,prior,reflex,...choice}
@@ -90,12 +95,17 @@ const Tasting=(()=>{
    // Eject loose food in a short jet. Anchored food stays on its patch.
    // Neither costs the patch stock or creates an internal gut packet.
    if(f.site==null)H.drift({currents:false},f,3,6*Math.cos(c.a),6*Math.sin(c.a))
+   if(p.ledges)H.ledges.resolve(p.ledges,f,3)
    a.meal=-1
-  }else a.sample=b
+  }else{
+   a.sample=b
+   if(p.waters)a.odor=choice.odor
+  }
  }
  function learn(p,c,r,share,signal){
   if(r.sample==null||p.tasting.mode==='reflex')return
   const m=c.mouth,bin=m.bins[r.sample]
+  if(p.waters)W.learn(m,r,share,signal)
   bin.total+=signal*share;bin.n+=share
   p.tasting.credit+=share
   m.lesson={b:r.sample,kind:r.kind,age:c.age,lag:r.age,share,signal}

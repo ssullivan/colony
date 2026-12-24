@@ -69,6 +69,7 @@ const Silt=(()=>{
    const f={x:(c.x+dx*8+960)%960,y:(c.y+dy*8+720)%720,z:c.z-3,
     kind:0,payload:26,sifted:c.id,siftedAt:p.t,expires:p.t+160}
    if(!reef.clear(f,3)||reef.blocked(c,dx*8,dy*8,64,-3)){f.x=c.x;f.y=c.y}
+   if(p.ledges)reef.ledges.resolve(p.ledges,f,3)
    bed.pending.push(f)
    bed.cache[i]-=meal;bed.exposed++
   }

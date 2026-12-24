@@ -11,7 +11,15 @@ const TastingView=(()=>{
  function preview(b){
   const m=c.mouth
   const {prior,hunger}=event||{prior:0,hunger:c.body.hunger}
-  const {score,threshold,spit}=M.decide(prior,hunger,m.bins,b)
+  const odor=+$('odor35').value/32
+  const {score,threshold,spit,slope,evidence}=p.waters?
+   Waters.decide(m.lessons,odor,p.waters.mode,b,hunger,prior):M.decide(prior,hunger,m.bins,b)
+  if(p.waters){
+   $('level35').textContent=Math.round(odor*100)+'%'
+   $('rule35').textContent=Waters.names[p.waters.mode]+' · '+
+    (Math.abs(slope)<.22?'Little preference.':slope<0?'Favors bitter food.':'Favors mild food.')+
+    ' Weight of past evidence here · '+evidence.toFixed(2)+'.'
+  }
   const reflex=.75*(1-.5*b)+.25*prior<threshold
   $('test34').textContent='Current mind · bitterness '+b+' / 4'
   $('verdict34').textContent=decision(spit)
@@ -22,7 +30,7 @@ const TastingView=(()=>{
   const n=m.bins[b].n
   $('reason34').textContent='Hunger '+Math.round(100*hunger)+'% · acceptance score '+signed(score)+
    (spit?' falls below ':' reaches ')+'the threshold of '+signed(threshold)+'. '+
-   (n?'This taste has received '+n.toFixed(2)+' bites’ worth of feedback.':'No feedback for this taste yet.')
+   (p.waters?'':n?'This taste has received '+n.toFixed(2)+' bites’ worth of feedback.':'No feedback for this taste yet.')
  }
  function choose(i){
   const m=c.mouth
@@ -39,6 +47,9 @@ const TastingView=(()=>{
   $('instruction34').textContent=event?'Replay with today’s brain and the hunger and forecast from that moment. Change the bitterness below.':
    'Try a taste in a paused copy. The pond stays unchanged.'
   for(const el of $('recent34').children)el.setAttribute('aria-pressed',+el.value===i)
+  $('water35').hidden=!p.waters
+  $('odor35').value=Math.round(32*(event?.odor??c.nose.sense[3]))
+  if(p.waters)$('instruction34').textContent='Vary the water scent and bitterness in this copy. Hunger and the approach forecast stay fixed.'
   preview(event?.b??2)
  }
  function show(){
@@ -53,7 +64,7 @@ const TastingView=(()=>{
    el.onclick=()=>choose(i)
    $('recent34').append(el)
   })
-  $('lesson34').textContent=p.tasting.mode==='reflex'?'The fixed reflex keeps its original response to bitterness. Other networks can still learn.':
+  $('lesson34').textContent=p.tasting.mode==='reflex'||p.waters?.mode==='fixed'?'The fixed reflex keeps its original response to bitterness. Other networks can still learn.':
    r?'Last lesson · '+(r.signal<0?'Nausea':'Relief')+' arrived '+r.lag+' ticks after a remembered '+Digestion.names[r.kind].toLowerCase()+
     ' bite. The gut assigned '+Math.round(100*r.share)+'% of that reaction to bitterness '+r.b+'/4.':
    'Waiting for a digestive reaction to a sampled meal.'
@@ -69,7 +80,7 @@ const TastingView=(()=>{
     (p.fly&&p.fly.mode!=='full'?' This also turns on both timing and sparse learning.':''):
    !fish.length?'There are no grazers in this basin. Try the other side.':'Turn on Memory, Reward and Local tastes to use contact tasting.'
   if(!ready)return
-  $('counts34').textContent=M.names[s.mode]+' · '+s.samples+' tests costing '+(s.samples*M.fee).toFixed(1)+' energy. '+
+  $('counts34').textContent=(p.waters?Waters.names[p.waters.mode]:M.names[s.mode])+' · '+s.samples+' tests costing '+(s.samples*M.fee).toFixed(1)+' energy. '+
    s.spit+' spat out, '+(s.samples-s.spit)+' swallowed after testing and '+s.skip+' swallowed on trust. '+
    s.flips+' decisions differed from the starting reflex at the same hunger and forecast.'
   const menu=$('fish34')
@@ -93,9 +104,10 @@ const TastingView=(()=>{
    el.onclick=()=>preview(i)
    $('scale34').append(el)
   }
+  $('odor35').oninput=()=>preview(+$('scale34').querySelector('[aria-pressed=true]').value)
   $('fish34').onchange=show
   $('add34').onclick=()=>{
-   configureColumn('combined')
+   configureColumn('v34')
    for(const basin of strait.basins)basin.fly.mode='full'
    sync();refreshAll();update();render();save()
   }

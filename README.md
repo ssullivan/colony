@@ -1,4 +1,4 @@
-# Colony · The First Taste
+# Colony · The Living Reef
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -19,11 +19,19 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## The Living Reef · v35
+
+**[Swim the arches](https://ssullivan.github.io/colony/#arches)**. Try the same opening with sight alone, remembered pressure and the wrong memory. Drag the time slider to see where a swimmer reverses. Inspect a resident to watch pitch and yaw. The new motor readouts let a fish back away without turning around.
+
+**[Try different water](https://ssullivan.github.io/colony/#sample)**. A bitter coating can mean different things in different habitats. Change the background scent in a paused copy to test whether this grazer learned to make different choices. The fish gets a slow chemical signal and delayed feedback from its own gut.
+
+New combined ponds include both changes. Select **Add the living reef** in Reef arches to upgrade an existing water column. The course gave practiced swimmers a large advantage, but only six of 564 free-swimming grazers used their route memory in 600 ticks. Scent weighting changed feeding decisions without a clear survival advantage. [Read all three experiments](LIVING-REEF.md).
+
 ## The First Taste · v34
 
 **[Try a taste](https://ssullivan.github.io/colony/#sample)**. Give a paused copy of a grazer a milder or more bitter sensation. See where it switches from swallowing to spitting, how hunger changes that threshold, and how often a reading was misleading in six test seas. A fish with real samples can replay its last six decisions using its current memory.
 
-New combined ponds add contact tasting to the sparse brain. Earlier saves stay on their previous controller until you choose **Add contact tasting**. Experiment also offers a fixed reflex, scrambled readings and the original v33 brain.
+In v34, contact tasting builds on the sparse brain. Earlier columns can upgrade to v34 alone via **First taste → Add contact tasting**. Experiment also offers a fixed reflex, scrambled readings and the original v33 brain.
 
 Grazers pay to sample the coating on food. The surface responds to a changing bloom faster than the food inside. A rejected morsel remains available to other fish. Later digestive sensations can teach a grazer how to interpret the tastes it accepted.
 

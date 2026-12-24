@@ -127,7 +127,7 @@ const Arms=(()=>{
    if(o===c||o.hunter&&!lit(o))continue
    const u=wrap(o.x-c.x,960),v=wrap(o.y-c.y,720),w=o.z-c.z
    const d=u*u+v*v+w*w
-   if(d>(o.hunter?(88+72*o.arms.power)**2:80**2)||reef.blocked(c,u,v,u*u+v*v,w))continue
+   if(d>(o.hunter?(88+72*o.arms.power)**2:80**2)||reef.blocked(c,u,v,u*u+v*v,w,p.ledges))continue
    if(o.hunter){
     if(d<best&&d>16**2){lure={u,v,w};best=d}
     continue

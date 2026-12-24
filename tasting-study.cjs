@@ -5,9 +5,10 @@ const T=require('./passage'),A=require('./changing')
 const {create}=require('./foresight-study.cjs')
 const seeds=Array.from({length:12},(_,i)=>'brackish-'+String(i+1).padStart(2,'0'))
 const modes=['v33','sham','reflex','learn'],ticks=600
-function run(seed,mode){
+function run(seed,mode,experiment){
  const w=F.enable(create(seed,'replay'))
- if(mode!=='v33')M.enable(w,mode)
+ if(experiment)experiment.setup(w,mode)
+ else if(mode!=='v33')M.enable(w,mode)
  const fish=new Map(w.basins.flatMap(p=>p.cells.filter(c=>!c.hunter).map(c=>[c,{start:c.e}])))
  const r={seed,mode,n:fish.size,bites:0,bad:0,swallowed:0,absorbed:0,samples:0,spit:0,badSpit:0,skip:0,flips:0,
   credit:0,eggs:0,lived:0,distress:0,alive:0,net:0,retained:0,gut:0}
@@ -28,6 +29,7 @@ function run(seed,mode){
   if(a.sample==null&&a.meal>=0){r.skip++;return}
   r.samples++
   const event=c.mouth.log[0]
+  if(experiment)experiment.observe(p,c,f,event)
   r.flips+=+(event.reflex!==event.spit)
   if(a.meal<0){r.spit++;r.badSpit+=+(f.payload<0)}
  }

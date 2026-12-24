@@ -100,11 +100,12 @@ const Column=(()=>{
   const temp=temperature(c)
   const stress=Math.max(0,Math.abs(temp-15)-4-7*tolerance)
   const effort=a.dive*(.55+1.35*fin)
-  const speed=effort+(.5-buoyancy)*.8+current(p,c)
+  const speed=effort+(.5-buoyancy)*.8+current(p,c)+(a.axial??0)
   c.vz=.66*c.vz+.34*speed
   const previous=c.z
   c.z=clamp(c.z+c.vz,3,D-3)
   if(c.z>=120&&!reef.clear(c,7))c.z=119
+  if(p.ledges&&reef.ledges.resolve(p.ledges,c,7))a.bump=true
   c.vz=c.z-previous
   if(c.body)body.exchange(p,c,a,effort,vent(c))
   else{

@@ -10,6 +10,15 @@ async function check(browser){
  page.on('pageerror',e=>errors.push(e))
  await page.goto(url+'#sample')
  await page.waitForSelector('#live34')
+ await page.evaluate(()=>{
+  paused=true
+  $('exit21').click()
+  $('reset').click()
+  $('hold').checked=true
+  $('system21').value='v34'
+  $('newpond').requestSubmit()
+  document.querySelector('.mouthLink').click()
+ })
  const saved=()=>page.evaluate(()=>JSON.stringify(strait))
  const start=await saved()
  const test=i=>page.click('#scale34 button[value="'+i+'"]')
@@ -36,9 +45,9 @@ async function check(browser){
   for(let i=0;i<4;i++)Passage.advance(strait)
   const memories=()=>JSON.stringify(strait.basins.map(b=>b.cells.map(c=>[c.id,c.fly,c.gut,c.imagine])))
   const before=memories()
-  $('openLanguage').click()
+  document.querySelector('.mouthLink').click()
   $('add34').click()
-  return before===memories()&&currentSystem()==='combined'&&strait.basins.every(b=>b.tasting.since===4)
+  return before===memories()&&currentSystem()==='v34'&&strait.basins.every(b=>b.tasting.since===4)
  }))
  await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
  await page.reload()
@@ -46,7 +55,7 @@ async function check(browser){
  assert(await page.evaluate(()=>p.t===4&&strait.basins.every(b=>b.cells.every(o=>o.mouth))))
  await page.evaluate(()=>{
   for(let t=0;t<60;t++)Passage.advance(strait)
-  $('exit21').click();update();render();$('openLanguage').click()
+  $('exit21').click();update();render();document.querySelector('.mouthLink').click()
  })
  await page.waitForSelector('#recent34 button')
  const before=await saved()

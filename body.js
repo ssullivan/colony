@@ -43,7 +43,7 @@ const Body=(()=>{
  function coast(b,heading,speed){
   const x=Math.cos(heading),y=Math.sin(heading)
   const lateral=.42*(b.vy*x-b.vx*y)
-  const thrust=(.065+.11*speed)*speed
+  const thrust=(.065+.11*Math.abs(speed))*speed
   const u=b.vx+lateral*y+x*thrust,v=b.vy-lateral*x+y*thrust
   const drag=(1.065+Math.sqrt(1.065**2+.44*Math.hypot(u,v)))/2
   b.vx=u/drag;b.vy=v/drag
