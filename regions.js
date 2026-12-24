@@ -113,7 +113,7 @@ const Regions=(()=>{
   return recent*(1-weight)+weight*(prior.value-22)/16
  }
  function eat(p,c,f){
-  const i=zone(c),r=p.regions[i],value=f.hand?22:nutrition(p,i,f.kind)
+  const i=zone(c),r=p.regions[i],value=f.hand?22:f.payload??nutrition(p,i,f.kind)
   if(f.site!=null){
    const patch=p.regions[f.site]
    if(--patch.stock===0)patch.until=p.t+180+15*f.site

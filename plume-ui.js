@@ -169,7 +169,7 @@ const PlumeView=(()=>{
  }
  function start(refreshAll){
   study()
-  $('add29').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add29').onclick=()=>{configureColumn('v29');sync();refreshAll();update();render();save()}
   $('animal29').onchange=select
   for(const id of ['site29','depth29','bloom29'])$(id).onchange=run
   $('scrub29').oninput=plot

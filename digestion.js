@@ -5,6 +5,7 @@
 const Digestion=(()=>{
  const column=typeof module==='undefined'?Column:require('./column')
  const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
+ const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
  const names=['Plankton','Amber','Pearl','Vent food','Prey','Kelp bud']
  const policies={trace:'Learned delay',latest:'Newest bite',fifo:'Oldest bite',none:'No credit'}
  const capacity=4,absorption=12,lifetime=128
@@ -13,6 +14,7 @@ const Digestion=(()=>{
  const next=s=>(Math.imul(1664525,s)+1013904223)>>>0
  const scores=()=>Array(names.length).fill(0)
  function empty(m){
+  if(m.flex)relearning.clear(m.flex)
   if(m.scents)m.scents=[]
   m.traces=[];m.history=[];m.delay=m.genes[0];m.samples=0;m.isolated=0
   m.taste=scores();m.local=Array.from({length:4},scores)
@@ -65,7 +67,7 @@ const Digestion=(()=>{
   }
   for(let i=0;i<3;i++)m.advisers[i]*=.997
  }
- function estimate(p,c,kind,sense){
+ function familiar(p,c,kind,sense){
   if(!p.memory||!p.reinforce)return 0
   const m=c.palate
   const general=m.taste[kind]
@@ -74,9 +76,25 @@ const Digestion=(()=>{
   const prior=general+weight*(local-general)
   return p.context&&p.plumes&&plumes.paired(p)?plumes.recall(c,kind,prior,sense,p.plumes.mode!=='recall'):prior
  }
+ function estimate(p,c,kind,sense){
+  const slow=familiar(p,c,kind,sense)
+  if(!p.relearning||kind>=3||!p.memory||!p.reinforce||!p.context||!plumes.paired(p))return slow
+  return relearning.predict(c.palate.flex,sense??c.nose.sense,kind,slow,p.relearning.mode).chosen
+ }
  function assign(m,policy){
   const candidates=m.traces.filter(r=>r.left>.02)
   if(!candidates.length||policy==='none')return []
+  if(policy==='ordered'){
+   // Spend a whole response on one bite. Earlier bites get a head
+   // start, but a very late memory can lose to a better time match.
+   const width=Math.max(12,m.genes[1])
+   let best=Infinity,winner
+   candidates.forEach((r,i)=>{
+    const cost=.5*((r.age-m.delay)/width)**2+i
+    if(cost<best){best=cost;winner=r}
+   })
+   return [{r:winner,share:1}]
+  }
   if(policy!=='trace')return [{r:policy==='latest'?candidates.at(-1):candidates[0],share:1}]
   const width=6+(m.genes[1]-6)/(1+m.isolated/3)
   const weights=candidates.map(r=>r.left*Math.exp(-.5*((r.age-m.delay)/width)**2))
@@ -85,11 +103,11 @@ const Digestion=(()=>{
  }
  // Learn the lag on relatively unambiguous experiences, then distribute
  // credit across overlapping memories. Never pass a physical packet here.
- function feel(m,signal,policy){
+ function feel(m,signal,policy,stats){
   const shares=assign(m,policy)
   if(!shares.length)return []
   const old=m.delay
-  if(policy==='trace'&&shares.length===1){
+  if(policy==='trace'&&shares.length===1||policy==='ordered'&&m.traces.filter(r=>r.left>.02).length===1){
    const age=shares[0].r.age
    if(age>=24){
     m.delay+=(m.isolated ? .3:.65)*(Math.min(106,age)-m.delay)
@@ -104,6 +122,13 @@ const Digestion=(()=>{
    local[i]+=alpha*(signal-local[i])
    if(r.arm!=null)m.advisers[r.arm]+=.45*share*(signal-m.advisers[r.arm])
    if(r.scent)plumes.learn(m,r,share,signal)
+   if(r.prediction&&share>=.025){
+    relearning.learn(m.flex,r,share,signal)
+    if(stats){
+     stats.samples+=share;stats.weight+=share*r.prediction.weight
+     for(const key of ['fast','slow','chosen'])stats[key]+=share*(signal-r.prediction[key])**2
+    }
+   }
    r.left=Math.max(0,r.left-share)
    credit.push({kind:i,age:r.age,share,arm:r.arm})
   }
@@ -119,7 +144,11 @@ const Digestion=(()=>{
   g.packets.push({value,remaining,age:0,steps:0})
   if(p.memory&&p.reinforce&&!p.frozen){
    remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
-   if(p.context&&p.plumes&&plumes.paired(p)&&kind<3)c.palate.traces.at(-1).scent=c.nose.sense.slice()
+   if(p.context&&p.plumes&&plumes.paired(p)&&kind<3){
+    const r=c.palate.traces.at(-1)
+    r.scent=c.nose.sense.slice()
+    if(p.relearning)r.prediction=relearning.predict(c.palate.flex,r.scent,kind,familiar(p,c,kind),p.relearning.mode)
+   }
   }
   g.full=clamp(g.full+1/capacity)
   // Other systems can learn that food was found. The physical value
@@ -159,7 +188,8 @@ const Digestion=(()=>{
   g.nausea=clamp(g.nausea-Math.min(0,signal))
   g.relief=clamp(g.relief+Math.max(0,signal))
   if(!signal||!p.memory||!p.reinforce||p.frozen)return
-  const credit=feel(m,signal,sys.mode)
+  const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
+  const credit=feel(m,signal,rule,p.relearning)
   // Only observer counters compare the inferred ages with true arrivals.
   if(arrivals.length>1){sys.ambiguous++;return}
   sys.tagged+=credit.filter(r=>r.arm!=null).reduce((n,r)=>n+r.share,0)
@@ -168,6 +198,6 @@ const Digestion=(()=>{
    sys.matched+=credit.find(r=>r.age===arrivals[0])?.share??0
   }
  }
- return {capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,estimate,assign,feel,swallow,tick}
+ return {capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,familiar,estimate,assign,feel,swallow,tick}
 })()
 if(typeof module!=='undefined')module.exports=Digestion

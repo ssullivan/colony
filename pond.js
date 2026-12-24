@@ -22,6 +22,7 @@ const undertow=typeof module==='undefined'?(typeof Undertow==='undefined'?null:U
 const judgment=typeof module==='undefined'?(typeof Judgment==='undefined'?null:Judgment):require('./judgment')
 const digestion=typeof module==='undefined'?(typeof Digestion==='undefined'?null:Digestion):require('./digestion')
 const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
+const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -409,7 +410,10 @@ function step(p){
  if(p.sea)sea.tick(p)
  if(p.plumes)plumes.tick(p)
  const {factor,patch}=world.climate(p)
- if(p.column)for(const f of p.food)column.drift(p,f)
+ if(p.column)for(const f of p.food){
+  column.drift(p,f)
+  if(p.relearning)relearning.condition(p,f)
+ }
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
  if(p.language)language.begin(p)
@@ -421,6 +425,7 @@ function step(p){
    const food=regions.spawn(p,changing.draw)
    if(p.column)column.place(p,food)
    if(p.sea)sea.place(p,food)
+   if(p.relearning)relearning.condition(p,food)
   }
   else sprout(p,p.seasons?patch:0)
  }
@@ -516,6 +521,7 @@ function step(p){
   if(p.judgment)judgment.hatch(p,child,c)
   if(p.digestion)digestion.hatch(p,child,c)
   if(p.plumes)plumes.hatch(p,child,c)
+  if(p.relearning)relearning.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

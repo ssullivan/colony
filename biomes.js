@@ -25,7 +25,7 @@ function showBiomes(pool){
  })
  const i=watchedRegion,r=pool.regions[i]
  $('chemistry').textContent=regions.sites[i][0]+' · '+regions.states[r.state]
- $('cue').textContent=pool.plumes?'Forecast hidden from swimmers':regions.cueName(r.signal)
+ $('cue').textContent=pool.relearning?'Target values · Food changes gradually':pool.plumes?'Forecast hidden from swimmers':regions.cueName(r.signal)
  $('localFood').innerHTML=changing.foods.map((name,k)=>{
   const value=regions.nutrition(pool,i,k)
   return '<span class="food'+k+'">'+['●','◆','○'][k]+' '+name+' '+(value>0?'+':'')+value+'</span>'

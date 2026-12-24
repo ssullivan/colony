@@ -1,8 +1,60 @@
-# Colony · The Scent of Change
+# Colony · A Change of Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## A Change of Mind · v30
+
+**[Try the return test](https://ssullivan.github.io/colony/#return)**. Train a copy on two blooms at the coral reef. Give it up to four local bites in another habitat, then compare what it would choose there and back home. Change the gap from 4 to 130 ticks to separate the digestive reactions. Checks mark the higher-energy choice. The cohort table below the swimmer shows how often each rule got it right.
+
+- **Inside this swimmer’s live brain** shows the scent patterns its fast network has learned, predictions for each food and the later sensations. These are the resident’s own experiences. The experiment above runs on separate copies with empty memories and the resident’s inherited traits.
+- **Inspect the food in this basin** plots the internal value of each natural particle. Select a region to compare the particles with the current targets. Zoom in on the pond to see spiny plankton, ribbed amber shells and pearls with rings of buds. Watch a swimmer open its jaw after taking a bite. The belly expands with stomach fullness.
+- New **Combined · a change of mind** worlds use order and timing with a learned blend of two models. Existing saves keep their previous behavior until you choose **Add the fast learner**. The upgrade keeps the residents, memories and stomach contents. Explicit older scent and digestion controls remain in effect, so a blocked nose or disabled credit can prevent new scent learning. Older columns also gain earlier systems. The setup menu offers all six configurations plus v29.
+
+### Changing food
+
+A natural particle starts with the food value where it forms. It then approaches the target at its own position as it moves through the water. The time constants at unit speed are 28 ticks for plankton, 56 for amber and 84 for pearl. Warmth accelerates the change. Two nearby particles of the same kind can now have opposite effects. Kelp, vent food, hand feeding and prey keep their own rules. The shape identifies the food species. No internal value or region code reaches a swimmer through this pathway.
+
+### Two speeds of learning
+
+**Familiar only** uses v29’s pressure and scent associations. The **fast** network keeps up to eight radial basis units centered on remembered smells. Each learns separate values for plankton, amber and pearl. Unfamiliar patterns fall back toward the familiar model. The outputs influence attention and food refusal in the combined brain. Offspring inherit mutable learning rate, retention, sensitivity and scent tuning. The learned centers and values start empty.
+
+Before digestion, the animal remembers both predictions along with the flavor and receptor pattern. When it feels nausea or relief, the **learned blend** compares squared errors of the original predictions. It updates trust both locally and across contexts. **Equal blend** holds the weights at half. The single-model controls fix the readout to one model.
+
+Those four rules divide digestive feedback across plausible earlier bites. Two additional treatments use the learned blend with one assignment per reaction. **Oldest bite** always takes the earliest remaining memory. **Order and timing** favors earlier bites but can skip a late one if a younger memory fits the learned delay better. Neither rule can separate reactions that arrive on the same tick.
+
+### Holding on to an old preference
+
+The controlled test used 648 founder copies across 12 new seeds. They ate two pairs in each of two blooms at the coral reef. At each destination we measured preferences after zero to four alternating local bites, counterbalancing the first flavor and testing both blooms at 15, 45 and 105 m. Each column below summarizes 3,888 rankings in open water or on a simulated return to the original reef. The same founders appear repeatedly. Ties earn half credit.
+
+| Rule | Away after 2 close bites | Away after 2 spaced bites | Home after 4 spaced bites |
+| --- | ---: | ---: | ---: |
+| Order and timing | 68.8% | 97.1% | 99.6% |
+| Oldest bite | 68.8% | 97.2% | 100.0% |
+| Learned blend | 13.7% | 99.6% | 98.4% |
+| Equal blend | 13.7% | 99.9% | 99.0% |
+| Fast only | 23.0% | 100.0% | 99.9% |
+| Familiar only | 11.5% | 98.4% | 81.5% |
+
+The copies digest for 130 ticks after the last bite, then sample each location separately for 48 ticks with no further feedback. The chambers use settled food and fixed water samples. The test measures preference and recall. It does not require finding food or swimming home. The two one-bite assignment rules were follow-ups after seeing the failure at four-tick spacing. The advantage did not hold everywhere. After four closely spaced bites in open water, order and timing scored only 46.4% away. In the nursery after two close bites, it scored 76.7% compared with 99.8% for the learned blend with shared credit.
+
+### Free swimming
+
+All 72 runs used the new particle physics, 54 founders per basin, two connected basins with kelp and predators, and 30 days. Alive includes descendants. Harmful measures bites that drained energy as a fraction of all bites, including prey and kelp. The six conditions had different encounters once decisions diverged.
+
+| Rule | Alive | Births | Hunters alive | Harmful |
+| --- | ---: | ---: | ---: | ---: |
+| Order and timing | 542 | 2,445 | 23 | 23.3% |
+| Oldest bite | 529 | 2,460 | 28 | 23.8% |
+| Learned blend | 552 | 2,373 | 14 | 24.7% |
+| Equal blend | 578 | 2,416 | 16 | 24.3% |
+| Fast only | 507 | 2,381 | 23 | 24.2% |
+| Familiar only | 518 | 2,194 | 13 | 24.5% |
+
+I chose order and timing for the combined world because it reduced the fraction of harmful meals in this sample and retains the learned digestion clock. It finished ahead of oldest bite on seven seeds and split six to six against the learned blend with shared credit. Equal blend had the highest total population. There is no clear survival advantage for learning the blend.
+
+Run `node relearning.cjs` to test food history, sensory isolation, the fast network, delayed credit, migration, replay and mesh generation. With Node 22, `node relearning-assay.cjs` prints the [return test data](relearning-assay.json) and `node relearning-study.cjs` prints the [free-swimming results](relearning-results.json). The latter launches one process per seed. Append a single seed such as `nautilus` for just six runs.
 
 ## The Scent of Change · v29
 
@@ -10,7 +62,7 @@ Watch 54 founders in each of two basins compete for food. Each starts with a ran
 
 - Drag **Time since the change** from 0 to 128 ticks. Above the center line the swimmer favors amber. Below it the swimmer favors pearl. Switch from the nursery to the tidal channel or open water to see how relying on a familiar bloom can backfire.
 - Open **Sample the live water**. Pick a point or use the arrow keys and change the depth. The bars predict the selected swimmer’s receptor response after 12 ticks in that water, holding its taste memory and pressure fixed. The recent meals below show the smell at each bite. **Show in pond** turns on a false-color overlay in the aquarium. In Experiment the Blooms layer shows a slice at 45 m.
-- New **Combined · the scent of change** worlds use the familiarity check. Old saves remain on their original system until you choose **Add bloom scents**. This preserves existing residents, memories, stomach contents and digestive learning rule. Older worlds gain missing systems including the second basin and edible kelp. A no-credit save still assigns no delayed credit. All five configurations are available at restart.
+- **v29 · the scent of change** worlds use the familiarity check. Old saves remain on their original system until you choose **Add bloom scents**. This preserves existing residents, memories, stomach contents and digestive learning rule. Older worlds gain missing systems including the second basin and edible kelp. A no-credit save still assigns no delayed credit. All five configurations are available at restart.
 
 ### From the water to the brain
 

@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode){
  if(!p.column)return
- const smelling=mode==='combined'||mode.endsWith('29')
+ const flexible=mode==='combined'||mode.endsWith('30')
+ const smelling=flexible||mode.endsWith('29')
  const digesting=smelling||mode.endsWith('28')
  const reviewing=digesting||mode.endsWith('27')
  const anticipating=reviewing||mode.endsWith('26')
@@ -40,13 +41,15 @@ function configureColumn(mode){
   if(reviewing)Judgment.enable(strait,digesting||mode==='v27'?'utility':mode.slice(0,-2))
   if(digesting){
    Digestion.enable(strait,smelling||mode==='v28'?'trace':mode.slice(0,-2).replace('Bare',''))
-   if(smelling)Plumes.enable(strait,mode==='combined'?'cautious':mode.slice(0,-2))
+   if(smelling)Plumes.enable(strait,flexible||mode==='v29'?'cautious':mode.slice(0,-2))
+   if(flexible)Relearning.enable(strait,mode==='combined'?'ordered':mode.slice(0,-2))
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
   }
  }
 }
 function currentSystem(){
- if(p.plumes)return p.plumes.mode==='cautious'?'combined':p.plumes.mode+'29'
+ if(p.relearning)return p.relearning.condition==='ordered'?'combined':p.relearning.condition+'30'
+ if(p.plumes)return p.plumes.mode==='cautious'?'v29':p.plumes.mode+'29'
  if(p.digestion){
   if(!p.forest.garden)return p.digestion.mode+'Bare28'
   return p.digestion.mode==='trace'?'v28':p.digestion.mode+'28'

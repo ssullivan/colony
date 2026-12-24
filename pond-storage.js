@@ -3,7 +3,7 @@
 // Large hybrid populations can exceed localStorage. Keep the older local
 // save intact while moving the active pond to a single IndexedDB record.
 const PondStorage=(()=>{
- let db
+ let db,latest=0
  const fallback='colony.pond.v21'
  async function read(){
   try{
@@ -29,13 +29,16 @@ const PondStorage=(()=>{
   }
  }
  function write(pond,status){
-  const success=()=>status.textContent='Saved on this device'
-  const failed=()=>status.textContent='Save unavailable · keep this tab open'
+  const id=++latest
+  status.textContent='Saving…'
+  const report=text=>{if(id===latest)status.textContent=text}
+  const success=()=>report('Saved on this device')
+  const failed=()=>report('Save unavailable · keep this tab open')
   try{
    if(!db){localStorage.setItem(fallback,JSON.stringify(pond));success();return}
    const tx=db.transaction('saves','readwrite')
-   tx.oncomplete=success;tx.onabort=failed
    tx.objectStore('saves').put(pond,'pond')
+   tx.oncomplete=success;tx.onabort=failed
   }catch{failed()}
  }
  return {read,write}

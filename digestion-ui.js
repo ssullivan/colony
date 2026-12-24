@@ -97,7 +97,8 @@ const DigestionView=(()=>{
   if(!animal)return
   const g=animal.gut,m=animal.palate
   $('scene28').textContent='Feed four copies the same two bites. One will make them sick. The learned delay starts at '+m.delay.toFixed(1)+' ticks.'
-  $('body28').textContent=D.policies[p.digestion.mode]+' · '+g.packets.length+' of 4 stomach slots full · '+pct(g.nausea)+' nausea · '+pct(g.relief)+' relief · '+m.samples+' reactions assigned.'+
+  const rule=p.digestion.mode==='trace'?p.relearning?.rule??'trace':p.digestion.mode
+  $('body28').textContent=(rule==='ordered'?'Order and timing':D.policies[rule])+' · '+g.packets.length+' of 4 stomach slots full · '+pct(g.nausea)+' nausea · '+pct(g.relief)+' relief · '+m.samples+' reactions assigned.'+
    (!p.memory||!p.reinforce||p.frozen?' Live taste learning is off.':'')
   const garden=p.forest.garden
   if(garden)$('body28').textContent+=' Kelp buds in this basin · '+garden.grown+' grown, '+garden.eaten+' eaten, '+garden.shed+' shed.'

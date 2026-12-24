@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Scent of Change</title>
+<title>Colony · A Change of Mind</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=29">
-<link rel="stylesheet" href="language.css?v=29">
+<link rel="stylesheet" href="column.css?v=30">
+<link rel="stylesheet" href="language.css?v=30">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>29 &nbsp; / &nbsp; The Scent of Change</small><h1>Can they smell<br><em>a change?</em></h1><button class="listen21 smellLink">Follow the scent →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>30 &nbsp; / &nbsp; A Change of Mind</small><h1>Can they learn<br><em>without forgetting?</em></h1><button class="listen21 returnLink">Try the return test →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary smellLink">The Scent of Change · Bloom memory ↗</button>
+<button id="openLanguage" class="listen21 primary returnLink">A Change of Mind · Return test ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,11 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 29</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Scent <em>of Change</em></h2>
+<div class="row"><small id="version21">Colony · 30</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A Change <em>of Mind</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="return30">Return test</button>
 <button data-page="smell29">Bloom scents</button>
 <button data-page="taste28">Taste memory</button>
 <button data-page="choice27">Three paths</button>
@@ -400,6 +401,72 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="return30" hidden>
+<div id="start30"><p id="old30"></p><button id="add30" class="primary">Add the fast learner</button></div>
+<div id="living30" hidden>
+<div class="row"><h3>There and back</h3><select id="animal30" aria-label="Choose a swimmer"></select></div>
+<p>Train a copy at the coral reef. Feed it in another habitat, then check what it remembers about both places. Each test uses fresh copies. Your pond stays paused.</p>
+<div id="choices30">
+<label>Destination<select id="site30"><option value="1">Open water</option><option value="4">Tidal channel</option><option value="5">Nursery lagoon</option></select></label>
+<label>Bloom<select id="bloom30"><option value="0">Spring bloom</option><option value="1">Algal invasion</option></select></label>
+<label>First bite<select id="first30"><option value="1">Amber</option><option value="2">Pearl</option></select></label>
+<label>Gap<select id="gap30"><option value="4">4 ticks</option><option value="130">130 ticks</option></select></label>
+</div>
+<div id="dishes30">
+<div><canvas id="amber30" width="300" height="150" aria-label="Ribbed amber shell"></canvas><strong>Amber</strong><span id="valueA30"></span></div>
+<div><canvas id="pearl30" width="300" height="150" aria-label="Pearl with a ring of buds"></canvas><strong>Pearl</strong><span id="valueP30"></span></div>
+</div>
+<div class="row"><label for="step30">Local bites</label><output id="count30"></output></div>
+<input type="range" min="0" max="4" step="1" value="2" id="step30">
+<div class="row" id="outcome30" aria-live="polite"></div>
+<table aria-label="Which flavor does each rule prefer?"><thead><tr><th>Learning rule</th><th>Destination</th><th>Back home</th></tr></thead><tbody id="readout30"></tbody></table>
+<p id="explain30"></p>
+<details id="particles30"><summary>Inspect the food in this basin</summary>
+<div class="row"><label for="patch30">Live water sample</label><select id="patch30"><option value="">Entire basin</option></select></div>
+<p>Each dot is a particle. Those left of zero drain energy. Choose a region to see its current target for each food as a white line. A particle may still carry the effects of an earlier bloom or a different patch.</p>
+<div id="particle30"></div><p id="water30"></p>
+</details>
+<details id="brain30"><summary>Inside this swimmer’s live brain</summary>
+<p id="live30"></p><div id="units30"></div><p id="recent30"></p>
+<table aria-label="Recent predictions made before digestion"><thead><tr><th>Bite</th><th>Fast</th><th>Familiar</th><th>Used</th><th>Felt</th></tr></thead><tbody id="history30"></tbody></table>
+</details>
+<details><summary>How the test works</summary>
+<p>The copies inherit this animal’s tuning, then start with empty taste memories. Each eats two pairs in each of two blooms at the reef. At the destination, meals alternate between amber and pearl. The food values on display are visible only to you. A check marks the higher-energy flavor.</p>
+<p>All copies train at 45 m in settled water. After the last local bite we allow 130 ticks for digestion, then compare separate samples from the destination and home in the selected bloom. Each nose gets the same time to adjust. These are preferences, with no navigation or further feeding.</p>
+<p>Familiar only uses scent and pressure as in v29. Fast only learns separate values in up to eight scent neighborhoods, using familiar taste as a fallback. Equal blend splits the weight evenly. Learned blend adjusts trust by comparing past predictions with delayed sensations.</p>
+<p>Those four rules share a reaction across plausible bites. The first two rows use the learned blend but assign a whole reaction to one bite. Order and timing favors older bites unless another matches the learned delay more closely. Oldest bite always uses the earliest unassigned one.</p>
+</details>
+</div><div id="study30">
+<h3>Does learning away disrupt home?</h3>
+<p>648 founder copies faced both blooms at three depths. Each score covers 3,888 comparisons of amber and pearl. Ties earn half credit. The cohort averages across both blooms and both first bites.</p>
+<p id="cohort30">Open water · 2 local bites · 4 ticks apart</p>
+<table aria-label="Accuracy across founder copies"><thead><tr><th>Learning rule</th><th>Destination</th><th>Back home</th></tr></thead>
+<tbody id="scores30">
+<tr><td>Order and timing</td><td>68.8%</td><td>99.8%</td></tr>
+<tr><td>Oldest bite</td><td>68.8%</td><td>100.0%</td></tr>
+<tr><td>Learned blend</td><td>13.7%</td><td>99.9%</td></tr>
+<tr><td>Equal blend</td><td>13.7%</td><td>99.9%</td></tr>
+<tr><td>Fast only</td><td>23.0%</td><td>99.9%</td></tr>
+<tr><td>Familiar only</td><td>11.5%</td><td>99.6%</td></tr>
+</tbody></table>
+<p>In open water, spacing two bites 130 ticks apart lifted order and timing to 97.1%. After four bites at that spacing it retained 99.6% at home. Familiar only retained 81.5%. With four bites just four ticks apart, order and timing scored only 46.4% at the destination.</p>
+<div class="row"><h3>Free swimming · day 30</h3><select id="seed30" aria-label="Choose a world seed" disabled><option value="">All 12 seeds</option></select></div>
+<table aria-label="Total residents, births and harmful bites"><thead><tr><th>Learning rule</th><th>Alive</th><th>Births</th><th>Harmful</th></tr></thead>
+<tbody id="rows30">
+<tr><td>Order and timing</td><td>542</td><td>2,445</td><td>23.3%</td></tr>
+<tr><td>Oldest bite</td><td>529</td><td>2,460</td><td>23.8%</td></tr>
+<tr><td>Learned blend</td><td>552</td><td>2,373</td><td>24.7%</td></tr>
+<tr><td>Equal blend</td><td>578</td><td>2,416</td><td>24.3%</td></tr>
+<tr><td>Fast only</td><td>507</td><td>2,381</td><td>24.2%</td></tr>
+<tr><td>Familiar only</td><td>518</td><td>2,194</td><td>24.5%</td></tr>
+</tbody></table>
+<p>Each world started with 54 founders in each basin. Harmful counts the proportion of all bites that drained energy, including kelp and prey in the total. Order and timing had the lowest fraction of harmful bites. Equal blend had the most residents. No rule consistently led across seeds.</p>
+<details><summary>Why drifting food matters</summary>
+<p>Natural food gradually takes on the chemistry of the water it travels through. Plankton changes faster than amber, which changes faster than pearl. Warmth speeds the process. Fresh and older particles of the same kind can have different effects. The return test uses settled food to isolate learning.</p>
+<p>Zoom in to see the three shapes. Only the observer can inspect the food’s internal value. Each swimmer still has to digest the bite to learn from it.</p>
+<a href="relearning-assay.json">Return test data ↗</a> · <a href="relearning-results.json">72 free-swimming runs ↗</a>
+</details>
+</div></div>
 <div id="smell29" hidden>
 <div id="start29"><p id="old29"></p><button id="add29" class="primary">Add bloom scents</button></div>
 <div id="living29" hidden>
@@ -779,7 +846,7 @@
 <p><strong>The Water Column.</strong> Side shows depth. Drag to orbit and use Above to see the horizontal map. Select a swimmer to follow it. Empty water adds food at the camera’s central plane. The camera reset button restores the full view. Experiment opens the overhead map, controls and labs. Restart lets you choose earlier habitats.</p>
 <p>Light, warmth and dissolved oxygen generally decrease with depth. Floating plankton, sinking pearls and warm vents create different feeding grounds. Swimmers can pass above reefs. Low oxygen and swimming against buoyancy cost energy. The six inherited diving traits affect preferred depth, buoyancy, storage, vertical thrust, temperature tolerance and night vision. Chemical signals travel between eight depth layers.</p>
 <p><strong>Who steers?</strong> The neural controller uses the predicted miss of its inherited command to adjust steering. The planner can choose among that original command and five preset moves. An evolved blend inherits how much influence the planner has. With no target, horizontal movement uses the inherited brain. The original 12-target test still isolates horizontal steering in a flat arena.</p>
-<p><strong>The Age of Intelligence.</strong> Select any of the six regions below the pond. You see the true food values. In columns with bloom scents, swimmers smell the current bloom through four delayed receptors. The observer can still see the forecast. In older worlds, swimmers get local warmth and pressure through the A and B receptors alongside chemical trails. These weather cues still work when signaling is off. A change in the cues can precede a change in food chemistry by 65 ticks. The forecast follows the local pattern about 80% of the time. A pulse marks the warning period for you.</p>
+<p><strong>The Age of Intelligence.</strong> Select any of the six regions below the pond. You see the regional food values. In v30 each natural food particle gradually approaches those values as it drifts. In columns with bloom scents, swimmers smell the current bloom through four delayed receptors. The observer can still see the forecast. In older worlds, swimmers get local warmth and pressure through the A and B receptors alongside chemical trails. These weather cues still work when signaling is off. A change in the cues can precede a change in food chemistry by 65 ticks. The forecast follows the local pattern about 80% of the time. A pulse marks the warning period for you.</p>
 <p><strong>Regions.</strong> Reefs interrupt sight. Open water extends vision and the deep trench shortens it. The marsh has different food chemistry. Tidal channels reverse flow. Nursery grazers are protected until maturity. Regional differences change how valuable each food is. Food you add by hand gives 22 energy. In worlds with digestion it can also train taste.</p>
 <p><strong>Foraging.</strong> Each ring holds 20 harvests, then rests for 1.8 to 2.55 days. Reward lets a grazer learn from meals. Local tastes associates food with pressure and weather cues in the remembered reef, or region and weather in earlier ponds. Return routes lets a grazer remember profitable sites and revisit them when food is out of sight. It also needs Memory. With Evolve taste learning on, cue trust and the delay before returning can mutate at birth. Inspect a swimmer to compare its estimates with the local chemistry.</p>
 <p><strong>Intelligence Observatory.</strong> Start fresh paired ponds to compare surviving offspring, prediction error and changes in feeding. Compare worlds still runs the five earlier habitats.</p>
@@ -815,7 +882,10 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · the scent of change</option>
+<option value="combined">Combined · a change of mind</option>
+<option value="fifo30">Relearning · oldest bite</option><option value="adaptive30">Relearning · shared credit</option>
+<option value="fixed30">Relearning · equal blend</option><option value="fast30">Relearning · fast only</option>
+<option value="familiar30">Relearning · familiar only</option><option value="v29">v29 · the scent of change</option>
 <option value="recall29">Scents · full recall</option><option value="quiet29">Scents · memory only</option>
 <option value="sense29">Scents · receptors only</option><option value="blind29">Scents · blocked receptors</option>
 <option value="v28">v28 · a gut feeling</option>
@@ -844,20 +914,20 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=29"></script>
+<script src="habitat.js?v=30"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=29"></script>
-<script src="places.js?v=29"></script>
-<script src="regions.js?v=29"></script>
-<script src="sea.js?v=29"></script>
-<script src="body.js?v=29"></script>
-<script src="column.js?v=29"></script>
+<script src="kelp.js?v=30"></script>
+<script src="places.js?v=30"></script>
+<script src="regions.js?v=30"></script>
+<script src="sea.js?v=30"></script>
+<script src="body.js?v=30"></script>
+<script src="column.js?v=30"></script>
 <script src="cognition.js?v=16"></script>
-<script src="changing.js?v=29"></script>
+<script src="changing.js?v=30"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=29"></script>
+<script src="arms.js?v=30"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -865,24 +935,28 @@
 <script src="temporal.js?v=23"></script>
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
-<script src="language.js?v=29"></script>
-<script src="integrated.js?v=29"></script>
-<script src="pond-storage.js?v=21"></script>
-<script src="plumes.js?v=29"></script>
-<script src="digestion.js?v=29"></script>
-<script src="judgment.js?v=29"></script>
-<script src="undertow.js?v=29"></script>
-<script src="pond.js?v=29"></script>
-<script src="passage.js?v=29"></script>
-<script src="passage-ui.js?v=29"></script>
-<script src="judgment-trial.js?v=29"></script>
-<script src="judgment-ui.js?v=29"></script>
-<script src="plume-trial.js?v=29"></script>
-<script src="plume-ui.js?v=29"></script>
-<script src="digestion-ui.js?v=29"></script>
-<script src="undertow-ui.js?v=29"></script>
+<script src="language.js?v=30"></script>
+<script src="integrated.js?v=30"></script>
+<script src="pond-storage.js?v=30"></script>
+<script src="plumes.js?v=30"></script>
+<script src="relearning.js?v=30"></script>
+<script src="forage.js?v=30"></script>
+<script src="digestion.js?v=30"></script>
+<script src="judgment.js?v=30"></script>
+<script src="undertow.js?v=30"></script>
+<script src="pond.js?v=30"></script>
+<script src="passage.js?v=30"></script>
+<script src="passage-ui.js?v=30"></script>
+<script src="judgment-trial.js?v=30"></script>
+<script src="judgment-ui.js?v=30"></script>
+<script src="plume-trial.js?v=30"></script>
+<script src="relearning-trial.js?v=30"></script>
+<script src="relearning-ui.js?v=30"></script>
+<script src="plume-ui.js?v=30"></script>
+<script src="digestion-ui.js?v=30"></script>
+<script src="undertow-ui.js?v=30"></script>
 <script src="neural.js?v=21"></script>
-<script src="water.js?v=29"></script>
+<script src="water.js?v=30"></script>
 <script src="trials.js?v=16"></script>
 <script src="brain-lab.js?v=16"></script>
 <script src="research.js?v=16"></script>
@@ -894,12 +968,12 @@
 <script src="reversal-lab.js?v=16"></script>
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
-<script src="biomes.js?v=29"></script>
-<script src="aquarium.js?v=29"></script>
-<script src="deck.js?v=29"></script>
-<script src="places-ui.js?v=29"></script>
+<script src="biomes.js?v=30"></script>
+<script src="aquarium.js?v=30"></script>
+<script src="deck.js?v=30"></script>
+<script src="places-ui.js?v=30"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="language-ui.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="language-ui.js?v=30"></script>
+<script src="app.js?v=30"></script>
 </html>

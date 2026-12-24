@@ -376,6 +376,7 @@ function makeAquarium(canvas){
   }
   // The body section follows a rounded head, a tapered lateral line
   // and a narrow caudal peduncle. Inherited traits vary its proportions.
+  const gape=p.relearning?Forage.gape(c):0,full=p.relearning?c.gut.full:0
   const girth=style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
   const width=style===1?1.08:style===2 ? .98:.78+.12*c.g[0]
   const pattern=c.family%4
@@ -401,7 +402,10 @@ function makeAquarium(canvas){
    const ring=[]
    for(let j=0;j<segments;j++){
     const ang=j*TAU/segments,v=Math.sin(ang),side=Math.cos(ang)
-    const xyz=pt(x,side*width*r,v*girth*r)
+    // Stomach expansion is localized behind the pectoral fins.
+    const bellyLift=v>0?full*v*Math.max(0,1-((x+2)/6)**2):0
+    const drop=v>0&&x>7?gape*v*(x-7)*.31:0
+    const xyz=pt(x,side*width*r*(1+.06*bellyLift),v*girth*r+1.35*bellyLift+drop)
     const mix=Math.min(1,Math.max(0,(v-.12)*1.46))
     const shine=Math.exp(-((v+.49)**2)*16)*.27
     const col=color.map((n,i)=>(n*(1-mix)+belly[i]*mix)*(.96-.29*v*v-.065*v)+shine*(i===0 ? .57:.92))
@@ -464,16 +468,21 @@ function makeAquarium(canvas){
    // near eye along the sight line to keep the iris clear of the mesh.
    if(facing>0)for(let i=0;i<3;i++)eye[i]+=view[i]*size*1.5*facing
    vertex(pts,eye,hunter?[1,.7,.23]:[.96,1,.76],hunter?-4.24:-3.63)
-   if(detail){
+   if(detail||gape>.1){
     const accent=mul(belly,1.08)
     for(let j=0;j<6;j++){
      const x=-2.5-1.92*j,r=6.08-.49*j-.075*j*j
      vertex(pts,pt(x,sign*width*r,-r*.34*girth),accent,.88-j*.061)
     }
     const corner=pt(7.9,sign*width*4.44,.92*girth)
-    const lip=pt(11.86,sign*.23,.42*girth)
-    const chin=pt(10.75,sign*2.07*width,girth*(1.64+.17*wave))
-    tri(moving,corner,lip,chin,mul(color,.37))
+    const lip=pt(11.86+.36*gape,sign*.23,(.42-.54*gape)*girth)
+    const chin=pt(10.75,sign*2.07*width,girth*(1.64+.17*wave+1.55*gape))
+    tri(moving,corner,lip,chin,mul(color,.37-.2*gape))
+    if(gape>0){
+     const jaw=pt(11.92,sign*.32,girth*(.7+1.59*gape))
+     tri(moving,lip,chin,jaw,[.28,.075,.08])
+     ray(jaw,chin,.17,belly)
+    }
     tri(moving,corner,chin,pt(8,sign*width*3.8,girth*2.78),belly,.82)
     if(hunter){
      for(let j=0;j<3;j++){
@@ -583,7 +592,12 @@ function makeAquarium(canvas){
    for(const f of pool.food){
     const col=f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
-    vertex(pts,xyz,col,f.bud!=null?6.5:4.3);vertex(glows,xyz,mul(col,.48),f.bud!=null?29:22)
+    if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
+     const pos=pose.project(f)
+     if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
+     Forage.visit(f.kind,pose.sx>2.35,Forage.phase(pool,f),...xyz,(a,b,c,tint,s)=>tri(moving,a,b,c,tint,s))
+    }else vertex(pts,xyz,col,f.bud!=null?6.5:4.3)
+    vertex(glows,xyz,mul(col,.48),f.bud!=null?29:22)
    }
    for(const [x,y] of column.vents){
     vertex(glows,[x,y,492],[1,.32,.09],112)
@@ -672,7 +686,11 @@ function simpleAquarium(canvas){
     haze.addColorStop(1,'rgba('+rgb+',0)')
     g.fillStyle=haze;g.fillRect(pt.x-r,pt.y-r,2*r,2*r)
    })
-   for(const f of pool.food)dot(f,f.bud!=null?3.6:2.4,f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+   for(const f of pool.food)if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
+    const pos=pose.project(f)
+    if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)
+     Forage.paint(g,f.kind,pos.x,pos.y,pose.sx,Forage.phase(pool,f))
+   }else dot(f,f.bud!=null?3.6:2.4,f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue
@@ -702,6 +720,10 @@ function simpleAquarium(canvas){
     g.beginPath();g.moveTo(2,-3);g.quadraticCurveTo(-1+Math.sin(c.body.phase),0,2,3);g.stroke()
    }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
+   if(pool.relearning){
+    const open=Forage.gape(c)
+    g.beginPath();g.moveTo(7,.7);g.lineTo(10,-.5*open);g.lineTo(10,.5+2*open);g.fill()
+   }
    g.restore()
   }
  }
