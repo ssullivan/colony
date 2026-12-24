@@ -2,6 +2,7 @@
 
 // Keep the environmental clock independent of reproduction and brain draws.
 const Changing=(()=>{
+ const rules=typeof module==='undefined'?Adaptation:require('./adaptation.js')
  const habitat=typeof module==='undefined'?Habitat:require('./habitat.js')
  const profiles={control:'Clear water',night:'Nightfall',diet:'Shifting diet',bloom:'Tidal blooms',changing:'Changing world'}
  const foods=['Plankton','Amber','Pearl']
@@ -35,17 +36,12 @@ const Changing=(()=>{
  }
  // Experience belongs to the individual. An old aversion fades, so a
  // swimmer can sample the same species again after the tide has changed.
- function taste(c,f,t){
-  const sample=c.tastes?.[f.kind]
-  if(!sample||t-sample.t>=240)return 0
-  return (sample.value-22)/16*Math.max(0,1-(t-sample.t)/240)
- }
+ function taste(c,f,t){return rules.recall(c,f.kind,t)}
  function eat(p,c,f){
   if(!p.regime)return 23
   const value=p.weather.values[p.weather.diet?f.kind:0]
   if(p.weather.diet&&p.reinforce){
-   c.tastes??=[null,null,null]
-   c.tastes[f.kind]={value,t:p.t}
+   rules.learn(c,f.kind,value,p.t)
   }
   return value
  }

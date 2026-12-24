@@ -211,3 +211,53 @@ form .row{margin-top:18px}
 #curves button[aria-pressed=true]{background:#194e40}
 #exampleUnit{font-size:14px;padding:8px 12px}
 @media(max-width:600px){#atlasCount{margin-bottom:2px}#exampleUnit{margin-bottom:10px}}
+
+#rulesPanel p{font-size:14px;margin:8px 0 12px}
+#rulesPanel label{font:14px Arial;letter-spacing:0;cursor:pointer}
+#rulesPanel input,#reversal input{accent-color:#195442}
+#openReversal,#testReversal{font-size:14px;padding:8px 12px}
+#testReversal{margin-bottom:8px}
+#ruleMeans,#ruleDetail{font-size:13px;color:#50675d;margin:10px 0 15px}
+#ruleMeans b,#ruleDetail b{display:block;font:22px Georgia;color:#193e36;margin-bottom:3px}
+#reversal{width:min(940px,96%);padding:26px}
+#reversal .settings{margin:0 0 16px}
+#reversal .settings select{max-width:100%}
+#reversal p{font-size:14px;margin:10px 0 15px}
+.labLegend{display:flex;flex-wrap:wrap;gap:6px 18px;font:13px Arial;margin:12px 0}
+.testRow{display:grid;grid-template-columns:133px 1fr 65px;align-items:center;gap:8px;font-size:14px;margin-bottom:5px}
+.testRow>b:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.swims{display:grid;grid-template-columns:repeat(24,1fr);gap:3px}
+.swims button,.swims span{min-width:0;padding:0;border-radius:5px;border:0;text-align:center;line-height:28px;font-weight:bold}
+.swims span{line-height:20px}
+.swims .safe{background:#c4e3d2;color:#12513e}
+.swims .toxic{background:#f7cebc;color:#9a3c1a}
+.swims .miss{background:#e4e5dc;color:#4f6156}
+.swims .food1{background:#fde2ab}
+.swims .food2{background:#f8d2df;font-size:17px}
+.swims .phase{box-shadow:-2px 0 #487f78}
+.swims button[aria-pressed=true],.swims button:hover{background:#153e35;color:white}
+#swimDetail{display:grid;grid-template-columns:1fr 1fr;gap:26px;border-top:1px solid #cad1c5;padding-top:18px}
+#swimDetail>div{min-width:0}
+#swimDetail button{padding:5px 12px}
+#swimDetail .row{margin-top:10px}
+#swimDetail input{margin:0;min-width:0}
+#choicePath{border-radius:12px}
+#outcome{margin:8px 0 12px}
+#ruleDetail{background:#e6ebdf;padding:12px;border-radius:8px}
+#reversal summary{cursor:pointer;margin-top:12px;font-size:14px}
+#reversal #reversalSummary{color:#214b3c}
+@media(max-width:760px){
+ #reversal{padding:18px 12px}
+ #swimDetail{grid-template-columns:1fr;gap:14px}
+ .testRow{grid-template-columns:1fr auto;gap:4px;font-size:13px;margin-bottom:8px}
+ .swims{grid-column:1/-1;grid-row:2;gap:1px}
+ .swims button{font-size:11px;border-radius:3px}
+ #reversal .settings{gap:8px}
+ #reversal .settings label{font-size:13px;max-width:100%}
+ #reversal .settings select{min-width:0}
+}
+@media(max-width:420px),(min-width:851px) and (max-width:1080px){
+ #rulesPanel h2{font-size:20px}
+ #openReversal{font-size:12px;padding:8px}
+ #ruleMeans b{font-size:19px}
+}

@@ -5,6 +5,7 @@ const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
 const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
+const adaptation=typeof module==='undefined'?Adaptation:require('./adaptation.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
@@ -13,7 +14,7 @@ const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime){
+function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!regime,adapt=false){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
@@ -28,6 +29,13 @@ function pond(seed,adaptive=false,architecture="classic",regime=null,variants=!!
  if(variants){p.variants=true;p.cohorts={}}
  if(architecture!=="classic")introduce(p,architecture)
  if(regime)changing.enable(p,regime)
+ if(adapt){
+  p.adapt=true
+  for(const c of p.cells){
+   c.rule=adaptation.inherit(p)
+   p.origins[c.root].rule=c.rule
+  }
+ }
  record(p)
  p.start=p.history[0]
  return p
@@ -141,7 +149,7 @@ function introduce(p,architecture){
   if(architecture==='mixed'&&i%2)return
   if(upgrade){
    c.root='deep-'+c.id
-   p.origins[c.root]={id:c.id,brain:c.brain}
+   p.origins[c.root]={id:c.id,brain:c.brain,rule:c.rule}
   }
   c.deep=cortex.create(rng)
   c.build=cortex.size(c.deep)
@@ -363,6 +371,7 @@ function step(p){
   child.parent=c.id
   child.root=c.root
   child.brain=mutate(p,c.brain)
+  if(p.adapt||c.rule)child.rule=adaptation.inherit(p,c)
   if(c.deep){
    const rng=genetics(p)
    child.deep=cortex.mutate(c.deep,rng,p.evolve?undefined:1,p.variants?neurons.rng(p):null)

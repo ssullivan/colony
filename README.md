@@ -4,6 +4,29 @@
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## Learning to Learn · v13
+
+Try **Reversal lab** beside Learning traits, or **Test learning** while inspecting a swimmer. Open it after a few generations to compare a descendant with its lineage founder. Pick a result to inspect the path, the estimated food values before the swim and the meal it actually ate. Flip the left and right positions or change the time between switches. The pond stays paused and experiments leave it untouched.
+
+Both brain types inherit three traits. **Update** determines how far a taste estimate moves toward the meal's actual value (15–100%). **Span** determines how many ticks an estimate takes to fade to the neutral 22 energy (70–600). **Surprise** determines how much a prediction error weakens other tastes. An error of 44 energy produces the full effect. The animal gets no information about what the other food is currently worth. These traits only affect behavior with Reward enabled in Shifting diet and Changing world.
+
+New non-legacy ponds randomize these traits for founders. Each birth has a 35% mutation chance per trait. Turning off **Evolve taste learning** freezes the inherited traits. Children always start with blank taste memories. Previous saves keep the v12 learning rule (100%, 240 ticks, 0%) until mutations are enabled. In **Compare worlds** the two twins start with identical traits. Turning the option off there starts the whole experiment with v12 rules.
+
+### Measuring a reversal
+
+Each of four copies starts fresh. All swim toward the same two foods in a standard body with a fixed movement forecast, attention and deterministic action choice. The only experience carried between swims is taste memory. Every 4, 8 or 12 swims the nutritious food becomes toxic. The score counts safe meals after the first switch. Recovery measures the number of swims to two consecutive safe meals after each switch.
+
+Run `node reversal.cjs` for regression checks. The following results are reproducible with `node reversal-study.cjs 20`. We tested all 249 surviving descendants on day 20 in the delta, moss and opal ponds. Each faced both arrangements of food with switches every eight swims, for 7,968 scored choices per condition.
+
+| Copy | Safe meals after first switch |
+|---|---:|
+| Current genome | 85.9% |
+| Lineage founder | 87.2% |
+| Current brain with founder learning traits | 86.0% |
+| Current brain with taste memory cleared each swim | 49.2% |
+
+Taste memory helped in this test. The descendants showed no overall improvement over their founders. These are three runs, and related swimmers share ancestors. The percentages describe these survivors, with no claim of statistical independence or a general evolutionary advantage.
+
 ## The Evolving Neuron · v12
 
 Deep founders begin with tanh and unit gain. **Evolve neurons** gives each child a chance to inherit a new response curve or sensitivity at each neuron. New worlds start with it enabled. The switch affects future births and preserves existing brains. The classic pathway remains a fixed comparison architecture. Older saves use the same rules they had before. Choose **Enable the changing world** in an original pond or check **Evolve neurons** in a v11 world to join the experiment.
@@ -42,7 +65,7 @@ Young swimmers need 180 ticks to mature. Conception at 118 energy costs eight pl
 
 **Compare worlds** pauses the live pond. Five isolated worlds share 27 founder pairs, a separate food generator and the same seasons. Each pair shares a body, initial position, energy and classic controller. Alternate pairs swap feeding order. Clear water is the long-life control. Repeat seeds append `-1`, `-2` and so on. The browser uses workers over HTTP and time slices locally.
 
-Run `node changing.cjs` for regression checks. Run `node survey.cjs delta 15 3 1 0` for the v11 comparison over 15 days across three seeds. The last two arguments control brain cost and activation evolution, respectively. Use `0 0` for the v11 cost-off treatment. Columns after day show classic and deep living population, births, surviving founders and intake per swimmer-day separated by slashes. The isolated simulations skip inherited test swims, which have no effect on selection.
+Run `node changing.cjs` for regression checks. Run `node survey.cjs delta 15 3 1 0` for the v11 comparison over 15 days across three seeds. Arguments four and five control brain cost and activation evolution. An optional sixth argument of 1 enables v13 taste traits. Use `0 0` for the v11 cost-off treatment. Columns after day show classic and deep living population, births, surviving founders and intake per swimmer-day separated by slashes. The isolated simulations skip inherited test swims, which have no effect on selection.
 
 | v11 deep share at day 15, pooled over three seeds | 1× cost | Cost off |
 |---|---:|---:|

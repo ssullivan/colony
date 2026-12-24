@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Evolving Neuron</title>
-<link rel="stylesheet" href="style.css?v=12">
+<title>Colony · Learning to Learn</title>
+<link rel="stylesheet" href="style.css?v=13">
 <main>
 <header>
-<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>The Evolving Neuron</small></div>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>Learning to Learn</small></div>
 <div class="row"><button class="primary" id="openLab">Brain lab</button><button id="help">Field guide</button></div>
 </header>
 <article>
@@ -76,6 +76,12 @@
 <canvas id="chart" width="660" height="184" aria-label="Population over time"></canvas>
 <div id="roleKey" class="legend" hidden><i class="pos"></i><span id="grazers"></span><i class="neg"></i><span id="hunters"></span></div>
 </section>
+<section id="rulesPanel">
+<div class="row"><h2>Learning traits</h2><button id="openReversal" class="primary">Reversal lab ↗</button></div>
+<p>Average across living swimmers</p>
+<div class="row" id="ruleMeans"></div>
+<label><input type="checkbox" id="adapt"> Evolve taste learning</label>
+</section>
 <section id="brainHistory" hidden>
 <div class="row"><h2>Brain mix</h2><small id="brainDays"></small></div>
 <canvas id="share" width="660" height="134" aria-label="Proportions of classic and deep swimmers"></canvas>
@@ -98,6 +104,7 @@
 <div class="row"><h2 id="identity"></h2>
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><p id="life"></p><p id="role" hidden></p>
+<button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
 <canvas id="network" width="720" height="672" aria-label="Activity in twelve sensors, five recurrent neurons and five outputs"></canvas>
 <div class="legend"><i class="pos"></i> Positive <i class="neg"></i> Negative</div>
@@ -135,6 +142,36 @@
 </div>
 <footer><span>Seed &nbsp; <b id="seed"></b></span><span id="status"></span></footer>
 </main>
+<dialog id="reversal" aria-labelledby="reversalTitle">
+<form method="dialog"><button class="x" aria-label="Close reversal lab">×</button></form>
+<h2 id="reversalTitle">Reversal lab</h2>
+<p>Amber and pearl swap nutritional values without warning. How quickly can a swimmer learn which one is safe?</p>
+<div class="settings">
+<label>Swimmer <select id="learner"></select></label>
+<label>Switch every <select id="period"><option value="4">4 swims</option><option value="8" selected>8 swims</option><option value="12">12 swims</option></select></label>
+<label><input type="checkbox" id="mirror"> Swap food positions</label>
+</div>
+<div class="labLegend"><span>◆ Amber safe</span><span>○ Pearl safe</span><span>✓ Safe meal</span><span>× Toxic meal</span><span>– Miss</span></div>
+<div id="scoreboard"></div>
+<p id="reversalSummary"></p>
+<div id="swimDetail">
+<div>
+<canvas id="choicePath" width="640" height="382" aria-label="Path to the two foods"></canvas>
+<div class="row"><button id="backSwim" aria-label="Previous swim">←</button><input type="range" min="1" max="24" id="swim" aria-label="Swim number"><button id="nextSwim" aria-label="Next swim">→</button></div>
+</div>
+<div>
+<small id="swimTitle"></small>
+<h2 id="outcome"></h2>
+<div class="row" id="ruleDetail"></div>
+<p id="priorTaste"></p>
+<p id="copyDescription"></p>
+</div>
+</div>
+<details><summary>How the test works</summary>
+<p>Choose any result to see its path. The score counts safe meals after the first switch. Recovery counts swims up to and including the second consecutive safe meal after each switch. A miss means the next switch or the end of the test came first. Each test starts with a fresh brain and uses the same body, target positions and movement forecast. Each swim lasts up to 60 ticks. Only taste memory carries between swims. There are no predators, currents or rocks. The pond stays paused and unchanged.</p>
+<p>Update controls how much a meal changes the remembered value. Span controls how long the memory lasts. Surprise controls how much an unexpected meal weakens other taste memories. Founders can match their own copies exactly. An improved score on one lineage can also happen by chance.</p>
+</details>
+</dialog>
 <dialog id="atlas" aria-labelledby="atlasHeading">
 <form method="dialog"><button class="x" aria-label="Close neuron atlas">×</button></form>
 <h2 id="atlasHeading">Neuron atlas</h2>
@@ -157,6 +194,7 @@
 <label>Seeds <select id="trialCount"><option>1</option><option>3</option><option>5</option></select></label>
 <label>Brain cost <select id="trialCost"><option value="1">1×</option><option value="0">Off</option></select></label>
 <label><input type="checkbox" id="trialVariants" checked> Evolve neurons</label>
+<label><input type="checkbox" id="trialAdapt" checked> Evolve taste learning</label>
 <button id="runWorlds" class="primary">Run comparison</button>
 </div>
 <div class="legend"><i class="pos"></i>Classic<i style="background:#9166ac"></i>Deep</div>
@@ -243,7 +281,7 @@
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
-<p><strong>The Evolving Neuron.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
+<p><strong>Learning to Learn.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
 <p><strong>Attention.</strong> Up to four visible food or prey contacts share the green lines. Thicker lines indicate more weight. Proximity, heading, hunger and recurrent activity affect the blend.</p>
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
 <p><strong>Reward.</strong> The classic controller scores the inherited command and five alternatives by their progress toward a target. A deep controller also learns from energy changes and future returns. It remembers results for eight directions. The network diagram shows inherited commands. The bars show the final action. Experience stays with the swimmer until death, even if a switch is temporarily off.</p>
@@ -272,21 +310,24 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=12"></script>
-<script src="cortex.js?v=12"></script>
-<script src="plasticity.js?v=12"></script>
-<script src="cognition.js?v=12"></script>
-<script src="changing.js?v=12"></script>
-<script src="neurons.js?v=12"></script>
-<script src="pond.js?v=12"></script>
-<script src="neural.js?v=12"></script>
-<script src="water.js?v=12"></script>
-<script src="trials.js?v=12"></script>
-<script src="brain-lab.js?v=12"></script>
-<script src="research.js?v=12"></script>
-<script src="scope.js?v=12"></script>
-<script src="ecosystems.js?v=12"></script>
-<script src="worlds.js?v=12"></script>
-<script src="atlas.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="habitat.js?v=13"></script>
+<script src="cortex.js?v=13"></script>
+<script src="plasticity.js?v=13"></script>
+<script src="cognition.js?v=13"></script>
+<script src="adaptation.js?v=13"></script>
+<script src="changing.js?v=13"></script>
+<script src="neurons.js?v=13"></script>
+<script src="pond.js?v=13"></script>
+<script src="neural.js?v=13"></script>
+<script src="water.js?v=13"></script>
+<script src="trials.js?v=13"></script>
+<script src="brain-lab.js?v=13"></script>
+<script src="research.js?v=13"></script>
+<script src="scope.js?v=13"></script>
+<script src="ecosystems.js?v=13"></script>
+<script src="worlds.js?v=13"></script>
+<script src="atlas.js?v=13"></script>
+<script src="reversal.js?v=13"></script>
+<script src="reversal-lab.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </html>

@@ -6,7 +6,7 @@ try{
  const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v10')??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta',true,'mixed','changing')
+if(!p)p=pond('delta',true,'mixed','changing',true,true)
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -20,7 +20,7 @@ for(const [id,label] of Object.entries(changing.profiles))$('regime').add(new Op
 $('regime').add(new Option('Original habitat',''))
 $('adopt').onclick=()=>{
  changing.enable(p,'changing')
- p.variants=true;p.cohorts??={}
+ p.variants=true;p.cohorts??={};p.adapt=true
  sync()
  update();render();save()
 }
@@ -61,6 +61,7 @@ $('findHunter').onclick=()=>{
  const hunters=p.cells.filter(c=>c.hunter)
  if(hunters.length)select(hunters[(hunters.indexOf(selected)+1)%hunters.length])
 }
+$('adapt').onchange=()=>{p.adapt=$('adapt').checked;save()}
 $('variants').onchange=()=>{
  p.variants=$('variants').checked
  if(p.variants)p.cohorts??={}
@@ -81,6 +82,7 @@ $('findDeep').onclick=()=>{
  }else $('reset').click()
 }
 function sync(){
+ $('adapt').checked=!!p.adapt
  $('variants').checked=!!p.variants
  $('evolve').checked=!!p.evolve
  $('cost').value=p.cost??1
@@ -321,6 +323,8 @@ function update(){
  $('mix').firstElementChild.style.width=percent(deepCount/(p.cells.length||1))
  drawShare(p,deepCount)
  const sample=focusSwimmer()
+ $('openReversal').disabled=!sample
+ if(!selected)showRuleMeans()
  if(selected)selected=sample
  $('overview').hidden=!!selected
  $('neural').hidden=!selected
@@ -399,7 +403,8 @@ $('shuffle').onclick=()=>$('newseed').value=Math.random().toString(36).slice(2,9
 $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
- p=pond($('newseed').value.trim(),true,$('founders').value,$('regime').value||null)
+ const regime=$('regime').value||null
+ p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  sync();render();update();save()
@@ -426,5 +431,6 @@ window.addEventListener('pagehide',save)
 setupReplay()
 setupBrainLab()
 setupWorlds()
+setupReversal()
 setupAtlas(setupScope())
 sync();render();update();save();requestAnimationFrame(loop)

@@ -35,6 +35,7 @@ function setupWorlds(){
  }
  function run(){
   if(active)return stop('Stopped · partial results')
+  const adapt=$('trialAdapt').checked
   const variants=$('trialVariants').checked
   const seed=$('trialSeed').value.trim()||p.seed
   const days=+$('trialDays').value,cost=+$('trialCost').value,count=+$('trialCount').value
@@ -63,7 +64,7 @@ function setupWorlds(){
     let i=0
     const pools=[]
     function slice(){
-     const pool=pools[i]??=Ecosystems.create(seed,profiles[i],cost,repeat,variants)
+     const pool=pools[i]??=Ecosystems.create(seed,profiles[i],cost,repeat,variants,adapt)
      const end=(pool.elapsed||0)+5
      const groups=Ecosystems.advance(pool,end)
      pool.elapsed=end
@@ -78,11 +79,11 @@ function setupWorlds(){
     return
    }
    profiles.forEach((regime,i)=>{
-    const worker=new Worker('ecosystem-worker.js?v=12')
+    const worker=new Worker('ecosystem-worker.js?v=13')
     jobs.push(worker)
     worker.onmessage=e=>{if(jobs[i]===worker)receive(i,e.data)}
     worker.onerror=()=>stop('Worker failed · reload and try again')
-    worker.postMessage({seed,regime,cost,repeat,days,variants})
+    worker.postMessage({seed,regime,cost,repeat,days,variants,adapt})
    })
   }
   for(const row of rows){
