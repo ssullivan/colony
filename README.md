@@ -1,4 +1,4 @@
-# Colony · The Approaching Shadow
+# Colony · Safe in the Shade
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Safe in the Shade · v52
+
+[Try the light test](https://ssullivan.github.io/colony/#safety). One approach triggers an alarm in sunlight. A lookalike passes safely in shade. Add quiet encounters, silence the safety memory or move the alarm into shade. You can also inspect the light in a slice of the live water column through your grazer.
+
+When both alarm and safety used local light, **422 of 1,116** observers dodged only in the alarm setting. Moving the alarm removed every split. When only safety used light, moving the alarm made no difference. Those grazers had learned where to relax.
+
+In 12 open seas, only 294 of 14,734 repeat sightings spanned a large light change. Ignoring light gave slightly lower forecast error. Survival gains remain uncertain. To try the optional rule, choose **Learn both in light** and **Apply to all basins**. [Read the study](SAFE-IN-THE-SHADE.md).
 
 ## The Approaching Shadow · v51
 

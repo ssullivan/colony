@@ -771,3 +771,32 @@
  #pair51 span,#key51{font-size:12px}
  #study51 table{font-size:13px}
 }
+
+#safe52 .row{margin:12px 0;gap:8px}
+#pair52{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+#pair52 article{--fish:#ffcf84;overflow:hidden;border:1px solid #44767f;border-radius:18px;background:#082632;padding-bottom:13px}
+#pair52 article+article{--fish:#9ad6ff}
+.water52{background:repeating-linear-gradient(115deg,transparent 4% 16%,#caffff13 19%,transparent 28%),radial-gradient(ellipse at 30% -6%,#ffffbea8,transparent 38%),linear-gradient(#349f9c,#1c5266 64%,#082632);padding-top:12px}
+#pair52 article+article .water52{background:radial-gradient(ellipse at 80% 0,#2b5065,transparent 68%),linear-gradient(#102346,#0c223d,#082632)}
+.water52 span{display:inline-block;border-radius:18px;background:#042539bc;color:#e5fff9;padding:4px 11px;font:14px Arial}
+.water52 svg{display:block;margin:auto;width:100%;max-width:265px}
+#pair52 strong{display:block;font:normal clamp(23px,5vw,31px) Georgia;color:var(--fish)}
+#pair52 small{font:13px Arial;color:#c2dfe2;letter-spacing:0}
+.meter52{position:relative;margin:12px auto 7px;width:78%;height:6px;border-radius:5px;background:#335461}
+.meter52 b{display:block;background:var(--fish);height:100%;border-radius:5px}
+.meter52:after{content:"";position:absolute;left:15%;top:-4px;height:14px;width:2px;background:#fff}
+#safe52 #passes52{margin:0;accent-color:#96efbe;cursor:pointer}
+#safe52 details{border-top:1px solid #3b5f6c;padding:14px 0}
+#safe52 summary{cursor:pointer;color:#a6e9d5}
+#curve52,#column52{width:100%;display:block;max-width:620px;margin:14px auto 0;border-radius:12px}
+#wild52{padding:0 14px;border-radius:16px;background:#061f2d;border:1px solid #365763;margin:5px 0 18px}
+#study52 table{width:100%;font:14px Arial;text-align:right;color:#c2e5e4;border-collapse:collapse}
+#study52 :is(th,td){padding:10px 2px;border-bottom:1px solid #35616b}
+#study52 :is(th,td):first-child{text-align:left}
+#languageLab #safe52 button:is([aria-pressed=true],.primary):hover{background:#dcffee;color:#093b43}
+@media(max-width:540px){
+ #languageLab #safe52 :is(button,select){padding:8px 10px}
+ #languageLab #safe52 h3{font-size:21px;margin:6px 0}
+ #study52 table{font-size:12px}
+ #pair52 small{font-size:12px}
+}

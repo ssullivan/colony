@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Approaching Shadow</title>
+<title>Colony · Safe in the Shade</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=51">
+<link rel="stylesheet" href="language.css?v=52">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>51 &nbsp; / &nbsp; The Approaching Shadow</small><h1>Friend<br><em>or foe?</em></h1><button class="listen21 shadowLink">Test the shadows →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>52 &nbsp; / &nbsp; Safe in the Shade</small><h1>Safe in<br><em>shade?</em></h1><button class="listen21 safetyLink">Try the light test →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 51</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The <em>Approaching Shadow</em></h2>
+<div class="row"><small id="version21">Colony · 52</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">Safe in <em>the Shade</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="safe52">Light &amp; memory</button>
 <button data-page="shadow51">Silhouettes</button>
 <button data-page="wait50">Patience</button>
 <button data-page="inquire49">Fin taps</button>
@@ -422,6 +423,42 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="safe52" hidden>
+<div id="early52" hidden><p>Start a Combined sea with at least one living grazer to try the light test.</p><button id="setup52">Set up a sea →</button></div>
+<div id="ready52">
+<div class="row"><h3>Same spots, different light</h3><select id="fish52" aria-label="Grazer to copy"></select></div>
+<p id="story52"></p>
+<div id="pair52" aria-live="polite"></div>
+<div class="row"><label for="passes52">Safe passes &nbsp; <b id="count52">4</b></label><button id="reset52">Reset trial</button></div>
+<input type="range" min="0" max="6" value="4" step="1" id="passes52">
+<div class="row"><select id="rule52" aria-label="Memory in the tank"><option value="paired">Both memories use light</option><option value="renew">Only safety uses light</option><option value="pooled">Ignore light</option><option value="learn">Original v51</option></select>
+<button id="move52" aria-pressed="false">Move alarm</button></div>
+<p id="note52"></p>
+<details id="trace52"><summary>Inside the memory</summary>
+<div class="row"><select id="silence52" aria-label="Silence a learned signal"><option value="">Both signals</option><option value="safe">Silence safety</option><option value="alarm">Silence alarm</option></select>
+<select id="course52" aria-label="Where to practise safety"><option value="shade">Safe in shade</option><option value="both">Safe in both</option></select></div>
+<svg id="curve52" viewBox="0 0 330 145" role="img" aria-label="Warning across a range of light levels"></svg>
+<p id="explain52"></p>
+<p>Each test uses a fresh copy of the selected grazer’s visual wiring. Its earlier lessons stay in the pond. In the tank, size, speed, markings and sight range stay fixed. Only the light receptor changes. The two test swimmers are harmless.</p>
+</details>
+<section id="wild52"><h3>In the live sea</h3>
+<p id="live52"></p>
+<div class="row"><select id="mode52" aria-label="Live visual memory"></select><button id="apply52" class="primary">Apply to all basins</button></div>
+<p id="hint52"></p>
+<details><summary>What does this grazer see?</summary>
+<canvas id="column52" width="840" height="340" aria-label="Light across the water column at this grazer’s location"></canvas>
+<p id="depth52"></p></details>
+</section>
+</div>
+<details id="study52" hidden><summary>Does the lesson travel?</summary>
+<p id="result52"></p>
+<div class="row"><select id="measure52" aria-label="Study measurement"><option value="tank">Light test</option><option value="reverse">Opposite bearing</option><option value="gap">Light difference</option><option value="forecast">Open water</option><option value="life">Survival</option></select><select id="seed52" aria-label="Study sea"></select></div>
+<table><thead><tr id="head52"></tr></thead><tbody id="rows52"></tbody></table>
+<p id="caption52"></p>
+<p><a href="safety-results.json">Open water ↗</a> · <a href="safety-control.json">Tank scores ↗</a></p>
+</details>
+<button id="prior51">Compare lookalikes →</button>
 </div>
 <div id="shadow51" hidden>
 <div id="early51" hidden><p>Choose a Combined sea with a living grazer to test the new sense.</p><button id="setup51">Set up a sea →</button></div>
@@ -1822,7 +1859,8 @@
 <script src="patience.js?v=50"></script>
 <script src="anemones.js?v=50"></script>
 <script src="lateral.js?v=50"></script>
-<script src="shadows.js?v=51"></script>
+<script src="safety.js?v=52"></script>
+<script src="shadows.js?v=52"></script>
 <script src="pond.js?v=51"></script>
 <script src="passage.js?v=51"></script>
 <script src="passage-ui.js?v=38"></script>
@@ -1881,8 +1919,10 @@
 <script src="inquiry-ui.js?v=49"></script>
 <script src="patience-trial.js?v=50"></script>
 <script src="patience-ui.js?v=50"></script>
-<script src="shadow-trial.js?v=51"></script>
-<script src="shadow-ui.js?v=51"></script>
-<script src="language-ui.js?v=51"></script>
+<script src="shadow-trial.js?v=52"></script>
+<script src="shadow-ui.js?v=52"></script>
+<script src="safety-trial.js?v=52"></script>
+<script src="safety-ui.js?v=52"></script>
+<script src="language-ui.js?v=52"></script>
 <script src="app.js?v=51"></script>
 </html>

@@ -7,7 +7,8 @@ const Shadows=(()=>{
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const A=typeof module==='undefined'?Arms:require('./arms')
  const F=typeof module==='undefined'?Markings:require('./markings')
- const modes={off:'Off',watch:'Watch only',motion:'Motion alone',learn:'Learn markings',shift:'Misread markings'}
+ const B=typeof module==='undefined'?Safety:require('./safety')
+ const modes={off:'Off',watch:'Watch only',motion:'Motion alone',learn:'Learn markings',shift:'Misread markings',...B.modes}
  const delay=8,threshold=.15
  const clip=x=>Math.max(0,Math.min(1,x)),round=(v,k=16)=>Math.round(k*v)/k
  const wrap=(x,n)=>x-n*Math.round(x/n)
@@ -22,12 +23,16 @@ const Shadows=(()=>{
   if(!Object.hasOwn(modes,mode))throw Error('Unknown silhouette rule')
   for(const p of w.basins){
    if(!p.fly||!p.pursuit)throw Error('Use a Combined sea')
+   const old=p.shadows?.mode
    if(mode==='off')delete p.shadows
    else p.shadows={mode}
    for(const c of p.cells){
     if(!p.shadows)delete c.shadow
     else if(!c.shadow)hatch(c)
-    else clearFrame(c)
+    else{
+     clearFrame(c)
+     if(!B.modes[mode]||mode!==old&&[mode,old].some(k=>k==='pooled'||k==='paired'))delete c.shadow.safety
+    }
    }
   }
  }
@@ -127,9 +132,10 @@ const Shadows=(()=>{
   if(a.integration.sky.hazard)return
   if(!v&&c.age%delay)return
   const q=forecast(c,v)
-  const value=mode==='motion'?q.risk:mode==='shift'&&v?forecast(c,v,true).value:q.value
+  const value=B.modes[mode]?B.issue(c.shadow,q,a.integration.sun,mode):
+   mode==='motion'?q.risk:mode==='shift'&&v?forecast(c,v,true).value:q.value
   s.q=q;s.level=value
-  if(mode!=='watch'&&c.body.breath<.3&&c.body.distress<.12)s.dodge=!!steer(a,v,value)
+  if(mode!=='watch'&&mode!=='observe'&&c.body.breath<.3&&c.body.distress<.12)s.dodge=!!steer(a,v,value)
  }
  function commit(p,c,a){
   if(c.hunter)return
@@ -149,6 +155,7 @@ const Shadows=(()=>{
     const y=+prev.hit
     m.samples++;m.alerts+=y
     m.loss+=(prev.value-y)**2;m.base+=(prev.risk-y)**2
+    if(prev.safety)B.settle(m,prev,y)
     fit(m,prev,y)
     m.last={...prev,y};m.pending=null
    }

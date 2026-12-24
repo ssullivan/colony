@@ -18,11 +18,11 @@ const ShadowTrial=(()=>{
   const [c]=p.cells
   const o={id:p.patterns[which],g:[.35],age:220,arms:{power:.5,pattern:.1,style:0},hunter}
   const distance=S.scale(o,hunter)*(42-1.4*step*growth)
-  o.x=c.x+Math.cos(.38)*distance;o.y=c.y+Math.sin(.38)*distance;o.z=c.z
+  o.x=c.x+Math.cos(p.bearing??.38)*distance;o.y=c.y+Math.sin(p.bearing??.38)*distance;o.z=c.z
   p.cells[1]=o
   const danger=[]
   observe(p,c,range,Array(12).fill(0),null,danger,true)
-  const a={meal:-1,turn:0,thrust:.5,dive:0,integration:{next:{asleep:false},sky:{hazard:I.hazard(danger[0])}}}
+  const a={meal:-1,turn:0,thrust:.5,dive:0,integration:{sun:p.sun??.12,next:{asleep:false},sky:{hazard:I.hazard(danger[0])}}}
   S.plan(p,c,a,range)
   return a
  }
@@ -53,7 +53,7 @@ const ShadowTrial=(()=>{
   c.age+=2
   const a=stage(p,which,false,0,growth),s=a.shadow
   c.age+=14
-  return {image:s.v,risk:s.level,motion:s.q.risk,dodge:!!s.dodge,turn:a.turn,thrust:a.thrust,code:p.shadows.mode==='shift'?S.forecast(c,s.v,true).code:s.q.code}
+  return {safety:s.q.safety,image:s.v,risk:s.level,motion:s.q.risk,dodge:!!s.dodge,turn:a.turn,thrust:a.thrust,code:p.shadows.mode==='shift'?S.forecast(c,s.v,true).code:s.q.code}
  }
  function compare(fish,{swap=false,erase=false,shift=false,growth=1,patterns,backward=false}={}){
   const p=train(fish,false,patterns,backward)

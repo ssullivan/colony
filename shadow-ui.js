@@ -49,9 +49,11 @@ const ShadowView=(()=>{
   $('status51').textContent=!p.shadows?'Wide-field vision is off. The tank uses a copy.':
    S.modes[p.shadows.mode]+' · Grazer #'+fish.id+' completed '+m.samples+' forecasts. '+m.alerts+' were followed by an alarm. '+m.strokes+' early dodges.'
   const q=p.shadows&&m?.last
-  $('last51').textContent=q?'At age '+q.age+' the motion warning was '+fmt(q.risk)+' and learned warning was '+fmt(q.value)+
+  $('last51').textContent=q?'At age '+q.age+' the motion warning was '+fmt(q.risk)+' and the v51 warning was '+fmt(q.value)+
    '. '+(q.y?'A close alarm followed.':'No close alarm followed.'):''
-  $('hint51').textContent='Watch only learns without changing the route. Misread markings shifts each pigment at decision time. A grazer needs hunters, evasion, memory, forecasting and reinforcement. Frozen learning pauses updates. Off clears visual memory.'
+  $('hint51').textContent=Safety.modes[p.shadows?.mode]?
+   'The live sea is using the light experiment. See Light & memory for its forecasts. The tank above uses the original v51 rule.':
+   'Watch only learns without changing the route. Misread markings shifts each pigment at decision time. A grazer needs hunters, evasion, memory, forecasting and reinforcement. Frozen learning pauses updates. Off clears visual memory.'
  }
  function select(){
   fish=p.cells.find(c=>c.id===+$('fish51').value)
@@ -142,5 +144,5 @@ const ShadowView=(()=>{
    live();save();render();update()
   }
  }
- return {start,show}
+ return {start,show,silhouette}
 })()
