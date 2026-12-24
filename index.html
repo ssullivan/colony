@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Change of Mind</title>
+<title>Colony · The Imagining Mind</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=30.1">
-<link rel="stylesheet" href="language.css?v=30">
+<link rel="stylesheet" href="column.css?v=31">
+<link rel="stylesheet" href="language.css?v=31">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>30 &nbsp; / &nbsp; A Change of Mind</small><h1>Can they learn<br><em>without forgetting?</em></h1><button class="listen21 returnLink">Try the return test →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>31 &nbsp; / &nbsp; The Imagining Mind</small><h1>What if I<br><em>stir the sand?</em></h1><button class="listen21 mindLink">Explore four futures →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary returnLink">A Change of Mind · Return test ↗</button>
+<button id="openLanguage" class="listen21 primary mindLink">The Imagining Mind · Four futures ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="intent31"></p><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,11 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 30</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A Change <em>of Mind</em></h2>
+<div class="row"><small id="version21">Colony · 31</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Imagining <em>Mind</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="imagine31">Four futures</button>
 <button data-page="return30">Return test</button>
 <button data-page="smell29">Bloom scents</button>
 <button data-page="taste28">Taste memory</button>
@@ -400,6 +401,50 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="imagine31" hidden>
+<div class="row"><h3 id="title31">One swimmer, four futures</h3><select id="case31" aria-label="Recorded decision"><option>Loading replays…</option></select></div>
+<p id="story31"></p>
+<div id="replay31" hidden>
+<div class="row"><label for="axis31">Watch <select id="axis31"><option value="5">Depth</option><option value="1">Gill effort</option><option value="0">Hunger</option><option value="2">Distress</option><option value="3">Nausea</option><option value="4">Danger</option></select></label><div id="times31" role="group" aria-label="Follow-up time"><button>8</button><button>40</button><button>120</button> ticks</div></div>
+<canvas id="plot31" width="1440" height="416" aria-label="Measured paths over time. Select a strategy below to highlight it."></canvas>
+<div id="lanes31"></div>
+<p id="finding31"></p>
+<details><summary>Compare the swimmer’s predictions with its copies</summary>
+<p id="meaning31"></p>
+<table><thead><tr><th>Sensation</th><th>Start</th><th>Expected</th><th>Observed</th></tr></thead><tbody id="check31"></tbody></table>
+<p>The animal predicts its own sensations after a short movement. Lower combined discomfort is preferred. Depth is available to the observer. The animal senses pressure and contact. Only the movement actually tried trains its brain.</p>
+</details>
+</div>
+<div id="old31"><p id="upgrade31"></p><button id="add31" class="primary">Add imagination and sediment</button></div>
+<div id="current31" hidden>
+<div class="row"><h3>Your reef</h3><select id="animal31" aria-label="Swimmer from this basin"></select></div>
+<p id="now31"></p>
+<div class="row"><button id="run31" class="primary">Try the next decision in copies</button><button id="follow31">Follow in pond ↗</button></div>
+<p id="progress31" role="status"></p>
+<details id="sand31"><summary>Where have they moved the sand?</summary>
+<canvas id="map31" width="960" height="480" aria-label="Top view of the sediment bed with recent sweep locations"></canvas>
+<p id="transfers31"></p>
+<table><thead><tr><th>Tick</th><th>Swimmer</th><th>Patch</th><th>Food</th></tr></thead><tbody id="events31"></tbody></table>
+</details>
+</div>
+<details id="study31"><summary>Do their predictions help?</summary>
+<p>We ran two basins for 30 days on each of 12 seeds. Totals include hunters and grazers. Distress is the share of living swimmer ticks above 0.12 respiratory distress.</p>
+<table><thead><tr><th>With sediment</th><th>Alive</th><th>Births</th><th>Distress</th></tr></thead><tbody>
+<tr><td>Learn + explore</td><td>711</td><td>2,916</td><td>7.90%</td></tr>
+<tr><td>Explore only</td><td>576</td><td>2,794</td><td>8.22%</td></tr>
+<tr><td>No sweep</td><td>564</td><td>2,560</td><td>6.82%</td></tr>
+</tbody></table>
+<p>Learned sweeping finished ahead of exploration alone in eight seeds, tied on one and behind in three. Of 2,836 sweeps, 562 came from a forecast preference outside exploration. Of 1,852 exposed particles eaten, 128 went to another swimmer. We have no evidence of intentional sharing.</p>
+<table><thead><tr><th>Without sediment</th><th>Alive</th><th>Births</th><th>Distress</th></tr></thead><tbody>
+<tr><td>Three horizons</td><td>620</td><td>2,591</td><td>7.01%</td></tr>
+<tr><td>Eight ticks</td><td>621</td><td>2,653</td><td>6.27%</td></tr>
+<tr><td>Predict only</td><td>592</td><td>2,697</td><td>8.32%</td></tr>
+<tr><td>v30</td><td>592</td><td>2,697</td><td>8.32%</td></tr>
+</tbody></table>
+<p>Across all three horizons the full model had higher mean squared error than assuming sensations stayed constant. The eight-tick policy had less respiratory distress. These runs do not establish a benefit from longer forecasts.</p>
+<p><a href="silt-results.json">Sediment runs ↗</a> · <a href="imagination-results.json">Forecast runs ↗</a> · <a href="silt-forks.json">Four-way trials ↗</a> · <a href="imagination-forks.json">Breathing trials ↗</a></p>
+</details>
 </div>
 <div id="return30" hidden>
 <div id="start30"><p id="old30"></p><button id="add30" class="primary">Add the fast learner</button></div>
@@ -845,6 +890,7 @@
 <div class="row"><label for="reefDetail">Aquarium detail</label>
 <select id="reefDetail"><option value="auto">Automatic</option><option value="light">Light</option><option value="full">Full</option></select></div>
 <p>Automatic uses Light on phones and small touch screens. Light reduces the resolution, kelp detail and glow effects. Close-ups stay sharp. Every swimmer still uses its full brain. At high speeds the pond runs as fast as your device allows.</p>
+<p><strong>The Imagining Mind.</strong> At the first signs of harder breathing, swimmers can compare the effects of continuing, easing thrust or rising. Grazers in loose sediment can also sweep their fins to lift a cloud and expose food. Look for drifting gold clouds over kelp or the seabed. Open Four futures to see what the animal expected and what happened to its copies.</p>
 <p><strong>The Skeptical Mind.</strong> Watch a swimmer question an unreliable cue. Test three copies of its brain as the world changes. This separate tank leaves your pond intact.</p>
 <p><strong>The Water Column.</strong> Side shows depth. Drag to orbit and use Above to see the horizontal map. Select a swimmer to follow it. Empty water adds food at the camera’s central plane. The camera reset button restores the full view. Experiment opens the overhead map, controls and labs. Restart lets you choose earlier habitats.</p>
 <p>Light, warmth and dissolved oxygen generally decrease with depth. Floating plankton, sinking pearls and warm vents create different feeding grounds. Swimmers can pass above reefs. Low oxygen and swimming against buoyancy cost energy. The six inherited diving traits affect preferred depth, buoyancy, storage, vertical thrust, temperature tolerance and night vision. Chemical signals travel between eight depth layers.</p>
@@ -885,7 +931,11 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · a change of mind</option>
+<option value="combined">Combined · the imagining mind</option>
+<option value="fixed31">Sediment · exploration only</option><option value="locked31">Sediment · no sweeping</option>
+<option value="full31">Forecasts · three horizons without sediment</option>
+<option value="short31">Forecasts · eight ticks only</option><option value="watch31">Forecasts · predict only</option>
+<option value="v30">v30 · a change of mind</option>
 <option value="fifo30">Relearning · oldest bite</option><option value="adaptive30">Relearning · shared credit</option>
 <option value="fixed30">Relearning · equal blend</option><option value="fast30">Relearning · fast only</option>
 <option value="familiar30">Relearning · familiar only</option><option value="v29">v29 · the scent of change</option>
@@ -917,20 +967,20 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=30"></script>
+<script src="habitat.js?v=31"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=30"></script>
-<script src="places.js?v=30"></script>
-<script src="regions.js?v=30"></script>
-<script src="sea.js?v=30"></script>
-<script src="body.js?v=30"></script>
-<script src="column.js?v=30"></script>
+<script src="kelp.js?v=31"></script>
+<script src="places.js?v=31"></script>
+<script src="regions.js?v=31"></script>
+<script src="sea.js?v=31"></script>
+<script src="body.js?v=31"></script>
+<script src="column.js?v=31"></script>
 <script src="cognition.js?v=16"></script>
-<script src="changing.js?v=30"></script>
+<script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=30"></script>
+<script src="arms.js?v=31"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -938,28 +988,32 @@
 <script src="temporal.js?v=23"></script>
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
-<script src="language.js?v=30"></script>
-<script src="integrated.js?v=30"></script>
-<script src="pond-storage.js?v=30"></script>
-<script src="plumes.js?v=30"></script>
-<script src="relearning.js?v=30"></script>
-<script src="forage.js?v=30"></script>
-<script src="digestion.js?v=30"></script>
-<script src="judgment.js?v=30"></script>
-<script src="undertow.js?v=30"></script>
-<script src="pond.js?v=30"></script>
-<script src="passage.js?v=30"></script>
-<script src="passage-ui.js?v=30"></script>
-<script src="judgment-trial.js?v=30"></script>
-<script src="judgment-ui.js?v=30"></script>
-<script src="plume-trial.js?v=30"></script>
-<script src="relearning-trial.js?v=30"></script>
-<script src="relearning-ui.js?v=30"></script>
-<script src="plume-ui.js?v=30"></script>
-<script src="digestion-ui.js?v=30"></script>
-<script src="undertow-ui.js?v=30"></script>
+<script src="language.js?v=31"></script>
+<script src="integrated.js?v=31"></script>
+<script src="pond-storage.js?v=31"></script>
+<script src="plumes.js?v=31"></script>
+<script src="relearning.js?v=31"></script>
+<script src="forage.js?v=31"></script>
+<script src="digestion.js?v=31"></script>
+<script src="judgment.js?v=31"></script>
+<script src="undertow.js?v=31"></script>
+<script src="silt.js?v=31"></script>
+<script src="imagination.js?v=31"></script>
+<script src="pond.js?v=31"></script>
+<script src="passage.js?v=31"></script>
+<script src="passage-ui.js?v=31"></script>
+<script src="judgment-trial.js?v=31"></script>
+<script src="imagination-trial.js?v=31"></script>
+<script src="imagination-ui.js?v=31"></script>
+<script src="judgment-ui.js?v=31"></script>
+<script src="plume-trial.js?v=31"></script>
+<script src="relearning-trial.js?v=31"></script>
+<script src="relearning-ui.js?v=31"></script>
+<script src="plume-ui.js?v=31"></script>
+<script src="digestion-ui.js?v=31"></script>
+<script src="undertow-ui.js?v=31"></script>
 <script src="neural.js?v=21"></script>
-<script src="water.js?v=30"></script>
+<script src="water.js?v=31"></script>
 <script src="trials.js?v=16"></script>
 <script src="brain-lab.js?v=16"></script>
 <script src="research.js?v=16"></script>
@@ -971,12 +1025,12 @@
 <script src="reversal-lab.js?v=16"></script>
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
-<script src="biomes.js?v=30"></script>
-<script src="aquarium.js?v=30.1"></script>
-<script src="deck.js?v=30.1"></script>
-<script src="places-ui.js?v=30"></script>
+<script src="biomes.js?v=31"></script>
+<script src="aquarium.js?v=31"></script>
+<script src="deck.js?v=31"></script>
+<script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="language-ui.js?v=30"></script>
-<script src="app.js?v=30.1"></script>
+<script src="language-ui.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </html>

@@ -1,4 +1,4 @@
-# Colony · A Change of Mind
+# Colony · The Imagining Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -15,7 +15,61 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 </details>
 
-**[World model research](WORLD-MODELS.md)** · Can a swimmer predict how a movement will feel? Recent papers and a 24-world feasibility check with the current brain.
+**[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Imagining Mind · v31
+
+**[Explore four futures](https://ssullivan.github.io/colony/#imagine)**. In the recorded `lamprey` world, swimmer #32 chose to rise. The copy that swept uncovered food and ate it on the following tick. Select **Hunger**, then **120 ticks**, and compare the forecasts with what happened. Try `saithe` for a sweep that exposed nothing. The **Where have they moved the sand?** map shows recent sweeps, deposits, and who ate the food in your current basin.
+
+Choose a resident to run a fresh comparison. Copies wait up to 48 ticks for its next decision. Three moves are available in open water. A grazer in reach of sediment can also sweep. Both basins are copied together, including other residents and random streams. Once the intervention ends, each copy can decide for itself. The live pond stays paused. Recorded comparisons load over HTTP. Direct file use supports running your own copies.
+
+New combined worlds include all earlier systems. On an earlier column use **Add imagination and sediment** to keep residents, learning and stomach contents. Single columns also gain the second basin. Older controls remain available in Experiment. Turning off memory, reinforcement or forecasting suspends intervention. Clearing memory clears the predictor when the swimmer next updates.
+
+### A physical effect that outlasts the action
+
+A sweep costs 0.7 energy and lifts up to 0.58 units of sand. A parcel moves backward with the stroke, drifts with the current and settles after 72 ticks. During transit the shared water cell reduces sight and attenuates flashes. The lower bed has 32 × 24 patches. The nine kelp canopies also trap grains. Currents can carry grains back up to a canopy from below. Sand is conserved across the bed, the kelp and the moving clouds.
+
+A patch can hide one plankton particle. After initialization it takes 0.025 units of local debris to replenish a depleted cache. The animal feels loose grains and cannot sense whether food is buried there. Revealed food starts at 26 energy, enters the water after all swimmers have moved and changes with the local chemistry. Any grazer can reach it. A sweep can change the sand even when there is no meal.
+
+### The predictor
+
+At the onset of harder breathing, during sustained effort or in contact with loose grains, a swimmer evaluates up to four movements. Each can last eight ticks. It may continue, use 35% thrust, bias upward, or sweep with a slower forward stroke and a slight downward bias. Sleep, danger, a respiratory emergency, rest or a capture can interrupt it. The ordinary controller still steers every tick.
+
+Each movement has a 12-input linear predictor for the change in hunger, gill effort, distress, nausea and sensed danger at 8, 40 and 120 ticks. The full model has 720 weights per swimmer. The three-move control has 540. Offspring inherit mutated urgency, patience and learning rate. Their learned weights start at zero. The planner favors lower predicted discomfort and usually retains the existing stroke on close calls. Only the attempted movement is trained, after the corresponding time has passed. Interrupted movements and sleeping or missing endpoints supply no training target.
+
+### Matched tests
+
+Each row aggregates 12 seeds, two basins per seed, 108 founders and 30 days. Distress counts the share of living swimmer ticks above 0.12 respiratory distress. These are exploratory ecological comparisons. Population totals also depend on births, predator numbers and the other swimmers’ actions.
+
+| With sediment | Alive | Births | Deaths | Hunters alive | Distress | Sweeps | Eaten by others |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Learn and explore | 711 | 2,916 | 3,501 | 24 | 7.90% | 2,836 | 128 |
+| Exploration alone | 576 | 2,794 | 3,514 | 34 | 8.22% | 2,380 | 109 |
+| Sweeping disabled | 564 | 2,560 | 3,292 | 29 | 6.82% | 0 | 0 |
+
+The combined policy finished ahead of exploration alone on eight seeds, behind on three and tied on one. Both policies try sweeping with 45% probability until three attempts, then 14%. Only the combined policy can also prefer sweeping based on forecasts. Of 6,647 opportunities in the combined group, 562 led to a sweep outside exploration. The 2,836 sweeps included 968 on kelp. They exposed 1,911 food particles. Swimmers ate 1,852, including 128 taken by a different swimmer. The groups swept at different rates, so this leaves open whether the animals learned good timing. Interception alone says nothing about intent.
+
+| Without sediment | Alive | Births | Deaths | Hunters alive | Distress |
+|---|---:|---:|---:|---:|---:|
+| v30 | 592 | 2,697 | 3,401 | 24 | 8.32% |
+| Predict only | 592 | 2,697 | 3,401 | 24 | 8.32% |
+| Eight-tick steering | 621 | 2,653 | 3,328 | 19 | 6.27% |
+| Three-horizon steering | 620 | 2,591 | 3,267 | 8 | 7.01% |
+
+The full three-move predictor completed 80,885 decisions and recorded 5,417 interruptions. Deaths and unfinished moves at day 30 are separate. Mean squared errors across the five sensed outcomes at 8, 40 and 120 ticks were 0.002653, 0.014694 and 0.033895. Holding sensations constant scored 0.002642, 0.014348 and 0.032391 on the same observations. **The longer predictions have yet to earn their extra influence.** The three-horizon policy beat v30 on final population in five seeds, lost on five and tied on two.
+
+We also forked one rising-effort choice per seed starting on day 5 without sediment, and one sediment opportunity per seed starting on day 2 with sediment. We took the lowest eligible ID at the first confirmed opportunity in each window. Of 12 four-way trials, nine completed all interventions with all copies surviving to tick 120. One was interrupted by sleep and two lost all copies. Of 12 three-way trials, ten met the same criteria, one was interrupted by sleep and one had mixed survival. The replays include interruptions and deaths.
+
+In one Chromium run using a phone-sized viewport, simulation alone took 9.3 ms median and 16.6 ms at the 95th percentile for v30, versus 10.2 and 17.5 ms for the new combined brain. We alternated 300 ticks per world after 75 warm-up ticks on seed `delta`. A physical phone remains untested.
+
+Run `node imagination.cjs` for the new checks. The following scripts reproduce the [forecast](imagination-results.json) and [sediment](silt-results.json) runs and their respective [three-way](imagination-forks.json) and [four-way](silt-forks.json) trials.
+
+```sh
+node imagination-study.cjs > imagination-results.json
+node silt-study.cjs > silt-results.json
+node imagination-forks.cjs > imagination-forks.json
+node silt-forks.cjs > silt-forks.json
+```
 
 ## A Change of Mind · v30
 
@@ -23,7 +77,7 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 - **Inside this swimmer’s live brain** shows the scent patterns its fast network has learned, predictions for each food and the later sensations. These are the resident’s own experiences. The experiment above runs on separate copies with empty memories and the resident’s inherited traits.
 - **Inspect the food in this basin** plots the internal value of each natural particle. Select a region to compare the particles with the current targets. Zoom in on the pond to see spiny plankton, ribbed amber shells and pearls with rings of buds. Watch a swimmer open its jaw after taking a bite. The belly expands with stomach fullness.
-- New **Combined · a change of mind** worlds use order and timing with a learned blend of two models. Existing saves keep their previous behavior until you choose **Add the fast learner**. The upgrade keeps the residents, memories and stomach contents. Explicit older scent and digestion controls remain in effect, so a blocked nose or disabled credit can prevent new scent learning. Older columns also gain earlier systems. The setup menu offers all six configurations plus v29.
+- The archived **v30 · a change of mind** worlds use order and timing with a learned blend of two models. Existing saves keep their previous behavior until you choose **Add the fast learner**. The upgrade keeps the residents, memories and stomach contents. Explicit older scent and digestion controls remain in effect, so a blocked nose or disabled credit can prevent new scent learning. Older columns also gain earlier systems. The setup menu offers all six configurations plus v29.
 
 ### Changing food
 

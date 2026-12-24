@@ -127,5 +127,5 @@ const PassageView=(()=>{
    sync();refresh();render();save()
   }
  }
- return {sync,status,draw,start,refresh}
+ return {sync,status,draw,start,refresh,visit}
 })()

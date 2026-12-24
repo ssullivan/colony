@@ -121,7 +121,7 @@ const Sea=(()=>{
   for(let j=0;j<8;j++){
    const k=(j+.5)/8
    const i=index({x:(c.x+dx*k+960)%960,y:(c.y+dy*k+720)%720,z:c.z+dz*k})
-   opacity+=p.sea.algae[i]+.5*p.sea.debris[i]
+   opacity+=p.sea.algae[i]+.5*p.sea.debris[i]+(p.sea.silt?.[i]||0)
   }
   return Math.exp(-opacity*d/400)
  }

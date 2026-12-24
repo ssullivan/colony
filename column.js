@@ -82,7 +82,7 @@ const Column=(()=>{
   if(!p.sea)return range
   const i=sea.index(c)
   const canopy=p.forest?kelp.density(p,c):0
-  return Math.max(18,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy))
+  return Math.max(18,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy-(p.sea.silt?.[i]||0)))
  }
  function command(p,c,a){
   const target=a.choice?.target||a.targets?.[0]

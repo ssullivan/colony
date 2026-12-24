@@ -182,7 +182,7 @@ const RelearningView=(()=>{
   for(const [i,r] of regions.sites.entries())$('patch30').add(new Option(r[0],i))
   $('patch30').onchange=food
   $('particles30').ontoggle=food
-  $('add30').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add30').onclick=()=>{configureColumn('v30');sync();refreshAll();update();render();save()}
   $('animal30').onchange=select
   for(const id of ['site30','bloom30','first30','gap30'])$(id).onchange=run
   $('step30').oninput=display

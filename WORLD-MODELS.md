@@ -1,6 +1,8 @@
 # Can a swimmer predict how a movement will feel?
 
-Research note · 24 December 2026
+Research note · 24 December 2026 · Before v31
+
+See the [implementation plan and experiments](WORLD-MODEL-PLAN.md) and [v31 results](README.md#the-imagining-mind--v31) for the follow-up.
 
 A swimmer working hard to breathe could consider easing off, trying to rise or continuing its current stroke. Can it predict which option will leave it breathing more easily? How much food might it miss?
 

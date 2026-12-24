@@ -335,3 +335,31 @@
 @media(max-width:560px){
  #particle30>div{grid-template-columns:44px 83px 1fr;gap:3px;font-size:12px}
 }
+
+#imagine31 table{width:100%;border-collapse:collapse;text-align:right;color:#d6f4ed;font-size:14px}
+#imagine31 :is(td,th){padding:9px 5px;border-bottom:1px solid #28525d;font-variant-numeric:tabular-nums}
+#imagine31 :is(td,th):first-child{text-align:left}
+#imagine31 .row{gap:7px}
+#imagine31 select{min-width:0;max-width:100%}
+#imagine31 #times31{font-size:13px;color:#a5c7c9}
+#imagine31 #times31 button{padding:8px 12px}
+#plot31,#map31{background:#061e29;border-radius:14px;margin:12px 0}
+#lanes31{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr));gap:7px}
+#lanes31 button{border-radius:12px;text-align:left;padding:10px 12px;color:var(--hue);background:#10333e}
+#languageLab #lanes31 button[aria-pressed=true]{color:var(--hue);border-color:var(--hue);box-shadow:inset 0 0 0 1px var(--hue);background:#184553}
+#lanes31 b,#lanes31 span{display:block}
+#lanes31 span{font:21px Georgia;margin:6px 0;color:#f7fff9}
+#lanes31 small{font-size:12px;color:#b9d8d6}
+#imagine31 :is(#current31,#old31){border-top:1px solid #385860;padding-top:9px}
+#imagine31 .row select{max-width:100%}
+#imagine31 #story31{color:#def7e9}
+#imagine31 #finding31{color:#ffdeb3}
+#imagine31 #progress31{font-size:13px}
+@media(max-width:560px){
+ #imagine31 table{font-size:12px}
+ #imagine31 :is(td,th){padding:7px 2px}
+ #plot31{height:165px}
+ #lanes31 button{padding:8px 10px}
+ #lanes31 span{font-size:18px}
+ #imagine31 #times31 button{padding:7px 9px}
+}

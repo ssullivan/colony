@@ -23,6 +23,8 @@ const judgment=typeof module==='undefined'?(typeof Judgment==='undefined'?null:J
 const digestion=typeof module==='undefined'?(typeof Digestion==='undefined'?null:Digestion):require('./digestion')
 const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
 const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
+const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
+const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -365,6 +367,9 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(race){
   action.base??=[action.turn,action.thrust]
   arms.act(p,c,action,danger)
+ }
+ if(p.imagination)imagination.plan(p,c,action)
+ if(race||p.imagination){
   if(action.path){
    action.path=[]
    cognition.forecast(c.experience.motion,c,action.turn,action.thrust,action.path)
@@ -408,6 +413,7 @@ function step(p){
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
  if(p.sea)sea.tick(p)
+ if(p.silt)sediment.tick(p)
  if(p.plumes)plumes.tick(p)
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food){
@@ -458,6 +464,12 @@ function step(p){
    const [f]=p.food.splice(action.meal,1)
    const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
    if(f.bud!=null)p.forest.garden.eaten++
+   if(f.sifted!=null){
+    p.silt.eaten++
+    if(c.id!==f.sifted)p.silt.shared++
+    const event=p.silt.recent.find(r=>r.t===f.siftedAt&&r.id===f.sifted)
+    if(event){event.eater=c.id;event.eatenAt=p.t}
+   }
    if(f.mineral&&p.assay)p.assay.intake+=gain
    if(p.digestion)digestion.swallow(p,c,action,f.mineral?3:f.kind,gain)
    else{
@@ -468,6 +480,7 @@ function step(p){
   }
   if(!asleep&&p.memory)remember(c,action)
   const {x,y,a}=c
+  if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   move(c,action,p)
   if(p.anticipation)undertow.commit(p,c,action)
   if(asleep){c.pending=null;c.track=null}
@@ -522,6 +535,7 @@ function step(p){
   if(p.digestion)digestion.hatch(p,child,c)
   if(p.plumes)plumes.hatch(p,child,c)
   if(p.relearning)relearning.hatch(p,child,c)
+  if(p.imagination)imagination.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -553,6 +567,7 @@ function step(p){
   }
   if(child.deep)neurons.record(p,child,sheltered(child))
  }
+ if(p.silt)sediment.release(p)
  // Only direct sightings propagate, exactly one tick later.
  for(const [c,alarm] of alerts)c.alarm=alarm??null
  // Resolve captures after movement and births so removing prey cannot
@@ -583,6 +598,7 @@ function step(p){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)
   if(action&&p.judgment)judgment.finish(p,c,action)
+  if(action&&p.imagination)imagination.finish(p,c,action)
   if(action&&p.navigation)places.update(p,c,action,action.heading)
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)

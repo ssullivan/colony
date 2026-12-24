@@ -76,6 +76,21 @@ function hazeSample(i){
  return ((i+(i>>4)+2*(i>>8))&3)===0
 }
 
+// Animate loose grains around the same drifting center used by vision.
+// A fan beats harder through the eight ticks after a sweep begins.
+function grains(pool,light,emit){
+ if(!pool.silt)return
+ for(const o of pool.silt.clouds){
+  const t=o.age/Silt.lifetime,r=6+30*Math.sqrt(t)
+  emit(o,[.98,.58,.22],r*3.4,(1-t)*o.mass*.78)
+  for(let j=0;j<(light?10:26);j++){
+   const q=2.4*j+t*3,s=r*(.14+.86*(j*37%29)/29)
+   const x=o.x+s*Math.cos(q),y=o.y+s*Math.sin(q)
+   const z=Math.min(178,o.z+s*Math.sin(j*4.2+t*5)*.42)
+   emit({x,y,z},[1,.76,.43],1.3+2*(1-t),(1-t)*Math.min(1,o.mass*2))
+  }
+ }
+}
 function makeAquarium(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
@@ -344,7 +359,8 @@ function makeAquarium(canvas){
   const style=hunter?g.style:-1
   const color=hunter?[[1,.32,.19],[1,.54,.18],[1,.26,.48]][style]:
    mul(palette[c.family%palette.length],g?1-.3*g.pattern:1)
-  const phase=c.stroke??(.31*p.t+c.id*3),wave=Math.sin(phase),power=c.effort??.55
+  const sweep=c.imagine?.active?.arm===3
+  const phase=(c.stroke??(.31*p.t+c.id*3))+(sweep?p.t*1.12:0),wave=Math.sin(phase),power=sweep?1.35:c.effort??.55
   const detail=chosen||pose.sx>2.2
   const finLift=(.6+power*3.4)*Math.cos(phase)
   // A caudal wave builds in amplitude towards the tail. All attached
@@ -609,6 +625,19 @@ function makeAquarium(canvas){
     }
     if(j<3)vertex(glows,root,mul(color,.15),49)
    })
+   grains(pool,light,(o,col,r,gain)=>vertex(glows,[o.x,o.y,o.z*3],mul(col,gain),r))
+   // Recently moved deposits and hollows appear just above the sand.
+   if(pool.silt)for(let i=0;i<Silt.n;i++){
+    const amount=pool.silt.sand[i]-1
+    if(Math.abs(amount)<.05)continue
+    const {x,y}=Silt.center(i)
+    const col=amount>0?[.38,.34,.19]:[.044,.12,.16]
+    const high=536-Math.min(9,amount*5)
+    for(let j=0;j<8;j++){
+     const edge=k=>[x+14*Math.cos(k*.785398),y+14*Math.sin(k*.785398),537]
+     tri(moving,[x,y,high],edge(j),edge(j+1),col,.72+.22*Math.cos(j*.78))
+    }
+   }
    // At high magnification, avoid tessellating offscreen residents.
    const margin=85*scale/ratio
    for(const c of pool.cells)if(c!==selected){
@@ -636,6 +665,7 @@ function makeAquarium(canvas){
    for(const f of pool.food){
     const col=f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
+    if(f.sifted!=null)vertex(glows,xyz,[.86,.46,.06],43)
     if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
      const pos=pose.project(f)
      if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
@@ -723,6 +753,13 @@ function simpleAquarium(canvas){
     }
     g.restore()
    })
+   grains(pool,pose.light,(o,col,r,gain)=>{
+    const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)
+    const tint=col.map(v=>Math.round(v*255)).join(',')
+    const haze=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,radius)
+    haze.addColorStop(0,'rgba('+tint+','+gain+')');haze.addColorStop(1,'rgba('+tint+',0)')
+    g.fillStyle=haze;g.fillRect(pt.x-radius,pt.y-radius,2*radius,2*radius)
+   })
    aquariumScents(pool,(x,y,z,color,f,size=64)=>{
     const pt=pose.project({x,y,z}),r=size*.5*Math.max(.7,pose.sx)
     const haze=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,r)
@@ -757,7 +794,7 @@ function simpleAquarium(canvas){
     }
    }
    g.beginPath();g.ellipse(0,0,10,6,0,0,TAU);g.fill()
-   const flap=Math.sin(c.stroke??pool.t*.3+c.id)*(1+4*(c.effort??.55))
+   const flap=c.imagine?.active?.arm===3?7*Math.sin(pool.t*1.12):Math.sin(c.stroke??pool.t*.3+c.id)*(1+4*(c.effort??.55))
    g.beginPath();g.moveTo(-6,0);g.lineTo(-20,-6+flap);g.lineTo(-16,flap);g.lineTo(-20,6+flap);g.fill()
    g.beginPath();g.moveTo(2,0);g.lineTo(-7,7+flap*.4);g.lineTo(-4,1);g.fillStyle='#ffffff65';g.fill()
    if(c.body){
