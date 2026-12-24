@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Temporal Brain · Colony</title>
-<link rel="stylesheet" href="temporal.css?v=17">
+<title>The Self-Improving Brain · Colony</title>
+<link rel="stylesheet" href="temporal.css?v=18">
 </head>
 <body>
-<header><a href="index.html" class="brand">◌ Colony</a><span>17 &nbsp; / &nbsp; Time lab</span><a href="index.html">← Back to pond</a></header>
+<header><a href="index.html" class="brand">◌ Colony</a><span>18 &nbsp; / &nbsp; Time lab</span><a href="index.html">← Back to pond</a></header>
 <main>
 <div class="intro">
-<div><h1>The Temporal <em>Brain</em></h1><p>Food blooms every 400 ticks. Can swimmers learn to arrive early?</p></div>
-<button id="probe" class="cta">Test a missing bloom ↗</button>
+<div><h1 id="title">The Self-Improving <em>Brain</em></h1><p id="subtitle">Can a swimmer learn to make better forecasts while it sleeps?</p></div>
+<a id="archive" href="temporal.html?legacy=1">Open v17 save ↗</a>
 </div>
 <div class="grid">
 <section class="tank">
@@ -38,6 +38,35 @@
 <details id="genes"><summary>Sleep traits and motor commands</summary><div id="traits"></div></details>
 </section>
 </div>
+<section id="workshop">
+<div class="row"><h2 id="mindTitle">Learning during sleep</h2><small id="method"></small></div>
+<div id="readouts">
+<div class="dial"><canvas id="oscillator" width="184" height="184" aria-label="Body clock phase"></canvas>
+<div><small>Body clock</small><strong id="period"></strong><span id="clockGenes"></span></div></div>
+<div><small>Bloom in 120 ticks</small><strong id="forecast"></strong><span id="loss"></span></div>
+<div><small>Learning rate</small><strong id="rate"></strong><span id="fade"></span></div>
+<div><small>Changes kept</small><strong id="kept"></strong><span id="paid"></span></div>
+</div>
+<p id="verdict"></p>
+<details><summary>What changes during sleep?</summary>
+<p>Two coupled signals model a body clock that runs through sleep. Daylight can shift its phase. The clock and two memory states help predict whether the eastern food patch will be open 120 ticks later. Greater confidence pulls steering eastward. Sleeping swimmers skip observations.</p>
+<p>Each swimmer inherits its initial learning rate and forgetting rate. When enough fresh examples have accumulated, a sleeping swimmer tries a variation. Both rules replay the earlier examples from the same starting weights. Only a lower error on the remaining examples can change the rule. Each trial costs energy, including rejections. Offspring start over from the inherited settings.</p>
+</details>
+</section>
+<section id="revisionStudy">
+<small>Controlled experiment</small>
+<div class="row"><h2>When breakfast comes late</h2><button class="cta" id="compare">Compare learning rules</button></div>
+<p>After six blooms, delay the next six by 80 ticks. Give 108 pairs the same observations. Both copies learn, but only one can revise its rule. Lower forecast error is better.</p>
+<div id="work" role="status"></div>
+<div id="revisionOutput" hidden>
+<div class="row"><span><i></i> Fixed rule &nbsp; <i></i> Sleep revisions</span><small>Mean squared error</small></div>
+<canvas id="comparison" width="1560" height="292" aria-label="Forecast error in the last training cycle and six delayed cycles"></canvas>
+<div id="summary"></div>
+<details><summary>Exact scores and controls</summary><div id="breakdown"></div>
+<p>These matched copies stay at the east patch with fixed hunger, no peers and identical sleep schedules. Every score uses a prediction recorded before the outcome. Costs are counted separately here. In the live tank they reduce energy directly. <a href="revision-results.json" download>Download paired and free-swimming results ↓</a></p>
+</details>
+</div>
+</section>
 <section class="competition">
 <div class="row"><h2>Six ways to remember</h2><small id="population"></small></div>
 <p>Choose a lineage to inspect a living swimmer. The strip shows how the population changes.</p>
@@ -49,14 +78,27 @@
 <details><summary>How do food, sleep and inheritance work?</summary>
 <p>The west patch feeds continuously. The east patch pays more for 65 ticks every 400 ticks. Both divide their yield among visitors. The shared navigation reflex converts a brain’s steering bias into a target between the patches. Forward effort and three local signals use the other four outputs. The lab is a separate, flat habitat with no predators.</p>
 <p>Every 60 ticks, residents compete to reproduce. A well-fed parent can displace a weaker resident when the 36 places are full. Young inherit the architecture, with mutations to weights, activation curves, memory dynamics and sleep traits. They start with fresh memories. Lifespans reach 14,400 ticks.</p>
-<p>Rest reduces energy use and stops feeding. Sleep pressure, the internal rhythm, hunger and food cues control sleep and waking. During sleep a swimmer can replay sensory input from its last meal. The cost column counts modeled computation and memory per 1,000 awake ticks. Birth efficiency uses the total brain cost, including sleep. Cycle survival counts residents present at the start of a completed cycle who lived to its end. Asleep is the share of all swimmer ticks spent asleep.</p>
+<p>Rest reduces energy use and stops feeding. Sleep pressure, the internal rhythm, hunger and food cues control sleep and waking. During sleep a swimmer can replay sensory input from its last meal. The cost column gives the base neural cost per 1,000 awake ticks. The clock and forecast cost 0.002 per tick in v18. Trial fees also count toward total brain cost. Birth efficiency uses the total brain cost, including sleep. Cycle survival counts residents present at the start of a completed cycle who lived to its end. Asleep is the share of all swimmer ticks spent asleep.</p>
 <p>Choose New run to remove the light cycle or change the seed. Your run saves separately from the main pond. High speeds depend on the device.</p>
 </details>
 </section>
 <section class="study">
-<small>Paired experiment</small>
+<div class="row"><small>Original v17 tests · isolated brains</small><button id="probe">Test a missing bloom ↗</button></div>
+<p>These tests isolate the original memory networks with the forecast head and sleep clock disconnected.</p>
 <div class="row"><h2>Does daylight help?</h2><button id="batch" class="cta">Compare three seeds</button></div>
 <p>Raise matched founders with and without daylight for 4,800 ticks. Test every survivor in the dark, then repeat with its memory cleared every tick. This experiment leaves the live tank unchanged.</p>
+<details><summary>Which brains survived in the longer v17 runs?</summary>
+<p>Each tank started with six swimmers per architecture. GRUs led two of the first three daylight runs and none of the next six. These counts show living swimmers after 14,400 ticks under v17 rules.</p>
+<div class="scroll"><table id="previous"><thead><tr><th>Brain</th><th>Daylight · first 3</th><th>Daylight · all 9</th><th>Dark · first 3</th><th>Dark · all 9</th></tr></thead><tbody>
+<tr><td>Recurrent</td><td>5</td><td>31</td><td>30</td><td>45</td></tr>
+<tr><td>GRU</td><td>58</td><td>75</td><td>10</td><td>52</td></tr>
+<tr><td>Diagonal SSM</td><td>2</td><td>57</td><td>7</td><td>31</td></tr>
+<tr><td>Selective SSM</td><td>12</td><td>70</td><td>36</td><td>110</td></tr>
+<tr><td>GRU + SSM</td><td>15</td><td>36</td><td>15</td><td>35</td></tr>
+<tr><td>Oscillatory SSM</td><td>15</td><td>41</td><td>4</td><td>32</td></tr>
+</tbody></table></div>
+<p>Totals include descendants. One family can fill many places. <a href="temporal-results.json" download>First three seeds ↓</a> · <a href="temporal-counts.json" download>Six extra seeds ↓</a></p>
+</details>
 <div id="progress" role="status"></div>
 <div id="results"></div><button id="download" hidden>Download observations ↓</button>
 </section>
@@ -66,12 +108,13 @@
 <p>Replace this lab population only. The main pond stays saved.</p>
 <label>Seed <input id="seed" maxlength="32" required pattern=".*\S.*"></label>
 <label><input type="checkbox" id="light"> Daylight cycle</label>
+<label id="modeLabel"><input type="checkbox" id="revise" checked> Try new learning rules during sleep</label>
 <button class="cta">Start with 36 swimmers</button></form>
 </dialog>
 <dialog id="test">
 <div class="row"><small id="tested"></small><button data-close>Close ×</button></div>
 <h2>The missing bloom</h2>
-<p>Two copies start at the west patch. After four blooms we skip one, then delay the next four by 80 ticks. The copies stay awake in darkness, with fixed hunger and no peers.</p>
+<p>Two copies start at the west patch. After four blooms we skip one, then delay the next four by 80 ticks. The copies stay awake in darkness, with fixed hunger and no peers. Only the inherited memory network steers them.</p>
 <div class="row opts"><label>Control <select id="lesion"></select></label><label><input type="checkbox" id="blind"> Hide landmarks after training</label></div>
 <div id="key"><span>Intact</span><span id="controlName"></span><span>Food present</span></div>
 <canvas id="paths" width="1220" height="302" aria-label="Position over time of intact and control copies against the feeding schedule"></canvas>
@@ -85,8 +128,11 @@
 </details>
 </dialog>
 <script src="cortex.js?v=16"></script>
-<script src="temporal.js?v=17"></script>
+<script src="metaclock.js?v=18"></script>
+<script src="temporal.js?v=18"></script>
+<script src="revision-trial.js?v=18"></script>
+<script src="revision-ui.js?v=18"></script>
 <script src="time-trial.js?v=17"></script>
-<script src="time-ui.js?v=17"></script>
+<script src="time-ui.js?v=18"></script>
 </body>
 </html>

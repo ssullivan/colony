@@ -3,6 +3,7 @@
 // A shared, sparse front end and motor head surround six different memories.
 // Genomes are plain data. Active state belongs to the swimmer, never the parent.
 const Temporal=(()=>{
+ const clock=typeof module==='undefined'?MetaClock:require('./metaclock')
  const cortex=typeof module==='undefined'?Cortex:require('./cortex')
  const names=['Recurrent','GRU','Diagonal SSM','Selective SSM','GRU + SSM','Oscillatory SSM']
  const counts=[8,16,32,32,48,32],period=400
@@ -107,7 +108,7 @@ const Temporal=(()=>{
   return {id,g,x,y,a,gen,age:0,e:100,pressure:0,asleep:false,left:0,phase:0,meals:0,
    memory:zeros(counts[g.type]),signals:[0,0,0],thrust:0}
  }
- function create(seed='lagoon',light=true){
+ function create(seed='lagoon',light=true,mode='legacy'){
   const p={seed,state:2166136261,t:0,light,cells:[],serial:0,stats:seq(6,()=>({births:0,ticks:0,cost:0,
    sleeping:0,meals:0,transitions:0,exposed:0})),history:[]}
   for(const ch of seed)p.state=Math.imul(p.state^ch.charCodeAt(0),16777619)
@@ -121,6 +122,10 @@ const Temporal=(()=>{
     p.cells.push(c)
    }
    random(p)
+  }
+  if(mode!=='legacy'){
+   p.mode=mode
+   for(const c of p.cells)clock.inherit(c,p.state)
   }
   record(p)
   return p
@@ -145,8 +150,9 @@ const Temporal=(()=>{
   const {state,out}=brain(c.g,c.memory,inputs,mute)
   c.memory=state
   // Common navigation reflex. The signed turn output biases the heading
-  // between two fixed landmarks. Only a swimmer's controller knows its bias.
-  const target=480+420*Math.tanh(4*out[0])
+  // between two fixed landmarks. The optional forecast biases this decision.
+  const bias=c.mind?1.35*(c.mind.forecast-.16):0
+  const target=480+420*Math.tanh(4*out[0]+bias)
   const angle=Math.atan2(mid-c.y,target-c.x)-c.a
   c.a+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.25,.25)
   c.thrust=.5+.5*out[1]
@@ -155,8 +161,9 @@ const Temporal=(()=>{
   c.signals=out.slice(2).map(v=>Math.max(0,v))
  }
  function sleep(c,input,sun){
-  const [threshold,length,wake,clock,replay]=c.g.sleep
-  c.phase=(c.phase+tau/(260+280*clock)+.006*sun*Math.cos(c.phase))%tau
+  const [threshold,length,wake,rhythm,replay]=c.g.sleep
+  if(c.mind)clock.advance(c,sun)
+  else c.phase=(c.phase+tau/(260+280*rhythm)+.006*sun*Math.cos(c.phase))%tau
   if(c.asleep&&(!c.left||input[6]*wake>.56||c.e<18))c.asleep=false
   if(!c.asleep&&c.e>=18&&c.pressure>.6+.4*threshold+.16*Math.sin(c.phase)&&!(input[6]&&wake>.56)){
    c.asleep=true;c.left=Math.round(28+length*96)
@@ -172,8 +179,8 @@ const Temporal=(()=>{
   }
   return true
  }
- function step(p){
-  const on=bloom(p.t),sun=p.light?Math.sin(tau*p.t/period):0
+ function step(p,on=bloom(p.t)){
+  const sun=p.light?Math.sin(tau*p.t/period):0
   let left=0,right=0
   if(p.t%period===0)p.atStart=zeros(6)
   // Snapshot signals so traversal order cannot turn one hop into many.
@@ -191,10 +198,12 @@ const Temporal=(()=>{
    const c=p.cells[i],s=p.stats[c.g.type],input=sense(c,on,sun,local[i])
    if(p.t%period===0)p.atStart[c.g.type]++
    c.age++;s.ticks++
-   const resting=sleep(c,input,sun)
+   const wasAsleep=c.asleep,resting=sleep(c,input,sun)
+   const fee=c.mind?clock.update(c,on,p.mode==='adaptive',wasAsleep).fee:0
    if(resting)s.sleeping++
    else move(c,input)
-   const cost=costs[c.g.type]*(resting ? .24:1)
+   const cost=costs[c.g.type]*(resting ? .24:1)+(c.mind ? .002:0)+fee
+   if(p.mode)s.fees=(s.fees||0)+fee
    s.cost+=cost
    c.e-=cost+(resting ? .012:.046+.033*c.thrust**2+.003*(c.signals[0]+c.signals[1]+c.signals[2]))
    c.site=resting?0:near(c,west)?1:on&&near(c,east)?2:0
@@ -237,18 +246,17 @@ const Temporal=(()=>{
      parent.e-=47
      const child=animal(mutate(parent.g,()=>random(p)),++p.serial,parent.x,parent.y,parent.a+Math.PI,parent.gen+1)
      child.e=42;child.phase=random(p)*tau
+     if(p.mode)clock.inherit(child,p.state,parent)
      p.cells.push(child);p.stats[child.g.type].births++
     }
    }
   }
-  if(p.t%period===0){
-   if(p.atStart){
-    for(let i=0;i<6;i++)p.stats[i].exposed+=p.atStart[i]
-    for(const c of p.cells)if(c.age>=period)p.stats[c.g.type].transitions++
-   }
+  if(p.t%period===0&&p.atStart){
+   for(let i=0;i<6;i++)p.stats[i].exposed+=p.atStart[i]
+   for(const c of p.cells)if(c.age>=period)p.stats[c.g.type].transitions++
   }
   if(p.t%100===0)record(p)
  }
- return {names,counts,costs,create,genome,mutate,brain,step,sense,move,near,bloom,west,east,mid,radius,period,animal}
+ return {names,counts,costs,create,genome,mutate,brain,step,sense,move,near,bloom,west,east,mid,radius,period,animal,sleep}
 })()
 if(typeof module!=='undefined')module.exports=Temporal

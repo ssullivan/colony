@@ -104,3 +104,24 @@ small{font-size:11px}
 #arrivals th,#arrivals td{font-size:13px;padding-top:6px;padding-bottom:6px}
 #results h3{font:24px Georgia;margin:20px 0 8px}
 #download{margin-top:10px}
+#workshop,#revisionStudy{margin:20px 0}
+#readouts,.dial{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#readouts{margin:18px 0 12px;flex-wrap:wrap}
+#oscillator{width:82px}
+#readouts strong{display:block;font:30px Georgia;color:#c5f9d7}
+#readouts span{font-size:13px;color:#b8d1ce}
+#verdict{padding:13px 16px;border-radius:12px;background:#08252d;color:var(--paper)}
+#revisionOutput{margin-top:18px}
+#comparison{margin:10px 0;background:#08252d;border-radius:12px}
+#work{color:var(--mint)}
+#archive{border:1px solid #52716f;border-radius:25px;padding:8px 14px}
+@media(max-width:680px){
+ #readouts{display:grid;grid-template-columns:1fr 1fr}
+ #oscillator{width:48px}
+ .dial{gap:6px;justify-content:start}
+ #readouts strong{font-size:22px}
+ #readouts span{font-size:12px}
+ #readouts small{font-size:10px}
+ #comparison{height:164px}
+}
+@media(max-width:430px){.dial{grid-column:1/3}#oscillator{width:65px}#readouts>div:last-child{grid-column:1/3}}

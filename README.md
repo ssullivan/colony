@@ -1,12 +1,63 @@
-# Colony · The Temporal Brain
+# Colony · The Self-Improving Brain
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Self-Improving Brain · v18
+
+**[Open the lab](https://ssullivan.github.io/colony/temporal.html)** to watch swimmers test changes to their own learning rules during sleep. The [original v17 tank](https://ssullivan.github.io/colony/temporal.html?legacy=1), v18 tank and 3D pond have separate saves. Choose **New run** and clear **Try new learning rules during sleep** to keep the starting rules fixed. Both groups learn forecasts.
+
+### What can a swimmer change?
+
+Every swimmer inherits a body clock, light sensitivity, learning rate and forgetting rate. Two oscillating signals represent clock phase and keep moving during sleep. This is a simplified model of timing. The clock has no access to the world's tick count. Light can shift its phase.
+
+Every eight ticks an awake swimmer estimates the probability that the eastern patch will be open 120 ticks later. A linear predictor uses the two clock signals, their second harmonics, the current food cue and two memory states. Its forecast nudges the steering decision. A forecast receives a label only if the swimmer is awake when the outcome arrives.
+
+1. Keep a chronological block of scored forecasts and a snapshot of the weights from before that block.
+2. At sleep onset with at least 15 examples, propose new learning and forgetting rates around the current settings. Replay the first two thirds with both rules, starting from the same snapshot.
+3. Compare mean squared errors on the final third without training on it. Keep the new rates only if error drops by more than 0.0001. Discard both sets of replay weights and the examples. The live weights continue from the swimmer's real experience.
+4. The retained rule controls future learning and seeds the next proposal. Offspring inherit mutated starting traits. They receive no parental experiences or learned weights.
+
+The controller adds 0.002 energy per tick. Each proposal costs 0.16 energy plus 0.012 per scored example, even if rejected. The inspector shows the current forecast, rates, last decision and energy spent.
+
+### Does it help after a schedule shift?
+
+**Compare learning rules** gives two forecast heads the same sensory stream, memory states, body clock and sleep schedule. The body stays at the east patch with hunger held fixed and no peers. After six regular blooms, the next six arrive 80 ticks late. The experiment measures forecasts recorded before their outcomes. It counts trial costs separately to keep conditions identical.
+
+| Mean squared forecast error | Fixed rule | Sleep revisions |
+| --- | ---: | ---: |
+| Last regular cycle | 0.1403 | 0.1428 |
+| First delayed cycle | 0.2300 | 0.2317 |
+| Sixth delayed cycle | 0.1415 | 0.1424 |
+| All delayed cycles | 0.1588 | 0.1610 |
+
+Across 108 pairs from three seeds, swimmers kept 594 of 1,462 proposals. They spent 6.11 energy each on average. Lower error is better. The revising heads performed slightly worse across 18,412 delayed-cycle forecasts. These are repeated observations, with only three independent seed conditions.
+
+In separate free-swimming runs with the same schedule, swimmers paid the trial costs and competed for food. The three revising tanks had **94 births after the shift**, compared with **114** in the fixed tanks. All six ended at the 36-swimmer cap. The free-swimming comparison combines effects of learning, costs and changes in who survives. It cannot isolate the cost of replay.
+
+[Download the paired and free-swimming results](revision-results.json). Run `node revision.cjs` to check the clock, delayed feedback, validation, fees, inheritance and save replay. Run `node revision-study.cjs` to repeat both studies.
+
+### GRUs versus state-space memory
+
+I repeated the original v17 competition on six additional seeds. Each seed starts with six swimmers of each architecture, with a daylight and a dark run lasting 14,400 ticks. These runs use the original networks with no v18 forecast head.
+
+| Living at the end | Daylight, first 3 | Daylight, all 9 | Dark, first 3 | Dark, all 9 |
+| --- | ---: | ---: | ---: | ---: |
+| Recurrent | 5 | 31 | 30 | 45 |
+| GRU | 58 | 75 | 10 | 52 |
+| Diagonal SSM | 2 | 57 | 7 | 31 |
+| Selective SSM | 12 | 70 | 36 | 110 |
+| GRU + SSM | 15 | 36 | 15 | 35 |
+| Oscillatory SSM | 15 | 41 | 4 | 32 |
+
+GRUs led two of the first three daylight tanks and none of the next six. Their pooled daylight lead over selective SSMs shrank to five swimmers. Selective SSMs had the largest dark population. One family can fill many places, so counts of descendants alone cannot establish a superior architecture.
+
+[First three seeds](temporal-results.json) · [Six additional seeds](temporal-counts.json). Run `node temporal-counts.cjs` for the additional counts.
+
 ## The Temporal Brain · v17
 
-**[Open the time lab](https://ssullivan.github.io/colony/temporal.html)** to watch 36 swimmers compete. The lab runs in a separate flat tank with its own local save. Opening it leaves your 3D pond intact.
+**[Open the v17 time lab](https://ssullivan.github.io/colony/temporal.html?legacy=1)** to watch 36 swimmers compete. The lab runs in a separate flat tank with its own local save. Opening it leaves your 3D pond intact.
 
 Choose a swimmer or a lineage. The inspector shows its live memory, energy, sleep pressure and replay count. Pick a state to see its last 200 observed ticks, with a vertical scale that adjusts to its activity. **Silence in test** compares two copies of that genome. **Test a missing bloom** clears the control copy’s memory every tick instead. Neither test touches the live swimmer.
 

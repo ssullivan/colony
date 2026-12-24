@@ -1,0 +1,168 @@
+{
+  "architectures": [
+    "Recurrent",
+    "GRU",
+    "Diagonal SSM",
+    "Selective SSM",
+    "GRU + SSM",
+    "Oscillatory SSM"
+  ],
+  "runs": [
+    {
+      "seed": "cedar",
+      "light": true,
+      "t": 14400,
+      "n": [
+        0,
+        1,
+        9,
+        5,
+        13,
+        7
+      ]
+    },
+    {
+      "seed": "cedar",
+      "light": false,
+      "t": 14400,
+      "n": [
+        0,
+        12,
+        1,
+        10,
+        1,
+        8
+      ]
+    },
+    {
+      "seed": "quartz",
+      "light": true,
+      "t": 14400,
+      "n": [
+        0,
+        5,
+        11,
+        17,
+        0,
+        1
+      ]
+    },
+    {
+      "seed": "quartz",
+      "light": false,
+      "t": 14400,
+      "n": [
+        2,
+        6,
+        12,
+        10,
+        2,
+        1
+      ]
+    },
+    {
+      "seed": "drift",
+      "light": true,
+      "t": 14400,
+      "n": [
+        0,
+        2,
+        12,
+        15,
+        3,
+        2
+      ]
+    },
+    {
+      "seed": "drift",
+      "light": false,
+      "t": 14400,
+      "n": [
+        12,
+        3,
+        4,
+        7,
+        7,
+        2
+      ]
+    },
+    {
+      "seed": "ember",
+      "light": true,
+      "t": 14400,
+      "n": [
+        1,
+        0,
+        18,
+        12,
+        0,
+        3
+      ]
+    },
+    {
+      "seed": "ember",
+      "light": false,
+      "t": 14400,
+      "n": [
+        1,
+        18,
+        6,
+        8,
+        0,
+        1
+      ]
+    },
+    {
+      "seed": "spruce",
+      "light": true,
+      "t": 14400,
+      "n": [
+        1,
+        2,
+        5,
+        9,
+        5,
+        10
+      ]
+    },
+    {
+      "seed": "spruce",
+      "light": false,
+      "t": 14400,
+      "n": [
+        0,
+        1,
+        1,
+        16,
+        0,
+        16
+      ]
+    },
+    {
+      "seed": "mist",
+      "light": true,
+      "t": 14400,
+      "n": [
+        24,
+        7,
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "seed": "mist",
+      "light": false,
+      "t": 14400,
+      "n": [
+        0,
+        2,
+        0,
+        23,
+        10,
+        0
+      ]
+    }
+  ]
+}

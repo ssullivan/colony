@@ -3,13 +3,23 @@
 ;(()=>{
  const T=Temporal,lab=TimeTrial,$=id=>document.getElementById(id)
  const colors=['#fee899','#fa9977','#8adfff','#bcabff','#7af6bb','#ffa8d3']
- const key='colony.temporal.v17'
+ const legacy=new URLSearchParams(location.search).get('legacy')==='1'
+ const key=legacy?'colony.temporal.v17':'colony.temporal.v18'
+ if(legacy){
+  $('title').innerHTML='The Temporal <em>Brain</em>'
+  $('subtitle').textContent='Original v17 experiment · no forecast head or sleep revisions'
+  $('archive').href='temporal.html'
+  $('archive').textContent='Return to v18 ↗'
+  $('revisionStudy').hidden=$('modeLabel').hidden=true
+  document.querySelector('header span').textContent='17 / Time lab'
+  document.title='The Temporal Brain · Colony'
+ }
  let p,paused=false,rate=1,selected,unit=0,trace=[],debt=0,last=0,stamp=0,lastSave=0
  try{
   const saved=JSON.parse(localStorage.getItem(key))
   if(saved){p=saved.p;paused=saved.paused;rate=saved.rate;unit=saved.unit||0;selected=p.cells.find(c=>c.id===saved.id)}
  }catch{}
- p??=T.create()
+ p??=T.create('lagoon',true,legacy?'legacy':'adaptive')
  const save=()=>{
   try{localStorage.setItem(key,JSON.stringify({p,paused,rate,unit,id:selected?.id}))}
   catch{$('population').title='Local storage unavailable'}
@@ -33,6 +43,7 @@
  }
  function inspect(){
   const c=selected
+  RevisionView.inspect(c,p.mode)
   for(const id of ['prev','next','probe','ablate'])$(id).disabled=!c
   if(!c){
    $('who').textContent='Extinct'
@@ -201,12 +212,13 @@
  $('play').onclick=()=>{paused=!paused;controls();save()}
  for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{rate=+b.dataset.rate;debt=0;controls();save()}
  $('setup').onclick=()=>{
+  $('revise').checked=p.mode==='adaptive'
   $('seed').value=p.seed;$('light').checked=p.light;$('config').showModal()
  }
  for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
  $('newrun').onsubmit=e=>{
   e.preventDefault()
-  p=T.create($('seed').value.trim(),$('light').checked)
+  p=T.create($('seed').value.trim(),$('light').checked,legacy?'legacy':$('revise').checked?'adaptive':'fixed')
   rate=1;paused=false;debt=0
   focus(p.cells[10],16);controls();census();paint();save()
   $('config').close()
@@ -350,7 +362,7 @@
    }
    return
   }
-  worker=new Worker('time-worker.js?v=17')
+  worker=new Worker('time-worker.js?v=18')
   worker.onerror=()=>stop('Could not run the comparison. Reload to try again.')
   worker.onmessage=e=>done(e.data)
  }
