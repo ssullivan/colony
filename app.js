@@ -1,8 +1,11 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v1', names=['Speed','Sight','Agility']
-let p,selected,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
-try{p=JSON.parse(localStorage.getItem(key))}catch{}
+const key='colony.pond.v2', names=['Speed','Sight','Agility']
+let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
+try{
+ const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v1')
+ if(saved)p=initializeBrains(JSON.parse(saved))
+}catch{}
 if(!p)p=pond('delta')
 paused=!!p.paused
 speed=p.speed||1
@@ -45,11 +48,6 @@ function swimmer(c){
  const wave=Math.sin(p.t*.52+c.id)
  ctx.save()
  ctx.translate(c.x,c.y)
- if(c.id===selected){
-  ctx.strokeStyle='#ffffff70';ctx.lineWidth=1
-  ctx.beginPath();ctx.arc(0,0,32+128*v,0,TAU);ctx.stroke()
-  ctx.strokeStyle='white';ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.stroke()
- }
  ctx.rotate(c.a)
  ctx.globalAlpha=.55+.45*Math.min(1,c.e/45)
  ctx.fillStyle=ctx.strokeStyle=color
@@ -72,11 +70,40 @@ function swimmer(c){
  ctx.beginPath();ctx.ellipse(-2,0,4,3,0,0,TAU);ctx.fill()
  ctx.restore()
 }
+// Draw the same contacts the network senses, including across a pond edge.
+function showSenses(c,contacts){
+ const range=32+128*c.g[1]
+ for(const x of [c.x,c.x-W,c.x+W]){
+  if(x+range<0||x-range>W)continue
+  for(const y of [c.y,c.y-H,c.y+H]){
+   if(y+range<0||y-range>H)continue
+   ctx.save()
+   ctx.translate(x,y)
+   ctx.strokeStyle='#ffffff70'
+   ctx.beginPath();ctx.arc(0,0,range,0,TAU);ctx.stroke()
+   ctx.lineWidth=2
+   ctx.strokeStyle='white'
+   ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.stroke()
+   ctx.setLineDash([5,5])
+   for(const contact of contacts){
+    ctx.strokeStyle=contact.food?'#deff92':'#8ddfff'
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(contact.x,contact.y);ctx.stroke()
+   }
+   ctx.restore()
+  }
+ }
+}
 function render(){
  ctx.drawImage(bg,0,0)
  for(const f of p.food){
   ctx.fillStyle='#caf76523';ctx.beginPath();ctx.arc(f.x,f.y,8,0,TAU);ctx.fill()
   ctx.fillStyle='#dbff89';ctx.beginPath();ctx.arc(f.x,f.y,3.4,0,TAU);ctx.fill()
+ }
+ if(selected){
+  const contacts=[]
+  const action=decide(p,selected,contacts)
+  inspect(selected,action)
+  showSenses(selected,contacts)
  }
  p.cells.forEach(swimmer)
 }
@@ -101,7 +128,65 @@ names.forEach((name,i)=>{
  $('traits').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="val'+i+'"></output></div><div class="track"><div id="bar'+i+'" style="--color:'+color+'"></div><em id="mark'+i+'"></em></div>')
 })
 const percent=n=>Math.round(n*100)+'%'
+for(const name of OUTPUTS){
+ $('motors').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="'+name+'Value"></output></div><div class="track"><div id="'+name+'"></div></div>')
+}
+function inspect(c,action){
+ $('identity').textContent='Swimmer #'+c.id
+ $('bio').textContent='Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
+ drawNetwork($('network'),c,action)
+ const {turn,thrust}=action
+ $('TurnValue').textContent=Math.abs(turn)<.005?'Straight':percent(Math.abs(turn))+(turn<0?' left':' right')
+ $('Turn').style.left=percent(.5+Math.min(0,turn/2))
+ $('Turn').style.width=percent(Math.abs(turn/2))
+ $('Turn').style.background=turn<0?negative:positive
+ $('ThrustValue').textContent=percent(thrust)
+ $('Thrust').style.width=percent(thrust)
+ $('Thrust').style.background=positive
+ $('body').innerText='Energy '+Math.ceil(c.e)+' · Age '+(c.age/100).toFixed(1)+' days\n'+names.map((name,i)=>name+' '+percent(c.g[i])).join(' · ')
+ $('follow').textContent='Following family '+(c.family+1)+' · '+c.score+'/12 targets reached'
+}
+
+// Keep following offspring when possible, then a relative, then another lineage.
+function focusSwimmer(){
+ if(!p.cells.length)return null
+ if(selected&&p.cells.includes(selected))return selected
+ if(selected){
+  const kin=p.cells.find(c=>c.parent===selected.id)||p.cells.find(c=>c.root===selected.root)
+  if(kin)return kin
+ }
+ return p.cells.reduce((best,c)=>c.gen>best.gen?c:best)
+}
+function select(c){
+ selected=c
+ update()
+ render()
+}
+function browse(delta){
+ const i=p.cells.indexOf(selected)
+ select(p.cells[(i+delta+p.cells.length)%p.cells.length])
+}
+$('prev').onclick=()=>browse(-1)
+$('next').onclick=()=>browse(1)
+$('inspect').onclick=()=>select(selected?null:focusSwimmer())
+
 function update(){
+ const sample=focusSwimmer()
+ if(selected)selected=sample
+ $('overview').hidden=!!selected
+ $('neural').hidden=!selected
+ $('inspect').disabled=!sample
+ $('inspect').textContent=selected?'×  Close brain':'Inspect brain ↗'
+ $('inspect').setAttribute('aria-pressed',!!selected)
+ drawTrend(p)
+ $('replay').disabled=!sample
+ document.querySelector('.experiment .pair').hidden=!sample
+ document.querySelector('.experiment .note').hidden=!sample
+ if(sample&&compared!==sample){
+  compareBrains(p,sample)
+  compared=sample
+ }
+
  $('day').textContent='Day '+Math.floor(p.t/100)
  $('alive').textContent=p.cells.length
  $('generation').textContent=p.cells.length?Math.max(...p.cells.map(c=>c.gen)):'—'
@@ -113,25 +198,23 @@ function update(){
   $('mark'+i).style.left=percent(p.start.g[i])
  })
  chart()
- $('inspect').hidden=!selected
- $('hint').hidden=!!selected
- const c=p.cells.find(c=>c.id===selected)
- $('details').innerText=c?'#'+c.id+' · Family '+(c.family+1)+' · Gen '+c.gen+'\nEnergy '+Math.ceil(c.e)+' · Age '+(c.age/100).toFixed(1)+' days\n'+names.map((name,i)=>name+' '+percent(c.g[i])).join('  '):'Swimmer #'+selected+' has died.'
  if(!p.cells.length){
   $('hint').textContent='Extinct · Restart to begin again'
   sync()
- }else $('hint').textContent='Tap to feed or inspect'
+ }else $('hint').textContent=selected?'#'+selected.id+' · Gen '+selected.gen+' · '+Math.ceil(selected.e)+' energy':'Tap water to feed · Select a swimmer'
 }
 $('water').onclick=e=>{
  const box=e.target.getBoundingClientRect()
  const x=(e.clientX-box.left)*W/box.width,y=(e.clientY-box.top)*H/box.height
+ const previousSelection=selected
  let best=24**2
  selected=null
  for(const c of p.cells){
   const d=(x-c.x)**2+(y-c.y)**2
-  if(d<best){selected=c.id;best=d}
+  if(d<best){selected=c;best=d}
  }
  if(!selected&&p.cells.length){
+  selected=previousSelection
   for(let j=0;j<8;j++){
    const a=random(p)*TAU,r=random(p)*35
    p.food.push({x:(x+Math.cos(a)*r+W)%W,y:(y+Math.sin(a)*r+H)%H})
@@ -140,8 +223,7 @@ $('water').onclick=e=>{
  }
  update();render()
 }
-$('close').onclick=()=>{selected=null;update();render()}
-$('play').onclick=()=>{paused=!paused;sync();save()}
+$('play').onclick=()=>{paused=!paused;sync();update();save()}
 for(const button of $('speeds').children){
  button.setAttribute("aria-pressed",parseInt(button.textContent)===speed)
  button.onclick=()=>{
@@ -161,7 +243,7 @@ $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
  p=pond($('newseed').value.trim())
- selected=null;paused=false;remainder=0
+ selected=null;compared=null;paused=false;remainder=0
  $('restart').close()
  sync();render();update();save()
 }
@@ -172,8 +254,8 @@ function loop(now){
   remainder+=dt*speed
   if(remainder>=50){
    while(remainder>=50){step(p);remainder-=50}
+   if((selected&&!p.cells.includes(selected))||now-lastUI>=150||!p.cells.length){update();lastUI=now}
    render()
-   if(now-lastUI>=150||!p.cells.length){update();lastUI=now}
    if(now-lastSave>5000||!p.cells.length){save();lastSave=now}
   }
  }
@@ -184,4 +266,5 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)save()
 })
 window.addEventListener('pagehide',save)
+setupReplay()
 sync();render();update();save();requestAnimationFrame(loop)

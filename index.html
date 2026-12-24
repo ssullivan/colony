@@ -2,20 +2,20 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A living simulation</title>
-<link rel="stylesheet" href="style.css">
+<title>Colony · Neural evolution</title>
+<link rel="stylesheet" href="style.css?v=2">
 <main>
 <header>
-<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>A living simulation</small></div>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>Neural evolution</small></div>
 <button id="help">Field guide <span>↗</span></button>
 </header>
 <article>
 <div>
 <div class="tank">
-<canvas id="water" width="960" height="720" aria-label="Living swimmers pursuing green food. Select a swimmer to inspect it or tap open water to add food."></canvas>
+<canvas id="water" width="960" height="720" aria-label="Swimmers with evolving neural controllers. Select a swimmer to inspect it or tap open water to add food."></canvas>
 <div class="tag"><i></i><span id="day"></span></div>
-<div class="tag" id="hint">Tap to feed or inspect</div>
-<div id="inspect" hidden><button id="close" aria-label="Close inspection">×</button><div id="details"></div></div>
+<div class="tag" id="hint">Tap water to feed · Select a swimmer</div>
+<button id="inspect" class="tag">Inspect brain ↗</button>
 </div>
 <nav>
 <button id="play">Ⅱ &nbsp; Pause</button>
@@ -24,6 +24,7 @@
 </nav>
 </div>
 <aside>
+<div id="overview">
 <section>
 <div class="row"><h2>Population</h2><small id="span"></small></div>
 <div class="numbers">
@@ -37,22 +38,68 @@
 <div id="traits"></div>
 <div class="legend"><i></i> Current <em></em> Founders</div>
 </section>
-<section>
+</div>
+<div id="neural" hidden>
+<div class="row"><h2 id="identity"></h2>
+<div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
+<p id="bio"></p>
+<canvas id="network" width="720" height="452" aria-label="Activity in six sensors, five hidden neurons and two motor outputs"></canvas>
+<div class="legend"><i class="pos"></i> Positive <i class="neg"></i> Negative</div>
+<div id="motors"></div>
+<div id="body"></div>
+<p id="follow"></p>
+</div>
+<section id="food">
 <div class="row"><label for="supply">Food supply</label><output id="rate"></output></div>
 <input id="supply" type="range" min="0" max="200" step="5">
 <div class="row"><small>Famine</small><small>Abundant</small></div>
 </section>
 </aside>
 </article>
+<div class="experiment">
+<div>
+<div class="row"><h2>Foraging test</h2><button id="replay">▶ Replay</button></div>
+<p>Give every brain the same body and 12 chances to reach food. Each swim starts at the center, facing right.</p>
+<div class="row"><small>Population success</small><output id="success"></output></div>
+<canvas id="trend" width="720" height="170" aria-label="Average success in the foraging test over time"></canvas>
+<div class="row"><small id="baseline"></small><small id="duration"></small></div>
+</div>
+<div class="pair">
+<div><small id="originName"></small><canvas width="440" height="440" id="origin"></canvas><b id="originScore"></b></div>
+<div><small id="sampleName"></small><canvas width="440" height="440" id="sample"></canvas><b id="sampleScore"></b></div>
+</div>
+<div class="note"><span id="comparison"></span> <span class="legend"><i class="pos"></i> Reached <i class="neg"></i> Missed</span></div>
+</div>
 <footer><span>Seed &nbsp; <b id="seed"></b></span><span id="status"></span></footer>
 </main>
+<dialog id="race" aria-labelledby="raceTitle">
+<form method="dialog"><button class="x" aria-label="Close">×</button></form>
+<h2 id="raceTitle">Foraging replay</h2>
+<p>Both brains get the same target. The pond pauses during replay.</p>
+<div class="row">
+<button id="prior" aria-label="Previous target">←</button>
+<small id="bearing"></small>
+<button id="after" aria-label="Next target">→</button>
+</div>
+<div class="pair">
+<div><small id="leftName"></small><canvas id="leftPath" width="440" height="440"></canvas><b id="leftHit"></b></div>
+<div><small id="rightName"></small><canvas id="rightPath" width="440" height="440"></canvas><b id="rightHit"></b></div>
+</div>
+<div class="row">
+<button id="animate">Pause</button>
+<input type="range" min="1" max="60" value="1" id="tick" aria-label="Trial tick">
+<output id="time" for="tick"></output>
+</div>
+</dialog>
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
-<p>Each swimmer steers toward the nearest green morsel it can sense. With nothing in sight, it wanders. Swimmers and their senses wrap around the edges of the pond.</p>
-<p><strong>Selection.</strong> Speed, sight and agility help swimmers feed, but each costs energy. A well-fed swimmer splits its energy with a slightly mutated offspring. Swimmers die of hunger or at age 13 days. One day lasts five seconds at 1×.</p>
-<p><strong>Reading the pond.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Body color blends these traits. Select a swimmer to see its sensing range. Each family descends from one of 54 founders. Max gen. counts the deepest surviving line of descent.</p>
-<p><strong>Try an experiment.</strong> Run 100 days at 16×. Compare the trait bars with the founders’ marks. Restart with the same seed and halve the food supply. Which traits change most?</p>
+<p><strong>Neural evolution.</strong> Each of the 54 founders starts with a random brain. Six sensors report the nearest food, the nearest other swimmer and hunger. Five hidden neurons combine those signals to control turning and thrust. No rule tells a swimmer where to go.</p>
+<p><strong>Selection.</strong> Food provides energy. At 118 energy a swimmer can split with an offspring. Each of the 47 weights and biases has a 12% chance to mutate. Brains stay fixed during a lifetime. Swimmers die of hunger or at 13 days. A day takes five seconds at 1×.</p>
+<p><strong>Inspect a brain.</strong> Select a swimmer or choose Inspect brain. The circle shows sight range. Dashed lines mark sensed food in green and a peer in blue. The diagram shows how the swimmer would respond to the current scene. Darker lines mean stronger signals. Try pausing and tapping beside the swimmer to add food. When a swimmer dies, the view follows a child or relative if possible.</p>
+<p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
+<p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
+<p>Older ponds keep their residents and history. Their first neural controllers form the comparison group.</p>
 <p>The pond saves locally when browser storage is available. Keep this tab visible for continuous simulation. Time stops when the tab is hidden.</p>
 </dialog>
 <dialog id="restart">
@@ -64,6 +111,7 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="pond.js"></script>
-<script src="app.js"></script>
+<script src="pond.js?v=2"></script>
+<script src="neural.js"></script>
+<script src="app.js?v=2"></script>
 </html>
