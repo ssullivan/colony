@@ -201,7 +201,7 @@ const ForesightView=(()=>{
     study(data.filter(r=>r.mode==='replay'))
    }).catch(()=>{$('errors32').hidden=true})
   }
-  $('add32').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add32').onclick=()=>{configureColumn('v32');sync();refreshAll();update();render();save()}
   $('follow32').onclick=()=>PassageView.visit(strait.focus,animal)
   $('try32').onclick=()=>{
    tab('imagine31')

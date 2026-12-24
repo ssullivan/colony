@@ -3,6 +3,7 @@
 // The stomach knows what was swallowed. The learner sees a sequence of
 // flavors and later, separate, signed sensations with no source labels.
 const Digestion=(()=>{
+ const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
  const column=typeof module==='undefined'?Column:require('./column')
  const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
  const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
@@ -103,7 +104,7 @@ const Digestion=(()=>{
  }
  // Learn the lag on relatively unambiguous experiences, then distribute
  // credit across overlapping memories. Never pass a physical packet here.
- function feel(m,signal,policy,stats){
+ function feel(m,signal,policy,stats,onCredit){
   const shares=assign(m,policy)
   if(!shares.length)return []
   const old=m.delay
@@ -121,6 +122,7 @@ const Digestion=(()=>{
    m.taste[i]+=alpha*(signal-m.taste[i])
    local[i]+=alpha*(signal-local[i])
    if(r.arm!=null)m.advisers[r.arm]+=.45*share*(signal-m.advisers[r.arm])
+   if(onCredit)onCredit(r,share)
    if(r.scent)plumes.learn(m,r,share,signal)
    if(r.prediction&&share>=.025){
     relearning.learn(m.flex,r,share,signal)
@@ -139,6 +141,7 @@ const Digestion=(()=>{
  }
  function swallow(p,c,a,kind,value){
   const g=c.gut
+  if(p.fly&&p.memory)c.fly.events[0]=c.age
   const draw=()=>{g.state=next(g.state);return g.state/4294967296}
   const remaining=56+10*(draw()-draw())
   g.packets.push({value,remaining,age:0,steps:0})
@@ -148,6 +151,7 @@ const Digestion=(()=>{
     const r=c.palate.traces.at(-1)
     r.scent=c.nose.sense.slice()
     if(p.relearning)r.prediction=relearning.predict(c.palate.flex,r.scent,kind,familiar(p,c,kind),p.relearning.mode)
+    if(p.fly)fanout.archive(p,c,a,kind,r)
    }
   }
   g.full=clamp(g.full+1/capacity)
@@ -187,9 +191,10 @@ const Digestion=(()=>{
   const signal=Math.round(8*Math.tanh(onset/18))/8
   g.nausea=clamp(g.nausea-Math.min(0,signal))
   g.relief=clamp(g.relief+Math.max(0,signal))
+  if(p.fly&&p.memory&&signal<0)c.fly.events[2]=c.age
   if(!signal||!p.memory||!p.reinforce||p.frozen)return
   const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
-  const credit=feel(m,signal,rule,p.relearning)
+  const credit=feel(m,signal,rule,p.relearning,p.fly?(r,share)=>fanout.learn(p,c,r,share,signal):null)
   // Only observer counters compare the inferred ages with true arrivals.
   if(arrivals.length>1){sys.ambiguous++;return}
   sys.tagged+=credit.filter(r=>r.arm!=null).reduce((n,r)=>n+r.share,0)

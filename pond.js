@@ -24,6 +24,7 @@ const digestion=typeof module==='undefined'?(typeof Digestion==='undefined'?null
 const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
 const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
+const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
@@ -233,7 +234,7 @@ function edible(c,victim){
 
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan){
  let nearest=-1, best=range*range, x=0, y=0, z=0
  const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
@@ -243,7 +244,8 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
   if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
   if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
-  const taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
+  let taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
+  if(fan&&diet?.digestion&&!obj.mineral&&obj.bud==null)taste=fanout.taste(diet,c,fan,obj.kind,taste)
   if(diet?.digestion&&taste<-.34&&c.body.hunger<.87)continue
   if(d>=contact&&taste<(diet?.regions?-1.05:-.35))continue
   if(d<best){nearest=k;best=d;x=dx;y=dy;z=dz}
@@ -300,13 +302,14 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const memory=p.memory===false?null:c.memory
  const view=p.navigation?kelp.glimpse(p,c,range):null
  let meal=-1,victim=null,route
+ const fan=p.fly&&p.memory?fanout.begin(p,c):null
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting){
   const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null)
   if(index>=0&&!c.digest&&!full)victim=p.cells[index]
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
-   p.reinforce&&p.weather?.diet?p:null)
+   p.reinforce&&p.weather?.diet?p:null,null,null,fan)
   if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
    if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
@@ -338,6 +341,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
+ if(fan)fanout.project(c,fan,nerves)
  if(p.digestion)digestion.project(c,nerves)
  if(p.plumes&&p.plumes.mode!=='quiet')plumes.project(c,nerves)
  const shear=p.anticipation?undertow.project(p,c,nerves):null
@@ -348,6 +352,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(fan)action.fan=fan
  if(view)Object.assign(action,{view,route,range,heading:c.a,pressure:c.body.pressure,breath:c.body.breath,ache:c.body.distress})
  if(listener?.contact)action.contact=listener.contact
  if(c.body)action.nerves=nerves
@@ -444,6 +449,7 @@ function step(p){
   const action=decide(p,c)
   const energy=c.e
   const asleep=p.integrated&&integrated.commit(p,c,action)
+  if(p.fly)fanout.commit(p,c,action)
   if(p.language)language.commit(p,c,action,launches)
   if(p.social){
    socialActions.set(c,action)
@@ -536,6 +542,7 @@ function step(p){
   if(p.plumes)plumes.hatch(p,child,c)
   if(p.relearning)relearning.hatch(p,child,c)
   if(p.imagination)imagination.hatch(p,child,c)
+  if(p.fly)fanout.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Sense of Doubt</title>
+<title>Colony · The Sparse Brain</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=31">
-<link rel="stylesheet" href="language.css?v=32">
+<link rel="stylesheet" href="language.css?v=33">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>32 &nbsp; / &nbsp; A Sense of Doubt</small><h1>Can I trust<br><em>my forecast?</em></h1><button class="listen21 trustLink">Compare two choices →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>33 &nbsp; / &nbsp; The Sparse Brain</small><h1>Will this bite<br><em>hurt?</em></h1><button class="listen21 flyLink">See 26 cells fire →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary trustLink">A Sense of Doubt · Forecasts ↗</button>
+<button id="openLanguage" class="listen21 primary flyLink">The Sparse Brain · Neurons ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><p id="intent31"></p><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="intent31"></p><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,11 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 32</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A Sense <em>of Doubt</em></h2>
+<div class="row"><small id="version21">Colony · 33</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Sparse <em>Brain</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="fly33">Sparse brain</button>
 <button data-page="trust32">Forecasts</button>
 <button data-page="imagine31">Four futures</button>
 <button data-page="return30">Return test</button>
@@ -402,6 +403,36 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="fly33" hidden>
+<div id="older33"><p id="msg33"></p><button id="add33" class="primary">Add the sparse layer</button></div>
+<div id="current33" hidden>
+<div class="row"><h3>26 active cells out of 512</h3><select id="fish33" aria-label="Swimmer to inspect"></select></div>
+<p id="why33"></p>
+<canvas width="1280" height="640" id="cells33" aria-label="Expanded layer with 26 active cells highlighted. Select a winner below to inspect its inputs."></canvas>
+<div id="cellKey33"><span>Active now</span><span>Last lesson</span><span>Both</span></div>
+<div class="row"><select id="neuron33" aria-label="Active expansion cell"></select><span id="overlap33"></span></div>
+<div id="links33"></div>
+<p id="learn33"></p>
+<details open><summary>Shift the clock in a copy</summary>
+<label class="row" for="rotate33">Phase offset <output id="offset33"></output></label>
+<input type="range" id="rotate33" min="-180" max="180" step="15" value="0">
+<p id="events33"></p><p id="response33"></p>
+<button id="reset33">Restore phase</button>
+</details>
+<details open><summary>Which food might cause nausea?</summary>
+<p>The sparse layer starts at 50% for every flavor. When a reaction arrives, it updates only the 26 cells active at the bite for the flavor it remembers.</p>
+<table><thead><tr><th>Flavor</th><th>Lessons</th><th>Risk</th><th>Shifted</th></tr></thead><tbody id="risks33"></tbody></table>
+<p id="score33"></p>
+<button id="silence33" aria-pressed="false">Silence sparse taste in the copy</button><p id="effect33"></p>
+</details>
+<button id="follow33">Follow this swimmer ↗</button>
+</div>
+<details><summary>How does this brain learn?</summary>
+<p>Each cell reads six signed inputs from a pool of 48. These include scent, breathing, the body clock, local light, time since a meal, an alarm or nausea, and the swimmer’s previous recurrent state. Only the 26 largest sums reach the three food readouts. The strongest cells can change with every encounter.</p>
+<p>A child inherits slightly different wiring. It learns which patterns predict a bad reaction from its own meals. A late or ambiguous response can teach the wrong association. The new timing inputs also reach the deep and temporal networks directly.</p>
+<p>In six unchanged worlds, adding the sparse correction lowered average prediction error from 0.21575 to 0.21364 on 3,675 bites. Four of six seeds improved. Experiment offers separate controls for timing, sparse learning and prediction without steering. <a href="oracle.html">Compare the food experiments ↗</a></p>
+</details>
 </div>
 <div id="trust32" hidden>
 <div class="row"><h3>When forecasts disagree</h3><select id="case32" aria-label="Recorded decision"></select></div>
@@ -435,6 +466,7 @@
 </div>
 <details id="study32"><summary>Do better predictions help the animals?</summary>
 <div id="findings32">
+<p><a href="oracle.html">Food experiment · What is better information worth? ↗</a></p>
 <p>Across 12 seeds, adjusted forecasts beat assuming no change by 4.95% at 8 ticks and 2.00% at 40. At 120 ticks they were 0.26% worse. The recent trend alone had the lowest average error at every horizon. It gives every move the same forecast.</p>
 <p>In 24 paired decisions, four pairs lost a swimmer and two had an interrupted move. Of the 18 that finished, the adjusted choice reduced discomfort eight times and raised it ten times.</p>
 <table><thead><tr><th>Policy</th><th>Alive</th><th>Births</th><th>Distress</th></tr></thead><tbody>
@@ -963,6 +995,7 @@
 <p id="timed32" aria-live="polite"></p>
 <p>Times include simulation and drawing commands on this device. The browser can finish graphics work later. Measurements stay in this tab.</p>
 </details>
+<p><strong>The Sparse Brain.</strong> A swimmer learns to recognize meals from a small pattern of active cells. Open Sparse brain to inspect its wiring, see its last lesson or shift its neural clock inputs in a paused copy.</p>
 <p><strong>A Sense of Doubt.</strong> Each swimmer can learn how much to trust its movement model, recent trends and the assumption that nothing will change. Choose Forecasts for a paired experiment, then inspect a resident’s recent sensations. The combined brain can practice observed outcomes during sleep.</p>
 <p><strong>The Imagining Mind.</strong> At the first signs of harder breathing, swimmers can compare the effects of continuing, easing thrust or rising. Grazers in loose sediment can also sweep their fins to lift a cloud and expose food. Look for drifting gold clouds over kelp or the seabed. Open Four futures to see what the animal expected and what happened to its copies.</p>
 <p><strong>The Skeptical Mind.</strong> Watch a swimmer question an unreliable cue. Test three copies of its brain as the world changes. This separate tank leaves your pond intact.</p>
@@ -1005,7 +1038,12 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · a sense of doubt</option>
+<option value="combined">Combined · the sparse brain</option>
+<option value="sparse33">Sparse layer · no new time inputs</option>
+<option value="phase33">Clock pair only · no sparse learning</option>
+<option value="time33">Time inputs · no sparse learning</option>
+<option value="watch33">Predict only · v32 steering</option>
+<option value="v32">v32 · a sense of doubt</option>
 <option value="blend32">Calibrated · without sleep replay</option>
 <option value="near32">Calibrated · eight-tick steering</option>
 <option value="brief32">Unadjusted · eight ticks with sediment</option>
@@ -1072,13 +1110,15 @@
 <script src="plumes.js?v=31"></script>
 <script src="relearning.js?v=31"></script>
 <script src="forage.js?v=31"></script>
-<script src="digestion.js?v=31"></script>
+<script src="mushroom.js?v=33"></script>
+<script src="fanout.js?v=33"></script>
+<script src="digestion.js?v=33"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="silt.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=32"></script>
-<script src="pond.js?v=31"></script>
+<script src="pond.js?v=33"></script>
 <script src="passage.js?v=31"></script>
 <script src="passage-ui.js?v=31"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -1110,7 +1150,8 @@
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="foresight-ui.js?v=32"></script>
-<script src="language-ui.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="foresight-ui.js?v=33"></script>
+<script src="fanout-ui.js?v=33"></script>
+<script src="language-ui.js?v=33"></script>
+<script src="app.js?v=33"></script>
 </html>

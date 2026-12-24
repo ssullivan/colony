@@ -1,4 +1,4 @@
-# Colony · A Sense of Doubt
+# Colony · The Sparse Brain
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -15,7 +15,43 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 </details>
 
+**[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
+
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Sparse Brain · v33
+
+**[Look inside a swimmer](https://ssullivan.github.io/colony/#sparse)**. Select a bright cell and trace its six signed inputs. Move the phase slider to change the clock input in a paused copy. Compare the active pattern, turn, thrust and dive, then silence the sparse taste readout for that decision. Select a grazer with some lessons to see how the last credited bite overlaps the present pattern.
+
+New combined ponds use the sparse layer alongside the deep network, GRU, state-space memory, sensory attention and earlier learning systems. An existing save stays on its original controller until you choose **Add the sparse layer**. In Experiment you can also choose the original v32 policy, clock pair alone, all six timing signals alone, sparse learning without the new timing signals, or prediction only with v32 steering.
+
+### Which cells learn?
+
+Each swimmer has 512 expansion cells. Every cell reads six of 48 signals with inherited positive or negative signs. The strongest 26 cells contribute to three separate estimates of an adverse digestive response, one for each ordinary food type. At a bite the animal keeps those indices. When it feels relief or nausea later, the gut assigns credit from the surviving traces. Only the active weights for the credited food are updated. Offspring change one connection in each of 16 cells and start with neutral readouts. Memory clearing preserves their wiring.
+
+The inputs are the body clock pair, local light, three fading traces of meals, danger and nausea, four scent channels, eight body and gut sensations, three taste memories, three recurrent activities and 24 evenly sampled entries from the previous temporal state. The network uses its existing temporal state before the current decision. It receives no food chemistry, calendar, world location or future label.
+
+The six timing inputs also enter the deep and temporal networks through 24 inherited sensory connections. The old oscillator still controls sleep and affects thrust indirectly through the 120-tick forecast. Light also affects vision and the vertical fins. See the [clock intervention and sparse learner plan](CLOCK-SPARSE-PLAN.md) and [mushroom body research note](MUSHROOM-BODY.md).
+
+The sparse output contributes a signed correction of `1 − 2 × risk` to the original taste score, clipped to [−1, 1]. The adjusted score can change which food reaches attention and whether a grazer rejects a bite. Its initial 50% estimate has no effect. Evaluation happens at most once per sensory pass when ordinary food reaches the taste pathway. Hunters can use the timing inputs but their prey supplies no lessons for the three grazer flavors.
+
+### What improved?
+
+The prediction-only control reproduced every one of 4,189 native grazer meals in the first six offshore seeds, including the consumer, tick, basin, class and true value. These six runs lasted 600 ticks. We scored 3,675 ordinary bites on these same paths. The animal learned from its own delayed gut sensations. The observer checked the saved estimate against whether the swallowed value was negative.
+
+| Same bites | Count | Original taste | Sparse alone | Combined |
+|---|---:|---:|---:|---:|
+| All ordinary food | 3,675 | 0.21575 | 0.22690 | 0.21364 |
+| No prior credit for that flavor | 2,064 | 0.25000 | 0.25000 | 0.25000 |
+| Some prior credit | 1,611 | 0.17186 | 0.19730 | 0.16706 |
+
+These are mean squared errors on a binary outcome. Lower is better. We convert a signed taste score to a risk estimate with `(1 − score) / 2`. The sparse readout alone did worse. Adding its correction improved the average by about 1% and helped in four of six seeds. More than half the bites arrived before any credited lesson for that flavor.
+
+With the combined controller steering, the animals encountered different meals. On those 3,642 ordinary bites the combined error was 0.20819 versus 0.21237 for the original taste estimate on those same encounters. The combined worlds ended with 565 residents versus 547 in the prediction-only worlds. This small comparison changes both direct timing and sparse steering and counts offspring. It cannot establish a survival benefit or isolate those changes.
+
+A desktop Chromium check alternated copies of seed `delta`. After 75 warmup ticks, 300 simulation ticks had a median of 24.5 ms for v32 and 27.1 ms for v33. The 95th percentiles were 49.6 and 50.1 ms. They ended with 90 and 96 residents. The new per-resident record averaged 8,198 bytes in JSON, excluding digestive tickets. These are rough measurements on a busy machine. Updating 26 weights is inexpensive, but finding the winning cells still costs time. Physical phone performance remains untested.
+
+Run `node mushroom.cjs`, `node fanout.cjs` and `node clock-probe.cjs` for isolated checks. The observer study is reproducible with `node fanout-study.cjs > fanout-results.json` followed by `node fanout-report.cjs`. [Download the six-seed comparison](fanout-results.json).
 
 ## A Sense of Doubt · v32
 
