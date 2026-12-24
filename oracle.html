@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony · The cost of guessing</title>
+<link rel="stylesheet" href="oracle.css">
+<header><nav><a href="./">← Colony</a><span>FIELD STUDY &nbsp; / &nbsp; 32</span></nav>
+<h1>What is better<br><em>information worth?</em></h1>
+<p>Give a grazer the location of every meal, its true nutritional value, or both. Let it swim for 600 ticks alongside the rest of the reef.</p>
+</header>
+<main>
+<p id="notice" role="status">Loading paired worlds…</p>
+<section hidden id="experiment">
+<div class="selectors">
+<label>First group<select id="first"></select></label>
+<label>Compare with<select id="second"></select></label>
+<label>Measure<select id="measure"></select></label>
+</div>
+<div class="pair" aria-live="polite">
+<div><small>First − second</small><strong id="delta"></strong><span id="unit"></span></div>
+<p id="direction"></p>
+</div>
+<div id="chart" role="img" aria-label="First group minus second group for each of 24 seeds"></div>
+<div id="scale"><span>−</span><span>0</span><span>+</span></div>
+<p id="uncertainty"></p>
+<details><summary>Read the results for each seed</summary>
+<table><thead><tr><th>Seed</th><th>First</th><th>Second</th><th>Difference</th></tr></thead><tbody id="individual"></tbody></table></details>
+<details><summary>What did each fish know?</summary>
+<p>Eight randomly selected founder grazers share a treatment in each two-basin world. Every starting world is repeated with the same founders in every condition. Siblings, predators and the remaining founders respond normally.</p>
+<p><b>Native</b> runs v32 unchanged. The other rows use one common rule to pick a target by expected energy less travel cost. <b>Combined</b> hands it to the usual steering system. <b>Direct</b> turns toward it before the final safety and movement decisions. All fish keep the same bodies, hunger, sleep and breathing costs.</p>
+<p><b>Local</b> uses normal visibility and learned tastes. <b>Value</b> adds exact food quality. <b>Location</b> maps the basin, assigning unfamiliar remote morsels the same prior. <b>Both</b> gives the map and current quality. <b>Shuffled</b> reassigns the same values among available items. <b>Planned arrival</b> projects each mapped particle through currents and chemical changes for the estimated travel time. It can still disappear, be intercepted or be reached late.</p>
+<p>These are observer experiments. The fish in your saved pond never receive the answer key.</p>
+</details>
+</section>
+<section hidden id="table">
+<h2>Across all 24 seas</h2>
+<p id="summary"></p>
+<table><thead><tr><th>Information</th><th>Combined</th><th>Direct</th></tr></thead><tbody id="all"></tbody></table>
+<p id="baseline"></p>
+</section>
+<section hidden id="arrival">
+<h2>When food changes on the way</h2>
+<p id="contact"></p>
+<div id="drift"></div>
+<p id="ceiling"></p>
+<p>Here the original grazers take exactly the same paths. At first sight, commit to accepting only food predicted to be beneficial. Each bar shows the nutritional value kept per opportunity. The final bar uses hindsight. Refusing a bite in this calculation cannot change the route or the next meal.</p>
+</section>
+<footer>
+<a href="https://github.com/ssullivan/colony/blob/main/FOOD-ORACLE.md">Methods &amp; findings ↗</a>
+<a href="oracle-results.json" download>Swimmer records ↓</a>
+<a href="oracle-bites.json" download>Matched bites ↓</a>
+</footer>
+</main>
+<script src="oracle-view.js"></script>
+</html>

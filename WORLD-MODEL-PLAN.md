@@ -8,6 +8,19 @@
 
 The model predicts five future sensations directly from a short movement and the swimmer’s current sensory features. It uses the idea of predicting endpoints from [Direct Prediction World Model](https://arxiv.org/abs/2608.07420) and measurements from [Learning to Act by Predicting the Future](https://arxiv.org/abs/1611.01779). Its movements are fixed. It has no learned representation of longer action sequences yet. The live learner never sees fork results.
 
+## Before adding another brain layer
+
+[The food oracle study](FOOD-ORACLE.md) asks how much useful information the current sea leaves on the table. Run the same test before promoting a new capability. Give an observer-controlled swimmer privileged information in a copy, compare with the same controller using shuffled information, then check whether an inexpensive direct controller can make use of it. Keep the ordinary brain as an independent baseline. A large gap justifies a learning problem. If even the informed controller cannot profit, change the stakes or drop the task.
+
+The first linked problem is **investigate, remember and return**.
+
+1. Measure usable learning time. Randomize temporary juvenile protection, survival costs and longer spacing between births separately. The age cap is 6,000 ticks. The short pilot had a median age at death of 390 ticks and a median of three bites among deaths. Track complete birth cohorts, first and tenth meals, time to first offspring, predators and deaths from starvation. Count survivors as censored. A higher age limit alone may change very little.
+2. Give the existing four-contact attention system distinct local objects before it compresses them into directional signals. Track apparent food type, bearing, rough distance, relative motion and time since sight. Compare against shuffled associations and the same inputs collapsed into three receptors. Let the combination of object memory and learned taste compete with both components alone.
+3. Give a fish the option to sample a particle at a cost, keep it or spit it out. First test perfect taste at the same cost. Limit repeat samples of the same particle and let rivals take abandoned food. Once sensing pays, replace the oracle with a noisy flavor and delayed digestion. Measure the improvement over a rule that samples equally often at random.
+4. Mark a partly buried patch with a stable landmark. A visit should yield a clue that remains useful after the fish loses sight of the area. Test whether it returns after a delay, and whether switching landmarks, moving the cache or erasing the last visit changes the result. Compare with a fish that knows where the cache is, then one that also knows when it replenishes. Retain the sham sweep below.
+
+A final test should hide the patch again, change the chemistry or introduce an interceptor on fresh seeds. Withhold those seeds from training. A useful model should let a swimmer choose when a visit is worth the trip and change its plan when the evidence changes.
+
 ## 1. Make predictions trustworthy
 
 **First implementation · [v32](https://ssullivan.github.io/colony/#trust).** Each swimmer saves its forecasts before moving. At each horizon and for each sensation, it learns how much to rely on its movement model, recent trends and no change. Sparse observations favor no change, with stronger regularization for distant forecasts. An optional sleep pass revisits up to 12 experienced outcomes. [JEPA-TTT](https://arxiv.org/abs/2610.00722) motivated adapting a predictor during use. Colony does this with a small movement predictor on body sensations and leaves the inherited sensory network intact.
