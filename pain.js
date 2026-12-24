@@ -45,8 +45,11 @@ const Pain=(()=>{
   const size=Math.hypot(front,right,down)
   if(!size)return
   const intensity=bound((force-.35)/2.1)/size
-  for(const [k,q] of [[front>0?0:1,front],[right<0?2:3,right],[down<0?4:5,down]])
-   pulse(c,k,Math.abs(q)*intensity)
+  for(const [k,q] of [[front>0?0:1,front],[right<0?2:3,right],[down<0?4:5,down]]){
+   const level=Math.abs(q)*intensity
+   pulse(c,k,level)
+   if(c.warning)c.warning.touch[k]=Math.max(c.warning.touch[k],round(level))
+  }
   c.pain.hits++
  }
  // Resolve displacements point out of the obstacle. Project the incoming

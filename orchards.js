@@ -72,10 +72,11 @@ const Orchards=(()=>{
   if(p.orchard.mode==='quiet'||p.plumes.mode==='blind')return null
   const u=Math.cos(c.a),v=Math.sin(c.a)
   let strength=0,front=0,side=0,down=0
-  for(const b of p.orchard.beds){
+  const beds=p.grounds?.mode==='patch'?p.orchard.beds.concat(p.grounds.beds):p.orchard.beds
+  for(const b of beds){
    const dx=b.x-c.x,dy=b.y-c.y,dz=b.z-c.z
    if(b.scent<.018||Math.abs(dx)>extent||Math.abs(dy)>extent||Math.abs(dz)>90)continue
-   const t=p.t*.048+b.band*3
+   const t=p.t*.048+(b.band??b.kind)*3
    const x=dx+(p.currents?9*Math.sin(t):0),y=dy+(p.currents?12*Math.cos(t*.7):0)
    const z=dz+3*Math.sin(1.6*t)
    const field=(i,j,k)=>b.scent*Math.exp(-((x-i)**2+(y-j)**2+2.8*(z-k)**2)/6000)

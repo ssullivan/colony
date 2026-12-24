@@ -108,6 +108,24 @@ function gardenFans(pool,branch,glow){
  }
 }
 
+// A translucent rosette surrounds each suspended plankton colony.
+// The rim opens with the local ripening pulse. Both renderers use the
+// same placement and clock, with no effect on fish or spawning.
+function rosettes(pool,line,bud){
+ if(!pool.grounds)return
+ const colors=[[.55,.94,.62],[1,.75,.39],[1,.52,.8]]
+ for(const b of pool.grounds.beds){
+  const root=[b.x,b.y,b.z*3+15],shade=colors[b.kind]
+  for(let j=0;j<6;j++){
+   const a=j*Math.PI/3+.12*Math.sin(pool.t*.038+b.x)
+   const r=5+6*b.scent
+   const tip=[b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,b.z*3+2+3*Math.sin(a*2)]
+   line(root,tip,shade)
+   bud(tip,shade,b.scent)
+  }
+ }
+}
+
 // Animate loose grains around the same drifting center used by vision.
 // A fan beats harder through the eight ticks after a sweep begins.
 function grains(pool,light,emit){
@@ -752,6 +770,8 @@ function makeAquarium(canvas){
    })
    gardenFans(pool,(a,b,w)=>stalk(moving,a,b,w,[.88,.39,.24]),
     b=>vertex(glows,[b.x,b.y,b.z*3],[.67*b.scent,.35*b.scent,.08*b.scent],84))
+   rosettes(pool,(a,b,color)=>stalk(moving,a,b,1.1,mul(color,.49)),
+    (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
    springMist(pool,light,(o,gain,r)=>{
     const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
     vertex(pts,point,tint,r)
@@ -901,6 +921,12 @@ function simpleAquarium(canvas){
     g.save();g.strokeStyle='#d27455';g.lineWidth=width
     g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
    },b=>dot(b,27,'rgba(255,178,76,'+.22*b.scent+')'))
+   const groundPoint=([x,y,z])=>({x,y,z:z/3})
+   rosettes(pool,(a,b,color)=>{
+    const u=pose.project(groundPoint(a)),v=pose.project(groundPoint(b))
+    g.save();g.lineWidth=1;g.strokeStyle='rgba('+color.map(x=>Math.round(x*255)).join(',')+',.65)'
+    g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
+   },(o,color,r)=>dot(groundPoint(o),1.1+.7*r,'rgb('+color.map(x=>Math.round(x*255)).join(',')+')'))
    springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
    grains(pool,pose.light,(o,col,r,gain)=>{
     const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)

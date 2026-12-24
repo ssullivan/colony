@@ -74,7 +74,8 @@ const Regions=(()=>{
  function spawn(p,draw){
   const i=Math.floor(draw(p)*6),r=p.regions[i]
   const local=draw(p)<.57,u=draw(p),v=draw(p),kind=Math.floor(draw(p)*3)
-  if(p.food.length>=280&&(!p.forest?.garden||p.food.filter(f=>f.bud==null).length>=280))return
+  const pending=p.grounds?.pending||0
+  if(p.food.length+pending>=280&&(!p.forest?.garden||p.food.filter(f=>f.bud==null).length+pending>=280))return
   let f
   if(local){
    if(!r.stock)return

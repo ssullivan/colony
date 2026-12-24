@@ -1,4 +1,4 @@
-# Colony · The Feeling Body
+# Colony · The Associative Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,18 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Associative Mind · v40
+
+[Run the twin test](https://ssullivan.github.io/colony/#twins). Give copies of one swimmer the same two smells. Pair one smell with a tap on the left flank. After 160 quiet ticks, present the scent again in safe water. Switch the scent, erase the event and odor memories, then transplant them into a neutral copy.
+
+Across 96 grazers in 12 seas, the cue-specific turn changed by 0.844 units. Erasing both new memories reduced that to 0.00002. The withdrawal rule is programmed. Its trigger depends on the animal’s own history. The GRU and selective SSM remain in the Combined brain. The three new predictors use surface proximity, scent and recent events. [See the memory interventions and the matched comparison of experts](ASSOCIATIVE-MIND.md).
+
+Use **Contact prediction** under **In the live pond** to enable a mixture or an individual predictor. The default keeps v38 steering. The twin experiment runs independently on copies.
+
+## The Learning Grounds · v39
+
+[Open the feeding map](https://ssullivan.github.io/colony/#grounds). Start 18 replenishing beds per basin with the current fish. They intercept ordinary spawns, with no new food allocation. In six pilot seas the share of founding grazers with two chances to reuse a lesson increased from 2.87% to 7.17%. Net energy fell. Grounds remain optional. [Read the feeding study](ASSOCIATIVE-MIND.md#the-learning-grounds--v39).
 
 ## The Feeling Body · v38
 

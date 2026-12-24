@@ -192,6 +192,7 @@ function setupDeck(){
   if(c.pain){
    const v=c.pain.levels,k=v.indexOf(Math.max(...v))
    $('ache38').textContent=(v[k]?Pain.names[k]+' · '+percent(v[k]):'Body signals quiet')+' · '+c.pain.hits+' impacts'
+   if(c.warning&&p.warning.mode!=='off')$('ache38').textContent+=' · '+c.warning.turns+' anticipatory strokes'
   }
   $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
   $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)

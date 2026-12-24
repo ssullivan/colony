@@ -495,3 +495,19 @@
  #languageLab #parts38 button{font-size:11px;letter-spacing:-.15px}
  #keys38,#motor38>div{font-size:12px}
 }
+
+#lanes40{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+#lanes40>div,#map39{background:radial-gradient(ellipse at 45% 20%,#174451,#061a24);border-radius:16px}
+#lanes40>div{padding:14px 0;text-align:center;font-size:16px}
+#lanes40 svg{display:block;max-height:195px;width:100%}
+#lanes40 small{display:block;margin-top:6px;font-size:13px}
+#twins40 .row,#beds39 .row{gap:7px;margin:10px 0}
+#map39{display:block;width:100%;max-height:390px}
+#languageLab #twins40 .pair40 button{padding:9px 12px}
+#languageLab #twins40 .pair40 [aria-pressed=true]{background:#c6f5db;color:#062631}
+#twins40 summary{color:#bbffdf;cursor:pointer;padding:12px 0}
+@media(max-width:500px){
+ #lanes40{gap:4px}
+ #lanes40>div,#lanes40 small{font-size:12px}
+ #languageLab #twins40 button,#languageLab #twins40 select{font-size:13px;padding:9px 12px}
+}

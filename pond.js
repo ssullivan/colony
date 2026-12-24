@@ -27,6 +27,8 @@ const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt)
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
+const grounds=typeof module==='undefined'?(typeof Grounds==='undefined'?null:Grounds):require('./grounds')
+const warningSense=typeof module==='undefined'?(typeof Warning==='undefined'?null:Warning):require('./warning')
 const pursuit=typeof module==='undefined'?(typeof Pursuit==='undefined'?null:Pursuit):require('./pursuit')
 const orchards=typeof module==='undefined'?(typeof Orchards==='undefined'?null:Orchards):require('./orchards')
 const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
@@ -361,6 +363,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
  const hurt=p.pain?nociception.sense(p,c):null
+ const warning=p.warning?warningSense.read(p,c,nerves,view):null
  if(hurt)nociception.project(c,hurt,nerves)
  if(fan)fanout.project(c,fan,nerves)
  const nectar=p.orchard&&!hunting?orchards.sense(p,c):null
@@ -375,6 +378,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(warning)action.warning=warning
  if(hurt)action.hurt=hurt
  if(fan)action.fan=fan
  if(fan?.mouthPrior!=null)action.mouthPrior=fan.mouthPrior
@@ -404,6 +408,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
  if(hurt)nociception.reflex(action,hurt)
+ if(warning)warningSense.steer(c,action)
  if(p.ledges)world.ledges.motor(c,action)
  if(race||p.imagination){
   if(action.path){
@@ -453,6 +458,7 @@ function step(p){
  p.t++
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
+ if(p.grounds)grounds.tick(p)
  if(p.orchard)orchards.tick(p)
  if(p.sea)sea.tick(p)
  if(p.silt)sediment.tick(p)
@@ -478,6 +484,7 @@ function step(p){
    if(p.ledges&&food)world.ledges.resolve(p.ledges,food,3)
    if(p.relearning)relearning.condition(p,food)
    if(p.tasting)tasting.coat(p,food)
+   if(p.grounds)grounds.intercept(p,food)
   }
   else sprout(p,p.seasons?patch:0)
  }
@@ -514,6 +521,7 @@ function step(p){
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
    const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
+   if(f.ground!=null)grounds.harvest(p,c,f)
    if(f.orchard!=null)orchards.harvest(p,c,f)
    else if(f.bud!=null)p.forest.garden.eaten++
    if(f.sifted!=null){
@@ -533,7 +541,10 @@ function step(p){
   if(!asleep&&p.memory)remember(c,action)
   const {x,y,a}=c
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
+  if(p.warning)c.warning.touch.fill(0)
   move(c,action,p)
+  if(p.warning)warningSense.commit(p,c,action)
+  if(c.groundVisits)grounds.track(p,c)
   if(p.orchard)orchards.track(p,c,x)
   if(p.anticipation)undertow.commit(p,c,action)
   if(asleep){c.pending=null;c.track=null}
@@ -597,6 +608,7 @@ function step(p){
   if(p.ledges)world.ledges.hatch(child,c)
   if(p.orchard)orchards.hatch(child)
   if(p.pain)nociception.hatch(child,c)
+  if(p.warning)warningSense.hatch(child)
   if(p.pursuit)pursuit.hatch(child)
   child.parent=c.id
   child.root=c.root

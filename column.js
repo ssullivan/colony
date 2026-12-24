@@ -76,7 +76,7 @@ const Column=(()=>{
  }
  function drift(p,f){
   place(p,f)
-  if(f.site!=null||f.mineral||f.bud!=null)return
+  if(f.site!=null||f.ground!=null||f.mineral||f.bud!=null)return
   const fall=f.kind===0?-.09:f.kind===2?.22:.05
   f.z=clamp(f.z+fall+current(p,f),2,D-2)
   if(f.z>=120&&!reef.clear(f,3))f.z=119

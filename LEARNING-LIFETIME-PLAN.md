@@ -2,6 +2,10 @@
 
 **First give each fish time to feel a meal and encounter another food it can recognize.** Then test whether its own memories help it choose. Keep the combined brain fixed while changing the sea.
 
+## Results through v40
+
+[The feeding grounds and memory experiments](ASSOCIATIVE-MIND.md) found a 4.30-point improvement in two reuse visits in a six-seed pilot. Net energy fell. The ten-point gate remains open. Compare the same beds with and without their scent, and check whether time spent near a depleted bed explains the energy cost before a larger trial. The isolated twin experiment identifies contact-event and scent memories as drivers of an immediate learned response. Whether the calibrated mixture improves survival is unresolved.
+
 ## Results through v38
 
 [The first opportunity audit](THE-FEELING-BODY.md) found that direct visual pursuit increased energy but also harmful bites. It fell short of the proposed reuse threshold. Smaller schools, longer protection and recovery between broods increased survival in a six-seed pilot. Their combination reduced predator numbers. Neither setting is the new default. The next habitat test should vary the timing of ordinary food replenishment at a fixed budget. The longer chemistry and private-memory experiments remain open.

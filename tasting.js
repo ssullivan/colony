@@ -94,7 +94,7 @@ const Tasting=(()=>{
    s.spit++
    // Eject loose food in a short jet. Anchored food stays on its patch.
    // Neither costs the patch stock or creates an internal gut packet.
-   if(f.site==null)H.drift({currents:false},f,3,6*Math.cos(c.a),6*Math.sin(c.a))
+   if(f.site==null&&f.ground==null)H.drift({currents:false},f,3,6*Math.cos(c.a),6*Math.sin(c.a))
    if(p.ledges)H.ledges.resolve(p.ledges,f,3)
    a.meal=-1
   }else{

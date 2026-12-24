@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Feeling Body</title>
+<title>Colony · The Associative Mind</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=38">
+<link rel="stylesheet" href="language.css?v=40">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>38 &nbsp; / &nbsp; The Feeling Body</small><h1>Where does<br><em>it hurt?</em></h1><button class="listen21 bodyLink">Explore the body →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>40 &nbsp; / &nbsp; The Associative Mind</small><h1>Can a scent<br><em>warn a fish?</em></h1><button class="listen21 twinLink">Try the twin test →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,13 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 38</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Feeling <em>Body</em></h2>
+<div class="row"><small id="version21">Colony · 40</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Associative <em>Mind</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="twins40">Twin test</button>
+<button data-page="beds39">Learning grounds</button>
 <button data-page="body38">Body map</button>
 <button data-page="garden36">Tidal gardens</button>
 <button data-page="rim35">Reef arches</button>
@@ -409,6 +411,48 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="twins40" hidden>
+<p id="invite40">The twin experiment needs a Combined swimmer with a body map and a hybrid memory.</p>
+<div id="active40" hidden>
+<div class="row"><h3>One swimmer, three histories</h3><select id="fish40" aria-label="Choose a hybrid swimmer"></select></div>
+<p id="setup40"></p>
+<div class="row"><div class="pair40"><button id="a40" aria-pressed="true">Scent A</button><button id="b40" aria-pressed="false">Scent B</button></div>
+<select id="erase40" aria-label="Memory intervention"></select></div>
+<div id="lanes40" aria-live="polite"></div>
+<p id="effect40"></p>
+<div class="row"><button id="side40">Switch impact side</button><button id="reset40">Restore memories</button></div>
+<p>The arrows show the first turn command in safe water, from full left to full right. The fish stays in place. Change scents to check whether the turn follows the cue. Erasing affects every copy equally. Transfer copies just the events and scent links from the first fish into a fresh neutral twin.</p>
+<details><summary>What the brain remembers</summary>
+<p id="audit40"></p>
+<p>Three predictors estimate the next impact from nearby surfaces, familiar odors and remembered events. The adaptive mixture gives more weight to accurate predictors. The calibrated mixture also learns how strongly to respond. It starts quiet and needs repeated encounters. The fish learns each association. A programmed response turns it away from a predicted strike.</p>
+<p>Each event holds the smell, felt pressure, a glimpse of kelp when available and the new contact. The separate sleep replay buffer records forecasts about food. Erasing the SSM clears only the 32 selective states, preserving the 16 GRU cells.</p>
+<label class="row">Test readout <select id="test40"></select></label>
+<p id="gate40"></p>
+<a href="https://github.com/ssullivan/colony/blob/main/ASSOCIATIVE-MIND.md">Read the studies ↗</a>
+</details>
+<h3>In the live pond</h3>
+<p id="state40"></p><p id="liveRisk40"></p>
+<label class="row">Contact prediction <select id="mode40"></select></label>
+<p>Changes all three basins. Learning needs the local body map, memory, forecasts and reinforcement. The twin test always uses fresh associations in isolated copies.</p>
+</div>
+<div class="row"><button id="map40">Open body map →</button><button id="grounds40">Learning grounds →</button></div>
+</div>
+<div id="beds39" hidden>
+<h3>The Learning Grounds</h3>
+<p>Each region can hold three feeding grounds. A bed traps one new particle of its own flavor and releases it every 82, 90 or 98 ticks if stocked. Food keeps its original expiry date. Changes in local chemistry can make yesterday’s good meal harmful.</p>
+<p id="invite39"></p>
+<div id="active39" hidden>
+<div class="row"><h3 id="name39"></h3><select id="basin39" aria-label="Inspect basin"></select></div>
+<svg id="map39" viewBox="0 0 480 360" role="img" aria-label="Top view of feeding grounds in the selected basin"></svg>
+<p>Colored rings mark the three flavors. A filled center means food is present. White dots are swimmers. Pick a region and flavor below for its next release.</p>
+<label class="row">Feeding ground <select id="bed39"></select></label>
+<p id="stock39"></p>
+<p id="record39"></p>
+</div>
+<button id="add39" class="primary">Start feeding grounds in all basins</button>
+<p>Enabling grounds keeps the current residents. To return to the original drift schedule, start a new Combined sea.</p>
+<button id="twins39">Test a memory →</button>
 </div>
 <div id="body38" hidden>
 <div id="early38"><p id="invite38"></p><button class="primary" id="add38">Add body signals</button></div>
@@ -938,8 +982,7 @@
 <p>Alive and crossings come from separate 30-day runs with the same initial conditions and energy costs. All models keep learning. Only the forecast passed to the brain changes. Every 20 ticks a separate probe changed the input for one decision. We counted a change of at least 0.01 in turn, thrust or dive.</p>
 <a href="undertow-results.json">View all 36 runs ↗</a></details></div></div>
 <div id="tides25" hidden>
-<div id="start25"><p id="old25"></p><button id="add25" class="primary">Connect to Shaded Sound</button>
-<button id="reach37" hidden aria-pressed="false">Amber Reach</button></div>
+<div id="start25"><p id="old25"></p><button id="add25" class="primary">Connect to Shaded Sound</button></div>
 <div id="living25" hidden>
 <div class="row"><h3 id="heading25"></h3><button id="gate25"></button></div>
 <div id="springs37" hidden>
@@ -1199,7 +1242,7 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · body signals</option>
+<option value="combined">Combined · associative mind</option>
 <option value="v37">Amber Reach · v37</option>
 <option value="v36">Tidal gardens · two basins</option>
 <option value="scent36">Gardens · scent only</option>
@@ -1254,6 +1297,8 @@
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
+<label class="startOption">Anticipation <select id="warn40"></select></label>
+<label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
 <label class="startOption">Childhood <select id="life38"><option value="standard">108 · Original</option><option value="small">63 · Smaller schools</option><option value="shelter">108 · Longer protection</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Protection + recovery</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
@@ -1263,7 +1308,7 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="pain.js?v=38"></script>
+<script src="pain.js?v=40"></script>
 <script src="nursery.js?v=38"></script>
 <script src="pursuit.js?v=38"></script>
 <script src="ledges.js?v=38"></script>
@@ -1273,10 +1318,11 @@
 <script src="adaptation.js?v=16"></script>
 <script src="kelp.js?v=35"></script>
 <script src="places.js?v=37"></script>
-<script src="regions.js?v=31"></script>
+<script src="regions.js?v=40"></script>
+<script src="grounds.js?v=40"></script>
 <script src="sea.js?v=37"></script>
 <script src="body.js?v=38"></script>
-<script src="column.js?v=38"></script>
+<script src="column.js?v=40"></script>
 <script src="cognition.js?v=16"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
@@ -1291,21 +1337,23 @@
 <script src="language.js?v=35"></script>
 <script src="integrated.js?v=38"></script>
 <script src="pond-storage.js?v=31"></script>
-<script src="plumes.js?v=31"></script>
+<script src="plumes.js?v=40"></script>
 <script src="relearning.js?v=31"></script>
 <script src="forage.js?v=34"></script>
 <script src="mushroom.js?v=33"></script>
 <script src="fanout.js?v=33"></script>
 <script src="waters.js?v=35"></script>
-<script src="tasting.js?v=38"></script>
+<script src="tasting.js?v=40"></script>
 <script src="digestion.js?v=35"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="silt.js?v=35"></script>
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=32"></script>
-<script src="orchards.js?v=36"></script>
-<script src="pond.js?v=38"></script>
+<script src="orchards.js?v=40"></script>
+<script src="associations.js?v=40"></script>
+<script src="warning.js?v=40"></script>
+<script src="pond.js?v=40"></script>
 <script src="passage.js?v=37"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -1332,18 +1380,20 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=38"></script>
-<script src="deck.js?v=38"></script>
+<script src="aquarium.js?v=40"></script>
+<script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
 <script src="foresight-ui.js?v=33"></script>
 <script src="ledge-trial.js?v=35"></script>
+<script src="twins.js?v=40"></script>
+<script src="twins-ui.js?v=40"></script>
 <script src="pain-ui.js?v=38"></script>
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
 <script src="tasting-ui.js?v=35"></script>
 <script src="fanout-ui.js?v=34"></script>
-<script src="language-ui.js?v=38"></script>
-<script src="app.js?v=38"></script>
+<script src="language-ui.js?v=40"></script>
+<script src="app.js?v=40"></script>
 </html>
