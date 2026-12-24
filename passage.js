@@ -52,6 +52,10 @@ const Passage=(()=>{
   const fraction=.16*Math.abs(flow)
   for(const z of [45,75]){
    const i=sea.index({...a.basin,z}),j=sea.index({...b.basin,z})
+   if(a.plumes&&b.plumes)for(let k=0;k<4;k++){
+    const v=a.plumes.field[k],u=b.plumes.field[k],amount=(v[i]-u[j])*fraction
+    v[i]-=amount;u[j]+=amount
+   }
    for(const key of ['oxygen','nutrients','algae','debris']){
     const v=a.sea[key],u=b.sea[key],amount=(v[i]-u[j])*fraction
     v[i]-=amount;u[j]+=amount

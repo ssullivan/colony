@@ -4,6 +4,7 @@
 // flavors and later, separate, signed sensations with no source labels.
 const Digestion=(()=>{
  const column=typeof module==='undefined'?Column:require('./column')
+ const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
  const names=['Plankton','Amber','Pearl','Vent food','Prey','Kelp bud']
  const policies={trace:'Learned delay',latest:'Newest bite',fifo:'Oldest bite',none:'No credit'}
  const capacity=4,absorption=12,lifetime=128
@@ -12,6 +13,7 @@ const Digestion=(()=>{
  const next=s=>(Math.imul(1664525,s)+1013904223)>>>0
  const scores=()=>Array(names.length).fill(0)
  function empty(m){
+  if(m.scents)m.scents=[]
   m.traces=[];m.history=[];m.delay=m.genes[0];m.samples=0;m.isolated=0
   m.taste=scores();m.local=Array.from({length:4},scores)
   m.advisers=[0,0,0]
@@ -63,13 +65,14 @@ const Digestion=(()=>{
   }
   for(let i=0;i<3;i++)m.advisers[i]*=.997
  }
- function estimate(p,c,kind){
+ function estimate(p,c,kind,sense){
   if(!p.memory||!p.reinforce)return 0
   const m=c.palate
   const general=m.taste[kind]
   const local=m.local[band(c.body.pressure)][kind]
   const weight=p.context?Math.abs(local)*(c.strategy?.trust??.85):0
-  return general+weight*(local-general)
+  const prior=general+weight*(local-general)
+  return p.context&&p.plumes&&plumes.paired(p)?plumes.recall(c,kind,prior,sense,p.plumes.mode!=='recall'):prior
  }
  function assign(m,policy){
   const candidates=m.traces.filter(r=>r.left>.02)
@@ -100,6 +103,7 @@ const Digestion=(()=>{
    m.taste[i]+=alpha*(signal-m.taste[i])
    local[i]+=alpha*(signal-local[i])
    if(r.arm!=null)m.advisers[r.arm]+=.45*share*(signal-m.advisers[r.arm])
+   if(r.scent)plumes.learn(m,r,share,signal)
    r.left=Math.max(0,r.left-share)
    credit.push({kind:i,age:r.age,share,arm:r.arm})
   }
@@ -113,7 +117,10 @@ const Digestion=(()=>{
   const draw=()=>{g.state=next(g.state);return g.state/4294967296}
   const remaining=56+10*(draw()-draw())
   g.packets.push({value,remaining,age:0,steps:0})
-  if(p.memory&&p.reinforce&&!p.frozen)remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
+  if(p.memory&&p.reinforce&&!p.frozen){
+   remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
+   if(p.context&&p.plumes&&plumes.paired(p)&&kind<3)c.palate.traces.at(-1).scent=c.nose.sense.slice()
+  }
   g.full=clamp(g.full+1/capacity)
   // Other systems can learn that food was found. The physical value
   // cannot become an immediate label for a call, a place or an action.
@@ -161,6 +168,6 @@ const Digestion=(()=>{
    sys.matched+=credit.find(r=>r.age===arrivals[0])?.share??0
   }
  }
- return {capacity,absorption,lifetime,names,policies,hatch,enable,project,remember,advance,estimate,assign,feel,swallow,tick}
+ return {capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,estimate,assign,feel,swallow,tick}
 })()
 if(typeof module!=='undefined')module.exports=Digestion

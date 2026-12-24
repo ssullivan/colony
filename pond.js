@@ -21,6 +21,7 @@ const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?nu
 const undertow=typeof module==='undefined'?(typeof Undertow==='undefined'?null:Undertow):require('./undertow')
 const judgment=typeof module==='undefined'?(typeof Judgment==='undefined'?null:Judgment):require('./judgment')
 const digestion=typeof module==='undefined'?(typeof Digestion==='undefined'?null:Digestion):require('./digestion')
+const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
@@ -329,12 +330,13 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
   if(p.language)reception=language.receive(p,c,inputs,listener)
   else if(p.column)column.sense(p,c,inputs)
   else world.sense(p,c,inputs)
-  if(p.regions)regions.sense(p,c,inputs)
+  if(p.regions&&!p.plumes)regions.sense(p,c,inputs)
  }
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
  if(p.digestion)digestion.project(c,nerves)
+ if(p.plumes&&p.plumes.mode!=='quiet')plumes.project(c,nerves)
  const shear=p.anticipation?undertow.project(p,c,nerves):null
  const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion,nerves):null
  // A residual pathway retains ancestral movement and signal policies.
@@ -405,6 +407,7 @@ function step(p){
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
  if(p.sea)sea.tick(p)
+ if(p.plumes)plumes.tick(p)
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food)column.drift(p,f)
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
@@ -425,6 +428,7 @@ function step(p){
   const c=p.cells[i], [motor,sense,agility]=c.g
   if(p.regions&&!p.navigation)regions.arrive(p,c)
   if(p.assay)p.assay.ticks++
+  if(p.plumes)plumes.breathe(p,c)
   if(p.digestion)digestion.tick(p,c)
   const action=decide(p,c)
   const energy=c.e
@@ -511,6 +515,7 @@ function step(p){
   if(p.anticipation)undertow.hatch(p,child,c)
   if(p.judgment)judgment.hatch(p,child,c)
   if(p.digestion)digestion.hatch(p,child,c)
+  if(p.plumes)plumes.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

@@ -149,7 +149,7 @@ const DigestionView=(()=>{
  }
  function start(refreshAll){
   study()
-  $('add28').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add28').onclick=()=>{configureColumn('v28');sync();refreshAll();update();render();save()}
   $('animal28').onchange=select
   for(const id of ['gap28','water28','bad28'])$(id).oninput=simulate
   $('first28').onclick=()=>{pulse=0;display()}

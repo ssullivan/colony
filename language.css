@@ -257,3 +257,35 @@
 #study28 thead th[colspan]{text-align:center}
 #study28 thead tr+tr th:first-child{text-align:right}
 #study28 thead th[colspan]+th,#rows28 td:nth-child(4),#study28 thead tr+tr th:nth-child(3){border-left:1px solid #34545c}
+
+#smell29 :is(label,details){font:14px/1.5 Arial;color:#b8d8d7}
+#smell29 .row{gap:6px}
+#smell29 select{margin:3px 0}
+#plot29{display:block;width:100%;height:195px;background:#061e29;border-radius:12px}
+#time29{display:block;margin:13px 0}
+#time29 output,#slice29 output{float:right;color:#adf7ce}
+#smell29 input{width:100%;accent-color:#adf7ce;margin:9px 0}
+#scores29{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font:14px Arial}
+#scores29 div{padding:10px 12px;background:#0d3541;border-radius:10px}
+#scores29 b{display:block;font:23px Georgia;color:#f5fff9;margin-top:4px}
+#smell29 details{border-top:1px solid #34545c;padding:14px 0}
+#smell29 summary{cursor:pointer;color:#adf7ce}
+#slice29{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:center}
+#map29{display:block;width:100%;cursor:crosshair;border-radius:12px}
+#slice29 #readings29{margin-bottom:12px}
+#smell29 #slice29 button{padding:8px 10px}
+#readings29 span,#meals29 span{height:6px;background:linear-gradient(to right,currentColor var(--reading),#1e4c55 var(--reading));display:block;border-radius:5px;margin:2px 0 8px}
+#meals29>div{display:grid;grid-template-columns:2fr repeat(4,1fr);align-items:center;gap:10px;margin:8px 0}
+#study29 table{width:100%;font:14px/1.4 Arial;font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse}
+#study29 :is(th,td){padding:8px 5px;border-bottom:1px solid #355764}
+#study29 :is(th,td):first-child{text-align:left}
+#study29 tbody tr:first-child{color:#adf7ce;background:#16424a}
+@media(max-width:620px){
+ #slice29{grid-template-columns:1fr}
+ #scores29{gap:4px;font-size:12px}
+ #scores29 div{padding:8px 5px}
+ #scores29 b{font-size:19px}
+ #study29 table{font-size:12px}
+ #study29 :is(th,td){padding:6px 2px}
+ #meals29>div{grid-template-columns:3fr repeat(4,1fr);gap:6px;font-size:12px}
+}

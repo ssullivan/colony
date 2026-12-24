@@ -46,6 +46,19 @@ function fronds(pool,visit){
 // Older water columns store three chemical fields. Language adds three.
 function aquariumScents(pool,emit){
  if(pool.overlay==='off')return
+ if(pool.plumes&&pool.overlay==='bloom'){
+  for(let i=0;i<Sea.N;i++){
+   const o=Sea.cells[i]
+   if(o.solid)continue
+   const values=pool.plumes.field.map(v=>v[i])
+   const t=pool.t*.012,s=i*2.39996
+   // Stagger samples within their own voxels so front and back layers
+   // do not stack into a bright lattice in the side view.
+   emit(o.x+27*Math.sin(s+t*.44),o.y+27*Math.sin(s*1.8+t*.25),
+    o.z+14*Math.cos(s*.61+t*.18),Plumes.tint(values),.115+.36*Math.max(...values),176)
+  }
+  return
+ }
  const colors=[[.1,.69,1],[1,.22,.56],[1,.55,.11],[1,.59,.53],[.6,.87,1],[.96,.87,.47]]
  for(let k=0;k<pool.field.length/column.N;k++){
   if(pool.overlay!=null&&pool.overlay!=='all'&&+pool.overlay!==k)continue
@@ -562,7 +575,10 @@ function makeAquarium(canvas){
     const {x,y,z}=Sea.cells[i],q=i*2.39996
     const xyz=[x+21*Math.sin(q+time*.26),y+21*Math.cos(q*.7+time*.23),z*3+32*Math.sin(q*.3)]
     vertex(glows,xyz,[.034*a+.027*w,.082*a+.019*w,.019*a+.008*w],128)
-    if(a>.12)vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],[a*.7,a,a*.42],4.2)
+    if(a>.12){
+     const rgb=pool.plumes?mul(Plumes.tint(pool.plumes.field.map(v=>v[i])),a*1.6):[a*.7,a,a*.42]
+     vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],rgb,4.2)
+    }
    }
    for(const f of pool.food){
     const col=f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
@@ -576,7 +592,7 @@ function makeAquarium(canvas){
      vertex(glows,[x+10*Math.sin(q*.15+j),y+j,527-q],[.85,.26,.095],12)
     }
    }
-   aquariumScents(pool,(x,y,z,color,f)=>vertex(glows,[x,y,z*3],mul(color,f*.15),95))
+   aquariumScents(pool,(x,y,z,color,f,size=95)=>vertex(glows,[x,y,z*3],mul(color,f*.15),size))
    draw(skin,-1);draw(moving,0)
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
    draw(pts,1);batch(tips,flora.length,1)
@@ -648,8 +664,8 @@ function simpleAquarium(canvas){
     }
     g.restore()
    })
-   aquariumScents(pool,(x,y,z,color,f)=>{
-    const pt=pose.project({x,y,z}),r=32*Math.max(.7,pose.sx)
+   aquariumScents(pool,(x,y,z,color,f,size=64)=>{
+    const pt=pose.project({x,y,z}),r=size*.5*Math.max(.7,pose.sx)
     const haze=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,r)
     const rgb=color.map(v=>Math.round(v*255)).join(',')
     haze.addColorStop(0,'rgba('+rgb+','+Math.min(.4,f*.16)+')')

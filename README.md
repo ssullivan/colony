@@ -1,14 +1,60 @@
-# Colony · A Gut Feeling
+# Colony · The Scent of Change
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders in each of two basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Scent of Change · v29
+
+**[Follow the scent](https://ssullivan.github.io/colony/#scent)**. A swimmer learns the smell of two blooms, each with a different favorite food. Move a copy to another basin. When the food changes, will its memories still help?
+
+- Drag **Time since the change** from 0 to 128 ticks. Above the center line the swimmer favors amber. Below it the swimmer favors pearl. Switch from the nursery to the tidal channel or open water to see how relying on a familiar bloom can backfire.
+- Open **Sample the live water**. Pick a point or use the arrow keys and change the depth. The bars predict the selected swimmer’s receptor response after 12 ticks in that water, holding its taste memory and pressure fixed. The recent meals below show the smell at each bite. **Show in pond** turns on a false-color overlay in the aquarium. In Experiment the Blooms layer shows a slice at 45 m.
+- New **Combined · the scent of change** worlds use the familiarity check. Old saves remain on their original system until you choose **Add bloom scents**. This preserves existing residents, memories, stomach contents and digestive learning rule. Older worlds gain missing systems including the second basin and edible kelp. A no-credit save still assigns no delayed credit. All five configurations are available at restart.
+
+### From the water to the brain
+
+The v28 controller could receive an early forecast of regional chemistry directly in two of its inputs. All five v29 configurations remove that shortcut. A forecast pulse remains visible to the observer. The six social chemical channels work independently of the new receptors.
+
+Each basin has four more dissolved fields on the existing 16 × 12 × 6 grid. The current bloom produces a mixture of three compounds whose strength depends on algae and debris. A fourth compound varies with the local habitat and debris and turns over more slowly. Every eight ticks the fields mix between cells, move with the current, approach local production levels and exchange across the tidal passage. Old traces remain when food changes. The four compounds and rates are simulation assumptions.
+
+Swimmers sample the surrounding water by interpolation. Receptor responses saturate, rise faster than they clear and are quantized. Each animal inherits 24 mutable connections to its deep and temporal networks, a receptor response rate and a tuning width. It gets no concentration numbers, community identifier, food values or countdown from this pathway.
+
+When a bite later causes nausea or relief, the animal can associate that sensation with the receptor pattern at the bite, even across a migration. The last 24 associations cover plankton, amber and pearl. They are weighted by digestive credit, recency and similarity to the present smell. **Familiar only** falls back to the ordinary pressure-conditioned taste estimate for a flavor when its nearest memory is more than 1.6 tuning widths away. Children start with empty associations.
+
+### Transferring a preference
+
+The test used 648 founder copies from 12 seeds. At the coral reef, each trained on two pairs of bites in each of two blooms, with a 26-tick gap between flavors. Training order was counterbalanced. Each copy faced both directions of change at three depths in each destination in Shaded Sound. The test held background algae, debris and flow fixed, let scents mix and decay and gave no further meals. Each percentage summarizes 3,888 paired rankings per destination at tick 128. We scored the higher-energy flavor as correct and ties as half. Some pairs contain two edible foods.
+
+| Destination | Full recall | Familiar only | Taste alone |
+| --- | ---: | ---: | ---: |
+| Nursery lagoon | 98.9% | 96.2% | 50.0% |
+| Tidal channel | 37.6% | 50.0% | 50.0% |
+| Open water | 13.2% | 32.7% | 50.0% |
+
+The nursery shares the reef’s food relationship. Full recall scored only 3.0% there at the instant of change, 41.3% at 32 ticks and 83.7% at 64. The old smell was actively misleading. At the other two sites the food ranking reversed relative to training. I added the familiarity check after seeing the tidal channel failure. Open water was a follow-up test of that rule and remained below chance. Taste alone always gives the same ranking for the two opposite changes, which makes 50% inevitable in this balanced assay.
+
+### Free swimming
+
+Each of 12 seeds ran for 30 days in five configurations, with 54 founders per basin and predators enabled. The observer checked the ranking of every positive versus negative regional flavor pair at each grazer’s location every 25 ticks. These repeated observations count preferences, including ties at half credit. They do not measure which food the swimmer actually ate. **Harmful bites** counts harmful meals as a fraction of all bites, including prey and kelp.
+
+| Configuration | Alive | Births | Ranking | Harmful bites |
+| --- | ---: | ---: | ---: | ---: |
+| Familiar only | 517 | 2,439 | 61.2% | 25.1% |
+| Full recall | 459 | 2,223 | 61.6% | 25.5% |
+| Memory only | 439 | 2,382 | 60.4% | 25.3% |
+| Receptors only | 430 | 2,249 | 59.7% | 25.4% |
+| Blocked receptors | 564 | 2,568 | 61.0% | 25.8% |
+
+Memory only retains the familiarity check without the direct neural connections. Receptors only omits scent associations. Blocked receptors removes both pathways. All retain pressure, taste, kelp and social learning. The combined system finished ahead of blocked receptors on four seeds. On the very same 126,378 rankings in the combined worlds, ignoring scent associations at scoring time changed 61.20% to 61.03%. The strong transfer result in the nursery did not translate into a clear population benefit. I kept familiarity checking in the combined system as an experimental capability.
+
+Run `node plumes.cjs` for isolation, transport, learning, controls, migration, persistence and the transfer challenge. With Node 22, `node plume-assay.cjs` prints the [transfer results](plume-assay.json). `node plume-study.cjs` prints the [60 free-swimming runs](plume-results.json) using one process per seed. Append a seed such as `bladderwrack` to run all five treatments for just that seed.
+
 ## A Gut Feeling · v28
 
 **[Try the feeding test](https://ssullivan.github.io/colony/#taste)**. Give four copies of a swimmer two bites. One will make them sick. Choose which bite is harmful, change the gap between bites and send them diving after the second. The white line marks the selected reaction. Compare how much blame goes to each flavor. The copies borrow the animal’s current timing estimate and start with empty stomachs. The pond stays paused and unchanged.
 
-New **Combined · a gut feeling** worlds include delayed digestion, a learned estimate of digestion time and edible kelp buds. In an existing column, open **Taste memory → Enable delayed digestion** to upgrade in place. Current residents retain their memories and any existing forecast policy. A single column gains the second basin and earlier systems. The setup menu offers all four rules with or without buds, plus the older worlds.
+**v28 · a gut feeling** worlds include delayed digestion, a learned estimate of digestion time and edible kelp buds. In an existing column, open **Taste memory → Enable delayed digestion** to upgrade in place. Current residents retain their memories and any existing forecast policy. A single column gains the second basin and earlier systems. The setup menu offers all four rules with or without buds, plus the older worlds.
 
 ### What reaches the brain
 

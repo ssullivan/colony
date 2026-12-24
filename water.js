@@ -96,7 +96,14 @@ function setupWater(){
   }
   ctx.restore()
   if(p.overlay!=='off'&&!p.column)clouds(p,p.overlay??'all')
-  if(p.column&&p.overlay!=='off'){
+  if(p.plumes&&p.overlay==='bloom'){
+   for(let i=0;i<Sea.S;i++){
+    const {x,y}=Sea.cells[i],rgb=Plumes.tint(p.plumes.field.map(v=>v[i+Sea.S])).map(v=>Math.round(255*v))
+    const cloud=ctx.createRadialGradient(x,y,0,x,y,84)
+    cloud.addColorStop(0,'rgba('+rgb+ ',.5)');cloud.addColorStop(1,'rgba('+rgb+',0)')
+    ctx.fillStyle=cloud;ctx.fillRect(x-84,y-84,168,168)
+   }
+  }else if(p.column&&p.overlay!=='off'){
    // Collapse the vertical stack to one peak per channel before blending.
    const channels=p.language?6:3,projected=Array(N*channels).fill(0)
    for(let i=0;i<N;i++){
