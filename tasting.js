@@ -81,7 +81,7 @@ const Tasting=(()=>{
   const prior=a.mouthPrior
   if(prior>.65){s.skip++;return}
   c.e-=fee;s.samples++
-  const b=receptor(p,m,f),hunger=c.body.hunger
+  const b=receptor(p,m,f),hunger=Math.max(0,c.body.hunger-.6*(a.hurt?.levels[7]??0))
   const choice=p.waters?W.decide(m.lessons,c.nose.sense[3],p.waters.mode,b,hunger,prior):
    decide(prior,hunger,m.bins,b)
   const reflex=.75*(1-.5*b)+.25*prior<choice.threshold

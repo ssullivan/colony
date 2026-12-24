@@ -23,6 +23,7 @@ const LanguageView=(()=>{
   $('memory21').textContent=details(c)
   SocialView.inspect(c,a)
   $('inspect23').hidden=!c.body
+  $('inspect38').hidden=!c.pain
   $('inspect35').hidden=!c.rim
   $('inspect34').hidden=!c.mouth||c.hunter
   $('inspect33').hidden=!c.fly
@@ -141,7 +142,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='37 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='38 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l
@@ -185,15 +186,17 @@ const LanguageView=(()=>{
   TastingView.refresh()
   LedgeView.refresh()
   OrchardView.refresh()
+  PainView.refresh()
  }
  function tab(id){
   $('labSelect34').value=id
-  $('intro21').hidden=id==='garden36'||id==='rim35'||id==='mouth34'||id==='fly33'||id==='trust32'||id==='imagine31'||id==='return30'||id==='smell29'||id==='taste28'||id==='choice27'||id==='flow26'||id==='tides25'||id==='places24'||id==='sea23'||id==='social22'
+  $('intro21').hidden=id==='body38'||id==='garden36'||id==='rim35'||id==='mouth34'||id==='fly33'||id==='trust32'||id==='imagine31'||id==='return30'||id==='smell29'||id==='taste28'||id==='choice27'||id==='flow26'||id==='tides25'||id==='places24'||id==='sea23'||id==='social22'
   for(const button of document.querySelectorAll('[data-page]')){
    const current=button.dataset.page===id
    button.setAttribute('aria-pressed',current)
    $(button.dataset.page).hidden=!current
   }
+  if(id==='body38')PainView.show()
   if(id==='garden36')OrchardView.show()
   if(id==='rim35')LedgeView.show()
   if(id==='fly33')FanoutView.show()
@@ -217,7 +220,7 @@ const LanguageView=(()=>{
    $('labSelect34').add(new Option(button.textContent,button.dataset.page))
   }
   $('labSelect34').onchange=e=>tab(e.target.value)
-  const links={gardenLink:'garden36',rimLink:'rim35',mouthLink:'mouth34',flyLink:'fly33',trustLink:'trust32',mindLink:'imagine31',
+  const links={bodyLink:'body38',gardenLink:'garden36',rimLink:'rim35',mouthLink:'mouth34',flyLink:'fly33',trustLink:'trust32',mindLink:'imagine31',
    returnLink:'return30',smellLink:'smell29',tasteLink:'taste28',choiceLink:'choice27',flowLink:'flow26',
    tideLink:'tides25',placeLink:'places24',seaLink:'sea23',socialLink:'social22'}
   for(const button of document.querySelectorAll('.listen21'))button.onclick=()=>{
@@ -251,6 +254,7 @@ const LanguageView=(()=>{
   $('upgrade21').onclick=()=>{configureColumn('v24');refresh();sync();render();save()}
   LedgeView.start(refresh,tab)
   OrchardView.start(refresh,tab)
+  PainView.start(refresh)
   TastingView.start(refresh)
   FanoutView.start(refresh)
   ForesightView.start(refresh,tab)
@@ -267,14 +271,14 @@ const LanguageView=(()=>{
   $('add23').onclick=$('upgrade21').onclick
   SocialView.start()
   $('add22').onclick=$('upgrade21').onclick
-  const page={'#reach':'tides25','#gardens':'garden36','#arches':'rim35','#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
+  const page={'#body':'body38','#pain':'body38','#reach':'tides25','#gardens':'garden36','#arches':'rim35','#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
   if(page){
    refresh();tab(page);$('languageLab').showModal()
   }
   $('restart21').onclick=()=>{
    $('languageLab').close();$('reset').click()
    $('regime').value='column';$('regime').dispatchEvent(new Event('change'))
-   $('system21').value='combined';$('founders').value='deep';$('withHunters').checked=true
+   $('system21').value='combined';options38();$('founders').value='deep';$('withHunters').checked=true
   }
  }
  return {start,inspect,draw}

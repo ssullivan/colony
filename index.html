@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Amber Reach</title>
+<title>Colony · The Feeling Body</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=37">
+<link rel="stylesheet" href="language.css?v=38">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>37 &nbsp; / &nbsp; Amber Reach</small><h1>Where will<br><em>they go?</em></h1><button class="listen21 tideLink">Explore the sea →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>38 &nbsp; / &nbsp; The Feeling Body</small><h1>Where does<br><em>it hurt?</em></h1><button class="listen21 bodyLink">Explore the body →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -179,7 +179,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><p id="intent31"></p><button class="listen21 rimLink" id="inspect35">Reef arches ↗</button><button class="listen21 mouthLink" id="inspect34">First taste ↗</button><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="intent31"></p><button class="listen21 bodyLink" id="inspect38">Body map ↗</button><button class="listen21 rimLink" id="inspect35">Reef arches ↗</button><button class="listen21 mouthLink" id="inspect34">First taste ↗</button><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 37</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">Amber <em>Reach</em></h2>
+<div class="row"><small id="version21">Colony · 38</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Feeling <em>Body</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="body38">Body map</button>
 <button data-page="garden36">Tidal gardens</button>
 <button data-page="rim35">Reef arches</button>
 <button data-page="mouth34">First taste</button>
@@ -409,6 +410,60 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="body38" hidden>
+<div id="early38"><p id="invite38"></p><button class="primary" id="add38">Add body signals</button></div>
+<div id="live38" hidden>
+<div class="row"><h3>Where does it hurt?</h3><select id="fish38" aria-label="Choose a swimmer"></select></div>
+<p id="history38"></p>
+<div id="diagram38">
+<svg viewBox="0 0 640 300" role="img" aria-label="A swimmer viewed from above and from the side, with eight body regions">
+<defs>
+<linearGradient id="skin38" x2="0" y2="1"><stop stop-color="#71d9c4"/><stop offset=".48" stop-color="#338b8f"/><stop offset="1" stop-color="#b8ebd8"/></linearGradient>
+<g id="outline38" stroke="#c2f9dd" stroke-opacity=".65" stroke-width="1.5">
+<path fill="#438890" d="M188 0Q158 -5 112 -42Q136 1 112 42Q160 6 188 0Z"/>
+<path fill="url(#skin38)" d="M151 0C250 -6 304 -62 460 -34Q514 -25 531 0Q514 25 460 34C304 62 250 6 151 0Z"/>
+<path d="M174 0Q370 -8 508 0" stroke-dasharray="4 4" fill="none"/>
+<path d="M455 -31Q421 -5 455 31" fill="none" stroke-width="3"/>
+<circle cx="488" cy="-11" r="8" fill="#071b2e"/><circle cx="490" cy="-14" r="2.6" fill="#fff"/>
+</g>
+</defs>
+<g transform="translate(0 75)">
+<path d="M425 0Q395 -60 346 -60L378 0L346 60Q390 60 425 0" fill="#62bdaa" opacity=".65"/>
+<use href="#outline38"/><circle cx="488" cy="11" r="8" fill="#071b2e" stroke="#c2f9dd"/>
+</g>
+<g transform="translate(0 223)">
+<path d="M262 -20L281 -51Q321 -60 366 -27M300 19L254 50L268 16" fill="#559ea0"/>
+<use href="#outline38"/>
+<path d="M430 0Q407 0 378 38Q415 38 430 0" fill="#89e2ca" opacity=".7"/>
+</g>
+<g id="spots38"></g>
+</svg>
+</div>
+<div id="parts38"></div>
+<div class="row"><label for="strength38" id="site38"></label><output id="amount38"></output></div>
+<input id="strength38" type="range" min="0" max="100" value="85" aria-label="Strength of test pulse">
+<p id="reaction38" aria-live="polite"></p>
+<div id="keys38"><span>Command</span><span>Body map</span><span>Muted</span></div><div id="motor38"></div>
+<p>The upper view looks down on the fish. The lower one shows its side. Percentages on the buttons are current signals. Select a region to test a pulse in a copy. The comparison mutes the new signals while keeping the same swimmer and surroundings.</p>
+<div class="row"><button id="follow38">Follow swimmer ↗</button><button id="clear38">Use live readings</button></div>
+<details id="control38"><summary>Change the live sea</summary>
+<p>These switches affect all basins and keep the current residents. Pooled touch removes the location of skin impacts. Muting leaves the original breathing and digestive senses in place.</p>
+<label class="row">Body signals <select id="mode38"></select></label>
+<label class="row">Food steering <select id="policy38"></select></label>
+<p id="steering38"></p>
+<button id="restart38">Choose a new school size →</button>
+</details>
+</div>
+<div class="footer21">
+<h3>How a signal becomes a movement</h3>
+<p>Impact speed and direction excite six skin regions. A short pulse fades into soreness. Difficult breathing and nausea reach separate gill and gut channels. Three inherited connections per region feed the deep and temporal networks. A strong signal can wake the swimmer. A withdrawal reflex changes movement directly. An alarm or escape can take priority.</p>
+<p>These are simulated sensory and motor responses. They cannot tell us whether a swimmer has a subjective experience.</p>
+<p id="result38">Across six 600-tick seas, swimmers averaged 5.57 rapid repeat impacts per 1,000 living ticks with a body map, 6.54 with pooled touch and 5.83 with the new signals muted. The samples are small. The benefit of knowing the impact location is still uncertain.</p>
+<details><summary>More time to learn?</summary>
+<p>Try 63 founders, protection through the first 100 ticks and longer recovery between broods. In six pilot seas, 48% of the founding grazers survived 900 ticks, compared with 31% in the original population. Fewer hunters survived, too. These trials ran before the body signals were added.</p>
+<p>In 24 separate seas, steering toward one visible food gained energy and increased harmful bites. It gave 3.6% of founders two later opportunities to reuse a clear lesson, up from 2.2%. Most swimmers still had fewer than two.</p>
+</details>
+</div></div>
 <div id="garden36" hidden>
 <div id="early36"><p id="invite36"></p><button id="add36" class="primary">Add tidal gardens</button></div>
 <div id="course36" hidden>
@@ -1144,7 +1199,8 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · three basins</option>
+<option value="combined">Combined · body signals</option>
+<option value="v37">Amber Reach · v37</option>
 <option value="v36">Tidal gardens · two basins</option>
 <option value="scent36">Gardens · scent only</option>
 <option value="quiet36">Gardens · no garden scent</option>
@@ -1197,12 +1253,20 @@
 <option value="v22">v22 · social brain</option><option value="anonymous">v22 · anonymous callers</option><option value="v21">v21 · hybrid + language</option><option value="language">Language only</option>
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
+<div id="settings38">
+<label class="startOption">Childhood <select id="life38"><option value="standard">108 · Original</option><option value="small">63 · Smaller schools</option><option value="shelter">108 · Longer protection</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Protection + recovery</option></select></label>
+<label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
+<label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
+</div>
 <label class="startOption" id="startHunt"><input id="withHunters" type="checkbox" checked> Start with predators</label>
 <label class="startOption"><input id="hold" type="checkbox"> Start paused so I can set up an experiment</label>
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="ledges.js?v=37"></script>
+<script src="pain.js?v=38"></script>
+<script src="nursery.js?v=38"></script>
+<script src="pursuit.js?v=38"></script>
+<script src="ledges.js?v=38"></script>
 <script src="habitat.js?v=37"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
@@ -1211,8 +1275,8 @@
 <script src="places.js?v=37"></script>
 <script src="regions.js?v=31"></script>
 <script src="sea.js?v=37"></script>
-<script src="body.js?v=35"></script>
-<script src="column.js?v=37"></script>
+<script src="body.js?v=38"></script>
+<script src="column.js?v=38"></script>
 <script src="cognition.js?v=16"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
@@ -1225,7 +1289,7 @@
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
 <script src="language.js?v=35"></script>
-<script src="integrated.js?v=31"></script>
+<script src="integrated.js?v=38"></script>
 <script src="pond-storage.js?v=31"></script>
 <script src="plumes.js?v=31"></script>
 <script src="relearning.js?v=31"></script>
@@ -1233,7 +1297,7 @@
 <script src="mushroom.js?v=33"></script>
 <script src="fanout.js?v=33"></script>
 <script src="waters.js?v=35"></script>
-<script src="tasting.js?v=35"></script>
+<script src="tasting.js?v=38"></script>
 <script src="digestion.js?v=35"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
@@ -1241,9 +1305,9 @@
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=32"></script>
 <script src="orchards.js?v=36"></script>
-<script src="pond.js?v=37"></script>
+<script src="pond.js?v=38"></script>
 <script src="passage.js?v=37"></script>
-<script src="passage-ui.js?v=37"></script>
+<script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=31"></script>
 <script src="imagination-ui.js?v=32"></script>
@@ -1268,17 +1332,18 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=37"></script>
-<script src="deck.js?v=36"></script>
+<script src="aquarium.js?v=38"></script>
+<script src="deck.js?v=38"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
 <script src="foresight-ui.js?v=33"></script>
 <script src="ledge-trial.js?v=35"></script>
+<script src="pain-ui.js?v=38"></script>
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
 <script src="tasting-ui.js?v=35"></script>
 <script src="fanout-ui.js?v=34"></script>
-<script src="language-ui.js?v=37"></script>
-<script src="app.js?v=37"></script>
+<script src="language-ui.js?v=38"></script>
+<script src="app.js?v=38"></script>
 </html>

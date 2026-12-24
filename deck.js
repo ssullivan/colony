@@ -141,7 +141,7 @@ function setupDeck(){
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
     '<div class="row"><span>Hunger</span><b id="appetite"></b></div>'+
     '<div class="row"><span>Axial thrust</span><b id="forwardValue"></b></div>'+
-    '<p id="attitude35"></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
+    '<p id="attitude35"></p><p id="ache38"></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
     '<p id="breathing23"></p><div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
     '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
@@ -188,6 +188,11 @@ function setupDeck(){
   $('forwardValue').textContent=(a.thrust<0?'Reverse ':'')+percent(Math.abs(a.thrust))
   $('attitude35').hidden=!c.rim
   if(c.rim)$('attitude35').textContent='Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
+  $('ache38').hidden=!c.pain
+  if(c.pain){
+   const v=c.pain.levels,k=v.indexOf(Math.max(...v))
+   $('ache38').textContent=(v[k]?Pain.names[k]+' · '+percent(v[k]):'Body signals quiet')+' · '+c.pain.hits+' impacts'
+  }
   $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
   $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)
   const values=[Math.round(d[0]*180)+' m',...d.slice(1).map(percent)]

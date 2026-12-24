@@ -44,7 +44,7 @@ const Integrated=(()=>{
   const next={g:t.g,e:reserves,pressure:t.pressure,asleep:t.asleep,left:t.left,
    mind:{x:m.x,y:m.y,episodes:true}}
   T.sleep(next,[0,0,0,0,0,0,+near],sun)
-  if(sky.hazard||(c.body?c.body.distress>.35:c.air<.2))next.asleep=false
+  if(a.hurt?.severity>=.42||sky.hazard||(c.body?c.body.distress>.35:c.air<.2))next.asleep=false
   a.integration={next,sky,sun}
   if(next.asleep)return
   const result=T.brain(t.g,p.memory?t.memory:Array(t.memory.length).fill(0),a.inputs,-1,a.nerves)

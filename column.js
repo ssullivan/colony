@@ -2,6 +2,7 @@
 
 // Positive z points down. Depth is in simulated metres, time in pond ticks.
 const Column=(()=>{
+ const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
  const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
@@ -109,7 +110,11 @@ const Column=(()=>{
   c.vz=.66*c.vz+.34*speed
   const previous=c.z
   c.z=clamp(c.z+c.vz,3,D-3)
-  if(c.z>=120&&!reef.clear(c,7))c.z=119
+  if(c.pain&&previous+c.vz>D-3)nociception.strike(c,0,0,1,c.vz)
+  if(c.z>=120&&!reef.clear(c,7)){
+   if(c.pain)nociception.strike(c,0,0,1,c.vz)
+   c.z=119
+  }
   if(p.ledges&&reef.ledges.resolve(p.ledges,c,7))a.bump=true
   c.vz=c.z-previous
   if(c.body)body.exchange(p,c,a,effort,vent(c))

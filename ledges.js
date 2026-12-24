@@ -3,6 +3,7 @@
 // The same rectangular solids drive collisions, occlusion and rendering.
 // X and Y wrap in open water. Both walls are well away from the seams.
 const Ledges=(()=>{
+ const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const half=13,span=106,lip=18,top=17,opening=83
  function layout(seed,reach=false){
   let n=0
@@ -63,6 +64,7 @@ const Ledges=(()=>{
    const dx=o.x-wall.x,dy=o.y-wall.y,dz=o.z-wall.z
    const freeY=opening-r,freeZ=lip-r
    if(o.z<=top-r||Math.abs(dy)<=freeY&&Math.abs(dz)<=freeZ)continue
+   const old=o.pain?{x:o.x,y:o.y,z:o.z,vx:o.body.vx,vy:o.body.vy,vz:o.vz}:null
    // Find the closest legal point on the outside or inside the arch.
    // Use the union of all slabs so internal seams cannot trap a body.
    const x=half+r-Math.abs(dx),y=span+r-Math.abs(dy),up=o.z-top+r
@@ -73,6 +75,7 @@ const Ledges=(()=>{
    }else if(up<=x&&up<=y){o.z=top-r;if(o.body)o.vz=0}
    else if(x<=y){o.x=wall.x+(dx>=0?1:-1)*(half+r);if(o.body)o.body.vx=0}
    else{o.y=wall.y+(dy>=0?1:-1)*(span+r);if(o.body)o.body.vy=0}
+   if(old)nociception.wall(o,old)
    return true
   }
   return false

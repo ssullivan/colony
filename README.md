@@ -1,4 +1,4 @@
-# Colony · Amber Reach
+# Colony · The Feeling Body
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Feeling Body · v38
+
+**[Open a body map](https://ssullivan.github.io/colony/#body)**. Select a swimmer and tap its left or right flank. Compare the next turn with the new signals muted. Snout, tail, back, belly, gills and gut have their own channels too. Probing a copy leaves the live pond untouched. A new Combined world uses the body map. Existing v37 worlds can opt in with **Add body signals**.
+
+In **Change the live sea**, try letting a grazer pursue a single visible food. In a separate 24-seed study this gained energy and increased harmful bites. The default keeps combined steering. Try **Choose a new school size** to start with 63 founders, longer protection and recovery between broods. The smaller population lived longer in a pilot, with fewer hunters remaining. These tests measure simulated behavior and do not establish sentience.
+
+[Read the experiments, controls and limitations](THE-FEELING-BODY.md) · [Plan for learning during a lifetime](LEARNING-LIFETIME-PLAN.md)
 
 ## Amber Reach · v37
 

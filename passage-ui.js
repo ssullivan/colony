@@ -150,7 +150,7 @@ const PassageView=(()=>{
   $('east25').onclick=()=>visit(1)
   $('reach37').onclick=()=>visit(2)
   $('add37').onclick=()=>{
-   configureColumn('combined')
+   configureColumn('v37')
    sync();reload();render();save()
   }
   $('add25').onclick=()=>{configureColumn('v25');sync();reload();render();save()}

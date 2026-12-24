@@ -26,6 +26,8 @@ const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?nu
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
+const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
+const pursuit=typeof module==='undefined'?(typeof Pursuit==='undefined'?null:Pursuit):require('./pursuit')
 const orchards=typeof module==='undefined'?(typeof Orchards==='undefined'?null:Orchards):require('./orchards')
 const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
@@ -96,6 +98,16 @@ function hatch(p,x,y,g,family,gen,e){
  child.memory=[0,0,0,0,0]
  p.cells.push(child)
  return child
+}
+
+function resetFounders(p){
+ p.history=[]
+ if(p.cohorts){
+  p.cohorts={}
+  for(const c of p.cells)neurons.record(p,c,sheltered(c))
+ }
+ p.baseline=successRate(p.cells)
+ record(p);p.start=p.history[0]
 }
 
 function successRate(cells){
@@ -228,7 +240,7 @@ function setPredation(p,enabled){
 function sheltered(c){
  return !(c.z<120)&&world.caves.some(cave=>(c.x-cave.x)**2+(c.y-cave.y)**2<65**2)
 }
-function nurseryPrey(c,victim){return edible(c,victim)&&(regions.zone(victim)!==5||victim.age>=changing.maturity)}
+function nurseryPrey(c,victim,guard=35){return victim.age>=guard&&edible(c,victim)&&(regions.zone(victim)!==5||victim.age>=changing.maturity)}
 function edible(c,victim){
  return !victim.hunter&&victim.age>=35&&victim.id!==c.parent&&
         victim.parent!==c.id&&!sheltered(victim)
@@ -312,7 +324,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const fan=p.fly&&p.memory?fanout.begin(p,c):null
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
   if(index>=0&&!c.digest&&!full)victim=p.cells[index]
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
@@ -348,6 +360,8 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  const nerves=c.body?bodySense.currents(c.body):null
+ const hurt=p.pain?nociception.sense(p,c):null
+ if(hurt)nociception.project(c,hurt,nerves)
  if(fan)fanout.project(c,fan,nerves)
  const nectar=p.orchard&&!hunting?orchards.sense(p,c):null
  if(nectar)orchards.project(nectar,nerves)
@@ -361,6 +375,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(hurt)action.hurt=hurt
  if(fan)action.fan=fan
  if(fan?.mouthPrior!=null)action.mouthPrior=fan.mouthPrior
  if(view)Object.assign(action,{view,route,range,heading:c.a,pressure:c.body.pressure,breath:c.body.breath,ache:c.body.distress})
@@ -383,9 +398,12 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
   action.base??=[action.turn,action.thrust]
   arms.act(p,c,action,danger)
  }
- if(p.orchard)orchards.plan(p,c,action,nectar)
+ if(p.pursuit)pursuit.plan(p,c,action)
+ if(action.pursuit)action.nectar=nectar
+ else if(p.orchard)orchards.plan(p,c,action,nectar)
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
+ if(hurt)nociception.reflex(action,hurt)
  if(p.ledges)world.ledges.motor(c,action)
  if(race||p.imagination){
   if(action.path){
@@ -469,6 +487,7 @@ function step(p){
   if(p.assay)p.assay.ticks++
   if(p.plumes)plumes.breathe(p,c)
   if(p.digestion)digestion.tick(p,c)
+  if(p.pain)nociception.tick(c)
   const action=decide(p,c)
   const energy=c.e
   const asleep=p.integrated&&integrated.commit(p,c,action)
@@ -489,6 +508,8 @@ function step(p){
   }
   if(action.victim)attacks.push([c,action.victim])
   if(c.digest)c.digest--
+  if(action.withdraw)c.pain.withdrawals++
+  if(p.pursuit)pursuit.commit(p,c,action)
   if(p.tasting)tasting.contact(p,c,action)
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
@@ -532,7 +553,7 @@ function step(p){
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy+(action.swallowed?4:0)
-   if(c.body)action.discomfort=Math.max(c.body.distress,c.gut?.nausea??0)
+   if(c.body)action.discomfort=Math.max(c.body.distress,c.gut?.nausea??0,action.hurt?.severity??0)
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
@@ -543,11 +564,14 @@ function step(p){
   // Conception reserves 55 energy for one offspring and spends 8. A
   // gestating parent still has to survive until delivery.
   if(p.regime){
-   if(!c.due&&c.age>=changing.maturity&&c.e>=118){
+   const recovering=p.nursery?.spacing&&!c.hunter
+   if(!c.due&&c.age>=(recovering?270:changing.maturity)&&c.e>=(recovering?145:118)&&
+      (!recovering||p.t>=(c.nextBrood??0))){
     c.e-=63
     c.due=p.t+changing.gestation
    }
    if(!c.due||p.t<c.due)continue
+   if(recovering)c.nextBrood=p.t+240
    delete c.due
   }else{
    if(c.e<118)continue
@@ -572,6 +596,8 @@ function step(p){
   if(p.tasting)tasting.hatch(p,child)
   if(p.ledges)world.ledges.hatch(child,c)
   if(p.orchard)orchards.hatch(child)
+  if(p.pain)nociception.hatch(child,c)
+  if(p.pursuit)pursuit.hatch(child)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -611,7 +637,11 @@ function step(p){
  for(const [hunter,prey] of attacks){
   const i=p.cells.indexOf(prey)
   if(i<0||!p.cells.includes(hunter)||sheltered(prey))continue
-  if(p.race&&(!nurseryPrey(hunter,prey)||arms.defend(p,hunter,prey)))continue
+  if(p.race&&!nurseryPrey(hunter,prey,p.nursery?.guard))continue
+  if(p.race&&arms.defend(p,hunter,prey)){
+   if(p.pain)nociception.defend(hunter,prey)
+   continue
+  }
   if(p.race)p.race.kills[hunter.arms.style]++
   p.cells.splice(i,1)
   // In the column even a hungry swimmer has body mass. A kill supplies
@@ -673,4 +703,4 @@ function trial(brain,paths,deep,lesion){
  }
  return caught
 }
-if(typeof module!=='undefined')module.exports={calibrate,pond,introduce,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}
+if(typeof module!=='undefined')module.exports={calibrate,pond,resetFounders,introduce,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}

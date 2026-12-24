@@ -473,3 +473,25 @@
  #charts25.wide canvas{grid-row:span 2;margin:0}
  #charts25.wide strong{align-self:end;font-size:18px}
 }
+
+#body38 .row{gap:6px;flex-wrap:wrap}
+#diagram38{background:radial-gradient(ellipse at 48% 40%,#1c5d66,#051929);border-radius:16px}
+#diagram38 svg{display:block;width:100%;max-height:302px}
+#spots38 circle{cursor:pointer}
+#parts38{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 20px;gap:6px}
+#languageLab #parts38 button{border-radius:10px;color:#d4e7e7;background:#062736;padding:9px 0;border-color:transparent}
+#languageLab #parts38 [aria-pressed=true]{color:#ffcaac;border-color:#ffa080;background:#422f2f}
+#languageLab #parts38 button:hover{background:#234b53}
+#parts38 b{display:block;color:white;margin-top:5px}
+#strength38{width:100%;accent-color:#ffa080;margin:12px 0}
+#motor38{margin:8px 0 15px}
+#keys38,#motor38>div{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:8px;align-items:center;font-size:14px}
+#keys38{color:#adcbcd}
+#motor38 span{color:#fff;margin:4px 0;padding:3px 0 8px;background:linear-gradient(to right,#ef9d7e var(--amount),#476571 var(--amount)) bottom/100% 3px no-repeat}
+#motor38 span:last-child{background-image:linear-gradient(to right,#7ddfc3 var(--amount),#476571 var(--amount))}
+#control38 label{margin:12px 0}
+#settings38 select{max-width:66%}
+@media(max-width:500px){
+ #languageLab #parts38 button{font-size:11px;letter-spacing:-.15px}
+ #keys38,#motor38>div{font-size:12px}
+}

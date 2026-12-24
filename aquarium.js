@@ -493,6 +493,11 @@ function makeAquarium(canvas){
    const a=edge(from,1),b=edge(from,-1),c=edge(to,1),d=edge(to,-1)
    tri(moving,a,b,c,col);tri(moving,b,c,d,col)
   }
+  if(c.pain&&(chosen||pose.portrait)){
+   c.pain.levels.forEach((v,i)=>{
+    if(v>.05)vertex(glows,pt(...Pain.sites[i]),[v,.26*v,.08*v],22+18*v)
+   })
+  }
   const center=pt(0,0,0)
   if(!pose.portrait)vertex(glows,center,mul(color,chosen ? .46:.31),chosen?74:54)
   if(hunter){
@@ -944,6 +949,14 @@ function simpleAquarium(canvas){
    if(c.body){
     g.strokeStyle=c.body.distress>.12?'#ff815e':'#265958';g.lineWidth=.8+c.body.breath
     g.beginPath();g.moveTo(2,-3);g.quadraticCurveTo(-1+Math.sin(c.body.phase),0,2,3);g.stroke()
+   }
+   if(c.pain&&(c===selected||pose.portrait)){
+    c.pain.levels.forEach((v,i)=>{
+     if(v<=.05)return
+     const [x,y,z]=Pain.sites[i]
+     g.fillStyle='rgba(255,109,57,'+v+')'
+     g.beginPath();g.arc(.8*x,.8*z+.5*y,2+v*3,0,TAU);g.fill()
+    })
    }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
    if(c.mouth?.log[0]?.spit){

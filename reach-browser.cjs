@@ -45,7 +45,7 @@ async function check(browser,canvas){
   $('tide25').click()
   if($('expand37').hidden)return false
   $('add37').click()
-  return currentSystem()==='combined'&&strait.basins[2].cells.length===0&&populationSize()===108&&
+  return currentSystem()==='v37'&&strait.basins[2].cells.length===0&&populationSize()===108&&
    JSON.stringify(strait.basins.slice(0,2).map(b=>b.cells))===before
  }))
  await page.click('#charts25 button:nth-child(3)')

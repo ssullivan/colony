@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode,fresh=false){
  if(!p.column)return
- const garden=mode==='combined'||mode.endsWith('36')
+ const wide=mode==='combined'||mode==='v37'
+ const garden=wide||mode.endsWith('36')
  const reef=garden||mode.endsWith('35')
  const sampling=reef||mode.endsWith('34')
  const expanded=sampling||mode.endsWith('33')
@@ -42,7 +43,6 @@ function configureColumn(mode,fresh=false){
   Body.enable(p)
   Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
   if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
-  const wide=mode==='combined'
   if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25',wide&&fresh?36:54)
   if(wide)Passage.expand(strait,fresh?36:0)
   if(anticipating)Undertow.enable(strait,reviewing||mode==='v26'?'predict':mode.slice(0,-2))
@@ -66,11 +66,16 @@ function configureColumn(mode,fresh=false){
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
    if(garden)Orchards.enable(strait,wide||mode==='v36'?'return':mode.slice(0,-2))
+   if(mode==='combined'){
+    if(fresh)Nursery.seed(strait,$('life38').value)
+    Pain.enable(strait,$('pain38').value)
+    Pursuit.enable(strait,$('steer38').value)
+   }
   }
  }
 }
 function currentSystem(){
- if(p.orchard)return p.orchard.mode==='return'?(strait.reach?'combined':'v36'):p.orchard.mode+'36'
+ if(p.orchard)return p.orchard.mode==='return'?(strait.reach?(p.pain?'combined':'v37'):'v36'):p.orchard.mode+'36'
  if(p.ledges)return p.ledges.mode==='recall'?'v35':'reactive35'
  if(p.waters)return p.waters.mode+'35'
  if(p.tasting)return p.tasting.mode==='learn'?'v34':p.tasting.mode+'34'
@@ -514,11 +519,20 @@ for(const button of $('speeds').children){
 $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
+function options38(){
+ $('settings38').hidden=$('regime').value!=='column'||$('system21').value!=='combined'
+}
+$('regime').addEventListener('change',options38)
+$('system21').addEventListener('change',options38)
 $('reset').onclick=()=>{
  $('newseed').value=strait?.basins[0].seed??p.seed
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
+ $('life38').value=p.nursery?.mode??'standard'
+ $('steer38').value=p.pursuit?.mode??'blend'
+ $('pain38').value=p.pain?.mode??'local'
+ options38()
  $('withHunters').checked=!p.column||!!p.predation
  $('founders').value=p.architecture||(p.column?'classic':'mixed')
  $('restart').showModal()
@@ -530,7 +544,7 @@ $('newpond').onsubmit=e=>{
  const regime=$('regime').value||null
  timing=null
  strait=null
- p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&$('system21').value==='combined'?36:54)
+ p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&['combined','v37'].includes($('system21').value)?36:54)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
  configureColumn($('system21').value,true)
  selected=null;compared=null;paused=$('hold').checked;remainder=0

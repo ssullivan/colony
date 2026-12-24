@@ -2,6 +2,10 @@
 
 **First give each fish time to feel a meal and encounter another food it can recognize.** Then test whether its own memories help it choose. Keep the combined brain fixed while changing the sea.
 
+## Results through v38
+
+[The first opportunity audit](THE-FEELING-BODY.md) found that direct visual pursuit increased energy but also harmful bites. It fell short of the proposed reuse threshold. Smaller schools, longer protection and recovery between broods increased survival in a six-seed pilot. Their combination reduced predator numbers. Neither setting is the new default. The next habitat test should vary the timing of ordinary food replenishment at a fixed budget. The longer chemistry and private-memory experiments remain open.
+
 ## What we know
 
 Bite prediction and forecasting body sensations are different problems. A learner trained on many lives can recognize common patterns without learning much in an individual lifetime. Measure an individual’s choices before a bite, with no future samples in its input window.

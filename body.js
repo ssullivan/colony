@@ -3,6 +3,7 @@
 // Physics owns the true depth, dissolved oxygen and internal reserve.
 // The nervous system gets delayed receptor responses in relative units.
 const Body=(()=>{
+ const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
  const sea=typeof module==='undefined'?Sea:require('./sea')
@@ -63,6 +64,7 @@ const Body=(()=>{
    const dx=c.x-rx,dy=c.y-ry,d=dx*dx+dy*dy
    if(d>(r+7.1)**2||!d)continue
    const inward=Math.min(0,(dx*b.vx+dy*b.vy)/d)
+   if(c.pain&&inward<0)nociception.strike(c,-dx,-dy,0,-inward*Math.sqrt(d))
    b.vx-=dx*inward;b.vy-=dy*inward
   }
   if(c.x===x&&c.y===y)b.vx=b.vy=0

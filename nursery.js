@@ -1,0 +1,42 @@
+'use strict'
+
+// Select a smaller founding school after generating all traits, chemistry
+// and habitats. This keeps the same individuals comparable across copies.
+const Nursery=(()=>{
+ const names={standard:'Standard',small:'Smaller schools',shelter:'Longer protection',
+  spacing:'Recovery between broods',haven:'Small schools + protection + recovery'}
+ function sample(p){
+  const keep=new Set()
+  let h=(p.state^0xff213f79)>>>0
+  for(const hunter of [false,true]){
+   const group=p.cells.filter(c=>!!c.hunter===hunter)
+   for(let i=group.length-1;i>0;i--){
+    h=(Math.imul(h,1664525)+1013904223)>>>0
+    const j=Math.floor(h/4294967296*(i+1))
+    ;[group[i],group[j]]=[group[j],group[i]]
+   }
+   for(const c of group.slice(0,hunter?3:p.predation?18:21))keep.add(c)
+  }
+  return keep
+ }
+ function seed(w,mode){
+  if(!Object.hasOwn(names,mode))throw Error('Unknown childhood setting')
+  if(w.basins.length!==3||w.basins.some(p=>p.t||p.nursery||p.cells.length!==36||p.cells.some(c=>c.age||c.gen)))
+   throw Error('Set founding school size only at world creation')
+  for(const p of w.basins){
+   const fewer=mode==='small'||mode==='haven'
+   p.nursery={mode,guard:mode==='shelter'||mode==='haven'?100:35,spacing:mode==='spacing'||mode==='haven'}
+   if(fewer){
+    const keep=sample(p)
+    for(const c of p.cells)if(!keep.has(c))delete p.origins[c.root]
+    p.cells=p.cells.filter(c=>keep.has(c))
+    p.births=p.cells.length
+    if(typeof module==='undefined')resetFounders(p)
+    else require('./pond').resetFounders(p)
+   }
+  }
+  return w
+ }
+ return {sample,seed,names}
+})()
+if(typeof module!=='undefined')module.exports=Nursery
