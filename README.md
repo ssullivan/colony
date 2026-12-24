@@ -1,4 +1,4 @@
-# Colony · The Imagining Mind
+# Colony · A Sense of Doubt
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -16,6 +16,69 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 </details>
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Sense of Doubt · v32
+
+**[Compare two choices](https://ssullivan.github.io/colony/#trust)**. Each recorded decision is a moment when a swimmer would change its mind after accounting for past mistakes. The opening example was chosen because all three predictions contributed. In `dipper` at tick 303, grazer #40 continued instead of rising. Its 40-tick gill effort forecast improved from 26% to 38%. It felt 36%. The copy that rose still had slightly less overall discomfort. Switch between the two actions. Green traces what the selected copy felt. The orange and blue marks show its original and adjusted forecasts at the selected time. Open **Which decision worked out better?** to compare the animals across all five sensations.
+
+In **Inside a living brain**, pick a resident and look back at up to nine outcomes. **Try its next move in copies** starts a new experiment with both basins paused. The animal never sees results from the copies. In **Inspect → Close-up**, the jaw opens ahead of the gill covers using the swimmer’s own breathing rhythm. Feeding can open it further.
+
+Fresh combined worlds use calibration and replay. To upgrade an earlier water column, choose **Add forecast calibration**. Existing residents keep their learned movement weights. Pending v31 forecasts train the original predictor without counting toward calibration. Earlier experimental settings remain in effect. For comparisons from scratch use **Experiment** and choose a new world.
+
+**? → How fast is this device?** measures the next 120 frames that advance the simulation. Reopen the guide to see median and 95th-percentile time per simulation tick and per advancing frame. Frame time includes simulation, interface updates and submitting drawing commands. It excludes saving, the wait for the browser’s next frame and any outstanding GPU work. The samples stay in memory in that tab and never enter a save.
+
+One desktop Chromium check alternated advancing two copies of the initial `delta` world, with and without calibration and extra replay. After 75 warmup ticks, the following 300 ticks took a median of 32.0 ms with v32 and 31.8 ms with v31, with 95th percentiles of 72.3 and 66.9 ms. They ended at 90 and 96 residents respectively. Other jobs shared this machine. These are rough simulation timings, excluding drawing. At tick 375 the calibration record alone averaged 6,737 bytes per resident as JSON. This excludes pending forecasts and does not measure heap usage. A physical phone remains untested.
+
+### Learning which predictions to trust
+
+Every action, sensation and horizon has three forecasts. One holds the sensation constant. One extrapolates its recent change using an exponential average reset on sleep. One comes from the v31 movement predictor. The swimmer combines these with nonnegative weights that sum to one. It starts with all the weight on no change. It still explores and can interrupt a stroke for safety.
+
+The swimmer saves predictions and weights before acting. Only an observed outcome of an executed movement can teach it. Five running sums per combination suffice to fit the two changes by constrained least squares. The fit discounts earlier observations by 0.91 for the same action and adds 40% of a shared estimate across actions discounted by 0.95. A ridge penalty of 0.008, 0.02 or 0.04 at 8, 40 or 120 ticks pulls the forecast toward no change. These weights describe the fit of past predictions. They are neither probabilities of success nor confidence intervals.
+
+Each individual starts with 375 empty accumulators. Up to 12 observed outcomes wait for sleep. Every six sleeping ticks with a backlog, the swimmer practices the oldest remaining example once, at 35% of the usual movement learning rate. Practice changes only that action and horizon’s movement weights. It adds no new evidence, scores or observations. Hatchlings learn from their own experience.
+
+### Better forecasts, mixed decisions
+
+**A simple trend made the most accurate average predictions.** Calibration beat assuming nothing changes by 4.95% at eight ticks and 2.00% at 40 ticks. It missed that baseline by 0.26% at 120 ticks. For the first two horizons, every seed improved over no change. At 120 ticks ten of 12 got worse. A trend alone makes the same prediction for every action, so it cannot identify the better move.
+
+These are mean squared errors on the same observations in the replay worlds, averaged across five sensations and weighted by observation count. The last column counts forecasts where the model and trend together received at least 20% of the weight averaged over sensations. That cutoff is for reporting only.
+
+| Ticks | Observations | No change | Trend | Movement model | Adjusted | At least 20% |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 80,201 | 0.002696 | 0.002478 | 0.002735 | 0.002563 | 54.0% |
+| 40 | 68,793 | 0.014610 | 0.013939 | 0.015197 | 0.014318 | 45.7% |
+| 120 | 52,906 | 0.034475 | 0.034147 | 0.036332 | 0.034564 | 26.6% |
+
+At 8 ticks the movement model received just 2.45% of average weight and the trend 18.25%. Gill effort improved over persistence at 8 and 40 ticks. Nausea predictions were worse. **The zero error on danger at eight ticks is selection bias.** Danger prevents or interrupts the movement. Only completed moves contribute, so there are no positive danger examples at that endpoint. At 40 ticks adjusted danger error was 0.021273 versus 0.021238 for no change. At 120 it was 0.034506 versus 0.034514.
+
+Use **Do better predictions help the animals?** to filter by sensation or by when the forecast began. In the first 80 ticks following a tide reversal, a local chemistry switch or entry to the darker basin, 40-tick errors improved over no change in all three groups. Only 155 such observations followed a crossing. Windows can overlap and the swimmers change between windows.
+
+The preferred move changed in 41,763 of 86,822 decisions before exploration. There were 5,895 interruptions and 48,177 additional sleep updates. Of 24 sampled disagreements, three original copies and four adjusted copies died. Two adjusted moves were interrupted. In the 18 complete pairs the adjusted choice lowered discomfort eight times and raised it ten times. Its mean cost was 0.00482 higher.
+
+| Policy | Alive at day 30 | Births | Deaths | Hunters alive | Sweeps | Distress |
+|---|---:|---:|---:|---:|---:|---:|
+| Original, 8 ticks | 747 | 2,778 | 3,327 | 34 | 2,389 | 6.86% |
+| Original, all horizons | 729 | 2,762 | 3,329 | 26 | 2,802 | 7.55% |
+| Calibrated, 8 ticks | 712 | 2,865 | 3,449 | 33 | 2,664 | 8.14% |
+| Calibrated, all horizons | 704 | 2,758 | 3,350 | 20 | 2,287 | 7.40% |
+| Calibrated, all + replay | 746 | 2,804 | 3,354 | 29 | 2,140 | 6.98% |
+
+These totals include offspring. Distress is the fraction of living swimmer ticks with respiratory distress over 0.12. Populations and predation differ across policies. The combined policy ended with 1.42 more residents per seed than v31 on average, with a paired 95% t interval from −12.75 to +15.58. Adding replay to calibration alone gave +3.50, with an interval from −6.58 to +13.58. These exploratory intervals treat each starting seed as one replicate. Neither establishes a population advantage.
+
+### How to reproduce the study
+
+Run these commands from the project directory with Node.js. The two studies each launch a worker for each of 12 seeds. Run them in sequence on a smaller machine.
+
+```sh
+node foresight.cjs
+node foresight-study.cjs > foresight-results.json
+node foresight-forks.cjs > foresight-forks.json
+node foresight-report.cjs
+```
+
+[Free swimming](foresight-results.json) pairs five policies on the same 12 new seeds, each with 108 founders, two basins and 30 days. All five can sweep. The eight-tick policies still learn the longer forecasts. Only the short forecast influences steering. The replay switch controls additional practice for the movement predictor. All five keep earlier sleep systems.
+
+[Paired decisions](foresight-forks.json) sample the first eligible disagreement in ticks 300–399 and 900–999 per replay world, breaking ties by lowest swimmer ID. The search requires two prior 40-tick observations, some respiratory effort or a grazer at least 20 m deep, and a choice free of exploration. Each copy tries one of the two preferred moves for eight ticks, subject to reflexes. The regular controller takes over afterward. Lower cost means less weighted discomfort at 8, 40 and 120 ticks for that individual. Deaths and interrupted movements are counted separately. These deliberately selected cases show how the policies can disagree. They cannot estimate the effect of calibration on an entire population.
 
 ## The Imagining Mind · v31
 

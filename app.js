@@ -19,7 +19,8 @@ function focusBasin(i,animal=null){
 }
 function configureColumn(mode){
  if(!p.column)return
- const imagining=mode==='combined'||mode.endsWith('31')
+ const calibrating=mode==='combined'||mode.endsWith('32')
+ const imagining=calibrating||mode.endsWith('31')
  const flexible=imagining||mode.endsWith('30')
  const smelling=flexible||mode.endsWith('29')
  const digesting=smelling||mode.endsWith('28')
@@ -46,15 +47,18 @@ function configureColumn(mode){
    if(flexible)Relearning.enable(strait,imagining||mode==='v30'?'ordered':mode.slice(0,-2))
    if(imagining){
     const key=mode.slice(0,-2)
-    Imagination.enable(strait,Imagination.modes[key]?key:'full')
-    if(mode==='combined'||Silt.names[key])Silt.enable(strait,mode==='combined'?'learn':key)
+    Imagination.enable(strait,mode==='brief32'?'short':Imagination.modes[key]?key:'full')
+    if(calibrating||mode==='v31')Silt.enable(strait)
+    else if(Silt.names[key])Silt.enable(strait,key)
+    if(calibrating&&mode!=='brief32')Foresight.enable(strait,mode==='combined'?'replay':key)
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
   }
  }
 }
 function currentSystem(){
- if(p.silt)return p.silt.mode==='learn'?'combined':p.silt.mode+'31'
+ if(p.foresight)return p.foresight.mode==='replay'?'combined':p.foresight.mode+'32'
+ if(p.silt)return p.silt.mode==='learn'?(p.imagination.mode==='short'?'brief32':'v31'):p.silt.mode+'31'
  if(p.imagination)return p.imagination.mode+'31'
  if(p.relearning)return p.relearning.condition==='ordered'?'v30':p.relearning.condition+'30'
  if(p.plumes)return p.plumes.mode==='cautious'?'v29':p.plumes.mode+'29'
@@ -505,6 +509,7 @@ $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
  const regime=$('regime').value||null
+ timing=null
  strait=null
  p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
@@ -514,6 +519,31 @@ $('newpond').onsubmit=e=>{
  deck.reset()
  sync();render();update();save()
 }
+// Optional local profiling. Keep measurements out of simulation state
+// and sort only on request while the guide has paused the world.
+let timing=null
+function timingReport(){
+ const label=$('timed32')
+ if(!timing){label.textContent='';$('measure32').textContent='Start measuring';return}
+ const {steps,frames,first,last}=timing
+ const ms=values=>{
+  const sorted=values.slice().sort((a,b)=>a-b)
+  return [.5,.95].map(q=>sorted[Math.ceil(q*sorted.length)-1].toFixed(1)+' ms').join(' / ')
+ }
+ label.textContent=frames.length+' of 120 frames measured. '+
+  (frames.length?first+' → '+last+' swimmers. Median / 95th percentile per tick · '+ms(steps)+
+   '. Per advancing frame · '+ms(frames)+'.':'Close the guide and press play if paused.')
+ $('measure32').textContent='Restart measurement'
+}
+$('timing32').ontoggle=timingReport
+$('guide').addEventListener('close',()=>{$('timing32').open=false})
+$('measure32').onclick=()=>{
+ timing={steps:[],frames:[],first:populationSize(),last:0}
+ timingReport()
+}
+function populationSize(){
+ return strait?strait.basins[0].cells.length+strait.basins[1].cells.length:p.cells.length
+}
 function loop(now){
  const dt=Math.min(200,now-previous)
  previous=now
@@ -522,12 +552,19 @@ function loop(now){
   if(remainder>=50){
    // Bound catch-up work. Even when a tick alone exceeds the budget,
    // finish it in both basins before returning control to the browser.
-   const deadline=performance.now()+(speed===1?14:24)
+   const measuring=timing&&timing.frames.length<120
+   const start=performance.now(),deadline=start+(speed===1?14:24)
+   let tickStart=start
    while(remainder>=50){
     if(strait)Passage.advance(strait)
     else step(p)
     remainder-=50
-    if(remainder>=50&&performance.now()>=deadline){
+    const end=measuring||remainder>=50?performance.now():0
+    if(measuring){
+     timing.steps.push(end-tickStart)
+     tickStart=end
+    }
+    if(remainder>=50&&end>=deadline){
      remainder%=50
      break
     }
@@ -538,6 +575,10 @@ function loop(now){
    }
    if((selected&&!p.cells.includes(selected))||now-lastUI>=150||!inhabited()){update();lastUI=now}
    render()
+   if(measuring){
+    timing.frames.push(performance.now()-start)
+    timing.last=populationSize()
+   }
    if(now-lastSave>5000||!inhabited()){save();lastSave=now}
   }
  }

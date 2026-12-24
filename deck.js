@@ -119,7 +119,8 @@ function setupDeck(){
    $('waves21').hidden=true
    $('lock').hidden=true
    $('portraitInfo24').textContent='#'+selected.id+' · '+(p.predation&&selected.hunter?arms.names[selected.arms.style]:'Grazer')+
-    ' · G'+selected.gen+' · '+Math.round(selected.z)+' m'
+    ' · G'+selected.gen+' · '+Math.round(selected.z)+' m'+
+    (selected.body?' · Gill effort '+Math.round(100*selected.body.breath)+'%':'')
    return
   }
   LanguageView.draw(p,pose,w,h,ratio,selected)

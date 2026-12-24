@@ -91,6 +91,13 @@ function grains(pool,light,emit){
   }
  }
 }
+// The jaw leads the gill cover in the existing respiratory cycle.
+// Feeding can open it further. Rendering never advances the cycle.
+function mouthOpening(c,feeding){
+ const b=c.body
+ return b?Math.max(feeding,(.08+.52*b.breath)*(.5+.5*Math.sin(b.phase+1.65))):feeding
+}
+
 function makeAquarium(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
@@ -420,7 +427,8 @@ function makeAquarium(canvas){
   }
   // The body section follows a rounded head, a tapered lateral line
   // and a narrow caudal peduncle. Inherited traits vary its proportions.
-  const gape=p.relearning?Forage.gape(c):0,full=p.relearning?c.gut.full:0
+  const feeding=p.relearning?Forage.gape(c):0
+  const gape=detail?mouthOpening(c,feeding):feeding,full=p.relearning?c.gut.full:0
   const girth=style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
   const width=style===1?1.08:style===2 ? .98:.78+.12*c.g[0]
   const pattern=c.family%4
@@ -505,6 +513,10 @@ function makeAquarium(canvas){
      tri(moving,previous,edge,lip,inner);tri(moving,outer,lip,previous,inner)
      tri(moving,cheek,previous,edge,color,1.02-.18*t)
      if(detail)ray(previous,edge,.052,mul(belly,1.16))
+     if(pose.portrait&&j>1&&j<steps&&pump>.2){
+      const mid=pt(x-(.27+.45*pump)*(1-f),y*1.022,h+.08)
+      ray(edge,mid,.05,[.47+.33*red,.14,.16])
+     }
     }
     previous=edge;outer=lip
    }
@@ -515,7 +527,7 @@ function makeAquarium(canvas){
    // near eye along the sight line to keep the iris clear of the mesh.
    if(facing>0)for(let i=0;i<3;i++)eye[i]+=view[i]*size*1.5*facing
    vertex(pts,eye,hunter?[1,.7,.23]:[.96,1,.76],hunter?-4.24:-3.63)
-   if(detail||gape>.1){
+   if(detail||feeding>.1){
     const accent=mul(belly,1.08)
     for(let j=0;j<6;j++){
      const x=-2.5-1.92*j,r=6.08-.49*j-.075*j*j
@@ -802,8 +814,8 @@ function simpleAquarium(canvas){
     g.beginPath();g.moveTo(2,-3);g.quadraticCurveTo(-1+Math.sin(c.body.phase),0,2,3);g.stroke()
    }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
-   if(pool.relearning){
-    const open=Forage.gape(c)
+   if(c.body||pool.relearning){
+    const open=mouthOpening(c,pool.relearning?Forage.gape(c):0)
     g.beginPath();g.moveTo(7,.7);g.lineTo(10,-.5*open);g.lineTo(10,.5+2*open);g.fill()
    }
    g.restore()

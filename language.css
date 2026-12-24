@@ -363,3 +363,31 @@
  #lanes31 span{font-size:18px}
  #imagine31 #times31 button{padding:7px 9px}
 }
+
+#trust32 table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.4 Arial;font-variant-numeric:tabular-nums}
+#trust32 :is(td,th){padding:8px 4px;border-bottom:1px solid #33535b}
+#trust32 :is(td,th):first-child{text-align:left}
+#trust32 .row{gap:6px}
+#trust32 select{max-width:100%;min-width:0}
+#moves32,#legend32,#weights32{display:flex}
+#moves32{gap:9px;margin-bottom:15px}
+#moves32 button{flex:1;border-radius:12px;padding:13px 5px}
+#trace32{width:100%;height:clamp(160px,24vw,215px);margin:12px 0;border-radius:12px}
+#legend32{justify-content:space-between;gap:6px;font:14px/1.4 Arial;font-variant-numeric:tabular-nums}
+#legend32 span:first-child{color:#ffbf80}
+#legend32 span:nth-child(2){color:#98cbff}
+#legend32 span:last-child{color:#97edc3}
+#weights32{height:8px;border-radius:6px;overflow:hidden;margin:14px 0 7px}
+#weights32 span{background:#83b0bc}
+#weights32 span:nth-child(2){background:#b4a2ed}
+#weights32 span:last-child{background:#ffbf80}
+#time32{font-size:13px}
+#resident32,#upgrade32{border-top:1px solid #385860;padding-top:12px}
+#recent32{margin:12px 0 20px}
+#recent32 select{margin:7px 0}
+@media(max-width:580px){
+ #legend32,#trust32 table{font-size:12px}
+ #trust32 :is(td,th){padding:7px 2px}
+ #time32 button{padding:7px}
+ #trust32 .row{align-items:center}
+}

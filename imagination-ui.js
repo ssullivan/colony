@@ -192,7 +192,7 @@ const ImaginationView=(()=>{
   new ResizeObserver(()=>{
    if(r&&$('plot31').clientWidth)plot(+$('axis31').value,I.horizons[h])
   }).observe($('plot31'))
-  $('add31').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add31').onclick=()=>{configureColumn('v31');sync();refreshAll();update();render();save()}
   $('follow31').onclick=()=>PassageView.visit(strait.focus,subject)
   $('sand31').ontoggle=map
   $('animal31').onchange=select

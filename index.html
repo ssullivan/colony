@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Imagining Mind</title>
+<title>Colony · A Sense of Doubt</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=31">
-<link rel="stylesheet" href="language.css?v=31">
+<link rel="stylesheet" href="language.css?v=32">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>31 &nbsp; / &nbsp; The Imagining Mind</small><h1>What if I<br><em>stir the sand?</em></h1><button class="listen21 mindLink">Explore four futures →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>32 &nbsp; / &nbsp; A Sense of Doubt</small><h1>Can I trust<br><em>my forecast?</em></h1><button class="listen21 trustLink">Compare two choices →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary mindLink">The Imagining Mind · Four futures ↗</button>
+<button id="openLanguage" class="listen21 primary trustLink">A Sense of Doubt · Forecasts ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><p id="intent31"></p><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="intent31"></p><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,11 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 31</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Imagining <em>Mind</em></h2>
+<div class="row"><small id="version21">Colony · 32</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A Sense <em>of Doubt</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="trust32">Forecasts</button>
 <button data-page="imagine31">Four futures</button>
 <button data-page="return30">Return test</button>
 <button data-page="smell29">Bloom scents</button>
@@ -401,6 +402,72 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="trust32" hidden>
+<div class="row"><h3>When forecasts disagree</h3><select id="case32" aria-label="Recorded decision"></select></div>
+<p id="caption32">Loading paired decisions…</p>
+<div id="paired32" hidden>
+<div id="moves32" role="group" aria-label="Inspect a movement"></div>
+<div class="row"><select id="sense32" aria-label="Sensation"></select><div id="time32" role="group" aria-label="Forecast horizon"><button>8</button><button>40</button><button>120</button> ticks</div></div>
+<canvas id="trace32" width="1536" height="420" aria-label="Sensations in both copies, with the forecast and final observation for the highlighted movement"></canvas>
+<div id="legend32"><span>Movement model</span><span>Calibrated</span><span>Observed</span></div>
+<div id="weights32"></div>
+<p id="explain32"></p>
+<details><summary>Which decision worked out better?</summary>
+<p id="cost32"></p>
+<button id="gap32" hidden></button>
+<p>Each pair starts with the same animal and both basins. Only the first movement is forced. After eight ticks both copies can change course. The curves show what each copy sensed. The animal only gets feedback from its own choices.</p>
+</details>
+</div>
+<div id="upgrade32"><p id="old32"></p><button id="add32" class="primary">Add forecast calibration</button></div>
+<div id="resident32" hidden>
+<div class="row"><h3>Inside a living brain</h3><select id="animal32" aria-label="Resident swimmer"></select></div>
+<p id="status32"></p>
+<div id="recent32">
+<label for="event32">Recent observations</label> <select id="event32"></select>
+<table><thead><tr><th>Sense</th><th>Model</th><th>Adjusted</th><th>Felt</th></tr></thead><tbody id="history32"></tbody></table>
+</div>
+<div class="row"><button id="follow32">Follow swimmer ↗</button><button id="try32">Try its next move in copies ↗</button></div>
+<details><summary>Live forecast errors across this basin</summary>
+<p>Mean squared error over five sensations. Smaller values are better. The swimmer saves its forecasts before moving and scores them when the sensations arrive.</p>
+<table><thead><tr><th>Ticks</th><th>No change</th><th>Model</th><th>Adjusted</th><th>Count</th></tr></thead><tbody id="basin32"></tbody></table>
+</details>
+</div>
+<details id="study32"><summary>Do better predictions help the animals?</summary>
+<div id="findings32">
+<p>Across 12 seeds, adjusted forecasts beat assuming no change by 4.95% at 8 ticks and 2.00% at 40. At 120 ticks they were 0.26% worse. The recent trend alone had the lowest average error at every horizon. It gives every move the same forecast.</p>
+<p>In 24 paired decisions, four pairs lost a swimmer and two had an interrupted move. Of the 18 that finished, the adjusted choice reduced discomfort eight times and raised it ten times.</p>
+<table><thead><tr><th>Policy</th><th>Alive</th><th>Births</th><th>Distress</th></tr></thead><tbody>
+<tr><td>Original · 8 ticks</td><td>747</td><td>2,778</td><td>6.86%</td></tr>
+<tr><td>Original · all</td><td>729</td><td>2,762</td><td>7.55%</td></tr>
+<tr><td>Adjusted · 8 ticks</td><td>712</td><td>2,865</td><td>8.14%</td></tr>
+<tr><td>Adjusted · all</td><td>704</td><td>2,758</td><td>7.40%</td></tr>
+<tr><td>Adjusted · all + replay</td><td>746</td><td>2,804</td><td>6.98%</td></tr>
+</tbody></table>
+<p>Each policy started with the same 12 worlds and 108 founders per world. Counts at day 30 include offspring. Distress measures the share of living time above 0.12 respiratory distress. Seed variation leaves the population effect uncertain.</p>
+</div>
+<div id="errors32" hidden>
+<h3>Where do forecasts help?</h3>
+<p>Compare forecasts for the same observations in the combined worlds. Each number is mean squared error. Lower is better.</p>
+<div class="row">
+<select id="sample32" aria-label="Outcomes to compare">
+<option>All sensations</option>
+<optgroup label="One sensation" id="senses32"></optgroup>
+<optgroup label="All sensations after a change">
+<option>After the tide turns</option>
+<option>After local food changes</option>
+<option>After crossing into shade</option>
+</optgroup>
+</select>
+<select id="window32" aria-label="Time of prediction after the change" hidden>
+<option>First 80 ticks</option><option>Next 80 ticks</option>
+</select>
+</div>
+<table><thead><tr><th>Forecast</th><th>8 ticks</th><th>40 ticks</th><th>120 ticks</th></tr></thead><tbody id="rows32"></tbody></table>
+<p id="sampleNote32"></p>
+</div>
+<p><a href="foresight-results.json">Free-swimming runs ↗</a> · <a href="foresight-forks.json">Paired decisions ↗</a></p>
+</details>
 </div>
 <div id="imagine31" hidden>
 <div class="row"><h3 id="title31">One swimmer, four futures</h3><select id="case31" aria-label="Recorded decision"><option>Loading replays…</option></select></div>
@@ -890,6 +957,13 @@
 <div class="row"><label for="reefDetail">Aquarium detail</label>
 <select id="reefDetail"><option value="auto">Automatic</option><option value="light">Light</option><option value="full">Full</option></select></div>
 <p>Automatic uses Light on phones and small touch screens. Light reduces the resolution, kelp detail and glow effects. Close-ups stay sharp. Every swimmer still uses its full brain. At high speeds the pond runs as fast as your device allows.</p>
+<details id="timing32"><summary>How fast is this device?</summary>
+<p>Measure the next 120 frames that advance the pond. Close the guide, let the pond run, then reopen this section. For a fair comparison keep the same speed and view.</p>
+<button id="measure32">Start measuring</button>
+<p id="timed32" aria-live="polite"></p>
+<p>Times include simulation and drawing commands on this device. The browser can finish graphics work later. Measurements stay in this tab.</p>
+</details>
+<p><strong>A Sense of Doubt.</strong> Each swimmer can learn how much to trust its movement model, recent trends and the assumption that nothing will change. Choose Forecasts for a paired experiment, then inspect a resident’s recent sensations. The combined brain can practice observed outcomes during sleep.</p>
 <p><strong>The Imagining Mind.</strong> At the first signs of harder breathing, swimmers can compare the effects of continuing, easing thrust or rising. Grazers in loose sediment can also sweep their fins to lift a cloud and expose food. Look for drifting gold clouds over kelp or the seabed. Open Four futures to see what the animal expected and what happened to its copies.</p>
 <p><strong>The Skeptical Mind.</strong> Watch a swimmer question an unreliable cue. Test three copies of its brain as the world changes. This separate tank leaves your pond intact.</p>
 <p><strong>The Water Column.</strong> Side shows depth. Drag to orbit and use Above to see the horizontal map. Select a swimmer to follow it. Empty water adds food at the camera’s central plane. The camera reset button restores the full view. Experiment opens the overhead map, controls and labs. Restart lets you choose earlier habitats.</p>
@@ -931,7 +1005,11 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · the imagining mind</option>
+<option value="combined">Combined · a sense of doubt</option>
+<option value="blend32">Calibrated · without sleep replay</option>
+<option value="near32">Calibrated · eight-tick steering</option>
+<option value="brief32">Unadjusted · eight ticks with sediment</option>
+<option value="v31">v31 · the imagining mind</option>
 <option value="fixed31">Sediment · exploration only</option><option value="locked31">Sediment · no sweeping</option>
 <option value="full31">Forecasts · three horizons without sediment</option>
 <option value="short31">Forecasts · eight ticks only</option><option value="watch31">Forecasts · predict only</option>
@@ -998,13 +1076,14 @@
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="silt.js?v=31"></script>
-<script src="imagination.js?v=31"></script>
+<script src="foresight.js?v=32"></script>
+<script src="imagination.js?v=32"></script>
 <script src="pond.js?v=31"></script>
 <script src="passage.js?v=31"></script>
 <script src="passage-ui.js?v=31"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=31"></script>
-<script src="imagination-ui.js?v=31"></script>
+<script src="imagination-ui.js?v=32"></script>
 <script src="judgment-ui.js?v=31"></script>
 <script src="plume-trial.js?v=31"></script>
 <script src="relearning-trial.js?v=31"></script>
@@ -1026,11 +1105,12 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=31"></script>
-<script src="deck.js?v=31"></script>
+<script src="aquarium.js?v=32"></script>
+<script src="deck.js?v=32"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
-<script src="language-ui.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="foresight-ui.js?v=32"></script>
+<script src="language-ui.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </html>

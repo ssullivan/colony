@@ -87,7 +87,10 @@ async function check(browser,backend){
    window.requestAnimationFrame=()=>0
    performance.now=()=>n++*30
    previous=0;paused=false;speed=16;remainder=0
+   $('measure32').click()
    loop(200)
+   timingReport()
+   if(!$('timed32').textContent.includes('1 of 120')||timing.steps.length!==1||timing.steps[0]!==30)return false
    return p.t===51&&JSON.stringify(expected)===JSON.stringify(strait)
   }finally{
    paused=true

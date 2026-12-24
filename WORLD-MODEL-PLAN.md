@@ -10,15 +10,17 @@ The model predicts five future sensations directly from a short movement and the
 
 ## 1. Make predictions trustworthy
 
-**Next implementation.** Give each animal a small record of forecast errors by action, sensation and horizon. Save each forecast before the outcome. Compare its squared error with predicting no change, using only earlier observations to decide how much influence a new prediction gets. Start conservatively, shrink sparse estimates toward the short forecast and retain occasional exploratory movements. Report how often the swimmer trusts each horizon.
+**First implementation · [v32](https://ssullivan.github.io/colony/#trust).** Each swimmer saves its forecasts before moving. At each horizon and for each sensation, it learns how much to rely on its movement model, recent trends and no change. Sparse observations favor no change, with stronger regularization for distant forecasts. An optional sleep pass revisits up to 12 experienced outcomes. [JEPA-TTT](https://arxiv.org/abs/2610.00722) motivated adapting a predictor during use. Colony does this with a small movement predictor on body sensations and leaves the inherited sensory network intact.
 
-Keep the inherited sensory network fixed during this update. Try a bounded replay buffer of recent experiences during sleep, alongside the existing sleep system. [JEPA-TTT](https://arxiv.org/abs/2610.00722) motivates adapting a predictor across changing conditions. Colony can test that idea on body sensations without training a visual encoder.
+**Evidence so far.** [The study](README.md#a-sense-of-doubt--v32) compares eight-tick steering with three horizons, with and without calibration, and measures the additional effect of sleep replay. It groups errors around changes of tide, food chemistry and basin. In separate paired decisions, the calibrated movement reduced discomfort in eight of 18 complete comparisons. Four other pairs lost an animal and two had an interruption. A better prediction of the chosen action can still put the alternatives in the wrong order.
 
-**Test.** Compare eight ticks alone, the current three horizons, error-weighted horizons and error weighting with replay. Test after a reversal of flow, a change in food chemistry and a crossing into the darker basin. Keep an unchanging-sensation baseline for every observation. Compare recovery time and prediction errors separately by horizon, including rare danger and distress events. Advance longer forecasts into steering only where they improve choices on fresh seeds. The first three-horizon study missed even the no-change baseline on average.
+**Two fixes before increasing the planning horizon.** A recent trend beat the calibrated average at all three horizons. Use that common trend as a starting point, then learn only the extra change produced by each movement. Keep forecasting danger after an interruption. Score whether a threat was sensed before the action ended, using the animal’s actual alarm and recording loss of observation separately. Danger currently screens out its own training examples at eight ticks.
+
+**Next decision.** Test whether a forecast can rank actions before giving it more steering authority. Measure regret, the excess discomfort of the chosen action over the best completed alternative from that start. Keep deaths and interrupted choices visible. Compare short and long forecasts on the same interventions with matched costs. Estimate recovery time in controlled changes with the same animals. The current two windows sample different survivors. Include rare danger and distress episodes separately so a model that always predicts safety cannot pass on average error alone.
 
 ## 2. Predict changes to the reef
 
-**What happens if I sweep here?** Add contact history, the fading contrast of visible landmarks, nearby movement, the current’s direction and the last fin stroke to the predictor. Forecast what the animal will sense next.
+**Next implementation · What happens if I sweep here?** Add contact history, the fading contrast of visible landmarks, nearby movement, the current’s direction and the last fin stroke to the predictor. Forecast what the animal will sense next.
 
 | Question | Teaching signal available to the swimmer | Independent check for the observer |
 | --- | --- | --- |
@@ -45,6 +47,6 @@ Evaluate at most a few alternatives at a decision boundary. Execute just the fir
 
 - Use new seeds and fresh intervention times for confirmation. Keep tuning worlds and test worlds separate. Pair the same starting worlds across policies. Report differences and uncertainty across seeds, with the seed as the unit of replication.
 - Keep a predictor-only control. Measure accuracy, decisions in cloned worlds, and births and survival in free swimming separately. Report missed opportunities, deaths and interruptions before comparing surviving copies.
-- Include a direct cost comparison on a physical phone. Measure memory per resident and median and 95th-percentile tick and frame times for the same population and seed. Prefer infrequent planning and bounded histories. Preserve simulation fidelity when display quality changes.
+- Use **? → How fast is this device?** for a local 120-frame timing sample. A matched comparison on a physical phone is still needed. Measure memory per resident and median and 95th-percentile tick and frame times for the same population and seed. Prefer infrequent planning and bounded histories. Preserve simulation fidelity when display quality changes.
 - Put each change behind a comparison mode in the combined brain. Retain earlier saves and keep the old policy available. Expose predictions, subsequent observations and uncertainty in Four futures.
 - Treat this as evidence about anticipation, learning and control. These tests cannot establish subjective experience.

@@ -3,6 +3,7 @@
 // Direct forecasts of future sensations under a short motor intervention.
 // No simulated branch, world coordinate or survival label enters the learner.
 const Imagination=(()=>{
+ const reliability=typeof module==='undefined'?Foresight:require('./foresight')
  const silt=typeof module==='undefined'?Silt:require('./silt')
  const moves=['Continue','Ease off','Rise'],senses=['Hunger','Gill effort','Distress','Nausea','Danger']
  const modes={full:'Three horizons',short:'Eight ticks',watch:'Predict only'}
@@ -22,6 +23,7 @@ const Imagination=(()=>{
   const m=c.imagine={genes,bits,previous:c.body.breath}
   reset(m)
   if(p.silt)silt.extend(m)
+  if(p.foresight)reliability.reset(m)
  }
  function enable(w,mode='full'){
   if(!Object.hasOwn(modes,mode))throw Error('Unknown imagination mode')
@@ -63,17 +65,24 @@ const Imagination=(()=>{
   const far=.1+.25*m.genes[1]
   return (.55-far)*burden(m,series[0])+.45*burden(m,series[1])+far*burden(m,series[2])
  }
- function preview(c,a,mode,policy){
-  const m=c.imagine,now=feel(c,a),x=input(c,a,now)
-  const predictions=moves.map((_,arm)=>forecast(m,x,now,arm))
-  if(a.grit)predictions.push(forecast(m,x,now,3))
-  const scores=predictions.map(y=>cost(m,y,mode))
-  // Keep the existing stroke on close calls. A private stream supplies
-  // exploration. Inspection computes the draw without consuming it.
+ function rank(scores,policy){
   let best=0
   for(let i=1;i<3;i++)if(scores[i]+.006<scores[best])best=i
-  const ordinary=best
-  if(a.grit&&policy==='learn'&&scores[3]+.006<scores[best])best=3
+  if(scores.length===4&&policy==='learn'&&scores[3]+.006<scores[best])best=3
+  return best
+ }
+ function preview(c,a,mode,policy,control){
+  const m=c.imagine,now=feel(c,a),x=input(c,a,now)
+  const raw=moves.map((_,arm)=>forecast(m,x,now,arm))
+  if(a.grit)raw.push(forecast(m,x,now,3))
+  const blend=control?reliability.predict(m,now,raw):null
+  const predictions=blend?.used??raw
+  const horizon=control==='near'?'short':mode
+  const scores=predictions.map(y=>cost(m,y,horizon))
+  if(blend)blend.rawBest=rank(raw.map(y=>cost(m,y,horizon)),policy)
+  // Keep the existing stroke on close calls. A private stream supplies
+  // exploration. Inspection computes the draw without consuming it.
+  const best=rank(scores,policy)
   const draw=next(m.bits)/4294967296
   const explore=mode!=='watch'&&draw<.18
   let arm=mode==='watch'?0:explore?Math.floor(draw*3/.18):best
@@ -84,9 +93,10 @@ const Imagination=(()=>{
    const chance=m.tries[3]<3?.45:.14
    probe=next(next(m.bits))/4294967296<chance
    if(probe)arm=3
-   else if(policy==='fixed')arm=explore?arm:ordinary
   }
-  return {arm,best,now,x,predictions,scores,explore:explore||probe}
+  const q={arm,best,now,x,predictions,scores,explore:explore||probe}
+  if(blend)q.blend={raw,trends:blend.trends,mix:blend.mix,rawBest:blend.rawBest}
+  return q
  }
  function reason(c,a){
   if(a.integration.next.asleep)return 'sleep'
@@ -101,6 +111,7 @@ const Imagination=(()=>{
  }
  function plan(p,c,a){
   if(!p.memory||!p.forecast||!p.reinforce)return
+  if(p.foresight)a.felt=feel(c,a)
   const m=c.imagine,stop=reason(c,a)
   if(stop){
    if(m.active)a.interrupt=stop
@@ -111,7 +122,7 @@ const Imagination=(()=>{
   if(arm==null){
    const onset=rising(c)
    if(!onset&&((c.body.breath<.22&&!a.grit)||p.t-(m.last?.start??-100)<16))return
-   const q=preview(c,a,p.imagination.mode,p.silt?.mode)
+   const q=preview(c,a,p.imagination.mode,p.silt?.mode,p.foresight?.mode)
    // A one-shot override is set only by the observer in detached copies.
    arm=m.override!=null&&m.override<q.predictions.length?m.override:q.arm
    a.imaging={...q,grit:a.grit||0,arm,intended:q.arm,onset,start:p.t}
@@ -123,21 +134,25 @@ const Imagination=(()=>{
  }
  // Score the archived prediction, then fit the current weights. Other
  // experiences may have matured since this forecast was made.
- function learn(sys,m,r,h,y,frozen){
+ function train(m,r,h,y,scale=1){
   const {arm,x,now}=r
-  const old=r.predicted[h]
-  const rate=(.11+.24*m.genes[2])/(.25+x.reduce((n,v)=>n+v*v,0))
+  const rate=scale*(.11+.24*m.genes[2])/(.25+x.reduce((n,v)=>n+v*v,0))
   for(let i=0;i<5;i++){
-   sys.error[h]+=(old[i]-y[i])**2/5
-   sys.hold[h]+=(now[i]-y[i])**2/5
-   if(frozen)continue
    const start=offset(arm,h,i)
    let delta=y[i]-now[i]
    for(let j=0;j<width;j++)delta-=m.weights[start+j]*x[j]
    for(let j=0;j<width;j++)m.weights[start+j]=clip(m.weights[start+j]+rate*delta*x[j],-1,1)
   }
+ }
+ function learn(p,m,r,h,y){
+  const old=r.predicted[h],sys=p.imagination
+  for(let i=0;i<5;i++){
+   sys.error[h]+=(old[i]-y[i])**2/5
+   sys.hold[h]+=(r.now[i]-y[i])**2/5
+  }
   sys.scored[h]++
-  if(!frozen)m.samples[h]++
+  if(p.foresight)reliability.score(p.foresight,m,r,h,y,p.frozen)
+  if(!p.frozen){train(m,r,h,y);m.samples[h]++}
  }
  // Called once after movement and captures, for living animals only.
  function finish(p,c,a){
@@ -145,10 +160,16 @@ const Imagination=(()=>{
   m.previous=a.breath
   m.hazard=+a.integration.sky.hazard
   if(!p.memory||!p.forecast||!p.reinforce){
-   if(!p.memory&&m.last){reset(m);if(p.silt)silt.extend(m)}
+   if(!p.memory&&(m.last||m.trust?.smooth)){
+    reset(m)
+    if(p.silt)silt.extend(m)
+    if(p.foresight)reliability.reset(m)
+   }
+   if(m.trust)m.trust.smooth=null
    m.active=null;m.queue.length=0
    return
   }
+  if(p.foresight)reliability.finish(p,m,a,train)
   if(a.interrupt){
    m.last.stop=a.interrupt;m.active=null;sys.interrupted++
   }
@@ -158,6 +179,7 @@ const Imagination=(()=>{
    delete m.override
    m.bits=q.grit?next(next(m.bits)):next(m.bits)
    m.active={arm:q.arm,start:q.start,x:q.x,now:q.now,predicted:q.predictions[q.arm]}
+   if(p.foresight)reliability.archive(q,m.active)
    m.tries[q.arm]++;sys.tries[q.arm]=(sys.tries[q.arm]||0)+1
    if(q.onset)sys.onsets++
   }
@@ -171,7 +193,7 @@ const Imagination=(()=>{
    const h=horizons.indexOf(age)
    if(h>=0){
     if(a.integration.next.asleep)sys.asleep[h]++
-    else learn(sys,m,r,h,feel(c,a),p.frozen)
+    else learn(p,m,r,h,feel(c,a))
    }
    if(age>=horizons[2])m.queue.splice(i,1)
   }
