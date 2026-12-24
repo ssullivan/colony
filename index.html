@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Sparse Brain</title>
+<title>Colony · The First Taste</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=31">
-<link rel="stylesheet" href="language.css?v=33">
+<link rel="stylesheet" href="language.css?v=34">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>33 &nbsp; / &nbsp; The Sparse Brain</small><h1>Will this bite<br><em>hurt?</em></h1><button class="listen21 flyLink">See 26 cells fire →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>34 &nbsp; / &nbsp; The First Taste</small><h1>Swallow or<br><em>spit?</em></h1><button class="listen21 mouthLink">Try a taste →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -66,7 +66,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary flyLink">The Sparse Brain · Neurons ↗</button>
+<button id="openLanguage" class="listen21 primary mouthLink">The First Taste · Feeding ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -178,7 +178,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><p id="intent31"></p><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="intent31"></p><button class="listen21 mouthLink" id="inspect34">First taste ↗</button><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -386,10 +386,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 33</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Sparse <em>Brain</em></h2>
+<div class="row"><small id="version21">Colony · 34</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The First <em>Taste</em></h2>
 <p id="intro21"></p>
+<select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="mouth34">First taste</button>
 <button data-page="fly33">Sparse brain</button>
 <button data-page="trust32">Forecasts</button>
 <button data-page="imagine31">Four futures</button>
@@ -403,6 +405,42 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="mouth34" hidden>
+<div id="old34"><p id="msg34"></p><button id="add34" class="primary">Add contact tasting</button></div>
+<div id="live34" hidden>
+<div class="row"><h3>At the mouth</h3><select id="fish34" aria-label="Grazer to inspect"></select></div>
+<p id="story34"></p>
+<div id="tray34">
+<canvas id="food34" width="300" height="200" aria-label="Food under inspection"></canvas>
+<div><small id="test34"></small><strong id="verdict34" aria-live="polite"></strong><span id="reflex34"></span></div>
+</div>
+<p id="instruction34">Try a different taste in a paused copy. Only the bitterness changes.</p>
+<div id="scale34" role="group" aria-label="Bitterness from mild to strong"></div>
+<div class="row" id="ends34"><span>Mild</span><span>Bitter</span></div>
+<p id="reason34"></p>
+<details id="uncertainty34">
+<summary>How often was this taste misleading?</summary>
+<p>Observer records from 2,566 contacts in six other seas. Fish never see these counts. Each bar shows the share that would have caused harm at contact, including food the grazer rejected.</p>
+<div id="risk34"></div>
+<p>On 1,276 close calls we tried a second taste in a copy. It corrected 132 choices and spoiled 65. Once we charged for the second sample, the energy advantage was unclear. Live grazers taste once.</p>
+<a href="tasting-probe.json">Download the contact counts ↗</a>
+</details>
+<div id="recent34" role="group" aria-label="Recent samples"></div>
+<p id="lesson34"></p>
+<button id="follow34">Follow this grazer ↗</button>
+<h3>In this basin</h3>
+<p id="counts34"></p>
+</div>
+<details><summary>How the grazer decides</summary>
+<p>Nearby food has a scent and a familiar shape. A grazer trusts a very strong positive forecast and skips the test. Otherwise, on contact it spends 0.45 energy to taste the surface. Hunger makes a bitter mouthful easier to accept.</p>
+<p>A coating reacts to the bloom faster than the food inside. A mild taste can still make a fish ill. After a meal, the gut may credit more than one remembered bite. That feedback changes how the grazer interprets each of the five levels of bitterness.</p>
+<p>After spitting, the grazer avoids that flavor for 24 ticks. It can miss a good lookalike. Loose particles move in the jet of water and remain available to rivals.</p>
+</details>
+<div id="study34" class="footer21">
+<h3>Does learning help?</h3>
+<p>Across 12 paired seas, harmful bites fell from 1.31 to 0.67 per founding grazer. Survival at 600 ticks rose from 48.05% to 51.95%. A fixed taste reflex reached 52.04%. Learning changed just 36 of 5,348 sampled choices.</p>
+<a href="https://github.com/ssullivan/colony/blob/main/FIRST-TASTE.md">Methods and uncertainty ↗</a> · <a href="tasting-results.json">Feeding study data ↗</a> · <a href="oracle.html">How much is perfect information worth? ↗</a></div>
 </div>
 <div id="fly33" hidden>
 <div id="older33"><p id="msg33"></p><button id="add33" class="primary">Add the sparse layer</button></div>
@@ -995,6 +1033,7 @@
 <p id="timed32" aria-live="polite"></p>
 <p>Times include simulation and drawing commands on this device. The browser can finish graphics work later. Measurements stay in this tab.</p>
 </details>
+<p><strong>The First Taste.</strong> Try different levels of bitterness on a copy of one grazer. Compare its decision with the starting reflex. Swallowed food trains the swimmer after digestion. Rejected food stays in the water.</p>
 <p><strong>The Sparse Brain.</strong> A swimmer learns to recognize meals from a small pattern of active cells. Open Sparse brain to inspect its wiring, see its last lesson or shift its neural clock inputs in a paused copy.</p>
 <p><strong>A Sense of Doubt.</strong> Each swimmer can learn how much to trust its movement model, recent trends and the assumption that nothing will change. Choose Forecasts for a paired experiment, then inspect a resident’s recent sensations. The combined brain can practice observed outcomes during sleep.</p>
 <p><strong>The Imagining Mind.</strong> At the first signs of harder breathing, swimmers can compare the effects of continuing, easing thrust or rising. Grazers in loose sediment can also sweep their fins to lift a cloud and expose food. Look for drifting gold clouds over kelp or the seabed. Open Four futures to see what the animal expected and what happened to its copies.</p>
@@ -1038,7 +1077,10 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · the sparse brain</option>
+<option value="combined">Combined · the first taste</option>
+<option value="reflex34">Contact tasting · fixed reflex</option>
+<option value="sham34">Contact tasting · scrambled surfaces</option>
+<option value="v33">v33 · the sparse brain</option>
 <option value="sparse33">Sparse layer · no new time inputs</option>
 <option value="phase33">Clock pair only · no sparse learning</option>
 <option value="time33">Time inputs · no sparse learning</option>
@@ -1109,16 +1151,17 @@
 <script src="pond-storage.js?v=31"></script>
 <script src="plumes.js?v=31"></script>
 <script src="relearning.js?v=31"></script>
-<script src="forage.js?v=31"></script>
+<script src="forage.js?v=34"></script>
 <script src="mushroom.js?v=33"></script>
 <script src="fanout.js?v=33"></script>
-<script src="digestion.js?v=33"></script>
+<script src="tasting.js?v=34"></script>
+<script src="digestion.js?v=34"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="silt.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=32"></script>
-<script src="pond.js?v=33"></script>
+<script src="pond.js?v=34"></script>
 <script src="passage.js?v=31"></script>
 <script src="passage-ui.js?v=31"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -1145,13 +1188,14 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=32"></script>
+<script src="aquarium.js?v=34"></script>
 <script src="deck.js?v=32"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
 <script src="foresight-ui.js?v=33"></script>
-<script src="fanout-ui.js?v=33"></script>
-<script src="language-ui.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="tasting-ui.js?v=34"></script>
+<script src="fanout-ui.js?v=34"></script>
+<script src="language-ui.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </html>

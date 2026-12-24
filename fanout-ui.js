@@ -108,7 +108,7 @@ const FanoutView=(()=>{
    $('neuron33').value=sample.code.reduce((a,i)=>d(i)<d(a)?i:a)
    cells()
   }
-  $('add33').onclick=()=>{configureColumn('combined');sync();refreshAll();update();render();save()}
+  $('add33').onclick=()=>{configureColumn('v33');sync();refreshAll();update();render();save()}
   $('follow33').onclick=()=>PassageView.visit(strait.focus,c)
  }
  return {refresh,start,show}

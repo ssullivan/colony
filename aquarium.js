@@ -427,6 +427,7 @@ function makeAquarium(canvas){
   }
   // The body section follows a rounded head, a tapered lateral line
   // and a narrow caudal peduncle. Inherited traits vary its proportions.
+  if(c.mouth?.log[0]?.spit)Forage.jet(c,(x,y,z,r)=>vertex(pts,pt(x,y,z),[.63,.92,1],r))
   const feeding=p.relearning?Forage.gape(c):0
   const gape=detail?mouthOpening(c,feeding):feeding,full=p.relearning?c.gut.full:0
   const girth=style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
@@ -814,6 +815,11 @@ function simpleAquarium(canvas){
     g.beginPath();g.moveTo(2,-3);g.quadraticCurveTo(-1+Math.sin(c.body.phase),0,2,3);g.stroke()
    }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
+   if(c.mouth?.log[0]?.spit){
+    g.fillStyle='#bceaff'
+    Forage.jet(c,(x,y,z,r)=>{g.beginPath();g.arc(x,z,.56*r,0,TAU);g.fill()})
+    g.fillStyle='#0a3240'
+   }
    if(c.body||pool.relearning){
     const open=mouthOpening(c,pool.relearning?Forage.gape(c):0)
     g.beginPath();g.moveTo(7,.7);g.lineTo(10,-.5*open);g.lineTo(10,.5+2*open);g.fill()

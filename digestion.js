@@ -4,6 +4,7 @@
 // flavors and later, separate, signed sensations with no source labels.
 const Digestion=(()=>{
  const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
+ const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
  const column=typeof module==='undefined'?Column:require('./column')
  const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
  const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
@@ -147,6 +148,7 @@ const Digestion=(()=>{
   g.packets.push({value,remaining,age:0,steps:0})
   if(p.memory&&p.reinforce&&!p.frozen){
    remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
+   if(a.sample!=null)c.palate.traces.at(-1).sample=a.sample
    if(p.context&&p.plumes&&plumes.paired(p)&&kind<3){
     const r=c.palate.traces.at(-1)
     r.scent=c.nose.sense.slice()
@@ -194,7 +196,10 @@ const Digestion=(()=>{
   if(p.fly&&p.memory&&signal<0)c.fly.events[2]=c.age
   if(!signal||!p.memory||!p.reinforce||p.frozen)return
   const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
-  const credit=feel(m,signal,rule,p.relearning,p.fly?(r,share)=>fanout.learn(p,c,r,share,signal):null)
+  const credit=feel(m,signal,rule,p.relearning,p.fly?(r,share)=>{
+   fanout.learn(p,c,r,share,signal)
+   if(p.tasting)tasting.learn(p,c,r,share,signal)
+  }:null)
   // Only observer counters compare the inferred ages with true arrivals.
   if(arrivals.length>1){sys.ambiguous++;return}
   sys.tagged+=credit.filter(r=>r.arm!=null).reduce((n,r)=>n+r.share,0)

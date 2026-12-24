@@ -25,6 +25,7 @@ const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plume
 const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
+const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
@@ -246,8 +247,13 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
   let taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
   if(fan&&diet?.digestion&&!obj.mineral&&obj.bud==null)taste=fanout.taste(diet,c,fan,obj.kind,taste)
+  if(fan&&diet?.tasting&&diet.context&&tasting.ordinary(obj)){
+   taste=tasting.approach(c,obj.kind,taste)
+   if(taste==null)continue
+  }
   if(diet?.digestion&&taste<-.34&&c.body.hunger<.87)continue
   if(d>=contact&&taste<(diet?.regions?-1.05:-.35))continue
+  if(d<best&&d<contact&&fan&&diet?.tasting)fan.mouthPrior=taste
   if(d<best){nearest=k;best=d;x=dx;y=dy;z=dz}
   if(attention){
    let j=targets.length
@@ -353,6 +359,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
  if(fan)action.fan=fan
+ if(fan?.mouthPrior!=null)action.mouthPrior=fan.mouthPrior
  if(view)Object.assign(action,{view,route,range,heading:c.a,pressure:c.body.pressure,breath:c.body.breath,ache:c.body.distress})
  if(listener?.contact)action.contact=listener.contact
  if(c.body)action.nerves=nerves
@@ -424,6 +431,7 @@ function step(p){
  if(p.column)for(const f of p.food){
   column.drift(p,f)
   if(p.relearning)relearning.condition(p,f)
+  if(p.tasting)tasting.coat(p,f)
  }
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
@@ -437,6 +445,7 @@ function step(p){
    if(p.column)column.place(p,food)
    if(p.sea)sea.place(p,food)
    if(p.relearning)relearning.condition(p,food)
+   if(p.tasting)tasting.coat(p,food)
   }
   else sprout(p,p.seasons?patch:0)
  }
@@ -466,6 +475,7 @@ function step(p){
   }
   if(action.victim)attacks.push([c,action.victim])
   if(c.digest)c.digest--
+  if(p.tasting)tasting.contact(p,c,action)
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
    const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
@@ -543,6 +553,7 @@ function step(p){
   if(p.relearning)relearning.hatch(p,child,c)
   if(p.imagination)imagination.hatch(p,child,c)
   if(p.fly)fanout.hatch(p,child,c)
+  if(p.tasting)tasting.hatch(p,child)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

@@ -1,4 +1,4 @@
-# Colony · The Sparse Brain
+# Colony · The First Taste
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -19,11 +19,21 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## The First Taste · v34
+
+**[Try a taste](https://ssullivan.github.io/colony/#sample)**. Give a paused copy of a grazer a milder or more bitter sensation. See where it switches from swallowing to spitting, how hunger changes that threshold, and how often a reading was misleading in six test seas. A fish with real samples can replay its last six decisions using its current memory.
+
+New combined ponds add contact tasting to the sparse brain. Earlier saves stay on their previous controller until you choose **Add contact tasting**. Experiment also offers a fixed reflex, scrambled readings and the original v33 brain.
+
+Grazers pay to sample the coating on food. The surface responds to a changing bloom faster than the food inside. A rejected morsel remains available to other fish. Later digestive sensations can teach a grazer how to interpret the tastes it accepted.
+
+Across 12 matched seeds, harmful bites fell from 1.31 to 0.67 per founder and survival through 600 ticks rose from 48.05% to 51.95%. A fixed reflex reached 52.04%. The extra sensory information helped. Learning the five responses made little difference. [Read the methods, uncertainty and second-taste test](FIRST-TASTE.md).
+
 ## The Sparse Brain · v33
 
 **[Look inside a swimmer](https://ssullivan.github.io/colony/#sparse)**. Select a bright cell and trace its six signed inputs. Move the phase slider to change the clock input in a paused copy. Compare the active pattern, turn, thrust and dive, then silence the sparse taste readout for that decision. Select a grazer with some lessons to see how the last credited bite overlaps the present pattern.
 
-New combined ponds use the sparse layer alongside the deep network, GRU, state-space memory, sensory attention and earlier learning systems. An existing save stays on its original controller until you choose **Add the sparse layer**. In Experiment you can also choose the original v32 policy, clock pair alone, all six timing signals alone, sparse learning without the new timing signals, or prediction only with v32 steering.
+New combined ponds use the sparse layer alongside the deep network, GRU, state-space memory, sensory attention and earlier learning systems. To upgrade an older column to v33 alone, open Sparse brain and choose **Add the sparse layer**. In Experiment you can also choose the original v32 policy, clock pair alone, all six timing signals alone, sparse learning without the new timing signals, or prediction only with v32 steering.
 
 ### Which cells learn?
 

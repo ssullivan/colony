@@ -1,0 +1,105 @@
+'use strict'
+
+const TastingView=(()=>{
+ const $=id=>document.getElementById(id),M=Tasting
+ // Observer data only. Regenerate with tasting-probe.cjs and check
+ // against the recorded encounters with tasting-report.cjs.
+ const observed=[[0,266],[19,688],[226,710],[490,579],[316,323]]
+ const signed=v=>(v>0?'+':'')+v.toFixed(2)
+ const decision=spit=>spit?'Spit out':'Swallow'
+ let c,event
+ function preview(b){
+  const m=c.mouth
+  const {prior,hunger}=event||{prior:0,hunger:c.body.hunger}
+  const {score,threshold,spit}=M.decide(prior,hunger,m.bins,b)
+  const reflex=.75*(1-.5*b)+.25*prior<threshold
+  $('test34').textContent='Current mind · bitterness '+b+' / 4'
+  $('verdict34').textContent=decision(spit)
+  $('verdict34').style.color=spit?'#ffc18f':'#98f1ba'
+  $('reflex34').textContent='Starting reflex · '+decision(reflex).toLowerCase()
+  for(const button of $('scale34').children)button.setAttribute('aria-pressed',+button.value===b)
+  for(const [i,row] of Array.from($('risk34').children).entries())row.classList.toggle('chosen',i===b)
+  const n=m.bins[b].n
+  $('reason34').textContent='Hunger '+Math.round(100*hunger)+'% · acceptance score '+signed(score)+
+   (spit?' falls below ':' reaches ')+'the threshold of '+signed(threshold)+'. '+
+   (n?'This taste has received '+n.toFixed(2)+' bites’ worth of feedback.':'No feedback for this taste yet.')
+ }
+ function choose(i){
+  const m=c.mouth
+  event=m.log[i]
+  const k=event?.kind??0
+  const g=$('food34').getContext('2d')
+  g.clearRect(0,0,300,200)
+  Forage.paint(g,k,150,100,21,.43,true)
+  $('food34').setAttribute('aria-label',Digestion.names[k])
+  $('story34').textContent=event?Digestion.names[k]+' · '+(c.age-event.age)+' ticks ago. '+
+   'Bitterness '+event.b+'/4. This grazer '+(event.spit?'spat it out.':'swallowed it.')+
+   (event.reflex!==event.spit?' Learning reversed the starting reflex.':''):
+   'This grazer has yet to sample food. Try an unfamiliar plankton meal with a neutral forecast.'
+  $('instruction34').textContent=event?'Replay with today’s brain and the hunger and forecast from that moment. Change the bitterness below.':
+   'Try a taste in a paused copy. The pond stays unchanged.'
+  for(const el of $('recent34').children)el.setAttribute('aria-pressed',+el.value===i)
+  preview(event?.b??2)
+ }
+ function show(){
+  c=p.cells.find(o=>o.id===+$('fish34').value)
+  if(!c)return
+  const m=c.mouth,r=m.lesson
+  $('recent34').replaceChildren()
+  m.log.forEach((e,i)=>{
+   const el=document.createElement('button')
+   el.value=i
+   el.textContent=Digestion.names[e.kind]+' · '+(c.age-e.age)+'t'
+   el.onclick=()=>choose(i)
+   $('recent34').append(el)
+  })
+  $('lesson34').textContent=p.tasting.mode==='reflex'?'The fixed reflex keeps its original response to bitterness. Other networks can still learn.':
+   r?'Last lesson · '+(r.signal<0?'Nausea':'Relief')+' arrived '+r.lag+' ticks after a remembered '+Digestion.names[r.kind].toLowerCase()+
+    ' bite. The gut assigned '+Math.round(100*r.share)+'% of that reaction to bitterness '+r.b+'/4.':
+   'Waiting for a digestive reaction to a sampled meal.'
+  choose(0)
+ }
+ function refresh(){
+  const s=p.tasting,fish=p.cells.filter(o=>!o.hunter)
+  const ready=s&&fish.length&&p.memory&&p.reinforce&&p.context&&p.weather.diet
+  $('live34').hidden=!ready;$('old34').hidden=!!ready
+  $('add34').hidden=!p.column||!!s
+  $('msg34').textContent=!p.column?'Start a water column to try contact tasting.':!s?
+   'Add tasting to both basins. Residents keep their memories. Earlier columns also gain the intervening systems.'+
+    (p.fly&&p.fly.mode!=='full'?' This also turns on both timing and sparse learning.':''):
+   !fish.length?'There are no grazers in this basin. Try the other side.':'Turn on Memory, Reward and Local tastes to use contact tasting.'
+  if(!ready)return
+  $('counts34').textContent=M.names[s.mode]+' · '+s.samples+' tests costing '+(s.samples*M.fee).toFixed(1)+' energy. '+
+   s.spit+' spat out, '+(s.samples-s.spit)+' swallowed after testing and '+s.skip+' swallowed on trust. '+
+   s.flips+' decisions differed from the starting reflex at the same hunger and forecast.'
+  const menu=$('fish34')
+  menu.replaceChildren()
+  const rank=o=>10*Number(o.mouth.log.some(e=>e.spit!==e.reflex))+o.mouth.log.length
+  for(const o of fish.sort((a,b)=>rank(b)-rank(a)))menu.add(new Option('Grazer #'+o.id,o.id))
+  if(fish.includes(selected))menu.value=selected.id
+  show()
+ }
+ function start(refreshAll){
+  for(let i=0;i<=4;i++){
+   const el=document.createElement('button')
+   const [harm,total]=observed[i]
+   const row=document.createElement('div'),label=document.createElement('b'),meter=document.createElement('div'),count=document.createElement('span')
+   label.textContent=i+'/4'
+   meter.style.setProperty('--harm',100*harm/total+'%')
+   count.textContent=harm+' of '+total
+   row.append(label,meter,count)
+   $('risk34').append(row)
+   el.value=i;el.textContent=i
+   el.onclick=()=>preview(i)
+   $('scale34').append(el)
+  }
+  $('fish34').onchange=show
+  $('add34').onclick=()=>{
+   configureColumn('combined')
+   for(const basin of strait.basins)basin.fly.mode='full'
+   sync();refreshAll();update();render();save()
+  }
+  $('follow34').onclick=()=>PassageView.visit(strait.focus,c)
+ }
+ return {start,refresh}
+})()

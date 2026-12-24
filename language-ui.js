@@ -23,6 +23,7 @@ const LanguageView=(()=>{
   $('memory21').textContent=details(c)
   SocialView.inspect(c,a)
   $('inspect23').hidden=!c.body
+  $('inspect34').hidden=!c.mouth||c.hunter
   $('inspect33').hidden=!c.fly
   $('inspect32').hidden=!c.imagine?.trust
   $('inspect31').hidden=!c.imagine
@@ -139,7 +140,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='33 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='34 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l
@@ -180,9 +181,11 @@ const LanguageView=(()=>{
   ImaginationView.refresh()
   ForesightView.refresh()
   FanoutView.refresh()
+  TastingView.refresh()
  }
  function tab(id){
-  $('intro21').hidden=id==='fly33'||id==='trust32'||id==='imagine31'||id==='return30'||id==='smell29'||id==='taste28'||id==='choice27'||id==='flow26'||id==='tides25'||id==='places24'||id==='sea23'||id==='social22'
+  $('labSelect34').value=id
+  $('intro21').hidden=id==='mouth34'||id==='fly33'||id==='trust32'||id==='imagine31'||id==='return30'||id==='smell29'||id==='taste28'||id==='choice27'||id==='flow26'||id==='tides25'||id==='places24'||id==='sea23'||id==='social22'
   for(const button of document.querySelectorAll('[data-page]')){
    const current=button.dataset.page===id
    button.setAttribute('aria-pressed',current)
@@ -204,9 +207,18 @@ const LanguageView=(()=>{
    else p.language[key][kind]=e.target.checked
    sync();refresh();render();save()
   }
-  for(const button of document.querySelectorAll('[data-page]'))button.onclick=()=>tab(button.dataset.page)
+  for(const button of document.querySelectorAll('[data-page]')){
+   button.onclick=()=>tab(button.dataset.page)
+   $('labSelect34').add(new Option(button.textContent,button.dataset.page))
+  }
+  $('labSelect34').onchange=e=>tab(e.target.value)
+  const links={mouthLink:'mouth34',flyLink:'fly33',trustLink:'trust32',mindLink:'imagine31',
+   returnLink:'return30',smellLink:'smell29',tasteLink:'taste28',choiceLink:'choice27',flowLink:'flow26',
+   tideLink:'tides25',placeLink:'places24',seaLink:'sea23',socialLink:'social22'}
   for(const button of document.querySelectorAll('.listen21'))button.onclick=()=>{
-   refresh();tab(button.classList.contains('flyLink')?'fly33':button.classList.contains('trustLink')?'trust32':button.classList.contains('mindLink')?'imagine31':button.classList.contains('returnLink')?'return30':button.classList.contains('smellLink')?'smell29':button.classList.contains('tasteLink')?'taste28':button.classList.contains('choiceLink')?'choice27':button.classList.contains('flowLink')?'flow26':button.classList.contains('tideLink')?'tides25':button.classList.contains('placeLink')?'places24':button.classList.contains('seaLink')?'sea23':button.classList.contains('socialLink')?'social22':button.closest('#mind21')?'receiver21':'activity21')
+   const link=Object.keys(links).find(name=>button.classList.contains(name))
+   refresh()
+   tab(links[link]??(button.closest('#mind21')?'receiver21':'activity21'))
    $('languageLab').showModal();$('languageLab').scrollTop=0
   }
   const selector=$('compare21'),rows=$('rows21')
@@ -232,6 +244,7 @@ const LanguageView=(()=>{
   for(const id of ['animal21','sample21','bearing21'])$(id).onchange=receiver
   $('enable21').onclick=()=>{L.enable(p);refresh();sync();render();save()}
   $('upgrade21').onclick=()=>{configureColumn('v24');refresh();sync();render();save()}
+  TastingView.start(refresh)
   FanoutView.start(refresh)
   ForesightView.start(refresh,tab)
   ImaginationView.start(refresh)
@@ -247,7 +260,7 @@ const LanguageView=(()=>{
   $('add23').onclick=$('upgrade21').onclick
   SocialView.start()
   $('add22').onclick=$('upgrade21').onclick
-  const page={'#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
+  const page={'#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
   if(page){
    refresh();tab(page);$('languageLab').showModal()
   }

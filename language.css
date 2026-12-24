@@ -413,3 +413,30 @@
  #cellKey33{gap:8px;font-size:12px}
  #fly33 table{font-size:13px}
 }
+
+#tray34{display:flex;align-items:center;border-radius:16px;padding:12px;gap:16px;background:radial-gradient(ellipse at left,#134552,#051c27 76%)}
+#food34{width:32%;max-width:210px;min-width:0}
+#tray34 strong{display:block;font:normal clamp(26px,5vw,44px)/1.3 Georgia;letter-spacing:-.035em;margin:3px 0}
+#tray34 span,#ends34{font:14px/1.4 Arial;color:#bfdbdc}
+#tray34 small{letter-spacing:.04em;font:12px/1.4 Arial;text-transform:uppercase}
+#scale34{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#languageLab #scale34 button{font:bold 17px Arial;padding:11px 0;border-radius:10px}
+#ends34{margin-top:6px;justify-content:space-between}
+#recent34{display:flex;gap:6px;flex-wrap:wrap}
+#languageLab #recent34 button{font-size:13px;padding:8px 10px}
+#languageLab #mouth34 button[aria-pressed=true]:hover{background:#e5ffed;color:#083744}
+#follow34{margin-bottom:12px}
+@media(max-width:500px){
+ #tray34{gap:6px;padding:14px 6px}
+ #tray34 span,#ends34{font-size:12px}
+ #tray34 small{font-size:10px}
+}
+#labSelect34{display:none}
+@media(max-width:600px){
+ #languageLab .tabs21{display:none}
+ #languageLab #labSelect34{display:block;width:100%;margin:16px 0 8px;background-color:#c6f5db;color:#10373b}
+}
+#risk34>div{display:grid;grid-template-columns:35px 1fr 90px;align-items:center;gap:6px;font:14px/1.6 Arial;padding:5px;border-radius:6px}
+#risk34 .chosen{background:#235066;outline:1px solid #97dcca}
+#risk34 span{text-align:right;font-variant-numeric:tabular-nums}
+#risk34 div div{height:8px;border-radius:6px;background:linear-gradient(to right,#ffb78b var(--harm),#37606a var(--harm))}
