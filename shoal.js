@@ -17,8 +17,22 @@ const Shoal=(()=>{
   return {genes,x:Array(6).fill(0),w:Array(6).fill(0),bias:-3,queue:[],alarm:0,risk:0,
    rate:.05,lessons:0,positives:0,caution:0}
  }
+ // A silver keeps its own history of how often a hunter reappeared.
+ // Index 4 means never seen, including a fish just born.
+ const gapIndex=gap=>gap==null?4:gap<=3?0:gap<=12?1:gap<=48?2:3
+ const modes=['learn','mute','rate','pooled','elapsed']
+ function forecast(m,mode){
+  if(mode==='rate')return m.rate
+  if(mode==='pooled')return m.pooled
+  if(mode==='elapsed')return m.elapsed
+  return m.risk
+ }
  function predict(m,s,signals){
   const danger=signals[0]>0
+  // Start this extra memory empty on a v55.1 save. Preserve pending
+  // lessons exactly, without assigning them to an invented age bin.
+  m.windows??=Array.from({length:5},()=>({n:0,hits:0}))
+  m.gap=danger?0:m.gap==null?null:m.gap+1
   m.alarm=danger?horizon:Math.max(0,m.alarm-1)
   if(m.queue.length===horizon){
    const past=m.queue.shift()
@@ -28,6 +42,16 @@ const Shoal=(()=>{
     const y=+(m.alarm>0),delta=y-past.risk
     m.lessons++;m.positives+=y
     s.lessons++;s.positives+=y;s.error+=delta*delta;s.reference+=(y-past.rate)**2
+    if(past.slot!=null){
+     const w=m.windows[past.slot]
+     w.n++;w.hits+=y
+     const scores=s.scores??={n:0,hits:0,net:0,rate:0,pooled:0,elapsed:0}
+     scores.n++;scores.hits+=y
+     scores.net+=delta*delta
+     scores.rate+=(y-past.rate)**2
+     scores.pooled+=(y-past.pooled)**2
+     scores.elapsed+=(y-past.elapsed)**2
+    }
     m.rate+=.03*(y-m.rate)
     m.bias=clamp(m.bias+.085*delta,6)
     for(let i=0;i<6;i++)m.w[i]=clamp(.999*m.w[i]+.10*delta*past.x[i],3)
@@ -44,10 +68,15 @@ const Shoal=(()=>{
    return next
   })
   m.risk=1/(1+Math.exp(-value))
-  m.queue.push(danger?null:{x:m.x,risk:m.risk,rate:m.rate})
+  const slot=gapIndex(m.gap),w=m.windows[slot]
+  // The lifetime estimate has a 5% prior. Sparse windows borrow
+  // eight observations at the fish's own lifetime estimate.
+  m.pooled=(1+m.positives)/(20+m.lessons)
+  m.elapsed=(w.hits+8*m.pooled)/(w.n+8)
+  m.queue.push(danger?null:{x:m.x,risk:m.risk,rate:m.rate,slot,pooled:m.pooled,elapsed:m.elapsed})
   // Reflexes keep priority during a sighting. A high forecast favours
   // holding near the school or cover over chasing a visible copepod.
-  m.caution=danger||s.mode==='mute'?0:Math.max(0,Math.min(1,(m.risk-.1)*3))
+  m.caution=danger||s.mode==='mute'?0:Math.max(0,Math.min(1,(forecast(m,s.mode)-.1)*3))
   return m.caution
  }
  function hatch(s,at,e,a){
@@ -58,7 +87,7 @@ const Shoal=(()=>{
  }
  function seed(p,web,mode){
   const s=p.web.shoal={fish:[],founders:0,births:0,deaths:0,eaten:0,bites:0,grouped:0,ticks:0}
-  if(mode==='learn'||mode==='mute')Object.assign(s,{mode,seed:p.sea.state,lessons:0,positives:0,error:0,reference:0,hesitations:0})
+  if(modes.includes(mode))Object.assign(s,{mode,seed:p.sea.state,lessons:0,positives:0,error:0,reference:0,hesitations:0})
   p.web.pods.silver=0
   for(let i=p.food.length-1;i>=0&&s.founders<6;i--){
    const f=p.food[i]
@@ -164,6 +193,6 @@ const Shoal=(()=>{
   web.debris(p,c,c.e-gain,'carcasses')
   return gain
  }
- return {seed,step,take,brain,predict,horizon,fee}
+ return {seed,step,take,brain,predict,horizon,fee,gapIndex,forecast,modes}
 })()
 if(typeof module!=='undefined')module.exports=Shoal

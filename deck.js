@@ -128,7 +128,7 @@ function setupDeck(){
   if(selected){
    const {x,y}=pose.project(selected)
    $('lock').style.left=x+'px';$('lock').style.top=y+'px'
-   $('lock').textContent='#'+selected.id+' · '+Math.round(selected.z)+' m'
+   $('lock').textContent='#'+selected.id+' · '+Math.round(selected.z)+' m'+(selected.nest?.load!=null?' · Carrying a shell':'')
   }
  }
  function details(c,a){
@@ -141,7 +141,7 @@ function setupDeck(){
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
     '<div class="row"><span>Hunger</span><b id="appetite"></b></div>'+
     '<div class="row"><span>Axial thrust</span><b id="forwardValue"></b></div>'+
-    '<p id="attitude35"></p><p id="ache38"></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
+    '<p id="work56" hidden></p><p id="attitude35"></p><p id="ache38"></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
     '<p id="breathing23"></p><div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
     '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
@@ -162,6 +162,9 @@ function setupDeck(){
   }
   $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
   $('temp').textContent=column.temperature(c).toFixed(1)+' °C'
+  const m=c.nest
+  $('work56').hidden=!m||c.hunter
+  if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
   $('airValue').textContent=$('airBar').style.width=percent(c.air)
   $('appetite').textContent=percent(a.inputs[5])
   $('breathing23').hidden=!c.body

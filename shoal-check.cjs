@@ -85,3 +85,40 @@ for(let i=0;i<15;i++){P.advance(w);P.advance(next)}
 assert.equal(JSON.stringify(w)===JSON.stringify(next),true)
 assert(w.basins.every(p=>p.web.shoal.lessons>0))
 console.log('Six cells, delayed teaching, muted predictions, inheritance, reach, protection, single capture, ledger and replay passed')
+{
+ // Verify the 12-tick horizon and charge each outcome to the gap at
+ // decision time, even if another hunter is visible when it matures.
+ const m=S.brain(101),s=stats('elapsed'),hist=[]
+ for(let t=0;t<120;t++){
+  const seen=[12,25,27,110].includes(t)
+  S.predict(m,s,[+seen,0,0,0])
+  hist.push({seen,gap:m.gap,estimate:m.elapsed})
+  if(t===12)assert.equal(m.windows[4].hits,1)
+  if(t===25)assert.equal(m.windows[0].hits,1)
+ }
+ const expected=Array.from({length:5},()=>({n:0,hits:0}))
+ let loss=0
+ for(let t=0;t<hist.length-12;t++)if(!hist[t].seen){
+  const x=hist[t],y=+hist.slice(t+1,t+13).some(e=>e.seen)
+  const b=expected[S.gapIndex(x.gap)]
+  b.n++;b.hits+=y;loss+=(x.estimate-y)**2
+ }
+ assert.deepEqual(m.windows,expected)
+ assert.equal(s.scores.elapsed,loss)
+ for(const [gap,k] of [[null,4],[1,0],[3,0],[4,1],[12,1],[13,2],[48,2],[49,3]])assert.equal(S.gapIndex(gap),k)
+ for(const mode of S.modes){
+  const a=S.brain(10),u=stats(mode)
+  for(let t=0;t<300;t++){
+   const danger=+(t%20===0)
+   const caution=S.predict(a,u,[danger,.5,.1,0])
+   const r=({learn:a.risk,rate:a.rate,pooled:a.pooled,elapsed:a.elapsed,mute:0})[mode]
+   assert.equal(caution,danger?0:Math.max(0,Math.min(1,(r-.1)*3)))
+  }
+ }
+ // A previous save has pending neural predictions and no elapsed history.
+ const v=stats('learn'),old=S.brain(2)
+ old.queue=Array.from({length:12},()=>({x:old.x,risk:.3,rate:.05}))
+ for(let t=0;t<13;t++)S.predict(old,v,[0,0,0,0])
+ assert.equal(v.lessons,13);assert.equal(v.scores.n,1)
+ console.log('Return times, forecast alignment, old saves and equal caution rules passed')
+}

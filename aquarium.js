@@ -565,6 +565,36 @@ function makeAquarium(canvas){
  const seabed=upload(bed)
  const scene=upload(fixed),specks=upload(dust),tips=upload(flora),dynamic=gl.createBuffer()
  const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
+ // A ridged valve, hinged at the narrow end. Held shells use the same
+ // body transform as the mouth, including the phone scale correction.
+ function valve(point,placed){
+  const tint=placed?[.67,1,.84]:[1,.76,.43]
+  const hinge=point(-2.7,0,.3),top=point(.5,0,-2)
+  let prev=point(-1,-3.25,0)
+  for(let j=1;j<=10;j++){
+   const a=j*Math.PI/10,next=point(-1+4.3*Math.sin(a),-3.25*Math.cos(a),j%2?-.65:0)
+   tri(moving,top,prev,next,tint,j%2?1.16:.83)
+   tri(moving,hinge,next,prev,tint,.66)
+   if(j===1||j===10)tri(moving,top,hinge,j===1?prev:next,tint,.9)
+   prev=next
+  }
+ }
+ function shelves(pool){
+  for(const b of pool.nests.sites){
+   const active=b.until>pool.t,tint=active?[.49,1,.78]:[.16,.55,.48]
+   const edge=(i,r)=>[b.x+r*Math.cos(i*TAU/24),b.y+r*Math.sin(i*TAU/24),b.z*3+2+Math.cos(i*Math.PI)]
+   for(let j=0;j<24;j++){
+    const u=edge(j,14),v=edge(j,16),w=edge(j+1,14)
+    tri(moving,u,v,w,tint,.85);tri(moving,w,v,edge(j+1,16),tint)
+    if(active&&j%3===0)vertex(glows,u,[.12,.48,.27],24)
+   }
+  }
+  for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
+   const a=2.4*j,u=Math.cos(a),v=Math.sin(a)
+   valve((x,y,z)=>[o.x+x*u-y*v,o.y+x*v+y*u,o.z*3+z],o.bed!=null)
+   vertex(pts,[o.x,o.y,o.z*3-1.5],o.bed==null?[1,.83,.51]:[.72,1,.88],3.8)
+  }
+ }
  function fish(c,p,chosen,pose){
   const hunter=p.predation&&c.hunter,g=p.predation&&c.arms
   const style=hunter?g.style:-1
@@ -602,6 +632,7 @@ function makeAquarium(canvas){
    const a=kx*(x*R[0]+y*R[1]),b=ky*(x*B[0]+y*B[1]+z*B[2])
    return [c.x+size*(x+a*R[0]+b*B[0]),c.y+size*(y+a*R[1]+b*B[1]),c.z*3+size*(z+b*B[2])]
   }
+  if(c.nest?.load!=null)valve((x,y,z)=>pt(13+x,y,z),false)
   // Narrow edges have a stable thickness even when viewed end-on.
   function ray(from,to,width,col){
    const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2]
@@ -911,6 +942,7 @@ function makeAquarium(canvas){
      tri(moving,[x,y,high],edge(j),edge(j+1),col,.72+.22*Math.cos(j*.78))
     }
    }
+   if(pool.nests)shelves(pool)
    // At high magnification, avoid tessellating offscreen residents.
    const margin=85*scale/ratio
    for(const c of pool.cells)if(c!==selected){
@@ -1082,6 +1114,20 @@ function simpleAquarium(canvas){
     haze.addColorStop(1,'rgba('+rgb+',0)')
     g.fillStyle=haze;g.fillRect(pt.x-r,pt.y-r,2*r,2*r)
    })
+   if(pool.nests){
+    for(const b of pool.nests.sites){
+     g.beginPath()
+     for(let j=0;j<=24;j++){
+      const pt=pose.project({x:b.x+15*Math.cos(j*TAU/24),y:b.y+15*Math.sin(j*TAU/24),z:b.z})
+      g.lineTo(pt.x,pt.y)
+     }
+     g.strokeStyle=b.until>pool.t?'#8fffd2':'#468e85';g.lineWidth=1.8;g.stroke()
+    }
+    for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
+     const pt=pose.project(o)
+     NestView.shell(g,pt.x,pt.y,j*2.4,Math.max(2,3.3*pose.sx),o.bed!=null?'#c2f9de':'#ffcf90')
+    }
+   }
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project)
    for(const f of pool.food)if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
     const pos=pose.project(f)
@@ -1157,6 +1203,7 @@ function simpleAquarium(canvas){
     Forage.jet(c,(x,y,z,r)=>{g.beginPath();g.arc(x,z,.56*r,0,TAU);g.fill()})
     g.fillStyle='#0a3240'
    }
+   if(c.nest?.load!=null)NestView.shell(g,12,0,1.57,3.6,'#ffcf90')
    if(c.body||pool.relearning){
     const open=mouthOpening(c,pool.relearning?Forage.gape(c):0)
     g.beginPath();g.moveTo(7,.7);g.lineTo(10,-.5*open);g.lineTo(10,.5+2*open);g.fill()

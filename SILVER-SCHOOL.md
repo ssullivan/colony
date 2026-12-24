@@ -57,3 +57,24 @@ node shoal-report.cjs /tmp/colony-silvers
 ```
 
 With Playwright and Chromium installed, run `node web-browser.cjs` to exercise the setup, live inspector, save and reload, and both renderers.
+
+## Remembering the last sighting · v56
+
+Every learning silver now compares four predictions on the same experiences. A new option lets each one steer. The original six-cell mode and forecast-muted control remain available. All five modes pay the same cost and run all four predictions. Reflex-only schools remain separate.
+
+* **Six cells** uses the recurrent readout described above.
+* **Recent rate** gives each newly resolved outcome 3% weight.
+* **Lifetime rate** starts with one positive in 20 virtual observations.
+* **Time since sighting** separates forecasts made 1–3, 4–12, 13–48 or more than 48 ticks after a sighting. Never having seen a hunter has its own history. Sparse groups borrow eight observations at the fish’s lifetime rate. Each lesson updates the group recorded when the prediction was made.
+
+The 12 new seas use seeds `returning-tide-0` through `returning-tide-11`. On the 433,376 completed predictions from the muted schools the recent rate scored 0.02123, time since sighting 0.02168, the six cells 0.02343 and the lifetime rate 0.02579. These use mean squared probability error. Time since sighting beat the network by 0.00184 on average across paired seas (95% t interval 0.00055 to 0.00313). Its difference from the recent rate was uncertain (0.00048, interval −0.00030 to +0.00127).
+
+| Steering source | Founders alive out of 216 at 1,500 ticks | Young reaching 180 ticks | Cautious pursuit strokes |
+| --- | ---: | ---: | ---: |
+| Six cells | 111 | 206 | 2,179 |
+| Muted | 116 | 214 | 0 |
+| Recent rate | 110 | 207 | 2,786 |
+| Lifetime rate | 115 | 206 | 5,368 |
+| Time since sighting | 114 | 206 | 1,785 |
+
+We found no clear benefit to founder survival or offspring reaching adulthood. Use `node silver-report.cjs` to check the [archive](silver-results.json). To regenerate, run `node silver-study.cjs /tmp/returning-tide 4` followed by `node silver-report.cjs /tmp/returning-tide`. The runner requires a new directory.

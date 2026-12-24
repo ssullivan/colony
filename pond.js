@@ -12,6 +12,7 @@ const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const nesting=typeof module==='undefined'?(typeof Nests==='undefined'?null:Nests):require('./nests')
 const foodWeb=typeof module==='undefined'?(typeof FoodWeb==='undefined'?null:FoodWeb):require('./food-web')
 const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
 const bodySense=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
@@ -343,7 +344,9 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting&&!fry){
   const prey=p.web?.shoal?p.cells.concat(p.web.shoal.fish):p.cells
-  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
+  const eligible=p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible
+  const filter=p.nests?(h,v)=>eligible(h,v)&&!nesting.cover(p,v):eligible
+  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,filter,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
   if(index>=0&&!c.digest&&!full)victim=prey[index]
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,fry?plankton:null,targets,p.attention,memory,
@@ -428,6 +431,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
  if(p.shadows)silhouettes.plan(p,c,action,range)
+ if(p.nests)nesting.plan(p,c,action,danger?.[0])
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
@@ -499,6 +503,7 @@ function step(p){
  if(p.orchard)orchards.tick(p)
  if(p.sea)sea.tick(p)
  if(p.silt)sediment.tick(p)
+ if(p.nests)nesting.tick(p)
  if(p.plumes)plumes.tick(p)
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food){
@@ -560,6 +565,7 @@ function step(p){
   if(c.digest)c.digest--
   if(action.withdraw)c.pain.withdrawals++
   if(p.pursuit)pursuit.commit(p,c,action)
+  if(p.nests)nesting.commit(p,c,action)
   if(p.tasting)tasting.contact(p,c,action)
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
@@ -597,6 +603,7 @@ function step(p){
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   if(p.warning)c.warning.touch.fill(0)
   move(c,action,p)
+  if(p.nests)nesting.follow(p,c)
   if(p.anemones)polyps.contact(p,c,action)
   if(p.warning)warningSense.commit(p,c,action)
   if(c.groundVisits)grounds.track(p,c)
@@ -628,6 +635,7 @@ function step(p){
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
    if(p.curiosity)p.curiosity.missed+=c.curiosity.pending.length
    if(p.personal)personalModel.lost(p,c)
+   if(p.nests)nesting.leave(p,c)
    if(p.web)foodWeb.carcass(p,c)
    action.dead=true
    p.cells.splice(i,1)
@@ -679,6 +687,7 @@ function step(p){
   if(p.curiosity)curiosityModel.hatch(p,child,c)
   if(p.personal)personalModel.hatch(child,p.personal.style)
   if(p.pursuit)pursuit.hatch(child)
+  if(p.nests)child.nest=nesting.mind()
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -717,7 +726,7 @@ function step(p){
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
  for(const [hunter,prey] of attacks){
   const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
-  if(i<0||!p.cells.includes(hunter)||sheltered(prey))continue
+  if(i<0||!p.cells.includes(hunter)||sheltered(prey)||p.nests&&nesting.cover(p,prey))continue
   if(p.race&&!nurseryPrey(hunter,prey,p.nursery?.guard))continue
   if(p.race&&!prey.silver&&arms.defend(p,hunter,prey)){
    if(p.pain)nociception.defend(hunter,prey)
@@ -725,6 +734,7 @@ function step(p){
   }
   if(p.race)p.race.kills[hunter.arms.style]++
   if(!prey.silver){
+   if(p.nests)nesting.leave(p,prey)
    p.cells.splice(i,1)
    if(p.curiosity)p.curiosity.missed+=prey.curiosity.pending.length
    if(p.personal)personalModel.lost(p,prey)

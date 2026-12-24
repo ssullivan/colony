@@ -64,8 +64,14 @@ async function check(browser,canvas){
  assert(await page.evaluate(()=>$('restart').scrollWidth<=$('restart').clientWidth+1))
  await page.selectOption('#life38','standard')
  assert(!await page.isVisible('#terms53'))
- await click('cancel')
- assert(original===await snapshot(),'cancel changed the school')
+ // Closing the dialog resumes the clock. Capture the cancellation in
+ // the click's own turn, before any legitimate simulation step.
+ const cancelled=await page.evaluate(()=>{
+  $('cancel').click()
+  if($('restart').open)throw Error('Setup is still open')
+  return JSON.stringify(strait)
+ })
+ assert(original===cancelled,'cancel changed the school')
  await page.click('.webLink:visible')
  await page.click('#prior53')
  await click('start53')

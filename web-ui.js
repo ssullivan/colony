@@ -143,9 +143,13 @@ const WebView=(()=>{
    strip.append(cell)
   }
   strip.setAttribute('aria-label','Cell activity '+m.x.map(x=>x.toFixed(2)).join(', '))
+  const rule={learn:'Six cells',rate:'Recent rate',pooled:'Lifetime rate',elapsed:'Time since sighting',mute:'Muted'}
+  const pct=x=>Math.round(100*x)+'%'
+  $('compare56').textContent=!m.windows||m.gap===0?'':(m.gap==null?'No sighting yet. ':'Last seen '+m.gap+' ticks ago. ')+
+   'Six cells '+pct(m.risk)+' · Recent rate '+pct(m.rate)+' · Lifetime rate '+pct(m.pooled)+' · Time since sighting '+pct(m.elapsed)+'.'
   $('risk55').textContent='Silver '+(-c.id)+' · Age '+c.age+' ticks · '+m.lessons+' lessons. '+
    (c.age===0?'Waiting for the first stroke.':m.alarm===Shoal.horizon?'A hunter is visible. Escape comes first.':
-    'Forecast '+Math.round(100*m.risk)+'% risk. '+(s.mode==='mute'?'The forecast is muted.':m.caution?'Holding back if food appears.':'No extra caution.'))+
+    rule[s.mode]+' · '+pct(Shoal.forecast(m,s.mode))+' risk. '+(s.mode==='mute'?'The forecast is muted.':m.caution?'Holding back if food appears.':'No extra caution.'))+
    ' Green shows positive activity, amber negative.'
  }
  function ledger(){

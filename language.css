@@ -888,3 +888,27 @@
 #cells55{display:flex;gap:8px;margin:8px 0}
 #cells55 span{height:19px;flex:1;border-radius:8px}
 #tinyBrain55 h4{font:18px Georgia;margin:10px 0 4px}
+#question .webLink{background:#08273b99;color:#e2fff8}
+#question .webLink:hover{background:#175461}
+#trial56,#live56{border:1px solid #41666c;border-radius:18px;background:#09232e;padding:15px;margin-bottom:14px}
+#trial56{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+#nestTank56{width:100%;display:block;border-radius:13px}
+#trial56 .row{margin:12px 0;gap:6px}
+#trial56 b{color:#b2f6d5;font:19px Georgia}
+#placed56{color:#ffda9f;font:14px Arial}
+#tick56{min-width:90px;flex:1;margin:0;accent-color:#95efcb;cursor:pointer}
+#trial56 label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+#trial56 select{padding:8px 10px;max-width:58%}
+#trace56{position:relative;height:9px;border-radius:6px;background:#244b57;margin:22px 1px 8px}
+#trace56 span{display:block;height:100%;background:#82e7be;border-radius:6px}
+#trace56 i{position:absolute;top:-4px;width:2px;height:17px;background:white}
+#trial56 #memory56{font:12px Arial;letter-spacing:0;text-transform:none}
+#trial56 #result56{color:#ffdeae;margin:10px 0 0}
+#log56{padding:0;list-style:none;font:14px/1.65 Arial;color:#cde3e0}
+#nest56 summary{color:#b9e6dc;cursor:pointer}
+@media(max-width:690px){
+ #trial56{grid-template-columns:1fr;gap:2px;padding:10px}
+ #trial56 b{font-size:17px}
+ #trial56 select,#trial56 label{font-size:13px}
+ #question .listen21{padding:10px 14px;font-size:14px}
+}

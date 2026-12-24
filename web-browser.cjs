@@ -84,8 +84,14 @@ async function check(browser,canvas){
  if(url.startsWith('http'))assert.equal(await page.inputValue('#newseed'),'longwater-4')
  await page.selectOption('#webRule54','draw')
  assert(!await page.isVisible('#webNote54'))
- await click('cancel')
- assert(initial===await snapshot())
+ // Closing the dialog resumes the clock. Capture the cancellation in
+ // the click's own turn, before any legitimate simulation step.
+ const cancelled=await page.evaluate(()=>{
+  $('cancel').click()
+  if($('restart').open)throw Error('Setup is still open')
+  return JSON.stringify(strait)
+ })
+ assert(initial===cancelled)
  await page.click('.webLink:visible')
  await click('spawn55')
  assert.equal(await page.inputValue('#webRule54'),'pods')
@@ -179,6 +185,19 @@ async function check(browser,canvas){
  assert(silverSave===await snapshot())
  await click('start54')
  assert.equal(await page.inputValue('#webRule54'),'learn')
+ for(const mode of ['elapsed','rate','pooled']){
+  await page.selectOption('#webRule54',mode)
+  await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+  assert(await page.evaluate(m=>{
+   for(let t=0;t<15;t++)Passage.advance(strait)
+   return strait.basins.every(b=>b.web.shoal.mode===m&&b.web.shoal.scores.n>0)
+  },mode))
+  await page.click('.webLink:visible')
+  assert.match(await read('compare56'),/Time since sighting|^$/)
+  assert(!/NaN|undefined/.test(await read('risk55')))
+  await click('start54')
+  assert.equal(await page.inputValue('#webRule54'),mode)
+ }
  await page.selectOption('#webRule54','shoal')
  await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
  assert(await page.evaluate(()=>strait.basins.every(b=>b.web.shoal.fish.every(c=>!c.mind))))

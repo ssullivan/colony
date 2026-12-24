@@ -1,4 +1,4 @@
-# Colony · The First Hunt
+# Colony · The Nest Builders
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,16 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Nest Builders · v56
+
+**[Can a fish count shells?](https://ssullivan.github.io/colony/#nests)** Try four shells, then switch between **Deliveries** and **Time alone**. Each fish practises before it tries a second shelf. Change its swimming speed to see whether it remembers deliveries or relies on time.
+
+Choose **Set up nesting fish** to let grazers carry shells in a three-basin sea. A carrier slows down and cannot feed. Neighbours can add pieces to the same nest. A braced rim protects nearby fish for 150 ticks.
+
+We programmed the pickup and return routine. Fish learn when to brace the rim. Delivery memory got the first attempt right in 288 of 288 controlled cases, versus 188 for the timer. It reduced attempts in open water, with no clear survival benefit. [Methods and results](NESTS.md)
+
+The [silver school](https://ssullivan.github.io/colony/#shoal) can also steer by three new estimates of danger. [Compare four forecasts over 12 fresh seas](SILVER-SCHOOL.md#remembering-the-last-sighting--v56).
 
 ## The silver school · v55.1
 

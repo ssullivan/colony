@@ -128,6 +128,7 @@ const Passage=(()=>{
     const web=(typeof module==='undefined'?FoodWeb:require('./food-web'))
     web.transfer(src,dst,web.animal(c))
    }
+   if(src.nests)(typeof module==='undefined'?Nests:require('./nests')).leave(src,c)
    src.cells.splice(i,1);dst.cells.push(c)
    dst.origins[c.root]??=src.origins[c.root]
    c.x+=exit.x-m.x
