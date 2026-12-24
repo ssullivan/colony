@@ -28,6 +28,7 @@ const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanou
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
 const lateralLine=typeof module==='undefined'?(typeof Lateral==='undefined'?null:Lateral):require('./lateral')
+const silhouettes=typeof module==='undefined'?(typeof Shadows==='undefined'?null:Shadows):require('./shadows')
 const tailTypes=typeof module==='undefined'?(typeof Dialect==='undefined'?null:Dialect):require('./dialect')
 const seasonModel=typeof module==='undefined'?(typeof Turnover==='undefined'?null:Turnover):require('./turnover')
 const polyps=typeof module==='undefined'?(typeof Anemones==='undefined'?null:Anemones):require('./anemones')
@@ -320,6 +321,10 @@ function layer(weights,offset,inputs,count,memory){
 
 function isHunter(_,other){return other.hunter}
 
+// The close alarm is also used in the isolated silhouette experiment.
+function peerSight(p,c,range,inputs,contacts,danger,race){
+ observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race,null,null,p.ledges)
+}
 function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hunting=p.predation&&c.hunter
  const race=p.predation&&p.race
@@ -349,7 +354,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  }
  // In the experiment the peer receptors distinguish nearby hunters.
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
- observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race,null,null,p.ledges)
+ peerSight(p,c,range,inputs,contacts,danger,race)
  let reception
  const listener=p.social&&p.memory?{}:null
  if(listener&&p.outcomes){
@@ -416,6 +421,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
+ if(p.shadows)silhouettes.plan(p,c,action,range)
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
@@ -508,6 +514,7 @@ function step(p){
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
+  if(p.shadows)silhouettes.commit(p,c,action)
   if(p.lateral)lateralLine.commit(p,c,action)
   if(p.curiosity)curiosityModel.commit(p,c,action)
   if(p.personal)personalModel.commit(p,c,action)
@@ -622,6 +629,7 @@ function step(p){
   if(p.relearning)relearning.hatch(p,child,c)
   if(p.imagination)imagination.hatch(p,child,c)
   if(p.fly)fanout.hatch(p,child,c)
+  if(p.shadows)silhouettes.hatch(child)
   if(p.tasting)tasting.hatch(p,child)
   if(p.ledges)world.ledges.hatch(child,c)
   if(p.orchard)orchards.hatch(child)
@@ -743,4 +751,4 @@ function trial(brain,paths,deep,lesion){
  }
  return caught
 }
-if(typeof module!=='undefined')module.exports={calibrate,pond,resetFounders,introduce,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}
+if(typeof module!=='undefined')module.exports={calibrate,pond,resetFounders,introduce,step,setPredation,sheltered,initializeBrains,peerSight,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}

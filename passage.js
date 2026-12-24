@@ -124,6 +124,7 @@ const Passage=(()=>{
    dst.origins[c.root]??=src.origins[c.root]
    c.x+=exit.x-m.x
    c.track=null;c.alarm=null
+   if(c.shadow)c.shadow.frame=c.shadow.pending=null
    if(src.curiosity){src.curiosity.missed+=c.curiosity.pending.length;c.curiosity.pending.length=0}
    if(src.orchard)(typeof module==='undefined'?Orchards:require('./orchards')).migrate(c)
    const memory=c.places

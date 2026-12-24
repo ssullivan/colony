@@ -1,0 +1,106 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const url=process.argv[2]||require('node:url').pathToFileURL(__dirname+'/index.html').href
+async function check(b,canvas){
+ const page=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ page.setDefaultTimeout(90000)
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ if(canvas)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='webgl'?null:get.call(this,kind,...args)}
+ })
+ await page.goto(url+'#shadows')
+ await page.waitForSelector('#pair51 strong')
+ const click=id=>page.click('#'+id)
+ const read=id=>page.innerText('#'+id)
+ const choices=()=>page.locator('#pair51 strong').allTextContents()
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(strait))
+ const before=await snapshot()
+ const split=['Dodge','Stay']
+ assert.deepEqual(await choices(),split)
+ await click('swap51')
+ assert.deepEqual(await choices(),[...split].reverse())
+ await click('erase51')
+ assert.deepEqual(await choices(),['Stay','Stay'])
+ await page.selectOption('#speed51','2')
+ assert.deepEqual(await choices(),['Dodge','Dodge'])
+ await page.selectOption('#speed51','1')
+ await click('erase51')
+ await page.click('#inside51 summary')
+ const code=await read('code51')
+ await page.selectOption('#variant51','similar')
+ assert.notEqual(await read('code51'),code)
+ const values=()=>page.locator('#pair51 span').allTextContents()
+ const early=await values()
+ await page.selectOption('#order51','last')
+ assert.notDeepEqual(await values(),early)
+ await page.selectOption('#order51','first')
+ assert.deepEqual(await values(),early)
+ assert.match(await read('code51'),/of 26 active cells/)
+ await page.selectOption('#fish51',{index:1})
+ assert.equal(await page.inputValue('#mode51'),'watch')
+ if(url.startsWith('http')){
+  await page.click('#study51 summary')
+  assert.equal(await page.locator('#seed51 option').count(),13)
+  assert.equal(await page.locator('#rows51 tr').count(),6)
+  assert.match(await read('rows51'),/72.1%/)
+  await page.selectOption('#measure51','threshold')
+  assert.match(await read('rows51'),/31.1%.*5.8%/)
+  await page.selectOption('#measure51','tank')
+  assert.match(await read('rows51'),/4.*23.*20.*23/)
+  await page.selectOption('#measure51','behavior')
+  assert.match(await read('rows51'),/75.7%/)
+  for(const k of ['forecast','threshold','tank','behavior']){
+   await page.selectOption('#measure51',k)
+   await page.selectOption('#seed51','penumbra-11')
+   assert(!/NaN|undefined|Infinity/.test(await read('study51')))
+  }
+ }
+ for(const width of [320,390,1120]){
+  await page.setViewportSize({width,height:844})
+  assert(await page.evaluate(()=>$('languageLab').scrollWidth<=$('languageLab').clientWidth+1))
+  assert(await page.evaluate(()=>document.querySelector('#pair51 svg').clientWidth>=110))
+ }
+ assert(before===await snapshot(),'tank changed the pond')
+ await page.selectOption('#mode51','learn')
+ await click('apply51')
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.shadows.mode==='learn')))
+ await page.evaluate(()=>{
+  for(let i=0;i<48;i++)Passage.advance(strait)
+  render();save()
+ })
+ await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+ const stored=await snapshot()
+ await page.reload()
+ await page.waitForSelector('#pair51 strong')
+ assert.equal(await page.inputValue('#mode51'),'learn')
+ assert(stored===await snapshot())
+ assert(await page.evaluate(()=>strait.basins.some(b=>b.cells.some(c=>c.shadow?.learned))))
+ await click('prior50')
+ await page.waitForSelector('#twins50 strong')
+ await page.evaluate(()=>{
+  $('languageLab').close();$('reset').click()
+  if($('shadows51').value!=='learn')throw Error('Missing visual rule')
+  $('shadows51').value='motion'
+  $('hold').checked=true;$('newpond').requestSubmit()
+ })
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.shadows.mode==='motion')))
+ await page.click('.shadowLink:visible')
+ assert.equal(await page.inputValue('#mode51'),'motion')
+ await page.selectOption('#mode51','off')
+ await click('apply51')
+ assert(await page.evaluate(()=>strait.basins.every(b=>!b.shadows)))
+ await click('shared51')
+ await page.waitForSelector('#shared50[open]')
+ if(url.startsWith('http'))await page.waitForSelector('#results50')
+ const renderer=await page.getAttribute('#ocean','data-renderer')
+ assert.equal(renderer,canvas?'Canvas':'WebGL')
+ assert.deepEqual(errors,[])
+ console.log(renderer,'silhouette memory, lookalikes, experiment, layout, save, restart and sparse navigation passed')
+ await page.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{await check(b,false);await check(b,true)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

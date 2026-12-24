@@ -71,6 +71,7 @@ function configureColumn(mode,fresh=false){
     Pain.enable(strait,$('pain38').value)
     Pursuit.enable(strait,$('steer38').value)
     Grounds.enable(strait,$('ground39').value)
+    if($('shadows51').value!=='off')Shadows.enable(strait,$('shadows51').value)
     if($('sense46').value!=='off')Lateral.enable(strait,$('sense46').value)
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
     if(p.lateral&&p.anemones?.mode==='faces'&&p.pain.mode==='local')Mirror.enable(strait,$('policy47').value)
@@ -552,6 +553,7 @@ $('reset').onclick=()=>{
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'
+ $('shadows51').value=p.shadows?.mode??'off'
  $('patience50').value=p.anemones?.fins?.patience??'off'
  $('inquiry49').value=p.anemones?.fins?.inquiry??'passive'
  $('tailsRule48').value=p.anemones?.fins?.mode??'off'

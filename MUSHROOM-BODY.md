@@ -4,6 +4,8 @@ A swimmer can update its prediction about amber after a bad reaction without cha
 
 ## Beyond food
 
+[The Approaching Shadow](THE-APPROACHING-SHADOW.md) adds an optional live visual output to the Combined brain. It reuses the same inherited connections on a different 48-element input. A close alarm trains a separate set of weights eight ticks later. [Compare lookalikes](https://ssullivan.github.io/colony/#shadows) to see which cells the two images share and how lesson order affects a dodge.
+
 [Compare 512 and 2,048 cells](https://ssullivan.github.io/colony/#shared) across seven body and social forecasts. The [shared-code pilot](experiments/shared-sparse/README.md) replays each grazer’s observations with several readouts and compares the extra processing cost. The [follow-up](experiments/trust-sparse/README.md) gives each output a learned trust weight on six new seas. Both experiments keep the new readouts out of live steering.
 
 ## What the fly suggests

@@ -48,7 +48,7 @@ const Mushroom=(()=>{
  // Scratch space is overwritten synchronously. No returned code or
  // delayed lesson retains a reference to it.
  const signed=new Float64Array(2*width),top=new Float64Array(winners)
- function predict(m,x){
+ function encode(m,x){
   if(x.length!==width)throw RangeError('Expected 48 mushroom body inputs')
   for(let i=0;i<width;i++){
    const v=x[i]
@@ -69,6 +69,10 @@ const Mushroom=(()=>{
    }
    top[k]=score;code[k]=i
   }
+  return code
+ }
+ function predict(m,x){
+  const code=encode(m,x)
   return {code,risk:[read(m,code,0),read(m,code,1),read(m,code,2)]}
  }
  function read(m,code,kind){
@@ -103,6 +107,6 @@ const Mushroom=(()=>{
   m.samples[kind]+=share
   return before
  }
- return {width,units,fan,winners,kinds,rate,create,links,clear,predict,learn}
+ return {width,units,fan,winners,kinds,rate,create,links,clear,encode,predict,learn}
 })()
 if(typeof module!=='undefined')module.exports=Mushroom

@@ -584,7 +584,7 @@ function makeAquarium(canvas){
   const bend=x=>x<0?Math.sin(phase+x*.12)*(.9+5.6*power)*(x/23)**2:0
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
-  const size=(c.age<180 ? .81:1.03)*(1+.24*c.g[0])*(hunter?1.65+.35*g.power:1)
+  const size=Shadows.scale(c,hunter)
   const scale=Math.max(.87,Math.sqrt(pose.sx*pose.sy))
   // Keep small animals in proportion on narrow displays, while the water
   // column fits the viewport. Only local vertex offsets are corrected.
@@ -751,7 +751,7 @@ function makeAquarium(canvas){
     previous=edge;outer=lip
    }
    if(red>.08)vertex(glows,cheek,[red*.66,.05,.03],12+pump*6)
-   if(!hunter&&Markings.modes[p.anemones?.mode]){
+   if(p.shadows||!hunter&&Markings.modes[p.anemones?.mode]){
     const mark=Markings.pattern(c.id)
     for(let i=0;i<5;i++){
      const r=[6.2,6.6,6.1,5.25,3.8][i]
@@ -766,7 +766,7 @@ function makeAquarium(canvas){
    vertex(pts,eye,hunter?[1,.7,.23]:[.96,1,.76],hunter?-4.24:-3.63)
    if(detail||feeding>.1){
     const accent=mul(belly,1.08)
-    if(hunter||!Markings.modes[p.anemones?.mode])for(let j=0;j<6;j++){
+    if(!p.shadows&&(hunter||!Markings.modes[p.anemones?.mode]))for(let j=0;j<6;j++){
      const x=-2.5-1.92*j,r=6.08-.49*j-.075*j*j
      vertex(pts,pt(x,sign*width*r,-r*.34*girth),accent,.88-j*.061)
     }
@@ -1092,8 +1092,9 @@ function simpleAquarium(canvas){
    g.save();g.translate(x,y);g.rotate(Math.atan2(tip.y-y,tip.x-x))
    g.scale(Math.max(.7,pose.sx),Math.max(.7,pose.sx))
    g.fillStyle=color;g.shadowColor=color;g.shadowBlur=c===selected?24:8
+   if(pool.shadows){const size=Shadows.scale(c,hunter);g.scale(size,size)}
    if(hunter){
-    g.scale(1.75,1.75)
+    if(!pool.shadows)g.scale(1.75,1.75)
     if(c.arms.style===2){
      g.strokeStyle=color;g.lineWidth=1;g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(4,-20,14,-9);g.stroke()
      if(arms.lit(c)){
@@ -1137,7 +1138,7 @@ function simpleAquarium(canvas){
      g.beginPath();g.arc(.8*x,.8*z+.5*y,2+v*3,0,TAU);g.fill()
     })
    }
-   if(!hunter&&Markings.modes[pool.anemones?.mode]){
+   if(pool.shadows||!hunter&&Markings.modes[pool.anemones?.mode]){
     const mark=Markings.pattern(c.id)
     for(let i=0;i<5;i++){
      const color=Markings.colors[Markings.pigment(mark,i)]

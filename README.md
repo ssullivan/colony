@@ -1,4 +1,4 @@
-# Colony · The Patient Grazer
+# Colony · The Approaching Shadow
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Approaching Shadow · v51
+
+[Test the shadows](https://ssullivan.github.io/colony/#shadows). Two harmless swimmers approach at the same apparent speed. A grazer has seen one set of spots before a predator alarm. **Swap memory** to change which pattern it fears. Try **Lookalikes** and reverse the lessons under **Which cells remember?** to see how one encounter can change the response to another.
+
+The Combined brain can reuse its 512-cell taste wiring for an early visual warning. Choose **Learn markings** and **Apply to all basins** to try it in open water. The new sense starts off. Across 12 seas, learning caught **31.1%** of upcoming alarms at the dodge threshold, compared with **20.8%** for motion alone. False alarms fell from **8.0% to 5.8%**. Motion ranked threats better overall, and survival differences remained uncertain. [Read the experiments](THE-APPROACHING-SHADOW.md).
 
 ## The Patient Grazer · v50
 

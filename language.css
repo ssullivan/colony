@@ -744,3 +744,30 @@
  #shared50{padding:12px 9px}
  #fly33 #shared50 table{font-size:12px}
 }
+
+#shadow51 .row{gap:8px;margin:12px 0}
+#pair51{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#pair51 article{text-align:center;font:16px Georgia;padding:13px 0 18px;background:radial-gradient(ellipse at 50% -12%,#286567,transparent 85%),#061f30;border:1px solid #3f6975;border-radius:16px}
+#pair51 svg{display:block;width:100%;max-width:270px;margin:0 auto}
+#pair51 strong{display:block;font:normal clamp(22px,5vw,31px) Georgia;color:var(--tone)}
+#pair51 article>div{position:relative;margin:12px auto;width:77%;background:#28525d;border-radius:6px;height:7px}
+#pair51 article>div:after{content:"";position:absolute;left:15%;top:-4px;height:15px;width:2px;background:white}
+#pair51 b{display:block;height:100%;background:var(--tone);border-radius:6px}
+#pair51 span,#key51{font:14px Arial;color:#cce9e4}
+#neurons51{display:block;width:100%;background:#051c29;border-radius:14px}
+#key51{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+#key51 span:before{content:"";display:inline-block;margin:0 6px 0 0;width:9px;height:9px;border-radius:50%;background:#79efc4}
+#key51 span:nth-child(2):before{background:#ffb585}
+#key51 span:last-child:before{background:#dab8ff}
+#live51{background:#051e29;border-radius:17px;border:1px solid #386172;padding:0 14px}
+#shadow51 details{border-top:1px solid #365763;padding-top:14px}
+#study51 table{width:100%;text-align:right;color:#c1eddc;border-collapse:collapse;font:14px Arial}
+#study51 :is(td,th){padding:10px 1px;border-bottom:1px solid #365763}
+#study51 :is(td,th):first-child{text-align:left}
+@media(max-width:540px){
+ #languageLab #shadow51 :is(button,select){padding:8px 10px}
+ #languageLab #shadow51 h3{font-size:21px;margin:6px 0}
+ #pair51 article{font-size:14px}
+ #pair51 span,#key51{font-size:12px}
+ #study51 table{font-size:13px}
+}

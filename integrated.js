@@ -33,10 +33,11 @@ const Integrated=(()=>{
   for(const c of p.cells)hatch(p,c)
   return p
  }
+ const hazard=threat=>!!threat&&threat.dist<72
  function plan(p,c,a,threat){
   const t=c.temporal,m=t.mind
   const target=a.targets?.[0],near=!!target&&!a.route&&target.dist<50
-  const sky={on:near,hazard:!!threat&&threat.dist<72,cue:a.inputs[9]}
+  const sky={on:near,hazard:hazard(threat),cue:a.inputs[9]}
   const sun=W.light(p,c)
   // Sleep uses the time lab's body oscillator and wake receptor. An acute
   // threat or low oxygen can interrupt rest even without a food signal.
@@ -82,6 +83,6 @@ const Integrated=(()=>{
   c.e-=fee
   return t.asleep
  }
- return {enable,hatch,plan,rest,commit}
+ return {enable,hatch,hazard,plan,rest,commit}
 })()
 if(typeof module!=='undefined')module.exports=Integrated
