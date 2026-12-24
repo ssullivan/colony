@@ -126,6 +126,35 @@ function rosettes(pool,line,bud){
  }
 }
 
+// Suspension feeders retract after contact. A tiny fan of tips and
+// a central disc share the same geometry in both aquarium renderers.
+function reefBlooms(pool,light,emit){
+ if(pool.anemones)for(const o of pool.anemones.beds){
+  const shade=Anemones.colors[o.kind]
+  if(o.shut>pool.t){emit([o.x,o.y,o.z*3],shade,3,.35);continue}
+  const wind=1.8*Math.sin(pool.t*.13+o.x)
+  const n=light?4:7
+  for(let i=0;i<n;i++){
+   const a=i*2*Math.PI/n+o.y
+   emit([o.x+wind+5*Math.cos(a),o.y+5*Math.sin(a),o.z*3-3+4*Math.sin(a)],shade,light?3.4:3,.85)
+  }
+  emit([o.x,o.y,o.z*3],shade,6,.63)
+ }
+ if(!pool.curiosity)return
+ for(const b of pool.forest.beds){
+  const beat=pool.curiosity.beats[b.kind]
+  if(!beat)continue
+  const z=Kelp.crown(b)*3,t=(pool.t-pool.curiosity.since-1)%4
+  const flash=beat.flash!=null
+  const shade=flash?(beat.flash?[1,.73,.24]:[.27,.68,1]):[.69,.98,.88]
+  for(let i=0;i<9;i++){
+   const a=i*Math.PI*2/9,r=18+5*Math.sin(i*3)
+   const d=flash?0:(beat.down?1:-1)*(2+t*8)
+   emit([b.x+r*Math.cos(a),b.y+r*Math.sin(a),z+d],shade,flash?6:3.5,1)
+  }
+ }
+}
+
 // Animate loose grains around the same drifting center used by vision.
 // A fan beats harder through the eight ticks after a sweep begins.
 function grains(pool,light,emit){
@@ -772,6 +801,7 @@ function makeAquarium(canvas){
     b=>vertex(glows,[b.x,b.y,b.z*3],[.67*b.scent,.35*b.scent,.08*b.scent],84))
    rosettes(pool,(a,b,color)=>stalk(moving,a,b,1.1,mul(color,.49)),
     (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
+   reefBlooms(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
    springMist(pool,light,(o,gain,r)=>{
     const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
     vertex(pts,point,tint,r)
@@ -927,6 +957,8 @@ function simpleAquarium(canvas){
     g.save();g.lineWidth=1;g.strokeStyle='rgba('+color.map(x=>Math.round(x*255)).join(',')+',.65)'
     g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
    },(o,color,r)=>dot(groundPoint(o),1.1+.7*r,'rgb('+color.map(x=>Math.round(x*255)).join(',')+')'))
+   reefBlooms(pool,pose.light,(o,color,r,v)=>dot(groundPoint(o),r*.5,
+    'rgba('+color.map(x=>Math.round(x*255)).join(',')+','+v+')'))
    springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
    grains(pool,pose.light,(o,col,r,gain)=>{
     const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Personal World Model</title>
+<title>Colony · The Stinging Reef</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=41">
+<link rel="stylesheet" href="language.css?v=43">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>41 &nbsp; / &nbsp; The Personal World Model</small><h1>What does it<br><em>expect?</em></h1><button class="listen21 futureLink">See a forecast →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>43 &nbsp; / &nbsp; The Stinging Reef</small><h1>Can a sting<br><em>teach?</em></h1><button class="listen21 reefLink">Borrow a memory →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,13 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 41</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Personal <em>World Model</em></h2>
+<div class="row"><small id="version21">Colony · 43</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Stinging <em>Reef</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="reef43">Anemones</button>
+<button data-page="curious42">Curiosity</button>
 <button data-page="future41">World model</button>
 <button data-page="twins40">Twin test</button>
 <button data-page="beds39">Learning grounds</button>
@@ -412,6 +414,59 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="reef43" hidden>
+<div class="row"><h3>Borrow a memory</h3><select id="fish43" aria-label="Choose a grazer"></select></div>
+<div id="missing43" hidden><p>Choose a Combined sea with living grazers and local body signals to try this.</p><button id="setup43">New sea →</button></div>
+<div id="trial43">
+<p>Choose a color to sting one copy of this grazer. A second copy can borrow the lesson. Both stay in the lab.</p>
+<div class="tile43">
+<div id="morphs43" role="group" aria-label="Stinging anemone color"></div>
+<div class="row"><span id="cue43"></span><select id="test43" aria-label="Test color"></select></div>
+<div id="risks43"></div>
+<div class="row"><button id="give43" class="primary">Transfer memory</button><button id="clear43">Erase it</button></div>
+<p id="explain43" aria-live="polite"></p>
+</div>
+<details><summary>What moves between copies?</summary>
+<p>The donor touches one stinging anemone. The recipient touches a safe one. Both start with empty anemone memories. Copying the donor’s scent links, episodes and their prediction scores leaves the recipient’s body, food lessons and recurrent brain alone. Bars show predicted contact strength at the current pressure and scent. A score above 18% makes a grazer pass up an approach. A drifting swimmer can still brush against a stinging colony.</p></details>
+</div>
+<details id="study43" hidden><summary>Swapping memories in open water · 24 seas</summary>
+<p>At tick 450 we copied each sea four times. The surviving founding grazers either kept their memories, received another grazer’s, or started over. Everyone could learn for another 450 ticks. Same-sea recipients took 15% fewer stings than foreign recipients despite passing up approaches about equally often.</p>
+<label class="row">Compare <select id="seed43"></select></label>
+<table><thead><tr><th>Memory</th><th>Stings</th><th>Energy</th><th>Alive</th></tr></thead><tbody id="scores43"></tbody></table>
+<p id="note43"></p><p>Mean per grazer alive at the split. Energy counts only gains and losses from touching anemones. Alive shows the share still swimming at tick 900. <a href="anemone-results.json">Raw data ↗</a></p></details>
+<section class="tile43" id="live43">
+<h3>In the live sea</h3>
+<p>Two of four colors sting. Each sea has its own pairing. Touch costs or gives 10 energy. Each anemone closes for 120 ticks.</p>
+<label class="row">240 colonies per basin <select id="mode43"></select></label>
+<p id="counts43"></p><p id="learned43"></p>
+</section>
+<div class="row"><button id="to42">Try curiosity →</button><button id="to40">Twin test →</button></div>
+</div>
+<div id="curious42" hidden>
+<h3>Which kelp is worth watching?</h3>
+<p>Each canopy flashes blue or gold. Four ticks later the water moves up or down. Three experts predict that direction. Move the slider through a controlled series of observations.</p>
+<div class="tile43">
+<div class="row"><label for="time42" id="count42"></label><button id="next42">Next flash →</button></div>
+<input id="time42" type="range" min="0" max="36" value="6" aria-label="Completed observations per canopy">
+<div id="garden42"></div>
+<p>Green shows interest from improving predictions. Amber shows interest from errors alone. Once the fish masters a pattern, its progress bonus fades.</p>
+</div>
+<h3>Inside the mixture</h3>
+<label class="row">Canopy <select id="expert42"></select></label>
+<p id="flash42"></p>
+<table><thead><tr><th>Expert</th><th>Vote for down</th><th>Weight</th></tr></thead><tbody id="votes42"></tbody></table>
+<p id="guess42"></p>
+<details><summary>What happened in eight free-swimming seas?</summary>
+<p>Of 13,943 turns influenced by learning progress, 16% aimed at unpredictable currents. For surprise alone it was 49% of 22,020 turns. Neither strategy clearly improved survival after 600 ticks. <a href="curiosity-results.json">Download results ↗</a></p></details>
+<section class="tile43" id="live42">
+<h3>In the live sea</h3>
+<p>All three choices add flashing kelp and real currents to all basins. Watch only leaves steering alone. Each fish inherits a tendency to investigate. Its lessons start fresh.</p>
+<label class="row">Curiosity <select id="mode42"></select></label>
+<p id="counts42"></p><label class="row">Live swimmer <select id="fish42"></select></label>
+<p id="learned42"></p>
+</section>
+<div class="row"><button id="to43">Borrow a memory →</button><button id="to41">World model →</button></div>
 </div>
 <div id="future41" hidden>
 <div id="early41"><p>Start a Combined sea or add body signals to a three-basin sea to try the personal world model.</p><button id="body41">Body map →</button></div>
@@ -1340,6 +1395,8 @@
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
+<label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
+<label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
@@ -1366,7 +1423,8 @@
 <script src="grounds.js?v=40"></script>
 <script src="sea.js?v=37"></script>
 <script src="body.js?v=38"></script>
-<script src="column.js?v=40"></script>
+<script src="curiosity.js?v=43"></script>
+<script src="column.js?v=42"></script>
 <script src="cognition.js?v=16"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
@@ -1398,8 +1456,9 @@
 <script src="orchards.js?v=40"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
-<script src="pond.js?v=41"></script>
-<script src="passage.js?v=37"></script>
+<script src="anemones.js?v=43"></script>
+<script src="pond.js?v=43"></script>
+<script src="passage.js?v=42"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -1425,7 +1484,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=40"></script>
+<script src="aquarium.js?v=43"></script>
 <script src="deck.js?v=40"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -1440,6 +1499,7 @@
 <script src="tasting-ui.js?v=35"></script>
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
-<script src="language-ui.js?v=41"></script>
-<script src="app.js?v=41"></script>
+<script src="reef-learning-ui.js?v=43"></script>
+<script src="language-ui.js?v=43"></script>
+<script src="app.js?v=43"></script>
 </html>

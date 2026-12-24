@@ -27,6 +27,8 @@ const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt)
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
+const polyps=typeof module==='undefined'?(typeof Anemones==='undefined'?null:Anemones):require('./anemones')
+const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
 const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
 const grounds=typeof module==='undefined'?(typeof Grounds==='undefined'?null:Grounds):require('./grounds')
 const warningSense=typeof module==='undefined'?(typeof Warning==='undefined'?null:Warning):require('./warning')
@@ -406,8 +408,10 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.pursuit)pursuit.plan(p,c,action)
  if(action.pursuit)action.nectar=nectar
  else if(p.orchard)orchards.plan(p,c,action,nectar)
+ if(p.anemones)polyps.plan(p,c,action)
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
+ if(p.curiosity)curiosityModel.plan(p,c,action)
  if(hurt)nociception.reflex(action,hurt)
  if(warning)warningSense.steer(c,action)
  if(p.ledges)world.ledges.motor(c,action)
@@ -457,6 +461,7 @@ function calibrate(c){
 function step(p){
  if(!p.cells.length&&!p.basin)return
  p.t++
+ if(p.curiosity)curiosityModel.phase(p)
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
  if(p.grounds)grounds.tick(p)
@@ -497,6 +502,7 @@ function step(p){
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
+  if(p.curiosity)curiosityModel.commit(p,c,action)
   if(p.personal)personalModel.commit(p,c,action)
   const energy=c.e
   const asleep=p.integrated&&integrated.commit(p,c,action)
@@ -545,6 +551,7 @@ function step(p){
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   if(p.warning)c.warning.touch.fill(0)
   move(c,action,p)
+  if(p.anemones)polyps.contact(p,c,action)
   if(p.warning)warningSense.commit(p,c,action)
   if(c.groundVisits)grounds.track(p,c)
   if(p.orchard)orchards.track(p,c,x)
@@ -570,6 +577,7 @@ function step(p){
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
+   if(p.curiosity)p.curiosity.missed+=c.curiosity.pending.length
    if(p.personal)personalModel.lost(p,c)
    action.dead=true
    p.cells.splice(i,1)
@@ -612,6 +620,8 @@ function step(p){
   if(p.orchard)orchards.hatch(child)
   if(p.pain)nociception.hatch(child,c)
   if(p.warning)warningSense.hatch(child)
+  if(p.anemones)polyps.hatch(child)
+  if(p.curiosity)curiosityModel.hatch(p,child,c)
   if(p.personal)personalModel.hatch(child,p.personal.style)
   if(p.pursuit)pursuit.hatch(child)
   child.parent=c.id
@@ -660,6 +670,7 @@ function step(p){
   }
   if(p.race)p.race.kills[hunter.arms.style]++
   p.cells.splice(i,1)
+  if(p.curiosity)p.curiosity.missed+=prey.curiosity.pending.length
   if(p.personal)personalModel.lost(p,prey)
   // In the column even a hungry swimmer has body mass. A kill supplies
   // tissue plus some stored energy, with a hard limit per meal.

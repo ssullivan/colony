@@ -4,6 +4,7 @@
 const Column=(()=>{
  const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
+ const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
  const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
@@ -32,7 +33,7 @@ const Column=(()=>{
   if(p.basin?.springs)for(const s of p.basin.springs){
    flow-=.78*Math.min(1,o.z/60)*Math.max(0,1-((o.x-s.x)**2+(o.y-s.y)**2)/100**2)
   }
-  return flow
+  return p.curiosity?flow+curiosityModel.flow(p,o):flow
  }
  function hatch(p,c,parent){
   const gene=old=>parent?(p.assay?old:clamp(old+(draw(p)-draw(p))*.15)):.05+.9*draw(p)

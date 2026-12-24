@@ -1,4 +1,4 @@
-# Colony · The Personal World Model
+# Colony · The Stinging Reef
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,16 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Stinging Reef · v43
+
+[Borrow a memory](https://ssullivan.github.io/colony/#anemones). Choose a color, transfer a sting memory, then test another color. Open **Swapping memories in open water** to inspect all 24 seas. To add the colonies to a Combined sea, choose **Remember touches** under **In the live sea**.
+
+Among 1,498 grazers alive at the split, fish given memories from their own sea took **15% fewer stings** than fish given memories from a sea with different dangerous colors. The two groups passed up approaches about equally often. Keeping personal memories beat erasing them on direct anemone energy in all 24 seas. Survival remained uncertain. [Read the transplant study](REEF-LEARNING.md).
+
+## Curiosity · v42
+
+[Follow the flashes](https://ssullivan.github.io/colony/#curiosity). Watch three experts learn to predict the direction of a current. In eight seas, adapting the mixture reduced prediction error by 32% versus equal weights. Fish that sought learning progress spent a smaller share of their curiosity turns on random flows than fish that sought surprise. Neither strategy clearly improved survival. Both habitats are optional and work together in the Combined brain. [See the controls and scores](REEF-LEARNING.md#curiosity--v42).
 
 ## The Personal World Model · v41
 
