@@ -1,0 +1,163 @@
+'use strict'
+
+// The environment owns the calendar. The learner receives current observations only.
+const Dreaming=(()=>{
+ const M=typeof module==='undefined'?MetaClock:require('./metaclock')
+ const cap=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
+ const names=['No replay','Real replay','Dream replay']
+ const variants=['Earlier','Later','Weak cue','Absent','Hunter']
+ const windowTicks=1200,minSamples=48
+ function draw(r){
+  r.seed=(Math.imul(r.seed,1664525)+1013904223)>>>0
+  return r.seed/4294967296
+ }
+ function tide(seed,law='seasons'){
+  const w={seed:2166136261,law,t:0,cycle:0,start:0}
+  for(const ch of seed)w.seed=Math.imul(w.seed^ch.charCodeAt(0),16777619)
+  setCycle(w)
+  return w
+ }
+ function setCycle(w){
+  // Change the interval in blocks so there is some structure to discover.
+  if(w.cycle%4===0){
+   w.period=w.law==='regular'?400:[300,360,440,520,600][Math.floor(draw(w)*5)]
+   w.lead=88+Math.floor(draw(w)*9)*8
+  }
+  const regular=w.law==='regular'
+  w.open=w.period-100
+  w.missing=!regular&&w.cycle>0&&(w.cycle%9===6||draw(w)<.08)
+  w.cue=!regular&&(!w.cycle||draw(w)>.16)
+  w.strength=.48+.52*draw(w)
+  w.raid=!regular&&w.cycle>0&&draw(w)<.42
+ }
+ function advance(w){
+  if(++w.t-w.start>=w.period){
+   w.start=w.t;w.cycle++;setCycle(w)
+  }
+ }
+ function weather(w){
+  const d=w.t-w.start-w.open
+  return {on:!w.missing&&d>=0&&d<65,
+   cue:w.cue&&Math.abs(d+w.lead-28)<36?w.strength:0,
+   hazard:w.raid&&d>=24&&d<76,
+   west:w.law!=='regular'&&w.t%730>=535 ? .48:1}
+ }
+ function inherit(c,seed,parent){
+  const rng={seed:(seed^Math.imul(c.id,0x345acb17))>>>0}
+  // Lifetime, dropout, shrinkage, pruning, plasticity, caution, rehearsal.
+  const old=parent?.g.reg
+  c.g.reg=Array.from({length:7},(_,i)=>old?cap(old[i]+.18*(draw(rng)-draw(rng))):draw(rng))
+  const m=c.mind
+  m.w=Array(12).fill(0)
+  m.episodes=[];m.trace=[];m.dreams=0;m.residual=.16
+  m.replayRng={seed:rng.seed};m.ruleRng={seed:m.seed};m.maskRng={seed:(rng.seed^0x6c6543ab)>>>0}
+  m.lastBloom=-1;m.choice=0
+ }
+ const span=c=>Math.round(480+1920*c.g.reg[0])
+ function features(c,sky,sun){
+  const m=c.mind
+  if(sky.on)m.lastBloom=c.age
+  return M.features(c,sky.on).concat(sky.cue,+sky.hazard,m.lastBloom<0?1:cap((c.age-m.lastBloom)/600),sun)
+ }
+ function predict(rule,x,c){
+  // Shrink toward the base rate in proportion to past forecast errors.
+  const trust=1-cap(c.mind.residual*2)*c.g.reg[5]
+  return .16+trust*(M.predict(rule.w,x)-.16)
+ }
+ function learn(rule,x,label,g,strength=1){
+  let norm=0
+  for(const v of x)norm+=v*v
+  const step=cap((label-M.predict(rule.w,x))*rule.rate/norm,-.04-.36*g[4],.04+.36*g[4])
+  const fade=(rule.fade+.005*g[2])*strength
+  for(let i=0;i<x.length;i++){
+   const v=cap((1-fade)*rule.w[i]+strength*step*x[i],-2,2)
+   rule.w[i]=Math.abs(v)<g[3]*.002*strength?0:v
+  }
+ }
+ function begin(c){
+  const m=c.mind
+  m.choice++
+  m.trial={id:m.choice,since:c.age,w:m.w.slice(),rate:cap(m.rate*2**(2*draw(m.ruleRng)-1),.01,.85),
+   fade:cap(m.fade*2**(2*draw(m.ruleRng)-1),.0001,.12),base:0,score:0,n:0,positive:0}
+ }
+ // Shift the observed outcome along a remembered sequence. Never interpolate
+ // missing observations across a sleep gap, or consult the world calendar.
+ function imagine(list,i,k){
+  const e=list[i],x=e.x.slice()
+  let label=e.label
+  if(k<2){
+   const other=list[i+(k===0?4:-4)]
+   if(other&&Math.abs(other.t-e.t)===32)label=other.label
+   else k=2
+  }
+  if(k===2)x[8]*=.2
+  if(k===3)label=0
+  if(k===4){x[9]=1;label=0}
+  return {x,label,k}
+ }
+ function replay(c,kind){
+  const m=c.mind,list=m.episodes,r=m.replayRng
+  if(!kind||!list.length)return 0
+  const count=Math.min(16,list.length),start=Math.floor(draw(r)*(list.length-count+1))
+  const variant=Math.floor(draw(r)*variants.length)
+  const trace=[]
+  for(let i=start;i<start+count;i++){
+   const e=list[i],sample=kind===2?imagine(list,i,variant):{...e,k:-1}
+   learn(m.trial,sample.x,sample.label,c.g.reg,.12+.58*c.g.reg[6])
+   trace.push({t:e.t,real:e.label,imagined:sample.label,cue:sample.x[8],k:sample.k})
+  }
+  m.trace=trace;m.dreams++
+  return count*(kind===2 ? .014:.009)
+ }
+ function decide(c){
+  const m=c.mind,r=m.trial
+  const baseline=r.n?r.base/r.n:null,proposal=r.n?r.score/r.n:null
+  const enough=r.n>=minSamples&&r.positive>0
+  const accepted=enough&&proposal+.001<baseline
+  m.last={baseline,proposal,accepted,enough,count:r.n,rate:r.rate,fade:r.fade,age:c.age}
+  m.attempts++
+  if(accepted){m.kept++;m.w=r.w;m.rate=r.rate;m.fade=r.fade}
+  m.trial=null
+ }
+ function update(c,sky,sun,kind,wasAsleep){
+  const m=c.mind
+  let fee=0
+  while(m.episodes.length&&m.episodes[0].t<c.age-span(c))m.episodes.shift()
+  if(c.asleep&&!wasAsleep&&m.episodes.length>=12){
+   if(!m.trial){begin(c);fee+=.14}
+   fee+=replay(c,kind)
+  }
+  const r=m.trial
+  if(r)fee+=.0015
+  m.spent+=fee
+  if(c.age%M.interval)return fee
+  const old=m.pending.length===M.horizon/M.interval?m.pending.shift():null
+  if(old&&!c.asleep){
+   const label=+(sky.on&&!sky.hazard)
+   const loss=(old.value-label)**2
+   m.error+=loss;m.n++;m.residual+=.06*(loss-m.residual)
+   m.episodes.push({x:old.x,label,t:c.age,forecast:old.value})
+   if(m.episodes.length>160)m.episodes.shift()
+   // Only predictions issued by this specific candidate can qualify.
+   const paired=r&&old.id===r.id
+   if(paired){
+    r.base+=loss;r.score+=(old.alternative-label)**2;r.n++;r.positive+=label
+   }
+   const masked=old.x.map((v,i)=>i&&draw(m.maskRng)<.24*c.g.reg[1]?0:v)
+   learn(m,masked,label,c.g.reg)
+   if(r)learn(r,masked,label,c.g.reg)
+  }
+  if(r&&((c.age-r.since>=windowTicks&&r.n>=minSamples&&r.positive)||c.age-r.since>=2400))decide(c)
+  let ticket=null
+  if(!c.asleep){
+   const x=features(c,sky,sun)
+   m.forecast=predict(m,x,c)
+   ticket={x,value:m.forecast}
+   if(m.trial){ticket.id=m.trial.id;ticket.alternative=predict(m.trial,x,c)}
+  }
+  m.pending.push(ticket)
+  return fee
+ }
+ return {tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
+})()
+if(typeof module!=='undefined')module.exports=Dreaming

@@ -35,6 +35,7 @@ const RevisionView=(()=>{
   $('fade').textContent=pct(m.fade)+' forgetting'
   $('kept').textContent=m.kept+' / '+m.attempts
   $('paid').textContent=m.spent.toFixed(2)+' energy spent'
+  if(mode==='dream')return
   $('verdict').textContent=mode==='fixed'?'This swimmer updates its forecasts using the same learning rule throughout life.':
    !trial?'Collecting experience · '+m.records.length+' scored forecasts. At the next sleep with at least 15 examples, this swimmer can try a new rule.':
    'Last sleep trial · '+(trial.accepted?'Kept':'Rejected')+' a '+pct(trial.rate)+' learning rate with '+pct(trial.fade)+' forgetting. Held-out error went from '+

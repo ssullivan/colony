@@ -1,12 +1,66 @@
-# Colony · The Self-Improving Brain
+# Colony · The Dreaming Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Dreaming Mind · v19
+
+**[Open the dream lab](https://ssullivan.github.io/colony/temporal.html)** and try 8× speed. Choose a swimmer and watch its first sleep. Gold marks real safe blooms, violet marks the outcomes it rehearses, and the blue line tracks its forecasts. **New run** lets you switch between dream replay, real replay and no replay. You can also hold the food schedule constant. The 3D pond and the v17, v18 and v19 labs keep separate saves.
+
+### What the swimmers experience
+
+- In changing seasons, the eastern patch has a 300, 360, 440, 520 or 600 tick cycle. The environment draws a period and cue lead every four cycles. Blooms can fail, and violet cues can be misleading or absent. The western patch has independent lean periods.
+- A hunter can raid the east patch. A red ring marks the danger zone. Crossing it drains energy and prevents feeding. A shared avoidance reflex pushes swimmers away. The lab models a timed hazard. The evolving, free-swimming predators remain in the 3D pond.
+- A swimmer forecasts whether food will be available **and safe** in 120 ticks. Every eight ticks it can record a forecast. Only observations made while awake at both ends get scored. Each episode stores the inputs, forecast, outcome and age. The memory spans 480–2,400 ticks with a limit of 160 examples.
+- Seven inherited traits govern memory span, dropout during training, weight decay, pruning, update size, uncertainty and replay strength. All can mutate at birth. Higher uncertainty pulls a forecast toward the baseline. Newborns start without their parent's episodes, forecast weights or candidate.
+
+### A dream is a hypothesis
+
+After at least 12 scored episodes, sleep can launch a candidate with a variation of the swimmer's current learning and forgetting rates. The candidate starts from a copy of the current forecast weights. It runs alongside the rule steering the swimmer. The three treatments differ in what the candidate rehearses at sleep onset.
+
+| Treatment | Candidate rehearsal |
+| --- | --- |
+| No replay | Only future real observations |
+| Real replay | Up to 16 remembered examples in order |
+| Dream replay | The same sampling process with an earlier or later outcome, weaker cue, absent bloom or hunter |
+
+Dreams perturb actual memories. They draw no samples from the future schedule. Earlier and later variants move a label by 32 ticks only where the relevant neighboring observation exists. Otherwise the replay weakens the cue. Only the candidate trains on replay. Each launch costs 0.14 energy, running a candidate costs 0.0015 per tick and each replayed example costs 0.009 for real replay or 0.014 for a dream.
+
+**Only future outcomes decide.** Score both predictions before updating either rule. A candidate needs at least 1,200 ticks, 48 paired forecasts and one safe bloom. It replaces the active weights and rates only if its mean squared error improves by more than 0.001. After 2,400 ticks, insufficient evidence means rejection. A new trial starts from the retained rule and weights.
+
+### Generalization Observatory
+
+The [Observatory](https://ssullivan.github.io/colony/temporal.html#generalization) shows the published 108-founder run. Rerun it or choose 18 founders for a faster check. Filter by architecture and switch between forecast error, safe feeding, arrival delay and exposure to hunters. All results can be downloaded.
+
+Each trio shares one stationary sensory history, body clock and sleep schedule. Training starts with six regular cycles, then 2,400 ticks of variable conditions. We test the original schedule before and after that change. Six more probes cover an unseen 475-tick rhythm, a phase shift, sensory loss, silencing the first memory state, an earlier hunter and a combination of changes.
+
+Each 1,200-tick test starts a fresh, awake copy at the west patch. It keeps the learned forecast weights and uncertainty. Its dynamic state and body phase restart, hunger stays fixed, and neighbors are absent. The candidate stays behind. The test cannot update learning rules, change weights, enter replay memory or affect reproduction. The inherited navigation reflex remains available even with missing landmark signals.
+
+### Did dreaming help?
+
+Across the six challenge tests, **dream replay showed no consistent advantage**. Mean squared forecast error was slightly higher for dreams in all three seeds. The table pools 108 founders across six architectures and three seeds. Lower forecast error is better. Safe feeding is the share of safe eastern bloom ticks spent at that patch.
+
+| Treatment | Forecast error | Safe feeding | Candidates adopted | Trial energy per founder |
+| --- | ---: | ---: | ---: | ---: |
+| No replay | 0.1333 | 17.05% | 104 / 322 | 6.56 |
+| Real replay | 0.1338 | 17.16% | 146 / 322 | 8.92 |
+| Dream replay | 0.1348 | 16.90% | 98 / 322 | 10.23 |
+
+Nine separate live tanks charged the energy costs and allowed selection. At 14,400 ticks the three no-replay tanks held 59 swimmers, real replay held 61 and dream replay held 52. These counts include descendants. Three seeds and one set of replay costs are insufficient to rank learning strategies generally.
+
+[Matched test data](dream-results.json) · [Live tank data](dream-ecology.json)
+
+```sh
+node dream.cjs
+node dream-study.cjs --quick
+node dream-study.cjs
+node dream-ecology.cjs
+```
+
 ## The Self-Improving Brain · v18
 
-**[Open the lab](https://ssullivan.github.io/colony/temporal.html)** to watch swimmers test changes to their own learning rules during sleep. The [original v17 tank](https://ssullivan.github.io/colony/temporal.html?legacy=1), v18 tank and 3D pond have separate saves. Choose **New run** and clear **Try new learning rules during sleep** to keep the starting rules fixed. Both groups learn forecasts.
+**[Open the v18 lab](https://ssullivan.github.io/colony/temporal.html?version=18)** to watch swimmers test changes to their own learning rules during sleep. The [original v17 tank](https://ssullivan.github.io/colony/temporal.html?legacy=1), v18 tank and 3D pond have separate saves. Choose **New run** and clear **Try new learning rules during sleep** to keep the starting rules fixed. Both groups learn forecasts.
 
 ### What can a swimmer change?
 

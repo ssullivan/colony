@@ -1,0 +1,6417 @@
+{
+  "foundersPerSeed": 36,
+  "architectures": [
+    "Recurrent",
+    "GRU",
+    "Diagonal SSM",
+    "Selective SSM",
+    "GRU + SSM",
+    "Oscillatory SSM"
+  ],
+  "conditions": [
+    "No replay",
+    "Real replay",
+    "Dream replay"
+  ],
+  "tests": [
+    "Home before switch",
+    "Home after switch",
+    "Unseen rhythm",
+    "Phase shift",
+    "Sensory loss",
+    "Memory lesion",
+    "New hunter",
+    "Combined changes"
+  ],
+  "runs": [
+    {
+      "seed": "lagoon",
+      "count": 36,
+      "groups": [
+        {
+          "tests": [
+            {
+              "loss": 377.27898017539394,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1491,
+              "delay": 4996,
+              "misses": 72,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 765.6547098322931,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1020,
+              "delay": 5571,
+              "misses": 81,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 524.3152754645312,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 1212,
+              "delay": 3370,
+              "misses": 47,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 846.6626034212758,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1901,
+              "delay": 4909,
+              "misses": 69,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 807.1161001893706,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1485,
+              "delay": 5102,
+              "misses": 72,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 764.2459669648171,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1495,
+              "delay": 5249,
+              "misses": 77,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 583.6843784985277,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 727,
+              "delay": 4040,
+              "misses": 83,
+              "danger": 914,
+              "ticks": 43200
+            },
+            {
+              "loss": 611.2255662805712,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 925,
+              "delay": 3910,
+              "misses": 81,
+              "danger": 920,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 107,
+          "kept": 34,
+          "fees": 240.3115000000065
+        },
+        {
+          "tests": [
+            {
+              "loss": 378.1902463478557,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1467,
+              "delay": 5096,
+              "misses": 73,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 764.4101563493255,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1118,
+              "delay": 5578,
+              "misses": 82,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 521.5028397434102,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 1178,
+              "delay": 3362,
+              "misses": 49,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 845.0964214036163,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1893,
+              "delay": 4882,
+              "misses": 69,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 807.957004751318,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1556,
+              "delay": 5096,
+              "misses": 73,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 762.0899066227173,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1470,
+              "delay": 5263,
+              "misses": 77,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 580.9646858844503,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 747,
+              "delay": 3955,
+              "misses": 81,
+              "danger": 938,
+              "ticks": 43200
+            },
+            {
+              "loss": 611.5062753170673,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 925,
+              "delay": 3904,
+              "misses": 79,
+              "danger": 923,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 107,
+          "kept": 48,
+          "fees": 322.0765000000071
+        },
+        {
+          "tests": [
+            {
+              "loss": 390.78235245329904,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1427,
+              "delay": 5125,
+              "misses": 74,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 774.5711378897188,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1116,
+              "delay": 5436,
+              "misses": 79,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 528.8159401970616,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 1249,
+              "delay": 3300,
+              "misses": 48,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 858.8285106544079,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1906,
+              "delay": 4895,
+              "misses": 67,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 806.325310154298,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1457,
+              "delay": 5161,
+              "misses": 75,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 772.5249269827906,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1417,
+              "delay": 5302,
+              "misses": 77,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 589.111657214748,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 737,
+              "delay": 3954,
+              "misses": 81,
+              "danger": 977,
+              "ticks": 43200
+            },
+            {
+              "loss": 610.9243054448865,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 943,
+              "delay": 3885,
+              "misses": 80,
+              "danger": 941,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 107,
+          "kept": 27,
+          "fees": 367.5015000000073
+        }
+      ],
+      "byBrain": [
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 53.16068469481039,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 84,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.22416094838749,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 83.02587968012324,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 227,
+                  "delay": 547,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 137.55437862982828,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 327,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.99188200141322,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 442,
+                  "delay": 685,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 123.40788450252316,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 353,
+                  "delay": 784,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 95.59031209418188,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 94,
+                  "delay": 752,
+                  "misses": 16,
+                  "danger": 84,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.71652188924008,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 158,
+                  "delay": 643,
+                  "misses": 12,
+                  "danger": 208,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 40.26450000000109
+            },
+            {
+              "tests": [
+                {
+                  "loss": 52.45709606027057,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 66,
+                  "delay": 1090,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 123.60787543759781,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 44,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 82.24687650960084,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 198,
+                  "delay": 576,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 137.13494285114078,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 330,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.32928646183052,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 444,
+                  "delay": 685,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 122.525101978925,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 317,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.8947827380397,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 126,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 127,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.7645216064336,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 157,
+                  "delay": 643,
+                  "misses": 12,
+                  "danger": 208,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 54.07050000000119
+            },
+            {
+              "tests": [
+                {
+                  "loss": 55.98529956758797,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 51,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.04963436930954,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 132,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 84.27602305272266,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 236,
+                  "delay": 511,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 140.60309582651027,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 334,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.50425456177837,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 444,
+                  "delay": 685,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.72071810707891,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 302,
+                  "delay": 845,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.18165569615319,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 114,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 130,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.09641114381441,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 180,
+                  "delay": 620,
+                  "misses": 12,
+                  "danger": 226,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 5,
+              "fees": 61.74050000000122
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 48.917701565991024,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 134,
+                  "delay": 1008,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.7455595834918,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 119,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 85.30994643934379,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 135,
+                  "delay": 642,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 139.7683726579808,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 222,
+                  "delay": 915,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 136.80679985959333,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 61,
+                  "delay": 942,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.11225195295602,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 95.0751041826591,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 72,
+                  "delay": 742,
+                  "misses": 15,
+                  "danger": 127,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.40682163686945,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 117,
+                  "delay": 729,
+                  "misses": 15,
+                  "danger": 102,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 3,
+              "fees": 40.932000000001125
+            },
+            {
+              "tests": [
+                {
+                  "loss": 47.708787617987646,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 134,
+                  "delay": 1012,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.92180796783717,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 130,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.65166334924065,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 138,
+                  "delay": 639,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 140.9693877162335,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 248,
+                  "delay": 882,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 137.4504438232596,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 42,
+                  "delay": 1008,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.91730300476085,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.33630335481872,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 60,
+                  "delay": 752,
+                  "misses": 16,
+                  "danger": 85,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.89705279652497,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 117,
+                  "delay": 729,
+                  "misses": 15,
+                  "danger": 94,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 54.70200000000121
+            },
+            {
+              "tests": [
+                {
+                  "loss": 47.19055701300583,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 130,
+                  "delay": 1008,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.30927833655423,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 130,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.73183538505815,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 137,
+                  "delay": 636,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 141.4435664896,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 212,
+                  "delay": 900,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 136.2903078501064,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 62,
+                  "delay": 942,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.88847480639399,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.25685587819508,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 61,
+                  "delay": 752,
+                  "misses": 16,
+                  "danger": 92,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.39794617512393,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 117,
+                  "delay": 729,
+                  "misses": 15,
+                  "danger": 109,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 2,
+              "fees": 62.352000000001254
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 65.80672469924941,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 252,
+                  "delay": 858,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 130.35424981582807,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 179,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.99223956628458,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 256,
+                  "delay": 502,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 145.4899246540915,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 310,
+                  "delay": 808,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.70792220467627,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 209,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.98609052202724,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 233,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 98.77381912095984,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 107,
+                  "delay": 698,
+                  "misses": 14,
+                  "danger": 139,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.1944011250293,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 160,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 135,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 5,
+              "fees": 39.40650000000106
+            },
+            {
+              "tests": [
+                {
+                  "loss": 65.7804385708606,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 252,
+                  "delay": 858,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.50183515993238,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 177,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.31619613179663,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 250,
+                  "delay": 504,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 144.6951170383673,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 282,
+                  "delay": 864,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.38649475521404,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 213,
+                  "delay": 898,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.15822789861514,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 233,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.83645516066872,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 107,
+                  "delay": 698,
+                  "misses": 14,
+                  "danger": 140,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.87681645943445,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 161,
+                  "delay": 656,
+                  "misses": 13,
+                  "danger": 135,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 6,
+              "fees": 52.73550000000115
+            },
+            {
+              "tests": [
+                {
+                  "loss": 66.44055446795984,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 252,
+                  "delay": 858,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 130.47630851682626,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 175,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 89.6553551039463,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 256,
+                  "delay": 502,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 145.31103405448906,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 310,
+                  "delay": 808,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.3172326737162,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 209,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 130.14923726806558,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 233,
+                  "delay": 902,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 98.97488429460394,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 107,
+                  "delay": 698,
+                  "misses": 14,
+                  "danger": 140,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.75213542525148,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 160,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 133,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 3,
+              "fees": 60.1405000000012
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 65.34234899879984,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 357,
+                  "delay": 663,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.80355735179576,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 191,
+                  "delay": 843,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 87.79360247829884,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 303,
+                  "delay": 455,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 141.00263781216313,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 354,
+                  "delay": 754,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 136.3512161862147,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 225,
+                  "delay": 945,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.72795123026975,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 292,
+                  "delay": 871,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.86627114973987,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 137,
+                  "delay": 640,
+                  "misses": 13,
+                  "danger": 131,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.53931169886116,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 147,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 132,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 39.975000000001074
+            },
+            {
+              "tests": [
+                {
+                  "loss": 68.04403357719256,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 347,
+                  "delay": 726,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.07489157706239,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 244,
+                  "delay": 843,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.4447988086203,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 298,
+                  "delay": 455,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 139.32050840590725,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 310,
+                  "delay": 739,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 135.1163758203075,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 229,
+                  "delay": 941,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.0584383095721,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 292,
+                  "delay": 876,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 95.30374456166939,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 120,
+                  "delay": 640,
+                  "misses": 13,
+                  "danger": 144,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.82225165080413,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 152,
+                  "delay": 654,
+                  "misses": 13,
+                  "danger": 144,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 53.33100000000118
+            },
+            {
+              "tests": [
+                {
+                  "loss": 70.19261697533112,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 347,
+                  "delay": 726,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.90880655353696,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 197,
+                  "delay": 843,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.53525968584258,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 310,
+                  "delay": 455,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 142.39683111865864,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 373,
+                  "delay": 750,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 135.55677667036207,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 224,
+                  "delay": 946,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.73355050868089,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 257,
+                  "delay": 869,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.51731147044656,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 121,
+                  "delay": 640,
+                  "misses": 13,
+                  "danger": 137,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.73031346151492,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 148,
+                  "delay": 656,
+                  "misses": 13,
+                  "danger": 138,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 5,
+              "fees": 60.75100000000121
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 66.88869812371665,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 413,
+                  "delay": 657,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.48801293625571,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 293,
+                  "delay": 773,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.85612380545297,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 200,
+                  "delay": 580,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 139.95632620906815,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 252,
+                  "delay": 918,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.98369190066848,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 375,
+                  "delay": 795,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.0190459654564,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 336,
+                  "delay": 677,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.57211029094535,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 164,
+                  "delay": 597,
+                  "misses": 12,
+                  "danger": 219,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.87328398886264,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 171,
+                  "delay": 564,
+                  "misses": 12,
+                  "danger": 196,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 40.15650000000109
+            },
+            {
+              "tests": [
+                {
+                  "loss": 65.74853337606307,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 413,
+                  "delay": 657,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.38801985354667,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 286,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 87.72602040676722,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 219,
+                  "delay": 538,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 138.18642915473612,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 250,
+                  "delay": 920,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.25772620643292,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 377,
+                  "delay": 793,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.67422414000067,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 326,
+                  "delay": 690,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 95.88972079618189,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 166,
+                  "delay": 595,
+                  "misses": 11,
+                  "danger": 219,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.25197963263228,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 166,
+                  "delay": 564,
+                  "misses": 12,
+                  "danger": 195,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 9,
+              "fees": 54.03450000000118
+            },
+            {
+              "tests": [
+                {
+                  "loss": 69.17443732364765,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 392,
+                  "delay": 657,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.38546907581707,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 258,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 89.1865598258648,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 228,
+                  "delay": 546,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 143.4042211813873,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 194,
+                  "delay": 976,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.18093499366057,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 372,
+                  "delay": 798,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.7616071352651,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 322,
+                  "delay": 674,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 98.6316227893267,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 153,
+                  "delay": 595,
+                  "misses": 11,
+                  "danger": 228,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.50988183413605,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 171,
+                  "delay": 564,
+                  "misses": 12,
+                  "danger": 194,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 6,
+              "fees": 61.744500000001224
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 77.16282209282663,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 251,
+                  "delay": 770,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 131.03916919653415,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 238,
+                  "delay": 843,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.33748349502773,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 91,
+                  "delay": 644,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 142.89096345814394,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 436,
+                  "delay": 734,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 132.2745880368045,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 173,
+                  "delay": 833,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 130.9927427915844,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 216,
+                  "delay": 910,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.80676166004176,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 153,
+                  "delay": 611,
+                  "misses": 13,
+                  "danger": 214,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.49522594170858,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 172,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 147,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 17,
+              "kept": 6,
+              "fees": 39.57700000000108
+            },
+            {
+              "tests": [
+                {
+                  "loss": 78.45135714548127,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 255,
+                  "delay": 753,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.91572635334916,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 237,
+                  "delay": 908,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.11728453738449,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 75,
+                  "delay": 650,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 144.79003623723142,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 473,
+                  "delay": 697,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.41667768427337,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 251,
+                  "delay": 771,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.75661129084355,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 237,
+                  "delay": 910,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.70367927307183,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 168,
+                  "delay": 565,
+                  "misses": 12,
+                  "danger": 223,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.89365317123791,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 172,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 147,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 17,
+              "kept": 9,
+              "fees": 53.20300000000117
+            },
+            {
+              "tests": [
+                {
+                  "loss": 81.79888710576668,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 255,
+                  "delay": 771,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 132.44164103767486,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 224,
+                  "delay": 896,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.43090714362712,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 82,
+                  "delay": 650,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 145.6697619837625,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 483,
+                  "delay": 681,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.47580340467442,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 146,
+                  "delay": 888,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 132.27133915730607,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 238,
+                  "delay": 907,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.54932708602261,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 181,
+                  "delay": 564,
+                  "misses": 12,
+                  "danger": 250,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.43761740504571,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 167,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 141,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 17,
+              "kept": 6,
+              "fees": 60.773000000001204
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "kelp",
+      "count": 36,
+      "groups": [
+        {
+          "tests": [
+            {
+              "loss": 480.99024615281394,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 489,
+              "delay": 6405,
+              "misses": 96,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 580.3872504711487,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 385,
+              "delay": 6549,
+              "misses": 98,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 542.2892712699397,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 446,
+              "delay": 3906,
+              "misses": 59,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 748.4432325841758,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 135,
+              "delay": 6728,
+              "misses": 100,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 719.2975745096127,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 987,
+              "delay": 5999,
+              "misses": 91,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 575.1577919052081,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 528,
+              "delay": 6423,
+              "misses": 96,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 511.0133925237533,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 138,
+              "delay": 4901,
+              "misses": 103,
+              "danger": 239,
+              "ticks": 43200
+            },
+            {
+              "loss": 622.8670462818461,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 452,
+              "delay": 4624,
+              "misses": 97,
+              "danger": 398,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 107,
+          "kept": 37,
+          "fees": 231.65750000000622
+        },
+        {
+          "tests": [
+            {
+              "loss": 476.5292914260178,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 377,
+              "delay": 6578,
+              "misses": 98,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 587.92277161482,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 390,
+              "delay": 6531,
+              "misses": 97,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 552.1226152123296,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 556,
+              "delay": 3855,
+              "misses": 58,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 750.0050967996978,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 255,
+              "delay": 6738,
+              "misses": 101,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 728.3299144835999,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1003,
+              "delay": 5982,
+              "misses": 91,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 583.394382662199,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 485,
+              "delay": 6293,
+              "misses": 94,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 522.7954873161135,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 191,
+              "delay": 4869,
+              "misses": 102,
+              "danger": 231,
+              "ticks": 43200
+            },
+            {
+              "loss": 632.5833036356623,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 448,
+              "delay": 4628,
+              "misses": 97,
+              "danger": 371,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 107,
+          "kept": 55,
+          "fees": 312.73850000000687
+        },
+        {
+          "tests": [
+            {
+              "loss": 486.34896986140046,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 470,
+              "delay": 6466,
+              "misses": 97,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 596.6740140093746,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 499,
+              "delay": 6428,
+              "misses": 97,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 553.4870386540788,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 458,
+              "delay": 3965,
+              "misses": 60,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 758.8239515509156,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 81,
+              "delay": 6883,
+              "misses": 103,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 719.3928077957491,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1025,
+              "delay": 5973,
+              "misses": 91,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 592.2103919284057,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 645,
+              "delay": 6358,
+              "misses": 95,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 521.8964879650085,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 196,
+              "delay": 4837,
+              "misses": 101,
+              "danger": 272,
+              "ticks": 43200
+            },
+            {
+              "loss": 622.0770828533568,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 456,
+              "delay": 4620,
+              "misses": 97,
+              "danger": 376,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 107,
+          "kept": 38,
+          "fees": 357.78350000000705
+        }
+      ],
+      "byBrain": [
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 85.80887596155274,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 102,
+                  "delay": 970,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 112.43158432532249,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 43,
+                  "delay": 1091,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.76038397393847,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 288,
+                  "delay": 451,
+                  "misses": 6,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 122.62190575369523,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 18,
+                  "delay": 1100,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.8374765273502,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 320,
+                  "delay": 850,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 107.04681878392947,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 110,
+                  "delay": 1003,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.7536586483253,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 104,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 140,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 119.14267019339285,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 188,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 168,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 38.084500000001015
+            },
+            {
+              "tests": [
+                {
+                  "loss": 83.21939648211941,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 35,
+                  "delay": 1099,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 111.48409906938673,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 46,
+                  "delay": 1088,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.54200379642458,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 279,
+                  "delay": 465,
+                  "misses": 6,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 123.14860759195442,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.9476925133442,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 318,
+                  "delay": 852,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 106.61114448078759,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 52,
+                  "delay": 1003,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.87978872361502,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 118,
+                  "delay": 720,
+                  "misses": 15,
+                  "danger": 82,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 119.03946819629633,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 183,
+                  "delay": 663,
+                  "misses": 14,
+                  "danger": 138,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 9,
+              "fees": 51.449500000001116
+            },
+            {
+              "tests": [
+                {
+                  "loss": 87.37205547768004,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 100,
+                  "delay": 1034,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 109.49752000947366,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 176,
+                  "delay": 901,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 95.11702913674628,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 299,
+                  "delay": 446,
+                  "misses": 6,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 121.40641793747909,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 9,
+                  "delay": 1153,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.68610326664262,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 317,
+                  "delay": 853,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 105.04023301587596,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 228,
+                  "delay": 942,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.3249266138986,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 109,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 140,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 112.82800566415202,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 188,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 144,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 58.87450000000114
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 89.19323652386588,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 184,
+                  "delay": 966,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 89.15351981753925,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 183,
+                  "delay": 937,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.92463747154113,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 80,
+                  "delay": 585,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 117.39821028559243,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 113.01293955756655,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 311,
+                  "delay": 859,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 89.66907351070786,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 178,
+                  "delay": 992,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 81.12796800942007,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 3,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.8775134209792,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 110,
+                  "delay": 736,
+                  "misses": 15,
+                  "danger": 74,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 40.02850000000109
+            },
+            {
+              "tests": [
+                {
+                  "loss": 86.37560983302134,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 184,
+                  "delay": 966,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 92.62298292920514,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 168,
+                  "delay": 1002,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.77786491694273,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 78,
+                  "delay": 585,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.07198203320604,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 114.62077054419169,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 330,
+                  "delay": 840,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.11664167892157,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 180,
+                  "delay": 927,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 83.6835217162007,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 39,
+                  "delay": 799,
+                  "misses": 17,
+                  "danger": 42,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.40594832555522,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 110,
+                  "delay": 736,
+                  "misses": 15,
+                  "danger": 76,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 10,
+              "fees": 53.52850000000119
+            },
+            {
+              "tests": [
+                {
+                  "loss": 87.80461369770346,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 184,
+                  "delay": 966,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.71945284292563,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 163,
+                  "delay": 1007,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.0808646568909,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 61,
+                  "delay": 650,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 119.55877844274933,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.94484333648657,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 340,
+                  "delay": 830,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.34684211258792,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 178,
+                  "delay": 992,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.98986885277861,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 17,
+                  "delay": 829,
+                  "misses": 17,
+                  "danger": 23,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.42214681454148,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 110,
+                  "delay": 736,
+                  "misses": 15,
+                  "danger": 73,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 11,
+              "fees": 61.02850000000122
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 74.61562055709904,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 122,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.61679959166494,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 130,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.6761698779472,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 56,
+                  "delay": 650,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.32671616751642,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 55,
+                  "delay": 1089,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.00392637574187,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 175,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.60471602867433,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 133,
+                  "delay": 1037,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 78.9754247893514,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 34,
+                  "delay": 812,
+                  "misses": 16,
+                  "danger": 82,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.16706273565975,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 60,
+                  "delay": 786,
+                  "misses": 16,
+                  "danger": 72,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 38.61350000000104
+            },
+            {
+              "tests": [
+                {
+                  "loss": 72.72466181715379,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 106,
+                  "delay": 1064,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 91.64630618203853,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 129,
+                  "delay": 978,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 91.69353732955668,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 112,
+                  "delay": 650,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.4022546827307,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 147,
+                  "delay": 1018,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.46715563627617,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 173,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 91.93503492572036,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 124,
+                  "delay": 982,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 80.4844286989733,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 34,
+                  "delay": 812,
+                  "misses": 16,
+                  "danger": 93,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.89061470505818,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 61,
+                  "delay": 785,
+                  "misses": 16,
+                  "danger": 73,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 51.94250000000115
+            },
+            {
+              "tests": [
+                {
+                  "loss": 75.26117843410536,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 106,
+                  "delay": 1064,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.9864680725631,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 130,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 92.32450427325104,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 73,
+                  "delay": 650,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.17283084016853,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 29,
+                  "delay": 1115,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 114.95942778624699,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 179,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.93448864611875,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 133,
+                  "delay": 1037,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 81.11863274431562,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 34,
+                  "delay": 812,
+                  "misses": 16,
+                  "danger": 82,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.17199179164618,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 64,
+                  "delay": 782,
+                  "misses": 16,
+                  "danger": 75,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 59.34750000000118
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 70.30978406156329,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 29,
+                  "delay": 1141,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.4169901243682,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 29,
+                  "delay": 1141,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 83.69992612511491,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 4,
+                  "delay": 715,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 121.19415059308658,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 120.8963067387351,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 181,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.2353997286009,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 42,
+                  "delay": 1116,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 77.60174953478281,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 14,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.73453095840821,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 94,
+                  "delay": 752,
+                  "misses": 16,
+                  "danger": 84,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 38.330500000001024
+            },
+            {
+              "tests": [
+                {
+                  "loss": 70.49264914428493,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 40,
+                  "delay": 1130,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.4140844848237,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 34,
+                  "delay": 1136,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.69847413407273,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 4,
+                  "delay": 715,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.09734323890214,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 121.73970835951894,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 182,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.22200604450343,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 64,
+                  "delay": 1106,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 79.52057846943792,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 14,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.93018494288803,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 94,
+                  "delay": 752,
+                  "misses": 16,
+                  "danger": 84,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 52.091500000001126
+            },
+            {
+              "tests": [
+                {
+                  "loss": 70.69751558360112,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 46,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 91.20819681074916,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 30,
+                  "delay": 1140,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 89.7142401402533,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 6,
+                  "delay": 715,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.6183873275374,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 123.01457297501486,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 189,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.98195961505657,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 41,
+                  "delay": 1112,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 81.23211410819265,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 14,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.73459548733523,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 94,
+                  "delay": 752,
+                  "misses": 16,
+                  "danger": 84,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 3,
+              "fees": 59.73650000000117
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 73.03919030335236,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 52,
+                  "delay": 1118,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.87324110039172,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 87.5789552271874,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 0,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.66344132862773,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 44,
+                  "delay": 1094,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 117.83596024693043,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.75699869460199,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 82.81359589339183,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.88989462187074,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 17,
+              "kept": 7,
+              "fees": 38.58700000000104
+            },
+            {
+              "tests": [
+                {
+                  "loss": 74.29848453323223,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 12,
+                  "delay": 1149,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.17339235735078,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 13,
+                  "delay": 1157,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 91.15068555528669,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 65,
+                  "delay": 715,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.23084286335666,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 43,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 120.58682668531024,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.96032143194873,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.99739382068073,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.00534587341572,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 17,
+              "kept": 12,
+              "fees": 52.24000000000113
+            },
+            {
+              "tests": [
+                {
+                  "loss": 76.20888140219805,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 34,
+                  "delay": 1127,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.07944716612921,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 92.55386164059041,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 0,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.37938613374651,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 43,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 120.91349717736973,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 101.77041627483078,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.96821980439015,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 36,
+                  "delay": 799,
+                  "misses": 17,
+                  "danger": 13,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.98681132977354,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 17,
+              "kept": 6,
+              "fees": 59.82500000000117
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 88.0235387453806,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.89511551186203,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 92.64919859421053,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 18,
+                  "delay": 725,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.23880845565742,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 18,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 117.71096506328851,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 102.8447851586936,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 87.74099564848187,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.05537435153532,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 38.01350000000102
+            },
+            {
+              "tests": [
+                {
+                  "loss": 89.4184896162061,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.58190659201516,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 94.2600494800462,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 18,
+                  "delay": 725,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 125.05406638954771,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 120.96776074495854,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.54923410031729,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.22977588720582,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 106.31174159244878,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 51.486500000001115
+            },
+            {
+              "tests": [
+                {
+                  "loss": 89.0047252661124,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.18292910753387,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.69653880634681,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 19,
+                  "delay": 724,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.6881508692348,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 114.87436325398838,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 103.1364522639357,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 86.26272584143292,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.9335317659084,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 3,
+              "fees": 58.97150000000116
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": "sand",
+      "count": 36,
+      "groups": [
+        {
+          "tests": [
+            {
+              "loss": 435.5959344520418,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1743,
+              "delay": 4673,
+              "misses": 67,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 689.9896467943545,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1670,
+              "delay": 5123,
+              "misses": 73,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 435.8370457493703,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 981,
+              "delay": 3196,
+              "misses": 46,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 806.2601623969554,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1791,
+              "delay": 4735,
+              "misses": 59,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 765.6937351809186,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1450,
+              "delay": 4625,
+              "misses": 64,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 688.9152479469234,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1844,
+              "delay": 4755,
+              "misses": 65,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 529.0243827964883,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 958,
+              "delay": 3912,
+              "misses": 80,
+              "danger": 966,
+              "ticks": 43200
+            },
+            {
+              "loss": 579.8552829944315,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 907,
+              "delay": 3860,
+              "misses": 79,
+              "danger": 896,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 108,
+          "kept": 33,
+          "fees": 236.42500000000638
+        },
+        {
+          "tests": [
+            {
+              "loss": 432.4226685113074,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1684,
+              "delay": 4738,
+              "misses": 67,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 692.706363396836,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1508,
+              "delay": 5181,
+              "misses": 71,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 436.01691744498123,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 910,
+              "delay": 3182,
+              "misses": 46,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 808.6231583759596,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1756,
+              "delay": 4752,
+              "misses": 61,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 765.4988570333899,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1424,
+              "delay": 4584,
+              "misses": 65,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 690.9486432300453,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1856,
+              "delay": 4737,
+              "misses": 68,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 529.6799294976297,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 943,
+              "delay": 3864,
+              "misses": 78,
+              "danger": 986,
+              "ticks": 43200
+            },
+            {
+              "loss": 578.4481073329166,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 885,
+              "delay": 3874,
+              "misses": 81,
+              "danger": 914,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 108,
+          "kept": 43,
+          "fees": 328.52200000000704
+        },
+        {
+          "tests": [
+            {
+              "loss": 444.2778840947992,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1678,
+              "delay": 4647,
+              "misses": 67,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 706.3529482178724,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1482,
+              "delay": 5217,
+              "misses": 72,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 446.1788789353089,
+              "n": 4860,
+              "blooms": 72,
+              "safe": 4680,
+              "visits": 940,
+              "delay": 3222,
+              "misses": 47,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 822.7589194832343,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1694,
+              "delay": 4974,
+              "misses": 61,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 764.5612071529788,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1374,
+              "delay": 4773,
+              "misses": 67,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 704.9119640271246,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 7020,
+              "visits": 1868,
+              "delay": 4723,
+              "misses": 66,
+              "danger": 0,
+              "ticks": 43200
+            },
+            {
+              "loss": 540.286890715354,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 882,
+              "delay": 3954,
+              "misses": 80,
+              "danger": 862,
+              "ticks": 43200
+            },
+            {
+              "loss": 578.1849114101794,
+              "n": 4860,
+              "blooms": 108,
+              "safe": 5076,
+              "visits": 874,
+              "delay": 3872,
+              "misses": 79,
+              "danger": 919,
+              "ticks": 43200
+            }
+          ],
+          "attempts": 108,
+          "kept": 33,
+          "fees": 379.68700000000723
+        }
+      ],
+      "byBrain": [
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 69.55758949824917,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 117.05607249698828,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 63,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 72.52076919218469,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 48,
+                  "delay": 732,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 132.36518983554538,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 240,
+                  "delay": 930,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.64401596649967,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 585,
+                  "delay": 408,
+                  "misses": 6,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 116.93827055112685,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 21,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.81297701250561,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 21,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 92.69946308571507,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 256,
+                  "delay": 504,
+                  "misses": 10,
+                  "danger": 341,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 39.12900000000104
+            },
+            {
+              "tests": [
+                {
+                  "loss": 69.59490903985497,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.67964547051892,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 72.31155774223824,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 68,
+                  "delay": 712,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 131.28560681768474,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 221,
+                  "delay": 929,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.34874929045345,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 576,
+                  "delay": 413,
+                  "misses": 6,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.75338025995545,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.02471678709445,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 21,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.30533811703903,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 232,
+                  "delay": 517,
+                  "misses": 11,
+                  "danger": 323,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 53.96100000000115
+            },
+            {
+              "tests": [
+                {
+                  "loss": 69.66611550073796,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 0,
+                  "delay": 1170,
+                  "misses": 18,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 120.91728772677766,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 65,
+                  "delay": 1105,
+                  "misses": 17,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 75.71754974787012,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 44,
+                  "delay": 736,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 137.45057822504236,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 202,
+                  "delay": 968,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.78354640621188,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 527,
+                  "delay": 585,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 121.34759502714523,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 27,
+                  "delay": 1040,
+                  "misses": 16,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.73944696860896,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 0,
+                  "delay": 846,
+                  "misses": 18,
+                  "danger": 19,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.06214103965556,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 244,
+                  "delay": 517,
+                  "misses": 11,
+                  "danger": 325,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 62.2010000000012
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 81.05487212991105,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 357,
+                  "delay": 653,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 114.19277060457712,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 357,
+                  "delay": 763,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 75.44511712753345,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 350,
+                  "delay": 327,
+                  "misses": 5,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 140.42322754671494,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 522,
+                  "delay": 565,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.67406014304207,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 355,
+                  "delay": 537,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 113.40766665669588,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 493,
+                  "delay": 661,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.69636026455935,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 215,
+                  "delay": 625,
+                  "misses": 13,
+                  "danger": 152,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.63930698747836,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 357,
+                  "delay": 446,
+                  "misses": 8,
+                  "danger": 205,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 5,
+              "fees": 37.718000000001005
+            },
+            {
+              "tests": [
+                {
+                  "loss": 76.51137971096003,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 426,
+                  "delay": 586,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 114.22468871121218,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 326,
+                  "delay": 756,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 74.65613050667221,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 328,
+                  "delay": 327,
+                  "misses": 4,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 140.55203017408851,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 491,
+                  "delay": 561,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.5649361158102,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 348,
+                  "delay": 539,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 113.03380278806512,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 442,
+                  "delay": 712,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 87.87450208411603,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 249,
+                  "delay": 578,
+                  "misses": 12,
+                  "danger": 219,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.6096203840892,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 388,
+                  "delay": 443,
+                  "misses": 8,
+                  "danger": 217,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 53.27000000000112
+            },
+            {
+              "tests": [
+                {
+                  "loss": 80.94860628460104,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 381,
+                  "delay": 586,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 116.1679126747653,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 357,
+                  "delay": 758,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 75.61766472774094,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 348,
+                  "delay": 351,
+                  "misses": 4,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 141.0896825504326,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 466,
+                  "delay": 550,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.11173129468744,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 361,
+                  "delay": 531,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 114.79320454121483,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 510,
+                  "delay": 609,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 89.64273011539062,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 210,
+                  "delay": 626,
+                  "misses": 13,
+                  "danger": 139,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.30727794211467,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 365,
+                  "delay": 434,
+                  "misses": 8,
+                  "danger": 231,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 61.91000000000113
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 71.14706383853093,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 259,
+                  "delay": 713,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 108.44748858469893,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 191,
+                  "delay": 910,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 72.14952301597032,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 189,
+                  "delay": 455,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.8759235255501,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 194,
+                  "delay": 762,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.90805787973326,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 107,
+                  "delay": 877,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 108.35760358888265,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 341,
+                  "delay": 763,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 82.78313811929036,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 170,
+                  "delay": 614,
+                  "misses": 12,
+                  "danger": 232,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.17928152275331,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 75,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 39.59650000000107
+            },
+            {
+              "tests": [
+                {
+                  "loss": 75.5986357059417,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 266,
+                  "delay": 740,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 108.45118708959652,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 181,
+                  "delay": 896,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 71.51554666227293,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 174,
+                  "delay": 465,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 133.5121012829851,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 215,
+                  "delay": 829,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.24092044124913,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 100,
+                  "delay": 877,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 108.28112556119618,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 343,
+                  "delay": 736,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 82.6296220303762,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 167,
+                  "delay": 625,
+                  "misses": 12,
+                  "danger": 219,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 100.04653121988557,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 66,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 121,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 5,
+              "fees": 55.103500000001176
+            },
+            {
+              "tests": [
+                {
+                  "loss": 76.20958781449085,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 204,
+                  "delay": 780,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 110.53881131824957,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 200,
+                  "delay": 886,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 73.49227122166302,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 177,
+                  "delay": 457,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 135.06535101222482,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 241,
+                  "delay": 842,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.47459630890806,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 99,
+                  "delay": 877,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 110.36056098547915,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 344,
+                  "delay": 760,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 84.42694618898167,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 139,
+                  "delay": 675,
+                  "misses": 13,
+                  "danger": 164,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.25435581507426,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 63,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 119,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 63.71850000000122
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 66.54383252177804,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 372,
+                  "delay": 622,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.64993631163382,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 274,
+                  "delay": 819,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 77.26680587856588,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 94,
+                  "delay": 574,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.04549862344103,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 216,
+                  "delay": 876,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.8914487839573,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 148,
+                  "delay": 857,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 124.5618801603952,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 301,
+                  "delay": 715,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 94.8569082860334,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 136,
+                  "delay": 658,
+                  "misses": 14,
+                  "danger": 150,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.88389648094692,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 85,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 39.85650000000108
+            },
+            {
+              "tests": [
+                {
+                  "loss": 64.55584238508939,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 358,
+                  "delay": 622,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 123.59763854784808,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 295,
+                  "delay": 756,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 75.92476521092456,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 80,
+                  "delay": 520,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 132.34690547928892,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 207,
+                  "delay": 917,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.19453727015295,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 140,
+                  "delay": 862,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 123.3345573658501,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 283,
+                  "delay": 715,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.95488404128267,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 151,
+                  "delay": 638,
+                  "misses": 13,
+                  "danger": 142,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 92.86514590844801,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 83,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 55.057500000001184
+            },
+            {
+              "tests": [
+                {
+                  "loss": 68.91024481197562,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 365,
+                  "delay": 622,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.91402988176173,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 155,
+                  "delay": 951,
+                  "misses": 14,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 78.73394785221585,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 76,
+                  "delay": 585,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 139.00296977961088,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 215,
+                  "delay": 929,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.68787863388715,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 128,
+                  "delay": 873,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 126.68272614857963,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 325,
+                  "delay": 724,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.35916988566235,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 148,
+                  "delay": 638,
+                  "misses": 13,
+                  "danger": 161,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 93.28783099643546,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 83,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 63.502500000001234
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 81.58172640202477,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 434,
+                  "delay": 716,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.98079056610072,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 508,
+                  "delay": 662,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 70.30855942390365,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 232,
+                  "delay": 470,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 134.44696831935303,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 271,
+                  "delay": 827,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 129.22048164319784,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 223,
+                  "delay": 910,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 115.95396125567828,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 343,
+                  "delay": 804,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 88.71947451711405,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 340,
+                  "delay": 460,
+                  "misses": 9,
+                  "danger": 232,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 99.78976059932253,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 51,
+                  "delay": 795,
+                  "misses": 16,
+                  "danger": 59,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 40.47300000000111
+            },
+            {
+              "tests": [
+                {
+                  "loss": 80.607092375933,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 313,
+                  "delay": 821,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 119.03297754605781,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 416,
+                  "delay": 745,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 72.74665502671738,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 195,
+                  "delay": 520,
+                  "misses": 8,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 140.3126893073623,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 267,
+                  "delay": 775,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.73135688318632,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 227,
+                  "delay": 918,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 118.78624284125677,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 441,
+                  "delay": 707,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.2925878146714,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 279,
+                  "delay": 468,
+                  "misses": 9,
+                  "danger": 228,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.48676196072044,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 39,
+                  "delay": 799,
+                  "misses": 17,
+                  "danger": 59,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 56.10600000000122
+            },
+            {
+              "tests": [
+                {
+                  "loss": 81.86137689583931,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 400,
+                  "delay": 763,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 118.85156878014608,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 394,
+                  "delay": 713,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 73.00963579259825,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 235,
+                  "delay": 455,
+                  "misses": 7,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 137.5530434920198,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 286,
+                  "delay": 840,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.104527836072,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 216,
+                  "delay": 918,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 118.73651793347133,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 395,
+                  "delay": 758,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 90.71762260938775,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 288,
+                  "delay": 460,
+                  "misses": 9,
+                  "danger": 203,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 98.05509313771503,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 40,
+                  "delay": 806,
+                  "misses": 15,
+                  "danger": 50,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 4,
+              "fees": 64.79100000000125
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "groups": [
+            {
+              "tests": [
+                {
+                  "loss": 65.71085006154782,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 321,
+                  "delay": 799,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 109.66258823035554,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 277,
+                  "delay": 864,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 68.14627111121226,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 68,
+                  "delay": 638,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 130.1033545463509,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 348,
+                  "delay": 775,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.35567076448847,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 32,
+                  "delay": 1036,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 109.69586573414446,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 345,
+                  "delay": 707,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 83.15552459698559,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 97,
+                  "delay": 709,
+                  "misses": 14,
+                  "danger": 179,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 96.66357431821532,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 83,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 6,
+              "fees": 39.65200000000108
+            },
+            {
+              "tests": [
+                {
+                  "loss": 65.55480929352827,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 321,
+                  "delay": 799,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 111.72022603160246,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 225,
+                  "delay": 923,
+                  "misses": 13,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 68.86226229615589,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 65,
+                  "delay": 638,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 130.61382531455016,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 355,
+                  "delay": 741,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 127.41835703253778,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 33,
+                  "delay": 975,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 111.75953441372165,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 347,
+                  "delay": 697,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 84.903616740089,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 97,
+                  "delay": 709,
+                  "misses": 14,
+                  "danger": 157,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.1347097427343,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 77,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 8,
+              "fees": 55.02400000000118
+            },
+            {
+              "tests": [
+                {
+                  "loss": 66.68195278715442,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 328,
+                  "delay": 726,
+                  "misses": 10,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 112.96333783617212,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 311,
+                  "delay": 804,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 69.60780959322067,
+                  "n": 810,
+                  "blooms": 12,
+                  "safe": 780,
+                  "visits": 60,
+                  "delay": 638,
+                  "misses": 9,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 132.59729442390378,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 284,
+                  "delay": 845,
+                  "misses": 11,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 128.39892667321226,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 43,
+                  "delay": 989,
+                  "misses": 15,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 112.99135939123435,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 1170,
+                  "visits": 267,
+                  "delay": 832,
+                  "misses": 12,
+                  "danger": 0,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 85.40097494732267,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 97,
+                  "delay": 709,
+                  "misses": 14,
+                  "danger": 176,
+                  "ticks": 7200
+                },
+                {
+                  "loss": 97.21821247918444,
+                  "n": 810,
+                  "blooms": 18,
+                  "safe": 846,
+                  "visits": 79,
+                  "delay": 705,
+                  "misses": 15,
+                  "danger": 97,
+                  "ticks": 7200
+                }
+              ],
+              "attempts": 18,
+              "kept": 7,
+              "fees": 63.56400000000123
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "total": {
+    "count": 108,
+    "groups": [
+      {
+        "tests": [
+          {
+            "loss": 1293.8651607802497,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3723,
+            "delay": 16074,
+            "misses": 235,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2036.0316070977963,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3075,
+            "delay": 17243,
+            "misses": 252,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 1502.4415924838413,
+            "n": 14580,
+            "blooms": 216,
+            "safe": 14040,
+            "visits": 2639,
+            "delay": 10472,
+            "misses": 152,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2401.365998402407,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3827,
+            "delay": 16372,
+            "misses": 228,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2292.1074098799018,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3922,
+            "delay": 15726,
+            "misses": 227,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2028.3190068169488,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3867,
+            "delay": 16427,
+            "misses": 238,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 1623.7221538187691,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 15228,
+            "visits": 1823,
+            "delay": 12853,
+            "misses": 266,
+            "danger": 2119,
+            "ticks": 129600
+          },
+          {
+            "loss": 1813.9478955568488,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 15228,
+            "visits": 2284,
+            "delay": 12394,
+            "misses": 257,
+            "danger": 2214,
+            "ticks": 129600
+          }
+        ],
+        "attempts": 322,
+        "kept": 104,
+        "fees": 708.3940000000191
+      },
+      {
+        "tests": [
+          {
+            "loss": 1287.142206285181,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3528,
+            "delay": 16412,
+            "misses": 238,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2045.0392913609815,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3016,
+            "delay": 17290,
+            "misses": 250,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 1509.642372400721,
+            "n": 14580,
+            "blooms": 216,
+            "safe": 14040,
+            "visits": 2644,
+            "delay": 10399,
+            "misses": 153,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2403.724676579274,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3904,
+            "delay": 16372,
+            "misses": 231,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2301.785776268308,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3983,
+            "delay": 15662,
+            "misses": 229,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2036.4329325149615,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3811,
+            "delay": 16293,
+            "misses": 239,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 1633.4401026981934,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 15228,
+            "visits": 1881,
+            "delay": 12688,
+            "misses": 261,
+            "danger": 2155,
+            "ticks": 129600
+          },
+          {
+            "loss": 1822.5376862856463,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 15228,
+            "visits": 2258,
+            "delay": 12406,
+            "misses": 257,
+            "danger": 2208,
+            "ticks": 129600
+          }
+        ],
+        "attempts": 322,
+        "kept": 146,
+        "fees": 963.3370000000209
+      },
+      {
+        "tests": [
+          {
+            "loss": 1321.4092064094987,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3575,
+            "delay": 16238,
+            "misses": 238,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2077.5981001169657,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3097,
+            "delay": 17081,
+            "misses": 248,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 1528.4818577864492,
+            "n": 14580,
+            "blooms": 216,
+            "safe": 14040,
+            "visits": 2647,
+            "delay": 10487,
+            "misses": 155,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2440.411381688558,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3681,
+            "delay": 16752,
+            "misses": 231,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2290.279325103026,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3856,
+            "delay": 15907,
+            "misses": 233,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 2069.647282938321,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 21060,
+            "visits": 3930,
+            "delay": 16383,
+            "misses": 238,
+            "danger": 0,
+            "ticks": 129600
+          },
+          {
+            "loss": 1651.2950358951105,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 15228,
+            "visits": 1815,
+            "delay": 12745,
+            "misses": 262,
+            "danger": 2111,
+            "ticks": 129600
+          },
+          {
+            "loss": 1811.186299708423,
+            "n": 14580,
+            "blooms": 324,
+            "safe": 15228,
+            "visits": 2273,
+            "delay": 12377,
+            "misses": 256,
+            "danger": 2236,
+            "ticks": 129600
+          }
+        ],
+        "attempts": 322,
+        "kept": 98,
+        "fees": 1104.9720000000216
+      }
+    ]
+  }
+}

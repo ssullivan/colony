@@ -4,12 +4,28 @@
  const T=Temporal,lab=TimeTrial,$=id=>document.getElementById(id)
  const colors=['#fee899','#fa9977','#8adfff','#bcabff','#7af6bb','#ffa8d3']
  const legacy=new URLSearchParams(location.search).get('legacy')==='1'
- const key=legacy?'colony.temporal.v17':'colony.temporal.v18'
+ const v19=!legacy&&new URLSearchParams(location.search).get('version')!=='18'
+ const key='colony.temporal.v'+(legacy?17:v19?19:18)
+ if(v19){
+  DreamView.init()
+  $('revisionStudy').hidden=$('modeLabel').hidden=$('priorHabitat').hidden=true
+ }else{
+  document.body.dataset.edition=legacy?'17':'18'
+  $('dreamHabitat').hidden=$('openDreamStudy').hidden=$('options19').hidden=true
+  $('originalLab').textContent='Open v17 save ↗'
+  $('title').innerHTML='The Self-Improving <em>Brain</em>'
+  $('subtitle').textContent='Can a swimmer learn to make better forecasts while it sleeps?'
+  $('archive').textContent='Return to v19 ↗'
+  $('archive').href='temporal.html'
+  document.querySelector('header span').textContent='18 / Time lab'
+  document.title='The Self-Improving Brain · Colony'
+ }
  if(legacy){
+  $('originalLab').hidden=true
   $('title').innerHTML='The Temporal <em>Brain</em>'
   $('subtitle').textContent='Original v17 experiment · no forecast head or sleep revisions'
   $('archive').href='temporal.html'
-  $('archive').textContent='Return to v18 ↗'
+  $('archive').textContent='Return to v19 ↗'
   $('revisionStudy').hidden=$('modeLabel').hidden=true
   document.querySelector('header span').textContent='17 / Time lab'
   document.title='The Temporal Brain · Colony'
@@ -19,7 +35,7 @@
   const saved=JSON.parse(localStorage.getItem(key))
   if(saved){p=saved.p;paused=saved.paused;rate=saved.rate;unit=saved.unit||0;selected=p.cells.find(c=>c.id===saved.id)}
  }catch{}
- p??=T.create('lagoon',true,legacy?'legacy':'adaptive')
+ p??=T.create('lagoon',true,v19?'dream':legacy?'legacy':'adaptive')
  const save=()=>{
   try{localStorage.setItem(key,JSON.stringify({p,paused,rate,unit,id:selected?.id}))}
   catch{$('population').title='Local storage unavailable'}
@@ -44,6 +60,7 @@
  function inspect(){
   const c=selected
   RevisionView.inspect(c,p.mode)
+  if(v19)DreamView.inspect(c,p)
   for(const id of ['prev','next','probe','ablate'])$(id).disabled=!c
   if(!c){
    $('who').textContent='Extinct'
@@ -60,7 +77,7 @@
    row('Replay strength',pct(replay)),row('Forward thrust',pct(c.thrust)),row('Chemical outputs',c.signals.map(pct).join(' / '))])
   $('who').style.color=colors[type]
   $('who').textContent=T.names[type]+' #'+c.id
-  $('meta').textContent='Gen. '+c.gen+' · '+c.age.toLocaleString()+' ticks · '+(c.replays||0)+' replays'
+  $('meta').textContent='Gen. '+c.gen+' · '+c.age.toLocaleString()+' ticks · '+(c.mind?.dreams??c.replays??0)+' replays'
   $('rest').textContent=c.asleep?'Sleeping · '+c.left+' left':'Sleep pressure '+pct(Math.min(1,c.pressure))
   $('energy').textContent=Math.ceil(c.e)+' energy'
   $('pressure').style.width=pct(Math.min(1,c.pressure))
@@ -117,6 +134,13 @@
   if(chosen){
    g.strokeStyle='#e4ffe7';g.lineWidth=1.5;g.beginPath();g.arc(0,0,24,0,Math.PI*2);g.stroke()
   }
+  if(v19&&c.asleep){
+   halo(0,0,chosen?60:36,'#ad7aff84')
+   for(let i=0;i<3;i++){
+    const a=p.t*.048+2.094*i
+    dot(24*Math.cos(a),19*Math.sin(a),2,'#e4caff')
+   }
+  }
   if(c.asleep){g.fillStyle='#d7e5f2';g.font='16px Georgia';g.fillText('z',10,-14);g.globalAlpha=.5}
   g.rotate(c.a)
   const wave=Math.sin(.29*p.t+c.id)*c.thrust
@@ -130,7 +154,8 @@
   g.restore()
  }
  function paint(){
-  const on=T.bloom(p.t),sun=p.light ? .5+.5*Math.sin(p.t*Math.PI/200):0
+  const sky=v19?Dreaming.weather(p.calendar):null
+  const on=sky?sky.on:T.bloom(p.t),sun=p.light ? .5+.5*Math.sin(p.t*Math.PI/200):0
   g.setTransform(1.5,0,0,1.5,0,0)
   g.fillStyle='#041923';g.fillRect(0,0,960,540)
   halo(340,45,740,'#11747d83');halo(890,530,550,'#1555865a')
@@ -143,17 +168,21 @@
   }
   g.globalAlpha=1
   for(let j=0;j<450;j++)dot((j*531.28+.08*p.t)%960,(j*123.29+8*Math.cos(p.t*.006+j)+540)%540,.6+j%3*.44,'#8cebd442')
-  patch(T.west,true,'#a9ebbc','STEADY')
+  if(sky)halo(745,130,445,'#8f6df443')
+  patch(T.west,true,'#a9ebbc',sky&&sky.west<1?'LEAN':'STEADY')
   patch(T.east,on,'#ffce87',on?'BLOOM':'DORMANT')
-  const x=52,y=492,w=856
-  g.fillStyle='#8ed1cd45';g.fillRect(x,y,w,4)
-  g.fillStyle='#ffcd87';g.fillRect(x+w*.75,y,w*.1625,4)
-  dot(x+w*(p.t%400)/400,y+2,6,'#faffed')
-  g.font='16px monospace';g.fillStyle='#bed8cf';g.textAlign='left'
-  g.fillText('0',x,522);g.fillText('300',x+w*.75-14,522);g.fillText('400',x+w-26,522)
+  if(sky)DreamView.paint(g,p,sky)
+  else{
+   const x=52,y=492,w=856
+   g.fillStyle='#8ed1cd45';g.fillRect(x,y,w,4)
+   g.fillStyle='#ffcd87';g.fillRect(x+w*.75,y,w*.1625,4)
+   dot(x+w*(p.t%400)/400,y+2,6,'#faffed')
+   g.font='16px monospace';g.fillStyle='#bed8cf';g.textAlign='left'
+   g.fillText('0',x,522);g.fillText('300',x+w*.75-14,522);g.fillText('400',x+w-26,522)
+   $('clock').textContent=on?'Bloom · '+(365-p.t%400)+' left':'Bloom in '+((700-p.t%400)%400)
+  }
   for(const c of p.cells)if(c!==selected)fish(c)
   if(selected)fish(selected)
-  $('clock').textContent=on?'Bloom · '+(365-p.t%400)+' left':'Bloom in '+((700-p.t%400)%400)
   $('stamp').textContent=(p.light?'☼':'☾')+' Tick '+p.t.toLocaleString()
  }
  canvas.onclick=e=>{
@@ -209,16 +238,18 @@
   $('play').textContent=paused?'Run':'Pause'
   for(const b of document.querySelectorAll('[data-rate]'))b.setAttribute('aria-pressed',+b.dataset.rate===rate)
  }
- $('play').onclick=()=>{paused=!paused;controls();save()}
+ $('play').onclick=()=>{paused=!paused;controls();inspect();census();paint();save()}
  for(const b of document.querySelectorAll('[data-rate]'))b.onclick=()=>{rate=+b.dataset.rate;debt=0;controls();save()}
  $('setup').onclick=()=>{
+  if(v19){$('worldMode').value=p.calendar.law;$('sleepMode').value=p.replay}
   $('revise').checked=p.mode==='adaptive'
   $('seed').value=p.seed;$('light').checked=p.light;$('config').showModal()
  }
  for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
  $('newrun').onsubmit=e=>{
   e.preventDefault()
-  p=T.create($('seed').value.trim(),$('light').checked,legacy?'legacy':$('revise').checked?'adaptive':'fixed')
+  const mode=v19?'dream':legacy?'legacy':$('revise').checked?'adaptive':'fixed'
+  p=T.create($('seed').value.trim(),$('light').checked,mode,+$('sleepMode').value,$('worldMode').value)
   rate=1;paused=false;debt=0
   focus(p.cells[10],16);controls();census();paint();save()
   $('config').close()

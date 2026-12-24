@@ -3,6 +3,7 @@
 // A shared, sparse front end and motor head surround six different memories.
 // Genomes are plain data. Active state belongs to the swimmer, never the parent.
 const Temporal=(()=>{
+ const dream=typeof module==='undefined'?(typeof Dreaming==='undefined'?null:Dreaming):require('./dreaming')
  const clock=typeof module==='undefined'?MetaClock:require('./metaclock')
  const cortex=typeof module==='undefined'?Cortex:require('./cortex')
  const names=['Recurrent','GRU','Diagonal SSM','Selective SSM','GRU + SSM','Oscillatory SSM']
@@ -108,7 +109,7 @@ const Temporal=(()=>{
   return {id,g,x,y,a,gen,age:0,e:100,pressure:0,asleep:false,left:0,phase:0,meals:0,
    memory:zeros(counts[g.type]),signals:[0,0,0],thrust:0}
  }
- function create(seed='lagoon',light=true,mode='legacy'){
+ function create(seed='lagoon',light=true,mode='legacy',replay=2,law='seasons'){
   const p={seed,state:2166136261,t:0,light,cells:[],serial:0,stats:seq(6,()=>({births:0,ticks:0,cost:0,
    sleeping:0,meals:0,transitions:0,exposed:0})),history:[]}
   for(const ch of seed)p.state=Math.imul(p.state^ch.charCodeAt(0),16777619)
@@ -126,6 +127,10 @@ const Temporal=(()=>{
   if(mode!=='legacy'){
    p.mode=mode
    for(const c of p.cells)clock.inherit(c,p.state)
+  }
+  if(mode==='dream'){
+   p.calendar=dream.tide(seed,law);p.replay=replay
+   for(const c of p.cells)dream.inherit(c,p.state)
   }
   record(p)
   return p
@@ -152,7 +157,7 @@ const Temporal=(()=>{
   // Common navigation reflex. The signed turn output biases the heading
   // between two fixed landmarks. The optional forecast biases this decision.
   const bias=c.mind?1.35*(c.mind.forecast-.16):0
-  const target=480+420*Math.tanh(4*out[0]+bias)
+  const target=480+420*Math.tanh(4*out[0]+bias-(c.mind?.danger?1.2:0))
   const angle=Math.atan2(mid-c.y,target-c.x)-c.a
   c.a+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.25,.25)
   c.thrust=.5+.5*out[1]
@@ -172,7 +177,7 @@ const Temporal=(()=>{
   c.left--;c.pressure=Math.max(0,c.pressure-.022)
   c.thrust=0;c.signals=[0,0,0]
   // Rehearse a sensory snapshot of the last meal, without moving or feeding.
-  if(c.trace&&c.left%8===0&&replay>0){
+  if(!c.mind?.episodes&&c.trace&&c.left%8===0&&replay>0){
    const next=brain(c.g,c.memory,c.trace).state
    for(let i=0;i<next.length;i++)c.memory[i]+=replay*(next[i]-c.memory[i])
    c.replays=(c.replays||0)+1
@@ -180,9 +185,12 @@ const Temporal=(()=>{
   return true
  }
  function step(p,on=bloom(p.t)){
+  const sky=p.calendar?dream.weather(p.calendar):null
+  if(sky)on=sky.on
   const sun=p.light?Math.sin(tau*p.t/period):0
   let left=0,right=0
-  if(p.t%period===0)p.atStart=zeros(6)
+  const start=sky?p.t===p.calendar.start:p.t%period===0
+  if(start)p.atStart=zeros(6)
   // Snapshot signals so traversal order cannot turn one hop into many.
   const local=p.cells.map(c=>{
    const z=[0,0,0]
@@ -196,10 +204,15 @@ const Temporal=(()=>{
   })
   for(let i=0;i<p.cells.length;i++){
    const c=p.cells[i],s=p.stats[c.g.type],input=sense(c,on,sun,local[i])
-   if(p.t%period===0)p.atStart[c.g.type]++
+   if(sky){
+    input[9]=Math.max(input[9],sky.cue)
+    input[10]=Math.max(input[10],+sky.hazard)
+    c.mind.danger=sky.hazard
+   }
+   if(start)p.atStart[c.g.type]++
    c.age++;s.ticks++
    const wasAsleep=c.asleep,resting=sleep(c,input,sun)
-   const fee=c.mind?clock.update(c,on,p.mode==='adaptive',wasAsleep).fee:0
+   const fee=sky?dream.update(c,sky,sun,p.replay,wasAsleep):c.mind?clock.update(c,on,p.mode==='adaptive',wasAsleep).fee:0
    if(resting)s.sleeping++
    else move(c,input)
    const cost=costs[c.g.type]*(resting ? .24:1)+(c.mind ? .002:0)+fee
@@ -207,6 +220,7 @@ const Temporal=(()=>{
    s.cost+=cost
    c.e-=cost+(resting ? .012:.046+.033*c.thrust**2+.003*(c.signals[0]+c.signals[1]+c.signals[2]))
    c.site=resting?0:near(c,west)?1:on&&near(c,east)?2:0
+   if(sky?.hazard&&near(c,east)){c.e-=.34;c.site=0}
    if(c.site){
     c.trace=input
     if(c.site===1)left++
@@ -214,10 +228,11 @@ const Temporal=(()=>{
    }
   }
   for(const c of p.cells)if(c.site){
-   const gain=c.site===1?Math.min(.14,2.8/left):Math.min(1.45,16/right)
+   const gain=c.site===1?Math.min(.14,2.8/left)*(sky?.west??1):Math.min(1.45,16/right)
    c.e=Math.min(185,c.e+gain)
    p.stats[c.g.type].meals++;c.meals++
   }
+  if(sky){p.lastPeriod=p.calendar.period;dream.advance(p.calendar)}
   p.t++
   // Overlapping generations in a finite tank. Vacancies and periodic
   // contests are filled by a tournament of residents with stored energy.
@@ -247,13 +262,14 @@ const Temporal=(()=>{
      const child=animal(mutate(parent.g,()=>random(p)),++p.serial,parent.x,parent.y,parent.a+Math.PI,parent.gen+1)
      child.e=42;child.phase=random(p)*tau
      if(p.mode)clock.inherit(child,p.state,parent)
+     if(sky)dream.inherit(child,p.state,parent)
      p.cells.push(child);p.stats[child.g.type].births++
     }
    }
   }
-  if(p.t%period===0&&p.atStart){
+  if((sky?p.t===p.calendar.start:p.t%period===0)&&p.atStart){
    for(let i=0;i<6;i++)p.stats[i].exposed+=p.atStart[i]
-   for(const c of p.cells)if(c.age>=period)p.stats[c.g.type].transitions++
+   for(const c of p.cells)if(c.age>=(sky?p.lastPeriod:period))p.stats[c.g.type].transitions++
   }
   if(p.t%100===0)record(p)
  }

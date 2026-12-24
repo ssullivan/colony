@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Self-Improving Brain · Colony</title>
-<link rel="stylesheet" href="temporal.css?v=18">
+<title>The Dreaming Mind · Colony</title>
+<link rel="stylesheet" href="temporal.css?v=19">
 </head>
-<body>
-<header><a href="index.html" class="brand">◌ Colony</a><span>18 &nbsp; / &nbsp; Time lab</span><a href="index.html">← Back to pond</a></header>
+<body data-edition="19">
+<header><a href="index.html" class="brand">◌ Colony</a><span>19 &nbsp; / &nbsp; Dream lab</span><a href="index.html">← Back to pond</a></header>
 <main>
 <div class="intro">
-<div><h1 id="title">The Self-Improving <em>Brain</em></h1><p id="subtitle">Can a swimmer learn to make better forecasts while it sleeps?</p></div>
-<a id="archive" href="temporal.html?legacy=1">Open v17 save ↗</a>
+<div><h1 id="title">The Dreaming <em>Mind</em></h1><p id="subtitle">Can imagined experiences help a swimmer survive unfamiliar waters?</p></div>
+<a id="openDreamStudy" class="cta" href="#generalization">Generalization Observatory ↓</a>
+<a id="archive" href="temporal.html?version=18">v18 ↗</a>
+<a id="originalLab" href="temporal.html?legacy=1">v17 ↗</a>
 </div>
 <div class="grid">
 <section class="tank">
@@ -38,17 +40,69 @@
 <details id="genes"><summary>Sleep traits and motor commands</summary><div id="traits"></div></details>
 </section>
 </div>
+<section id="dreamLog" hidden>
+<div class="row"><h2 id="dreamer"></h2><small id="sleepState"></small></div>
+<div class="dreamGrid">
+<div>
+<div class="row"><small>Recent episodes</small><span id="episodeCount"></span></div>
+<canvas id="episodes" width="840" height="122" aria-label="Remembered forecasts in blue and safe blooms in gold"></canvas>
+<div class="row"><small>Last replay</small><span id="variation"></span></div>
+<div id="strips"></div>
+<p id="episodeText"></p>
+</div>
+<div id="shadow">
+<small>Future forecasts · mean squared error</small>
+<div class="row"><span>Current rule</span><b id="realScore">—</b></div>
+<div class="row"><span>Candidate</span><b id="altScore">—</b></div>
+<div class="bar"><div id="trialAge"></div></div>
+<div id="progressText"></div>
+<p id="decision"></p>
+</div>
+</div>
+<details><summary>Inherited defenses against overfitting</summary><div id="traits19"></div>
+<p>During sleep, a candidate rehearses variations of remembered events. The current rule keeps steering. For at least 1,200 ticks the two rules make forecasts on the same real observations. Only a lower error on future outcomes can replace the current rule. Each trial and replay costs energy.</p>
+</details>
+</section>
+<section id="generalization" hidden>
+<small>Controlled experiment · held-out worlds</small>
+<div class="row"><h2>Generalization Observatory</h2><button id="dreamRun" class="cta">Run comparison</button></div>
+<p>Three copies of each swimmer get the same observations. One skips replay, one rehearses real memories and one dreams variations. We then freeze learning and send each copy into unfamiliar waters.</p>
+<div class="row" id="dreamSettings">
+<label>Founders <select id="cohort"><option value="6">18 · quick run</option><option value="36">108 · full run</option></select></label>
+<label>Brain <select id="lineage"><option value="-1">All six</option></select></label>
+<label>Measure <select id="measure"><option value="loss">Forecast error ↓</option><option value="visits">Safe feeding ↑</option><option value="delay">Arrival delay ↓</option><option value="danger">Danger exposure ↓</option></select></label></div>
+<p role="status" id="dreamProgress"></p>
+<div id="comparison19" hidden>
+<p id="groupSize"></p><div id="legend19"></div><div id="chart19"></div>
+<p id="takeaway"></p>
+<button id="export19">Download observations ↓</button>
+</div>
+<details><summary>Did dreams help in the live tank?</summary>
+<p>In nine separate free-swimming tanks, the dreaming group ended with fewer swimmers on each of three seeds. These tanks charge for replay and allow competition and reproduction.</p>
+<div class="scroll"><table><thead><tr><th>14,400 ticks</th><th>Living</th><th>Births</th><th>Cycle survival</th></tr></thead><tbody>
+<tr><td>No replay</td><td>59</td><td>180</td><td>89.88%</td></tr>
+<tr><td>Real replay</td><td>61</td><td>181</td><td>89.99%</td></tr>
+<tr><td>Dream replay</td><td>52</td><td>176</td><td>89.12%</td></tr>
+</tbody></table></div>
+<p>Counts pool the lagoon, kelp and sand seeds. Cycle survival is the fraction of swimmers alive at a cycle’s start who remained at its end, pooled across completed cycles. <a href="dream-ecology.json" download>Download tank observations ↓</a></p>
+</details>
+<details><summary>What do the tests measure?</summary>
+<p>Each seed contributes one or six founders of each architecture. Training gives each stationary swimmer six regular cycles, then 2,400 ticks of variable conditions. We test home performance before and after that switch. Each test starts a fresh, awake copy with its learned weights and fixed hunger at the west patch. None of the 1,200 test ticks can train either rule.</p>
+<p>Forecast error is mean squared error for a safe bloom 120 ticks ahead. Safe feeding measures the fraction of safe bloom ticks spent at the east patch. Delay counts safe ticks before first arrival, charging the full window for misses. Danger exposure counts ticks in the hunter zone per swimmer. These tests isolate behavior and exclude reproduction and energy costs.</p>
+<p>New conditions include a 475-tick cycle, earlier blooms, missing light and landmark signals, a silenced memory state, and hunters that strike earlier. Combined changes apply all except the lesion.</p>
+</details>
+</section>
 <section id="workshop">
 <div class="row"><h2 id="mindTitle">Learning during sleep</h2><small id="method"></small></div>
 <div id="readouts">
 <div class="dial"><canvas id="oscillator" width="184" height="184" aria-label="Body clock phase"></canvas>
 <div><small>Body clock</small><strong id="period"></strong><span id="clockGenes"></span></div></div>
-<div><small>Bloom in 120 ticks</small><strong id="forecast"></strong><span id="loss"></span></div>
+<div><small id="forecastLabel">Bloom in 120 ticks</small><strong id="forecast"></strong><span id="loss"></span></div>
 <div><small>Learning rate</small><strong id="rate"></strong><span id="fade"></span></div>
 <div><small>Changes kept</small><strong id="kept"></strong><span id="paid"></span></div>
 </div>
 <p id="verdict"></p>
-<details><summary>What changes during sleep?</summary>
+<details id="v18Rule"><summary>What changes during sleep?</summary>
 <p>Two coupled signals model a body clock that runs through sleep. Daylight can shift its phase. The clock and two memory states help predict whether the eastern food patch will be open 120 ticks later. Greater confidence pulls steering eastward. Sleeping swimmers skip observations.</p>
 <p>Each swimmer inherits its initial learning rate and forgetting rate. When enough fresh examples have accumulated, a sleeping swimmer tries a variation. Both rules replay the earlier examples from the same starting weights. Only a lower error on the remaining examples can change the rule. Each trial costs energy, including rejections. Offspring start over from the inherited settings.</p>
 </details>
@@ -76,9 +130,10 @@
 <tbody id="rows"></tbody>
 </table></div>
 <details><summary>How do food, sleep and inheritance work?</summary>
-<p>The west patch feeds continuously. The east patch pays more for 65 ticks every 400 ticks. Both divide their yield among visitors. The shared navigation reflex converts a brain’s steering bias into a target between the patches. Forward effort and three local signals use the other four outputs. The lab is a separate, flat habitat with no predators.</p>
+<p id="dreamHabitat">A violet warning can precede an eastern bloom or a false alarm. A red hunter zone drains energy and prevents feeding. Bloom intervals change every four cycles. The western patch periodically becomes less productive. Timing on the display is visible only to the observer.</p>
+<p id="priorHabitat">The west patch feeds continuously. The east patch pays more for 65 ticks every 400 ticks. Both divide their yield among visitors. The shared navigation reflex converts a brain’s steering bias into a target between the patches. Forward effort and three local signals use the other four outputs. The lab is a separate, flat habitat with no predators.</p>
 <p>Every 60 ticks, residents compete to reproduce. A well-fed parent can displace a weaker resident when the 36 places are full. Young inherit the architecture, with mutations to weights, activation curves, memory dynamics and sleep traits. They start with fresh memories. Lifespans reach 14,400 ticks.</p>
-<p>Rest reduces energy use and stops feeding. Sleep pressure, the internal rhythm, hunger and food cues control sleep and waking. During sleep a swimmer can replay sensory input from its last meal. The cost column gives the base neural cost per 1,000 awake ticks. The clock and forecast cost 0.002 per tick in v18. Trial fees also count toward total brain cost. Birth efficiency uses the total brain cost, including sleep. Cycle survival counts residents present at the start of a completed cycle who lived to its end. Asleep is the share of all swimmer ticks spent asleep.</p>
+<p>Rest reduces energy use and stops feeding. Sleep pressure, the internal rhythm, hunger and food cues control sleep and waking. During sleep a swimmer can rehearse memories. The cost column gives the base neural cost per 1,000 awake ticks. The clock and forecast add 0.002 per tick from v18 onward. Trial fees also count toward total brain cost. Birth efficiency uses the total brain cost, including sleep. Cycle survival counts residents present at the start of a completed cycle who lived to its end. Asleep is the share of all swimmer ticks spent asleep.</p>
 <p>Choose New run to remove the light cycle or change the seed. Your run saves separately from the main pond. High speeds depend on the device.</p>
 </details>
 </section>
@@ -108,6 +163,9 @@
 <p>Replace this lab population only. The main pond stays saved.</p>
 <label>Seed <input id="seed" maxlength="32" required pattern=".*\S.*"></label>
 <label><input type="checkbox" id="light"> Daylight cycle</label>
+<div id="options19">
+<label>Sleep <select id="sleepMode"><option value="2">Dream replay</option><option value="1">Real replay</option><option value="0">No replay</option></select></label>
+<label>World <select id="worldMode"><option value="seasons">Changing seasons</option><option value="regular">Regular blooms</option></select></label></div>
 <label id="modeLabel"><input type="checkbox" id="revise" checked> Try new learning rules during sleep</label>
 <button class="cta">Start with 36 swimmers</button></form>
 </dialog>
@@ -129,10 +187,13 @@
 </dialog>
 <script src="cortex.js?v=16"></script>
 <script src="metaclock.js?v=18"></script>
-<script src="temporal.js?v=18"></script>
+<script src="dreaming.js?v=19"></script>
+<script src="temporal.js?v=19"></script>
+<script src="dream-trial.js?v=19"></script>
+<script src="dream-ui.js?v=19"></script>
 <script src="revision-trial.js?v=18"></script>
-<script src="revision-ui.js?v=18"></script>
+<script src="revision-ui.js?v=19"></script>
 <script src="time-trial.js?v=17"></script>
-<script src="time-ui.js?v=18"></script>
+<script src="time-ui.js?v=19"></script>
 </body>
 </html>

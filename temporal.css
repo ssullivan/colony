@@ -125,3 +125,60 @@ small{font-size:11px}
  #comparison{height:164px}
 }
 @media(max-width:430px){.dial{grid-column:1/3}#oscillator{width:65px}#readouts>div:last-child{grid-column:1/3}}
+[hidden]{display:none!important}
+[data-edition="19"]{background:radial-gradient(ellipse at 78% 0,#343258,transparent 780px),#081f2a}
+[data-edition="19"] em{color:#d3c1ff}
+[data-edition="19"] .intro{justify-content:start;gap:12px}
+[data-edition="19"] .intro>div{margin-right:auto}
+#openDreamStudy{text-decoration:none;border-radius:24px;background:#dbccff;color:#2d2445}
+#openDreamStudy:hover{background:#f2edff}
+#originalLab{font-size:13px;color:#b9cfd2}
+#dreamLog,#generalization{margin:20px 0}
+#dreamLog{background:linear-gradient(120deg,#142f3b,#272848);border-color:#414568}
+.dreamGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;margin-top:18px;font-size:14px}
+#episodes{background:#091e2a;border-radius:10px;margin:6px 0 12px}
+#shadow{background:#0e1f32;border-radius:15px;padding:19px 21px}
+#shadow b{font:23px Georgia;color:#f4e9ff}
+#shadow .row{margin:12px 0}
+#shadow .bar{margin-bottom:10px}
+#trialAge{background:#cfadff;height:100%}
+#progressText,#episodeCount,#variation{color:#d6cbff;font:13px monospace}
+#strips{padding-top:5px}
+.sequence{display:grid;grid-template-columns:54px repeat(16,1fr);gap:3px;align-items:center;color:#c6d9df;font-size:12px;margin-top:4px}
+.sequence span{height:13px;border-radius:3px;background:#415366}
+.sequence .real{background:#f7c780}
+.sequence .imagined{background:#ccacff}
+#traits19{color:#dfd0ff;margin:10px 0}
+#generalization{scroll-margin-top:18px}
+#dreamSettings{margin-top:20px}
+#dreamSettings select{font-size:14px}
+#legend19,.testRow{display:grid;grid-template-columns:1.45fr repeat(3,1fr);gap:14px;align-items:center}
+#legend19{font-size:14px;margin:22px 0 10px}
+#legend19 span:first-child{grid-column:2}
+#legend19 i{margin-right:4px}
+.testRow{padding:12px 0;border-top:1px solid var(--rule)}
+.resultCell b{font:15px monospace}
+.resultCell span{display:block;height:5px;margin-top:6px;border-radius:9px}
+#dreamProgress{color:#dbccff;font-size:14px}
+#takeaway{font-size:14px;margin:15px 0}
+#sleepMode,#worldMode{margin-left:8px;font-size:14px}
+@media(max-width:800px){
+ .dreamGrid{grid-template-columns:1fr;gap:6px}
+ #legend19,.testRow{gap:8px;font-size:13px}
+ #legend19 span{display:flex;align-items:center;flex-direction:column;text-align:center;gap:6px}
+ .resultCell b{font-size:13px}
+ #archive,#openDreamStudy{font-size:13px;padding:9px 13px}
+}
+@media(max-width:430px){
+ #legend19,.testRow{font-size:12px;gap:5px;grid-template-columns:1.35fr repeat(3,minmax(0,1fr))}
+ .resultCell b{font-size:11px}
+ #shadow{padding:15px}
+ .sequence{gap:2px}
+}
+#groupSize{font-size:14px}
+[data-edition="19"] #archive{border:0;padding:0;color:#b9cfd2;font-size:13px}
+@media(max-width:440px){
+ [data-edition="19"] .intro{gap:9px}
+ [data-edition="19"] #openDreamStudy{font-size:12px;padding:10px}
+ #dreamSettings label{display:flex;align-items:center;justify-content:space-between;width:100%}
+}

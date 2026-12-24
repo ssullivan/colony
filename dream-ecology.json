@@ -1,0 +1,165 @@
+{
+  "architectures": [
+    "Recurrent",
+    "GRU",
+    "Diagonal SSM",
+    "Selective SSM",
+    "GRU + SSM",
+    "Oscillatory SSM"
+  ],
+  "runs": [
+    {
+      "seed": "lagoon",
+      "replay": "No replay",
+      "ticks": 14400,
+      "births": 96,
+      "alive": [
+        16,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fees": 436.7349999993821,
+      "exposed": 765,
+      "survived": 661
+    },
+    {
+      "seed": "lagoon",
+      "replay": "Real replay",
+      "ticks": 14400,
+      "births": 95,
+      "alive": [
+        13,
+        6,
+        0,
+        3,
+        2,
+        0
+      ],
+      "fees": 710.3269999989161,
+      "exposed": 804,
+      "survived": 705
+    },
+    {
+      "seed": "lagoon",
+      "replay": "Dream replay",
+      "ticks": 14400,
+      "births": 104,
+      "alive": [
+        6,
+        3,
+        0,
+        5,
+        5,
+        0
+      ],
+      "fees": 692.0134999990294,
+      "exposed": 774,
+      "survived": 663
+    },
+    {
+      "seed": "kelp",
+      "replay": "No replay",
+      "ticks": 14400,
+      "births": 64,
+      "alive": [
+        3,
+        0,
+        12,
+        13,
+        1,
+        4
+      ],
+      "fees": 524.5459999992081,
+      "exposed": 999,
+      "survived": 939
+    },
+    {
+      "seed": "kelp",
+      "replay": "Real replay",
+      "ticks": 14400,
+      "births": 70,
+      "alive": [
+        0,
+        2,
+        16,
+        8,
+        1,
+        5
+      ],
+      "fees": 789.8334999987432,
+      "exposed": 1056,
+      "survived": 986
+    },
+    {
+      "seed": "kelp",
+      "replay": "Dream replay",
+      "ticks": 14400,
+      "births": 59,
+      "alive": [
+        0,
+        1,
+        11,
+        8,
+        1,
+        8
+      ],
+      "fees": 741.7739999990337,
+      "exposed": 909,
+      "survived": 850
+    },
+    {
+      "seed": "sand",
+      "replay": "No replay",
+      "ticks": 14400,
+      "births": 20,
+      "alive": [
+        5,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "fees": 208.28899999992197,
+      "exposed": 351,
+      "survived": 301
+    },
+    {
+      "seed": "sand",
+      "replay": "Real replay",
+      "ticks": 14400,
+      "births": 16,
+      "alive": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fees": 235.00599999987978,
+      "exposed": 297,
+      "survived": 250
+    },
+    {
+      "seed": "sand",
+      "replay": "Dream replay",
+      "ticks": 14400,
+      "births": 13,
+      "alive": [
+        1,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      "fees": 269.3384999999138,
+      "exposed": 293,
+      "survived": 248
+    }
+  ]
+}
