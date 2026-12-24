@@ -1,12 +1,12 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v5', names=['Speed','Sight','Agility']
+const key='colony.pond.v6', names=['Speed','Sight','Agility']
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 try{
- const saved=localStorage.getItem(key)??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
+ const saved=localStorage.getItem(key)??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta')
+if(!p)p=pond('delta',true)
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -17,10 +17,11 @@ function save(){
  }catch{$('status').textContent='Storage unavailable'}
 }
 const paintWater=setupWater()
-const switches=['seasons','signals','memory','currents']
+const switches=['attention','forecast','reinforce','seasons','signals','memory','currents']
 for(const name of switches){
  $(name).onchange=()=>{
   p[name]=$(name).checked
+  if(name==='forecast'||name==='attention')for(const c of p.cells)c.track=null
   if(!p.memory)for(const c of p.cells)c.memory.fill(0)
   update();render();save()
  }
@@ -42,6 +43,7 @@ for(const button of $('pulses').children){
 }
 $('predation').onchange=()=>{
  setPredation(p,$('predation').checked)
+ for(const c of p.cells)c.track=null
  update();render();save()
 }
 $('findHunter').onclick=()=>{
@@ -120,7 +122,7 @@ function swimmer(c){
  ctx.restore()
 }
 // Draw the same contacts the network senses, including across a pond edge.
-function showSenses(c,contacts){
+function showSenses(c,contacts,path){
  const range=32+128*c.g[1]
  for(const x of [c.x,c.x-W,c.x+W]){
   if(x+range<0||x-range>W)continue
@@ -135,8 +137,18 @@ function showSenses(c,contacts){
    ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.stroke()
    ctx.setLineDash([5,5])
    for(const contact of contacts){
+    ctx.lineWidth=contact.weight==null?2:1+3*contact.weight
+    ctx.globalAlpha=contact.weight==null?1:.28+.72*contact.weight
     ctx.strokeStyle=contact.wall?(contact.hit?'#ffb841':'#ffffff40'):contact.food?'#deff92':p.predation?'#ff8b6a':'#8ddfff'
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(contact.x,contact.y);ctx.stroke()
+   }
+   if(path){
+    ctx.setLineDash([])
+    ctx.globalAlpha=.95;ctx.lineWidth=2.5;ctx.strokeStyle='white'
+    ctx.beginPath();ctx.moveTo(0,0)
+    for(const [dx,dy] of path)ctx.lineTo(dx,dy)
+    ctx.stroke()
+    ctx.beginPath();ctx.arc(...path.at(-1),4,0,TAU);ctx.stroke()
    }
    ctx.restore()
   }
@@ -153,7 +165,7 @@ function render(){
   const contacts=[]
   const action=decide(p,selected,contacts)
   inspect(selected,action)
-  showSenses(selected,contacts)
+  showSenses(selected,contacts,action.path)
  }
  p.cells.forEach(swimmer)
 }
@@ -205,6 +217,7 @@ function inspect(c,action){
   'Grazer · '+(sheltered(c)?'Sheltered':c.age<35?'Juvenile protection':'Exposed')
  $('bio').textContent='Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
  drawNetwork($('network'),c,action)
+ showExperience(c,action)
  const {turn,thrust}=action
  const silent=decide({...p,signals:false},c)
  const turnLabel=t=>Math.abs(t)<.005?'straight':percent(Math.abs(t))+(t<0?' left':' right')
@@ -255,7 +268,7 @@ function update(){
  if(selected)selected=sample
  $('overview').hidden=!!selected
  $('neural').hidden=!selected
- $('inspect').disabled=!sample
+ $('openLab').disabled=$('inspect').disabled=!sample
  $('inspect').textContent=selected?'×  Close brain':'Inspect brain ↗'
  $('inspect').setAttribute('aria-pressed',!!selected)
  drawTrend(p)
@@ -326,7 +339,7 @@ $('shuffle').onclick=()=>$('newseed').value=Math.random().toString(36).slice(2,9
 $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
- p=pond($('newseed').value.trim())
+ p=pond($('newseed').value.trim(),true)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  sync();render();update();save()
@@ -351,4 +364,5 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',save)
 setupReplay()
+setupBrainLab()
 sync();render();update();save();requestAnimationFrame(loop)

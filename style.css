@@ -113,3 +113,32 @@ form .row{margin-top:18px}
 #grounds .row{justify-content:start;gap:16px}
 #map{width:43%;max-width:176px;border-radius:10px}
 #recent{font-size:13px;margin:5px 0 0}
+.learning{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:18px;padding:14px 16px;background:#e6ecdf;border-radius:12px}
+.learning label,.settings label{font:14px Arial,sans-serif;letter-spacing:0;display:flex;align-items:center;gap:6px;cursor:pointer}
+.learning input{width:16px;height:16px;accent-color:#195442;margin:0}
+#experience{font-size:13px;background:#e6ecdf;line-height:1.6;padding:9px 12px;border-radius:9px;margin:12px 0}
+#labDialog{width:min(94%,850px)}
+.settings{display:flex;gap:12px 24px;flex-wrap:wrap;margin:0 0 22px}
+.settings select{border:1px solid #b6c8bb;padding:7px 10px;background:transparent;border-radius:8px;color:inherit;font:inherit}
+.study{display:grid;grid-template-columns:1.1fr 1fr;gap:25px}
+.study .row{margin:10px 0}
+.study .legend{justify-content:center}
+#arena{background:#e7eee0;border-radius:14px}
+.scale,#results button{width:100%;display:grid;grid-template-columns:1fr 60px 78px;text-align:right;padding:11px 14px;align-items:center}
+.scale>*:first-child,#results button>*:first-child{text-align:left}
+#results button{font-variant-numeric:tabular-nums;border-radius:9px;border-color:transparent;margin:3px 0}
+#results button:not([aria-pressed=true]){border-color:#d1dace}
+#method,.fine{font-size:14px;line-height:1.45;margin-bottom:0}
+#method{min-height:60px}
+@media(max-width:720px){
+ #labDialog{padding:21px 14px}.study{grid-template-columns:1fr;gap:6px}
+ .settings{margin-bottom:6px}.scale,#results button{padding:7px 10px}
+ #method{min-height:0;margin:8px 0}
+ #arena{max-width:290px;margin:auto}.study .row{margin:5px 0}
+ .learning{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){header .row{gap:4px}header button{padding:8px;font-size:12px}.brand{gap:5px}.brand svg{width:27px}}
+
+#tracking{accent-color:#195442}
+#scrub #labTick{margin:0;min-width:0}
+#labTime{white-space:nowrap}

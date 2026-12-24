@@ -10,7 +10,7 @@ function drawNetwork(canvas,c,action){
   if(c.hunter){labels[0]='Prey L';labels[2]='Prey R'}
   labels[3]='Hunt L';labels[4]='Hunt R'
  }
- const columns=[action.inputs,action.hidden,[action.turn,action.thrust,...action.emit]]
+ const columns=[action.inputs,action.hidden,[...(action.base||[action.turn,action.thrust]),...action.emit]]
  const x=[154,360,558], spacing=[55,125,125]
  function y(col,i){return 336+(i-(columns[col].length-1)/2)*spacing[col]}
  function edges(col,offset){

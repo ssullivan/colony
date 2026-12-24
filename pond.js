@@ -2,16 +2,18 @@
 
 const W=960, H=720, TAU=2*Math.PI
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
+const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed){
+function pond(seed,adaptive=false){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
+ if(adaptive)Object.assign(p,{attention:true,reinforce:true,forecast:true})
  world.initialize(p)
  for(let i=0;i<100;i++)sprout(p)
  for(let i=0;i<54;i++){
@@ -140,16 +142,36 @@ function edible(c,victim){
 
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory){
  let nearest=-1, best=range*range, x=0, y=0
  for(let k=0;k<objects.length;k++){
   const obj=objects[k]
   if(obj===c)continue
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), d=dx*dx+dy*dy
-  if(d<best&&(!filter||filter(c,obj))&&(!terrain||!world.blocked(c,dx,dy,d))){nearest=k;best=d;x=dx;y=dy}
+  const limit=attention?(targets.length===4?targets[3].d:range*range):best
+  if(d>=limit||(filter&&!filter(c,obj))||(terrain&&world.blocked(c,dx,dy,d)))continue
+  if(d<best){nearest=k;best=d;x=dx;y=dy}
+  if(attention){
+   let j=targets.length
+   while(j>0&&targets[j-1].d>d)j--
+   targets.splice(j,0,{x:dx,y:dy,d})
+   if(targets.length>4)targets.pop()
+  }
  }
  if(nearest<0)return -1
- if(contacts)contacts.push({x,y,food:left===0})
+ if(targets){
+  if(!attention)targets.push({x,y,d:best,weight:1})
+  const cos=Math.cos(c.a),sin=Math.sin(c.a)
+  for(const t of targets){
+   t.dist=Math.sqrt(t.d)
+   t.strength=1-t.dist/range
+   t.side=(t.y*cos-t.x*sin)/Math.max(t.dist,.001)
+   t.front=(t.x*cos+t.y*sin)/Math.max(t.dist,.001)
+  }
+  if(attention)cognition.attend(targets,signals,memory)
+  if(contacts)for(const t of targets)contacts.push({...t,food:left===0})
+  if(attention)return best<100?nearest:-1
+ }else if(contacts)contacts.push({x,y,food:left===0})
  const dist=Math.sqrt(best), strength=1-dist/range
  const cos=Math.cos(c.a), sin=Math.sin(c.a), scale=strength/Math.max(dist,.001)
  const side=(y*cos-x*sin)*scale
@@ -177,13 +199,16 @@ function decide(p,c,contacts){
  const hunting=p.predation&&c.hunter
  const range=32+128*c.g[1]
  const inputs=[0,0,0,0,0,Math.max(0,1-c.e/118),0,0,0,0,0,0]
+ const targets=p.attention||p.forecast||p.reinforce?[]:null
+ const memory=p.memory===false?null:c.memory
  let meal=-1,victim=null
  if(hunting){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,edible)
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,edible,targets,p.attention,memory)
   if(index>=0&&!c.digest)victim=p.cells[index]
- }else meal=observe(c,p.food,range,inputs,0,2,contacts,p.field)
+ }else meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory)
  // In the experiment the peer receptors distinguish nearby hunters.
- observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null)
+ const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
+ observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger)
  if(p.field){
   world.whiskers(c,inputs,contacts)
   world.sense(p,c,inputs)
@@ -192,7 +217,13 @@ function decide(p,c,contacts){
  const [turn,drive,a,b,d]=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
- return {inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim}
+ const action={inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(targets){
+  const threat=danger?.[0]
+  const evade=threat&&threat.dist<72
+  cognition.plan(p,c,action,evade?danger:targets,contacts,evade)
+ }
+ return action
 }
 
 function remember(c,action){
@@ -228,7 +259,9 @@ function step(p){
    c.e+=23
   }
   if(p.memory)remember(c,action)
+  const {x,y,a}=c
   move(c,action,p)
+  if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
   if(p.signals){
    deposits.push(c,action.emit)
    c.e-=.006*(action.emit[0]+action.emit[1]+action.emit[2])
