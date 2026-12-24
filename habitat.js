@@ -1,0 +1,156 @@
+'use strict'
+
+// A shared physical map makes experiments with different seeds comparable.
+const Habitat=(()=>{
+ const width=960,height=720,size=16,cols=width/size,rows=height/size,N=cols*rows
+ const caves=[{x:236,y:216,a:.32},{x:746,y:510,a:3.6}]
+ const rocks=[[490,305,49],[523,355,31],[553,375,19],[421,582,39],
+  [387,554,19],[801,139,43],[843,174,25],[111,522,32],[589,101,25]]
+ for(const cave of caves){
+  for(let i=0;i<9;i++){
+   const a=cave.a+.87+i*(2*Math.PI-1.74)/8
+   rocks.push([cave.x+82*Math.cos(a),cave.y+82*Math.sin(a),29+4*Math.sin(i*11)])
+  }
+ }
+ const patches=[[225,220],[686,219],[730,513],[263,534]]
+ const seasons=['Spring','Summer','Autumn','Winter']
+ function climate(p){
+  const phase=(p.t%4000)/1000
+  const i=Math.floor(phase)
+  return {name:seasons[i],factor:p.seasons?1+.45*Math.sin(phase*Math.PI/2):1,
+   patch:i,next:10-Math.floor((p.t%1000)/100)}
+ }
+ const index=(x,y)=>Math.floor(y/size)*cols+Math.floor(x/size)
+ const square=x=>x*x
+ const distance=(x,y,r)=>square(x-r[0])+square(y-r[1])
+ // Sight and whiskers can cross the seam even though all rocks lie inland.
+ const sightRocks=[]
+ for(const [x,y,r] of rocks){
+  for(const dx of [-width,0,width])for(const dy of [-height,0,height]){
+   const margin=r+174
+   if(x+dx>=-margin&&x+dx<=width+margin&&y+dy>=-margin&&y+dy<=height+margin){
+    sightRocks.push([x+dx,y+dy,r])
+   }
+  }
+ }
+ const tiles=Array.from({length:N},(_,i)=>{
+  const x=(i%cols+.5)*size,y=(Math.floor(i/cols)+.5)*size
+  const sheltered=caves.some(c=>square(x-c.x)+square(y-c.y)<80**2)
+  const gain=sheltered ? .12 : 1
+  return {
+   solid:rocks.some(r=>distance(x,y,r)<r[2]**2),
+   near:rocks.filter(r=>distance(x,y,r)<square(r[2]+25)),
+   visible:sightRocks.filter(r=>distance(x,y,r)<square(r[2]+174)),
+   u:gain*(.38*Math.sin(y*.014)+.16*Math.cos(y*.031)),
+   v:gain*.26*Math.sin(x*.013)
+  }
+ })
+ function clear(o,pad){
+  for(const r of tiles[index(o.x,o.y)].near)if(distance(o.x,o.y,r)<square(r[2]+pad))return false
+  return true
+ }
+ // Project onto the rock surface. At a tight seam, fall back to the last valid position.
+ function resolve(o,pad,oldX,oldY){
+  for(const r of tiles[index(o.x,o.y)].near){
+   const d=distance(o.x,o.y,r)
+   if(d>=square(r[2]+pad))continue
+   const scale=(r[2]+pad+.01)/Math.sqrt(d||1)
+   o.x=r[0]+(o.x-r[0])*scale
+   o.y=r[1]+(o.y-r[1])*scale
+  }
+  if(!clear(o,pad)){o.x=oldX;o.y=oldY}
+ }
+ function relocate(o,pad){
+  if(clear(o,pad))return
+  const x=o.x,y=o.y
+  for(let n=1;;n++){
+   const r=4*Math.sqrt(n),a=2.4*n
+   o.x=(x+r*Math.cos(a)+width)%width
+   o.y=(y+r*Math.sin(a)+height)%height
+   if(clear(o,pad))return
+  }
+ }
+ function drift(p,o,pad,dx=0,dy=0){
+  const {x,y}=o, tile=tiles[index(x,y)]
+  o.x=(x+dx+(p.currents?tile.u:0)+width)%width
+  o.y=(y+dy+(p.currents?tile.v:0)+height)%height
+  resolve(o,pad,x,y)
+ }
+ function blocked(c,dx,dy,d){
+  if(!d)return false
+  for(const [x,y,r] of tiles[index(c.x,c.y)].visible){
+   const u=x-c.x,v=y-c.y
+   const t=(dx*u+dy*v)/d
+   if(t>0&&t<1&&square(u-t*dx)+square(v-t*dy)<r*r)return true
+  }
+  return false
+ }
+ // Three whiskers measure distance to the first wall along each ray.
+ function whiskers(c,inputs,contacts){
+  const reach=40+60*c.g[1]
+  const obstacles=tiles[index(c.x,c.y)].visible
+  for(let j=0;j<3;j++){
+   const angle=c.a+(j-1)*.75,u=Math.cos(angle),v=Math.sin(angle)
+   let hit=reach
+   for(const [x,y,r] of obstacles){
+    const dx=x-c.x,dy=y-c.y,along=dx*u+dy*v
+    if(along<=0||along>hit+r)continue
+    const disc=r*r-square(dx*v-dy*u)
+    if(disc>=0)hit=Math.min(hit,along-Math.sqrt(disc))
+   }
+   inputs[6+j]=1-hit/reach
+   if(contacts)contacts.push({x:hit*u,y:hit*v,wall:true,hit:hit<reach})
+  }
+ }
+
+ // Three independent concentration fields. No meanings or behavioral rules
+ // are attached to the channels. Rock boundaries reflect diffusing chemicals.
+ const neighbors=tiles.map((tile,i)=>{
+  const left=i%cols===0?i+cols-1:i-1,right=i%cols===cols-1?i-cols+1:i+1
+  return [left,right,(i+N-cols)%N,(i+cols)%N].map(j=>tiles[j].solid?i:j)
+ })
+ const scratch=new Float64Array(N*3)
+ function mix(p){
+  const field=p.field
+  for(let i=0;i<N;i++){
+   const tile=tiles[i]
+   if(tile.solid)continue
+   const [l,r,t,b]=neighbors[i]
+   const u=p.currents?tile.u*4/size:0,v=p.currents?tile.v*4/size:0
+   for(let k=0;k<N*3;k+=N){
+    const value=field[k+i]
+    const spread=(field[k+l]+field[k+r]+field[k+t]+field[k+b]-4*value)*.14
+    const carry=Math.abs(u)*(field[k+(u>0?l:r)]-value)+Math.abs(v)*(field[k+(v>0?t:b)]-value)
+    const next=(value+spread+carry)*.93
+    scratch[k+i]=next<.00001?0:next
+   }
+  }
+  for(let i=0;i<field.length;i++)field[i]=scratch[i]
+ }
+ function waterIndex(c){
+  const i=index(c.x,c.y)
+  if(!tiles[i].solid)return i
+  return neighbors[i].find(j=>!tiles[j].solid)??-1
+ }
+ function sense(p,c,inputs){
+  if(!p.signals)return
+  const i=waterIndex(c)
+  if(i>=0)for(let k=0;k<3;k++)inputs[9+k]=p.field[i+N*k]
+ }
+ function emit(p,c,output,amount=.23){
+  const i=waterIndex(c)
+  if(i<0)return
+  for(let k=0;k<3;k++){
+   const j=i+N*k
+   p.field[j]=Math.min(1,p.field[j]+amount*output[k])
+  }
+ }
+ function initialize(p){
+  if(p.field)return
+  Object.assign(p,{field:Array(N*3).fill(0),currents:true,signals:true,seasons:true,memory:true})
+  for(const c of p.cells)relocate(c,7)
+  for(const f of p.food)relocate(f,3)
+ }
+ return {rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,drift,blocked,whiskers,mix,sense,emit,initialize}
+})()
+if(typeof module!=='undefined')module.exports=Habitat

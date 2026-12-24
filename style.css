@@ -85,3 +85,19 @@ form .row{margin-top:18px}
 #animate{min-width:80px}
 #replay{font-size:14px;padding:8px 13px}
 @media(max-width:530px){#race{padding:18px 12px}#race h2{padding-right:30px}#race .pair{gap:6px}}
+.lab{margin-top:21px;padding-top:18px;border-top:1px solid #cad1c5}
+#switches,#layers,#states{display:flex;align-items:center;gap:6px}
+#switches{margin:16px 0;gap:12px 20px;flex-wrap:wrap}
+#switches label{font:15px Arial,sans-serif;letter-spacing:0;display:flex;align-items:center;gap:6px;cursor:pointer}
+#switches input{margin:0;accent-color:#195442;width:17px;height:17px}
+#layers button{padding:7px 13px;font-size:14px}
+[data-layer="0"] i{background:#38daff}
+[data-layer="1"] i{background:#ff5daa}
+[data-layer="2"] i{background:#ffb841}
+#response,#recall{font-size:13px;margin:12px 0}
+#states span{border-radius:50%;width:16px;height:16px}
+@media(max-width:560px){#switches{display:grid;grid-template-columns:1fr 1fr}#layers button{padding:7px 9px}#layers{gap:4px}.lab .row:last-child{flex-wrap:wrap}#season{font-size:10px}}
+#probe{font-size:13px}
+#pulses button{font-size:13px;padding:5px 10px}
+.startOption{display:flex;align-items:center;gap:6px;margin-top:16px;font:14px Arial,sans-serif;letter-spacing:0;cursor:pointer}
+.startOption input{accent-color:#195442}

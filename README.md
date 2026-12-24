@@ -1,33 +1,47 @@
-# Colony
+# Colony · Habitat and Language
 
-[Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly in a browser. Colony runs entirely on your device without a build step or dependencies.
+[Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Each of 54 founders starts with a random neural network. Some swim in tight circles. Others manage to find food and leave descendants. The population evolves because better-fed swimmers have more opportunities to reproduce.
+Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
-## Watch a lineage
+## Try a signal experiment
 
-1. Start with the default seed, `delta`. Choose **Inspect brain** or tap a swimmer. The white circle marks its sight range. Green and blue dashed lines identify the food and neighboring swimmer it can sense, including across the edges.
-2. Pause and tap open water to add food. The diagram shows how the selected brain responds to the current scene. Node area indicates activation magnitude. Edge intensity shows the magnitude of each weighted signal. Green means positive and orange means negative.
-3. Run at **16×** for 100 days (about 31 seconds). When a swimmer dies, the inspector follows a child if possible, then a relative, then another living swimmer.
-4. Open **Replay** under **Foraging test**. Compare each turn with the original controller from that line. Change targets or drag the time slider to step through the two paths.
+1. Pause, select a swimmer and look at its turn and thrust. The **Without scent** reading predicts the same brain's response with the three chemical inputs set to zero. Its memory and other senses stay the same.
+2. Press **Add a pulse** for channel A, B or C. This adds that chemical at the swimmer's location and isolates the chosen overlay. Try the same pulse on another swimmer. Their brains may respond differently.
+3. Resume at 1× and watch the chemical drift and diffuse. **Off** hides the overlay. Unchecking **Signaling** disables release and sensing while existing trails dissipate. Unchecking **Memory** clears the five traces in every brain and disables recurrent feedback.
+4. Try running the same seed twice with different switches. Compare population, family survival and foraging scores. For repeatable runs, choose **Start paused** when restarting and avoid manual feeding or pulses.
 
-The pond pauses while a dialog is open or the tab is hidden. It saves to browser storage every five seconds during play and when you leave. Restart replaces the active pond. A first visit with an older save keeps the swimmers, food and history, gives the residents random brains and uses them as the neural baseline. The old save remains under its original storage key.
+A chemical may change a swimmer's motor response. That alone doesn't establish that the population evolved a shared language. Swimmers can sense their own emissions too.
 
-## How evolution works
+## Habitat · v3
 
-- Six inputs measure food to the left, ahead and right, a peer to the left and right, and hunger. Each set of directional signals comes from the nearest visible contact of that type, relative to the swimmer's heading. Signals fade with distance.
-- Five hidden units feed two outputs. Both layers use tanh. Signed turn controls heading and thrust scales speed from zero to full. The body sets maximum speed, sight and agility. There is no built-in turn toward food.
-- Body traits and thrust cost energy. A morsel within ten units supplies 23 energy. At 118 energy, a swimmer pays eight and splits the balance equally with its child. Swimmers die at zero energy or 1,300 ticks. One day is 100 ticks.
-- The child inherits its parent's network. Each of 47 weights and biases independently mutates with probability 0.12. A mutation adds the difference of two uniform samples scaled by 0.65, with the result bounded to ±4. Body traits mutate separately. Parameters stay fixed during a swimmer's lifetime.
+- Rocks block bodies, food and sight. Three whiskers measure wall proximity to the left, straight ahead and to the right. They turn gold when they hit rock. Dashed green and blue lines show the nearest visible food and peer. All senses wrap with the pond.
+- Arrows show local current. Swimmers, food and chemicals drift with it. Current inside the two caves is 12% as strong as it would be in open water.
+- Dotted circles mark renewable patches. The brightest one receives extra food. Every ten days the focus shifts. Growth ranges from 55% in winter to 145% in summer, multiplied by the food slider. Turning seasons off fixes growth at 100% and favors the first patch.
+- One day lasts 100 ticks, or five seconds at 1×. At 118 energy, a swimmer pays eight and divides the rest with a child. Swimmers die of hunger or at 13 days.
 
-## Measuring change
+## Language · v4
 
-The foraging test isolates the controller. Every brain gets the same body (all traits at 50%), fixed energy of 59, no peers and one morsel 56 units away. The swimmer starts facing right. Each of 12 equally spaced target directions gets a fresh 60-tick trial. The score is the fraction of targets reached. Scores never affect survival, reproduction or the pond's random sequence.
+The brain has 12 inputs, five recurrent hidden units and five outputs. It senses food in three directions, peers on two sides, hunger, three wall distances and three local concentrations. Outputs control turn, thrust and release of A, B and C. The channels have no preset meaning. Positive chemical outputs deposit scent and cost energy.
 
-The chart averages living swimmers' scores and keeps up to 150 days of history. Its dashed line marks the initial population. The two path plots show the selected swimmer and its earliest neural ancestor. Without a selection the plots use a swimmer from the deepest living generation.
+Each hidden unit keeps a trace of recent activity. Each tick it retains 75% of the previous trace and adds 25% of its current activation. All five traces feed back to all hidden neurons. The diagram shows the forward connections. Dot area indicates activity magnitude and line intensity indicates the strength of each weighted contribution. The five memory dots show the feedback state.
 
-In a ten-seed run at normal food supply with no manual feeding, the mean of the pond averages rose from **6.5% at day zero to 92.4% at day 200**. The test measures solitary foraging under these conditions. A controller that scores well can still struggle with competition or energy costs. Individual descendants can be worse than their ancestors.
+Each of 120 weights and biases independently has a 12% chance to mutate at birth. The resulting parameters are bounded to ±4. Children inherit their network and start with empty memory. Weights stay fixed throughout life.
 
-## Reproduce the checks
+The three concentration fields share a 60 × 45 grid. Every four ticks chemicals spread to neighboring water tiles, move with the local current and lose 7% of their concentration. Swimmers sample before the tick's deposits are added. Signal overlays affect only the display.
 
-Run `node test.cjs` with Node 22 for sensor, steering, mutation, migration, replay, starvation and five 200-day population checks. Run `node test.cjs --extended` for the ten-seed experiment. The seed controls the random sequence. Different JavaScript engines or manual interactions can produce different trajectories.
+## Foraging test
+
+Every controller gets a standard body, half energy, fresh memory, no peers, chemicals, currents or reefs, and one food target 56 units away. Each of 12 directions gets 60 ticks. The chart averages the living swimmers' hit rates over up to 150 days. The dashed line marks the starting average. The test never changes the pond or its random sequence.
+
+**Replay** compares the selected swimmer with its earliest neural ancestor. Without a selection, the plots use a swimmer from the deepest living generation. The test measures solitary foraging. It does not measure navigation around reefs or cooperation.
+
+In ten fixed seeds with default settings, the average pond score rose from 7.4% at the start to 72.9% after 200 simulated days. All ten populations survived. Individual pond scores on day 200 ranged from 26.7% to 91.1%.
+
+## Saves and verification
+
+The pond pauses in hidden tabs and while dialogs are open. Browser storage saves the pond, memory, fields and settings every five seconds during play and when you leave. Restart replaces the active pond.
+
+An upgrade from v2 preserves the original 47 parameters and adds new inputs, signal outputs and initially zero recurrent weights. A v1 pond receives random controllers. Swimmers and food inside new rocks move to nearby water. Older saves remain under their original keys.
+
+Run `node test.cjs` with Node 22 for deterministic save restoration, inheritance, sensors, wall contact, seasonal changes, signal transmission, memory, extinction and five 200-day simulations. Use `node test.cjs --extended` for ten seeds. Different engines and interventions may produce different trajectories.

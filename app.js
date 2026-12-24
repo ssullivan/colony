@@ -1,9 +1,9 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v2', names=['Speed','Sight','Agility']
+const key='colony.pond.v4', names=['Speed','Sight','Agility']
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 try{
- const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v1')
+ const saved=localStorage.getItem(key)??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
 if(!p)p=pond('delta')
@@ -16,7 +16,35 @@ function save(){
   $('status').textContent='Saved on this device'
  }catch{$('status').textContent='Storage unavailable'}
 }
+const paintWater=setupWater()
+const switches=['seasons','signals','memory','currents']
+for(const name of switches){
+ $(name).onchange=()=>{
+  p[name]=$(name).checked
+  if(!p.memory)for(const c of p.cells)c.memory.fill(0)
+  update();render();save()
+ }
+}
+for(const button of $('layers').children){
+ button.onclick=()=>{
+  p.overlay=button.dataset.layer
+  sync();render();save()
+ }
+}
+for(const button of $('pulses').children){
+ button.onclick=()=>{
+  if(!selected||!p.signals)return
+  const layer=button.dataset.layer
+  world.emit(p,selected,[0,1,2].map(k=>Number(k===+layer)),1)
+  p.overlay=layer
+  sync();render();save()
+ }
+}
 function sync(){
+ for(const name of switches)$(name).checked=p[name]
+ for(const button of $('layers').children){
+  button.setAttribute('aria-pressed',button.dataset.layer===(p.overlay??'all'))
+ }
  $('seed').textContent=p.seed
  $('supply').value=p.supply
  $('rate').textContent=p.supply+'%'
@@ -86,7 +114,7 @@ function showSenses(c,contacts){
    ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.stroke()
    ctx.setLineDash([5,5])
    for(const contact of contacts){
-    ctx.strokeStyle=contact.food?'#deff92':'#8ddfff'
+    ctx.strokeStyle=contact.wall?(contact.hit?'#ffb841':'#ffffff40'):contact.food?'#deff92':'#8ddfff'
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(contact.x,contact.y);ctx.stroke()
    }
    ctx.restore()
@@ -95,6 +123,7 @@ function showSenses(c,contacts){
 }
 function render(){
  ctx.drawImage(bg,0,0)
+ paintWater(p)
  for(const f of p.food){
   ctx.fillStyle='#caf76523';ctx.beginPath();ctx.arc(f.x,f.y,8,0,TAU);ctx.fill()
   ctx.fillStyle='#dbff89';ctx.beginPath();ctx.arc(f.x,f.y,3.4,0,TAU);ctx.fill()
@@ -128,7 +157,8 @@ names.forEach((name,i)=>{
  $('traits').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="val'+i+'"></output></div><div class="track"><div id="bar'+i+'" style="--color:'+color+'"></div><em id="mark'+i+'"></em></div>')
 })
 const percent=n=>Math.round(n*100)+'%'
-for(const name of OUTPUTS){
+for(let i=0;i<HIDDEN;i++)$('states').append(document.createElement('span'))
+for(const name of OUTPUTS.slice(0,2)){
  $('motors').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="'+name+'Value"></output></div><div class="track"><div id="'+name+'"></div></div>')
 }
 function inspect(c,action){
@@ -136,7 +166,17 @@ function inspect(c,action){
  $('bio').textContent='Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
  drawNetwork($('network'),c,action)
  const {turn,thrust}=action
- $('TurnValue').textContent=Math.abs(turn)<.005?'Straight':percent(Math.abs(turn))+(turn<0?' left':' right')
+ const silent=decide({...p,signals:false},c)
+ const turnLabel=t=>Math.abs(t)<.005?'straight':percent(Math.abs(t))+(t<0?' left':' right')
+ $('probe').hidden=!p.signals
+ $('response').textContent=p.signals?'Without scent · '+turnLabel(silent.turn)+' · '+percent(silent.thrust)+' thrust':'Chemical sensing and release disabled'
+ c.memory.forEach((v,i)=>{
+  const dot=$('states').children[i]
+  dot.style.background=v<0?negative:positive
+  dot.style.opacity=.15+.85*Math.abs(v)
+  dot.title='Trace '+(i+1)+' · '+v.toFixed(2)
+ })
+ $('TurnValue').textContent=turnLabel(turn)
  $('Turn').style.left=percent(.5+Math.min(0,turn/2))
  $('Turn').style.width=percent(Math.abs(turn/2))
  $('Turn').style.background=turn<0?negative:positive
@@ -187,7 +227,9 @@ function update(){
   compared=sample
  }
 
- $('day').textContent='Day '+Math.floor(p.t/100)
+ const weather=world.climate(p)
+ $('season').textContent=p.seasons?weather.name+' · '+weather.next+'d left · '+percent(weather.factor)+' growth':'Steady growth'
+ $('day').textContent='Day '+Math.floor(p.t/100)+(p.seasons?' · '+weather.name:'')
  $('alive').textContent=p.cells.length
  $('generation').textContent=p.cells.length?Math.max(...p.cells.map(c=>c.gen)):'—'
  $('families').textContent=new Set(p.cells.map(c=>c.family)).size
@@ -217,7 +259,9 @@ $('water').onclick=e=>{
   selected=previousSelection
   for(let j=0;j<8;j++){
    const a=random(p)*TAU,r=random(p)*35
-   p.food.push({x:(x+Math.cos(a)*r+W)%W,y:(y+Math.sin(a)*r+H)%H})
+   const f={x:(x+Math.cos(a)*r+W)%W,y:(y+Math.sin(a)*r+H)%H}
+   world.relocate(f,3)
+   p.food.push(f)
   }
   if(p.food.length>300)p.food.splice(0,p.food.length-300)
  }
@@ -243,7 +287,7 @@ $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
  p=pond($('newseed').value.trim())
- selected=null;compared=null;paused=false;remainder=0
+ selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  sync();render();update();save()
 }

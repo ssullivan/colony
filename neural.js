@@ -4,10 +4,10 @@
 const positive='#147765', negative='#bb5829'
 function drawNetwork(canvas,c,action){
  const g=canvas.getContext('2d')
- g.clearRect(0,0,720,452)
- const columns=[action.inputs,action.hidden,[action.turn,action.thrust]]
- const x=[154,360,558], spacing=[72,84,168]
- function y(col,i){return 226+(i-(columns[col].length-1)/2)*spacing[col]}
+ g.clearRect(0,0,720,672)
+ const columns=[action.inputs,action.hidden,[action.turn,action.thrust,...action.emit]]
+ const x=[154,360,558], spacing=[55,125,125]
+ function y(col,i){return 336+(i-(columns[col].length-1)/2)*spacing[col]}
  function edges(col,offset){
   for(let i=0;i<columns[col+1].length;i++){
    for(let j=0;j<columns[col].length;j++){
