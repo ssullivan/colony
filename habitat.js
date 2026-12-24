@@ -72,6 +72,7 @@ const Habitat=(()=>{
  }
  function drift(p,o,pad,dx=0,dy=0){
   const {x,y}=o, tile=tiles[index(x,y)]
+  if(p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
   o.x=(x+dx+(p.currents?tile.u:0)+width)%width
   o.y=(y+dy+(p.currents?tile.v:0)+height)%height
   resolve(o,pad,x,y)

@@ -8,7 +8,8 @@ function showExperience(c,action){
  if(p.attention){
   const targets=action.targets
   const peak=Math.max(0,...targets.map(t=>t.weight))
-  notes.push(targets.length?targets.length+' feeding targets · '+percent(peak)+' peak weight':'No feeding target in view')
+  if(targets[0]?.route)notes.push('Returning to a remembered patch')
+  else notes.push(targets.length?targets.length+' feeding targets · '+percent(peak)+' peak weight':'No feeding target in view')
  }
  if(p.forecast){
   notes.push(motion?.steps>=6?'Motion error · '+motion.error.toFixed(2)+' units per tick':'Calibrating movement')

@@ -6,6 +6,7 @@ const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
 const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
 const adaptation=typeof module==='undefined'?Adaptation:require('./adaptation.js')
+const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
@@ -192,6 +193,7 @@ function setPredation(p,enabled){
 function sheltered(c){
  return world.caves.some(cave=>(c.x-cave.x)**2+(c.y-cave.y)**2<65**2)
 }
+function nurseryPrey(c,victim){return edible(c,victim)&&(regions.zone(victim)!==5||victim.age>=changing.maturity)}
 function edible(c,victim){
  return !victim.hunter&&victim.age>=35&&victim.id!==c.parent&&
         victim.parent!==c.id&&!sheltered(victim)
@@ -207,8 +209,8 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), d=dx*dx+dy*dy
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
   if(d>=limit||(filter&&!filter(c,obj))||(terrain&&world.blocked(c,dx,dy,d)))continue
-  const taste=diet?changing.taste(c,obj,diet.t):0
-  if(d>=100&&taste<-.35)continue
+  const taste=diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
+  if(d>=100&&taste<(diet?.regions?-1.05:-.35))continue
   if(d<best){nearest=k;best=d;x=dx;y=dy}
   if(attention){
    let j=targets.length
@@ -262,11 +264,15 @@ function decide(p,c,contacts){
  const memory=p.memory===false?null:c.memory
  let meal=-1,victim=null
  if(hunting){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,edible,targets,p.attention,memory)
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory)
   if(index>=0&&!c.digest)victim=p.cells[index]
  }else{
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
    p.reinforce&&p.weather?.diet?p:null)
+  if(p.regions&&!inputs[0]&&!inputs[2]){
+   const place=regions.destination(p,c)
+   if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
+  }
   if(p.weather?.flash&&!inputs[0]&&!inputs[2])changing.cue(p,c,range,inputs,targets,contacts)
  }
  // In the experiment the peer receptors distinguish nearby hunters.
@@ -275,6 +281,7 @@ function decide(p,c,contacts){
  if(p.field){
   world.whiskers(c,inputs,contacts)
   world.sense(p,c,inputs)
+  if(p.regions)regions.sense(p,c,inputs)
  }
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
@@ -308,18 +315,29 @@ function move(c,action,p){
  c.y=(c.y+speed*Math.sin(c.a)+H)%H
 }
 
+function calibrate(c){
+ const exp=c.experience=cognition.experience()
+ Object.assign(exp.motion,{turn:.055+.38*c.g[2],speed:1.25+3*c.g[0],steps:6})
+}
+
 function step(p){
  if(!p.cells.length)return
  p.t++
+ if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
  const {factor,patch}=world.climate(p)
- if(p.currents)for(const f of p.food)world.drift(p,f,3)
+ if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)world.mix(p)
  const deposits=[],attacks=[],learning=new Map()
- const rate=.83*p.supply/100*factor
- for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--)sprout(p,p.seasons?patch:0)
+ const rate=(p.regions?1.55:.83)*p.supply/100*factor
+ for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
+  if(p.regions)regions.spawn(p,changing.draw)
+  else sprout(p,p.seasons?patch:0)
+ }
  for(let i=p.cells.length-1;i>=0;i--){
   const c=p.cells[i], [motor,sense,agility]=c.g
+  if(p.regions)regions.arrive(p,c)
+  if(p.assay)p.assay.ticks++
   const action=decide(p,c)
   const energy=c.e
   if(action.victim)attacks.push([c,action.victim])
@@ -333,7 +351,8 @@ function step(p){
   if(p.memory)remember(c,action)
   const {x,y,a}=c
   move(c,action,p)
-  if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
+  if(p.frozen)cognition.advanceTrack(c,action,wrap(c.x-x,W),wrap(c.y-y,H))
+  else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
   if(p.signals){
    deposits.push(c,action.emit)
    c.e-=.006*(action.emit[0]+action.emit[1]+action.emit[2])
@@ -341,11 +360,11 @@ function step(p){
   c.age++
   if(p.regime&&c.age>=changing.elder)c.e-=.05
   if(p.stats)p.stats[+!!c.deep].ticks++
-  c.e-=.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2
+  c.e-=(p.regions ? .74 : 1)*(.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2)
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy
-   learning.set(c,action)
+   if(!p.frozen)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
    action.dead=true
@@ -365,12 +384,20 @@ function step(p){
    if(c.e<118)continue
    c.e=(c.e-8)/2
   }
-  const genes=c.g.map(x=>Math.min(1,Math.max(0,x+.18*(random(p)-random(p)))))
+  const genes=p.assay?c.g.slice():c.g.map(x=>Math.min(1,Math.max(0,x+.18*(random(p)-random(p)))))
   const child=hatch(p,c.x,c.y,genes,c.family,c.gen+1,p.regime?55:c.e)
   child.a=wrap(c.a+Math.PI,TAU)
   child.parent=c.id
   child.root=c.root
+  if(p.assay){
+   // Hold the founder genotypes fixed during matched fitness trials.
+   child.brain=c.brain;child.deep=c.deep;child.build=c.build
+   child.rule=c.rule;child.strategy=c.strategy;child.score=c.score
+   calibrate(child)
+   continue
+  }
   child.brain=mutate(p,c.brain)
+  if(p.regions)child.strategy=regions.inherit(p,c)
   if(p.adapt||c.rule)child.rule=adaptation.inherit(p,c)
   if(c.deep){
    const rng=genetics(p)
@@ -435,4 +462,4 @@ function trial(brain,paths,deep,lesion){
  }
  return caught
 }
-if(typeof module!=='undefined')module.exports={pond,introduce,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}
+if(typeof module!=='undefined')module.exports={calibrate,pond,introduce,step,setPredation,sheltered,initializeBrains,decide,move,remember,MOTOR_OFFSET,RECURRENT,WEIGHTS,trial,successRate}

@@ -6,7 +6,7 @@ try{
  const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v10')??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta',true,'mixed','changing',true,true)
+if(!p)p=pond('delta',true,'mixed','intelligence',true,true)
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -16,22 +16,23 @@ function save(){
   $('status').textContent='Saved on this device'
  }catch{$('status').textContent='Storage unavailable'}
 }
+$('regime').add(new Option('Age of Intelligence','intelligence'))
 for(const [id,label] of Object.entries(changing.profiles))$('regime').add(new Option(label,id))
 $('regime').add(new Option('Original habitat',''))
 $('adopt').onclick=()=>{
- changing.enable(p,'changing')
- p.variants=true;p.cohorts??={};p.adapt=true
+ changing.enable(p,'intelligence')
+ p.variants??=true;p.cohorts??={};p.adapt??=true
  sync()
  update();render();save()
 }
 const paintWater=setupWater()
-const switches=['attention','forecast','reinforce','seasons','signals','memory','currents']
+const switches=['context','routes','attention','forecast','reinforce','seasons','signals','memory','currents']
 for(const name of switches){
  $(name).onchange=()=>{
   p[name]=$(name).checked
   if(name==='forecast'||name==='attention')for(const c of p.cells)c.track=null
   for(const c of p.cells){
-   if(!p.memory){c.memory.fill(0);c.gated=null}
+   if(!p.memory){c.memory.fill(0);c.gated=null;delete c.sites}
    if(c.deep){c.pending=null;if(c.learned)delete c.learned.trace}
   }
   update();render();save()
@@ -254,10 +255,11 @@ function inspect(c,action){
  $('identity').textContent=(hunter?'Hunter #':'Swimmer #')+c.id
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
-  'Grazer · '+(sheltered(c)?'Sheltered':c.age<35?'Juvenile protection':'Exposed')
+  'Grazer · '+(sheltered(c)?'Sheltered':(c.age<35||(p.regions&&regions.zone(c)===5&&c.age<changing.maturity))?'Juvenile protection':'Exposed')
+ showKnowledge(c,action)
  $('life').hidden=!p.regime
  $('life').textContent=changing.stage(c)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
- if(c.tastes&&p.reinforce){
+ if(c.tastes&&p.reinforce&&!p.regions){
   const avoid=changing.foods.filter((_,kind)=>changing.taste(c,{kind},p.t)<-.35)
   if(avoid.length)$('life').textContent+=' · Avoids '+avoid.join(', ')
  }
@@ -376,6 +378,7 @@ $('water').onclick=e=>{
    const f={x:(x+Math.cos(a)*r+W)%W,y:(y+Math.sin(a)*r+H)%H}
    world.relocate(f,3)
    if(p.regime)f.kind=0
+   if(p.regions){f.hand=true;f.expires=p.t+300}
    p.food.push(f)
   }
   if(p.food.length>300)p.food.splice(0,p.food.length-300)
@@ -395,7 +398,7 @@ $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('reset').onclick=()=>{
  $('newseed').value=p.seed
- $('regime').value=p.regime||'changing'
+ $('regime').value=p.regime||'intelligence'
  $('founders').value=p.architecture||'mixed'
  $('restart').showModal()
 }
@@ -430,6 +433,8 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',save)
 setupReplay()
 setupBrainLab()
+setupBiomes()
+setupObservatory()
 setupWorlds()
 setupReversal()
 setupAtlas(setupScope())

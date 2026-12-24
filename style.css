@@ -261,3 +261,58 @@ form .row{margin-top:18px}
  #openReversal{font-size:12px;padding:8px}
  #ruleMeans b{font-size:19px}
 }
+
+#regions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#regions button{border-radius:11px;padding:10px 12px;text-align:left;min-width:0;font-size:14px;white-space:normal}
+#regions i{width:10px;height:10px;margin-right:6px;box-shadow:0 0 0 1px #45685c44}
+#regions span{display:block;margin:6px 0;font:12px monospace}
+#regions button>div{height:4px;background:#a8b7a94d;border-radius:3px;overflow:hidden}
+#regions button>div>div{height:100%;background:#33896f}
+#regions button[aria-pressed=true]>div>div{background:#c5eda6}
+#regions button[aria-pressed=true]:hover{background:#194e40}
+#regionDetail,#knowledge{padding:12px 14px;background:#e6ecde;border-radius:10px;font-size:14px;margin:10px 0}
+#localFood{margin-top:8px}
+#worldOptions{margin-top:14px;flex-wrap:wrap}
+#worldOptions label{font:14px Arial;letter-spacing:0}
+#worldOptions input{accent-color:#195442}
+#worldOptions button{margin-left:auto;padding:7px 12px;font-size:14px}
+#observatory{width:min(960px,96%)}
+#observatory .settings{gap:12px 16px}
+#obsSeed{max-width:112px;background:transparent;padding:7px;color:inherit;border:1px solid #b6c8bb;border-radius:8px}
+#obsView{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+#obsView>div{min-width:0}
+#offspring{margin:8px 0}
+#obsStatus{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+#obsStats{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#obsStats td,#obsStats th{border-bottom:1px solid #d0d8c9;text-align:right;padding:9px 5px}
+#obsStats th:first-child{font-weight:normal;text-align:left}
+#obsStats td:nth-child(2){color:#147765}
+#obsStats td:last-child{color:#994527}
+#obsStats tbody tr:first-child{background:#e4eddf;font-weight:bold}
+#observatory summary{cursor:pointer;margin-top:14px;font-size:14px}
+#observatory p{font-size:14px}
+@media(max-width:760px){
+ #observatory{padding:20px 14px}
+ #obsView{grid-template-columns:1fr;gap:6px}
+ #obsStats{font-size:13px}
+ #obsStats td,#obsStats th{padding:8px 2px}
+ #obsTitle{padding-right:25px}
+ #observatory .settings{margin-bottom:14px}
+}
+@media(max-width:590px){
+ #regions{gap:4px}
+ #regions button{padding:8px 5px;font-size:12px}
+ #regions i{display:none}
+ #regions span{font-size:10px}
+ #regionDetail,#worldOptions label,#worldOptions button{font-size:12px}
+ #regionDetail{padding:10px}
+ #worldOptions{gap:6px}
+}
+
+.primary:hover{background:#296657}
+#obsStats td{white-space:nowrap}
+@media(max-width:430px){
+ #obsStats{font-size:12px;table-layout:fixed}
+ #obsStats th:first-child{width:40%}
+ #obsStats td{white-space:normal}
+}

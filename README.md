@@ -4,6 +4,55 @@
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Age of Intelligence · v14
+
+New ponds start with six regions. In an existing pond, **Enable v14** keeps the swimmers, their history and their genomes, and changes the habitat. **Restart** still offers earlier worlds. Select a numbered region below the water to see the actual chemistry and remaining harvest. Select a swimmer to see its own food estimates, tolerance for old information and return delay.
+
+| Region | Local conditions |
+|---|---|
+| Coral reef | Reefs break up lines of sight and constrain access to the patch |
+| Open water | 12% extra visual range |
+| Salt marsh | Different local mapping between weather and food |
+| Deep trench | Vision reduced to 56% of normal |
+| Tidal channel | Extra horizontal current reverses every 160 ticks |
+| Nursery lagoon | Protection from predation until maturity at 180 ticks |
+
+### Learning the weather
+
+Each region independently moves among four hidden states at irregular intervals of 270–480 ticks. Only the observer sees the state or the true food values. The local heat and pressure signal changes up to 65 ticks before the transition. It follows a stable regional pattern with 80% probability, otherwise it suggests a different state. A pulse around the patch shows the warning period. Heat and pressure stimulate the A and B receptors alongside chemical trails. They remain available with social signaling switched off.
+
+| Base chemistry | Plankton | Amber | Pearl |
+|---|---:|---:|---:|
+| Spring bloom | 8 | 38 | −12 |
+| Algal invasion | 5 | −16 | 42 |
+| Nutrient collapse | 30 | 6 | 8 |
+| Toxic bloom | 12 | −24 | −18 |
+
+The reef and lagoon use the table directly. Open water and the trench rotate the columns one place left. The marsh and channel rotate them two places. These values apply in the swimmer's region at contact. Hand feeding always gives 22 energy and does not train taste.
+
+**Local tastes** blends recent experience with an older association specific to the food, region and observed signal. The latter fades over 3,200 ticks. Each anchored patch yields 20 meals, then rests for 180–255 ticks. Wild food also drifts through the pond. With **Return routes** and Memory on, a grazer can revisit a profitable meal location when it sees no other target. It knows neither the patch inventory nor the time it will recover. These behaviors need Reward enabled. Both architectures use the same mechanisms.
+
+Founders start with 85% cue trust and a 190-tick return delay. **Evolve taste learning** permits separate mutations to each at birth with 35% probability. Trust stays between 0 and 100% and delay between 60 and 600 ticks. Associative memories and locations are never inherited. To balance lower food values, this world has a base of 1.55 spawn attempts per tick and scales ordinary body metabolism to 74%. Neural costs, gestation and selection by survival and reproduction remain in effect.
+
+### Intelligence Observatory
+
+Choose **Observatory → Run paired test**. One seed creates two independent ponds with identical bodies, brains, rules, weather, spawn attempts and calibrated movement forecasts. Each newborn is a genetic copy of its parent with fresh experience. Paired trials disable mutation to isolate learning. The live pond continues to evolve outside the experiment. Harvest and competition can diverge, so the groups need not encounter the same food.
+
+- **Learning off** freezes updates to movement, actions, predictions, tastes and routes. Both groups still have recurrent state, short-term target tracking and the same planner.
+- **No local tastes** keeps the general taste memory. **No return routes** removes navigation to remembered sites. **Identical control** checks that the two simulations agree.
+- The main measure counts surviving descendants of all generations. The other readouts describe energy intake, absolute food prediction error, speed of finding two positive meals in a row and the share of positive meals after changes, gaps or moves. These behavioral measures depend on the opportunities each swimmer encountered. The chart follows the current seed. The table pools raw counts.
+
+Run `node intelligence.cjs` for regression tests. Reproduce the following 15-day mixed-pond experiment with `node intelligence-study.cjs delta 15 3 frozen`. Replace `frozen` with `context`, `routes` or `same` for the other controls. The three seeds are delta, delta-1 and delta-2.
+
+| Condition | Births | Living descendants | Mean absolute food prediction error |
+|---|---:|---:|---:|
+| All learning | 291 | 138 | 15.9 |
+| Learning off | 255 | 126 | 21.7 |
+| No local tastes | 310 | 168 | 17.1 |
+| No return routes | 296 | 156 | 15.9 |
+
+In these three runs the full learners left more surviving descendants than the frozen controls. Each simpler learning strategy did better still. The small sample and correlated outcomes within each pond limit what these results can tell us about other seeds or long-term evolution.
+
 ## Learning to Learn · v13
 
 Try **Reversal lab** beside Learning traits, or **Test learning** while inspecting a swimmer. Open it after a few generations to compare a descendant with its lineage founder. Pick a result to inspect the path, the estimated food values before the swim and the meal it actually ate. Flip the left and right positions or change the time between switches. The pond stays paused and experiments leave it untouched.

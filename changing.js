@@ -2,6 +2,7 @@
 
 // Keep the environmental clock independent of reproduction and brain draws.
 const Changing=(()=>{
+ const regions=typeof module==='undefined'?Regions:require('./regions.js')
  const rules=typeof module==='undefined'?Adaptation:require('./adaptation.js')
  const habitat=typeof module==='undefined'?Habitat:require('./habitat.js')
  const profiles={control:'Clear water',night:'Nightfall',diet:'Shifting diet',bloom:'Tidal blooms',changing:'Changing world'}
@@ -10,15 +11,15 @@ const Changing=(()=>{
  function stage(c){return c.due?'Gestating':c.age<maturity?'Juvenile':c.age<elder?'Adult':'Elder'}
  function conditions(p){
   const all=p.regime==='changing'
-  const tide=all||p.regime==='bloom',diet=all||p.regime==='diet'
+  const tide=all||p.regime==='bloom',diet=all||p.regime==='diet'||!!p.regions
   const phase=p.t%400,cycle=Math.floor(p.t/400)
-  const light=(all||p.regime==='night') ? .6+.4*Math.cos(phase*Math.PI/200):1
+  const light=(all||p.regions||p.regime==='night') ? .6+.4*Math.cos(phase*Math.PI/200):1
   return {light,diet,values:diet?(Math.floor(p.t/500)%2?[22,-6,38]:[22,38,-6]):[23],
    patch:tide?(cycle+1)%4:-1,phase,flash:tide&&phase<50,bloom:tide&&phase>=100&&phase<180}
  }
  function range(p,c){
   const reach=32+128*c.g[1]
-  return p.regime?Math.max(12,reach*p.weather.light):reach
+  return p.regime?Math.max(12,reach*p.weather.light*(p.regions?regions.sites[regions.zone(c)][4]:1)):reach
  }
  function mark(p,f){
   const u=draw(p)
@@ -31,13 +32,15 @@ const Changing=(()=>{
  function enable(p,regime){
   p.regime=regime
   p.sky=(p.state^0xa54ff53a)>>>0
+  if(regime==='intelligence')regions.init(p)
   p.weather=conditions(p)
-  for(const f of p.food)mark(p,f)
+  for(const f of p.food)if(f.kind==null)mark(p,f)
  }
  // Experience belongs to the individual. An old aversion fades, so a
  // swimmer can sample the same species again after the tide has changed.
  function taste(c,f,t){return rules.recall(c,f.kind,t)}
  function eat(p,c,f){
+  if(p.regions)return regions.eat(p,c,f)
   if(!p.regime)return 23
   const value=p.weather.values[p.weather.diet?f.kind:0]
   if(p.weather.diet&&p.reinforce){
@@ -47,17 +50,17 @@ const Changing=(()=>{
  }
  // Only the flash is visible. Its bearing enters the food receptors at low
  // strength when they are free. The patch cannot be eaten or tracked by ID.
- function cue(p,c,range,inputs,targets,contacts){
-  const [x,y]=habitat.patches[p.weather.patch]
+ function cue(p,c,range,inputs,targets,contacts,place){
+  const [x,y]=place?[place.x,place.y]:habitat.patches[p.weather.patch]
   const dx=x-c.x,dy=y-c.y,d=dx*dx+dy*dy
-  if(d>=range*range||habitat.blocked(c,dx,dy,d))return
+  if(!place&&(d>=range*range||habitat.blocked(c,dx,dy,d)))return
   const dist=Math.sqrt(d),cos=Math.cos(c.a),sin=Math.sin(c.a)
   const side=(dy*cos-dx*sin)/Math.max(.001,dist),front=(dx*cos+dy*sin)/Math.max(.001,dist)
   const strength=.45*(1-dist/range)
   inputs[0]=strength*(1-side)/2
   inputs[1]=strength*Math.max(0,front)
   inputs[2]=strength*(1+side)/2
-  const signal={x:dx,y:dy,d,dist,side,front,strength,weight:1,cue:true}
+  const signal={x:dx,y:dy,d,dist,side,front,strength,weight:1,cue:true,route:!!place}
   targets?.push(signal)
   contacts?.push(signal)
  }

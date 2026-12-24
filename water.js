@@ -68,7 +68,8 @@ function setupWater(){
  function paint(p){
   const climate=world.climate(p)
   ctx.save()
-  patches.forEach(([x,y],i)=>{
+  if(p.regions)paintBiomes(p)
+  else patches.forEach(([x,y],i)=>{
    const active=i===(p.seasons?climate.patch:0)
    const bloom=ctx.createRadialGradient(x,y,0,x,y,85)
    bloom.addColorStop(0,active?'#a8d95542':'#99e3791f')
@@ -168,14 +169,16 @@ function drawClimate(p){
 
 function showWeather(p){
  const w=p.weather
- $('oldWorld').hidden=!!w
+ showBiomes(p)
+ $('oldWorld').hidden=!!p.regions
  $('weather').hidden=!w
- $('menu').hidden=!w?.diet
+ $('menu').hidden=!!p.regions||!w?.diet
  if(!w)return
  $('light').textContent=(w.light<.45?'Night':w.light<.8?'Twilight':'Daylight')+' · Sight '+percent(w.light)
  const remaining=w.phase<100?100-w.phase:w.bloom?180-w.phase:400-w.phase
  $('tide').textContent=w.patch<0?changing.profiles[p.regime]:
   (w.flash?'Beacon · Bloom in ':w.bloom?'Bloom ends in ':w.phase<100?'Bloom in ':'Beacon in ')+(remaining/100).toFixed(2)+'d'
  $('expecting').textContent=p.cells.filter(c=>c.due).length+' gestating'
- if(w.diet)$('menu').innerHTML=w.values.map((v,i)=>'<span class="food'+i+'">'+['●','◆','○'][i]+' '+changing.foods[i]+' '+(v>0?'+':'')+v+'</span>').join('')+'<span>Flip in '+((500-p.t%500)/100).toFixed(1)+'d</span>'
+ if(p.regions)$('tide').textContent=p.regions.filter(r=>r.stock).length+' / 6 patches active'
+ if(w.diet&&!p.regions)$('menu').innerHTML=w.values.map((v,i)=>'<span class="food'+i+'">'+['●','◆','○'][i]+' '+changing.foods[i]+' '+(v>0?'+':'')+v+'</span>').join('')+'<span>Flip in '+((500-p.t%500)/100).toFixed(1)+'d</span>'
 }

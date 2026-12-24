@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Learning to Learn</title>
-<link rel="stylesheet" href="style.css?v=13">
+<title>Colony · The Age of Intelligence</title>
+<link rel="stylesheet" href="style.css?v=14">
 <main>
 <header>
-<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>Learning to Learn</small></div>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>The Age of Intelligence</small></div>
 <div class="row"><button class="primary" id="openLab">Brain lab</button><button id="help">Field guide</button></div>
 </header>
 <article>
@@ -23,11 +23,19 @@
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
 <div id="climate">
-<div class="row"><h2>The changing world</h2><button id="openWorlds" class="primary">Compare worlds ↗</button></div>
+<div class="row"><h2 id="worldName">The changing world</h2><button id="openObservatory" class="primary">Observatory ↗</button></div>
+<div id="regional" hidden>
+<div id="regions" role="group" aria-label="Inspect a region"></div>
+<div id="regionDetail">
+<div class="row"><b id="chemistry"></b><span id="cue"></span></div>
+<div id="localFood" class="row"></div>
+</div>
+</div>
 <div class="row" id="weather"><span id="light"></span><span id="tide"></span><span id="expecting"></span></div>
 <div class="row" id="menu"></div>
-<p id="oldWorld" hidden>Your saved pond uses the original habitat. <button id="adopt">Enable the changing world</button></p>
+<p id="oldWorld" hidden>Keep your residents and turn on the six regions. <button id="adopt">Enable v14</button></p>
 </div>
+<div class="row" id="worldOptions"><label><input id="context" type="checkbox"> Local tastes</label><label><input type="checkbox" id="routes"> Return routes</label><button id="openWorlds">Compare worlds ↗</button></div>
 <div id="lineages">
 <div class="row"><h2>Brain evolution</h2><button id="findDeep">Inspect deep brain ↗</button></div>
 <div class="row" id="counts"><span id="classicCount"></span><span id="deepCount"></span></div>
@@ -103,7 +111,7 @@
 <div id="neural" hidden>
 <div class="row"><h2 id="identity"></h2>
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
-<p id="bio"></p><p id="life"></p><p id="role" hidden></p>
+<p id="bio"></p><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
 <canvas id="network" width="720" height="672" aria-label="Activity in twelve sensors, five recurrent neurons and five outputs"></canvas>
@@ -142,6 +150,35 @@
 </div>
 <footer><span>Seed &nbsp; <b id="seed"></b></span><span id="status"></span></footer>
 </main>
+<dialog id="observatory" aria-labelledby="obsTitle">
+<form method="dialog"><button class="x" aria-label="Close observatory">×</button></form>
+<h2 id="obsTitle">Intelligence Observatory</h2>
+<p>Can learning pay for itself? Two ponds start with identical copies of 54 founders. Their offspring inherit the same genomes without mutation. Your pond stays paused.</p>
+<div class="settings">
+<label>Seed <input id="obsSeed" maxlength="30"></label>
+<label>Control <select id="obsControl"></select></label>
+<label>Brains <select id="obsBrains"><option value="mixed">Mixed</option><option value="deep">Deep</option><option value="classic">Classic</option></select></label>
+<label>Days <select id="obsDays"><option>5</option><option selected>15</option><option>40</option></select></label>
+<label>Seeds <select id="obsCount"><option>1</option><option>3</option><option>5</option></select></label>
+<button class="primary" id="runObservatory">Run paired test</button>
+</div>
+<div id="obsView">
+<div>
+<small>Living offspring · current seed</small>
+<canvas width="720" height="410" id="offspring" aria-label="Surviving descendants by pond day"></canvas>
+<div class="legend"><i class="pos"></i>Learning<i style="background:#ac5c38"></i><span id="controlLabel">Learning off</span></div>
+<p id="obsStatus" role="status">Run the test to compare the two populations.</p>
+</div>
+<div>
+<table id="obsStats"><thead><tr><th id="obsPeriod">All seeds</th><th>Learning</th><th>Control</th></tr></thead><tbody id="measurement"></tbody></table>
+</div>
+</div>
+<details><summary>What the numbers mean</summary>
+<p>Both ponds have the same weather, food spawn attempts and initial estimates of movement. Harvest changes patch recovery. Learning off freezes taste, motion, action values, world model and route learning. Inherited neural memory and movement planning still run. The other controls remove just local taste associations or return routes, or change nothing.</p>
+<p>Living offspring includes all surviving descendants. Intake is net food energy per swimmer-day. Prediction error is the mean absolute difference between estimated and actual food energy before each natural meal. Lower is better. The speed measure counts meals to two positive meals in a row among swimmers that achieved this.</p>
+<p>The last three rates count positive meals on the first return to a region after a chemistry change, on repeating the same food and local signal after at least two days, and on first visiting another region. The counts in parentheses show the number of opportunities. These measures depend on which opportunities swimmers encounter. A dash means no observations. Results pool counts across completed seeds and the current run.</p>
+</details>
+</dialog>
 <dialog id="reversal" aria-labelledby="reversalTitle">
 <form method="dialog"><button class="x" aria-label="Close reversal lab">×</button></form>
 <h2 id="reversalTitle">Reversal lab</h2>
@@ -281,6 +318,10 @@
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
+<p><strong>The Age of Intelligence.</strong> Select any of the six regions below the pond. You see the true food values. Swimmers get local warmth and pressure through the A and B receptors alongside chemical trails. These weather cues still work when signaling is off. A change in the cues can precede a change in food chemistry by 65 ticks. The forecast follows the local pattern about 80% of the time. A pulse marks the warning period for you.</p>
+<p><strong>Regions.</strong> Reefs interrupt sight. Open water extends vision and the deep trench shortens it. The marsh has different food chemistry. Tidal channels reverse flow. Nursery grazers are protected until maturity. Regional differences change how valuable each food is. Food you add by hand gives 22 energy and does not train taste.</p>
+<p><strong>Foraging.</strong> Each ring holds 20 harvests, then rests for 1.8 to 2.55 days. Reward lets a grazer learn from meals. Local tastes associates food with the region and its weather. Return routes lets a grazer remember profitable sites and revisit them when food is out of sight. It also needs Memory. With Evolve taste learning on, cue trust and the delay before returning can mutate at birth. Inspect a swimmer to compare its estimates with the local chemistry.</p>
+<p><strong>Intelligence Observatory.</strong> Start fresh paired ponds to compare surviving offspring, prediction error and changes in feeding. Compare worlds still runs the five earlier habitats.</p>
 <p><strong>Learning to Learn.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
 <p><strong>Attention.</strong> Up to four visible food or prey contacts share the green lines. Thicker lines indicate more weight. Proximity, heading, hunger and recurrent activity affect the blend.</p>
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
@@ -288,7 +329,7 @@
 <p><strong>Brain lab.</strong> Test copies of the inspected swimmer or one from the deepest generation. A crosscurrent pushes the copies down past three fixed targets. Orbit tests a slower body against a circling target. Toggle Track motion to compare aiming at the present and predicted locations. Every copy gets the same body and conditions.</p>
 <p><strong>Predators.</strong> Enable Predators under Habitat to turn about one in eight swimmers into coral-colored hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
-<p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. Dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
+<p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
 <p><strong>Language.</strong> Brains can release three chemicals that drift, diffuse and fade. A, B and C have no preset meanings. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
@@ -310,24 +351,28 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=13"></script>
-<script src="cortex.js?v=13"></script>
-<script src="plasticity.js?v=13"></script>
-<script src="cognition.js?v=13"></script>
-<script src="adaptation.js?v=13"></script>
-<script src="changing.js?v=13"></script>
-<script src="neurons.js?v=13"></script>
-<script src="pond.js?v=13"></script>
-<script src="neural.js?v=13"></script>
-<script src="water.js?v=13"></script>
-<script src="trials.js?v=13"></script>
-<script src="brain-lab.js?v=13"></script>
-<script src="research.js?v=13"></script>
-<script src="scope.js?v=13"></script>
-<script src="ecosystems.js?v=13"></script>
-<script src="worlds.js?v=13"></script>
-<script src="atlas.js?v=13"></script>
-<script src="reversal.js?v=13"></script>
-<script src="reversal-lab.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="habitat.js?v=14"></script>
+<script src="cortex.js?v=14"></script>
+<script src="plasticity.js?v=14"></script>
+<script src="cognition.js?v=14"></script>
+<script src="adaptation.js?v=14"></script>
+<script src="regions.js?v=14"></script>
+<script src="changing.js?v=14"></script>
+<script src="neurons.js?v=14"></script>
+<script src="pond.js?v=14"></script>
+<script src="neural.js?v=14"></script>
+<script src="water.js?v=14"></script>
+<script src="trials.js?v=14"></script>
+<script src="brain-lab.js?v=14"></script>
+<script src="research.js?v=14"></script>
+<script src="scope.js?v=14"></script>
+<script src="ecosystems.js?v=14"></script>
+<script src="worlds.js?v=14"></script>
+<script src="atlas.js?v=14"></script>
+<script src="reversal.js?v=14"></script>
+<script src="reversal-lab.js?v=14"></script>
+<script src="observatory.js?v=14"></script>
+<script src="observatory-ui.js?v=14"></script>
+<script src="biomes.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </html>
