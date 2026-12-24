@@ -66,7 +66,7 @@ const PlacesView=(()=>{
   $('error24').textContent=(anchor?'Remembered '+anchor+'. ':'No landmark at the time of this memory. ')+
    (corrected.fixed?'The canopy moves the estimate '+corrected.shift.toFixed(1)+' units from the uncorrected position. ':
     'No clear match is visible. The estimate follows motion alone. ')+
-   'The red ring marks the uncorrected estimate. A wider halo means more uncertainty.'
+   (offset||corrected.shift>2?'The red ring marks the uncorrected estimate. ':'')+'A wider halo means more uncertainty.'
  }
  function choose(i){
   index=i
@@ -132,7 +132,38 @@ const PlacesView=(()=>{
   $('preview24').disabled=false
   if(p.navigation&&p.cells.length)populate()
  }
+ function study(){
+  const select=$('seed24')
+  if(location.protocol==='file:')return
+  fetch('places-results.json?v=24').then(r=>r.json()).then(data=>{
+   for(const seed of new Set(data.map(row=>row.seed)))select.add(new Option(seed,seed))
+   select.disabled=false
+   const note=$('studyNote24').textContent
+   const total=(rows,key)=>rows.reduce((sum,row)=>sum+row[key],0)
+   const number=v=>v.toLocaleString('en-US')
+   select.onchange=()=>{
+    const rows=data.filter(row=>!select.value||row.seed===select.value)
+    const observed=rows.filter(row=>row.mode==='landmarks')
+    for(const [i,age] of [120,360].entries()){
+     const sample=observed.map(row=>row.probes[age]),n=total(sample,'n')
+     const cells=$('errorRows24').rows[i].cells
+     cells[1].textContent=n?(total(sample,'error')/n).toFixed(1):'—'
+     cells[2].textContent=n?(total(sample,'blind')/n).toFixed(1):'—'
+     cells[3].textContent=number(n)
+    }
+    for(const [i,mode] of ['landmarks','motion','none'].entries()){
+     const sample=rows.filter(row=>row.mode===mode)
+     const cells=$('populationRows24').rows[i].cells
+     for(const [j,key] of ['alive','births','hunters'].entries())cells[j+1].textContent=number(total(sample,key))
+    }
+    const probe=observed[0].probes[120]
+    $('studyNote24').textContent=select.value?'At 120 ticks, corrections improved '+number(probe.better)+
+     ' estimates and worsened '+number(probe.worse)+'. The other estimates changed by 0.01 units or less.':note
+   }
+  }).catch(()=>{select.disabled=true})
+ }
  function start(){
+  study()
   $('animal24').onchange=show
   $('drift24').oninput=plot
   $('reset24').onclick=()=>choose(index)

@@ -498,6 +498,10 @@ async function startColony(){
  setupReversal()
  setupAtlas(setupScope())
  deck=setupDeck()
+ if(location.hash==='#portrait'&&p.column&&p.cells.length){
+  document.querySelector('[data-mode="inspect"]').click()
+  $('portrait24').click()
+ }
  sync();render();update();save();requestAnimationFrame(loop)
 }
 startColony()

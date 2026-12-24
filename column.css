@@ -137,3 +137,13 @@ body:not([data-view=experiment]){overflow:hidden;background:#03141e}
 .timeLink span{font:23px Georgia}
 @media(max-width:700px){#timeLab{font-size:13px;margin-top:12px;padding:10px 14px}}
 @media(max-height:660px) and (min-height:541px){#question{bottom:128px}#question h1{font-size:38px}}
+#portrait24{padding:7px 12px;font-size:14px;background:#d8efe1;color:#154941;border-color:#97c7af}
+#portrait24:hover{background:#c5e6d6}
+#portrait24[aria-pressed=true]{background:#164e47;color:#e5fff8}
+#portraitInfo24{position:absolute;left:50%;bottom:124px;transform:translateX(-50%);white-space:nowrap;font:13px monospace;color:#d4efe5;text-shadow:0 1px 8px #001c27;pointer-events:none}
+@media(max-width:900px){
+ #viewport.portrait #huntTools{display:none}
+ #profile>.row:first-child{gap:6px;flex-wrap:wrap}
+ #portrait24,#unfollow{padding:6px 9px;font-size:12px}
+ #portraitInfo24{bottom:65px;font-size:12px}
+}

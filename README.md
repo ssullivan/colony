@@ -1,8 +1,54 @@
-# Colony · The Breathing Sea
+# Colony · The Remembered Reef
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## The Remembered Reef · v24
+
+**[See the swimmers up close](https://ssullivan.github.io/colony/#portrait)** · **[Explore place memory](https://ssullivan.github.io/colony/#reef)** · **[All 36 runs](places-results.json)**
+
+Can a swimmer find its way back after a current carries it off course? The default **Combined · remembered reef** pond adds place memory to the social brain, breathing body and hybrid networks.
+
+- In **Inspect**, choose **Close-up** to follow one swimmer. Drag to rotate the view, use the arrows to change swimmers, and choose **Show habitat** to return. The pond keeps running at the selected speed. Pause for a closer look.
+- In **Place memory**, select an earlier meal or a place where breathing became easier. The arrow faces forward. A wide halo means a less certain estimate. Shift the estimate sideways to try a landmark correction. The red ring marks the uncorrected estimate. The panel pauses the live pond.
+- If the swimmer has no places yet, choose **Swim 160 ticks in a copy**. The preview highlights a swimmer that can currently recognize a landmark when one is available. A preview can be advanced repeatedly without changing the original pond.
+- Existing water columns can choose **Add kelp and place memory** in the panel. This keeps the residents, their brains, bodies and completed social histories. New route memories and pressure-based taste associations start empty. The old coordinate routes stop guiding swimmers. Restart offers **v23 · breathing sea** for the previous treatment.
+
+### A closer look at the animals
+
+The WebGL aquarium draws articulated fins, gill covers, reflective eyes and patterned skin. The rippled seabed is most visible from **Orbit** and **Above**. Close-up centers the camera on the animal’s heading and hides nearby models, overlays and the targeting ring. It leaves physics, learning and predation running. Clicking the water to add food is disabled in this view. The Canvas fallback uses simpler shapes.
+
+### Kelp and navigation
+
+Nine beds grow in the water column. Green ribbons, amber fans and turquoise pearls repeat in different places. Density slows swimming, shortens sight and conceals grazers from hunters. Each bed consumes nutrients, exchanges oxygen and sheds detritus into the water grid. Current and light conditions change as the simulation runs. The plants and animals are fictional, and rates use simulation units.
+
+A swimmer can remember six places. A good meal creates a memory. So does breathing effort falling below 25% with little distress after exceeding 60%. Each record stores pressure and up to two coarse visual offsets to nearby canopies. It starts at the swimmer’s own location with a displacement of zero. Movement through water and estimated turns shift the record in a forward/right frame. Currents can move the animal relative to the seabed without changing that estimate. The animal receives no bed identifier or absolute destination coordinates.
+
+A familiar canopy can correct the estimate. An implausibly large discrepancy or two nearly equal matches block the correction. Repeated shapes can still mislead the animal. Return cues depend on pressure, uncertainty, hunger or breathing effort, elapsed time and the absence of a visible target. A cue enters the shared sensory pathway before deep and temporal processing. It cannot satisfy the forecaster’s test for a visible nearby meal. Memories weaken after unsuccessful visits, expire after 960 ticks and are never inherited. Navigation rules are programmed. Swimmers acquire their own memories during life.
+
+### Does recognition help?
+
+An observer saved each event position outside the simulation. It followed a second, uncorrected estimate through the same movements as the animal. The numbers include surviving records with no landmark. Error is the shortest horizontal distance to the actual event in the wrapping pond.
+
+| Ticks since event | Memories | Mean error with landmarks | Mean error with motion alone | Improved | Worsened |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 | 6,252 | 22.5 | 34.1 | 3,358 | 338 |
+| 360 | 4,123 | 62.9 | 91.0 | 2,173 | 274 |
+
+Mean error fell on all twelve seeds at both ages. Changes of at most 0.01 units count as ties. The two ages sample different surviving memories. These are repeated measurements from related swimmers.
+
+We also ran three independent ponds on each seed. All had the same physical kelp habitat. The motion group kept estimates without landmark corrections. The third group recorded places with return guidance disabled.
+
+| Guidance | Alive on day 60 | Births | Hunters left | Extinctions |
+| --- | ---: | ---: | ---: | ---: |
+| Landmarks and motion | 260 | 2,214 | 10 | 2 |
+| Motion only | 284 | 2,298 | 13 | 3 |
+| None | 256 | 1,891 | 13 | 4 |
+
+**More accurate estimates did not give a consistent population advantage.** Returning to the right place need not lead to food. Food chemistry, patch depletion and predator populations all change. On every tenth tick we compared awake landmark swimmers using a route with a copy suppressing the current return cue. At least one of turn, thrust or dive changed by 0.01 or more in 15,754 of 15,961 sampled decisions. That shows use of the cue, without establishing that it helped.
+
+Run `node places.cjs` for the mechanism checks, `node places-study.cjs delta` for one matched set, or `node places-study.cjs > places-results.json` to reproduce all 36 ponds.
 
 ## The Breathing Sea · v23
 
@@ -10,7 +56,7 @@ Watch 54 founders compete for food. Each starts with a random neural network. Sw
 
 Choose **Explore the senses** and select a swimmer. Lower the water oxygen, then change the depth. Watch how pressure, gill effort, distress and oxygen reserve respond at different speeds. The chamber holds a copy at fixed effort for 640 ticks, then supplies oxygen-rich water for 320 ticks at the same depth. Each trial starts from the same snapshot. The live pond stays paused.
 
-Fresh ponds start with **Combined · breathing sea**, deep founders and predators. To keep an older water column, choose **Body senses → Upgrade this water column**. Residents retain their existing brains and completed social memories. An unfinished observation is discarded at the switch. Restart still offers the older controllers.
+Choose **v23 · breathing sea** to reproduce this version with deep founders and predators. To keep an older water column, choose **Body senses → Upgrade this water column**. Residents retain their existing brains and completed social memories. An unfinished observation is discarded at the switch. Restart still offers the older controllers.
 
 ### What reaches the brain?
 

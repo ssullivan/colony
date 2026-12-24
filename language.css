@@ -161,3 +161,14 @@
 }
 #chart24>*{min-width:0}
 #languageLab #records24 button{white-space:normal}
+#results24 table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.5 Arial;font-variant-numeric:tabular-nums}
+#results24 caption{color:#c9e7de;text-align:left;padding:6px 0}
+#results24 :is(th,td){padding:9px 6px;border-bottom:1px solid #34545c}
+#results24 :is(th,td):first-child{text-align:left}
+#results24 thead{color:#aed1d5}
+#errorRows24 td:nth-child(2),#populationRows24 tr:first-child{background:#20514f;color:#caffdc}
+#question::before{background:radial-gradient(ellipse,#021b28b8,transparent 70%)}
+@media(max-width:560px){
+ #results24 table{font-size:12px}
+ #results24 :is(th,td){padding:7px 3px}
+}

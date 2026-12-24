@@ -3,6 +3,7 @@
 function setupDeck(){
  const main=document.querySelector('main'),viewport=$('viewport'),canvas=$('ocean')
  let mode='experiment',camera='side',yaw=0,pitch=0,zoom=1,pose,renderer,drag,shift=false
+ let portrait=false
  const showing=()=>mode!=='experiment'&&!!p.column
  const inspecting=()=>mode==='inspect'
  const activate=(buttons,attr,value)=>{
@@ -19,6 +20,10 @@ function setupDeck(){
   activate(document.querySelectorAll('[data-speed]'),'speed',String(speed))
   activate($('modes').children,'mode',mode)
   activate($('cameras').children,'view',camera)
+  $('portrait24').setAttribute('aria-pressed',portrait)
+  $('portrait24').textContent=portrait?'Show habitat':'Close-up'
+  $('portraitInfo24').hidden=!portrait
+  viewport.classList.toggle('portrait',portrait)
   $('authority').value=p.authority||'evolved'
   $('pilotStudy').hidden=!p.column
   $('upgradeDepth').hidden=!!p.column
@@ -34,6 +39,7 @@ function setupDeck(){
  function switchTo(next){
   if(!p.column)next='experiment'
   if(next==='inspect'&&!p.cells.length)return
+  if(next!=='inspect'&&portrait){portrait=false;setCamera('side')}
   mode=next
   if(next==='inspect'){
    selected=focusSwimmer()
@@ -50,6 +56,27 @@ function setupDeck(){
   pitch=type==='orbit' ? .47:type==='top'?Math.PI/2:0
   yaw=type==='orbit'?-.58:0
   zoom=1
+ }
+ // Keep a moving subject in profile as it turns. A constant, square
+ // projection avoids apparent size changes when heading changes.
+ function portraitPose(width,height,c){
+  const result=cameraPose(width,height,c.a+yaw,pitch,1,c)
+  const {right,down,near}=result
+  const size=(c.age<180 ? .81:1.03)*(1+.24*c.g[0])*(p.predation&&c.hunter?1.65+.35*c.arms.power:1)
+  const scale=Math.min(width*.58,height*.49)*zoom/(40*size)
+  result.portrait=true
+  result.sx=result.sy=scale
+  result.project=o=>{
+   const dx=o.x-c.x,dy=o.y-c.y,dz=(o.z-c.z)*3
+   const project=v=>dx*v[0]+dy*v[1]+dz*v[2]
+   return {x:width/2+scale*project(right),y:height*.493+scale*project(down),d:project(near)}
+  }
+  return result
+ }
+ $('portrait24').onclick=()=>{
+  portrait=!portrait
+  setCamera('side')
+  sync();draw()
  }
  function reset(){
   setCamera('side')
@@ -69,8 +96,16 @@ function setupDeck(){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   if(!renderer)renderer=makeAquarium(canvas)
   canvas.dataset.renderer=renderer.backend
-  pose=cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
+  pose=portrait&&selected?portraitPose(width,height,selected):
+   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
   renderer.paint(p,pose,ratio,selected)
+  if(portrait&&selected){
+   $('waves21').hidden=true
+   $('lock').hidden=true
+   $('portraitInfo24').textContent='#'+selected.id+' · '+(p.predation&&selected.hunter?arms.names[selected.arms.style]:'Grazer')+
+    ' · G'+selected.gen+' · '+Math.round(selected.z)+' m'
+   return
+  }
   LanguageView.draw(p,pose,w,h,ratio,selected)
   $('lock').hidden=!selected
   if(selected){
@@ -280,7 +315,7 @@ function setupDeck(){
  canvas.onpointerup=e=>{
   if(!drag||!e.isPrimary)return
   drag=null
-  if(shift||!p.cells.length)return
+  if(shift||portrait||!p.cells.length)return
   const bounds=canvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top
   let best=24,target
   for(const c of p.cells){

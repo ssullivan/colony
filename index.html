@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Colony · The Remembered Reef</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=17">
+<link rel="stylesheet" href="column.css?v=24">
 <link rel="stylesheet" href="language.css?v=24">
 <div id="pilot" hidden>
 <div class="mast">
@@ -20,7 +20,7 @@
 <canvas id="ocean" aria-label="The water column. Pick a swimmer to inspect it, tap open water to feed or drag to orbit."></canvas>
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
-<div id="lock" hidden></div>
+<div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
 <div id="question"><small>24 &nbsp; / &nbsp; The Remembered Reef</small><h1>Can they find<br><em>their way back?</em></h1><button class="listen21 placeLink">Explore memories →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
@@ -38,7 +38,7 @@
 <button id="guideOcean" aria-label="Field guide" title="Field guide">?</button>
 </div>
 <div id="profile" hidden>
-<div class="row"><small>Individual</small><button id="unfollow">Close ×</button></div>
+<div class="row"><small>Individual</small><button id="portrait24" aria-pressed="false">Close-up</button><button id="unfollow">Close ×</button></div>
 <div id="individual"></div>
 </div>
 </div>
@@ -411,7 +411,28 @@
 <p>After a good meal or a return to easier breathing, a swimmer remembers the pressure and the position of nearby kelp relative to its body. It can remember six places. Newborns start with none.</p>
 <p>Turns and motion through the water update each estimate. Currents can carry a swimmer off course. A familiar canopy lets it correct the estimate, but similar beds can be confused. Greater uncertainty makes it rely more on the landmark.</p>
 <p>With no target in sight, hunger or hard breathing can bring a memory to mind. The estimated direction enters the same sensory pathway used for food. Urgent escape and breathing reflexes can still take over. The chart shows estimates in the swimmer’s frame. Only the headless study records actual past positions.</p>
-</details><div id="results24"></div>
+</details><div id="results24">
+<div class="row"><h3>Do landmarks help?</h3><select id="seed24" disabled aria-label="Choose study seed"><option value="">All 12 seeds</option></select></div>
+<p>Two estimates follow the same swimmer. Both use turns and motion through the water. Only one can correct its drift when familiar kelp appears.</p>
+<table><caption>Mean horizontal error · lower is better</caption>
+<thead><tr><th>Memory age</th><th>With kelp</th><th>Motion only</th><th>Memories</th></tr></thead>
+<tbody id="errorRows24">
+<tr><td>120 ticks</td><td>22.5</td><td>34.1</td><td>6,252</td></tr>
+<tr><td>360 ticks</td><td>62.9</td><td>91.0</td><td>4,123</td></tr>
+</tbody></table>
+<p id="studyNote24">Landmarks lowered mean error on every seed at both ages. The advantage didn’t carry over consistently to survival.</p>
+<table><caption>Three independent ponds per seed · 60 days</caption>
+<thead><tr><th>Guidance</th><th>Alive</th><th>Births</th><th>Hunters</th></tr></thead>
+<tbody id="populationRows24">
+<tr><td>With kelp</td><td>260</td><td>2,214</td><td>10</td></tr>
+<tr><td>Motion only</td><td>284</td><td>2,298</td><td>13</td></tr>
+<tr><td>None</td><td>256</td><td>1,891</td><td>13</td></tr>
+</tbody></table>
+<details><summary>How the comparison works</summary>
+<p>All 36 ponds have the same nine kelp beds and the combined social brain. Swimmers in the third group store the same types of memories, with the return cue disabled. The first table uses the landmark ponds only. A separate observer tracks the real location of each event and a second estimate with no corrections.</p>
+<p>Only swimmers still alive with the memory at the stated age enter the error comparison. The scores include places where no kelp was visible. The simulated pond is 960 by 720 horizontal units, and the observer measures the shortest distance across its wrapping edges. A food patch can empty or turn toxic before a swimmer returns.</p>
+</details><a href="places-results.json" download>Download all 36 runs ↓</a>
+</div>
 </div>
 <div id="sea23" hidden>
 <div id="old23"><p>Keep the current residents and their memories. Add a living water column, pressure receptors, gills and new ways to learn from calls.</p><button class="primary" id="add23">Upgrade this water column</button></div>
@@ -569,7 +590,7 @@
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
-<p><strong>The Remembered Reef.</strong> Look for green ribbons, amber fans and turquoise pearls. Kelp slows swimmers, limits sight and shelters grazers. Its growth and respiration change oxygen in the surrounding water. Place memory shows estimates of earlier meals and easier breathing. Use the drift slider to test the same memory with and without a visible landmark.</p>
+<p><strong>The Remembered Reef.</strong> Select a swimmer and choose Close-up to follow its body and gill motion. Drag to rotate the view or choose Show habitat to return. Look for green ribbons, amber fans and turquoise pearls. Kelp slows swimmers, limits sight and shelters grazers. Its growth and respiration change oxygen in the surrounding water. Place memory shows estimates of earlier meals and easier breathing. Use the drift slider to test the same memory with and without a visible landmark.</p>
 <p><strong>The Breathing Sea.</strong> Open Body senses to change the pressure and oxygen around a copy of a swimmer. The fins and tail follow effort, gill covers pump faster as breathing gets harder, and a red glow marks severe distress. In the new water column, swimmers coast, turn against drag and can be carried by currents.</p>
 <p><strong>The Social Brain.</strong> Choose Social memory to inspect a swimmer’s last eight callers and test how identity changes its response. Existing water columns can add social memory in place. Fresh water columns start with the deep and hybrid controllers working together. Sleep, dreams, calibration and evolving trust run in the same body. Signals opens a paused snapshot to test what a receiver would do. Under Restart you can isolate the new systems or let six memory architectures compete.</p>
 <p>Three additional chemical trails, acoustic pulses and colored flashes have no preset meanings. Sound is simulated silently. Expanding amber rings mark acoustic pulses. Blue, green and violet flares mark light. The original alarm reflex is separate.</p>
@@ -646,7 +667,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=24"></script>
 <script src="aquarium.js?v=24"></script>
-<script src="deck.js?v=23"></script>
+<script src="deck.js?v=24"></script>
 <script src="places-ui.js?v=24"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
