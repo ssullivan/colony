@@ -3,6 +3,7 @@
 // Concentrations in a 16 × 12 × 6 water column, in relative units.
 // All rates are simulation parameters. One update spans eight pond ticks.
 const Sea=(()=>{
+ const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
  const X=16,Y=12,Z=6,S=X*Y,N=S*Z,interval=8
  const clamp=(v,max=1)=>Math.max(0,Math.min(max,v))
@@ -92,6 +93,7 @@ const Sea=(()=>{
    b.demand[i]=0
   }
   Object.assign(b,{algae,nutrients,debris,oxygen})
+  if(p.forest)kelp.cycle(p,{index,cells})
   shade(b)
   if((p.t-b.since)%48===0)record(p)
  }

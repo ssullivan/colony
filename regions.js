@@ -95,12 +95,17 @@ const Regions=(()=>{
   if(signal&1)inputs[9]+=.32*(1-inputs[9])
   if(signal&2)inputs[10]+=.32*(1-inputs[10])
  }
+ // In the kelp world, condition tastes on a pressure band and
+ // perceived weather instead of a perfect region identifier.
+ function context(p,c,i){
+  return p.navigation?Math.min(5,Math.floor(c.body.pressure*6)):i
+ }
  function estimate(p,c,kind){
   if(!p.reinforce||p.frozen)return 0
   const i=zone(c),signal=p.regions[i].signal
   const recent=memory.recall(c,kind,p.t)
   if(!p.context)return recent
-  const prior=c.notes?.[i*12+signal*3+kind]
+  const prior=(p.navigation?c.pressureNotes:c.notes)?.[context(p,c,i)*12+signal*3+kind]
   if(!prior)return recent
   // Reuse earlier encounters with this place and signal, gradually
   // discounting them over several local cycles.
@@ -117,13 +122,13 @@ const Regions=(()=>{
   if(p.assay)measure(p,c,i,f.kind,value)
   if(!p.reinforce||p.frozen)return value
   if(p.context){
-   const key=i*12+r.signal*3+f.kind
-   const notes=c.notes??={}
+   const key=context(p,c,i)*12+r.signal*3+f.kind
+   const notes=p.navigation?(c.pressureNotes??={}):(c.notes??={})
    const prior=notes[key]?.value??22
    notes[key]={t:p.t,value:prior+(c.rule?.rate??1)*(value-prior)}
   }
   memory.learn(c,f.kind,value,p.t)
-  if(f.site!=null&&p.routes&&p.memory){
+  if(!p.navigation&&f.site!=null&&p.routes&&p.memory){
    const map=c.sites??={}
    if(value>=20)map[f.site]={x:f.x,y:f.y,z:c.body?180*c.body.pressure:f.z,t:p.t}
    if(value<0)delete map[f.site]

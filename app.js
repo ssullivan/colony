@@ -9,7 +9,8 @@ function save(){
 }
 function configureColumn(mode){
  if(!p.column)return
- const living=mode==='combined'||mode.endsWith('23')
+ const forest=mode==='combined'||mode.endsWith('24')
+ const living=forest||mode.endsWith('23')
  const competition=mode.startsWith('competition')
  if(living||competition||['v22','anonymous','v21','language'].includes(mode))Language.enable(p)
  if(living||competition||['v22','anonymous','v21','hybrid'].includes(mode))Integrated.enable(p,competition?'competition':'hybrid')
@@ -17,14 +18,18 @@ function configureColumn(mode){
  if(living){
   Sea.enable(p)
   Body.enable(p)
-  Expectations.enable(p,mode==='split23'?'split':mode==='score23'?'score':'selective')
+  Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
+  if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
  }
 }
 function currentSystem(){
  if(p.outcomes){
-  if(p.integrated.mode==='competition')return 'competition23'
-  if(p.social.mode==='anonymous')return 'anonymous23'
-  return p.outcomes.policy==='selective'?'combined':p.outcomes.policy+'23'
+  const version=p.navigation?'24':'23'
+  if(p.integrated.mode==='competition')return 'competition'+version
+  if(p.social.mode==='anonymous')return 'anonymous'+version
+  if(p.outcomes.policy!=='selective')return p.outcomes.policy+version
+  if(!p.navigation)return 'v23'
+  return p.navigation.mode==='landmarks'?'combined':p.navigation.mode+'24'
  }
  if(p.integrated?.mode==='competition')return p.social?'competition22':'competition'
  if(p.social)return p.social.mode==='individual'?'v22':'anonymous'

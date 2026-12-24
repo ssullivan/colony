@@ -139,3 +139,25 @@
  #study23 table{font-size:12px}
  #study23 :is(td,th){padding:7px 3px}
 }
+
+/* A body-relative chart of remembered places. */
+#chart24{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+#compass24{display:block;width:100%;height:auto;border-radius:18px}
+#records24{display:grid;gap:6px;margin-top:10px}
+#languageLab #records24 button{display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:8px 10px}
+#records24 button b{color:#0a3138;background:var(--marker);border-radius:100%;width:25px;height:25px;display:grid;place-items:center}
+#records24 button small{display:block;margin:3px 0 0;letter-spacing:0;font:12px Arial;text-transform:none}
+#languageLab #records24 button[aria-pressed=true]{background:#24545d;color:white;border-color:var(--marker)}
+#languageLab #add24,#languageLab #preview24{white-space:normal}
+#test24,#results24{margin-top:16px;border-top:1px solid #34545c;padding-top:8px}
+#drift24{width:100%;display:block;accent-color:#ffbc93;margin:12px 0 0}
+#offset24{float:right;color:#ffbc93}
+#languageLab #inspect24{margin:4px 0}
+@media(max-width:600px){
+ #chart24{grid-template-columns:1fr;gap:12px}
+ #compass24{max-width:320px;margin:auto}
+ #records24{grid-template-columns:repeat(2,1fr)}
+ #records24 button b{flex:none}
+}
+#chart24>*{min-width:0}
+#languageLab #records24 button{white-space:normal}

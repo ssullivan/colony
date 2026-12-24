@@ -14,6 +14,8 @@ const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
 const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
 const bodySense=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
+const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
+const places=typeof module==='undefined'?(typeof Places==='undefined'?null:Places):require('./places')
 const socialBrain=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
 const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
@@ -220,7 +222,7 @@ function edible(c,victim){
 
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest){
  let nearest=-1, best=range*range, x=0, y=0, z=0
  const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
@@ -229,6 +231,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
   if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz)))continue
+  if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
   const taste=diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
   if(d>=contact&&taste<(diet?.regions?-1.05:-.35))continue
   if(d<best){nearest=k;best=d;x=dx;y=dy;z=dz}
@@ -283,18 +286,23 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
- let meal=-1,victim=null
+ const view=p.navigation?kelp.glimpse(p,c,range):null
+ let meal=-1,victim=null,route
  if(hunting){
-  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race)
+  const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,p.regions?nurseryPrey:edible,targets,p.attention,memory,null,race,p.forest?p:null)
   if(index>=0&&!c.digest)victim=p.cells[index]
  }else{
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
    p.reinforce&&p.weather?.diet?p:null)
-  if(p.regions&&!inputs[0]&&!inputs[2]){
+  if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
    if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
   }
   if(p.weather?.flash&&!inputs[0]&&!inputs[2])changing.cue(p,c,range,inputs,targets,contacts)
+ }
+ if(view&&!targets.length){
+  route=places.recall(p,c,view,hunger)
+  if(route)places.guide(c,route,inputs,targets,contacts)
  }
  // In the experiment the peer receptors distinguish nearby hunters.
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
@@ -305,7 +313,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
   // Only local conditions and already available receptors reach the learner.
   const b=c.body
   listener.context=[hunger,b.breath,b.distress,b.pressure,b.change,+(danger?.[0]?.dist<72),
-   Math.min(1,inputs[0]+inputs[2]),inputs[1]]
+   route?0:Math.min(1,inputs[0]+inputs[2]),route?0:inputs[1]]
  }
  if(p.field){
   world.whiskers(c,inputs,contacts)
@@ -324,6 +332,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(view)Object.assign(action,{view,route,range,heading:c.a,pressure:c.body.pressure,breath:c.body.breath,ache:c.body.distress})
  if(listener?.contact)action.contact=listener.contact
  if(c.body)action.nerves=nerves
  if(p.outcomes)action.poor=c.body.breath>.5
@@ -402,7 +411,7 @@ function step(p){
  }
  for(let i=p.cells.length-1;i>=0;i--){
   const c=p.cells[i], [motor,sense,agility]=c.g
-  if(p.regions)regions.arrive(p,c)
+  if(p.regions&&!p.navigation)regions.arrive(p,c)
   if(p.assay)p.assay.ticks++
   const action=decide(p,c)
   const energy=c.e
@@ -480,6 +489,7 @@ function step(p){
   if(p.integrated)integrated.hatch(p,child,c)
   if(p.social)socialBrain.hatch(p,child,c)
   if(p.physiology)bodySense.hatch(p,child,c)
+  if(p.navigation)places.hatch(child)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -537,6 +547,7 @@ function step(p){
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)
+  if(action&&p.navigation)places.update(p,c,action,action.heading)
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.

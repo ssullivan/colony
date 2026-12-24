@@ -100,7 +100,8 @@ const Arms=(()=>{
      if(d<best){best=d;dx=u;dy=v}
     }
     a.behavior='Seeking cover'
-    steer(c,a,dx,dy,offset(c,124),.72,.84)
+    if(!p.navigation||best<a.range*a.range)steer(c,a,dx,dy,offset(c,124),.72,.84)
+    else a.behavior='Searching'
    }
   }else if(style===2&&rested(c)){
    a.behavior=lit(c)?'Luring':'Descending'

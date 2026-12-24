@@ -3,6 +3,7 @@
 // Positive z points down. Depth is in simulated metres, time in pond ticks.
 const Column=(()=>{
  const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
+ const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
  const zones=typeof module==='undefined'?Regions:require('./regions.js')
@@ -80,7 +81,8 @@ const Column=(()=>{
   const range=Math.max(24,base*zones.sites[zones.zone(c)][4]*(.48+.34*dark+.44*sun))+bonus
   if(!p.sea)return range
   const i=sea.index(c)
-  return Math.max(18,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]))
+  const canopy=p.forest?kelp.density(p,c):0
+  return Math.max(18,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy))
  }
  function command(p,c,a){
   const target=a.choice?.target||a.targets?.[0]

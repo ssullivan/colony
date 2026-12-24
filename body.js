@@ -3,6 +3,7 @@
 // Physics owns the true depth, dissolved oxygen and internal reserve.
 // The nervous system gets delayed receptor responses in relative units.
 const Body=(()=>{
+ const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
  const sea=typeof module==='undefined'?Sea:require('./sea')
  const clamp=x=>Math.max(0,Math.min(1,x))
@@ -50,6 +51,10 @@ const Body=(()=>{
  function propel(p,c,speed){
   const b=c.body
   coast(b,c.a,speed)
+  if(p.forest){
+   const drag=1-.17*kelp.density(p,c)
+   b.vx*=drag;b.vy*=drag
+  }
   const {x,y}=c
   reef.drift(p,c,7,b.vx,b.vy)
   // Remove momentum into the contact normal, retaining tangential motion.

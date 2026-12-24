@@ -145,7 +145,7 @@ const Language=(()=>{
   }
   c.voice.last={sent,raw,t:p.t}
   if(!p.signals)return
-  const target=a.inputs[0]+a.inputs[1]+a.inputs[2]>.1
+  const target=!a.route&&a.inputs[0]+a.inputs[1]+a.inputs[2]>.1
   const threat=p.predation&&!c.hunter&&a.inputs[3]+a.inputs[4]>.1
   const hungry=a.inputs[5]>.5
   const count=s=>{s.n++;s.target+=+target;s.threat+=+threat;s.hungry+=+hungry}

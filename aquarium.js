@@ -22,6 +22,26 @@ function cameraPose(w,h,yaw,pitch,zoom,focus){
  return {origin,right,down,near,sx,sy,project,unproject}
 }
 
+// Rooted 3D fronds. The same centre lines drive both renderers.
+function fronds(pool,visit){
+ if(!pool.forest)return
+ const phase=pool.t*.029
+ for(const bed of pool.forest.beds){
+  const h=180-Kelp.crown(bed)
+  for(let j=0;j<11;j++){
+   const a=j*2.4+bed.x,r=bed.radius*.79*Math.sqrt(j/11)
+   const x=bed.x+r*Math.cos(a),y=bed.y+r*Math.sin(a)
+   const height=h*(1-.43*j/11)
+   const curve=t=>{
+    const sway=7*Math.sin(phase+x*.012+t*3)+4*Math.sin(phase*.61+y*.02+t*6)
+    const fan=bed.kind===1?24:9
+    return [x+t*(sway+fan*Math.cos(a)),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)),540-t*height*3]
+   }
+   visit(bed,curve,a,j)
+  }
+ }
+}
+
 function makeAquarium(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
@@ -344,6 +364,24 @@ function makeAquarium(canvas){
   gl.enable(gl.DEPTH_TEST)
   batch(scene,fixed.length,0)
   moving.length=pts.length=glows.length=0
+  fronds(pool,(bed,curve,angle,j)=>{
+   const color=Kelp.colors[bed.kind]
+   let root=curve(0)
+   for(let k=1;k<=10;k++){
+    const t=k/10,tip=curve(t),a=angle+k*2.52+time*.15
+    const shade=.23+.53*t
+    stalk(moving,root,tip,1.75-t,mul(color,shade*.74))
+    const breadth=bed.kind===1?6:bed.kind===0?3:2
+    const span=(bed.kind===1?15:9)*(1-.45*t)
+    const end=[tip[0]+span*Math.cos(a),tip[1]+span*Math.sin(a),tip[2]-5]
+    const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
+    tri(moving,root,ridge,end,color,shade)
+    tri(moving,root,tip,end,color,shade*.63)
+    if(bed.kind===2&&k>6)vertex(pts,end,mul(color,1.18),3.8)
+    root=tip
+   }
+   if(j<3)vertex(glows,root,mul(color,.15),49)
+  })
   for(const c of pool.cells)if(c!==selected)fish(c,pool,false,pose)
   if(pool.sea)for(let i=0;i<Sea.N;i++){
    const a=pool.sea.algae[i],w=pool.sea.debris[i]
@@ -427,6 +465,20 @@ function simpleAquarium(canvas){
    haze.addColorStop(0,'rgba(163,221,89,'+a*.085+')');haze.addColorStop(1,'rgba(163,221,89,0)')
    g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
   }
+  fronds(pool,(bed,curve,angle)=>{
+   const project=([x,y,z])=>pose.project({x,y,z:z/3})
+   const color=['#90c151','#d89b49','#57cec1'][bed.kind]
+   g.save();g.lineWidth=1.6;g.strokeStyle=color;g.globalAlpha=.5
+   let root=project(curve(0))
+   for(let k=1;k<=10;k++){
+    const tip=project(curve(k/10)),side=Math.cos(angle+k*2.52)
+    g.beginPath();g.moveTo(root.x,root.y);g.lineTo(tip.x,tip.y)
+    g.lineTo(tip.x+side*pose.sx*(bed.kind===1?15:9),tip.y-4);g.stroke()
+    if(k>6&&bed.kind===2)dot({x:curve(k/10)[0],y:curve(k/10)[1],z:curve(k/10)[2]/3},2,color)
+    root=tip
+   }
+   g.restore()
+  })
   for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   for(const c of pool.cells){
    const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+c.vz*.2})

@@ -1,0 +1,70 @@
+'use strict'
+
+// Kelp is part of the physical world. Shapes repeat, so a glimpse of a
+// particular canopy cannot reveal a unique site or a global position.
+const Kelp=(()=>{
+ const reef=typeof module==='undefined'?Habitat:require('./habitat')
+ const kinds=['Ribbon','Fan','Pearl']
+ const colors=[[.55,.82,.31],[.94,.65,.23],[.25,.85,.74]]
+ const beds=[[226,208,71,0],[454,167,34,1],[730,208,48,2],
+  [226,538,97,1],[519,539,57,2],[743,515,48,0],
+  [63,368,81,2],[899,423,67,1],[637,330,58,0]]
+ const wrap=(v,w)=>v>w/2?v-w:v< -w/2?v+w:v
+ function enable(p){
+  if(!p.physiology||p.forest)return p
+  p.forest={since:p.t,beds:beds.map(([x,y,top,kind],i)=>({x,y,top,kind,
+   radius:54+7*(i%3),mass:.77+.12*Math.sin(i*3+1)}))}
+  return p
+ }
+ const crown=b=>180-(180-b.top)*(.55+.45*b.mass)
+ function density(p,o){
+  if(!p.forest||o.z<30)return 0
+  let cover=0
+  for(const b of p.forest.beds){
+   const dx=wrap(b.x-o.x,960),dy=wrap(b.y-o.y,720)
+   const r=1-(dx*dx+dy*dy)/(b.radius*b.radius)
+   if(r>0)cover=Math.max(cover,r*b.mass*Math.min(1,(o.z-crown(b)+8)/22))
+  }
+  return cover
+ }
+ // Coarse exchange on the same eight-tick clock as plankton. Fixed beds
+ // use nutrients and light, respire at night and shed detritus.
+ function cycle(p,sea){
+  const water=p.sea
+  for(const b of p.forest.beds){
+   const top=crown(b)
+   let gain=0,loss=0,n=0
+   for(let z=15;z<180;z+=30){
+    if(z<top-12)continue
+    const i=sea.index({x:b.x,y:b.y,z})
+    if(sea.cells[i].z<z)continue
+    const light=p.weather.light*Math.exp(-z/105)*water.transmission[i]
+    const uptake=Math.min(water.nutrients[i],.045*light*b.mass*(1-.6*b.mass))
+    const respiration=.003*b.mass
+    const shed=.002*b.mass
+    water.nutrients[i]-=uptake
+    water.debris[i]=Math.min(3,water.debris[i]+shed)
+    water.oxygen[i]=Math.max(0,Math.min(1,water.oxygen[i]+2.8*uptake-respiration))
+    gain+=uptake;loss+=shed+.32*respiration;n++
+   }
+   if(n)b.mass=Math.max(.28,Math.min(1,b.mass+(gain-loss)/n))
+  }
+ }
+ // The retina sees coarse relative offsets to the shape of a canopy.
+ // The base can be hidden behind a reef. Dim and cloudy water limit range.
+ function glimpse(p,c,range){
+  const view=[]
+  const cos=Math.cos(c.a),sin=Math.sin(c.a)
+  for(const b of p.forest.beds){
+   const dx=wrap(b.x-c.x,960),dy=wrap(b.y-c.y,720),d=dx*dx+dy*dy
+   const dz=Math.max(0,crown(b)-c.z)
+   if(d+dz*dz>(range+48*b.mass)**2||reef.blocked(c,dx,dy,d,dz))continue
+   const step=4+4*Math.floor(Math.sqrt(d)/65)
+   view.push({kind:b.kind,front:step*Math.round((dx*cos+dy*sin)/step),
+    side:step*Math.round((dy*cos-dx*sin)/step)})
+  }
+  return view.sort((a,b)=>a.front*a.front+a.side*a.side-b.front*b.front-b.side*b.side)
+ }
+ return {kinds,colors,enable,crown,density,cycle,glimpse}
+})()
+if(typeof module!=='undefined')module.exports=Kelp

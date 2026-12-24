@@ -41,7 +41,7 @@ function showKnowledge(c,action){
  $('knowledge').textContent=regions.sites[i][0]+' · '+regions.cueName(p.regions[i].signal)+
   (p.predation&&c.hunter?' · Hunting':(p.reinforce?' · Estimates in energy units — '+estimate.join(' / '):' · Reward off'))+
   ' · Cue trust '+percent(strategy.trust)+' · Return after '+strategy.delay+' ticks'+
-  (action.targets?.[0]?.route?' · Revisiting a patch':'')
+  (action.route?.kind==='relief'?' · Seeking easier breathing':action.targets?.[0]?.route?' · Revisiting a meal':'')
 }
 
 function paintBiomes(pool){

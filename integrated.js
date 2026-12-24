@@ -35,7 +35,7 @@ const Integrated=(()=>{
  }
  function plan(p,c,a,threat){
   const t=c.temporal,m=t.mind
-  const target=a.targets?.[0],near=!!target&&target.dist<50
+  const target=a.targets?.[0],near=!!target&&!a.route&&target.dist<50
   const sky={on:near,hazard:!!threat&&threat.dist<72,cue:a.inputs[9]}
   const sun=W.light(p,c)
   // Sleep uses the time lab's body oscillator and wake receptor. An acute
