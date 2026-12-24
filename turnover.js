@@ -3,6 +3,7 @@
 // Hidden colony chemistry, retinal observations and the private learner
 // are separate. Neither the tide clock nor the color key enters a learner.
 const Turnover=(()=>{
+ const I=typeof module==='undefined'?Mirror:require('./mirror')
  const M=typeof module==='undefined'?Markings:require('./markings')
  const S=typeof module==='undefined'?Social:require('./social')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
@@ -79,14 +80,32 @@ const Turnover=(()=>{
    if(s.tracks?.length)s.tracks=[]
    return
   }
+  const mirror=s.mode==='faces'&&p.lateral&&s.mirror
+  const learning=p.memory&&p.forecast&&p.reinforce&&!p.frozen&&p.pain.mode==='local'
+  const follow=s.follow
+  if(follow)delete s.follow
   for(const c of p.cells){
-   const a=actions.get(c)
+   const a=actions.get(c),previous=c.anemone.bend||0
    if(a?.withdraw||a?.startled)c.anemone.bend=1
    else if(c.anemone.bend)c.anemone.bend=Math.max(0,c.anemone.bend-.25)
+   if(mirror&&!c.hunter)I.learn(c,previous,learning&&a&&!a.integration.next.asleep)
   }
   const old=s.tracks
   if(old?.length)s.tracks=[]
-  if(s.mode==='revise'||!p.memory||!p.forecast||!p.reinforce||p.frozen||p.pain.mode!=='local')return
+  if(s.mode==='revise'||!learning)return
+  if(mirror&&follow)for(const tr of follow){
+   const c=p.cells.find(v=>v.id===tr.viewer),a=actions.get(c)
+   if(!a||a.integration.next.asleep||c.age!==tr.age+1)continue
+   const k=tr.kind,ctx=c.anemone.context
+   // Never override a newer lesson about the same pigment.
+   if((ctx.recent?.[k]??null)!==tr.previous||c.anemone.checked?.[k]===c.age)continue
+   const fish=p.cells.find(v=>v.id===tr.neighbor)
+   const held=fish&&sight(p,c,fish,a)?fish.anemone.bend===1:null
+   const level=I.record(ctx,mirror,held,tr.ripple,k,c.age)
+   const base=N.recall(ctx,N.features(c,k,p.plumes.mode==='blind')).risk
+   const gain=M.watch(ctx,s.mode,tr.mark,k,true,c.age,S.traits(c))
+   update(ctx,k,base,level,true,base,gain)
+  }
   if(old?.length)for(const trace of old){
    const c=p.cells.find(v=>v.id===trace.viewer)
    const fish=p.cells.find(v=>v.id===trace.neighbor)
@@ -95,6 +114,10 @@ const Turnover=(()=>{
    const ctx=c.anemone.context
    const base=N.recall(ctx,N.features(c,k,p.plumes.mode==='blind')).risk
    const bent=fish.anemone.bend===1
+   if(mirror&&bent){
+    ;(s.follow??=[]).push({...trace,mark:M.pattern(fish.id),ripple:I.snap(c),age:c.age,previous:ctx.recent?.[k]??null})
+    continue
+   }
    const gain=M.modes[s.mode]?M.watch(ctx,s.mode,M.pattern(fish.id),k,bent,c.age,S.traits(c)):1
    update(ctx,k,base,bent?.8:0,true,base,gain)
   }

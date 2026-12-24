@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Ripple in the Water</title>
+<title>Colony · A Second Look</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=46">
+<link rel="stylesheet" href="language.css?v=47">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>46 &nbsp; / &nbsp; A Ripple in the Water</small><h1>Will it<br><em>flinch?</em></h1><button class="listen21 rippleLink">Send a ripple →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>47 &nbsp; / &nbsp; A Second Look</small><h1>Did that<br><em>hurt?</em></em></h1><button class="listen21 lookLink">Watch a reaction →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 46</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A Ripple in the <em>Water</em></h2>
+<div class="row"><small id="version21">Colony · 47</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">A Second <em>Look</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="look47">Second look</button>
 <button data-page="ripple46">Startle</button>
 <button data-page="faces45">Recognition</button>
 <button data-page="tide44">Reversal</button>
@@ -417,6 +418,41 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="look47" hidden>
+<div id="early47" hidden><p>Choose a Combined sea with a local body map and a living grazer for this test.</p><button id="setup47">Set up a sea →</button></div>
+<div id="ready47">
+<div class="row"><h3>Startled or stung?</h3><select id="fish47" aria-label="Grazer to copy"></select></div>
+<p>A grazer has felt harmless snaps and painful ones. Now it sees a neighbor curl by an Ice anemone. Can it use its own experience to decide whether to approach?</p>
+<div class="row" id="choose47"><button id="quick47" aria-pressed="true">Harmless snap</button><button id="slow47" aria-pressed="false">Snap with sting</button></div>
+<div id="tank47">
+<div id="frames47"></div>
+<div id="result47" role="status"></div>
+<div id="bars47" aria-live="polite"></div>
+</div>
+<div class="row"><label>Training pairs <select id="count47"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><button id="swap47" aria-pressed="false">Swap memories</button></div>
+<div class="row"><label><input type="checkbox" id="blind47"> Miss second look</label><label><input type="checkbox" id="mask47"> Mute snap</label></div>
+<p id="note47"></p>
+<details><summary>What did the grazer learn?</summary>
+<p>Each pair teaches the grazer about its own body. A snap produces a brief startle. An equally strong snap paired with a skin pulse produces a longer withdrawal. Training involves no colored anemones. We clear discomfort and the startle filters between presentations.</p>
+<p>Five copies watch the same neighbor. Wait only treats every curl as a warning. Any curl uses every personal example. Ripple only checks for a matching snap. Second look matches the duration of the curl. Motion + ripple matches both cues. The first two copies wait the same length of time as the others.</p>
+<p>Mute snap removes the observer’s pressure cue during the test. Swap memories exchanges its own records of brief and sustained curls. Try zero training pairs to erase them. The live sea stays paused.</p>
+</details>
+<div id="live47"><h3>In the live sea</h3>
+<p id="setupNote47"></p>
+<div class="row"><select id="mode47" aria-label="Interpreting a recoil"></select><button id="apply47" class="primary">Apply to all basins</button></div>
+<p id="status47"></p><div id="learned47"></div><p id="last47"></p></div>
+</div>
+<details id="study47" hidden><summary>Does a second look help in open water?</summary>
+<p id="finding47">A sting accompanied 33 of 842 brief curls and 1,349 of 1,465 sustained curls. Learning from the duration of the grazer’s own curls reduced prediction error by 25% compared with waiting alone. The change in survival was uncertain.</p>
+<div class="row"><label>View <select id="seed47"></select></label></div>
+<div id="accuracy47"></div>
+<p>Mean squared error on the same visible reactions. Shorter bars mean better forecasts of whether the colony stings. These fish all used the waiting rule for steering. The last bar shows a shortcut we wrote after seeing the results. It assigns 0.8 to a held curl and 0.2 to a brief one. No fish received that rule.</p>
+<table><thead><tr><th>Steering</th><th>Stings</th><th>Energy</th><th>Alive</th></tr></thead><tbody id="rows47"></tbody></table>
+<p>Stings, direct anemone energy and survival per founding grazer over 900 ticks. Each rule gets a separate copy of the sea.</p>
+<p><a href="coincidence-results.json">Ripple census ↗</a> · <a href="mirror-results.json">All 64 runs ↗</a></p>
+</details>
+<div class="row"><button id="prior46">Send a ripple →</button><button id="facesLink47">Meet the pair →</button></div>
 </div>
 <div id="ripple46" hidden>
 <div id="early46" hidden><p>Choose a Combined sea with a local body map and a living grazer for this experiment.</p><button id="setup46">Set up a sea →</button></div>
@@ -1558,6 +1594,7 @@
 <div id="settings38">
 <label class="startOption">Ripple sense <select id="sense46"><option value="off">Off</option></select></label>
 <label class="startOption">Anemones <select id="choice43"><option value="off">Absent</option></select></label>
+<label id="setupLook47" class="startOption" hidden>Read a recoil <select id="policy47"><option value="off">Off</option></select></label>
 <label class="startOption">Anemone layout <select id="habitat45"><option value="scattered">Scattered</option><option value="garden">Gardens</option></select></label>
 <label class="startOption">Anemone colors <select id="season44"><option value="steady">Stable</option><option value="season">Seasonal</option></select></label>
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
@@ -1622,8 +1659,9 @@
 <script src="warning.js?v=40"></script>
 <script src="markings.js?v=45"></script>
 <script src="thickets.js?v=45"></script>
-<script src="turnover.js?v=46"></script>
-<script src="anemones.js?v=45"></script>
+<script src="mirror.js?v=47"></script>
+<script src="turnover.js?v=47"></script>
+<script src="anemones.js?v=47"></script>
 <script src="lateral.js?v=46"></script>
 <script src="pond.js?v=46"></script>
 <script src="passage.js?v=42"></script>
@@ -1674,6 +1712,8 @@
 <script src="markings-ui.js?v=45"></script>
 <script src="lateral-trial.js?v=46"></script>
 <script src="lateral-ui.js?v=46"></script>
-<script src="language-ui.js?v=46"></script>
-<script src="app.js?v=46"></script>
+<script src="mirror-trial.js?v=47"></script>
+<script src="mirror-ui.js?v=47"></script>
+<script src="language-ui.js?v=47"></script>
+<script src="app.js?v=47"></script>
 </html>

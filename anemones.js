@@ -47,7 +47,11 @@ const Anemones=(()=>{
   const pair=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]][Math.floor(draw()*6)]
   for(const p of w.basins){
    if(!p.pain||!p.pursuit)throw Error('Enable combined steering and body map first')
-   if(p.anemones){p.anemones.mode=mode;continue}
+   if(p.anemones){
+    p.anemones.mode=mode
+    if(mode!=='faces'){delete p.anemones.mirror;delete p.anemones.follow}
+    continue
+   }
    const rand=random('polyp/'+p.seed),beds=[]
    for(let i=0;beds.length<density;i++){
     if(i>density*100)throw Error('No room in this basin')
@@ -112,7 +116,7 @@ const Anemones=(()=>{
  function contact(p,c,a){
   if(c.hunter)return
   const m=c.anemone,sys=p.anemones
-  if(!p.memory&&(m.context.samples[0]||m.context.recent))m.context=A.hatch()
+  if(!p.memory&&(m.context.samples[0]||m.context.recent||m.context.mirror))m.context=A.hatch()
   if(a.polyp)m.turns++
   if(a.declined)m.declines++
   for(const o of nearby(sys.beds,c)){
@@ -137,6 +141,7 @@ const Anemones=(()=>{
     A.learn(m.context,r,delta)
     if(fast){
      const pulse=Math.max(...delta)
+     if(sys.mirror)(m.checked??=[])[r.x.shape]=c.age+1
      if(M.modes[sys.mode])M.check(m.context,r.x.shape,pulse,c.age+1)
      R.update(m.context,r.x.shape,base,pulse,false,recall(m.context,r.x).risk)
     }

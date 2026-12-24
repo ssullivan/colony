@@ -1,4 +1,4 @@
-# Colony · A Ripple in the Water
+# Colony · A Second Look
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Second Look · v47
+
+[Watch a reaction](https://ssullivan.github.io/colony/#look). A neighbor curls beside an anemone. Does it relax on the next stroke? The observer can now use its own memories of pain and movement to interpret the difference. Try **Swap memories**, then **Miss second look**.
+
+In 16 new seas, learning from the duration of a curl reduced prediction error by **25%** compared with waiting alone. A hand-written shortcut tested afterward did much better. Energy and survival gains were uncertain. [Read the study](A-SECOND-LOOK.md).
+
+The optional live rule works with the Combined brain, individual recognition and ripple sense. Choose **Apply to all basins** in the lab to try it.
 
 ## A Ripple in the Water · v46
 

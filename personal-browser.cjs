@@ -60,7 +60,7 @@ async function check(browser){
   $('choice41').value='off';$('hold').checked=true;$('newpond').requestSubmit()
  })
  assert(await page.evaluate(()=>!p.personal))
- await page.click('.rippleLink:visible')
+ await page.click('.lookLink:visible')
  await page.click('[data-page=future41]')
  assert.equal(await page.inputValue('#mode41'),'off')
  const state=()=>page.evaluate(()=>JSON.stringify(strait,(k,v)=>k==='personal'?undefined:v))
