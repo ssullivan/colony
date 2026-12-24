@@ -93,27 +93,77 @@ function makeAquarium(canvas){
  precision highp float;
  attribute vec3 pos,rgb;
  attribute float radius;
+ attribute vec2 uv;
  uniform vec3 origin,right,down,nearby;
  uniform float time,scale,light,kind;
  varying vec3 tint;
+ varying vec2 surface;
+ varying float fog,variant;
  void main(){
    vec3 p=pos-origin;
    if(kind>2.5){p.x+=4.*sin(pos.y+time);p.z+=6.*sin(pos.x+time*.4);}
    float z=dot(p,nearby);
    gl_Position=vec4(dot(p,right),.014-dot(p,down),-z/1550.,1.);
-   gl_PointSize=max(1.,radius*scale);
-   float fog=clamp(.21-z*.0006,0.,.55);
+   gl_PointSize=max(1.,abs(radius)*scale);
+   fog=clamp(.17-z*.00065,0.,.58);
+   variant=radius;
+   surface=kind< -1.5?pos.xy:uv;
    tint=(kind<1.5?mix(rgb,vec3(.03,.19,.23),fog):rgb*(1.-fog))*(.78+.22*light);
  }`,`
  precision highp float;
- uniform float kind;
+ uniform float kind,time,scale,light;
+ uniform vec3 nearby;
  varying vec3 tint;
+ varying vec2 surface;
+ varying float fog,variant;
  void main(){
+   if(kind< -1.5){
+    // World-space sand ripples, a winding channel and moving refracted light.
+    vec2 v=surface*.022;
+    float channel=abs(v.y-8.+sin(v.x*.59)*1.8+sin(v.x*.92));
+    float shoal=smoothstep(.2,3.,channel);
+    float ripples=sin(v.y*14.+sin(v.x*2.2+v.y)*2.7+sin(v.x*.8+v.y*3.));
+    float slow=time*.4;
+    float a=sin(2.9*v.x+2.1*v.y+slow+1.9*sin(1.5*v.y-slow));
+    float b=cos(3.6*v.y-2.3*v.x-slow+2.*sin(v.x+slow));
+    float ray=pow(max(0.,1.-abs(a+b)*.85),5.);
+    float sand=.90+.11*ripples+.08*sin(v.x+v.y*.5)+.35*ray*light;
+    vec3 bed=tint*sand*mix(.43,1.,shoal);
+    vec2 outer=abs(surface-vec2(480.,360.))-vec2(480.,360.);
+    float ext=1.-smoothstep(20.,259.,max(outer.x,outer.y));
+    float fade=smoothstep(0.,.27,-nearby.z)*ext;
+    gl_FragColor=vec4(mix(bed,vec3(.02,.155,.185),fog*.8),fade);return;
+   }
+   if(kind< -.5){
+    // Body coordinates follow the spine so marks stay attached during turns.
+    float x=surface.x,y=surface.y;
+    float detail=smoothstep(.92,3.,scale);
+    float flank=1.-smoothstep(3.,6.,x);
+    float band=sin(x*(1.18+.18*variant)+y*1.7);
+    float stripe=smoothstep(.35,.92,band)*(1.-smoothstep(-.52,.45,y));
+    vec2 cell=vec2(x*1.26+y*.6,y*7.8);
+    cell.x+=.5*mod(floor(cell.y),2.);
+    vec2 d=fract(cell)-.5;
+    float fleck=(1.-smoothstep(.08,.205,dot(d,d)))*d.x;
+    float line=1.-smoothstep(.015,.1,abs(y+.13-.045*sin(x*.55)));
+    vec3 col=tint*(1.-flank*(.25*stripe+.35*detail*fleck));
+    col+=flank*(.10+.10*detail)*line*vec3(.72,.96,1.);
+    gl_FragColor=vec4(col,1.);return;
+   }
    if(kind<.5){gl_FragColor=vec4(tint,1.);return;}
    vec2 delta=(gl_PointCoord-.5)*2.;
    float r=dot(delta,delta);
    if(r>1.)discard;
-   if(kind<1.5){gl_FragColor=vec4(tint,1.-smoothstep(.66,1.,r));return;}
+   if(kind<1.5){
+    if(variant<0.){
+     // Limbal rim, iris, pupil and two glints. Always face the viewer.
+     vec3 eye=mix(vec3(.008,.025,.045),tint*(.82+.4*delta.y),smoothstep(.26,.39,r)*(1.-smoothstep(.72,.96,r)));
+     float glint=1.-smoothstep(.01,.078,dot(delta+vec2(.28,.33),delta+vec2(.28,.33)));
+     glint+=.58*(1.-smoothstep(.002,.021,dot(delta-vec2(.34,.08),delta-vec2(.34,.08))));
+     gl_FragColor=vec4(mix(eye,vec3(.97,1.,1.),glint),1.-smoothstep(.78,1.,r));return;
+    }
+    gl_FragColor=vec4(tint,1.-smoothstep(.66,1.,r));return;
+   }
    float a=exp(-5.*r);
    if(kind>2.5)a*=.53;
    gl_FragColor=vec4(tint,a);
@@ -133,7 +183,7 @@ function makeAquarium(canvas){
   gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride,offset)
  }
  const rng={state:74615},rnd=()=>random(rng)
- const pts=[],glows=[],dust=[],fixed=[],flora=[],moving=[]
+ const skin=[],pts=[],glows=[],dust=[],fixed=[],flora=[],moving=[]
  const mul=(rgb,k)=>[rgb[0]*k,rgb[1]*k,rgb[2]*k]
  const vertex=(arr,xyz,color,r=0)=>arr.push(xyz[0],xyz[1],xyz[2],color[0],color[1],color[2],r)
  function tri(arr,a,b,c,base,tone=1){
@@ -199,10 +249,36 @@ function makeAquarium(canvas){
    }
   }
  }
+ // Low distant shelves extend the archipelago past the swimming area.
+ // Keep their detail subdued so rock silhouettes never hide a resident.
+ for(let j=0;j<96;j++){
+  const a=j*2.39996
+  const x=480+(690+rnd()*110)*Math.cos(a)
+  const y=360+(568+rnd()*100)*Math.sin(a)
+  stone(x,y,607,40+38*rnd(),45+27*rnd(),7)
+ }
  for(let i=0;i<3000;i++){
   const a=.32+.72*rnd()
   vertex(dust,[rnd()*1250-140,rnd()*990-120,rnd()*690-75],[.47*a,.96*a,.88*a],1+rnd()*4)
  }
+ // Keep the bottom below the deepest swimming level. A broad shelf
+ // extends past all four edges so the camera never sees a tank seam.
+ const bed=[]
+ function sand(x,y){
+  const depth=548+4*Math.sin(x*.024+y*.009)+3*Math.cos(y*.042)+1.5*Math.sin(x*.14+y*.08)
+  const lit=.8+.16*Math.sin(y*.053+x*.009)+.08*Math.cos(x*.045)
+  return [[x,y,depth],[.095*lit,.248*lit,.242*lit]]
+ }
+ let rim
+ for(let j=-9;j<=33;j++){
+  const row=[]
+  for(let i=-9;i<=41;i++)row.push(sand(i*30,j*30))
+  if(rim)for(let i=1;i<row.length;i++){
+   for(const [xyz,rgb] of [rim[i-1],rim[i],row[i],rim[i-1],row[i],row[i-1]])vertex(bed,xyz,rgb)
+  }
+  rim=row
+ }
+ const seabed=upload(bed)
  const scene=upload(fixed),specks=upload(dust),tips=upload(flora),dynamic=gl.createBuffer()
  const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  function fish(c,p,chosen,pose){
@@ -231,24 +307,33 @@ function makeAquarium(canvas){
    const a=kx*(x*R[0]+y*R[1]),b=ky*(x*B[0]+y*B[1]+z*B[2])
    return [c.x+size*(x+a*R[0]+b*B[0]),c.y+size*(y+a*R[1]+b*B[1]),c.z*3+size*(z+b*B[2])]
   }
+  // Narrow edges have a stable thickness even when viewed end-on.
+  function ray(from,to,width,col){
+   const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2]
+   const u=dx*R[0]+dy*R[1],v=dx*B[0]+dy*B[1]+dz*B[2]
+   const k=width*size/Math.max(.05,Math.hypot(u,v))
+   const edge=(point,s)=>point.map((n,i)=>n+s*k*(u*B[i]-v*R[i]))
+   const a=edge(from,1),b=edge(from,-1),c=edge(to,1),d=edge(to,-1)
+   tri(moving,a,b,c,col);tri(moving,b,c,d,col)
+  }
   const center=pt(0,0,0)
-  vertex(glows,center,mul(color,chosen ? .86:.34),chosen?98:57)
+  if(!pose.portrait)vertex(glows,center,mul(color,chosen ? .46:.31),chosen?74:54)
   if(hunter){
    // A swept dorsal sail, a jagged reef crest or a flexible photophore.
-   if(style===0){
-    tri(moving,pt(4,0,-5),pt(-7,0,-16),pt(-6,0,-4),color,.85)
-    tri(moving,pt(4,0,-5),pt(-7,0,-16),pt(-4,0,-9),[1,.7,.42])
-   }else if(style===1){
+   if(style===1){
     for(let j=-7;j<6;j+=3)tri(moving,pt(j+3,0,-3),pt(j-3,0,-10-wave),pt(j-1,0,-3),color,1.2)
-   }else{
+   }else if(style===2){
     const bulb=pt(16+wave,0,-10+2*wave),light=[.4,1,.97]
-    const stem=pt(5,0,-14),bend=pt(14,0,-16+wave)
-    stalk(moving,pt(3,0,-5),stem,.72,color)
-    stalk(moving,stem,bend,.72,color)
-    stalk(moving,bend,bulb,.72,color)
+    let stem=pt(3,0,-5)
+    for(let j=1;j<=10;j++){
+     const t=j/10
+     const next=pt(3+5*t+8*t*t+t*wave,0,-5-27*t+t*t*(22+2*wave))
+     ray(stem,next,.29-.14*t,color)
+     stem=next
+    }
     if(arms.lit(c)){
      vertex(pts,bulb,light,8+wave)
-     vertex(glows,bulb,light,65+15*wave)
+     vertex(glows,bulb,light,pose.portrait?25:65+15*wave)
     }else vertex(pts,bulb,color,4)
    }
   }else if(g){
@@ -259,81 +344,139 @@ function makeAquarium(canvas){
     tri(moving,pt(x-2,0,-4),pt(x,0,-4),pt(x-3,0,-6-g.spines*(flaring?12:5)),[.78,1,.88])
    }
   }
+  // The body section follows a rounded head, a tapered lateral line
+  // and a narrow caudal peduncle. Inherited traits vary its proportions.
+  const girth=style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
+  const width=style===1?1.08:style===2 ? .98:.78+.12*c.g[0]
+  const pattern=c.family%4
+  const sections=detail?[[11.8,0],[11.25,1.3],[10,2.7],[8,4.45],[5,5.9],[2,6.6],[-1,6.35],[-4,5.6],[-7,4.32],[-10,2.6],[-13,1.45],[-16,1.05]]:
+   [[11.8,0],[10,2.7],[7,5],[2,6.6],[-4,5.6],[-10,2.6],[-16,1.05]]
+  const segments=pose.portrait?32:detail?16:8
+  // Share positions through the ring. Tint varies continuously from
+  // the dark dorsal surface through an iridescent flank to a pale belly.
+  const belly=color.map(n=>.54+.46*n)
   let prev
-  const sections=detail?[[11.5,0],[10,2.4],[8,4.2],[5,5.9],[2,6.6],[-1,6.4],[-5,5.1],[-10,2.5],[-14,1.3],[-16,.85]]:
-   [[11,0],[8,4],[3,6.6],[-4,5.5],[-10,2.4],[-15,1.1]]
-  const segments=detail?16:8
+  if(pose.portrait){
+   // Smooth longitudinal contour for isolated portraits.
+   const original=sections.slice()
+   for(let j=sections.length-2;j>=0;j--){
+    const [x,r]=sections[j],[x1,r1]=sections[j+1]
+    const slope=k=>(original[k+1][1]-original[k-1][1])/(original[k+1][0]-original[k-1][0])
+    const start=j?slope(j):(r1-r)/(x1-x)
+    const end=j+2<original.length?slope(j+1):(r1-r)/(x1-x)
+    sections.splice(j+1,0,[(x+x1)*.5,(r+r1)*.5+(x1-x)*(start-end)*.125])
+   }
+  }
   for(const [x,r] of sections){
    const ring=[]
    for(let j=0;j<segments;j++){
-    const angle=j*TAU/segments
-    ring.push(pt(x,Math.cos(angle)*r*.91,.95*r*Math.sin(angle)))
+    const ang=j*TAU/segments,v=Math.sin(ang),side=Math.cos(ang)
+    const xyz=pt(x,side*width*r,v*girth*r)
+    const mix=Math.min(1,Math.max(0,(v-.12)*1.46))
+    const shine=Math.exp(-((v+.49)**2)*16)*.27
+    const col=color.map((n,i)=>(n*(1-mix)+belly[i]*mix)*(.96-.29*v*v-.065*v)+shine*(i===0 ? .57:.92))
+    ring.push([...xyz,...col,pattern,x,v])
    }
    if(prev)for(let j=0;j<segments;j++){
-    const k=(j+1)%segments,v=Math.sin((j+.5)*TAU/segments)
-    const stripe=Math.abs(v)<.21&&x<4
-    const shade=stripe?1.22:.87-.32*v
-    const col=detail&&v>.45?color.map(n=>.36+.64*n):color
-    tri(moving,prev[j],prev[k],ring[j],col,shade)
-    tri(moving,prev[k],ring[k],ring[j],col,shade*.96)
+    const k=(j+1)%segments
+    skin.push(...prev[j],...prev[k],...ring[j],...prev[k],...ring[k],...ring[j])
    }
    prev=ring
   }
-  for(const sign of [-1,1]){
-   const eye=pt(7,sign*4.6,-1.45)
-   if(detail)vertex(pts,eye,[1,.86,.43],3.8)
-   vertex(pts,pt(7,sign*4.84,-1.45),[.008,.03,.056],detail?2.8:3.7)
-   if(detail)vertex(pts,pt(7.52,sign*5.1,-1.94),[.88,1,.99],.95)
-   const root=pt(3,sign*5.45,1.4),tip=pt(-9,(10+c.g[2]*5)*sign,finLift+1)
-   const edge=pt(-8,sign*8,3+finLift*.55)
-   tri(moving,root,tip,edge,color,.77)
-   tri(moving,root,edge,pt(-4,sign*4,2),color,.57)
-   if(c.body){
-    const pump=(.5+.5*Math.sin(c.body.phase))*(.24+.84*c.body.breath)
-    const edge=pt(2.6,sign*(6.01+pump),.1)
-    const red=c.body.distress
-    const tint=[.24+.72*red,.64*(1-red),.58*(1-red)]
-    tri(moving,pt(4.8,sign*5.48,-2.45),edge,pt(4.5,sign*5.43,2.9),tint,.72+pump*.5)
-    if(red>.08)vertex(glows,edge,[red*.66,.05,.03],12+pump*6)
-   }
-   if(detail){
-    const accent=mul(color,1.28)
-    stalk(moving,root,tip,.23,accent)
-    for(let i=0;i<4;i++){
-     const x=-3-i*2.3
-     vertex(pts,pt(x,sign*(5.45-i*.88),-.9),accent,1.35-i*.14)
+  // Striated rays joining a curved fan at the tail and the paired
+  // pectoral fins. The distal edge lags the raised leading edge.
+  function fin(base,outline,shade){
+   for(let j=1;j<outline.length;j++){
+    const edge=outline[j-1],next=outline[j]
+    tri(moving,base,edge,next,color,shade*(j%2?1:.86))
+    if(detail){
+     ray(edge,next,.09,mul(belly,.89))
+     if(j>1)ray(base,edge,.049,mul(belly,.95))
     }
-    const gill=pt(3.7,sign*(5.98+.19*(c.body?Math.sin(c.body.phase):wave)),.18)
-    tri(moving,pt(4,sign*5,-3),gill,pt(4.7,sign*5,2.8),color,.45)
    }
-   if(hunter){
-    const jaw=pt(13,sign*2,4+wave)
-    tri(moving,pt(2,sign*5,3),jaw,pt(7,0,6),color,1.16)
-    tri(moving,pt(7,sign*3,1),pt(10,sign*2,1),pt(9,sign*3,4),[1,.96,.78])
-    for(let j=0;j<3;j++){
-     const x=3-j*2.5,l=sign*(6.9-j*.34)
-     tri(moving,pt(x,l,-3),pt(x-1.5,l,-2),pt(x-2,l,3),color,.43)
-    }
-   }else{
-    const feeler=pt(12+8*c.g[1],sign*6,-5)
-    stalk(moving,pt(6,sign*2,-2),feeler,.59,color)
-    vertex(pts,feeler,color,1.85)
-   }
-   const end=pt(-24,0,sign*(5+c.g[0]*3)),notch=pt(-19,0,0)
-   const ridge=pt(-19,0,sign*3.4),base=pt(-14,0,sign)
-   tri(moving,base,ridge,end,color,1.1)
-   tri(moving,base,end,notch,color,.78)
-   tri(moving,base,notch,pt(-14,0,0),color,.59)
-   if(detail)stalk(moving,base,end,.23,mul(color,1.24))
   }
-  vertex(pts,pt(0,0,-6),[1,1,.89],3)
+  const tail=5.7+c.g[0]*3.4
+  const swing=power*.65*Math.sin(phase-2.1)
+  for(const sign of [-1,1]){
+   const ridge=pt(-13.3,0,sign*1.2),fork=pt(-19,swing,0)
+   const outline=[ridge,pt(-17,0,sign*tail*.44),pt(-21,swing,sign*tail*.85),
+    pt(-25,1.5*swing,sign*tail),pt(-23,swing,sign*tail*.64),pt(-21,swing,sign*tail*.27),fork]
+   fin(pt(-15,0,0),outline,1.08)
+   const root=pt(2.5,sign*width*6.3,1.5)
+   const span=sign*(9+c.g[2]*5)
+   const tip=pt(-9,span,finLift+1.3)
+   fin(root,[pt(-2,sign*6.5,1),pt(-6,.84*span,finLift*.5+.4),tip,
+    pt(-8,span*.93,finLift+3.1),pt(-6,span*.78,finLift*.64+4.1),pt(-1,sign*5,3.6)],.92)
+   // Dark seam behind the moving operculum. Distress warms the gill.
+   const pump=c.body?(.5+.5*Math.sin(c.body.phase))*(.24+.84*c.body.breath):.25
+   const red=c.body?.distress||0
+   const cheek=pt(5.6,sign*width*6.02,-.1)
+   let previous,outer
+   const steps=detail?10:4
+   for(let j=0;j<=steps;j++){
+    const t=2*j/steps-1,f=t*t
+    const x=2.85+1.97*f
+    const y=sign*(width*(6.82-1.49*f)+pump*.46*(1-f))
+    const h=girth*t*3.18
+    const edge=pt(x,y,h),lip=pt(x-(.36+pump*.58)*(1-f),y*1.016,h)
+    if(previous){
+     const inner=[.25+.65*red,.067,.105]
+     tri(moving,previous,edge,lip,inner);tri(moving,outer,lip,previous,inner)
+     tri(moving,cheek,previous,edge,color,1.02-.18*t)
+     if(detail)ray(previous,edge,.052,mul(belly,1.16))
+    }
+    previous=edge;outer=lip
+   }
+   if(red>.08)vertex(glows,cheek,[red*.66,.05,.03],12+pump*6)
+   const eye=pt(7.34,sign*(4.78*width+.28),-1.05*girth)
+   const view=pose.near,facing=sign*(co*view[1]-si*view[0])
+   // A convex cornea projects slightly above the cheek. Advance the
+   // near eye along the sight line to keep the iris clear of the mesh.
+   if(facing>0)for(let i=0;i<3;i++)eye[i]+=view[i]*size*1.5*facing
+   vertex(pts,eye,hunter?[1,.7,.23]:[.96,1,.76],hunter?-4.24:-3.63)
+   if(detail){
+    const accent=mul(belly,1.08)
+    for(let j=0;j<6;j++){
+     const x=-2.5-1.92*j,r=6.08-.49*j-.075*j*j
+     vertex(pts,pt(x,sign*width*r,-r*.34*girth),accent,.88-j*.061)
+    }
+    const corner=pt(7.9,sign*width*4.44,.92*girth)
+    const lip=pt(11.86,sign*.23,.42*girth)
+    const chin=pt(10.75,sign*2.07*width,girth*(1.64+.17*wave))
+    tri(moving,corner,lip,chin,mul(color,.37))
+    tri(moving,corner,chin,pt(8,sign*width*3.8,girth*2.78),belly,.82)
+    if(hunter){
+     for(let j=0;j<3;j++){
+      const root=pt(8.35+j*.96,sign*width*(4.13-j*1.12),.87-.15*j)
+      const tooth=pt(8.59+j*.96,sign*width*(4.03-j*1.12),1.46-.12*j)
+      tri(moving,root,tooth,pt(8.88+j*.96,sign*width*(3.62-j*1.12),.77-.15*j),[.99,.98,.82])
+     }
+    }
+   }
+   if(!hunter){
+    const feeler=pt(12+6*c.g[1],sign*5.5,-4.3+.55*wave)
+    ray(pt(6,sign*2,-2),feeler,.1,mul(color,.91))
+    vertex(pts,feeler,belly,.87)
+   }
+  }
+  if(style===0){
+   const sail=[pt(4,0,-5.6),pt(1,0,-9),pt(-3,.1,-12),pt(-7,.33,-13.7),
+    pt(-6.2,.1,-10),pt(-6.7,0,-8),pt(-8.7,0,-6),pt(-10.5,0,-4),pt(-11,0,-2)]
+   fin(pt(-2,0,-4),sail,1.03)
+  }else if(!hunter){
+   fin(pt(-3,0,-3),[pt(3,0,-5),pt(0,0,-7.5),pt(-4,0,-8.7),pt(-6,0,-6),pt(-10,0,-2)],.94)
+  }
+  fin(pt(-5,0,3),[pt(-4,0,5),pt(-9,0,6.6),pt(-8.5,0,4.8),pt(-11,0,2)],.94)
   if(c.due)vertex(glows,pt(-3,0,1),[1,.52,.12],38)
  }
  function batch(buffer,n,type){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
-  attribute(geo,'pos',3,28,0);attribute(geo,'rgb',3,28,12);attribute(geo,'radius',1,28,24)
+  const stride=type===-1?9:7
+  attribute(geo,'pos',3,stride*4,0);attribute(geo,'rgb',3,stride*4,12);attribute(geo,'radius',1,stride*4,24)
+  if(type===-1)attribute(geo,'uv',2,stride*4,28)
   gl.uniform1f(uni(geo,'kind'),type)
-  gl.drawArrays(type?gl.POINTS:gl.TRIANGLES,0,n/7)
+  gl.drawArrays(type>0?gl.POINTS:gl.TRIANGLES,0,n/stride)
+  if(type===-1)gl.disableVertexAttribArray(loc(geo,'uv'))
  }
  function draw(data,type){
   if(!data.length)return
@@ -362,73 +505,91 @@ function makeAquarium(canvas){
   gl.uniform1f(uni(geo,'time'),time);gl.uniform1f(uni(geo,'scale'),scale)
   gl.uniform1f(uni(geo,'light'),sun)
   gl.enable(gl.DEPTH_TEST)
-  batch(scene,fixed.length,0)
-  moving.length=pts.length=glows.length=0
-  fronds(pool,(bed,curve,angle,j)=>{
-   const color=Kelp.colors[bed.kind]
-   let root=curve(0)
-   for(let k=1;k<=10;k++){
-    const t=k/10,tip=curve(t),a=angle+k*2.52+time*.15
-    const shade=.23+.53*t
-    stalk(moving,root,tip,1.75-t,mul(color,shade*.74))
-    const breadth=bed.kind===1?6:bed.kind===0?3:2
-    const span=(bed.kind===1?15:9)*(1-.45*t)
-    const end=[tip[0]+span*Math.cos(a),tip[1]+span*Math.sin(a),tip[2]-5]
-    const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
-    tri(moving,root,ridge,end,color,shade)
-    tri(moving,root,tip,end,color,shade*.63)
-    if(bed.kind===2&&k>6)vertex(pts,end,mul(color,1.18),3.8)
-    root=tip
+  if(!pose.portrait){
+   if(near[2]<-.002){
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+    batch(seabed,bed.length,-2)
+    gl.disable(gl.BLEND)
    }
-   if(j<3)vertex(glows,root,mul(color,.15),49)
-  })
-  for(const c of pool.cells)if(c!==selected)fish(c,pool,false,pose)
-  if(pool.sea)for(let i=0;i<Sea.N;i++){
-   const a=pool.sea.algae[i],w=pool.sea.debris[i]
-   if(a+w<.035)continue
-   const {x,y,z}=Sea.cells[i],q=i*2.39996
-   const xyz=[x+21*Math.sin(q+time*.26),y+21*Math.cos(q*.7+time*.23),z*3+32*Math.sin(q*.3)]
-   vertex(glows,xyz,[.034*a+.027*w,.082*a+.019*w,.019*a+.008*w],128)
-   if(a>.12)vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],[a*.7,a,a*.42],4.2)
-  }
-  for(const f of pool.food){
-   const col=f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
-   const xyz=[f.x,f.y,f.z*3]
-   vertex(pts,xyz,col,4.3);vertex(glows,xyz,mul(col,.48),22)
-  }
-  for(const [x,y] of column.vents){
-   vertex(glows,[x,y,492],[1,.32,.09],112)
-   for(let j=0;j<19;j++){
-    const q=(pool.t+j*13)%110
-    vertex(glows,[x+10*Math.sin(q*.15+j),y+j,527-q],[.85,.26,.095],12)
+   batch(scene,fixed.length,0)
+   skin.length=moving.length=pts.length=glows.length=0
+   fronds(pool,(bed,curve,angle,j)=>{
+    const color=Kelp.colors[bed.kind]
+    let root=curve(0)
+    for(let k=1;k<=10;k++){
+     const t=k/10,tip=curve(t),a=angle+k*2.52+time*.15
+     const shade=.23+.53*t
+     stalk(moving,root,tip,1.75-t,mul(color,shade*.74))
+     const breadth=bed.kind===1?6:bed.kind===0?3:2
+     const span=(bed.kind===1?15:9)*(1-.45*t)
+     const end=[tip[0]+span*Math.cos(a),tip[1]+span*Math.sin(a),tip[2]-5]
+     const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
+     tri(moving,root,ridge,end,color,shade)
+     tri(moving,root,tip,end,color,shade*.63)
+     if(bed.kind===2&&k>6)vertex(pts,end,mul(color,1.18),3.8)
+     root=tip
+    }
+    if(j<3)vertex(glows,root,mul(color,.15),49)
+   })
+   // At high magnification, avoid tessellating offscreen residents.
+   const margin=85*scale/ratio
+   for(const c of pool.cells)if(c!==selected){
+    const {x,y}=pose.project(c)
+    if(x < -margin||y < -margin||x>canvas.width/ratio+margin||y>canvas.height/ratio+margin)continue
+    fish(c,pool,false,pose)
    }
-  }
-  if(pool.overlay!=='off'){
-   for(let k=0;k<3;k++){
-    if(pool.overlay!=null&&pool.overlay!=='all'&&+pool.overlay!==k)continue
-    const color=[[.1,.69,1],[1,.22,.56],[1,.55,.11]][k]
-    for(let i=0;i<column.N;i++){
-     const f=pool.field[i+k*column.N]
-     if(f<.018)continue
-     const site=column.sites[i]
-     const jitter=(i*5249%83)-41
-     vertex(glows,[site.x+jitter*.27,site.y,site.z*3+jitter*.59],mul(color,f*.15),95)
+   if(pool.sea)for(let i=0;i<Sea.N;i++){
+    const a=pool.sea.algae[i],w=pool.sea.debris[i]
+    if(a+w<.035)continue
+    const {x,y,z}=Sea.cells[i],q=i*2.39996
+    const xyz=[x+21*Math.sin(q+time*.26),y+21*Math.cos(q*.7+time*.23),z*3+32*Math.sin(q*.3)]
+    vertex(glows,xyz,[.034*a+.027*w,.082*a+.019*w,.019*a+.008*w],128)
+    if(a>.12)vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],[a*.7,a,a*.42],4.2)
+   }
+   for(const f of pool.food){
+    const col=f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
+    const xyz=[f.x,f.y,f.z*3]
+    vertex(pts,xyz,col,4.3);vertex(glows,xyz,mul(col,.48),22)
+   }
+   for(const [x,y] of column.vents){
+    vertex(glows,[x,y,492],[1,.32,.09],112)
+    for(let j=0;j<19;j++){
+     const q=(pool.t+j*13)%110
+     vertex(glows,[x+10*Math.sin(q*.15+j),y+j,527-q],[.85,.26,.095],12)
     }
    }
+   if(pool.overlay!=='off'){
+    for(let k=0;k<3;k++){
+     if(pool.overlay!=null&&pool.overlay!=='all'&&+pool.overlay!==k)continue
+     const color=[[.1,.69,1],[1,.22,.56],[1,.55,.11]][k]
+     for(let i=0;i<column.N;i++){
+      const f=pool.field[i+k*column.N]
+      if(f<.018)continue
+      const site=column.sites[i]
+      const jitter=(i*5249%83)-41
+      vertex(glows,[site.x+jitter*.27,site.y,site.z*3+jitter*.59],mul(color,f*.15),95)
+     }
+    }
+   }
+   draw(skin,-1);draw(moving,0)
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+   draw(pts,1);batch(tips,flora.length,1)
+   gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
+   batch(specks,dust.length,3)
+   draw(glows,2)
+   gl.depthMask(true)
+  }else{
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
+   gl.uniform1f(uni(geo,'scale'),ratio*.62)
+   batch(specks,dust.length,3)
+   gl.uniform1f(uni(geo,'scale'),scale)
   }
-  draw(moving,0)
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
-  draw(pts,1);batch(tips,flora.length,1)
-  gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
-  batch(specks,dust.length,3)
-  draw(glows,2)
-  gl.depthMask(true)
   // Keep a tracked animal visible when a foreground reef crosses the camera.
   if(selected){
    gl.clear(gl.DEPTH_BUFFER_BIT)
-   moving.length=pts.length=glows.length=0
+   skin.length=moving.length=pts.length=glows.length=0
    fish(selected,pool,true,pose)
-   gl.disable(gl.BLEND);draw(moving,0)
+   gl.disable(gl.BLEND);draw(skin,-1);draw(moving,0)
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
    draw(pts,1)
    gl.blendFunc(gl.SRC_ALPHA,gl.ONE);draw(glows,2)
@@ -451,36 +612,39 @@ function simpleAquarium(canvas){
    const {x,y}=pose.project(o)
    g.fillStyle=col;g.beginPath();g.arc(x,y,size,0,TAU);g.fill()
   }
-  for(const [x,y,r] of world.rocks){
-   const a=pose.project({x,y,z:135}),b=pose.project({x,y,z:180})
-   g.lineWidth=r*pose.sx*1.85;g.lineCap='round';g.strokeStyle='#102d39'
-   g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()
-  }
-  if(pool.sea)for(let i=0;i<Sea.N;i++){
-   const a=pool.sea.algae[i]
-   if(a<.05)continue
-   const {x,y}=pose.project(Sea.cells[i])
-   const r=65*Math.max(.7,pose.sx)
-   const haze=g.createRadialGradient(x,y,0,x,y,r)
-   haze.addColorStop(0,'rgba(163,221,89,'+a*.085+')');haze.addColorStop(1,'rgba(163,221,89,0)')
-   g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
-  }
-  fronds(pool,(bed,curve,angle)=>{
-   const project=([x,y,z])=>pose.project({x,y,z:z/3})
-   const color=['#90c151','#d89b49','#57cec1'][bed.kind]
-   g.save();g.lineWidth=1.6;g.strokeStyle=color;g.globalAlpha=.5
-   let root=project(curve(0))
-   for(let k=1;k<=10;k++){
-    const tip=project(curve(k/10)),side=Math.cos(angle+k*2.52)
-    g.beginPath();g.moveTo(root.x,root.y);g.lineTo(tip.x,tip.y)
-    g.lineTo(tip.x+side*pose.sx*(bed.kind===1?15:9),tip.y-4);g.stroke()
-    if(k>6&&bed.kind===2)dot({x:curve(k/10)[0],y:curve(k/10)[1],z:curve(k/10)[2]/3},2,color)
-    root=tip
+  if(!pose.portrait){
+   for(const [x,y,r] of world.rocks){
+    const a=pose.project({x,y,z:135}),b=pose.project({x,y,z:180})
+    g.lineWidth=r*pose.sx*1.85;g.lineCap='round';g.strokeStyle='#102d39'
+    g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()
    }
-   g.restore()
-  })
-  for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+   if(pool.sea)for(let i=0;i<Sea.N;i++){
+    const a=pool.sea.algae[i]
+    if(a<.05)continue
+    const {x,y}=pose.project(Sea.cells[i])
+    const r=65*Math.max(.7,pose.sx)
+    const haze=g.createRadialGradient(x,y,0,x,y,r)
+    haze.addColorStop(0,'rgba(163,221,89,'+a*.085+')');haze.addColorStop(1,'rgba(163,221,89,0)')
+    g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
+   }
+   fronds(pool,(bed,curve,angle)=>{
+    const project=([x,y,z])=>pose.project({x,y,z:z/3})
+    const color=['#90c151','#d89b49','#57cec1'][bed.kind]
+    g.save();g.lineWidth=1.6;g.strokeStyle=color;g.globalAlpha=.5
+    let root=project(curve(0))
+    for(let k=1;k<=10;k++){
+     const tip=project(curve(k/10)),side=Math.cos(angle+k*2.52)
+     g.beginPath();g.moveTo(root.x,root.y);g.lineTo(tip.x,tip.y)
+     g.lineTo(tip.x+side*pose.sx*(bed.kind===1?15:9),tip.y-4);g.stroke()
+     if(k>6&&bed.kind===2)dot({x:curve(k/10)[0],y:curve(k/10)[1],z:curve(k/10)[2]/3},2,color)
+     root=tip
+    }
+    g.restore()
+   })
+   for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+  }
   for(const c of pool.cells){
+   if(pose.portrait&&c!==selected)continue
    const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+c.vz*.2})
    const hunter=pool.predation&&c.hunter
    const color=hunter?['#ff8064','#ffaf54','#ff608b'][c.arms.style]:'hsl('+((c.family*51)%360)+' 88% 75%)'
