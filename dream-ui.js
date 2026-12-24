@@ -162,7 +162,7 @@ const DreamView=(()=>{
    finish({foundersPerSeed:n,architectures:Temporal.names,conditions:D.names,tests:L.names,runs,total:L.merge(runs)})
   }
   if(location.protocol!=='file:'&&typeof Worker!=='undefined'){
-   const worker=run.worker=new Worker('dream-worker.js?v=20')
+   const worker=run.worker=new Worker('dream-worker.js?v=20.1')
    worker.onmessage=({data})=>{
     if(job!==run)return
     if(data.result)runs.push(data.result)

@@ -14,7 +14,9 @@ const SkepticTrial=(()=>{
  function* run(source,world,mode){
   const c=structuredClone(source)
   c.x=T.west;c.y=T.mid;c.a=0
-  S.equip({cells:[c]},mode)
+  if(mode==='selected'){
+   c.mind.reason=Object.assign(S.create('adaptive'),S.traits(c.g.skeptic))
+  }else S.equip({cells:[c]},mode)
   const scores=[]
   // Clock changes independently of the cue in the rhythm control.
   const w=D.tide('trial',world==='shift'||world==='both'?'shift':'steady')
@@ -57,6 +59,7 @@ const SkepticTrial=(()=>{
  function* test(source,world){
   const out={}
   for(const mode of modes)out[mode]=yield* run(source,world,mode)
+  if(source.g.skeptic)out.selected=yield* run(source,world,'selected')
   return out
  }
  function founder(seed){

@@ -85,10 +85,15 @@ function setupDeck(){
   if(!$('airBar')){
    $('diver').innerHTML='<div class="row"><b id="zoneDepth"></b><span id="temp"></span></div>'+
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
+    '<div class="row"><span>Hunger</span><b id="appetite"></b></div>'+
     '<div class="row"><span>Forward thrust</span><b id="forwardValue"></b></div>'+
     '<div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
-    '<div id="tactic"></div><details><summary>Inherited diving traits</summary></details>'
+    '<div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
+    '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
+    '<p>Each test changes one input in a copy. Values show the largest change in turn, thrust or dive on a 0–1 scale per direction. Older trails and the swimmer’s own scent stay in place.</p>'+
+    '<a href="https://github.com/ssullivan/colony#are-they-communicating">Read the six-pond experiment ↗</a></details>'+
+    '<details><summary>Inherited diving traits</summary></details>'
    const list=$('diver').lastElementChild
    for(const name of ['Preferred depth','Buoyancy','Oxygen storage','Fin power','Thermal tolerance','Night vision','Planner share']){
     list.insertAdjacentHTML('beforeend','<div class="row"><span>'+name+'</span><b></b></div>')
@@ -104,12 +109,31 @@ function setupDeck(){
   $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
   $('temp').textContent=column.temperature(c).toFixed(1)+' °C'
   $('airValue').textContent=$('airBar').style.width=percent(c.air)
+  $('appetite').textContent=percent(a.inputs[5])
+  if($('social').open){
+   const delta=(u,v)=>{
+    const changes=['turn','thrust','dive'].map(key=>({key,d:Math.abs(u[key]-v[key])}))
+    const best=changes.sort((a,b)=>b.d-a.d)[0]
+    return best.d<.001?'less than 0.001 change':best.key+' changes by '+best.d.toFixed(3)
+   }
+   const scent=column.withoutPeers(p,c)
+   $('alarmStatus').textContent=!p.predation?'Predator alarms are off.':
+    (a.relay?'Following an alarm. ':a.alarm?'Sending an alarm. ':'')+
+    'Pond total · '+p.race.alarms.toLocaleString()+' ticks following alarms.'
+   $('peerEffect').textContent=!p.signals?'Chemical signals are off.':scent?
+    'Without fresh neighbor scent · '+delta(a,decide({...p,probeScent:scent},c)):
+    'No new neighbor scent detected in this water sample.'
+   $('appetiteEffect').textContent='Full vs hungry · '+delta(decide(p,c,undefined,0),decide(p,c,undefined,1))
+  }
   $('forwardValue').textContent=percent(a.thrust)
   $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
   $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)
   const values=[Math.round(d[0]*180)+' m',...d.slice(1).map(percent)]
   $('diver').querySelectorAll('details b').forEach((node,i)=>node.textContent=values[i])
  }
+ $('diver').addEventListener('toggle',e=>{
+  if(e.target.id==='social'&&e.target.open&&selected)details(selected,decide(p,selected))
+ },true)
  function follow(style){
   const hunters=p.cells.filter(c=>c.hunter&&(style==null||c.arms.style===style))
   if(!p.predation||!hunters.length)return
@@ -136,7 +160,7 @@ function setupDeck(){
    button.disabled=!now.counts[i]
    button.innerHTML='<b>'+arms.names[i]+'</b>'+now.counts[i]+' alive · '+r.kills[i]+' kills'
   })
-  $('defenses').textContent=r.blocks+' blocked strikes · '+r.recruits+' hunters born to grazers · '+
+  $('defenses').textContent=r.alarms.toLocaleString()+' ticks following alarms · '+r.blocks+' blocked strikes · '+r.recruits+' hunters born to grazers · '+
    p.cells.filter(c=>c.originalHunter).length+' from original hunter lines'
   const g=$('traitsPlot').getContext('2d')
   g.clearRect(0,0,940,184)

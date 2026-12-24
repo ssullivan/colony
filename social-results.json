@@ -1,0 +1,149 @@
+{
+  "threshold": 0.01,
+  "results": [
+    {
+      "seed": "delta",
+      "mute": false,
+      "ticks": 3000,
+      "living": 20,
+      "livingTicks": 78408,
+      "births": 92,
+      "alarmTicks": 1697,
+      "samples": 78374,
+      "exposed": 4449,
+      "responses": 863,
+      "hungerSamples": 769,
+      "hungerResponses": 720,
+      "receivers": 105
+    },
+    {
+      "seed": "delta",
+      "mute": true,
+      "ticks": 3000,
+      "living": 27,
+      "livingTicks": 133498,
+      "births": 187,
+      "alarmTicks": 4629
+    },
+    {
+      "seed": "shelf",
+      "mute": false,
+      "ticks": 3000,
+      "living": 20,
+      "livingTicks": 119021,
+      "births": 145,
+      "alarmTicks": 3706,
+      "samples": 118987,
+      "exposed": 12772,
+      "responses": 1075,
+      "hungerSamples": 1178,
+      "hungerResponses": 912,
+      "receivers": 112
+    },
+    {
+      "seed": "shelf",
+      "mute": true,
+      "ticks": 3000,
+      "living": 28,
+      "livingTicks": 114850,
+      "births": 134,
+      "alarmTicks": 2878
+    },
+    {
+      "seed": "kelp",
+      "mute": false,
+      "ticks": 3000,
+      "living": 49,
+      "livingTicks": 200154,
+      "births": 249,
+      "alarmTicks": 9932,
+      "samples": 200149,
+      "exposed": 12424,
+      "responses": 2742,
+      "hungerSamples": 1996,
+      "hungerResponses": 1933,
+      "receivers": 151
+    },
+    {
+      "seed": "kelp",
+      "mute": true,
+      "ticks": 3000,
+      "living": 37,
+      "livingTicks": 186930,
+      "births": 241,
+      "alarmTicks": 8081
+    },
+    {
+      "seed": "tide",
+      "mute": false,
+      "ticks": 3000,
+      "living": 23,
+      "livingTicks": 89734,
+      "births": 95,
+      "alarmTicks": 1947,
+      "samples": 89703,
+      "exposed": 5809,
+      "responses": 1369,
+      "hungerSamples": 887,
+      "hungerResponses": 839,
+      "receivers": 95
+    },
+    {
+      "seed": "tide",
+      "mute": true,
+      "ticks": 3000,
+      "living": 27,
+      "livingTicks": 183719,
+      "births": 240,
+      "alarmTicks": 8184
+    },
+    {
+      "seed": "coral",
+      "mute": false,
+      "ticks": 3000,
+      "living": 54,
+      "livingTicks": 135906,
+      "births": 178,
+      "alarmTicks": 6289,
+      "samples": 135906,
+      "exposed": 9761,
+      "responses": 2168,
+      "hungerSamples": 1359,
+      "hungerResponses": 1240,
+      "receivers": 176
+    },
+    {
+      "seed": "coral",
+      "mute": true,
+      "ticks": 3000,
+      "living": 31,
+      "livingTicks": 196168,
+      "births": 260,
+      "alarmTicks": 12230
+    },
+    {
+      "seed": "inlet",
+      "mute": false,
+      "ticks": 3000,
+      "living": 44,
+      "livingTicks": 155220,
+      "births": 196,
+      "alarmTicks": 7423,
+      "samples": 155210,
+      "exposed": 12473,
+      "responses": 3480,
+      "hungerSamples": 1545,
+      "hungerResponses": 1445,
+      "receivers": 196
+    },
+    {
+      "seed": "inlet",
+      "mute": true,
+      "ticks": 3000,
+      "living": 40,
+      "livingTicks": 167324,
+      "births": 223,
+      "alarmTicks": 7081
+    }
+  ]
+}

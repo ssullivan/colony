@@ -48,7 +48,7 @@
   if(v19)Dreaming.calibrate(p,true)
   if(v20){
    p.calendar=Dreaming.tide(p.seed,'shift')
-   Skepticism.equip(p)
+   Skepticism.equip(p,'evolving')
   }
  }
  const save=()=>{
@@ -80,7 +80,7 @@
   for(const id of ['prev','next','probe','ablate'])$(id).disabled=!c
   if(!c){
    $('who').textContent='Extinct'
-   for(const id of ['meta','unitCount','unitInfo','state','rest','energy','traits'])$(id).textContent=''
+   for(const id of ['meta','unitCount','unitInfo','state','rest','energy','hunger','traits','peerInput','motorProbe'])$(id).textContent=''
    $('pressure').style.width='0'
    $('history').getContext('2d').clearRect(0,0,650,116)
    return
@@ -96,6 +96,15 @@
   $('meta').textContent='Gen. '+c.gen+' · '+c.age.toLocaleString()+' ticks · '+(c.mind?.dreams??c.replays??0)+' replays'
   $('rest').textContent=c.asleep?'Sleeping · '+c.left+' left':'Sleep pressure '+pct(Math.min(1,c.pressure))
   $('energy').textContent=Math.ceil(c.e)+' energy'
+  $('hunger').textContent=pct(T.hunger(c))+' hungry'
+  if($('senses').open){
+   const r=T.probe(p,c)
+   $('peerInput').textContent='Neighbors · '+r.local.map((v,i)=>'ABC'[i]+' '+pct(v)).join('   ')+
+    (r.heard?'':' · No extra input')
+   const entry=(name,a)=>row(name,(a.turn*180/Math.PI).toFixed(2)+'°',(100*a.thrust).toFixed(1)+'%')
+   $('motorProbe').innerHTML=table(['Input','Turn','Thrust'],[entry('Current',r.current),
+    entry('No peers',r.quiet),entry('Full',r.full),entry('Hungry',r.hungry)])
+  }
   $('pressure').style.width=pct(Math.min(1,c.pressure))
   $('unitCount').textContent=c.memory.length+' states · select one'
   c.memory.forEach((v,i)=>{
@@ -216,7 +225,7 @@
  }
  $('next').onclick=()=>cycle(1)
  $('prev').onclick=()=>cycle(-1)
- $('genes').ontoggle=inspect
+ $('senses').ontoggle=$('genes').ontoggle=inspect
  const rows=T.names.map((name,i)=>{
   const tr=document.createElement('tr')
   tr.innerHTML='<td><button><i style="background:'+colors[i]+'"></i>'+name+'</button></td>'+'<td></td>'.repeat(7)

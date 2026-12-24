@@ -64,7 +64,7 @@ const Dreaming=(()=>{
   m.replayRng={seed:rng.seed};m.ruleRng={seed:m.seed};m.maskRng={seed:(rng.seed^0x6c6543ab)>>>0}
   if(parent?.mind.cal)m.cal=C.create()
   if(parent?.mind.plan)m.plan=true
-  if(parent?.mind.reason)m.reason=S.create(parent.mind.reason.mode)
+  if(parent?.mind.reason)S.inherit(c,parent.mind.reason.mode,seed,parent)
   m.lastBloom=-1;m.choice=0
  }
  const span=c=>Math.round(480+1920*c.g.reg[0])
@@ -189,6 +189,6 @@ const Dreaming=(()=>{
   for(const c of p.cells){c.mind.cal=C.create();c.mind.plan=plan}
   return p
  }
- return {calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
+ return {meanTraits:S.mean,calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
 })()
 if(typeof module!=='undefined')module.exports=Dreaming

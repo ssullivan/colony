@@ -4,6 +4,47 @@
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## Inherited trust, hunger and communication · v20.1
+
+[Open the mind lab](https://ssullivan.github.io/colony/temporal.html). Fresh tanks use **Evolving trust**. Existing v20 saves keep their controller. Choose **New run → Trust → Evolving trust** to start a new population with three inherited traits. Starting a run replaces only the current lab save.
+
+- Reset threshold ranges from 0.35 to 2.35. A smaller threshold makes a swimmer reconsider after less accumulated surprise.
+- Evidence retained ranges from 0% to 60% of previous prediction scores after a reset.
+- Each scored observation discounts previous errors by a factor between 0.92 and 0.995. Slower decay gives old evidence a longer half-life.
+
+Each normalized gene starts between zero and one. At birth it receives a bounded change of up to 0.2 in either direction. Learned evidence and timing memories start empty. The inspector plots mean genes and shows the settings they produce. **Test selected genome** adds a fourth copy with the selected swimmer’s own trust settings. The original published v20 comparison stays unchanged.
+
+### Did inherited trust help?
+
+Six seeds per habitat, 36 founders per tank and 14,400 ticks. The redraw control starts with the same traits as the evolving group, then draws new values independently at birth. The v20 control uses its original shared adaptive rule. All three pay the same cost. Cells show final population / total births pooled across seeds.
+
+| Habitat | v20 adaptive | Redraw at birth | Inherited |
+| --- | ---: | ---: | ---: |
+| Changing seasons | 179 / 493 | 172 / 479 | 174 / 512 |
+| Shifting cue | 200 / 1,149 | 205 / 1,142 | 199 / 1,132 |
+| Steady cue | 205 / 1,141 | 208 / 1,164 | 209 / 1,177 |
+
+There was no consistent advantage. In changing seasons inherited trust produced more births while v20 finished with more living swimmers. Related swimmers compete for 36 places per tank. Their observations are correlated. [Download all 54 runs](trust-results.json).
+
+### Are they communicating?
+
+In the [3D pond](https://ssullivan.github.io/colony/) choose **Inspect → Hunger and neighbor signals**. A blue flash marks a grazer warning nearby schoolmates. These programmed alarms carry an escape direction one hop. Across six 30-day ponds, grazers spent 30,994 swimmer-ticks following an alarm. This counts responses across animals and time, including repeated responses to the same threat.
+
+The three chemical channels are separate. At the end of each tick we asked what command each swimmer would issue in the current scene. We compared that with a copy of the same scene that kept the animal’s own contribution and older trails while removing the other swimmers’ latest deposits from its water cell. The inspector keeps the latest batch in memory and starts collecting again after a reload. The intervention preserves regional cues and predator alarms.
+
+- **3D pond** — In 11,697 of 57,688 samples with a fresh neighbor contribution (20.3%), at least one of turn, thrust or dive changed by 0.01 or more in command units. Across six ponds 835 distinct swimmers responded at least once. The same animal can contribute many samples.
+- **Mind lab** — In six changing-season tanks using evolving trust, removing all nearby swimmers’ signals changed 60,855 of 111,611 exposed decisions (54.5%). We probed awake swimmers every 20 ticks. The threshold was 0.01 radians of turn or 0.01 thrust. The trial preserves the bloom cue, hunter warning, forecast and energy. These signals come directly from neighbors within 100 units, so the two experiments measure different things.
+
+**Do signals help?** Separate matched runs blocked chemical reception while preserving release costs and other senses. With reception, the 3D ponds ended with 210 swimmers versus 190 without it. Births were lower with reception (955 versus 1,285), and average population over time was also lower. In the mind lab the corresponding final counts were 174 versus 166 and births were 512 versus 498. Six seeds give mixed evidence of benefit. The experiments show that chemicals can influence movement. They cannot establish a shared vocabulary, cooperation or intent. [3D observations](social-results.json) · [Mind lab observations](peer-results.json)
+
+### Do they feel hunger?
+
+Both hunters and grazers sense their remaining energy. Hunger rises from zero at 118 energy in the pond or 160 in the mind lab to one at empty. In the pond it also affects attention to nearby targets. In the lab, energy below 18 interrupts sleep. The planner checks whether a swimmer has reserves for the trip home.
+
+**Hunger and neighbor signals** compares full and hungry input values while keeping actual reserves, the scene and memories unchanged. In the six 3D ponds, that changed a motor command by at least 0.01 in 7,089 of 7,734 samples (91.7%), sampled every 100 ticks. The comparable result for the mind lab was 65,517 of 113,220 (57.9%). These are extreme input changes in copies. They measure sensitivity to hunger.
+
+Run `node trust.cjs` for checks and each of `node trust-study.cjs`, `node social-study.cjs` and `node peer-study.cjs` to reproduce the three JSON datasets, respectively.
+
 ## The Skeptical Mind · v20
 
 **[Open the mind lab](https://ssullivan.github.io/colony/temporal.html)** and try 64×. The violet signal arrives 120 ticks before a bloom. In cycle 7 it arrives 265 ticks ahead. The food schedule stays the same. Watch the selected swimmer’s trust bars as the cue moves, then returns in cycle 13. Only the observer sees the schedule. The 3D pond and the [v19 dream lab](https://ssullivan.github.io/colony/temporal.html?version=19) keep their own saves.

@@ -159,15 +159,42 @@ const Column=(()=>{
   const i=voxel(o)
   return sites[i].solid?sites[i].edges[4]:i
  }
+ // Cache one batch outside the simulation state for the inspector. Rebuild
+ // the same voxel without other swimmers' newest doses, including saturation.
+ const fresh=new WeakMap()
+ function deposit(p,batch){
+  const sites=new Map()
+  for(let j=0;j<batch.length;j+=2){
+   const c=batch[j],i=sample(c),out=batch[j+1]
+   if(!sites.has(i))sites.set(i,{prior:[p.field[i],p.field[i+N],p.field[i+2*N]],doses:new Map()})
+   sites.get(i).doses.set(c.id,out)
+   emit(p,c,out)
+  }
+  fresh.set(p,{t:p.t,sites})
+ }
+ function withoutPeers(p,c){
+  const batch=fresh.get(p)
+  if(!p.signals||batch?.t!==p.t)return null
+  const i=sample(c),group=batch.sites.get(i)
+  if(!group)return null
+  const own=group.doses.get(c.id)
+  const scent=group.prior.map((v,k)=>Math.min(1,v+.23*(own?.[k]??0)))
+  return scent.some((v,k)=>p.field[i+k*N]>v)?scent:null
+ }
  function emit(p,c,out,amount=.23){
+  fresh.delete(p)
   const i=sample(c)
   for(let k=0;k<3;k++)p.field[i+k*N]=Math.min(1,p.field[i+k*N]+amount*out[k])
  }
  function sense(p,c,inputs){
-  if(!p.signals)return
+  if(!p.signals||p.muteScent)return
+  if(p.probeScent){
+   for(let k=0;k<3;k++)inputs[9+k]=p.probeScent[k]
+   return
+  }
   const i=sample(c)
   for(let k=0;k<3;k++)inputs[9+k]=p.field[i+k*N]
  }
- return {D,N,levels,names,vents,band,sites,voxel,temperature,current,light,init,hatch,place,drift,sight,command,swim,steer,mix,emit,sense}
+ return {D,N,levels,names,vents,band,sites,voxel,temperature,current,light,init,hatch,place,drift,sight,command,swim,steer,mix,emit,sense,deposit,withoutPeers}
 })()
 if(typeof module!=='undefined')module.exports=Column

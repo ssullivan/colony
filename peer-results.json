@@ -1,0 +1,128 @@
+[
+  {
+    "seed": "coral",
+    "mute": false,
+    "ticks": 14400,
+    "living": 36,
+    "births": 74,
+    "livingTicks": 466410,
+    "samples": 18287,
+    "exposed": 18012,
+    "responses": 12882,
+    "hungerResponses": 10415,
+    "receivers": 110
+  },
+  {
+    "seed": "coral",
+    "mute": true,
+    "ticks": 14400,
+    "living": 33,
+    "births": 83,
+    "livingTicks": 466196
+  },
+  {
+    "seed": "egret",
+    "mute": false,
+    "ticks": 14400,
+    "living": 16,
+    "births": 43,
+    "livingTicks": 426020,
+    "samples": 17408,
+    "exposed": 17178,
+    "responses": 7842,
+    "hungerResponses": 9410,
+    "receivers": 78
+  },
+  {
+    "seed": "egret",
+    "mute": true,
+    "ticks": 14400,
+    "living": 10,
+    "births": 43,
+    "livingTicks": 402087
+  },
+  {
+    "seed": "inlet",
+    "mute": false,
+    "ticks": 14400,
+    "living": 27,
+    "births": 85,
+    "livingTicks": 503089,
+    "samples": 17630,
+    "exposed": 17255,
+    "responses": 10302,
+    "hungerResponses": 11878,
+    "receivers": 120
+  },
+  {
+    "seed": "inlet",
+    "mute": true,
+    "ticks": 14400,
+    "living": 35,
+    "births": 99,
+    "livingTicks": 509956
+  },
+  {
+    "seed": "gull",
+    "mute": false,
+    "ticks": 14400,
+    "living": 28,
+    "births": 108,
+    "livingTicks": 495430,
+    "samples": 20706,
+    "exposed": 20488,
+    "responses": 12410,
+    "hungerResponses": 10668,
+    "receivers": 143
+  },
+  {
+    "seed": "gull",
+    "mute": true,
+    "ticks": 14400,
+    "living": 29,
+    "births": 104,
+    "livingTicks": 502397
+  },
+  {
+    "seed": "surf",
+    "mute": false,
+    "ticks": 14400,
+    "living": 35,
+    "births": 118,
+    "livingTicks": 497608,
+    "samples": 18804,
+    "exposed": 18498,
+    "responses": 5954,
+    "hungerResponses": 11470,
+    "receivers": 143
+  },
+  {
+    "seed": "surf",
+    "mute": true,
+    "ticks": 14400,
+    "living": 28,
+    "births": 103,
+    "livingTicks": 481698
+  },
+  {
+    "seed": "cove",
+    "mute": false,
+    "ticks": 14400,
+    "living": 32,
+    "births": 84,
+    "livingTicks": 491417,
+    "samples": 20385,
+    "exposed": 20180,
+    "responses": 11465,
+    "hungerResponses": 11676,
+    "receivers": 120
+  },
+  {
+    "seed": "cove",
+    "mute": true,
+    "ticks": 14400,
+    "living": 31,
+    "births": 66,
+    "livingTicks": 491486
+  }
+]

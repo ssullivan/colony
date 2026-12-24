@@ -223,3 +223,10 @@ small{font-size:11px}
  #reasoning>.row{gap:5px}
  #recovery label{width:100%;display:flex;justify-content:space-between}
 }
+#inherited{border-top:1px solid #45677788;padding-top:16px;margin-top:16px}
+#genes20{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:12px 0;font-size:14px}
+#genes20 svg{display:block;background:#0b2031;border-radius:8px;width:100%;height:64px;margin:6px 0}
+#inherited p,#senses p,#generation{color:#b6cbd6;font-size:13px}
+#evolutionResults{margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid #45677788}
+#hunger{color:#ffdb8a}
+@media(max-width:720px){#genes20{grid-template-columns:1fr;gap:12px}#genes20 svg{height:46px}}

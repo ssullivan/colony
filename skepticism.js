@@ -9,9 +9,38 @@ const Skepticism=(()=>{
   return {mode,loss:[0,0,0],cue:false,on:false,signal:null,bloom:null,delay:null,
    period:null,width:null,alarm:0,changes:0,last:null,seen:0,history:[]}
  }
+ // Give these genes a separate random stream so a control does not
+ // consume different draws for births, tournaments or other mutations.
+ function genes(seed,id,parent){
+  let state=(seed^Math.imul(id,0x7f4a7c15))>>>0
+  function draw(){
+   state=(Math.imul(1664525,state)+1013904223)>>>0
+   return state/4294967296
+  }
+  return Array.from({length:3},(_,i)=>parent?
+   Math.min(1,Math.max(0,parent[i]+.2*(draw()-draw()))):draw())
+ }
+ function traits(g){
+  const [threshold,retained,memory]=g
+  return {threshold:.35+2*threshold,retained:.6*retained,decay:1-.08*2**(-4*memory)}
+ }
+ function inherit(c,mode,seed,parent){
+  const s=c.mind.reason=create(mode)
+  if(mode!=='evolving'&&mode!=='redraw')return
+  c.g.skeptic=genes(seed,c.id,mode==='evolving'?parent?.g.skeptic:null)
+  Object.assign(s,traits(c.g.skeptic))
+ }
+ function mean(cells){
+  if(!cells.length||!cells[0].g.skeptic)return null
+  return [0,1,2].map(i=>cells.reduce((total,c)=>total+c.g.skeptic[i],0)/cells.length)
+ }
  function equip(p,mode='adaptive'){
   p.reasoning=mode
-  if(mode!=='off')for(const c of p.cells)c.mind.reason=create(mode)
+  if(mode!=='off')for(const c of p.cells)inherit(c,mode,p.state)
+  if(p.history&&(mode==='evolving'||mode==='redraw')){
+   p.founderTraits=mean(p.cells)
+   p.history[0].traits=p.founderTraits
+  }
   return p
  }
  function observe(s,age,cue,on){
@@ -51,19 +80,19 @@ const Skepticism=(()=>{
   // Sustained confident mistakes reduce the influence of old scores.
   // Preserve the timing models so they can regain support later.
   const loss=(ticket.value-label)**2
-  if(s.mode==='adaptive'){
+  if(s.mode!=='fixed'){
    s.alarm=Math.max(0,.90*s.alarm+loss-.12)
-   if(s.alarm>1.35){
+   if(s.alarm>(s.threshold??1.35)){
     s.changes++
     s.last=age
     s.alarm=0
-    s.loss=s.loss.map(v=>v*.15)
+    s.loss=s.loss.map(v=>v*(s.retained??.15))
    }
   }
-  for(let i=0;i<3;i++)s.loss[i]=.98*s.loss[i]+(ticket.values[i]-label)**2
+  for(let i=0;i<3;i++)s.loss[i]=(s.decay??.98)*s.loss[i]+(ticket.values[i]-label)**2
   s.history.push({age,label,value:ticket.value,values:ticket.values})
   if(s.history.length>100)s.history.shift()
  }
- return {labels,create,equip,observe,weights,issue,confirm,fee}
+ return {labels,create,inherit,traits,mean,equip,observe,weights,issue,confirm,fee}
 })()
 if(typeof module!=='undefined')module.exports=Skepticism

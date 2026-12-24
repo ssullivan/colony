@@ -139,17 +139,20 @@ const Temporal=(()=>{
  function record(p){
   const n=zeros(6)
   for(const c of p.cells)n[c.g.type]++
-  p.history.push({t:p.t,n})
+  const entry={t:p.t,n}
+  if(p.founderTraits)entry.traits=dream.meanTraits(p.cells)
+  p.history.push(entry)
   if(p.history.length>161)p.history.shift()
  }
  const near=(c,x)=>(c.x-x)**2+(c.y-mid)**2<radius**2
  const bloom=t=>t%period>=300&&t%period<365
+ const hunger=c=>clamp(1-c.e/160)
  function sense(c,on,sun,peers){
   const dx=east-c.x,dy=mid-c.y,da=west-c.x
   const co=Math.cos(c.a),si=Math.sin(c.a)
   const e=Math.max(1,Math.hypot(dx,dy)),w=Math.max(1,Math.hypot(da,dy))
   return [(dx*co+dy*si)/e,(dy*co-dx*si)/e,(da*co+dy*si)/w,(dy*co-da*si)/w,
-   1-e/960,1-w/960,+on,sun,clamp(1-c.e/160),...peers]
+   1-e/960,1-w/960,+on,sun,hunger(c),...peers]
  }
  function move(c,inputs,mute=-1,erase=false){
   if(erase)c.memory.fill(0)
@@ -187,6 +190,44 @@ const Temporal=(()=>{
   }
   return true
  }
+ function peers(p,c){
+  const z=[0,0,0]
+  if(p.mutePeers)return z
+  for(const o of p.cells){
+   if(o===c)continue
+   const d=(o.x-c.x)**2+(o.y-c.y)**2
+   if(d>=10000)continue
+   for(let j=0;j<3;j++)z[j]+=o.signals[j]*(1-d/10000)
+  }
+  return z.map(v=>v/(1+v))
+ }
+ function observe(c,on,sun,local,sky){
+  const input=sense(c,on,sun,local)
+  if(sky){
+   input[9]=Math.max(input[9],sky.cue)
+   input[10]=Math.max(input[10],+sky.hazard)
+  }
+  return input
+ }
+ // One hypothetical awake movement with current memory and forecast held
+ // fixed. The copies may turn and replan without touching the live animal.
+ function probe(p,c){
+  const sky=p.calendar?dream.weather(p.calendar):null
+  const sun=p.light?Math.sin(tau*p.t/period):0,on=sky?sky.on:bloom(p.t)
+  const local=peers(p,c),input=observe(c,on,sun,local,sky)
+  const quiet=observe(c,on,sun,[0,0,0],sky)
+  function command(x){
+   const body={...c,mind:c.mind?{...c.mind,danger:!!sky?.hazard}:null}
+   move(body,x)
+   return {turn:body.a-c.a,thrust:body.thrust}
+  }
+  function appetite(v){
+   const x=input.slice();x[8]=v
+   return command(x)
+  }
+  return {local,heard:input.some((v,i)=>v!==quiet[i]),current:command(input),
+   quiet:command(quiet),full:appetite(0),hungry:appetite(1)}
+ }
  function step(p,on=bloom(p.t)){
   const sky=p.calendar?dream.weather(p.calendar):null
   if(sky)on=sky.on
@@ -195,23 +236,10 @@ const Temporal=(()=>{
   const start=sky?p.t===p.calendar.start:p.t%period===0
   if(start)p.atStart=zeros(6)
   // Snapshot signals so traversal order cannot turn one hop into many.
-  const local=p.cells.map(c=>{
-   const z=[0,0,0]
-   for(const o of p.cells){
-    if(o===c)continue
-    const d=(o.x-c.x)**2+(o.y-c.y)**2
-    if(d>=10000)continue
-    for(let j=0;j<3;j++)z[j]+=o.signals[j]*(1-d/10000)
-   }
-   return z.map(v=>v/(1+v))
-  })
+  const local=p.cells.map(c=>peers(p,c))
   for(let i=0;i<p.cells.length;i++){
-   const c=p.cells[i],s=p.stats[c.g.type],input=sense(c,on,sun,local[i])
-   if(sky){
-    input[9]=Math.max(input[9],sky.cue)
-    input[10]=Math.max(input[10],+sky.hazard)
-    c.mind.danger=sky.hazard
-   }
+   const c=p.cells[i],s=p.stats[c.g.type],input=observe(c,on,sun,local[i],sky)
+   if(sky)c.mind.danger=sky.hazard
    if(start)p.atStart[c.g.type]++
    c.age++;s.ticks++
    const wasAsleep=c.asleep,resting=sleep(c,input,sun)
@@ -276,6 +304,6 @@ const Temporal=(()=>{
   }
   if(p.t%100===0)record(p)
  }
- return {names,counts,costs,create,genome,mutate,brain,step,sense,move,near,bloom,west,east,mid,radius,period,animal,sleep}
+ return {names,counts,costs,create,genome,mutate,brain,step,hunger,sense,probe,move,near,bloom,west,east,mid,radius,period,animal,sleep}
 })()
 if(typeof module!=='undefined')module.exports=Temporal

@@ -271,11 +271,11 @@ function layer(weights,offset,inputs,count,memory){
 
 function isHunter(_,other){return other.hunter}
 
-function decide(p,c,contacts){
+function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  const hunting=p.predation&&c.hunter
  const race=p.predation&&p.race
  const range=p.column?column.sight(p,c,32+128*c.g[1])+(race&&hunting?38:0):changing.range(p,c)
- const inputs=[0,0,0,0,0,Math.max(0,1-c.e/118),0,0,0,0,0,0]
+ const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
  let meal=-1,victim=null
@@ -483,7 +483,8 @@ function step(p){
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.
- for(let j=0;j<deposits.length;j+=2)(p.column?column:world).emit(p,deposits[j],deposits[j+1])
+ if(p.column)column.deposit(p,deposits)
+ else for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
  if(p.t%100===0||!p.cells.length)record(p)
 }
 

@@ -1,0 +1,992 @@
+[
+  {
+    "seed": "coral",
+    "world": "seasons",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 32,
+    "births": 71,
+    "livingTicks": 460343,
+    "alarms": 774,
+    "maxGeneration": 4,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "coral",
+    "world": "seasons",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 34,
+    "births": 61,
+    "livingTicks": 472491,
+    "alarms": 866,
+    "maxGeneration": 6,
+    "founders": [
+      0.6487410922612374,
+      0.5304418868100684,
+      0.4621549464839821
+    ],
+    "final": [
+      0.4397941018482122,
+      0.5428586330210023,
+      0.5316090214148383
+    ]
+  },
+  {
+    "seed": "coral",
+    "world": "seasons",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 36,
+    "births": 74,
+    "livingTicks": 466410,
+    "alarms": 1109,
+    "maxGeneration": 6,
+    "founders": [
+      0.6487410922612374,
+      0.5304418868100684,
+      0.4621549464839821
+    ],
+    "final": [
+      0.229866424903998,
+      0.7529824922676197,
+      0.8316204742580238
+    ]
+  },
+  {
+    "seed": "egret",
+    "world": "seasons",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 17,
+    "births": 47,
+    "livingTicks": 426298,
+    "alarms": 774,
+    "maxGeneration": 2,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "egret",
+    "world": "seasons",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 17,
+    "births": 45,
+    "livingTicks": 446961,
+    "alarms": 969,
+    "maxGeneration": 3,
+    "founders": [
+      0.528565093758516,
+      0.4376452556009301,
+      0.4551471109993549
+    ],
+    "final": [
+      0.43919102147714617,
+      0.5534451607724323,
+      0.48347917630556314
+    ]
+  },
+  {
+    "seed": "egret",
+    "world": "seasons",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 16,
+    "births": 43,
+    "livingTicks": 426020,
+    "alarms": 779,
+    "maxGeneration": 4,
+    "founders": [
+      0.528565093758516,
+      0.4376452556009301,
+      0.4551471109993549
+    ],
+    "final": [
+      0.49404212222725613,
+      0.5714243807422462,
+      0.4807123324862914
+    ]
+  },
+  {
+    "seed": "inlet",
+    "world": "seasons",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 30,
+    "births": 84,
+    "livingTicks": 506988,
+    "alarms": 722,
+    "maxGeneration": 3,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "inlet",
+    "world": "seasons",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 27,
+    "births": 89,
+    "livingTicks": 505500,
+    "alarms": 950,
+    "maxGeneration": 3,
+    "founders": [
+      0.5688913618602479,
+      0.5190572909519283,
+      0.4621786202381675
+    ],
+    "final": [
+      0.4700912090828987,
+      0.4354963144632401,
+      0.44260360132385457
+    ]
+  },
+  {
+    "seed": "inlet",
+    "world": "seasons",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 27,
+    "births": 85,
+    "livingTicks": 503089,
+    "alarms": 777,
+    "maxGeneration": 4,
+    "founders": [
+      0.5688913618602479,
+      0.5190572909519283,
+      0.4621786202381675
+    ],
+    "final": [
+      0.5423005427544315,
+      0.5184552060992078,
+      0.37879995790965576
+    ]
+  },
+  {
+    "seed": "gull",
+    "world": "seasons",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 107,
+    "livingTicks": 495587,
+    "alarms": 911,
+    "maxGeneration": 4,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "gull",
+    "world": "seasons",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 32,
+    "births": 111,
+    "livingTicks": 505694,
+    "alarms": 1191,
+    "maxGeneration": 4,
+    "founders": [
+      0.5232188429864537,
+      0.44180111086461693,
+      0.5356854548962373
+    ],
+    "final": [
+      0.5538163020901266,
+      0.5350545407491154,
+      0.48925839416187955
+    ]
+  },
+  {
+    "seed": "gull",
+    "world": "seasons",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 28,
+    "births": 108,
+    "livingTicks": 495430,
+    "alarms": 967,
+    "maxGeneration": 6,
+    "founders": [
+      0.5232188429864537,
+      0.44180111086461693,
+      0.5356854548962373
+    ],
+    "final": [
+      0.5543597513144569,
+      0.42645142255018337,
+      0.5403141822566145
+    ]
+  },
+  {
+    "seed": "surf",
+    "world": "seasons",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 109,
+    "livingTicks": 497799,
+    "alarms": 582,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "surf",
+    "world": "seasons",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 31,
+    "births": 99,
+    "livingTicks": 469108,
+    "alarms": 632,
+    "maxGeneration": 4,
+    "founders": [
+      0.5072625378120897,
+      0.5784863082097016,
+      0.5471296151970617
+    ],
+    "final": [
+      0.5565107276648162,
+      0.5453568318137719,
+      0.5100911785773332
+    ]
+  },
+  {
+    "seed": "surf",
+    "world": "seasons",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 35,
+    "births": 118,
+    "livingTicks": 497608,
+    "alarms": 861,
+    "maxGeneration": 4,
+    "founders": [
+      0.5072625378120897,
+      0.5784863082097016,
+      0.5471296151970617
+    ],
+    "final": [
+      0.3716040245949158,
+      0.5644731560389378,
+      0.5205754787953836
+    ]
+  },
+  {
+    "seed": "cove",
+    "world": "seasons",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 34,
+    "births": 75,
+    "livingTicks": 473959,
+    "alarms": 803,
+    "maxGeneration": 4,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "cove",
+    "world": "seasons",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 31,
+    "births": 74,
+    "livingTicks": 483763,
+    "alarms": 971,
+    "maxGeneration": 3,
+    "founders": [
+      0.5356222446361143,
+      0.5472653453988541,
+      0.5295624448271055
+    ],
+    "final": [
+      0.5497613784842073,
+      0.47200875283188876,
+      0.4440851499281463
+    ]
+  },
+  {
+    "seed": "cove",
+    "world": "seasons",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 32,
+    "births": 84,
+    "livingTicks": 491417,
+    "alarms": 1177,
+    "maxGeneration": 4,
+    "founders": [
+      0.5356222446361143,
+      0.5472653453988541,
+      0.5295624448271055
+    ],
+    "final": [
+      0.44403734695224567,
+      0.7380289105625708,
+      0.663832177061704
+    ]
+  },
+  {
+    "seed": "coral",
+    "world": "shift",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 32,
+    "births": 183,
+    "livingTicks": 517541,
+    "alarms": 449,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "coral",
+    "world": "shift",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 33,
+    "births": 174,
+    "livingTicks": 516919,
+    "alarms": 650,
+    "maxGeneration": 5,
+    "founders": [
+      0.6487410922612374,
+      0.5304418868100684,
+      0.4621549464839821
+    ],
+    "final": [
+      0.4794053110562152,
+      0.5432720012737043,
+      0.4579274794298478
+    ]
+  },
+  {
+    "seed": "coral",
+    "world": "shift",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 35,
+    "births": 188,
+    "livingTicks": 516617,
+    "alarms": 393,
+    "maxGeneration": 4,
+    "founders": [
+      0.6487410922612374,
+      0.5304418868100684,
+      0.4621549464839821
+    ],
+    "final": [
+      0.8047674563660153,
+      0.3582348561765892,
+      0.7963412239469057
+    ]
+  },
+  {
+    "seed": "egret",
+    "world": "shift",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 166,
+    "livingTicks": 516839,
+    "alarms": 442,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "egret",
+    "world": "shift",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 35,
+    "births": 171,
+    "livingTicks": 517539,
+    "alarms": 712,
+    "maxGeneration": 6,
+    "founders": [
+      0.528565093758516,
+      0.4376452556009301,
+      0.4551471109993549
+    ],
+    "final": [
+      0.4300596785265952,
+      0.4653245966349329,
+      0.5745674488600343
+    ]
+  },
+  {
+    "seed": "egret",
+    "world": "shift",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 33,
+    "births": 160,
+    "livingTicks": 516668,
+    "alarms": 431,
+    "maxGeneration": 4,
+    "founders": [
+      0.528565093758516,
+      0.4376452556009301,
+      0.4551471109993549
+    ],
+    "final": [
+      0.7133939820539318,
+      0.2566548401941404,
+      0.5253280650711419
+    ]
+  },
+  {
+    "seed": "inlet",
+    "world": "shift",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 186,
+    "livingTicks": 517767,
+    "alarms": 384,
+    "maxGeneration": 4,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "inlet",
+    "world": "shift",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 33,
+    "births": 194,
+    "livingTicks": 518051,
+    "alarms": 596,
+    "maxGeneration": 5,
+    "founders": [
+      0.5688913618602479,
+      0.5190572909519283,
+      0.4621786202381675
+    ],
+    "final": [
+      0.46165840390533436,
+      0.49385880252741504,
+      0.49873885774110077
+    ]
+  },
+  {
+    "seed": "inlet",
+    "world": "shift",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 33,
+    "births": 201,
+    "livingTicks": 517841,
+    "alarms": 702,
+    "maxGeneration": 4,
+    "founders": [
+      0.5688913618602479,
+      0.5190572909519283,
+      0.4621786202381675
+    ],
+    "final": [
+      0.49002617651907104,
+      0.615825573764177,
+      0.5715086712713607
+    ]
+  },
+  {
+    "seed": "gull",
+    "world": "shift",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 36,
+    "births": 192,
+    "livingTicks": 518064,
+    "alarms": 459,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "gull",
+    "world": "shift",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 35,
+    "births": 191,
+    "livingTicks": 517969,
+    "alarms": 726,
+    "maxGeneration": 5,
+    "founders": [
+      0.5232188429864537,
+      0.44180111086461693,
+      0.5356854548962373
+    ],
+    "final": [
+      0.4550558915627854,
+      0.45825723253323564,
+      0.4846217854613704
+    ]
+  },
+  {
+    "seed": "gull",
+    "world": "shift",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 31,
+    "births": 193,
+    "livingTicks": 517769,
+    "alarms": 643,
+    "maxGeneration": 6,
+    "founders": [
+      0.5232188429864537,
+      0.44180111086461693,
+      0.5356854548962373
+    ],
+    "final": [
+      0.5434239161666483,
+      0.6407496747981396,
+      0.4723549415642817
+    ]
+  },
+  {
+    "seed": "surf",
+    "world": "shift",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 218,
+    "livingTicks": 517777,
+    "alarms": 452,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "surf",
+    "world": "shift",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 35,
+    "births": 220,
+    "livingTicks": 518125,
+    "alarms": 669,
+    "maxGeneration": 6,
+    "founders": [
+      0.5072625378120897,
+      0.5784863082097016,
+      0.5471296151970617
+    ],
+    "final": [
+      0.4992288602449532,
+      0.4975243464378374,
+      0.49167955699376764
+    ]
+  },
+  {
+    "seed": "surf",
+    "world": "shift",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 34,
+    "births": 214,
+    "livingTicks": 517512,
+    "alarms": 515,
+    "maxGeneration": 5,
+    "founders": [
+      0.5072625378120897,
+      0.5784863082097016,
+      0.5471296151970617
+    ],
+    "final": [
+      0.524301009693676,
+      0.3658171986284502,
+      0.6158338085679775
+    ]
+  },
+  {
+    "seed": "cove",
+    "world": "shift",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 204,
+    "livingTicks": 518108,
+    "alarms": 563,
+    "maxGeneration": 4,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "cove",
+    "world": "shift",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 34,
+    "births": 192,
+    "livingTicks": 517990,
+    "alarms": 816,
+    "maxGeneration": 4,
+    "founders": [
+      0.5356222446361143,
+      0.5472653453988541,
+      0.5295624448271055
+    ],
+    "final": [
+      0.607732037678087,
+      0.4943193847601138,
+      0.4746916835566106
+    ]
+  },
+  {
+    "seed": "cove",
+    "world": "shift",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 33,
+    "births": 176,
+    "livingTicks": 517505,
+    "alarms": 630,
+    "maxGeneration": 5,
+    "founders": [
+      0.5356222446361143,
+      0.5472653453988541,
+      0.5295624448271055
+    ],
+    "final": [
+      0.645969609793445,
+      0.6440244940603436,
+      0.39345919660885215
+    ]
+  },
+  {
+    "seed": "coral",
+    "world": "steady",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 35,
+    "births": 171,
+    "livingTicks": 517900,
+    "alarms": 239,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "coral",
+    "world": "steady",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 35,
+    "births": 192,
+    "livingTicks": 516863,
+    "alarms": 398,
+    "maxGeneration": 5,
+    "founders": [
+      0.6487410922612374,
+      0.5304418868100684,
+      0.4621549464839821
+    ],
+    "final": [
+      0.46471776067545373,
+      0.4809419967234135,
+      0.4988782983605883
+    ]
+  },
+  {
+    "seed": "coral",
+    "world": "steady",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 35,
+    "births": 192,
+    "livingTicks": 516921,
+    "alarms": 301,
+    "maxGeneration": 5,
+    "founders": [
+      0.6487410922612374,
+      0.5304418868100684,
+      0.4621549464839821
+    ],
+    "final": [
+      0.7634186699440969,
+      0.5246284440252929,
+      0.6509123201189295
+    ]
+  },
+  {
+    "seed": "egret",
+    "world": "steady",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 34,
+    "births": 163,
+    "livingTicks": 516983,
+    "alarms": 254,
+    "maxGeneration": 4,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "egret",
+    "world": "steady",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 36,
+    "births": 166,
+    "livingTicks": 517672,
+    "alarms": 377,
+    "maxGeneration": 5,
+    "founders": [
+      0.528565093758516,
+      0.4376452556009301,
+      0.4551471109993549
+    ],
+    "final": [
+      0.46185289101494065,
+      0.5028179502179329,
+      0.4513211442325782
+    ]
+  },
+  {
+    "seed": "egret",
+    "world": "steady",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 34,
+    "births": 170,
+    "livingTicks": 517466,
+    "alarms": 284,
+    "maxGeneration": 5,
+    "founders": [
+      0.528565093758516,
+      0.4376452556009301,
+      0.4551471109993549
+    ],
+    "final": [
+      0.6756239088334361,
+      0.1846312752322239,
+      0.37115243549924354
+    ]
+  },
+  {
+    "seed": "inlet",
+    "world": "steady",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 34,
+    "births": 203,
+    "livingTicks": 517948,
+    "alarms": 252,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "inlet",
+    "world": "steady",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 34,
+    "births": 214,
+    "livingTicks": 518338,
+    "alarms": 400,
+    "maxGeneration": 4,
+    "founders": [
+      0.5688913618602479,
+      0.5190572909519283,
+      0.4621786202381675
+    ],
+    "final": [
+      0.4624437070383197,
+      0.5239965202190968,
+      0.45565037083510745
+    ]
+  },
+  {
+    "seed": "inlet",
+    "world": "steady",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 35,
+    "births": 214,
+    "livingTicks": 518026,
+    "alarms": 416,
+    "maxGeneration": 4,
+    "founders": [
+      0.5688913618602479,
+      0.5190572909519283,
+      0.4621786202381675
+    ],
+    "final": [
+      0.4575477866376084,
+      0.7135032790566663,
+      0.6346935837862215
+    ]
+  },
+  {
+    "seed": "gull",
+    "world": "steady",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 36,
+    "births": 195,
+    "livingTicks": 518182,
+    "alarms": 288,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "gull",
+    "world": "steady",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 34,
+    "births": 194,
+    "livingTicks": 517945,
+    "alarms": 444,
+    "maxGeneration": 5,
+    "founders": [
+      0.5232188429864537,
+      0.44180111086461693,
+      0.5356854548962373
+    ],
+    "final": [
+      0.4927486687665805,
+      0.5080643123467726,
+      0.5444005140418406
+    ]
+  },
+  {
+    "seed": "gull",
+    "world": "steady",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 36,
+    "births": 197,
+    "livingTicks": 517919,
+    "alarms": 447,
+    "maxGeneration": 4,
+    "founders": [
+      0.5232188429864537,
+      0.44180111086461693,
+      0.5356854548962373
+    ],
+    "final": [
+      0.49228447032316264,
+      0.2313582375050626,
+      0.5527940454698789
+    ]
+  },
+  {
+    "seed": "surf",
+    "world": "steady",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 211,
+    "livingTicks": 518006,
+    "alarms": 240,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "surf",
+    "world": "steady",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 36,
+    "births": 211,
+    "livingTicks": 517722,
+    "alarms": 395,
+    "maxGeneration": 4,
+    "founders": [
+      0.5072625378120897,
+      0.5784863082097016,
+      0.5471296151970617
+    ],
+    "final": [
+      0.6199216158776026,
+      0.48595886163982666,
+      0.43801678309682757
+    ]
+  },
+  {
+    "seed": "surf",
+    "world": "steady",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 33,
+    "births": 210,
+    "livingTicks": 517930,
+    "alarms": 306,
+    "maxGeneration": 5,
+    "founders": [
+      0.5072625378120897,
+      0.5784863082097016,
+      0.5471296151970617
+    ],
+    "final": [
+      0.5300357565805882,
+      0.30717337608873624,
+      0.7426696865678285
+    ]
+  },
+  {
+    "seed": "cove",
+    "world": "steady",
+    "mode": "adaptive",
+    "ticks": 14400,
+    "living": 33,
+    "births": 198,
+    "livingTicks": 517772,
+    "alarms": 279,
+    "maxGeneration": 5,
+    "founders": null,
+    "final": null
+  },
+  {
+    "seed": "cove",
+    "world": "steady",
+    "mode": "redraw",
+    "ticks": 14400,
+    "living": 33,
+    "births": 187,
+    "livingTicks": 518073,
+    "alarms": 416,
+    "maxGeneration": 6,
+    "founders": [
+      0.5356222446361143,
+      0.5472653453988541,
+      0.5295624448271055
+    ],
+    "final": [
+      0.5571646246932108,
+      0.5920763486911628,
+      0.6052216153493095
+    ]
+  },
+  {
+    "seed": "cove",
+    "world": "steady",
+    "mode": "evolving",
+    "ticks": 14400,
+    "living": 36,
+    "births": 194,
+    "livingTicks": 517665,
+    "alarms": 422,
+    "maxGeneration": 3,
+    "founders": [
+      0.5356222446361143,
+      0.5472653453988541,
+      0.5295624448271055
+    ],
+    "final": [
+      0.5933348463007456,
+      0.6628675780698863,
+      0.5653252138989047
+    ]
+  }
+]
