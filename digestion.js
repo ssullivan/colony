@@ -3,6 +3,7 @@
 // The stomach knows what was swallowed. The learner sees a sequence of
 // flavors and later, separate, signed sensations with no source labels.
 const Digestion=(()=>{
+ const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
  const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
  const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
  const column=typeof module==='undefined'?Column:require('./column')
@@ -154,6 +155,7 @@ const Digestion=(()=>{
     const r=c.palate.traces.at(-1)
     r.scent=c.nose.sense.slice()
     if(p.relearning)r.prediction=relearning.predict(c.palate.flex,r.scent,kind,familiar(p,c,kind),p.relearning.mode)
+    if(p.personal)personalModel.meal(c,a,kind,r)
     if(p.fly)fanout.archive(p,c,a,kind,r)
    }
   }
@@ -198,6 +200,7 @@ const Digestion=(()=>{
   if(!signal||!p.memory||!p.reinforce||p.frozen)return
   const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
   const credit=feel(m,signal,rule,p.relearning,p.fly?(r,share)=>{
+   if(p.personal)personalModel.digest(c,r,share,signal)
    fanout.learn(p,c,r,share,signal)
    if(p.tasting)tasting.learn(p,c,r,share,signal)
   }:null)

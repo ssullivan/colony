@@ -88,6 +88,14 @@ const ImaginationView=(()=>{
    (axis===5?' Gold haze traces the drifting sediment. ':' '):'')+
    (b.stop?moves[arm]+' ended early due to '+b.status+'. ':'')+'The check marks the original choice. Select a move to follow its path.'
   $('meaning31').textContent=moves[arm]+' · '+t+' ticks after the choice.'+(!b.path[t]?' This copy died before the measurement.':'')
+  $('fork41').hidden=!b.personal
+  if(b.personal){
+   const {best,base,value,y}=b.personal
+   $('compare41').textContent='Original choice · '+moves[base]+'. Personal ranking · '+moves[best]+
+    '. Showing '+moves[arm]+' after eight strokes. '+(y?'':'No awake observation was saved.')
+   $('forkRows41').replaceChildren()
+   Personal.labels.forEach((name,i)=>row('forkRows41',[name,pct(value[i]),y?pct(y[i]):'—']))
+  }
   $('check31').replaceChildren()
   I.senses.forEach((name,i)=>row('check31',[name,pct(b.path[0][i]),pct(r.predictions[arm][h][i]),b.path[t]?pct(b.path[t][i]):'—']))
  }

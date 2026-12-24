@@ -1,4 +1,4 @@
-# Colony · The Associative Mind
+# Colony · The Personal World Model
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Personal World Model · v41
+
+[Look eight strokes ahead](https://ssullivan.github.io/colony/#future). Pick a swimmer, choose **Test on a copy**, then **Next forecast**. Compare the amber prediction with the green reading. The copy keeps learning while the live world stays paused. **Biggest miss** recalls the largest error across ten senses. **When two plans disagree** shows all 24 recorded decisions on the hosted page.
+
+Across 35,936 measurements in eight fresh seas, personal forecasts reduced mean squared error by about 9.5% compared with carrying the present reading forward. Movement choices improved immediate cost four times, tied 18 times and worsened it twice. The new gut predictor was less accurate than the existing taste estimate. New Combined seas run **Forecast only**. The steering experiment is optional. [Read the methods, limitations and measurements](PERSONAL-WORLD.md).
 
 ## The Associative Mind · v40
 

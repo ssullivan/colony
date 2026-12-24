@@ -29,6 +29,8 @@ const ImaginationTrial=(()=>{
     }
     decision=m.last
     result.start=decision.start
+    const issued=c.personal?.queue.find(r=>r.start===decision.start)
+    if(issued)result.personal={value:issued.value,base:issued.base,best:issued.best}
     result.path.push([...decision.now,z,x,y])
     if(arm===3){
      const record=current.p.silt?.recent.find(e=>e.id===id&&e.t===decision.start)
@@ -42,6 +44,12 @@ const ImaginationTrial=(()=>{
    }
    const t=result.path.length
    result.path.push([c.body.hunger,c.body.breath,c.body.distress,c.gut.nausea,m.hazard,c.z,c.x,c.y])
+   // The personal model samples before the next stroke, eight complete
+   // ticks from launch. The older movement plot samples after motion.
+   if(result.personal&&t===I.duration+1){
+    const observed=c.personal.history.find(r=>r.start===decision.start)
+    if(observed)result.personal.y=observed.y
+   }
    if(decision.stop&&!result.stop){
     result.status=decision.stop
     result.stop=t

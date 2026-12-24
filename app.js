@@ -71,6 +71,7 @@ function configureColumn(mode,fresh=false){
     Pain.enable(strait,$('pain38').value)
     Pursuit.enable(strait,$('steer38').value)
     Grounds.enable(strait,$('ground39').value)
+    if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
     if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
    }
   }
@@ -534,6 +535,7 @@ $('reset').onclick=()=>{
  $('life38').value=p.nursery?.mode??'standard'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
+ $('choice41').value=p.personal?.mode??'off'
  $('warn40').value=p.warning?.mode??'off'
  $('ground39').value=p.grounds?.mode??'off'
  options38()

@@ -27,6 +27,7 @@ const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt)
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
+const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
 const grounds=typeof module==='undefined'?(typeof Grounds==='undefined'?null:Grounds):require('./grounds')
 const warningSense=typeof module==='undefined'?(typeof Warning==='undefined'?null:Warning):require('./warning')
 const pursuit=typeof module==='undefined'?(typeof Pursuit==='undefined'?null:Pursuit):require('./pursuit')
@@ -496,6 +497,7 @@ function step(p){
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
+  if(p.personal)personalModel.commit(p,c,action)
   const energy=c.e
   const asleep=p.integrated&&integrated.commit(p,c,action)
   if(p.fly)fanout.commit(p,c,action)
@@ -568,6 +570,7 @@ function step(p){
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
+   if(p.personal)personalModel.lost(p,c)
    action.dead=true
    p.cells.splice(i,1)
    continue
@@ -609,6 +612,7 @@ function step(p){
   if(p.orchard)orchards.hatch(child)
   if(p.pain)nociception.hatch(child,c)
   if(p.warning)warningSense.hatch(child)
+  if(p.personal)personalModel.hatch(child,p.personal.style)
   if(p.pursuit)pursuit.hatch(child)
   child.parent=c.id
   child.root=c.root
@@ -656,6 +660,7 @@ function step(p){
   }
   if(p.race)p.race.kills[hunter.arms.style]++
   p.cells.splice(i,1)
+  if(p.personal)personalModel.lost(p,prey)
   // In the column even a hungry swimmer has body mass. A kill supplies
   // tissue plus some stored energy, with a hard limit per meal.
   const gain=p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)

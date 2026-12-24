@@ -3,6 +3,7 @@
 // Direct forecasts of future sensations under a short motor intervention.
 // No simulated branch, world coordinate or survival label enters the learner.
 const Imagination=(()=>{
+ const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
  const reliability=typeof module==='undefined'?Foresight:require('./foresight')
  const silt=typeof module==='undefined'?Silt:require('./silt')
  const moves=['Continue','Ease off','Rise'],senses=['Hunger','Gill effort','Distress','Nausea','Danger']
@@ -123,6 +124,7 @@ const Imagination=(()=>{
    const onset=rising(c)
    if(!onset&&((c.body.breath<.22&&!a.grit)||p.t-(m.last?.start??-100)<16))return
    const q=preview(c,a,p.imagination.mode,p.silt?.mode,p.foresight?.mode)
+   if(p.personal)personalModel.propose(p,c,a,q)
    // A one-shot override is set only by the observer in detached copies.
    arm=m.override!=null&&m.override<q.predictions.length?m.override:q.arm
    a.imaging={...q,grit:a.grit||0,arm,intended:q.arm,onset,start:p.t}
