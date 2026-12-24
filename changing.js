@@ -52,7 +52,7 @@ const Changing=(()=>{
  // strength when they are free. The patch cannot be eaten or tracked by ID.
  function cue(p,c,range,inputs,targets,contacts,place){
   const [x,y]=place?[place.x,place.y]:habitat.patches[p.weather.patch]
-  const dx=x-c.x,dy=y-c.y,z=place?.z==null?0:place.z-c.z,d=dx*dx+dy*dy+z*z
+  const dx=x-c.x,dy=y-c.y,z=place?.z==null?0:place.z-(c.body?180*c.body.pressure:c.z),d=dx*dx+dy*dy+z*z
   if(!place&&(d>=range*range||habitat.blocked(c,dx,dy,d)))return
   const dist=Math.sqrt(d),cos=Math.cos(c.a),sin=Math.sin(c.a)
   const side=(dy*cos-dx*sin)/Math.max(.001,dist),front=(dx*cos+dy*sin)/Math.max(.001,dist)

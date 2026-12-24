@@ -12,6 +12,8 @@ const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
+const bodySense=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
 const socialBrain=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
 const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
@@ -274,10 +276,10 @@ function layer(weights,offset,inputs,count,memory){
 
 function isHunter(_,other){return other.hunter}
 
-function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
+function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hunting=p.predation&&c.hunter
  const race=p.predation&&p.race
- const range=p.column?column.sight(p,c,32+128*c.g[1])+(race&&hunting?38:0):changing.range(p,c)
+ const range=p.column?column.sight(p,c,32+128*c.g[1],race&&hunting?38:0):changing.range(p,c)
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
@@ -299,6 +301,12 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race)
  let reception
  const listener=p.social&&p.memory?{}:null
+ if(listener&&p.outcomes){
+  // Only local conditions and already available receptors reach the learner.
+  const b=c.body
+  listener.context=[hunger,b.breath,b.distress,b.pressure,b.change,+(danger?.[0]?.dist<72),
+   Math.min(1,inputs[0]+inputs[2]),inputs[1]]
+ }
  if(p.field){
   world.whiskers(c,inputs,contacts)
   if(p.language)reception=language.receive(p,c,inputs,listener)
@@ -308,7 +316,8 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  }
  const hidden=layer(c.brain,0,inputs,HIDDEN,p.memory===false?null:c.memory)
  const raw=layer(c.brain,MOTOR_OFFSET,hidden,OUTPUTS.length)
- const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion):null
+ const nerves=c.body?bodySense.currents(c.body):null
+ const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion,nerves):null
  // A residual pathway retains ancestral movement and signal policies.
  if(deep)for(let i=0;i<raw.length;i++)raw[i]=.4*raw[i]+.6*deep.outputs[i]
  const [turn,drive,a,b,d]=raw
@@ -316,6 +325,8 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
  if(listener?.contact)action.contact=listener.contact
+ if(c.body)action.nerves=nerves
+ if(p.outcomes)action.poor=c.body.breath>.5
  if(p.integrated)integrated.plan(p,c,action,danger?.[0])
  if(action.contact&&!action.integration.sky.hazard&&!action.integration.next.asleep)
   socialBrain.steer(action,action.contact)
@@ -325,6 +336,8 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
   cognition.plan(p,c,action,evade?danger:targets,contacts,evade)
  }
  if(p.column)column.command(p,c,action)
+ if(action.contact?.ascent&&!action.integration.sky.hazard&&!action.integration.next.asleep)
+  action.dive=Math.max(-1,action.dive-.75*action.contact.ascent*Math.sqrt(action.contact.level))
  if(race){
   action.base??=[action.turn,action.thrust]
   arms.act(p,c,action,danger)
@@ -348,7 +361,13 @@ function move(c,action,p){
  const stride=p?.predation&&c.hunter?(c.digest ? .72 : 1.24):1
  const speed=(1.25+motor*3)*action.thrust*stride*(action.stride??1)
  c.a=wrap(c.a+(.055+.38*agility)*action.turn,TAU)
+ if(p?.sea){
+  // Locomotion phase is visual only. Integrate it once per physical step.
+  c.effort=action.thrust
+  c.stroke=((c.stroke??c.id*3)+(action.rest ? .035:.09+.37*action.thrust))%TAU
+ }
  if(p?.column)column.swim(p,c,action)
+ if(c.body)return bodySense.propel(p,c,speed)
  if(p)return world.drift(p,c,7,speed*Math.cos(c.a),speed*Math.sin(c.a))
  c.x=(c.x+speed*Math.cos(c.a)+W)%W
  c.y=(c.y+speed*Math.sin(c.a)+H)%H
@@ -364,6 +383,7 @@ function step(p){
  p.t++
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
+ if(p.sea)sea.tick(p)
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food)column.drift(p,f)
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
@@ -376,6 +396,7 @@ function step(p){
   if(p.regions){
    const food=regions.spawn(p,changing.draw)
    if(p.column)column.place(p,food)
+   if(p.sea)sea.place(p,food)
   }
   else sprout(p,p.seasons?patch:0)
  }
@@ -430,6 +451,7 @@ function step(p){
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy
+   if(c.body)action.discomfort=c.body.distress
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
@@ -457,6 +479,7 @@ function step(p){
   if(p.language)language.hatch(p,child,c)
   if(p.integrated)integrated.hatch(p,child,c)
   if(p.social)socialBrain.hatch(p,child,c)
+  if(p.physiology)bodySense.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){

@@ -125,7 +125,7 @@ const Regions=(()=>{
   memory.learn(c,f.kind,value,p.t)
   if(f.site!=null&&p.routes&&p.memory){
    const map=c.sites??={}
-   if(value>=20)map[f.site]={x:f.x,y:f.y,z:f.z,t:p.t}
+   if(value>=20)map[f.site]={x:f.x,y:f.y,z:c.body?180*c.body.pressure:f.z,t:p.t}
    if(value<0)delete map[f.site]
   }
   return value
@@ -136,7 +136,7 @@ const Regions=(()=>{
   for(const site of Object.values(c.sites)){
    const age=p.t-site.t
    if(age<(c.strategy||founder).delay||age>930)continue
-   const d=(site.x-c.x)**2+(site.y-c.y)**2+(p.column?(site.z-c.z)**2:0)
+   const d=(site.x-c.x)**2+(site.y-c.y)**2+(p.column?(site.z-(c.body?180*c.body.pressure:c.z))**2:0)
    if(d<best&&d>18**2){best=d;place=site}
   }
   return place
@@ -145,7 +145,7 @@ const Regions=(()=>{
   if(!p.memory||!p.routes||!c.sites)return
   for(const k in c.sites){
    const s=c.sites[k]
-   if(p.t-s.t>930||(p.t-s.t>=(c.strategy||founder).delay&&(s.x-c.x)**2+(s.y-c.y)**2+(p.column?(s.z-c.z)**2:0)<=18**2))delete c.sites[k]
+   if(p.t-s.t>930||(p.t-s.t>=(c.strategy||founder).delay&&(s.x-c.x)**2+(s.y-c.y)**2+(p.column?(s.z-(c.body?180*c.body.pressure:c.z))**2:0)<=18**2))delete c.sites[k]
   }
  }
  // Observer-only bookkeeping. These counters never enter the policy.

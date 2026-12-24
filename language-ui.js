@@ -22,6 +22,7 @@ const LanguageView=(()=>{
   $('rest21').textContent=c.temporal?.asleep?'Resting':''
   $('memory21').textContent=details(c)
   SocialView.inspect(c,a)
+  $('inspect23').hidden=!c.body
   const raw=a.language?.raw
   $('bars21').innerHTML=raw?raw.map((v,i)=>'<span title="'+L.names[i]+' · '+v.toFixed(3)+'" style="--tone:'+L.colors[i]+';--level:'+percent(Math.min(1,v))+'"></span>').join(''):''
  }
@@ -123,7 +124,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='22 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='23 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l
@@ -153,8 +154,10 @@ const LanguageView=(()=>{
   }
   receiver()
   SocialView.refresh()
+  SeaView.refresh()
  }
  function tab(id){
+  $('intro21').hidden=id==='sea23'||id==='social22'
   for(const button of document.querySelectorAll('[data-page]')){
    const current=button.dataset.page===id
    button.setAttribute('aria-pressed',current)
@@ -175,7 +178,7 @@ const LanguageView=(()=>{
   }
   for(const button of document.querySelectorAll('[data-page]'))button.onclick=()=>tab(button.dataset.page)
   for(const button of document.querySelectorAll('.listen21'))button.onclick=()=>{
-   refresh();tab(button.classList.contains('socialLink')?'social22':button.closest('#mind21')?'receiver21':'activity21')
+   refresh();tab(button.classList.contains('seaLink')?'sea23':button.classList.contains('socialLink')?'social22':button.closest('#mind21')?'receiver21':'activity21')
    $('languageLab').showModal();$('languageLab').scrollTop=0
   }
   const selector=$('compare21'),rows=$('rows21')
@@ -201,10 +204,13 @@ const LanguageView=(()=>{
   for(const id of ['animal21','sample21','bearing21'])$(id).onchange=receiver
   $('enable21').onclick=()=>{L.enable(p);refresh();sync();render();save()}
   $('upgrade21').onclick=()=>{configureColumn('combined');refresh();sync();render();save()}
+  SeaView.start()
+  $('add23').onclick=$('upgrade21').onclick
   SocialView.start()
   $('add22').onclick=$('upgrade21').onclick
-  if(location.hash==='#combined'||location.hash==='#social'){
-   refresh();tab(location.hash==='#social'?'social22':'study21');$('languageLab').showModal()
+  const page={'#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
+  if(page){
+   refresh();tab(page);$('languageLab').showModal()
   }
   $('restart21').onclick=()=>{
    $('languageLab').close();$('reset').click()

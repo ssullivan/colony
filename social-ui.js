@@ -32,6 +32,9 @@ const SocialView=(()=>{
   const blocked=!world.memory||!world.signals||world.language.deaf||!world.language.listen[e.kind]
   const note=blocked?'Memory or reception is disabled.':familiar.integration.next.asleep?'This swimmer is asleep.':
    !familiar.contact?'The reef blocks this flash. Try a different direction.':''
+  const forecast=familiar.contact?.forecast
+  $('forecast23').textContent=!note&&forecast?'Next 24 ticks · '+['meal','threat','hard breathing'].map((label,i)=>label+' '+Math.round(forecast[i]*100)+'%').join(' · ')+
+   (familiar.contact.weight==null?'':' · Forecast influence '+Math.round(100*familiar.contact.weight)+'%')+'. Hard breathing measures the predicted share of time.':''
   $('response22').hidden=!!note
   if(!note){
    const cells=a=>[a.contact.value,a.turn,a.thrust,a.dive].map(n=>'<td>'+signed(n)+'</td>').join('')

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Social Brain</title>
+<title>Colony · The Breathing Sea</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=17">
-<link rel="stylesheet" href="language.css?v=22">
+<link rel="stylesheet" href="language.css?v=23">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -21,7 +21,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div>
-<div id="question"><small>22 &nbsp; / &nbsp; The Social Brain</small><h1>Who do they<br><em>trust?</em></h1><button class="listen21 socialLink">Social memory →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>23 &nbsp; / &nbsp; The Breathing Sea</small><h1>What can they<br><em>feel?</em></h1><button class="listen21 seaLink">Explore the senses →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -61,7 +61,7 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
-<button id="openLanguage" class="listen21 primary socialLink">The Social Brain · Signals and memory ↗</button>
+<button id="openLanguage" class="listen21 primary seaLink">The Breathing Sea · Senses and signals ↗</button>
 <a class="timeLink" href="temporal.html"><span>The Skeptical Mind</span> Time lab ↗</a>
 <section id="raceStudy" hidden>
 <div class="row"><h2>The arms race</h2><small id="raceSince"></small></div>
@@ -173,7 +173,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><p id="summary22"></p><button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="summary22"></p><button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -381,12 +381,53 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 22</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">The Social <em>Brain</em></h2>
+<div class="row"><small id="version21">Colony · 23</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The Breathing <em>Sea</em></h2>
 <p id="intro21"></p>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="sea23" hidden>
+<div id="old23"><p>Keep the current residents and their memories. Add a living water column, pressure receptors, gills and new ways to learn from calls.</p><button class="primary" id="add23">Upgrade this water column</button></div>
+<div id="body23">
+<div class="row"><h3>Inside a swimmer</h3><select id="animal23" aria-label="Swimmer in the chamber"></select></div>
+<p id="water23"></p>
+<div id="senses23"></div>
+<div class="row"><h3>Pressure chamber</h3><button id="recover23">Try oxygen-rich water</button></div>
+<div id="controls23">
+<label>Water oxygen <output id="o223"></output><input id="oxygen23" type="range" min="0" max="100" value="8"></label>
+<label>Depth <output id="z23"></output><input id="depth23" type="range" min="3" max="177" value="140"></label>
+</div>
+<canvas id="trace23" width="1440" height="320" aria-label="Response to a change in oxygen and pressure over 960 ticks"></canvas>
+<div id="values23"></div><p id="response23"></p>
+<details><summary>What can this body sense?</summary>
+<p>Water oxygen, depth in metres and the actual reserve are observer measurements. The swimmer senses pressure and changes in pressure, breathing effort, hunger and distress. Pressure perception takes time to adjust during a dive. Breathing faster and deeper uses energy. Distress builds when reserves fall, discouraging costly actions and interrupting sleep.</p>
+<p>The chamber holds a copy at a fixed depth and moderate effort for 640 ticks, followed by 320 ticks at 95% oxygen. It isolates gas exchange, with no meals, movement, vents or learning. Each change starts from the same living swimmer. The pond stays paused.</p></details>
+</div>
+<div id="map23">
+<div class="row"><h3>Living water</h3><select id="field23" aria-label="Water map"><option value="oxygen">Dissolved oxygen</option><option value="algae">Plankton</option><option value="nutrients">Nutrients</option><option value="debris">Detritus</option></select></div>
+<canvas id="slice23" width="1440" height="360" aria-label="Vertical section at the selected swimmer’s position"></canvas>
+<p id="mapNote23"></p>
+<details><summary>How the water changes</summary>
+<p>Light and nutrients feed plankton. Dense patches shade the layers below, attract plankton food and dim flashes. Dead material sinks. As it breaks down, it releases nutrients and consumes oxygen. Surface exchange, currents, mixing and the swimmers’ own gills change the water too.</p>
+<p>These are relative concentrations in a simplified simulation. A dark cell can be oxygen-poor even where the water looks clear. Rock is grey.</p></details>
+</div>
+<div id="study23">
+<h3>When should a swimmer trust its forecasts?</h3>
+<p>We ran each policy for 60 days on 12 seeds in the breathing sea. Every group had the same body sensors, hybrid brain, gills, water and predators. Only the response to signals changed.</p>
+<table><thead><tr><th>Policy</th><th>Alive</th><th>Births</th><th>Distress</th></tr></thead>
+<tbody><tr><td>Selective · default</td><td>354</td><td>2,739</td><td>5.4%</td></tr>
+<tr><td>Always use forecasts</td><td>459</td><td>3,056</td><td>6.5%</td></tr>
+<tr><td>v22 social score</td><td>357</td><td>2,572</td><td>5.0%</td></tr></tbody></table>
+<p>Always using the forecasts produced the most survivors overall. It also produced the highest share of swimmer ticks in distress. The best policy varied by seed.</p>
+<details><summary>Did they learn to recognize warnings?</summary>
+<p>We found no evidence of that. The default group completed 54,768 observations. Forecasts with signal history predicted threats slightly better than a running average, but local body and sensory cues alone were just as useful.</p>
+<p>Each 24-tick observation measures positive net food, any sensed threat and the fraction of time breathing effort exceeded 50%. The selective policy weighs forecasts using their recent accuracy against the animal’s own running averages. The v22 policy keeps one learned social score. Counts pool all seeds. Distress means a simulated distress signal above 35% in living swimmers after each tick.</p>
+</details>
+<a href="sea-results.json" download>Download all 36 runs ↓</a>
+</div>
 </div>
 <div id="social22" hidden>
 <div class="row"><h3>Who does this swimmer remember?</h3><select id="animal22" aria-label="Social memory of swimmer"></select></div>
@@ -394,19 +435,19 @@
 <button id="preview22">Preview 96 ticks in a copy →</button>
 <button id="add22" class="primary">Add the combined social brain</button>
 <div id="experiment22" hidden>
-<small>Pick a sender · Negative scores discourage approach, positive scores encourage it. The initial selection highlights the largest score difference.</small>
+<small>Pick a sender · Negative scores discourage approach, positive scores encourage it. Cards show the older social score. The initial selection highlights the largest score difference.</small>
 <div id="contacts22" role="group" aria-label="Remembered senders, most recent first"></div>
 <div class="row"><h3>Same pulse, different sender</h3><label>Source <select id="side22"><option value="-1">Left</option><option value="1">Right</option><option value="0">Ahead</option></select></label></div>
 <p id="evidence22"></p>
-<div id="response22"></div>
+<div id="response22"></div><p id="forecast23"></p>
 <p id="note22"></p>
 </div>
 <details><summary>How does recognition work?</summary>
 <p>Every audible call or visible flash carries a unique signature. Swimmers can distinguish senders from birth. They have to learn what follows each encounter. Chemical trails mix and stay anonymous.</p>
-<p>The strongest pulse above the detection threshold starts a 24-tick observation. Meals raise the score and nearby threats lower it. Sleep interrupts the test. The swimmer learns about both the channel and the caller, remembering up to eight senders across colors and frequencies. It can misjudge a warning if danger often follows it.</p>
-<p>A high score amplifies the signal entering the combined brain and encourages approach. A low score dampens it and biases steering away. Repeated observations give individual history more weight. The scores fade over time. Young inherit mutated learning, forgetting and attention traits and start with empty memories.</p></details>
+<p>In the v22 policy, the strongest pulse above the detection threshold starts a 24-tick observation. Meals raise the score and nearby threats lower it. Sleep interrupts the test. The swimmer learns about both the channel and the caller, remembering up to eight senders across colors and frequencies. It can misjudge a warning if danger often follows it.</p>
+<p>The v22 policy uses one score. A high score amplifies the signal entering the combined brain and encourages approach. A low score dampens it and biases steering away. Repeated observations give individual history more weight. The scores fade over time. In the breathing sea, the combined brain also predicts a meal, a threat and time spent breathing hard. When these forecasts beat recent averages, they get more influence. A warning can draw attention and still prompt a turn away. Young inherit mutated learning, forgetting and attention traits and start with empty memories.</p></details>
 <div id="results22">
-<h3>Does recognition help?</h3>
+<h3>v22 · Does recognition help?</h3>
 <p>In six 60-day runs, recognition improved prediction slightly on every seed. It changed 648 of 13,139 sampled decisions involving a familiar caller. More swimmers survived than with anonymous signals on two seeds out of six.</p>
 <table><caption>Swimmers alive on day 60</caption>
 <thead><tr><th>Seed</th><th>Social</th><th>Anonymous</th><th>v21</th></tr></thead>
@@ -504,6 +545,7 @@
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Young grazers are protected for 35 ticks, and the pale rings inside the caves are safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
+<p><strong>The Breathing Sea.</strong> Open Body senses to change the pressure and oxygen around a copy of a swimmer. The fins and tail follow effort, gill covers pump faster as breathing gets harder, and a red glow marks severe distress. In the new water column, swimmers coast, turn against drag and can be carried by currents.</p>
 <p><strong>The Social Brain.</strong> Choose Social memory to inspect a swimmer’s last eight callers and test how identity changes its response. Existing water columns can add social memory in place. Fresh water columns start with the deep and hybrid controllers working together. Sleep, dreams, calibration and evolving trust run in the same body. Signals opens a paused snapshot to test what a receiver would do. Under Restart you can isolate the new systems or let six memory architectures compete.</p>
 <p>Three additional chemical trails, acoustic pulses and colored flashes have no preset meanings. Sound is simulated silently. Expanding amber rings mark acoustic pulses. Blue, green and violet flares mark light. The original alarm reflex is separate.</p>
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
@@ -524,7 +566,10 @@
 <label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption" id="systemOption">3D system <select id="system21">
-<option value="combined">Combined · social brain</option><option value="anonymous">Combined · anonymous callers</option><option value="v21">v21 · hybrid + language</option><option value="language">Language only</option>
+<option value="combined">Combined · breathing sea</option>
+<option value="split23">Sea · always use forecasts</option><option value="score23">Sea · v22 social policy</option>
+<option value="anonymous23">Sea · anonymous callers</option><option value="competition23">Sea · six memory types</option>
+<option value="v22">v22 · social brain</option><option value="anonymous">v22 · anonymous callers</option><option value="v21">v21 · hybrid + language</option><option value="language">Language only</option>
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <label class="startOption" id="startHunt"><input id="withHunters" type="checkbox" checked> Start with predators</label>
@@ -533,25 +578,28 @@
 </form>
 </dialog>
 <script src="habitat.js?v=16"></script>
-<script src="cortex.js?v=16"></script>
-<script src="plasticity.js?v=16"></script>
+<script src="cortex.js?v=23"></script>
+<script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="regions.js?v=16"></script>
-<script src="column.js?v=21"></script>
+<script src="regions.js?v=23"></script>
+<script src="sea.js?v=23"></script>
+<script src="body.js?v=23"></script>
+<script src="column.js?v=23"></script>
 <script src="cognition.js?v=16"></script>
-<script src="changing.js?v=16"></script>
+<script src="changing.js?v=23"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=16"></script>
+<script src="arms.js?v=23"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
 <script src="dreaming.js?v=20.1"></script>
-<script src="temporal.js?v=20.1"></script>
-<script src="social.js?v=22"></script>
-<script src="language.js?v=22"></script>
-<script src="integrated.js?v=21"></script>
+<script src="temporal.js?v=23"></script>
+<script src="expectations.js?v=23"></script>
+<script src="social.js?v=23"></script>
+<script src="language.js?v=23"></script>
+<script src="integrated.js?v=23"></script>
 <script src="pond-storage.js?v=21"></script>
-<script src="pond.js?v=22"></script>
+<script src="pond.js?v=23"></script>
 <script src="neural.js?v=21"></script>
 <script src="water.js?v=21"></script>
 <script src="trials.js?v=16"></script>
@@ -566,9 +614,10 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=16"></script>
-<script src="aquarium.js?v=16"></script>
-<script src="deck.js?v=21"></script>
-<script src="social-ui.js?v=22"></script>
-<script src="language-ui.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="aquarium.js?v=23"></script>
+<script src="deck.js?v=23"></script>
+<script src="sea-ui.js?v=23"></script>
+<script src="social-ui.js?v=23"></script>
+<script src="language-ui.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </html>

@@ -9,14 +9,25 @@ function save(){
 }
 function configureColumn(mode){
  if(!p.column)return
- const competition=mode==='competition'||mode==='competition22'
- if(competition||['combined','anonymous','v21','language'].includes(mode))Language.enable(p)
- if(competition||['combined','anonymous','v21','hybrid'].includes(mode))Integrated.enable(p,competition?'competition':'hybrid')
- if(['combined','anonymous','competition22'].includes(mode))Social.enable(p,mode==='anonymous'?'anonymous':'individual')
+ const living=mode==='combined'||mode.endsWith('23')
+ const competition=mode.startsWith('competition')
+ if(living||competition||['v22','anonymous','v21','language'].includes(mode))Language.enable(p)
+ if(living||competition||['v22','anonymous','v21','hybrid'].includes(mode))Integrated.enable(p,competition?'competition':'hybrid')
+ if(living||['v22','anonymous','competition22'].includes(mode))Social.enable(p,mode.startsWith('anonymous')?'anonymous':'individual')
+ if(living){
+  Sea.enable(p)
+  Body.enable(p)
+  Expectations.enable(p,mode==='split23'?'split':mode==='score23'?'score':'selective')
+ }
 }
 function currentSystem(){
+ if(p.outcomes){
+  if(p.integrated.mode==='competition')return 'competition23'
+  if(p.social.mode==='anonymous')return 'anonymous23'
+  return p.outcomes.policy==='selective'?'combined':p.outcomes.policy+'23'
+ }
  if(p.integrated?.mode==='competition')return p.social?'competition22':'competition'
- if(p.social)return p.social.mode==='individual'?'combined':'anonymous'
+ if(p.social)return p.social.mode==='individual'?'v22':'anonymous'
  if(p.integrated)return p.language?'v21':'hybrid'
  return p.language?'language':p.column?'pond':'combined'
 }
@@ -178,7 +189,7 @@ function swimmer(c){
 }
 // Draw the same contacts the network senses, including across a pond edge.
 function showSenses(c,contacts,path){
- const range=p.column?column.sight(p,c,32+128*c.g[1]):changing.range(p,c)
+ const range=p.column?column.sight(p,c,32+128*c.g[1],p.race&&p.predation&&c.hunter?38:0):changing.range(p,c)
  for(const x of [c.x,c.x-W,c.x+W]){
   if(x+range<0||x-range>W)continue
   for(const y of [c.y,c.y-H,c.y+H]){

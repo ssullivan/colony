@@ -111,3 +111,31 @@
  #results22 table{table-layout:auto}
  #languageLab #contacts22 button{padding:10px}
 }
+
+/* Physiology and oxygen chamber */
+#controls23,#senses23,#values23{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}
+#senses23>div,#values23>div{color:#c3dfe2;font:14px Arial;min-width:0}
+#senses23 b,#values23 b{display:block;font:21px Georgia;color:var(--tone);margin:6px 0}
+#senses23 i{background:var(--tone);display:block;height:3px;border-radius:2px}
+#controls23{grid-template-columns:repeat(2,1fr);gap:25px}
+#controls23 input{display:block;width:100%;margin:12px 0 0;accent-color:#a6eed6;cursor:pointer}
+#controls23 output{float:right;color:#e0ffec}
+#trace23,#slice23{width:100%;height:auto;display:block;border-radius:12px;margin:8px 0 16px}
+#values23>div{border-top:3px solid var(--tone);padding-top:9px}
+#map23,#study23{border-top:1px solid #34545c;margin-top:20px;padding-top:8px}
+#languageLab #add23{white-space:normal}
+@media(max-width:620px){
+ #values23,#senses23{grid-template-columns:repeat(2,1fr)}
+ #controls23{grid-template-columns:1fr;gap:15px}
+ #trace23,#slice23{height:135px}
+ #values23 b,#senses23 b{font-size:18px}
+}
+#study23 table{border-collapse:collapse;width:100%;font:14px/1.4 Arial;text-align:right;font-variant-numeric:tabular-nums}
+#study23 :is(td,th){padding:9px 6px;border-bottom:1px solid #34545c}
+#study23 :is(td,th):first-child{text-align:left}
+#study23 thead{color:#aed1d5}
+#study23 tbody tr:first-child{background:#20514f;color:#caffdc}
+@media(max-width:520px){
+ #study23 table{font-size:12px}
+ #study23 :is(td,th){padding:7px 3px}
+}

@@ -107,7 +107,7 @@ const Plasticity=(()=>{
   action.long=!!p.regime
   action.rewardOn=p.reinforce
   action.modelOn=p.forecast
-  const reward=clip(action.gain/23+.12*(action.progress||0)-(terminal?1:0))
+  const reward=clip(action.gain/23-.08*(action.discomfort||0)+.12*(action.progress||0)-(terminal?1:0))
   transition(c,action,reward,action.gain>1)
   if(terminal)transition(c,null,0,false,true)
  }

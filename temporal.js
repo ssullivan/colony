@@ -61,15 +61,15 @@ const Temporal=(()=>{
   for(let i=2;i<row.length;i+=2)v+=row[i+1]*x[row[i]]
   return v
  }
- function layer(rows,x,output=false){
+ function layer(rows,x,output=false,nerves){
   const y=Array(rows.length)
-  for(let i=0;i<rows.length;i++)y[i]=cortex.activate(rows[i][0],dot(rows[i],x),output)
+  for(let i=0;i<rows.length;i++)y[i]=cortex.activate(rows[i][0],dot(rows[i],x)+(nerves?nerves[i]:0),output)
   return y
  }
- function brain(g,prev,input,mute=-1){
+ function brain(g,prev,input,mute=-1,nerves){
   const attended=Array(12)
   for(let i=0;i<12;i++)attended[i]=input[i]*2*sig(input[i]*g.attention[i])
-  const x=layer(g.features,attended),state=Array(prev.length),read=Array(prev.length)
+  const x=layer(g.features,attended,false,nerves),state=Array(prev.length),read=Array(prev.length)
   if(g.recurrent){
    const y=layer(g.recurrent,x.concat(prev))
    for(let i=0;i<8;i++)read[i]=state[i]=i===mute?0:y[i]

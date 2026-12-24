@@ -2,6 +2,8 @@
 
 // Positive z points down. Depth is in simulated metres, time in pond ticks.
 const Column=(()=>{
+ const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
+ const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
  const zones=typeof module==='undefined'?Regions:require('./regions.js')
  const D=180,names=['Surface','Shallows','Twilight','Deep water','Seabed']
@@ -21,7 +23,7 @@ const Column=(()=>{
   return v*(o.z-105)/75
  }
  function temperature(o){return 24-19*o.z/D+14*vent(o)}
- function light(p,o){return p.weather.light*Math.exp(-o.z/75)}
+ function light(p,o){return p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)}
  function current(p,o){
   return p.currents ? .23*Math.sin(o.x/90+p.t/113)*Math.cos(o.y/110)-.85*vent(o):0
  }
@@ -73,16 +75,19 @@ const Column=(()=>{
   if(f.z>=120&&!reef.clear(f,3))f.z=119
   if(p.currents)reef.drift(p,f,3)
  }
- function sight(p,c,base){
+ function sight(p,c,base,bonus=0){
   const dark=c.diving[5],sun=light(p,c)
-  return Math.max(24,base*zones.sites[zones.zone(c)][4]*(.48+.34*dark+.44*sun))
+  const range=Math.max(24,base*zones.sites[zones.zone(c)][4]*(.48+.34*dark+.44*sun))+bonus
+  if(!p.sea)return range
+  const i=sea.index(c)
+  return Math.max(18,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]))
  }
  function command(p,c,a){
   const target=a.choice?.target||a.targets?.[0]
   const dz=target?.z||0
   a.startDepth=c.z
-  const input=[clamp(dz/23,-1,1)*(a.evade?-1:1),c.diving[0]-c.z/D,
-   Math.max(0,.65-c.air),light(p,c)-.35,c.vz/2,(temperature(c)-14)/12,
+  const input=[clamp(dz/23,-1,1)*(a.evade?-1:1),c.body?body.pressure(c.diving[0]*D)-c.body.pressure:c.diving[0]-c.z/D,
+   c.body?.distress??Math.max(0,.65-c.air),light(p,c)-.35,c.body?.change??c.vz/2,(temperature(c)-14)/12,
    a.deep?.features[0]??a.hidden[0],1]
   let sum=0
   for(let k=0;k<input.length;k++)sum+=input[k]*c.fins[k]
@@ -99,9 +104,12 @@ const Column=(()=>{
   c.z=clamp(c.z+c.vz,3,D-3)
   if(c.z>=120&&!reef.clear(c,7))c.z=119
   c.vz=c.z-previous
-  const oxygen=clamp(1-c.z/148)+.17*vent(c)
-  const demand=.0021+.001*a.thrust+.002*Math.abs(effort)
-  c.air=clamp(c.air+(.0065*oxygen-demand)/(.65+storage*1.5))
+  if(c.body)body.exchange(p,c,a,effort,vent(c))
+  else{
+   const demand=.0021+.001*a.thrust+.002*Math.abs(effort)
+   const oxygen=clamp(1-c.z/148)+.17*vent(c)
+   c.air=clamp(c.air+(.0065*oxygen-demand)/(.65+storage*1.5))
+  }
   c.e-=.012*effort**2+.003*stress+.006*(storage+tolerance+dark+fin)+.35*clamp(1-c.air/.14)
  }
  // The neural readout sees the forecast error in body coordinates.

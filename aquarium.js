@@ -190,7 +190,12 @@ function makeAquarium(canvas){
   const style=hunter?g.style:-1
   const color=hunter?[[1,.32,.19],[1,.54,.18],[1,.26,.48]][style]:
    mul(palette[c.family%palette.length],g?1-.3*g.pattern:1)
-  const phase=.31*p.t+c.id*3,wave=Math.sin(phase)
+  const phase=c.stroke??(.31*p.t+c.id*3),wave=Math.sin(phase),power=c.effort??.55
+  const detail=chosen||pose.sx>2.2
+  const finLift=(.6+power*3.4)*Math.cos(phase)
+  // A caudal wave builds in amplitude towards the tail. All attached
+  // fins share the same travelling backbone, including in orbit view.
+  const bend=x=>x<0?Math.sin(phase+x*.12)*(.9+5.6*power)*(x/23)**2:0
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
   const pitch=Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
   const size=(c.age<180 ? .81:1.03)*(1+.24*c.g[0])*(hunter?1.65+.35*g.power:1)
@@ -200,6 +205,7 @@ function makeAquarium(canvas){
   const kx=scale/pose.sx-1,ky=scale/pose.sy-1
   const R=pose.right,B=pose.down
   function pt(f,l,h){
+   l+=bend(f)
    const k=f*cp-h*sp
    const x=k*co-l*si,y=k*si+l*co,z=h*cp+f*sp
    const a=kx*(x*R[0]+y*R[1]),b=ky*(x*B[0]+y*B[1]+z*B[2])
@@ -234,21 +240,52 @@ function makeAquarium(canvas){
    }
   }
   let prev
-  for(const [x,r] of [[11,0],[8,4],[3,6.6],[-4,5.5],[-10,2.4],[-15,1.1]]){
+  const sections=detail?[[11.5,0],[10,2.4],[8,4.2],[5,5.9],[2,6.6],[-1,6.4],[-5,5.1],[-10,2.5],[-14,1.3],[-16,.85]]:
+   [[11,0],[8,4],[3,6.6],[-4,5.5],[-10,2.4],[-15,1.1]]
+  const segments=detail?16:8
+  for(const [x,r] of sections){
    const ring=[]
-   for(let j=0;j<8;j++)ring.push(pt(x,Math.cos(j*TAU/8)*r+(x<-8?wave*2:0),.95*r*Math.sin(j*TAU/8)))
-   if(prev)for(let j=0;j<8;j++){
-    const k=(j+1)%8,t=.88-.33*Math.sin((j+.5)*TAU/8)
-    tri(moving,prev[j],prev[k],ring[j],color,t)
-    tri(moving,prev[k],ring[k],ring[j],color,t*.94)
+   for(let j=0;j<segments;j++){
+    const angle=j*TAU/segments
+    ring.push(pt(x,Math.cos(angle)*r*.91,.95*r*Math.sin(angle)))
+   }
+   if(prev)for(let j=0;j<segments;j++){
+    const k=(j+1)%segments,v=Math.sin((j+.5)*TAU/segments)
+    const stripe=Math.abs(v)<.21&&x<4
+    const shade=stripe?1.22:.87-.32*v
+    const col=detail&&v>.45?color.map(n=>.36+.64*n):color
+    tri(moving,prev[j],prev[k],ring[j],col,shade)
+    tri(moving,prev[k],ring[k],ring[j],col,shade*.96)
    }
    prev=ring
   }
   for(const sign of [-1,1]){
-   const eye=pt(6,sign*5,-1.2)
-   vertex(pts,eye,[.008,.03,.056],3.7)
-   const tip=pt(-10,(11+c.g[2]*7)*sign,4*Math.cos(phase))
-   tri(moving,pt(5,0,1),tip,pt(-6,sign*3,0),color,.72)
+   const eye=pt(7,sign*4.6,-1.45)
+   if(detail)vertex(pts,eye,[1,.86,.43],3.8)
+   vertex(pts,pt(7,sign*4.84,-1.45),[.008,.03,.056],detail?2.8:3.7)
+   if(detail)vertex(pts,pt(7.52,sign*5.1,-1.94),[.88,1,.99],.95)
+   const root=pt(3,sign*5.45,1.4),tip=pt(-9,(10+c.g[2]*5)*sign,finLift+1)
+   const edge=pt(-8,sign*8,3+finLift*.55)
+   tri(moving,root,tip,edge,color,.77)
+   tri(moving,root,edge,pt(-4,sign*4,2),color,.57)
+   if(c.body){
+    const pump=(.5+.5*Math.sin(c.body.phase))*(.24+.84*c.body.breath)
+    const edge=pt(2.6,sign*(6.01+pump),.1)
+    const red=c.body.distress
+    const tint=[.24+.72*red,.64*(1-red),.58*(1-red)]
+    tri(moving,pt(4.8,sign*5.48,-2.45),edge,pt(4.5,sign*5.43,2.9),tint,.72+pump*.5)
+    if(red>.08)vertex(glows,edge,[red*.66,.05,.03],12+pump*6)
+   }
+   if(detail){
+    const accent=mul(color,1.28)
+    stalk(moving,root,tip,.23,accent)
+    for(let i=0;i<4;i++){
+     const x=-3-i*2.3
+     vertex(pts,pt(x,sign*(5.45-i*.88),-.9),accent,1.35-i*.14)
+    }
+    const gill=pt(3.7,sign*(5.98+.19*(c.body?Math.sin(c.body.phase):wave)),.18)
+    tri(moving,pt(4,sign*5,-3),gill,pt(4.7,sign*5,2.8),color,.45)
+   }
    if(hunter){
     const jaw=pt(13,sign*2,4+wave)
     tri(moving,pt(2,sign*5,3),jaw,pt(7,0,6),color,1.16)
@@ -262,8 +299,12 @@ function makeAquarium(canvas){
     stalk(moving,pt(6,sign*2,-2),feeler,.59,color)
     vertex(pts,feeler,color,1.85)
    }
-   const end=pt(-23,wave*6,sign*(5+c.g[0]*3))
-   tri(moving,pt(-10,wave,0),end,pt(-20,wave*5,0),color,.88)
+   const end=pt(-24,0,sign*(5+c.g[0]*3)),notch=pt(-19,0,0)
+   const ridge=pt(-19,0,sign*3.4),base=pt(-14,0,sign)
+   tri(moving,base,ridge,end,color,1.1)
+   tri(moving,base,end,notch,color,.78)
+   tri(moving,base,notch,pt(-14,0,0),color,.59)
+   if(detail)stalk(moving,base,end,.23,mul(color,1.24))
   }
   vertex(pts,pt(0,0,-6),[1,1,.89],3)
   if(c.due)vertex(glows,pt(-3,0,1),[1,.52,.12],38)
@@ -304,6 +345,14 @@ function makeAquarium(canvas){
   batch(scene,fixed.length,0)
   moving.length=pts.length=glows.length=0
   for(const c of pool.cells)if(c!==selected)fish(c,pool,false,pose)
+  if(pool.sea)for(let i=0;i<Sea.N;i++){
+   const a=pool.sea.algae[i],w=pool.sea.debris[i]
+   if(a+w<.035)continue
+   const {x,y,z}=Sea.cells[i],q=i*2.39996
+   const xyz=[x+21*Math.sin(q+time*.26),y+21*Math.cos(q*.7+time*.23),z*3+32*Math.sin(q*.3)]
+   vertex(glows,xyz,[.034*a+.027*w,.082*a+.019*w,.019*a+.008*w],128)
+   if(a>.12)vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],[a*.7,a,a*.42],4.2)
+  }
   for(const f of pool.food){
    const col=f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
    const xyz=[f.x,f.y,f.z*3]
@@ -369,6 +418,15 @@ function simpleAquarium(canvas){
    g.lineWidth=r*pose.sx*1.85;g.lineCap='round';g.strokeStyle='#102d39'
    g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()
   }
+  if(pool.sea)for(let i=0;i<Sea.N;i++){
+   const a=pool.sea.algae[i]
+   if(a<.05)continue
+   const {x,y}=pose.project(Sea.cells[i])
+   const r=65*Math.max(.7,pose.sx)
+   const haze=g.createRadialGradient(x,y,0,x,y,r)
+   haze.addColorStop(0,'rgba(163,221,89,'+a*.085+')');haze.addColorStop(1,'rgba(163,221,89,0)')
+   g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
+  }
   for(const f of pool.food)dot(f,2.4,['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   for(const c of pool.cells){
    const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+c.vz*.2})
@@ -389,7 +447,13 @@ function simpleAquarium(canvas){
     }
    }
    g.beginPath();g.ellipse(0,0,10,6,0,0,TAU);g.fill()
-   g.beginPath();g.moveTo(-7,0);g.lineTo(-18,-6);g.lineTo(-15,5*Math.sin(pool.t*.3+c.id));g.lineTo(-18,6);g.fill()
+   const flap=Math.sin(c.stroke??pool.t*.3+c.id)*(1+4*(c.effort??.55))
+   g.beginPath();g.moveTo(-6,0);g.lineTo(-20,-6+flap);g.lineTo(-16,flap);g.lineTo(-20,6+flap);g.fill()
+   g.beginPath();g.moveTo(2,0);g.lineTo(-7,7+flap*.4);g.lineTo(-4,1);g.fillStyle='#ffffff65';g.fill()
+   if(c.body){
+    g.strokeStyle=c.body.distress>.12?'#ff815e':'#265958';g.lineWidth=.8+c.body.breath
+    g.beginPath();g.moveTo(2,-3);g.quadraticCurveTo(-1+Math.sin(c.body.phase),0,2,3);g.stroke()
+   }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
    g.restore()
   }

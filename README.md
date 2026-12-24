@@ -1,14 +1,54 @@
-# Colony · The Social Brain
+# Colony · The Breathing Sea
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Breathing Sea · v23
+
+**[Try the pressure chamber](https://ssullivan.github.io/colony/#sea)** · **[View all 36 runs](sea-results.json)**
+
+Choose **Explore the senses** and select a swimmer. Lower the water oxygen, then change the depth. Watch how pressure, gill effort, distress and oxygen reserve respond at different speeds. The chamber holds a copy at fixed effort for 640 ticks, then supplies oxygen-rich water for 320 ticks at the same depth. Each trial starts from the same snapshot. The live pond stays paused.
+
+Fresh ponds start with **Combined · breathing sea**, deep founders and predators. To keep an older water column, choose **Body senses → Upgrade this water column**. Residents retain their existing brains and completed social memories. An unfinished observation is discarded at the switch. Restart still offers the older controllers.
+
+### What reaches the brain?
+
+A swimmer has a delayed pressure sense, a sense of pressure change, breathing effort and a distress signal. Mutating connections feed these signals into both the deep and temporal feature layers. Hunger responds gradually to changes in energy. True depth, oxygen concentration and the internal oxygen reserve remain available to the simulator and inspector. The neural predictors receive the animal’s sensory responses instead of those measurements.
+
+Pressure can support surprisingly precise navigation. [Mexican tetras learned the depth of a feeding site using hydrostatic pressure](https://pubmed.ncbi.nlm.nih.gov/34675348/). The simulated receptor uses a saturating response with limited resolution and a short delay. Its exact response curve is a design choice.
+
+Low oxygen increases gill effort. Pumping harder improves uptake when oxygen is available and costs energy. If reserves keep falling, distress builds, interrupts sleep, increases the drive to ascend and adds an aversive learning signal. The response draws on [research on ventilation in fishes](https://pmc.ncbi.nlm.nih.gov/articles/PMC9923008/). The chamber isolates gas exchange and omits movement, feeding and learning. Percentages use relative simulation units. Distress is a modeled response. These experiments cannot establish subjective pain or sentience.
+
+### Living water and movement
+
+A 16 × 12 × 6 grid tracks plankton, nutrients, sinking detritus and dissolved oxygen. Every eight ticks, currents and mixing redistribute material. Light drives growth, dense blooms shade the water below and decomposition consumes oxygen. Free plankton food favors dense patches, without a higher food budget. Turbidity shortens sight and weakens light signals along their path. Swimmers withdraw oxygen through their gills. **Living water** shows a vertical section through the selected swimmer.
+
+Thrust builds horizontal momentum. Quadratic drag slows coasting, and extra lateral drag resists sideways motion. Buoyancy, fin effort and currents drive vertical movement. The WebGL models have a traveling body wave, moving gill covers and more detailed fins, eyes and markings at close range. This is a simplified model with a coarse water grid and prescribed currents.
+
+### Can a warning be valuable even when danger follows?
+
+Three online predictors estimate whether the next 24 awake ticks will include a net food gain or a sensed threat, and what fraction will involve hard breathing. They train on completed observations. Each prediction uses local cues, recent outcomes and fading histories for the channel and caller. A parallel learner sees the same examples without the channel and caller histories.
+
+All three treatments have the same bodies, water and learning machinery. **Always** uses the separate forecasts to adjust attention and motion. A warning can increase attention and encourage avoidance. **Selective**, the default, blends this response with the old social score based on recent prediction error against running averages. **Score** uses the v22 response while collecting the new forecasts in the background.
+
+| Policy | Alive on day 60 | Births | Hunters left | Extinctions | Time in distress |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Selective | 354 | 2,739 | 6 | 2 | 5.4% |
+| Always | 459 | 3,056 | 23 | 2 | 6.5% |
+| Score | 357 | 2,572 | 12 | 3 | 5.0% |
+
+Counts pool 12 matched seeds per treatment. Distress measures the fraction of living swimmer ticks above a 35% distress signal. Always using forecasts had the highest pooled population and the most distress. Outcomes varied widely by seed. The same environment also supports very different predator populations.
+
+Across 54,768 completed observations in the selective group, the threat forecast’s mean squared error was 0.04390. Recent averages alone scored 0.04429 and the local learner scored 0.04383. **Caller and channel histories added no measurable advantage here.** In 53,291 observations starting without a sensed threat, only 1,499 subsequently included a threat. Repeated windows on the same swimmers are correlated and only survivors can finish a window. These data do not establish intentional warnings.
+
+Run `node sea.cjs` to check the physics, sensor isolation, inheritance, forecasts and save replay. Run `node sea-study.cjs delta` for a single matched set or `node sea-study.cjs > sea-results.json` for all 36 runs.
+
 ## The Social Brain · v22
 
 **[Explore social memory](https://ssullivan.github.io/colony/#social)** · **[All 18 runs](social-brain-results.json)**
 
-Can a swimmer learn which neighbors to listen to? Fresh 3D ponds start with **Combined · social brain**, deep founders and predators. Social memory runs inside the same swimmer as the deep controller, GRU and state space memory, sleep, dreams, forecasts, reward learning, calibration and language. The labs remain available for isolated tests.
+Can a swimmer learn which neighbors to listen to? Under Restart, choose **v22 · social brain** to reproduce the earlier treatment. Social memory runs inside the same swimmer as the deep controller, GRU and state space memory, sleep, dreams, forecasts, reward learning, calibration and language. The labs remain available for isolated tests.
 
 - **Existing water column** — Choose **Social memory → Add the combined social brain** to keep the residents, their ages and their existing memories. This preserves classic and deep lineages and any ongoing six-way memory competition.
 - **First visit** — Try **Preview 96 ticks in a copy** before the first completed observation. The preview highlights a large difference between sender and channel scores. Close the panel to return to the unchanged pond.

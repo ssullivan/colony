@@ -40,13 +40,14 @@ const Integrated=(()=>{
   const sun=W.light(p,c)
   // Sleep uses the time lab's body oscillator and wake receptor. An acute
   // threat or low oxygen can interrupt rest even without a food signal.
-  const next={g:t.g,e:c.e,pressure:t.pressure,asleep:t.asleep,left:t.left,
+  const reserves=c.body?118*(1-c.body.hunger):c.e
+  const next={g:t.g,e:reserves,pressure:t.pressure,asleep:t.asleep,left:t.left,
    mind:{x:m.x,y:m.y,episodes:true}}
   T.sleep(next,[0,0,0,0,0,0,+near],sun)
-  if(sky.hazard||c.air<.2)next.asleep=false
+  if(sky.hazard||(c.body?c.body.distress>.35:c.air<.2))next.asleep=false
   a.integration={next,sky,sun}
   if(next.asleep)return
-  const result=T.brain(t.g,p.memory?t.memory:Array(t.memory.length).fill(0),a.inputs)
+  const result=T.brain(t.g,p.memory?t.memory:Array(t.memory.length).fill(0),a.inputs,-1,a.nerves)
   a.integration.state=result.state
   const out=result.out
   a.turn=.72*a.turn+.28*out[0]
@@ -56,7 +57,7 @@ const Integrated=(()=>{
   if(!sky.hazard&&target){
    const speed=Math.max(.5,c.experience?.motion?.speed||1.25+3*c.g[0])
    const cost=.16*target.dist/speed
-   const margin=clamp((c.e-cost)/20)
+   const margin=clamp((reserves-cost)/20)
    const effort=clamp(.32+.36*margin+.2*m.forecast+.12*a.inputs[5])
    a.thrust=.65*a.thrust+.35*effort
   }else if(!sky.hazard)a.thrust*=1-.26*m.forecast
@@ -71,7 +72,7 @@ const Integrated=(()=>{
  function commit(p,c,a){
   const t=c.temporal,m=t.mind,sys=p.integrated,{next,sky,sun,state}=a.integration
   const was=t.asleep,prior=m.n,loss=m.error,dreams=m.dreams,trials=m.attempts,kept=m.kept
-  t.age++;t.e=c.e;t.pressure=next.pressure;t.left=next.left;t.phase=next.phase;t.asleep=next.asleep
+  t.age++;t.e=next.e;t.pressure=next.pressure;t.left=next.left;t.phase=next.phase;t.asleep=next.asleep
   m.x=next.mind.x;m.y=next.mind.y
   const fee=D.update(t,sky,sun,2,was)+T.costs[t.g.type]*(t.asleep ? .24:1)+.005
   if(state)t.memory=state

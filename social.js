@@ -3,6 +3,7 @@
 // Recognition uses an idealized stable signature carried by a received
 // pulse. The receiver never looks up the sender's role, family or health.
 const Social=(()=>{
+ const expectations=typeof module==='undefined'?(typeof Expectations==='undefined'?null:Expectations):require('./expectations')
  const limit=8,windowTicks=24,minimum=.04,fee=.0018
  const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x))
  function hatch(p,c,parent){
@@ -41,16 +42,25 @@ const Social=(()=>{
  }
  // Pure observation. The strongest raw pulse starts the next trial, so
  // paying more attention to an individual cannot change which one is scored.
- function observe(p,c,e,level,bearing){
+ function observe(p,c,e,level,bearing,hunger=0,context=[]){
   const k=(e.kind==='sound'?0:3)+e.band
   const estimate=predict(c,e.id,k,p.t,p.social.mode==='individual')
-  return {id:e.id,k,level,bearing,...estimate}
+  const info={id:e.id,k,level,bearing,...estimate}
+  if(p.outcomes){
+   const s=c.temporal.mind.social,genes=traits(c)
+   Object.assign(info,expectations.predict(s,estimate.known?lookup(s,e.id):null,k,p.t,genes,context))
+   if(p.outcomes.policy!=='score'){
+    const skill=p.outcomes.policy==='selective'?(s.skill||[0,0,0]):null
+    expectations.weigh(info,hunger,c.body,genes.attention,skill)
+   }
+  }
+  return info
  }
  function steer(a,contact){
   if(!contact||!contact.attention)return
-  const bias=contact.attention*Math.sqrt(contact.level)
+  const bias=(contact.bias??contact.attention)*Math.sqrt(contact.level)
   a.turn=clamp(a.turn+.5*bias*contact.bearing,-1,1)
-  a.thrust=clamp(a.thrust+.14*bias)
+  a.thrust=clamp(a.thrust+.14*(contact.effort==null?bias:contact.effort*Math.sqrt(contact.level)))
  }
  function learn(row,reward,now,genes){
   const prior=opinion(row,now,genes)
@@ -71,6 +81,7 @@ const Social=(()=>{
   }
   const r=s.pending
   if(r){
+   if(p.outcomes)r.poor+=+a.poor
    r.food+=a.intake||0
    r.danger+=+a.integration.sky.hazard
    if(p.t-r.start>=windowTicks){
@@ -86,6 +97,7 @@ const Social=(()=>{
      s.contacts.unshift(row)
      if(s.contacts.length>limit){s.contacts.pop();sys.evictions++}
     }
+    if(p.outcomes)expectations.finish(p,s,r,sys.mode==='individual'?s.contacts[0]:null,genes,windowTicks)
     s.completed++;sys.completed++
     if(r.known){s.repeat++;sys.repeat++}
     sys.predictionError+=(reward-r.value)**2
@@ -97,6 +109,9 @@ const Social=(()=>{
   if(!s.pending&&a.contact){
    const {id,k,known,anonymous,value}=a.contact
    s.pending={id:sys.mode==='individual'?id:null,k,known,anonymous,value,start:p.t,food:0,danger:0}
+   if(p.outcomes)Object.assign(s.pending,{
+    forecast:a.contact.forecast,local:a.contact.local,features:a.contact.features,prior:a.contact.prior,
+    hazard:a.integration.sky.hazard,poor:0})
   }
  }
  return {limit,windowTicks,minimum,fee,enable,hatch,traits,lookup,opinion,predict,observe,steer,finish}

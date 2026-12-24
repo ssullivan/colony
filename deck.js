@@ -91,7 +91,7 @@ function setupDeck(){
     '<div class="row"><span>Forward thrust</span><b id="forwardValue"></b></div>'+
     '<div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
-    '<div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
+    '<p id="breathing23"></p><div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
     '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
     '<p>Each test changes one input in a copy. Values show the largest change in turn, thrust or dive on a 0–1 scale per direction. Older trails and the swimmer’s own scent stay in place.</p>'+
     '<a href="https://github.com/ssullivan/colony#are-they-communicating">Read the six-pond experiment ↗</a></details>'+
@@ -112,6 +112,12 @@ function setupDeck(){
   $('temp').textContent=column.temperature(c).toFixed(1)+' °C'
   $('airValue').textContent=$('airBar').style.width=percent(c.air)
   $('appetite').textContent=percent(a.inputs[5])
+  $('breathing23').hidden=!c.body
+  if(c.body){
+   const b=c.body
+   $('breathing23').textContent='Gill effort '+percent(b.breath)+' · Distress '+percent(b.distress)+
+    ' · Pressure '+percent(b.pressure)+(Math.abs(b.change)<.05?' steady':b.change>0?' rising':' falling')
+  }
   if($('social').open){
    const delta=(u,v)=>{
     const changes=['turn','thrust','dive'].map(key=>({key,d:Math.abs(u[key]-v[key])}))

@@ -134,7 +134,7 @@ const Cortex=(()=>{
   }
   return sum/48
  }
- function forward(net,inputs,previous,lesion){
+ function forward(net,inputs,previous,lesion,nerves){
   const h=previous||zeros(16),activity=[inputs]
   let x=inputs,update,reset
   for(let i=0;i<net.layers.length;i++){
@@ -156,8 +156,8 @@ const Cortex=(()=>{
     x=out
    }else if(net.functions){
     const output=i===net.layers.length-1
-    x=rows.map((r,k)=>activate(net.functions[i][k],dot(r,x,h),output))
-   }else x=rows.map(r=>Math.tanh(dot(r,x,h)))
+    x=rows.map((r,k)=>activate(net.functions[i][k],dot(r,x,h)+(i===0&&nerves?nerves[k]||0:0),output))
+   }else x=rows.map((r,k)=>Math.tanh(dot(r,x,h)+(i===0&&nerves?nerves[k]||0:0)))
    if(lesion?.layer===i)x[lesion.unit]=0
    activity.push(x)
   }

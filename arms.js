@@ -2,6 +2,7 @@
 
 // A separate stream keeps inspection and rendering out of inheritance and combat.
 const Arms=(()=>{
+ const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
  const names=['Pursuer','Ambusher','Angler']
  const clamp=v=>Math.max(0,Math.min(1,v))
@@ -53,8 +54,11 @@ const Arms=(()=>{
  function cover(c){
   return c.z>=115&&reef.rocks.some(([x,y,r])=>(c.x-x)**2+(c.y-y)**2<(r+35)**2)
  }
+ function deep(c){return c.body?c.body.pressure>=body.pressure(104):c.z>=104}
+ function rested(c){return c.body?c.body.distress<.34:c.air>.28}
+ function offset(c,z){return c.body?180*(body.pressure(z)-c.body.pressure):z-c.z}
  function lit(c){
-  return c.hunter&&c.arms?.style===2&&c.z>=104&&c.air>.28&&!c.surfacing&&!c.digest
+  return c.hunter&&c.arms?.style===2&&deep(c)&&rested(c)&&!c.surfacing&&!c.digest
  }
  function visible(c,o,d,range){
   if(d<=16**2)return true
@@ -75,7 +79,7 @@ const Arms=(()=>{
  function hunt(p,c,a){
   const {style,power}=c.arms
   a.cost=.012*power
-  if(style&&c.air<(c.surfacing ? .66:.28)){
+  if(style&&(c.body?(c.surfacing?c.body.breath>.28||c.body.distress>.08:!rested(c)):c.air<(c.surfacing ? .66:.28))){
    a.surfacing=true;a.dive=-.92;a.behavior='Surfacing'
    return
   }
@@ -86,7 +90,7 @@ const Arms=(()=>{
    steer(c,a,target.x,target.y,target.z,.38+.45*power,1)
    a.stride=1+power*(style ? .85:.48)
    a.cost+=.032*power
-  }else if(style===1&&c.air>.32){
+  }else if(style===1&&(c.body?rested(c):c.air>.32)){
    if(cover(c)){
     a.behavior='In cover';a.thrust*=.09;a.dive*=.15;a.rest=true
    }else{
@@ -96,11 +100,11 @@ const Arms=(()=>{
      if(d<best){best=d;dx=u;dy=v}
     }
     a.behavior='Seeking cover'
-    steer(c,a,dx,dy,124-c.z,.72,.84)
+    steer(c,a,dx,dy,offset(c,124),.72,.84)
    }
-  }else if(style===2&&c.air>.28){
+  }else if(style===2&&rested(c)){
    a.behavior=lit(c)?'Luring':'Descending'
-   a.dive+=.82*(Math.tanh((119-c.z)/14)-a.dive)
+   a.dive+=.82*(Math.tanh(offset(c,119)/14)-a.dive)
    a.thrust*=.28
    if(lit(c)){a.cost+=.018;a.rest=true}
   }else a.behavior='Searching'
