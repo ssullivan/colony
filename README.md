@@ -1,16 +1,49 @@
-# Colony · The Living Language
+# Colony · The Social Brain
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Social Brain · v22
+
+**[Explore social memory](https://ssullivan.github.io/colony/#social)** · **[All 18 runs](social-brain-results.json)**
+
+Can a swimmer learn which neighbors to listen to? Fresh 3D ponds start with **Combined · social brain**, deep founders and predators. Social memory runs inside the same swimmer as the deep controller, GRU and state space memory, sleep, dreams, forecasts, reward learning, calibration and language. The labs remain available for isolated tests.
+
+- **Existing water column** — Choose **Social memory → Add the combined social brain** to keep the residents, their ages and their existing memories. This preserves classic and deep lineages and any ongoing six-way memory competition.
+- **First visit** — Try **Preview 96 ticks in a copy** before the first completed observation. The preview highlights a large difference between sender and channel scores. Close the panel to return to the unchanged pond.
+- **Inspect** — Pick a swimmer, open **Social memory**, then choose a remembered sender. Two copies receive the same synthetic pulse on the last observed channel, from the same direction. Only one recognizes the signature. The cards show fading caller scores. The table shows the blended prediction and the next movement. A muted receptor, reef, sleep or strong reflex can eliminate a response.
+- **Compare** — Under **Restart**, try anonymous callers or the original v21 combination. The six-memory competition is available with and without recognition.
+
+### What a swimmer learns
+
+Calls and flashes carry a stable signature. Recognition is provided by the simulation. It gives no access to the sender’s role, kinship, intentions or current location. Scents mix in the water and remain anonymous. A receiver tracks the strongest arriving pulse of at least 0.04 when free, then scores the following 24 awake ticks. Sleep or disabling learning interrupts the observation. Meals contribute net energy divided by 32. Each tick of sensed danger subtracts 0.8/6, up to 0.8 total. The result is bounded between −1 and 1. Only survivors complete observations, so a fatal encounter cannot teach that swimmer.
+
+Every completion updates a running estimate for the frequency or color and, in the social treatment, for the sender across channels. The swimmer keeps the eight most recently scored senders. It gives a familiar sender with *n* observations weight *n / (n + 1)* and the channel the remaining weight. Scores decay with an inherited half-life of 180–1,200 ticks. Learning rate and attention strength also evolve. Newborns inherit mutated traits and start with empty histories.
+
+Each pulse’s predicted value scales its strength and direction before the sensory projection into the combined networks. The strongest pulse also biases steering and thrust outside immediate danger. Both new treatments pay 0.0018 energy per swimmer per tick while memory and signaling are active with reception enabled. These associations can be misleading. A good alarm may acquire a negative score simply because danger follows it.
+
+### Six matched seeds over 60 days
+
+| Combined brain | Alive on day 60 | Mean population per tick | Births | Hunters left | Extinctions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Social | 277 | 33.8 | 1,794 | 7 | 1 |
+| Anonymous, channel learning only | 209 | 29.8 | 1,596 | 4 | 1 |
+| v21, original language | 320 | 38.0 | 1,994 | 6 | 0 |
+
+Counts sum all six seeds. Mean population includes empty ticks after extinction. **There was no consistent survival advantage.** Social ponds beat anonymous ponds on delta and shelf and trailed on the other four seeds. Predation and extinction can dominate these counts.
+
+In the social ponds, 10,833 of 31,643 completed observations involved a familiar sender. Predictions made at the start of each observation had slightly lower mean squared error using identity on all six seeds, **0.1838 vs 0.1857** pooled. Both estimates were scored on the same outcomes. They reflect the behavior of the social swimmer, including its response to the pulse.
+
+Every tenth tick we also compared awake swimmers whose strongest pulse was familiar with a copy using channel history alone for all incoming pulses. Turn, thrust or dive changed by at least 0.01 in **648 of 13,139 decisions (4.9%)**. These correlated observations show a behavioral effect. They cannot establish cooperation, shared meaning or sentience.
+
+Run `node social-brain.cjs` for the mechanism and save checks. Run `node social-brain-study.cjs > social-brain-results.json` to reproduce the 18 ponds or `node social-brain-study.cjs delta` for one matched set.
+
 ## The Living Language · v21
 
 **[Watch the combined brain in the 3D pond](https://ssullivan.github.io/colony/)** · **[Compare all 36 ponds](https://ssullivan.github.io/colony/#combined)**
 
-Fresh ponds run the combined treatment with deep founders and predators. Select a swimmer and choose **Probe this brain** to see what it sent, what it sensed and which predictions it trusts. **Explore signals → Combined test** shows results for all seeds or one seed at a time. The observatory pauses the live pond.
-
-Existing ponds retain their residents and controller settings. In an older water column choose **Signals → Add hybrid memory and language** to keep the swimmers and attach both systems. This leaves classic and deep lineages intact. For the same starting conditions as the study choose **Set up a pond**, keep **Deep**, **Combined** and predators enabled, then start a new pond. Restart replaces the current population. Large pond saves now use IndexedDB with a local storage fallback. The earlier local save stays intact.
+Select a swimmer and choose **Probe this brain** to see what it sent, what it sensed and which predictions it trusts. **Signals → v21 study** shows results for all seeds or one seed at a time. To reproduce the original treatment choose **Set up a pond**, **Deep**, **v21 · hybrid + language** and predators. Restart replaces the current population. Large pond saves now use IndexedDB with a local storage fallback. The earlier local save stays intact.
 
 ### What runs together?
 

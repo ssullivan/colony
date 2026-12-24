@@ -81,3 +81,33 @@
 }
 #languageLab button[aria-pressed=true]:hover,#languageLab button.primary:hover{color:#0b3438;background:#edfff6}
 #languageLab #upgrade21,#languageLab #enable21{margin:10px 0;white-space:normal}
+
+/* Social memory */
+#contacts22{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}
+#languageLab #contacts22 button{border-radius:12px;text-align:left;background:#0a303a;padding:13px;color:#d4eee6}
+#languageLab #contacts22 button:hover{background:#184653}
+#languageLab #contacts22 [aria-pressed=true]{background:#174750;border-color:var(--tone)}
+#contacts22 span{display:flex;justify-content:space-between;gap:3px;font:16px Georgia}
+#contacts22 b{color:var(--tone);font:14px monospace}
+#contacts22 i{display:block;width:auto;border-radius:2px;height:3px;background:linear-gradient(90deg,#d88067,#57707a 50%,#81f0c7);position:relative;margin:12px 4px}
+#contacts22 i:before,#contacts22 i:after{content:'';position:absolute;left:50%;top:-3px;width:1px;height:9px;background:#a9cbce}
+#contacts22 i:after{left:var(--offset);transform:translateX(-50%);border-radius:100%;width:9px;background:white;box-shadow:0 0 5px #001921}
+#social22 table{border-collapse:collapse;width:100%;font:14px/1.4 Arial;text-align:right;font-variant-numeric:tabular-nums}
+#social22 :is(td,th){padding:8px;border-bottom:1px solid #34545c}
+#social22 th:first-child{text-align:left}
+#social22 thead,#social22 caption{color:#aed1d5}
+#social22 caption{text-align:left;margin-bottom:6px}
+#social22 tbody tr:first-child,#results22 tfoot{color:#bcffdb}
+#results22{border-top:1px solid #497379;padding-top:10px;margin-top:20px}
+#results22 table{table-layout:fixed}
+#results22 tbody td{background:linear-gradient(to right,var(--bar,#306952) var(--n),transparent var(--n)) center / 100% 61% no-repeat;color:#fff}
+#results22 tbody td:nth-child(3){--bar:#66573c}
+#results22 tbody td:nth-child(4){--bar:#305673}
+#languageLab #add22{white-space:normal}
+@media(max-width:620px){
+ #contacts22{grid-template-columns:repeat(2,1fr)}
+ #social22 table{font-size:12px}
+ #social22 :is(td,th){padding:7px 2px}
+ #results22 table{table-layout:auto}
+ #languageLab #contacts22 button{padding:10px}
+}

@@ -21,6 +21,7 @@ const LanguageView=(()=>{
   $('model21').textContent=model(c)
   $('rest21').textContent=c.temporal?.asleep?'Resting':''
   $('memory21').textContent=details(c)
+  SocialView.inspect(c,a)
   const raw=a.language?.raw
   $('bars21').innerHTML=raw?raw.map((v,i)=>'<span title="'+L.names[i]+' · '+v.toFixed(3)+'" style="--tone:'+L.colors[i]+';--level:'+percent(Math.min(1,v))+'"></span>').join(''):''
  }
@@ -113,7 +114,7 @@ const LanguageView=(()=>{
    const e=value.startsWith('record')?p.language.recent[Number(value.slice(6))]:
     {kind:value,band:1,power:1,duration:3}
    l.waves.push({...e,x:(c.x+24*Math.cos(angle)+960)%960,y:(c.y+24*Math.sin(angle)+720)%720,z:c.z,id:-1,t:p.t-1})
-   note=(e.id?'Recorded from #'+e.id:'Synthetic pulse')+' · strength '+e.power.toFixed(2)+' · '+e.duration+
+   note=(e.id?'Recorded from #'+e.id+', replayed as a stranger':'Synthetic pulse')+' · strength '+e.power.toFixed(2)+' · '+e.duration+
     ' ticks. Test the first tick from 24 units away. A reef may block light.'
   }
   const b=decide(test,c)
@@ -122,13 +123,13 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='21 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='22 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l
   $('enable21').hidden=!!l||!p.column
-  $('upgrade21').hidden=!!(m&&l)||!p.column
-  $('now21').textContent=(p.architecture==='deep'?'Deep · ':p.architecture==='mixed'?'Mixed · ':'Classic · ')+(m?(m.mode==='competition'?'Six memories':'Hybrid'):'Pond brain')+(l?' + language':'')+
+  $('upgrade21').hidden=!!p.social||!p.column
+  $('now21').textContent=(p.architecture==='deep'?'Deep · ':p.architecture==='mixed'?'Mixed · ':'Classic · ')+(m?(m.mode==='competition'?'Six memories':'Hybrid'):'Pond brain')+(l?' + language':'')+(p.social?(p.social.mode==='individual'?' + recognition':' + anonymous learning'):'')+
    (m?' · '+numbers(m.dreams)+' replays · '+numbers(m.accepted)+' changes kept':'')
   const el=$('animal21')
   el.replaceChildren()
@@ -151,6 +152,7 @@ const LanguageView=(()=>{
    for(let i=0;i<6;i++)option(list,'Scent '+L.names[i],'chem'+i)
   }
   receiver()
+  SocialView.refresh()
  }
  function tab(id){
   for(const button of document.querySelectorAll('[data-page]')){
@@ -173,7 +175,7 @@ const LanguageView=(()=>{
   }
   for(const button of document.querySelectorAll('[data-page]'))button.onclick=()=>tab(button.dataset.page)
   for(const button of document.querySelectorAll('.listen21'))button.onclick=()=>{
-   refresh();tab(button.closest('#mind21')?'receiver21':'activity21')
+   refresh();tab(button.classList.contains('socialLink')?'social22':button.closest('#mind21')?'receiver21':'activity21')
    $('languageLab').showModal();$('languageLab').scrollTop=0
   }
   const selector=$('compare21'),rows=$('rows21')
@@ -199,8 +201,10 @@ const LanguageView=(()=>{
   for(const id of ['animal21','sample21','bearing21'])$(id).onchange=receiver
   $('enable21').onclick=()=>{L.enable(p);refresh();sync();render();save()}
   $('upgrade21').onclick=()=>{configureColumn('combined');refresh();sync();render();save()}
-  if(location.hash==='#combined'){
-   refresh();tab('study21');$('languageLab').showModal()
+  SocialView.start()
+  $('add22').onclick=$('upgrade21').onclick
+  if(location.hash==='#combined'||location.hash==='#social'){
+   refresh();tab(location.hash==='#social'?'social22':'study21');$('languageLab').showModal()
   }
   $('restart21').onclick=()=>{
    $('languageLab').close();$('reset').click()

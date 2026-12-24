@@ -9,8 +9,16 @@ function save(){
 }
 function configureColumn(mode){
  if(!p.column)return
- if(['combined','language','competition'].includes(mode))Language.enable(p)
- if(['combined','hybrid','competition'].includes(mode))Integrated.enable(p,mode==='competition'?mode:'hybrid')
+ const competition=mode==='competition'||mode==='competition22'
+ if(competition||['combined','anonymous','v21','language'].includes(mode))Language.enable(p)
+ if(competition||['combined','anonymous','v21','hybrid'].includes(mode))Integrated.enable(p,competition?'competition':'hybrid')
+ if(['combined','anonymous','competition22'].includes(mode))Social.enable(p,mode==='anonymous'?'anonymous':'individual')
+}
+function currentSystem(){
+ if(p.integrated?.mode==='competition')return p.social?'competition22':'competition'
+ if(p.social)return p.social.mode==='individual'?'combined':'anonymous'
+ if(p.integrated)return p.language?'v21':'hybrid'
+ return p.language?'language':p.column?'pond':'combined'
 }
 $('regime').add(new Option('The Water Column','column'))
 $('regime').add(new Option('Age of Intelligence','intelligence'))
@@ -417,7 +425,7 @@ $('reset').onclick=()=>{
  $('newseed').value=p.seed
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
- $('system21').value=p.integrated?(p.language?(p.integrated.mode==='competition'?'competition':'combined'):'hybrid'):p.language?'language':p.column?'pond':'combined'
+ $('system21').value=currentSystem()
  $('withHunters').checked=!p.column||!!p.predation
  $('founders').value=p.architecture||'mixed'
  $('restart').showModal()

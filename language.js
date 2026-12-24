@@ -3,6 +3,7 @@
 // A small inherited input projection and eleven output neurons surround
 // either existing brain. There are no signal labels in the controller.
 const Language=(()=>{
+ const social=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
  const water=typeof module==='undefined'?Column:require('./column')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
  const types=['scent','sound','light']
@@ -52,7 +53,8 @@ const Language=(()=>{
   if(age>e.duration||d>=150||reef.blocked(c,dx,dy,horizontal,dz))return 0
   return e.power*(1-d/150)**2
  }
- function receive(p,c,inputs){
+ function receive(p,c,inputs,listener){
+  const attended=listener?zeros(6):null
   const l=p.language,v=c.voice
   const raw=zeros(12),direction=zeros(6)
   if(p.signals&&!l.deaf){
@@ -67,13 +69,21 @@ const Language=(()=>{
     const j=e.kind==='sound'?0:3
     raw[6+j+e.band]+=level
     const dx=wrap(e.x-c.x,960),dy=wrap(e.y-c.y,720),dz=e.z-c.z
-    const f=level/Math.max(1,Math.sqrt(dx*dx+dy*dy+dz*dz))
+    const distance=Math.max(1,Math.sqrt(dx*dx+dy*dy+dz*dz))
+    let gain=1
+    if(listener&&level>=social.minimum){
+     const info=social.observe(p,c,e,level,(dy*Math.cos(c.a)-dx*Math.sin(c.a))/distance)
+     gain+=.8*info.attention
+     if(!listener.contact||level>listener.contact.level)listener.contact=info
+    }
+    if(attended)attended[j+e.band]+=level*gain
+    const f=level*gain/distance
     direction[j]+=f*(dx*Math.cos(c.a)+dy*Math.sin(c.a))
     direction[j+1]+=f*(dy*Math.cos(c.a)-dx*Math.sin(c.a))
     direction[j+2]+=f*dz
    }
   }
-  const sense=raw.map((x,i)=>clamp(x*(1+v.gain[i]),0,1))
+  const sense=raw.map((x,i)=>clamp((attended&&i>=6?attended[i-6]:x)*(1+v.gain[i]),0,1))
   for(const x of direction)sense.push(clamp(x,-1,1))
   for(let i=0;i<3;i++){
    let value=sense[i]

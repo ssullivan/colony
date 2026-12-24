@@ -12,6 +12,7 @@ const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const socialBrain=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
 const integrated=typeof module==='undefined'?(typeof Integrated==='undefined'?null:Integrated):require('./integrated')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
@@ -297,9 +298,10 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race)
  let reception
+ const listener=p.social&&p.memory?{}:null
  if(p.field){
   world.whiskers(c,inputs,contacts)
-  if(p.language)reception=language.receive(p,c,inputs)
+  if(p.language)reception=language.receive(p,c,inputs,listener)
   else if(p.column)column.sense(p,c,inputs)
   else world.sense(p,c,inputs)
   if(p.regions)regions.sense(p,c,inputs)
@@ -313,7 +315,10 @@ function decide(p,c,contacts,hunger=Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(listener?.contact)action.contact=listener.contact
  if(p.integrated)integrated.plan(p,c,action,danger?.[0])
+ if(action.contact&&!action.integration.sky.hazard&&!action.integration.next.asleep)
+  socialBrain.steer(action,action.contact)
  if(targets){
   const threat=danger?.[0]
   const evade=threat&&threat.dist<72
@@ -364,6 +369,7 @@ function step(p){
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
  if(p.language)language.begin(p)
+ const socialActions=p.social?new Map():null
  const launches=[],deposits=[],attacks=[],alerts=[],learning=new Map()
  const rate=(p.column?2.35:p.regions?1.55:.83)*p.supply/100*factor
  for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
@@ -381,6 +387,13 @@ function step(p){
   const energy=c.e
   const asleep=p.integrated&&integrated.commit(p,c,action)
   if(p.language)language.commit(p,c,action,launches)
+  if(p.social){
+   socialActions.set(c,action)
+   if(p.memory&&p.signals&&!p.language.deaf){
+    c.e-=socialBrain.fee
+    p.social.energy+=socialBrain.fee
+   }
+  }
   if(p.predation&&p.race){
    c.e-=action.cost
    alerts.push([c,action.alarm])
@@ -394,6 +407,7 @@ function step(p){
    const gain=f.mineral?32:changing.eat(p,c,f)
    if(f.mineral&&p.assay)p.assay.intake+=gain
    c.e+=gain
+   if(p.social)action.intake=gain
    if(p.stats)p.stats[+!!c.deep].intake+=gain
   }
   if(!asleep&&p.memory)remember(c,action)
@@ -442,6 +456,7 @@ function step(p){
   if(p.column){child.x=c.x;child.y=c.y;column.hatch(p,child,c)}
   if(p.language)language.hatch(p,child,c)
   if(p.integrated)integrated.hatch(p,child,c)
+  if(p.social)socialBrain.hatch(p,child,c)
   child.parent=c.id
   child.root=c.root
   if(p.assay){
@@ -487,6 +502,7 @@ function step(p){
   // tissue plus some stored energy, with a hard limit per meal.
   const gain=p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
   hunter.e+=gain
+  if(p.social)socialActions.get(hunter).intake=gain
   if(learning.has(hunter))learning.get(hunter).gain+=gain
   if(learning.has(prey))learning.get(prey).dead=true
   hunter.digest=65
@@ -494,6 +510,10 @@ function step(p){
   p.hunts++
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
+ }
+ if(p.social)for(const c of p.cells){
+  const action=socialActions.get(c)
+  if(action)socialBrain.finish(p,c,action)
  }
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.
