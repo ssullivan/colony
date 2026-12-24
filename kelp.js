@@ -60,27 +60,35 @@ const Kelp=(()=>{
    const f=p.food[k]
    if(f.bud==null||f.expires>p.t)continue
    const j=sea.index(f)
-   water.debris[j]=Math.min(3,water.debris[j]+budCost)
+   if(p.web)(typeof module==='undefined'?FoodWeb:require('./food-web')).expire(p,f)
+   else water.debris[j]=Math.min(3,water.debris[j]+budCost)
    p.food.splice(k,1);p.forest.garden.shed++
   }
   for(const [i,b] of p.forest.beds.entries()){
    const top=crown(b)
+   const web=p.web&&(typeof module==='undefined'?FoodWeb:require('./food-web'))
    let gain=0,loss=0,n=0
    for(let z=15;z<180;z+=30){
     if(z<top-12)continue
     const i=sea.index({x:b.x,y:b.y,z})
     if(sea.cells[i].z<z)continue
     const light=p.weather.light*Math.exp(-z/105)*water.transmission[i]
-    const uptake=Math.min(water.nutrients[i],.045*light*b.mass*(1-.6*b.mass))
+    const uptake=Math.min(web?Math.max(0,(1-b.mass)*web.kelpSize-gain):Infinity,water.nutrients[i],.045*light*b.mass*(1-.6*b.mass))
     const respiration=.003*b.mass
     const shed=.002*b.mass
     water.nutrients[i]-=uptake
-    water.debris[i]=Math.min(3,water.debris[i]+shed)
+    if(web){
+     water.debris[i]+=shed
+     water.nutrients[i]+=.32*respiration
+     p.web.heat+=.32*respiration*web.unit
+     p.web.sun+=uptake*web.unit
+    }else water.debris[i]=Math.min(3,water.debris[i]+shed)
     water.oxygen[i]=Math.max(0,Math.min(1,water.oxygen[i]+2.8*uptake-respiration))
     gain+=uptake;loss+=shed+.32*respiration;n++
    }
    if(p.forest.garden)gain-=fruit(p,b,i,gain)
-   if(n)b.mass=Math.max(.28,Math.min(1,b.mass+(gain-loss)/n))
+   if(web)b.mass+=(gain-loss)/web.kelpSize
+   else if(n)b.mass=Math.max(.28,Math.min(1,b.mass+(gain-loss)/n))
   }
  }
  // The retina sees coarse relative offsets to the shape of a canopy.

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Longer Life</title>
+<title>Colony · The Living Food Web</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=53">
+<link rel="stylesheet" href="language.css?v=54">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>53 &nbsp; / &nbsp; A Longer Life</small><h1>Longer<br><em>lives?</em></h1><button class="listen21 lifeLink">Compare lifetimes →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
+<div id="question"><small>54 &nbsp; / &nbsp; The Living Food Web</small><h1>Where does<br><em>food go?</em></h1><button class="listen21 webLink">Trace the food web →</button> <a id="timeLab" href="temporal.html">Mind lab ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 53</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">A <em>Longer Life</em></h2>
+<div class="row"><small id="version21">Colony · 54</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">The <em>Living Food Web</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="web54">Food web</button>
 <button data-page="life53">Lifetimes</button>
 <button data-page="safe52">Light &amp; memory</button>
 <button data-page="shadow51">Silhouettes</button>
@@ -425,6 +426,84 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="web54" hidden>
+<p>In this experimental sea, algae and kelp use sunlight to grow. Waste, leftovers and dead swimmers sink and release nutrients for the next bloom.</p>
+<div class="row">
+<select id="source54" aria-label="Food web data"><option value="live">Your sea</option></select>
+<select id="basin54" aria-label="Food web basin"><option value="0">Sunlit Reef</option><option value="1">Shaded Sound</option><option value="2">Amber Reach</option></select>
+</div>
+<div id="dietPanel54" hidden><label>Hunter diet <select id="diet54"><option value="cycle">Prey + contact feeding</option><option value="hunt">Prey only</option><option value="larger">Prey · Larger meals</option></select></label></div>
+<div id="cycle54">
+<svg viewBox="0 0 364 264" role="img" aria-labelledby="name54 desc54">
+<title id="name54">A basin’s food web</title>
+<desc id="desc54">Energy stored in producers, loose food, animals and debris. Mineral nutrients return to plants, while energy dissipates as heat.</desc>
+<defs>
+<linearGradient id="water54" x2="0" y2="1"><stop stop-color="#145264"/><stop offset="1" stop-color="#061927"/></linearGradient>
+<linearGradient id="fish54"><stop stop-color="#357785"/><stop offset="1" stop-color="#bffced"/></linearGradient>
+<marker id="arrow54" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8 2 4Z" fill="#98d6cb"/></marker>
+</defs>
+<rect width="364" height="264" rx="18" fill="url(#water54)"/>
+<path d="M16 0H52L153 134ZM57 0H68L152 83Z" fill="#e1ffd6" opacity=".055"/>
+<path d="M0 242Q77 225 186 247T364 242V264H0Z" fill="#163742"/>
+<g fill="none" stroke-width="1.5" stroke="#98d6cb" marker-end="url(#arrow54)">
+<path d="M147 58H216"/><path d="M284 110V149"/><path d="M216 190H147"/><path d="M80 149V110" stroke-dasharray="4 4"/>
+</g>
+<g fill="#b5e1dc" font-size="12">
+<text x="49" y="134">minerals</text><text x="182" y="48">growth</text>
+<text x="310" y="134">bites</text><text x="182" y="179">waste</text>
+</g>
+<g transform="translate(80 48)" fill="#8cd797">
+<path d="M0 6Q-37 -6 -20 -28Q0 -21 0 6M3 6Q3 -24 24 -21Q24 -4 3 6"/>
+<path d="M2 6Q-10 -17 2 -34Q14 -17 2 6" fill="#c1f58d"/>
+</g>
+<g transform="translate(284 35)" fill="#ffce77">
+<ellipse rx="5" ry="11" transform="rotate(-33)"/><circle cx="22" cy="4" r="5" fill="#ffacaf"/>
+<circle cx="-22" cy="-7" r="4" fill="#bded83"/><ellipse rx="3" ry="6" transform="translate(-14 10) rotate(43)"/>
+<circle cx="13" cy="-12" r="2" fill="#fdf0be"/>
+</g>
+<g transform="translate(284 173)">
+<path d="M-36 0Q-10 -27 20 -3L37 -15Q32 0 37 13L20 3Q-13 25 -36 0" fill="url(#fish54)"/>
+<path d="M-14 -10L5 -20L11 -7M-11 9L2 17L6 9" fill="#65baab"/>
+<circle cx="-22" cy="-3" r="3" fill="#092833" stroke="#f7fffb"/>
+</g>
+<g transform="translate(80 177)" fill="#e39b75">
+<path d="M-33 6Q-22 -11 -10 -6L3 -17L15 -6L31 5Z" opacity=".65"/>
+<circle cx="-18" cy="-16" r="3"/><circle cx="18" cy="-14" r="2"/><circle cx="0" cy="-23" r="2"/>
+</g>
+<g font-size="14" fill="#def6ed"><text x="80" y="75">Algae &amp; beds</text><text x="284" y="75">Food</text><text x="284" y="209">Swimmers</text><text x="80" y="209">Debris &amp; silt</text></g>
+<g font-size="18" fill="#fff" id="totals54"><text id="producer54" x="80" y="97"></text><text id="food54" x="284" y="97"></text><text id="fishEnergy54" x="284" y="231"></text><text id="remains54" x="80" y="231"></text></g>
+</svg>
+</div>
+<p id="origin54"></p>
+<div id="books54" hidden>
+<div class="row"><h3>Energy balance</h3><span id="balance54"></span></div>
+<div id="summary54"></div>
+<details id="ledger54"><summary>Check the accounts</summary>
+<table><tbody id="accounts54"></tbody></table>
+<p>Sunlight adds chemical energy. Respiration and decomposition release heat. Fish and water carry energy through the passages. Dissolved minerals can be reused after the energy is gone.</p>
+<p id="recycled54"></p>
+</details>
+</div>
+<div class="row"><button id="start54" class="primary">Set up a living sea →</button><button id="prior53">Compare lifetimes →</button></div>
+<p id="how54"></p>
+<section id="trial54" hidden>
+<h3>Did both populations last 100 days?</h3>
+<p>Tap a diet to compare the same archived sea. The count shows how many seas kept both roles at every tick. Median life is in ticks.</p>
+<table id="compare54"><thead><tr><th>Diet</th><th>Both roles</th><th>Median life</th></tr></thead><tbody id="scores54"></tbody></table>
+<p id="answer54"></p>
+<p id="comparison54"></p>
+<svg id="chart54" viewBox="0 0 356 158" role="img" aria-label="Grazer and hunter counts in the selected sea"></svg>
+<label class="row" for="day54"><b id="date54"></b><span id="graze54"></span><span id="hunt54"></span></label>
+<input type="range" id="day54" min="0" max="40" value="40" aria-label="Census day">
+<p id="pop54"></p>
+<details><summary>How we tested the web</summary>
+<p>All three food webs are experimental. We followed the first twelve seas from the lifespan study for 10,000 ticks each with Long lives on. Each tick we checked both roles across all three basins and compared stored energy with each basin’s ledger. The chart samples every 250 ticks. The accounts above show the last day of each archived sea.</p>
+<p id="precision54"></p>
+<p><a href="web-results.json">Contact feeding ↗</a> · <a href="web-hunt-results.json">Prey only ↗</a> · <a href="web-larger-results.json">Larger meals ↗</a> · <a href="https://github.com/ssullivan/colony/blob/main/THE-LIVING-FOOD-WEB.md">Methods and results ↗</a></p>
+</details>
+</section>
+<p id="load54"></p>
+</div>
 <div id="life53" hidden>
 <p id="intro53">Each of 24 seas started twice with the same 93 grazers and 15 hunters. Long lives gives grazers more protection and more time between broods. Both roles spend less energy on their bodies.</p>
 <div id="curves53" hidden>
@@ -442,7 +521,7 @@
 <table><thead><tr><th>Grazer</th><th>Original</th><th>Long lives</th></tr></thead><tbody id="twins53"></tbody></table>
 <p>Each pair starts with identical genes. After the first changed action, their neighbors, food and descendants can diverge. A plus sign means the grazer was still alive when the study ended. Meals count the start of digestion. Young count direct offspring seen alive at age 180.</p>
 <button id="trySeed53">Use this seed in a new sea →</button>
-<p>Opens setup with Long lives and your other settings. Switch to Original to try the other life history. These charts show the recorded trials. A live browser replay can drift even with the same seed.</p>
+<p>Opens setup with Long lives, the original food supply and your other settings. Switch to Original to try the other life history. These charts show the recorded trials. A live browser replay can drift even with the same seed.</p>
 </details>
 <details id="gate53"><summary>Did the new rules pass?</summary>
 <table><thead><tr><th>Test</th><th>Target</th><th>Measured</th></tr></thead><tbody id="tests53"></tbody></table>
@@ -1758,6 +1837,7 @@
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
+<p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately.</p>
 <p><strong>Selection.</strong> New three-basin seas start with 36 founders per basin. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
@@ -1842,6 +1922,8 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
+<label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
+<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With a mixed diet, hungry hunters can also taste food that reaches their mouths. Prey only disables this. Larger meals lets hunters take 80% of prey energy up to 85 units, with no contact feeding.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
@@ -1859,11 +1941,11 @@
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=35"></script>
+<script src="kelp.js?v=54"></script>
 <script src="places.js?v=37"></script>
-<script src="regions.js?v=40"></script>
+<script src="regions.js?v=54"></script>
 <script src="grounds.js?v=40"></script>
-<script src="sea.js?v=37"></script>
+<script src="sea.js?v=54"></script>
 <script src="body.js?v=38"></script>
 <script src="curiosity.js?v=43"></script>
 <script src="column.js?v=42"></script>
@@ -1890,12 +1972,12 @@
 <script src="tasting.js?v=40"></script>
 <script src="silt.js?v=35"></script>
 <script src="personal.js?v=41"></script>
-<script src="digestion.js?v=41"></script>
+<script src="digestion.js?v=54"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=41"></script>
-<script src="orchards.js?v=40"></script>
+<script src="orchards.js?v=54"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
 <script src="markings.js?v=45"></script>
@@ -1905,12 +1987,13 @@
 <script src="turnover.js?v=50"></script>
 <script src="inquiry.js?v=49"></script>
 <script src="patience.js?v=50"></script>
-<script src="anemones.js?v=50"></script>
+<script src="anemones.js?v=54"></script>
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
-<script src="pond.js?v=53"></script>
-<script src="passage.js?v=53"></script>
+<script src="food-web.js?v=54"></script>
+<script src="pond.js?v=54"></script>
+<script src="passage.js?v=54"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -1937,7 +2020,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=51"></script>
-<script src="deck.js?v=40"></script>
+<script src="deck.js?v=54"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -1972,7 +2055,9 @@
 <script src="safety-trial.js?v=52"></script>
 <script src="safety-ui.js?v=52"></script>
 <script src="longevity.js?v=53"></script>
-<script src="longevity-ui.js?v=53"></script>
-<script src="language-ui.js?v=53"></script>
-<script src="app.js?v=53"></script>
+<script src="longevity-ui.js?v=54"></script>
+<script src="web-report.js?v=54"></script>
+<script src="web-ui.js?v=54"></script>
+<script src="language-ui.js?v=54"></script>
+<script src="app.js?v=54"></script>
 </html>

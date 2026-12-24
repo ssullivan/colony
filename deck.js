@@ -357,9 +357,10 @@ function setupDeck(){
    const f={x:(pos.x+W+40*random(p)-20)%W,y:(pos.y+H+40*random(p)-20)%H,z:pos.z,hand:true,kind:0,expires:p.t+300}
    world.relocate(f,3)
    if(p.ledges)world.ledges.resolve(p.ledges,f,3)
-   p.food.push(f)
+   if(p.web)FoodWeb.hand(p,f)
+   else p.food.push(f)
   }
-  while(p.food.length>300)p.food.splice(p.orchard?p.food.findIndex(f=>f.bud==null):0,1)
+  while(!p.web&&p.food.length>300)p.food.splice(p.orchard?p.food.findIndex(f=>f.bud==null):0,1)
   draw();save()
  }
  new ResizeObserver(()=>draw()).observe(viewport)

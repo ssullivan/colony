@@ -1,4 +1,4 @@
-# Colony · A Longer Life
+# Colony · The Living Food Web
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,16 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Living Food Web · v54
+
+[Trace the food web](https://ssullivan.github.io/colony/#food-web). Pick a sea and a basin to see how sunlight becomes food and where the energy goes after a meal. Scroll down to switch hunter diets and scrub through 100 days of population counts. The dotted red line marks the first time a population disappeared. **Set up a living sea** starts a new experiment with your chosen diet.
+
+Try **longwater-0 → Prey only**. The sea has 32 hunters on day 100. Checking every tick reveals that it lost its last hunter on day 30.36. A grazer can have a hunter offspring, so the final count hides the gap.
+
+Across 12 seas per diet, the energy accounts balanced and the founding grazers’ mean median lifespan stayed within 10% of v53. Both populations lasted continuously in 8 seas with prey only, 7 with contact feeding and 8 with larger meals. **The food web stays optional.** Long lives and the original food draw remain the defaults. The animals gained no new senses.
+
+[Study, raw data and checks](THE-LIVING-FOOD-WEB.md) · [How to compare a pool-raised family with Colony fish](TRAINING-POOL.md)
 
 ## A Longer Life · v53
 

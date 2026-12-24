@@ -64,7 +64,10 @@ const Regions=(()=>{
     schedule(r,p.t)
    }
   }
-  for(let i=p.food.length-1;i>=0;i--)if(p.food[i].bud==null&&p.food[i].expires<=p.t)p.food.splice(i,1)
+  for(let i=p.food.length-1;i>=0;i--)if(p.food[i].bud==null&&p.food[i].expires<=p.t){
+   if(p.web)(typeof module==='undefined'?FoodWeb:require('./food-web')).expire(p,p.food[i])
+   p.food.splice(i,1)
+  }
  }
  function nutrition(p,i,kind){
   return values[p.regions[i].state][(kind+sites[i][5])%3]

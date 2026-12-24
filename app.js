@@ -70,6 +70,8 @@ function configureColumn(mode,fresh=false){
     if(fresh){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
+     const diet=$('webRule54').value
+     if(diet!=='draw')FoodWeb.enable(strait,{flexible:diet==='cycle',larger:diet==='larger'})
     }
     Pain.enable(strait,$('pain38').value)
     Pursuit.enable(strait,$('steer38').value)
@@ -521,9 +523,10 @@ $('water').onclick=e=>{
    if(p.column)f.z=selected?.z??55
    if(p.ledges)world.ledges.resolve(p.ledges,f,3)
    if(p.regions){f.hand=true;f.expires=p.t+300}
-   p.food.push(f)
+   if(p.web)FoodWeb.hand(p,f)
+   else p.food.push(f)
   }
-  while(p.food.length>300)p.food.splice(p.orchard?p.food.findIndex(f=>f.bud==null):0,1)
+  while(!p.web&&p.food.length>300)p.food.splice(p.orchard?p.food.findIndex(f=>f.bud==null):0,1)
  }
  update();render()
 }
@@ -543,6 +546,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
+ $('webNote54').hidden=$('webRule54').value==='draw'
  $('terms53').hidden=$('life38').value!=='long'
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
  $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'
@@ -553,12 +557,14 @@ function options38(){
 $('regime').addEventListener('change',options38)
 $('system21').addEventListener('change',options38)
 $('life38').addEventListener('change',options38)
+$('webRule54').addEventListener('change',options38)
 $('reset').onclick=()=>{
  $('newseed').value=strait?.basins[0].seed??p.seed
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
+ $('webRule54').value=!p.web?'draw':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'

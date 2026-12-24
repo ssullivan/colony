@@ -57,7 +57,7 @@ async function check(browser){
   if(p.pain||currentSystem()!=='v37')return false
   const history=()=>JSON.stringify(strait.basins.map(b=>b.cells.map(c=>[c.id,c.age,c.gut,c.mouth,c.temporal])))
   const old=history()
-  document.querySelector('.lifeLink').click()
+  document.querySelector('.webLink').click()
   document.querySelector('[data-page=body38]').click()
   $('add38').click()
   return history()===old&&currentSystem()==='combined'&&strait.basins.every(b=>b.pain)

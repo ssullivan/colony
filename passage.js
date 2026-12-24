@@ -99,6 +99,10 @@ const Passage=(()=>{
    for(const key of ['oxygen','nutrients','algae','debris']){
     const v=a.sea[key],u=b.sea[key],amount=(v[i]-u[j])*fraction
     v[i]-=amount;u[j]+=amount
+    if(a.web&&(key==='algae'||key==='debris')){
+     const web=(typeof module==='undefined'?FoodWeb:require('./food-web'))
+     web.transfer(a,b,amount*web.unit)
+    }
    }
   }
  }
@@ -120,6 +124,10 @@ const Passage=(()=>{
    const c=src.cells[i]
    if(c.age<1||src.t-c.crossedAt<100||Math.abs(c.z-m.z)>halfDepth||
       (c.x-m.x)**2+(c.y-m.y)**2>(m.radius??radius)**2)continue
+   if(src.web){
+    const web=(typeof module==='undefined'?FoodWeb:require('./food-web'))
+    web.transfer(src,dst,web.animal(c))
+   }
    src.cells.splice(i,1);dst.cells.push(c)
    dst.origins[c.root]??=src.origins[c.root]
    c.x+=exit.x-m.x

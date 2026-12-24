@@ -1,0 +1,168 @@
+'use strict'
+
+// Organic energy is measured in swimmer energy units. Dissolved mineral
+// nutrients can be reused, but carry no usable energy until photosynthesis.
+const FoodWeb=(()=>{
+ const S=typeof module==='undefined'?Sea:require('./sea')
+ const H=typeof module==='undefined'?Habitat:require('./habitat')
+ const D=typeof module==='undefined'?Digestion:require('./digestion')
+ const K=typeof module==='undefined'?Kelp:require('./kelp')
+ const unit=1800,meal=.025,bud=.018,tissue=6,kelpSize=3
+ const sum=xs=>xs.reduce((a,b)=>a+b,0)
+ const price=f=>(f.bud==null?meal:bud)*unit
+ function animal(c){
+  let total=tissue+Math.max(0,c.e)+(c.due?55+tissue:0)
+  for(const q of c.gut.packets)total+=q.organic*(1-q.steps/D.absorption)
+  return total
+ }
+ function inventory(p){
+  const b=p.sea
+  let fish=0,food=0,plants=0
+  for(const c of p.cells)fish+=animal(c)
+  for(const f of p.food)food+=price(f)
+  if(p.grounds)for(const bed of p.grounds.beds)if(bed.reserve)food+=price(bed.reserve)
+  for(const bed of p.orchard.beds)plants+=bed.reserve
+  for(const bed of p.forest.beds)plants+=bed.mass*kelpSize+bed.reserve
+  return {algae:unit*sum(b.algae),plants:unit*plants,food,fish,
+   debris:unit*sum(b.debris),buried:unit*sum(p.silt.cache)}
+ }
+ function audit(p){
+  const {opening,sun,heat,imports,exports}=p.web
+  const pools=inventory(p),stock=sum(Object.values(pools))
+  const expected=opening+sun+imports-exports-heat
+  return {pools,stock,expected,error:stock-expected}
+ }
+ function transfer(a,b,n){
+  if(n<0)return transfer(b,a,-n)
+  a.web.exports+=n;b.web.imports+=n
+ }
+ function pay(p,o,n){
+  const i=S.index(o),a=p.sea.algae
+  if(a[i]<n/unit)return false
+  a[i]-=n/unit
+  return true
+ }
+ function debris(p,o,n,source){
+  if(!n)return
+  p.sea.debris[S.index(o)]+=n/unit
+  p.web[source]+=n
+ }
+ function respire(p,o,n){
+  p.sea.nutrients[S.index(o)]+=n/unit
+  p.web.heat+=n
+ }
+ function expire(p,f){debris(p,f,price(f),'expired')}
+ function portion(prey,larger=false){
+  if(larger)return Math.min(85,.80*animal(prey))
+  return Math.min(58,17+prey.e*.63,.94*animal(prey))
+ }
+ function carcass(p,c,taken=0){
+  debris(p,c,animal(c)-taken,'carcasses')
+  p.web.deaths++
+ }
+ // A packet carries both gross energy and a signed physiological effect.
+ // Unusable material emerges at the swimmer's position during absorption.
+ function digest(p,c,q){
+  const usable=Math.max(0,q.value)
+  debris(p,c,(q.organic-usable)/D.absorption,'waste')
+  if(q.value<0)c.toxin-=q.value/D.absorption
+ }
+ function spend(p,c,before){
+  // No unbacked energy debt on the last stroke. Costs include damage
+  // from toxins absorbed this tick, and exclude food paid by anemones.
+  const cost=before+c.intakeWeb-c.e+c.toxin+Math.min(0,c.e)
+  if(cost< -1e-8)throw Error('Unfunded swimmer gain')
+  const used=Math.max(0,cost)
+  debris(p,c,used*.08,'waste')
+  respire(p,c,used*.92)
+  c.intakeWeb=c.toxin=0
+ }
+ function enable(w,{flexible=true,larger=false}={}){
+  if(w.basins.some(p=>p.t||p.web||!p.orchard||!p.silt||!p.digestion))throw Error('Start the food web in a fresh Combined sea')
+  for(const p of w.basins){
+   // The opening plankton must be affordable too, including vent particles.
+   p.food=p.food.filter(f=>pay(p,f,price(f)))
+   const phase=S.cells.map((_,i)=>((Math.imul(i,2654435761)^p.sea.state)>>>0)/4294967296)
+   p.web={opening:sum(Object.values(inventory(p))),sun:0,heat:0,imports:0,exports:0,
+    expired:0,carcasses:0,waste:0,deaths:0,spawned:0,phase,serial:0,
+    flexible,larger,incidental:0,initial:p.cells.length}
+  }
+  return w
+ }
+ // Conservative transport. Move each flux out of the donor and into the
+ // recipient, including at seams, blocked faces and the sea floor.
+ function transport(p,a,sink,rise,diff){
+  const out=a.slice()
+  for(let i=0;i<S.N;i++){
+   const cell=S.cells[i],q=a[i]
+   if(cell.solid||!q)continue
+   const [l,r,t,h,up,down]=cell.edges
+   const current=H.stream(p,cell.z)
+   const u=p.currents?(cell.u+current.x)*S.interval/60:0
+   const v=p.currents?(cell.v+current.y)*S.interval/60:0
+   const x=.012*q,y=diff*q
+   out[i]-=4*x+2*y+q*(sink+rise+Math.abs(u)+Math.abs(v))
+   out[l]+=x;out[r]+=x;out[t]+=x;out[h]+=x
+   out[up]+=y+rise*q;out[down]+=y+sink*q
+   out[u<0?l:r]+=Math.abs(u)*q;out[v<0?t:h]+=Math.abs(v)*q
+  }
+  return out
+ }
+ function cycle(p){
+  const b=p.sea,w=p.web
+  const A=b.algae=transport(p,b.algae,.014,0,.035)
+  const F=b.nutrients=transport(p,b.nutrients,0,.055,.035)
+  const B=b.debris=transport(p,b.debris,.12,0,.018)
+  const O=b.oxygen=transport(p,b.oxygen,0,0,.02)
+  let growth=0,loss=0
+  for(let i=0;i<S.N;i++){
+   const {solid,z}=S.cells[i]
+   if(solid)continue
+   const light=p.weather.light*Math.exp(-z/105)*b.transmission[i]
+   const a=A[i],nutrient=F[i]
+   const g=Math.min(nutrient,.32*light*nutrient/(.18+nutrient)*a*Math.max(0,1-a))
+   const shed=a*(.018+.018*(1-light)),decay=B[i]*.085
+   A[i]+=g-shed;F[i]+=decay-g;B[i]+=shed-decay
+   growth+=g;loss+=decay
+   const base=Math.max(0,1-z/155)
+   O[i]=Math.max(0,Math.min(1,O[i]+(base-O[i])*(i<S.S?.28:.045)+.72*g-1.27*decay-.017*a-b.demand[i]))
+   b.demand[i]=0
+  }
+  w.sun+=unit*growth;w.heat+=unit*loss
+  K.cycle(p,{index:S.index,cells:S.cells})
+ }
+ // Replace the global random draw with local budding. Each voxel has
+ // its own phase. High biomass reaches a release sooner. Blocked buds
+ // stay in the algae and cannot bank a burst of future food.
+ function bloom(p,factor,prepare){
+  const w=p.web,b=p.sea
+  let room=280-(p.grounds?.pending||0)
+  for(const f of p.food)if(f.bud==null)room--
+  // A full basin may have only one vacancy. Rotate the first chance
+  // through all 144 cells in this tick's group, rather than always
+  // filling from the surface down. Both strides are coprime with 144.
+  const slots=S.N/S.interval,start=Math.floor(p.t/S.interval)*53
+  for(let j=0;j<slots;j++){
+   const i=p.t%S.interval+((start+j*37)%slots)*S.interval
+   const a=b.algae[i]
+   if(a<meal)continue
+   w.phase[i]=Math.min(1,w.phase[i]+.052*Math.sqrt(a)*factor*p.supply/100)
+   if(w.phase[i]<1||room<=0||!p.supply)continue
+   const o=S.cells[i],serial=++w.serial
+   const f={x:o.x+50*((serial*.618033989)%1-.5),y:o.y+50*((serial*.414213562)%1-.5),
+    z:o.z+22*((serial*.732050808)%1-.5),kind:(i+serial)%3,expires:p.t+245}
+   if(!H.clear(f,3))continue
+   if(p.ledges)H.ledges.resolve(p.ledges,f,3)
+   if(S.index(f)!==i||!pay(p,f,price(f)))continue
+   w.phase[i]=0;w.spawned++;b.harvest++;room--
+   p.food.push(f);prepare(p,f)
+  }
+ }
+ function hand(p,f){
+  if(p.food.length>=300||!pay(p,f,price(f)))return false
+  p.food.push(f);return true
+ }
+ return {unit,tissue,kelpSize,enable,pay,price,animal,inventory,audit,transfer,expire,carcass,portion,
+  respire,debris,digest,spend,cycle,bloom,hand}
+})()
+if(typeof module!=='undefined')module.exports=FoodWeb

@@ -42,16 +42,18 @@ const Orchards=(()=>{
    p.food.splice(j,1)
    sys.beds[f.orchard].shed++
    const i=S.index(f)
-   p.sea.debris[i]=Math.min(3,p.sea.debris[i]+cost)
+   if(p.web)(typeof module==='undefined'?FoodWeb:require('./food-web')).expire(p,f)
+   else p.sea.debris[i]=Math.min(3,p.sea.debris[i]+cost)
   }
   for(const [id,b] of sys.beds.entries()){
    const age=(p.t-b.first+b.period)%b.period
-   // Draw dissolved nutrients only up to the store's capacity.
+   // Filter algae in the living web. Earlier worlds draw dissolved nutrients.
    const j=S.index(b),water=p.sea
-   const uptake=Math.max(0,Math.min(4*cost-b.reserve,water.nutrients[j],.00078*p.supply/100))
-   b.reserve+=uptake;water.nutrients[j]-=uptake
+   const source=p.web?water.algae:water.nutrients
+   const uptake=Math.max(0,Math.min(4*cost-b.reserve,source[j],.00078*p.supply/100))
+   b.reserve+=uptake;source[j]-=uptake
    if(!age){
-    const n=Math.min(4,Math.floor((b.reserve+1e-10)/cost))
+    const n=Math.min(4,Math.floor((b.reserve+(p.web?0:1e-10))/cost))
     for(let k=0;k<n;k++){
      const a=2.4*(k+1)+id
      p.food.push({x:b.x+6*Math.sin(a),y:b.y+(k-1.5)*12,z:b.z+5*Math.cos(a),

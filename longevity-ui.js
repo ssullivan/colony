@@ -134,7 +134,7 @@ const LongevityView=(()=>{
    $('languageLab').close();$('reset').click()
    if(seed)$('newseed').value=seed
    $('regime').value='column';$('regime').dispatchEvent(new Event('change'))
-   $('system21').value='combined';$('life38').value='long';options38()
+   $('system21').value='combined';$('life38').value='long';$('webRule54').value='draw';options38()
    $('life38').focus()
   }
  }

@@ -176,7 +176,10 @@ const Anemones=(()=>{
     else c.e-=10
     P.strike(c,dx,dy,dz||(!dx&&!dy?1:0),tap?Q.force:2.3)
     m.stings++;sys.stings++
-   }else if(!tap)c.e+=10
+   }else if(!tap&&(!p.web||(typeof module==='undefined'?FoodWeb:require('./food-web')).pay(p,o,10))){
+    c.e+=10
+    if(p.web)c.intakeWeb+=10
+   }
    let lesson=null
    if(p.memory&&p.forecast&&p.reinforce&&!p.frozen&&!a.integration.next.asleep&&p.pain.mode==='local'){
     const delta=before.map((v,j)=>Math.max(0,c.pain.levels[j]-v))

@@ -63,6 +63,12 @@ const Sea=(()=>{
  function tick(p){
   const b=p.sea
   if((p.t-b.since)%interval)return
+  if(p.web){
+   (typeof module==='undefined'?FoodWeb:require('./food-web')).cycle(p)
+   shade(b)
+   if((p.t-b.since)%48===0)record(p)
+   return
+  }
   const {algae:A,nutrients:F,debris:D,oxygen:O}=b
   const algae=A.slice(),nutrients=F.slice(),debris=D.slice(),oxygen=O.slice()
   const phase=b.phase+p.t*Math.PI/1300

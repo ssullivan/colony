@@ -12,6 +12,7 @@ const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const foodWeb=typeof module==='undefined'?(typeof FoodWeb==='undefined'?null:FoodWeb):require('./food-web')
 const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
 const bodySense=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
 const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
@@ -434,6 +435,12 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  }
  if(p.language)language.encode(p,c,action,reception)
  if(action.integration?.next.asleep)integrated.rest(action)
+ else if(p.web?.flexible&&hunting&&!victim&&!c.digest&&!full&&c.body.hunger>.65){
+  // Hungry hunters may take food already within mouth range, after
+  // steering. Keep the existing tasting, rejection and digestion rules.
+  action.meal=observe(c,p.food,16,[],0,2,null,p.field,null,null,false,memory,p,null,null,fan,p.ledges)
+  if(fan?.mouthPrior!=null)action.mouthPrior=fan.mouthPrior
+ }
  return action
 }
 
@@ -469,6 +476,12 @@ function calibrate(c){
  Object.assign(exp.motion,{turn:.055+.38*c.g[2],speed:1.25+3*c.g[0],steps:6})
 }
 
+function seasonParticle(p,food){
+ if(p.relearning)relearning.condition(p,food)
+ if(p.tasting)tasting.coat(p,food)
+ if(p.grounds)grounds.intercept(p,food)
+}
+
 function step(p){
  if(!p.cells.length&&!p.basin)return
  p.t++
@@ -494,15 +507,14 @@ function step(p){
  const socialActions=p.social?new Map():null
  const launches=[],deposits=[],attacks=[],alerts=[],learning=new Map()
  const rate=(p.column?2.35:p.regions?1.55:.83)*p.supply/100*factor
- for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
+ if(p.web)foodWeb.bloom(p,factor,seasonParticle)
+ else for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--){
   if(p.regions){
    const food=regions.spawn(p,changing.draw)
    if(p.column)column.place(p,food)
    if(p.sea)sea.place(p,food)
    if(p.ledges&&food)world.ledges.resolve(p.ledges,food,3)
-   if(p.relearning)relearning.condition(p,food)
-   if(p.tasting)tasting.coat(p,food)
-   if(p.grounds)grounds.intercept(p,food)
+   seasonParticle(p,food)
   }
   else sprout(p,p.seasons?patch:0)
  }
@@ -511,6 +523,7 @@ function step(p){
   if(p.regions&&!p.navigation)regions.arrive(p,c)
   if(p.assay)p.assay.ticks++
   if(p.plumes)plumes.breathe(p,c)
+  if(p.web)c.intakeWeb=c.toxin=0
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
@@ -542,6 +555,7 @@ function step(p){
   if(p.tasting)tasting.contact(p,c,action)
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
+   if(p.web&&p.predation&&c.hunter)p.web.incidental++
    const gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
    if(f.ground!=null)grounds.harvest(p,c,f)
    if(f.orchard!=null)orchards.harvest(p,c,f)
@@ -553,7 +567,10 @@ function step(p){
     if(event){event.eater=c.id;event.eatenAt=p.t}
    }
    if(f.mineral&&p.assay)p.assay.intake+=gain
-   if(p.digestion)digestion.swallow(p,c,action,f.mineral?3:f.kind,gain)
+   if(p.digestion){
+    digestion.swallow(p,c,action,f.mineral?3:f.kind,gain)
+    if(p.web)c.gut.packets.at(-1).organic=foodWeb.price(f)
+   }
    else{
     c.e+=gain
     if(p.social)action.intake=gain
@@ -592,9 +609,11 @@ function step(p){
    if(c.body)action.discomfort=Math.max(c.body.distress,c.gut?.nausea??0,action.hurt?.severity??0)
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
+  if(p.web)foodWeb.spend(p,c,energy)
   if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
    if(p.curiosity)p.curiosity.missed+=c.curiosity.pending.length
    if(p.personal)personalModel.lost(p,c)
+   if(p.web)foodWeb.carcass(p,c)
    action.dead=true
    p.cells.splice(i,1)
    continue
@@ -606,6 +625,7 @@ function step(p){
    if(!c.due&&c.age>=(recovering?recovering.ripe??270:changing.maturity)&&c.e>=(recovering?recovering.need??145:118)&&
       (!recovering||p.t>=(c.nextBrood??0))){
     c.e-=63
+    if(p.web)foodWeb.respire(p,c,8-foodWeb.tissue)
     c.due=p.t+changing.gestation
    }
    if(!c.due||p.t<c.due)continue
@@ -694,8 +714,12 @@ function step(p){
   if(p.personal)personalModel.lost(p,prey)
   // In the column even a hungry swimmer has body mass. A kill supplies
   // tissue plus some stored energy, with a hard limit per meal.
-  const gain=p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
-  if(p.digestion)digestion.swallow(p,hunter,socialActions.get(hunter),4,gain)
+  const gain=p.web?foodWeb.portion(prey,p.web.larger):p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
+  if(p.web)foodWeb.carcass(p,prey,gain)
+  if(p.digestion){
+   digestion.swallow(p,hunter,socialActions.get(hunter),4,gain)
+   if(p.web)hunter.gut.packets.at(-1).organic=gain
+  }
   else{
    hunter.e+=gain
    if(p.social)socialActions.get(hunter).intake=gain

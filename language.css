@@ -830,4 +830,33 @@
 #counts53 b{color:#9ae7c8;font:normal clamp(17px,3vw,24px) Georgia;display:block;margin-top:5px}
 @media(max-width:380px){#counts53 span{font-size:12px}}
 #newpond #system21,#newpond #settings38 select{min-width:0;max-width:68%;padding:5px 6px;border-radius:8px;border:1px solid #b7cdc2;background:#fff;color:#123735}
-#newpond #terms53{font:13px/1.45 Arial;color:#315056;margin:9px 0 0}
+#newpond #terms53,#newpond #webNote54{font:13px/1.45 Arial;color:#315056;margin:9px 0 0}
+
+#web54 .row{gap:7px;margin:10px 0}
+#web54 svg{display:block;width:100%;max-width:510px;margin:15px auto 8px;text-anchor:middle;font-family:Arial;font-variant-numeric:tabular-nums}
+#web54 #totals54{font-family:Georgia,serif}
+#web54 #balance54{font:13px Arial;color:#b8fcdd}
+#web54 #books54,#trial54{margin:15px 0;padding:8px 16px;background:#071e2a;border:1px solid #345864;border-radius:17px}
+#web54 #books54 h3{margin:5px 0}
+#summary54{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#summary54 span{font:13px/1.6 Arial;text-align:center;background:#11313e;border-radius:10px;padding:8px 0;color:#b7d8db}
+#summary54 b{display:block;font:normal clamp(15px,3vw,23px) Georgia;color:#ebfff2}
+#web54 table{width:100%;border-collapse:collapse;font:14px Arial;color:#cff1e6}
+#web54 td{padding:9px 0;border-bottom:1px solid #295466}
+#web54 td+td{text-align:right;font-variant-numeric:tabular-nums}
+#web54 #day54{width:100%;accent-color:#8ff1c0;cursor:pointer;margin:0}
+#web54 #graze54{color:#8ff1c0}
+#web54 #hunt54{color:#ffb98c}
+@media(max-width:460px){
+ #languageLab #web54 :is(button,select){padding:9px 10px}
+ #web54 #books54,#web54 #trial54{padding:6px 10px}
+ #web54 label{font-size:12px}
+}
+
+#web54 #compare54 th{font-weight:normal;text-align:right;color:#aad0ce}
+#web54 #compare54 th:first-child{text-align:left}
+#languageLab #compare54 button{padding:7px 10px;font-size:13px}
+@media(max-width:380px){
+ #web54 #compare54{font-size:12px}
+ #languageLab #compare54 button{font-size:12px;padding:7px}
+}

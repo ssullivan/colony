@@ -186,6 +186,7 @@ const Digestion=(()=>{
     onset+=packet.value;arrivals.push(packet.age)
     sys.lag+=packet.age
    }
+   if(p.web)(typeof module==='undefined'?FoodWeb:require('./food-web')).digest(p,c,packet)
    release+=packet.value/absorption
    if(++packet.steps===absorption)g.packets.splice(i,1)
   }
