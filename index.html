@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Neural ecology</title>
-<link rel="stylesheet" href="style.css?v=10">
+<title>Colony · The Changing World</title>
+<link rel="stylesheet" href="style.css?v=11">
 <main>
 <header>
-<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>Neural ecology</small></div>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg><h1>Colony</h1><small>The Changing World</small></div>
 <div class="row"><button class="primary" id="openLab">Brain lab</button><button id="help">Field guide</button></div>
 </header>
 <article>
@@ -22,6 +22,12 @@
 <div id="speeds"><button aria-pressed="true">1×</button><button>4×</button><button>16×</button></div>
 <button id="reset">↻ &nbsp; Restart</button>
 </nav>
+<div id="climate">
+<div class="row"><h2>The changing world</h2><button id="openWorlds" class="primary">Compare worlds ↗</button></div>
+<div class="row" id="weather"><span id="light"></span><span id="tide"></span><span id="expecting"></span></div>
+<div class="row" id="menu"></div>
+<p id="oldWorld" hidden>Your saved pond uses the original habitat. <button id="adopt">Enable the changing world</button></p>
+</div>
 <div id="lineages">
 <div class="row"><h2>Brain evolution</h2><button id="findDeep">Inspect deep brain ↗</button></div>
 <div class="row" id="counts"><span id="classicCount"></span><span id="deepCount"></span></div>
@@ -89,7 +95,7 @@
 <div id="neural" hidden>
 <div class="row"><h2 id="identity"></h2>
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
-<p id="bio"></p><p id="role" hidden></p>
+<p id="bio"></p><p id="life"></p><p id="role" hidden></p>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
 <canvas id="network" width="720" height="672" aria-label="Activity in twelve sensors, five recurrent neurons and five outputs"></canvas>
 <div class="legend"><i class="pos"></i> Positive <i class="neg"></i> Negative</div>
@@ -127,6 +133,24 @@
 </div>
 <footer><span>Seed &nbsp; <b id="seed"></b></span><span id="status"></span></footer>
 </main>
+<dialog id="worlds" aria-labelledby="worldTitle">
+<form method="dialog"><button class="x" aria-label="Close worlds">×</button></form>
+<h2 id="worldTitle">Compare worlds</h2>
+<p>Five ponds start with the same 27 pairs of twins. Each pair shares a body, position and classic brain. One twin also has a deep network. Your pond stays paused.</p>
+<div class="settings">
+<label>Seed <input id="trialSeed" maxlength="30"></label>
+<label>Days <select id="trialDays"><option>5</option><option selected>15</option><option>40</option><option>80</option></select></label>
+<label>Seeds <select id="trialCount"><option>1</option><option>3</option><option>5</option></select></label>
+<label>Brain cost <select id="trialCost"><option value="1">1×</option><option value="0">Off</option></select></label>
+<button id="runWorlds" class="primary">Run comparison</button>
+</div>
+<div class="legend"><i class="pos"></i>Classic<i style="background:#9166ac"></i>Deep</div>
+<div id="worldTable">
+<div class="worldRow headings"><div>World</div><div>Population share</div><span>Living</span><span>Births</span><span>Founders</span><span>Intake</span><span>Links</span></div>
+<div id="worldRows"></div></div>
+<p id="worldStatus" role="status">Choose a seed and run all five worlds together.</p>
+<p class="fine">Each row shows the current run. Founders counts survivors of the original 27 per group. Intake is net food energy per swimmer-day. Links averages inherited connections and biases per living brain. The summary pools final populations across seeds. Closing stops the comparison.</p>
+</dialog>
 <dialog id="race" aria-labelledby="raceTitle">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2 id="raceTitle">Foraging replay</h2>
@@ -203,7 +227,7 @@
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
-<p><strong>Neural ecology.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
+<p><strong>The Changing World.</strong> Switch off Attention, Forecast and Reward to restore the inherited controller. New ponds start with all three active. Existing ponds keep the previous behavior until you enable them.</p>
 <p><strong>Attention.</strong> Up to four visible food or prey contacts share the green lines. Thicker lines indicate more weight. Proximity, heading, hunger and recurrent activity affect the blend.</p>
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
 <p><strong>Reward.</strong> The classic controller scores the inherited command and five alternatives by their progress toward a target. A deep controller also learns from energy changes and future returns. It remembers results for eight directions. The network diagram shows inherited commands. The bars show the final action. Experience stays with the swimmer until death, even if a switch is temporarily off.</p>
@@ -214,7 +238,7 @@
 <p><strong>Language.</strong> Brains can release three chemicals that drift, diffuse and fade. A, B and C have no preset meanings. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
-<p><strong>Selection.</strong> The 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. At 118 energy a swimmer can split. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. Swimmers die of hunger or at 13 days.</p>
+<p><strong>Selection.</strong> The 54 founders start with random brains. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
 <p>Older ponds keep their residents, inherited weights and history. To try adaptive control on an existing pond, turn on Attention, Forecast and Reward under the water.</p>
@@ -226,21 +250,25 @@
 <p>This replaces the current population and history. Repeat the seed to start with the same founders and food.</p>
 <label for="newseed">Seed</label>
 <div class="row"><input id="newseed" required maxlength="30" pattern=".*\S.*"><button type="button" id="shuffle">Random</button></div>
+<label class="startOption">World <select id="regime"></select></label>
 <label class="startOption">Founder brains <select id="founders"><option value="mixed">Mixed</option><option value="classic">Classic v6</option><option value="deep">Deep</option></select></label>
 <label class="startOption"><input id="hold" type="checkbox"> Start paused so I can set up an experiment</label>
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="habitat.js?v=10"></script>
-<script src="cortex.js?v=10"></script>
-<script src="plasticity.js?v=10"></script>
-<script src="cognition.js?v=10"></script>
-<script src="pond.js?v=10"></script>
-<script src="neural.js?v=10"></script>
-<script src="water.js?v=10"></script>
-<script src="trials.js?v=10"></script>
-<script src="brain-lab.js?v=10"></script>
-<script src="research.js?v=10"></script>
-<script src="scope.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="habitat.js?v=11"></script>
+<script src="cortex.js?v=11"></script>
+<script src="plasticity.js?v=11"></script>
+<script src="cognition.js?v=11"></script>
+<script src="changing.js?v=11"></script>
+<script src="pond.js?v=11"></script>
+<script src="neural.js?v=11"></script>
+<script src="water.js?v=11"></script>
+<script src="trials.js?v=11"></script>
+<script src="brain-lab.js?v=11"></script>
+<script src="research.js?v=11"></script>
+<script src="scope.js?v=11"></script>
+<script src="ecosystems.js?v=11"></script>
+<script src="worlds.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </html>

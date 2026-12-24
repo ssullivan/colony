@@ -4,6 +4,30 @@
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
+## The Changing World · v11
+
+Restart offers five worlds and the original habitat. Existing saves retain their rules until you choose **Enable the changing world**. New ponds combine three pressures.
+
+- **Nightfall** reduces vision to 20% every four days, with a minimum contact range of 12. Chemical sensing and whiskers keep working.
+- **Shifting diet** gives green plankton 22 energy. Amber and pearl exchange values of +38 and −6 every five days. Both architectures can learn aversions with Reward enabled. Tastes fade over 240 ticks and influence attention. A collision still consumes the food.
+- **Tidal blooms** concentrate new food for 80 ticks every four days. A half-day flash at the site precedes a half-day gap. Grazers with empty food receptors receive a weak bearing during the flash. They get no countdown. Deep policies use a discount of 0.985 and a decaying policy gradient trace in all five new worlds.
+
+Young swimmers need 180 ticks to mature. Conception at 118 energy costs eight plus a reserve of 55. Delivery takes 75 ticks and depends on the parent's survival. A gold arc tracks progress. Elders pay an extra 0.05 per tick from day 40 and die by day 60.
+
+**Compare worlds** pauses the live pond. Five isolated worlds share 27 founder pairs, a separate food generator and the same seasons. Each pair shares a body, initial position, energy and classic controller. Alternate pairs swap feeding order. Clear water is the long-life control. Repeat seeds append `-1`, `-2` and so on. The browser uses workers over HTTP and time slices locally.
+
+Run `node changing.cjs` for regression checks. Run `node survey.cjs delta 15 3 1` for 15 days across three seeds, or replace the last argument with 0 to remove neural cost. Columns after day show classic and deep living population, births, surviving founders and intake per swimmer-day separated by slashes. The isolated simulations skip inherited test swims, which have no effect on selection.
+
+| v11 deep share at day 15, pooled over three seeds | 1× cost | Cost off |
+|---|---:|---:|
+| Clear water | 43% | 50% |
+| Nightfall | 44% | 51% |
+| Shifting diet | 49% | 51% |
+| Tidal blooms | 53% | 54% |
+| Changing world | 42% | 49% |
+
+These are small, exploratory runs. Tidal blooms gave the highest pooled deep share here. The combined environment offered no consistent advantage. Reproductive success varies by seed.
+
 ## Neural lab · v10
 
 New ponds start with 27 classic v6 and 27 deep swimmers. **Restart** lets you choose classic, deep or mixed founders. Older ponds keep their current controllers. **Try mixed pond** adds a deep pathway to alternating residents and establishes a new score baseline. It preserves food, age, energy and existing network weights.
@@ -107,7 +131,7 @@ A chemical may change a swimmer's motor response. That alone doesn't establish t
 - Rocks block bodies, food and sight. Three whiskers measure wall proximity to the left, straight ahead and to the right. They turn gold when they hit rock. Dashed lines show food and peer contacts. All senses wrap with the pond.
 - Arrows show local current. Swimmers, food and chemicals drift with it. Current inside the two caves is 12% as strong as it would be in open water.
 - Dotted circles mark renewable patches. The brightest one receives extra food. Every ten days the focus shifts. Growth ranges from 55% in winter to 145% in summer, multiplied by the food slider. Turning seasons off fixes growth at 100% and favors the first patch.
-- One day lasts 100 ticks, or five seconds at 1×. At 118 energy, a swimmer pays eight and divides the rest with a child. Swimmers die of hunger or at 13 days.
+- One day lasts 100 ticks, or five seconds at 1×. In the original habitat, at 118 energy, a swimmer pays eight and divides the rest with a child. Swimmers die of hunger or at 13 days.
 
 ## Language · v4
 

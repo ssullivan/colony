@@ -172,3 +172,24 @@ form .row{margin-top:18px}
 #brainHistory{padding-top:15px}
 #brainHistory .legend{gap:10px}
 #scope .settings{gap:10px}
+
+#climate{border-top:1px solid #cad1c5;margin-top:18px;padding-top:16px}
+#climate .row{flex-wrap:wrap}
+#climate button{font-size:14px;padding:8px 12px}
+#weather,#menu{margin-top:14px;font-size:14px}
+#menu{background:#e7ecdc;padding:12px 14px;border-radius:10px}
+.food0{color:#396436}.food1{color:#915113}.food2{color:#943b71}
+#worlds{width:min(94%,960px)}
+#trialSeed,#regime{max-width:132px;padding:7px;border:1px solid #b6c8bb;border-radius:8px;background:transparent;color:inherit;font:14px Arial}
+#regime{max-width:180px}
+#worldTable{overflow:auto}
+.worldRow{display:grid;grid-template-columns:1.4fr 1.45fr repeat(5,1fr);min-width:760px;align-items:center;gap:8px;padding:15px 0;border-bottom:1px solid #d4dbcd;font-size:14px}
+.worldRow span{text-align:right;font:13px monospace}
+.worldRow span b{color:#714795}
+.worldRow small{display:block;margin-top:4px;font-size:10px}
+.headings{color:#536e60}
+.ratio{background:#388271;height:10px;overflow:hidden;border-radius:8px;opacity:0}
+.ratio div{background:#9166ac;height:100%;float:right}
+#worldStatus{font-weight:bold;color:#194e40}
+#oldWorld{margin-top:12px}
+@media(max-width:600px){#climate h2{font-size:20px}#climate button{font-size:12px;padding:7px}#weather,#menu{font-size:12px}#worlds{padding:18px}.brand small{display:none}}

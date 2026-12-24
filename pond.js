@@ -5,13 +5,14 @@ const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
 const cortex=typeof module==='undefined'?Cortex:require('./cortex.js')
 const plastic=typeof module==='undefined'?Plasticity:require('./plasticity.js')
+const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const INPUTS=['Food L','Ahead','Food R','Peer L','Peer R','Hunger','Wall L','Wall','Wall R','A','B','C']
 const HIDDEN=5, OUTPUTS=['Turn','Thrust','Emit A','Emit B','Emit C']
 const MOTOR_OFFSET=(INPUTS.length+1)*HIDDEN
 const RECURRENT=MOTOR_OFFSET+(HIDDEN+1)*OUTPUTS.length
 const WEIGHTS=RECURRENT+HIDDEN*HIDDEN
 
-function pond(seed,adaptive=false,architecture="classic"){
+function pond(seed,adaptive=false,architecture="classic",regime=null){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
  const p={seed,state,t:0,supply:100,food:[],cells:[],births:0,history:[]}
@@ -24,6 +25,7 @@ function pond(seed,adaptive=false,architecture="classic"){
  }
  initializeBrains(p)
  if(architecture!=="classic")introduce(p,architecture)
+ if(regime)changing.enable(p,regime)
  record(p)
  p.start=p.history[0]
  return p
@@ -36,14 +38,19 @@ function random(p){
 
 function sprout(p,patch=0){
  if(p.food.length>=220)return
- let x=random(p)*W,y=random(p)*H
- if(random(p)<.63){
-  const center=world.patches[random(p)<.55?patch:Math.floor(random(p)*4)]
-  const angle=x/W*TAU,r=66*Math.sqrt(y/H)
+ const draw=p.regime?changing.draw:random
+ let x=draw(p)*W,y=draw(p)*H
+ const clustered=draw(p)<.63
+ // Always consume the same site draws across treatments.
+ const index=clustered||p.regime?(draw(p)<.55?patch:Math.floor(draw(p)*4)):0
+ if(clustered||p.weather?.bloom){
+  const center=world.patches[p.weather?.bloom?p.weather.patch:index]
+  const angle=x/W*TAU,r=(p.weather?.bloom?42:66)*Math.sqrt(y/H)
   x=center[0]+Math.cos(angle)*r
   y=center[1]+Math.sin(angle)*r
  }
  const f={x,y}
+ if(p.regime)changing.mark(p,f)
  world.relocate(f,3)
  p.food.push(f)
 }
@@ -181,7 +188,7 @@ function edible(c,victim){
 
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet){
  let nearest=-1, best=range*range, x=0, y=0
  for(let k=0;k<objects.length;k++){
   const obj=objects[k]
@@ -189,11 +196,13 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), d=dx*dx+dy*dy
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
   if(d>=limit||(filter&&!filter(c,obj))||(terrain&&world.blocked(c,dx,dy,d)))continue
+  const taste=diet?changing.taste(c,obj,diet.t):0
+  if(d>=100&&taste<-.35)continue
   if(d<best){nearest=k;best=d;x=dx;y=dy}
   if(attention){
    let j=targets.length
    while(j>0&&targets[j-1].d>d)j--
-   targets.splice(j,0,{x:dx,y:dy,d})
+   targets.splice(j,0,{x:dx,y:dy,d,taste})
    if(targets.length>4)targets.pop()
   }
  }
@@ -236,7 +245,7 @@ function isHunter(_,other){return other.hunter}
 
 function decide(p,c,contacts){
  const hunting=p.predation&&c.hunter
- const range=32+128*c.g[1]
+ const range=changing.range(p,c)
  const inputs=[0,0,0,0,0,Math.max(0,1-c.e/118),0,0,0,0,0,0]
  const targets=p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
@@ -244,7 +253,11 @@ function decide(p,c,contacts){
  if(hunting){
   const index=observe(c,p.cells,range,inputs,0,2,contacts,p.field,edible,targets,p.attention,memory)
   if(index>=0&&!c.digest)victim=p.cells[index]
- }else meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory)
+ }else{
+  meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,null,targets,p.attention,memory,
+   p.reinforce&&p.weather?.diet?p:null)
+  if(p.weather?.flash&&!inputs[0]&&!inputs[2])changing.cue(p,c,range,inputs,targets,contacts)
+ }
  // In the experiment the peer receptors distinguish nearby hunters.
  const danger=p.predation&&p.evade!==false&&!hunting&&(p.forecast||p.reinforce)&&!sheltered(c)?[]:null
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger)
@@ -287,12 +300,13 @@ function move(c,action,p){
 function step(p){
  if(!p.cells.length)return
  p.t++
+ if(p.regime)p.weather=changing.conditions(p)
  const {factor,patch}=world.climate(p)
  if(p.currents)for(const f of p.food)world.drift(p,f,3)
  if(p.t%4===0)world.mix(p)
  const deposits=[],attacks=[],learning=new Map()
  const rate=.83*p.supply/100*factor
- for(let j=Math.floor(rate+random(p));j>0;j--)sprout(p,p.seasons?patch:0)
+ for(let j=Math.floor(rate+(p.regime?changing.draw(p):random(p)));j>0;j--)sprout(p,p.seasons?patch:0)
  for(let i=p.cells.length-1;i>=0;i--){
   const c=p.cells[i], [motor,sense,agility]=c.g
   const action=decide(p,c)
@@ -300,8 +314,10 @@ function step(p){
   if(action.victim)attacks.push([c,action.victim])
   if(c.digest)c.digest--
   if(action.meal>=0){
-   p.food.splice(action.meal,1)
-   c.e+=23
+   const [f]=p.food.splice(action.meal,1)
+   const gain=changing.eat(p,c,f)
+   c.e+=gain
+   if(p.stats)p.stats[+!!c.deep].intake+=gain
   }
   if(p.memory)remember(c,action)
   const {x,y,a}=c
@@ -312,33 +328,49 @@ function step(p){
    c.e-=.006*(action.emit[0]+action.emit[1]+action.emit[2])
   }
   c.age++
+  if(p.regime&&c.age>=changing.elder)c.e-=.05
+  if(p.stats)p.stats[+!!c.deep].ticks++
   c.e-=.09+.18*motor**2*(.35+.65*action.thrust**2)+.13*sense**2+.075*agility**2
   if(c.deep){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy
    learning.set(c,action)
   }
-  if(c.e<=0||c.age>=1300){
+  if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
    action.dead=true
    p.cells.splice(i,1)
-  }else if(c.e>=118){
+   continue
+  }
+  // Conception reserves 55 energy for one offspring and spends 8. A
+  // gestating parent still has to survive until delivery.
+  if(p.regime){
+   if(!c.due&&c.age>=changing.maturity&&c.e>=118){
+    c.e-=63
+    c.due=p.t+changing.gestation
+   }
+   if(!c.due||p.t<c.due)continue
+   delete c.due
+  }else{
+   if(c.e<118)continue
    c.e=(c.e-8)/2
-   const genes=c.g.map(x=>Math.min(1,Math.max(0,x+.18*(random(p)-random(p)))))
-   const child=hatch(p,c.x,c.y,genes,c.family,c.gen+1,c.e)
-   child.a=wrap(c.a+Math.PI,TAU)
-   child.parent=c.id
-   child.root=c.root
-   child.brain=mutate(p,c.brain)
-   if(c.deep){
-    const rng=genetics(p)
-    child.deep=cortex.mutate(c.deep,rng,p.evolve?undefined:1)
-    child.build=cortex.size(child.deep)
-   }
-   child.score=trial(child.brain,null,child.deep)
-   if(p.hunts!=null){
-    child.hunter=c.hunter
-    if(p.predation&&random(p)<.025)child.hunter=!c.hunter
-   }
+  }
+  const genes=c.g.map(x=>Math.min(1,Math.max(0,x+.18*(random(p)-random(p)))))
+  const child=hatch(p,c.x,c.y,genes,c.family,c.gen+1,p.regime?55:c.e)
+  child.a=wrap(c.a+Math.PI,TAU)
+  child.parent=c.id
+  child.root=c.root
+  child.brain=mutate(p,c.brain)
+  if(c.deep){
+   const rng=genetics(p)
+   child.deep=cortex.mutate(c.deep,rng,p.evolve?undefined:1)
+   child.build=cortex.size(child.deep)
+  }
+  // In isolated comparisons the open-water assay never affects fitness.
+  if(p.stats){p.stats[+!!c.deep].births++;child.score=0}
+  else child.score=trial(child.brain,null,child.deep)
+  if(p.hunts!=null){
+   child.hunter=c.hunter
+   if(p.predation&&random(p)<.025)child.hunter=!c.hunter
   }
  }
  // Resolve captures after movement and births so removing prey cannot

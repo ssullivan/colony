@@ -62,14 +62,17 @@ const Plasticity=(()=>{
    if(prev.x){
     const {x}=prev
     const next=action&&!terminal?dot(L.critic,0,features(action)):0
-    const delta=clip(prev.reward+.94*next-dot(L.critic,0,x),2)
+    const delta=clip(prev.reward+(prev.long ? .985 : .94)*next-dot(L.critic,0,x),2)
+    // Accumulate recent policy gradients through gaps without a target.
+    const trace=prev.long?(L.trace??=zeros(6*D)):null
     L.td=delta
     for(let j=0;j<D;j++){
      L.critic[j]=clip(L.critic[j]+.04*delta*x[j],3)
-     if(prev.policy)for(let i=0;i<6;i++){
-      const {probs,chosen}=prev.policy
+     if(prev.policy||trace)for(let i=0;i<6;i++){
       const k=i*D+j
-      L.actor[k]=clip(L.actor[k]+.022*delta*x[j]*((i===chosen?1:0)-probs[i]),2)
+      const grad=prev.policy?x[j]*((i===prev.policy.chosen?1:0)-prev.policy.probs[i]):0
+      if(trace)trace[k]=clip(.965*trace[k]+grad,4)
+      L.actor[k]=clip(L.actor[k]+delta*(trace ? .006*trace[k] : .022*grad),2)
      }
     }
    }
@@ -88,7 +91,7 @@ const Plasticity=(()=>{
    }
   }
   c.pending=terminal?null:{x:action.rewardOn?features(action):null,policy:action.policy||null, f:action.modelOn?modelInput(action,action.turn,action.thrust):null,
-   reward,meal:meal?1:0,gain:clip(action.gain/23)}
+   long:action.long,reward,meal:meal?1:0,gain:clip(action.gain/23)}
  }
  // In the episodic lab, a hit is detected on the observation following
  // movement. Credit the command that got there and stop bootstrapping.
@@ -101,6 +104,7 @@ const Plasticity=(()=>{
  }
  function feedback(p,c,action,terminal=false){
   if(!p.reinforce&&!p.forecast){c.pending=null;return}
+  action.long=!!p.regime
   action.rewardOn=p.reinforce
   action.modelOn=p.forecast
   const reward=clip(action.gain/23+.12*(action.progress||0)-(terminal?1:0))

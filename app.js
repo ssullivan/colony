@@ -1,12 +1,12 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
-const key='colony.pond.v10', names=['Speed','Sight','Agility']
+const key='colony.pond.v11', names=['Speed','Sight','Agility']
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 try{
- const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
+ const saved=localStorage.getItem(key)??localStorage.getItem('colony.pond.v10')??localStorage.getItem('colony.pond.v6')??localStorage.getItem("colony.pond.v5")??localStorage.getItem("colony.pond.v4")??localStorage.getItem("colony.pond.v2")??localStorage.getItem('colony.pond.v1')
  if(saved)p=initializeBrains(JSON.parse(saved))
 }catch{}
-if(!p)p=pond('delta',true,'mixed')
+if(!p)p=pond('delta',true,'mixed','changing')
 paused=!!p.paused
 speed=p.speed||1
 function save(){
@@ -16,6 +16,12 @@ function save(){
   $('status').textContent='Saved on this device'
  }catch{$('status').textContent='Storage unavailable'}
 }
+for(const [id,label] of Object.entries(changing.profiles))$('regime').add(new Option(label,id))
+$('regime').add(new Option('Original habitat',''))
+$('adopt').onclick=()=>{
+ changing.enable(p,'changing')
+ update();render();save()
+}
 const paintWater=setupWater()
 const switches=['attention','forecast','reinforce','seasons','signals','memory','currents']
 for(const name of switches){
@@ -24,7 +30,7 @@ for(const name of switches){
   if(name==='forecast'||name==='attention')for(const c of p.cells)c.track=null
   for(const c of p.cells){
    if(!p.memory){c.memory.fill(0);c.gated=null}
-   if(c.deep)c.pending=null
+   if(c.deep){c.pending=null;if(c.learned)delete c.learned.trace}
   }
   update();render();save()
  }
@@ -110,6 +116,11 @@ function swimmer(c){
  ctx.save()
  ctx.translate(c.x,c.y)
  ctx.rotate(c.a)
+ if(p.regime&&c.age<changing.maturity)ctx.scale(.75,.75)
+ if(c.due){
+  ctx.strokeStyle='#ffdb86';ctx.lineWidth=2
+  ctx.beginPath();ctx.arc(0,0,15,0,TAU*(1-(c.due-p.t)/changing.gestation));ctx.stroke()
+ }
  if(hunter){
   ctx.scale(1.3,1.15)
   ctx.fillStyle='#ffb688'
@@ -144,7 +155,7 @@ function swimmer(c){
 }
 // Draw the same contacts the network senses, including across a pond edge.
 function showSenses(c,contacts,path){
- const range=32+128*c.g[1]
+ const range=changing.range(p,c)
  for(const x of [c.x,c.x-W,c.x+W]){
   if(x+range<0||x-range>W)continue
   for(const y of [c.y,c.y-H,c.y+H]){
@@ -160,7 +171,7 @@ function showSenses(c,contacts,path){
    for(const contact of contacts){
     ctx.lineWidth=contact.weight==null?2:1+3*contact.weight
     ctx.globalAlpha=contact.weight==null?1:.28+.72*contact.weight
-    ctx.strokeStyle=contact.wall?(contact.hit?'#ffb841':'#ffffff40'):contact.food?'#deff92':p.predation?'#ff8b6a':'#8ddfff'
+    ctx.strokeStyle=contact.cue?'#74ffff':contact.wall?(contact.hit?'#ffb841':'#ffffff40'):contact.food?'#deff92':p.predation?'#ff8b6a':'#8ddfff'
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(contact.x,contact.y);ctx.stroke()
    }
    if(path){
@@ -178,10 +189,7 @@ function showSenses(c,contacts,path){
 function render(){
  ctx.drawImage(bg,0,0)
  paintWater(p)
- for(const f of p.food){
-  ctx.fillStyle='#caf76523';ctx.beginPath();ctx.arc(f.x,f.y,8,0,TAU);ctx.fill()
-  ctx.fillStyle='#dbff89';ctx.beginPath();ctx.arc(f.x,f.y,3.4,0,TAU);ctx.fill()
- }
+ drawClimate(p)
  if(selected){
   const contacts=[]
   const action=decide(p,selected,contacts)
@@ -237,6 +245,12 @@ function inspect(c,action){
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
   'Grazer · '+(sheltered(c)?'Sheltered':c.age<35?'Juvenile protection':'Exposed')
+ $('life').hidden=!p.regime
+ $('life').textContent=changing.stage(c)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
+ if(c.tastes&&p.reinforce){
+  const avoid=changing.foods.filter((_,kind)=>changing.taste(c,{kind},p.t)<-.35)
+  if(avoid.length)$('life').textContent+=' · Avoids '+avoid.join(', ')
+ }
  $('bio').textContent=brainType(c)+' · Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
  if(c.deep)drawDeep($('network'),c,action)
  else drawNetwork($('network'),c,action)
@@ -314,6 +328,7 @@ function update(){
   compared=sample
  }
 
+ showWeather(p)
  const weather=world.climate(p)
  $('season').textContent=p.seasons?weather.name+' · '+weather.next+'d left · '+percent(weather.factor)+' growth':'Steady growth'
  $('day').textContent='Day '+Math.floor(p.t/100)+(p.seasons?' · '+weather.name:'')
@@ -348,6 +363,7 @@ $('water').onclick=e=>{
    const a=random(p)*TAU,r=random(p)*35
    const f={x:(x+Math.cos(a)*r+W)%W,y:(y+Math.sin(a)*r+H)%H}
    world.relocate(f,3)
+   if(p.regime)f.kind=0
    p.food.push(f)
   }
   if(p.food.length>300)p.food.splice(0,p.food.length-300)
@@ -367,6 +383,7 @@ $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('reset').onclick=()=>{
  $('newseed').value=p.seed
+ $('regime').value=p.regime||'changing'
  $('founders').value=p.architecture||'mixed'
  $('restart').showModal()
 }
@@ -374,7 +391,7 @@ $('shuffle').onclick=()=>$('newseed').value=Math.random().toString(36).slice(2,9
 $('cancel').onclick=()=>$('restart').close()
 $('newpond').onsubmit=e=>{
  e.preventDefault()
- p=pond($('newseed').value.trim(),true,$('founders').value)
+ p=pond($('newseed').value.trim(),true,$('founders').value,$('regime').value||null)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
  $('restart').close()
  sync();render();update();save()
@@ -401,4 +418,5 @@ window.addEventListener('pagehide',save)
 setupReplay()
 setupBrainLab()
 setupScope()
+setupWorlds()
 sync();render();update();save();requestAnimationFrame(loop)

@@ -20,7 +20,7 @@ const Cognition=(()=>{
   const q=[15+3*inputs[5],2+(memory?.[0]||0),memory?.[1]||0]
   let total=0
   for(const item of candidates){
-   item.weight=Math.exp(q[0]*item.strength+q[1]*item.front+q[2]*item.side)
+   item.weight=Math.exp(q[0]*item.strength+q[1]*item.front+q[2]*item.side+4*(item.taste||0))
    total+=item.weight
   }
   for(const item of candidates){

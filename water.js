@@ -129,3 +129,53 @@ function drawCaptures(p){
  g.restore()
  $('recent').textContent=count?'Last '+count+(count===1?' capture':' captures')+'. Brighter dots are newer.':'Capture locations will appear here.'
 }
+
+function drawClimate(p){
+ const w=p.weather
+ ctx.save()
+ if(w){
+  ctx.fillStyle='rgba(6,12,50,'+(.65*(1-w.light))+')'
+  ctx.fillRect(0,0,W,H)
+  if(w.flash||w.bloom){
+   const [x,y]=world.patches[w.patch]
+   const tint=w.flash?'#86fffb':'#dfff88'
+   const halo=ctx.createRadialGradient(x,y,0,x,y,90)
+   halo.addColorStop(0,tint+'6b');halo.addColorStop(1,tint+'00')
+   ctx.fillStyle=halo;ctx.fillRect(x-90,y-90,180,180)
+   ctx.lineWidth=2;ctx.strokeStyle=tint
+   for(let i=0;i<3;i++){
+    const r=(p.t*1.6+24*i)%72
+    ctx.globalAlpha=1-r/72
+    ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke()
+   }
+   ctx.globalAlpha=1
+  }
+  ctx.globalAlpha=.5+.5*w.light
+ }
+ for(const f of p.food){
+  const kind=w?.diet?f.kind:0
+  const color=['#dbff89','#ffd078','#ff9ece'][kind]
+  ctx.fillStyle=color+'28';ctx.beginPath();ctx.arc(f.x,f.y,8,0,TAU);ctx.fill()
+  ctx.fillStyle=ctx.strokeStyle=color
+  ctx.beginPath()
+  if(kind===1){
+   ctx.moveTo(f.x,f.y-5);ctx.lineTo(f.x+4,f.y);ctx.lineTo(f.x,f.y+5);ctx.lineTo(f.x-4,f.y)
+  }else ctx.arc(f.x,f.y,3.4,0,TAU)
+  if(kind===2){ctx.lineWidth=2;ctx.stroke()}else ctx.fill()
+ }
+ ctx.restore()
+}
+
+function showWeather(p){
+ const w=p.weather
+ $('oldWorld').hidden=!!w
+ $('weather').hidden=!w
+ $('menu').hidden=!w?.diet
+ if(!w)return
+ $('light').textContent=(w.light<.45?'Night':w.light<.8?'Twilight':'Daylight')+' · Sight '+percent(w.light)
+ const remaining=w.phase<100?100-w.phase:w.bloom?180-w.phase:400-w.phase
+ $('tide').textContent=w.patch<0?changing.profiles[p.regime]:
+  (w.flash?'Beacon · Bloom in ':w.bloom?'Bloom ends in ':w.phase<100?'Bloom in ':'Beacon in ')+(remaining/100).toFixed(2)+'d'
+ $('expecting').textContent=p.cells.filter(c=>c.due).length+' gestating'
+ if(w.diet)$('menu').innerHTML=w.values.map((v,i)=>'<span class="food'+i+'">'+['●','◆','○'][i]+' '+changing.foods[i]+' '+(v>0?'+':'')+v+'</span>').join('')+'<span>Flip in '+((500-p.t%500)/100).toFixed(1)+'d</span>'
+}
