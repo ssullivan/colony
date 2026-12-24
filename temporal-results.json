@@ -1,0 +1,1112 @@
+{
+  "architectures": [
+    "Recurrent",
+    "GRU",
+    "Diagonal SSM",
+    "Selective SSM",
+    "GRU + SSM",
+    "Oscillatory SSM"
+  ],
+  "notes": "Groups follow the architecture order above. Probe metrics are sums over n swimmers. Divide by n for a mean. The long run used darkness.",
+  "paired": [
+    {
+      "seed": "lagoon",
+      "light": true,
+      "t": 14400,
+      "founders": [
+        {
+          "n": 6,
+          "early": 1.95,
+          "due": 2,
+          "shift": -0.175,
+          "camped": 1,
+          "cleared": 0.2749999999999999,
+          "learned": 1.9269230769230767
+        },
+        {
+          "n": 6,
+          "early": 0.35,
+          "due": 0.225,
+          "shift": -0.025,
+          "camped": 0,
+          "cleared": -0.075,
+          "learned": 0.5461538461538461
+        },
+        {
+          "n": 6,
+          "early": 1.7,
+          "due": 2.05,
+          "shift": 0.475,
+          "camped": 0,
+          "cleared": 1.5,
+          "learned": 1.8076923076923077
+        },
+        {
+          "n": 6,
+          "early": 2.275,
+          "due": 1.075,
+          "shift": -0.825,
+          "camped": 0,
+          "cleared": 0.125,
+          "learned": 1.680769230769231
+        },
+        {
+          "n": 6,
+          "early": 0.025,
+          "due": 1.075,
+          "shift": -1.15,
+          "camped": 0,
+          "cleared": -0.3,
+          "learned": 1.8384615384615384
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 1,
+          "shift": 0.35,
+          "camped": 1,
+          "cleared": 1.1,
+          "learned": 2.480769230769231
+        }
+      ],
+      "living": [
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 33,
+          "early": 13.475000000000001,
+          "due": 12.749999999999998,
+          "shift": -0.4499999999999999,
+          "camped": 5,
+          "cleared": 0.9249999999999999,
+          "learned": 8.161538461538461
+        },
+        {
+          "n": 1,
+          "early": 1,
+          "due": 1,
+          "shift": 0.1,
+          "camped": 0,
+          "cleared": 0.275,
+          "learned": 0.676923076923077
+        },
+        {
+          "n": 1,
+          "early": 1,
+          "due": 1,
+          "shift": 0.075,
+          "camped": 1,
+          "cleared": -1,
+          "learned": 1
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 1,
+          "early": 0.1,
+          "due": 0,
+          "shift": -0.775,
+          "camped": 0,
+          "cleared": 0.175,
+          "learned": 0.5576923076923077
+        }
+      ],
+      "stats": [
+        {
+          "births": 16,
+          "ticks": 54830,
+          "cost": 401.0410624001631,
+          "sleeping": 12330,
+          "meals": 10790,
+          "transitions": 119,
+          "exposed": 137
+        },
+        {
+          "births": 125,
+          "ticks": 257550,
+          "cost": 3023.946200882747,
+          "sleeping": 63603,
+          "meals": 42266,
+          "transitions": 563,
+          "exposed": 637
+        },
+        {
+          "births": 15,
+          "ticks": 49052,
+          "cost": 507.4759210401279,
+          "sleeping": 7167,
+          "meals": 5126,
+          "transitions": 107,
+          "exposed": 125
+        },
+        {
+          "births": 12,
+          "ticks": 33914,
+          "cost": 376.44807023988307,
+          "sleeping": 6656,
+          "meals": 3714,
+          "transitions": 74,
+          "exposed": 87
+        },
+        {
+          "births": 20,
+          "ticks": 52134,
+          "cost": 907.1496420798786,
+          "sleeping": 9172,
+          "meals": 8248,
+          "transitions": 110,
+          "exposed": 133
+        },
+        {
+          "births": 24,
+          "ticks": 70388,
+          "cost": 812.6875240002086,
+          "sleeping": 10650,
+          "meals": 8218,
+          "transitions": 150,
+          "exposed": 175
+        }
+      ]
+    },
+    {
+      "seed": "lagoon",
+      "light": false,
+      "t": 14400,
+      "founders": [
+        {
+          "n": 6,
+          "early": 1.95,
+          "due": 2,
+          "shift": -0.175,
+          "camped": 1,
+          "cleared": 0.2749999999999999,
+          "learned": 1.9269230769230767
+        },
+        {
+          "n": 6,
+          "early": 0.35,
+          "due": 0.225,
+          "shift": -0.025,
+          "camped": 0,
+          "cleared": -0.075,
+          "learned": 0.5461538461538461
+        },
+        {
+          "n": 6,
+          "early": 1.7,
+          "due": 2.05,
+          "shift": 0.475,
+          "camped": 0,
+          "cleared": 1.5,
+          "learned": 1.8076923076923077
+        },
+        {
+          "n": 6,
+          "early": 2.275,
+          "due": 1.075,
+          "shift": -0.825,
+          "camped": 0,
+          "cleared": 0.125,
+          "learned": 1.680769230769231
+        },
+        {
+          "n": 6,
+          "early": 0.025,
+          "due": 1.075,
+          "shift": -1.15,
+          "camped": 0,
+          "cleared": -0.3,
+          "learned": 1.8384615384615384
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 1,
+          "shift": 0.35,
+          "camped": 1,
+          "cleared": 1.1,
+          "learned": 2.480769230769231
+        }
+      ],
+      "living": [
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 5,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 3,
+          "early": 1.25,
+          "due": 0.2,
+          "shift": -0.85,
+          "camped": 0,
+          "cleared": -0.25,
+          "learned": 2.269230769230769
+        },
+        {
+          "n": 13,
+          "early": 12.375,
+          "due": 13,
+          "shift": 0,
+          "camped": 10,
+          "cleared": 0.9,
+          "learned": 11.623076923076923
+        },
+        {
+          "n": 10,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 1,
+          "early": 0.35,
+          "due": 1,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 1
+        }
+      ],
+      "stats": [
+        {
+          "births": 9,
+          "ticks": 39894,
+          "cost": 295.558172800088,
+          "sleeping": 8410,
+          "meals": 11177,
+          "transitions": 89,
+          "exposed": 102
+        },
+        {
+          "births": 34,
+          "ticks": 70680,
+          "cost": 848.5943399998878,
+          "sleeping": 15750,
+          "meals": 14499,
+          "transitions": 146,
+          "exposed": 173
+        },
+        {
+          "births": 24,
+          "ticks": 59498,
+          "cost": 622.2005319196221,
+          "sleeping": 7941,
+          "meals": 6694,
+          "transitions": 124,
+          "exposed": 149
+        },
+        {
+          "births": 88,
+          "ticks": 183979,
+          "cost": 2066.650779602453,
+          "sleeping": 33640,
+          "meals": 25629,
+          "transitions": 398,
+          "exposed": 461
+        },
+        {
+          "births": 51,
+          "ticks": 107679,
+          "cost": 1894.5364266390668,
+          "sleeping": 17576,
+          "meals": 56766,
+          "transitions": 232,
+          "exposed": 270
+        },
+        {
+          "births": 19,
+          "ticks": 56049,
+          "cost": 649.7638575999135,
+          "sleeping": 8215,
+          "meals": 6918,
+          "transitions": 123,
+          "exposed": 141
+        }
+      ]
+    },
+    {
+      "seed": "kelp",
+      "light": true,
+      "t": 14400,
+      "founders": [
+        {
+          "n": 6,
+          "early": 0.45,
+          "due": 0,
+          "shift": -0.425,
+          "camped": 0,
+          "cleared": 0.125,
+          "learned": 0.7846153846153846
+        },
+        {
+          "n": 6,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0.11538461538461539
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 1,
+          "shift": 0.32499999999999996,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 1.15
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 1,
+          "shift": 0,
+          "camped": 1,
+          "cleared": 0,
+          "learned": 0.75
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 0,
+          "shift": -1,
+          "camped": 0,
+          "cleared": -0.15,
+          "learned": 0.16923076923076924
+        },
+        {
+          "n": 6,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0.07307692307692308
+        }
+      ],
+      "living": [
+        {
+          "n": 2,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 22,
+          "early": 8.2,
+          "due": 6.8,
+          "shift": 1.7249999999999999,
+          "camped": 2,
+          "cleared": 0.07499999999999996,
+          "learned": 7.861538461538462
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 11,
+          "early": 4.55,
+          "due": 4.425,
+          "shift": 0.475,
+          "camped": 1,
+          "cleared": 0.7250000000000001,
+          "learned": 4.088461538461539
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 1,
+          "early": 0.525,
+          "due": 0,
+          "shift": 0.1,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0.15
+        }
+      ],
+      "stats": [
+        {
+          "births": 17,
+          "ticks": 56081,
+          "cost": 407.3639662401662,
+          "sleeping": 13033,
+          "meals": 5718,
+          "transitions": 123,
+          "exposed": 143
+        },
+        {
+          "births": 87,
+          "ticks": 162065,
+          "cost": 2015.8363605519476,
+          "sleeping": 29736,
+          "meals": 35302,
+          "transitions": 343,
+          "exposed": 399
+        },
+        {
+          "births": 15,
+          "ticks": 41986,
+          "cost": 412.28406384009435,
+          "sleeping": 8632,
+          "meals": 10280,
+          "transitions": 88,
+          "exposed": 105
+        },
+        {
+          "births": 91,
+          "ticks": 205181,
+          "cost": 2286.4294358428324,
+          "sleeping": 39371,
+          "meals": 42631,
+          "transitions": 442,
+          "exposed": 512
+        },
+        {
+          "births": 3,
+          "ticks": 17289,
+          "cost": 286.32753687994165,
+          "sleeping": 3992,
+          "meals": 5691,
+          "transitions": 38,
+          "exposed": 45
+        },
+        {
+          "births": 10,
+          "ticks": 35040,
+          "cost": 389.41266319985704,
+          "sleeping": 6830,
+          "meals": 4473,
+          "transitions": 78,
+          "exposed": 92
+        }
+      ]
+    },
+    {
+      "seed": "kelp",
+      "light": false,
+      "t": 14400,
+      "founders": [
+        {
+          "n": 6,
+          "early": 0.45,
+          "due": 0,
+          "shift": -0.425,
+          "camped": 0,
+          "cleared": 0.125,
+          "learned": 0.7846153846153846
+        },
+        {
+          "n": 6,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0.11538461538461539
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 1,
+          "shift": 0.32499999999999996,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 1.15
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 1,
+          "shift": 0,
+          "camped": 1,
+          "cleared": 0,
+          "learned": 0.75
+        },
+        {
+          "n": 6,
+          "early": 1,
+          "due": 0,
+          "shift": -1,
+          "camped": 0,
+          "cleared": -0.15,
+          "learned": 0.16923076923076924
+        },
+        {
+          "n": 6,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0.07307692307692308
+        }
+      ],
+      "living": [
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 5,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 4,
+          "early": 4,
+          "due": 1.675,
+          "shift": 0.175,
+          "camped": 1,
+          "cleared": -0.8,
+          "learned": 2.926923076923077
+        },
+        {
+          "n": 23,
+          "early": 9.725,
+          "due": 10.7,
+          "shift": -0.37499999999999994,
+          "camped": 6,
+          "cleared": 0.7749999999999999,
+          "learned": 8.888461538461538
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 3,
+          "early": 0,
+          "due": 2,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0.17500000000000004,
+          "learned": 0.7884615384615384
+        }
+      ],
+      "stats": [
+        {
+          "births": 14,
+          "ticks": 39734,
+          "cost": 292.631386080084,
+          "sleeping": 8636,
+          "meals": 4003,
+          "transitions": 84,
+          "exposed": 102
+        },
+        {
+          "births": 18,
+          "ticks": 46523,
+          "cost": 567.2946391200686,
+          "sleeping": 9572,
+          "meals": 26268,
+          "transitions": 101,
+          "exposed": 117
+        },
+        {
+          "births": 46,
+          "ticks": 101763,
+          "cost": 1025.9148380777312,
+          "sleeping": 17909,
+          "meals": 15563,
+          "transitions": 219,
+          "exposed": 259
+        },
+        {
+          "births": 116,
+          "ticks": 232344,
+          "cost": 2605.708890403447,
+          "sleeping": 42910,
+          "meals": 43361,
+          "transitions": 489,
+          "exposed": 571
+        },
+        {
+          "births": 4,
+          "ticks": 25053,
+          "cost": 416.3088635198784,
+          "sleeping": 5693,
+          "meals": 8845,
+          "transitions": 56,
+          "exposed": 66
+        },
+        {
+          "births": 25,
+          "ticks": 71869,
+          "cost": 798.8232788801976,
+          "sleeping": 13997,
+          "meals": 19651,
+          "transitions": 157,
+          "exposed": 180
+        }
+      ]
+    },
+    {
+      "seed": "sand",
+      "light": true,
+      "t": 14400,
+      "founders": [
+        {
+          "n": 6,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 1,
+          "learned": 0.07692307692307693
+        },
+        {
+          "n": 6,
+          "early": 3,
+          "due": 2.825,
+          "shift": 0.55,
+          "camped": 1,
+          "cleared": -0.75,
+          "learned": 3.5846153846153848
+        },
+        {
+          "n": 6,
+          "early": 0.8999999999999999,
+          "due": 2.75,
+          "shift": 0.8500000000000001,
+          "camped": 0,
+          "cleared": -1.1,
+          "learned": 1.646153846153846
+        },
+        {
+          "n": 6,
+          "early": 1.15,
+          "due": 2.625,
+          "shift": -0.775,
+          "camped": 0,
+          "cleared": -1.675,
+          "learned": 1.9461538461538461
+        },
+        {
+          "n": 6,
+          "early": 2.55,
+          "due": 2.975,
+          "shift": -0.675,
+          "camped": 1,
+          "cleared": -0.35000000000000003,
+          "learned": 2.053846153846154
+        },
+        {
+          "n": 6,
+          "early": 0.6,
+          "due": 0.975,
+          "shift": 0.5249999999999999,
+          "camped": 0,
+          "cleared": 0.625,
+          "learned": 1.4269230769230767
+        }
+      ],
+      "living": [
+        {
+          "n": 3,
+          "early": 0.55,
+          "due": 0.525,
+          "shift": 0,
+          "camped": 0,
+          "cleared": -1,
+          "learned": 0.06153846153846154
+        },
+        {
+          "n": 3,
+          "early": 2.225,
+          "due": 2.425,
+          "shift": 0.225,
+          "camped": 0,
+          "cleared": -0.3,
+          "learned": 2.3653846153846154
+        },
+        {
+          "n": 1,
+          "early": 0.35,
+          "due": 0.575,
+          "shift": -0.65,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0.6807692307692308
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 15,
+          "early": 10.975000000000001,
+          "due": 10.6,
+          "shift": -1.15,
+          "camped": 3,
+          "cleared": 1.7500000000000002,
+          "learned": 11.607692307692309
+        },
+        {
+          "n": 13,
+          "early": 8.024999999999999,
+          "due": 7.95,
+          "shift": -2.3499999999999996,
+          "camped": 1,
+          "cleared": -1.5499999999999998,
+          "learned": 6.3
+        }
+      ],
+      "stats": [
+        {
+          "births": 32,
+          "ticks": 98833,
+          "cost": 755.249302720486,
+          "sleeping": 17399,
+          "meals": 15586,
+          "transitions": 222,
+          "exposed": 253
+        },
+        {
+          "births": 28,
+          "ticks": 71628,
+          "cost": 813.30345359988,
+          "sleeping": 20210,
+          "meals": 8494,
+          "transitions": 154,
+          "exposed": 179
+        },
+        {
+          "births": 8,
+          "ticks": 33944,
+          "cost": 345.94234312010445,
+          "sleeping": 5551,
+          "meals": 3446,
+          "transitions": 76,
+          "exposed": 88
+        },
+        {
+          "births": 7,
+          "ticks": 38532,
+          "cost": 436.347474639778,
+          "sleeping": 6691,
+          "meals": 4093,
+          "transitions": 88,
+          "exposed": 100
+        },
+        {
+          "births": 52,
+          "ticks": 143466,
+          "cost": 2390.861486639297,
+          "sleeping": 32151,
+          "meals": 20089,
+          "transitions": 315,
+          "exposed": 352
+        },
+        {
+          "births": 41,
+          "ticks": 131080,
+          "cost": 1516.5296608015944,
+          "sleeping": 19520,
+          "meals": 14398,
+          "transitions": 293,
+          "exposed": 322
+        }
+      ]
+    },
+    {
+      "seed": "sand",
+      "light": false,
+      "t": 14400,
+      "founders": [
+        {
+          "n": 6,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 1,
+          "learned": 0.07692307692307693
+        },
+        {
+          "n": 6,
+          "early": 3,
+          "due": 2.825,
+          "shift": 0.55,
+          "camped": 1,
+          "cleared": -0.75,
+          "learned": 3.5846153846153848
+        },
+        {
+          "n": 6,
+          "early": 0.8999999999999999,
+          "due": 2.75,
+          "shift": 0.8500000000000001,
+          "camped": 0,
+          "cleared": -1.1,
+          "learned": 1.646153846153846
+        },
+        {
+          "n": 6,
+          "early": 1.15,
+          "due": 2.625,
+          "shift": -0.775,
+          "camped": 0,
+          "cleared": -1.675,
+          "learned": 1.9461538461538461
+        },
+        {
+          "n": 6,
+          "early": 2.55,
+          "due": 2.975,
+          "shift": -0.675,
+          "camped": 1,
+          "cleared": -0.35000000000000003,
+          "learned": 2.053846153846154
+        },
+        {
+          "n": 6,
+          "early": 0.6,
+          "due": 0.975,
+          "shift": 0.5249999999999999,
+          "camped": 0,
+          "cleared": 0.625,
+          "learned": 1.4269230769230767
+        }
+      ],
+      "living": [
+        {
+          "n": 30,
+          "early": 12.475000000000001,
+          "due": 14.325,
+          "shift": 0.3999999999999999,
+          "camped": 7,
+          "cleared": 0.5999999999999999,
+          "learned": 12.780769230769229
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        },
+        {
+          "n": 5,
+          "early": 1,
+          "due": 1,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0.30000000000000004,
+          "learned": 0.8769230769230769
+        },
+        {
+          "n": 0,
+          "early": 0,
+          "due": 0,
+          "shift": 0,
+          "camped": 0,
+          "cleared": 0,
+          "learned": 0
+        }
+      ],
+      "stats": [
+        {
+          "births": 157,
+          "ticks": 333704,
+          "cost": 2563.054954231995,
+          "sleeping": 56808,
+          "meals": 50702,
+          "transitions": 719,
+          "exposed": 826
+        },
+        {
+          "births": 13,
+          "ticks": 44154,
+          "cost": 540.73165608008,
+          "sleeping": 8873,
+          "meals": 5608,
+          "transitions": 96,
+          "exposed": 114
+        },
+        {
+          "births": 6,
+          "ticks": 31043,
+          "cost": 316.33759872009995,
+          "sleeping": 5081,
+          "meals": 2840,
+          "transitions": 68,
+          "exposed": 79
+        },
+        {
+          "births": 6,
+          "ticks": 28042,
+          "cost": 320.7030340799431,
+          "sleeping": 4552,
+          "meals": 2846,
+          "transitions": 64,
+          "exposed": 73
+        },
+        {
+          "births": 25,
+          "ticks": 67797,
+          "cost": 1167.7020203197842,
+          "sleeping": 12713,
+          "meals": 21432,
+          "transitions": 146,
+          "exposed": 167
+        },
+        {
+          "births": 3,
+          "ticks": 13072,
+          "cost": 145.8788064800204,
+          "sleeping": 2487,
+          "meals": 897,
+          "transitions": 28,
+          "exposed": 36
+        }
+      ]
+    }
+  ],
+  "long": {
+    "seed": "lagoon",
+    "generation": 200,
+    "t": 1255380,
+    "living": [
+      {
+        "n": 0,
+        "early": 0,
+        "due": 0,
+        "shift": 0,
+        "camped": 0,
+        "cleared": 0,
+        "learned": 0
+      },
+      {
+        "n": 0,
+        "early": 0,
+        "due": 0,
+        "shift": 0,
+        "camped": 0,
+        "cleared": 0,
+        "learned": 0
+      },
+      {
+        "n": 0,
+        "early": 0,
+        "due": 0,
+        "shift": 0,
+        "camped": 0,
+        "cleared": 0,
+        "learned": 0
+      },
+      {
+        "n": 36,
+        "early": 3,
+        "due": 3,
+        "shift": 0,
+        "camped": 3,
+        "cleared": 0,
+        "learned": 2.6653846153846152
+      },
+      {
+        "n": 0,
+        "early": 0,
+        "due": 0,
+        "shift": 0,
+        "camped": 0,
+        "cleared": 0,
+        "learned": 0
+      },
+      {
+        "n": 0,
+        "early": 0,
+        "due": 0,
+        "shift": 0,
+        "camped": 0,
+        "cleared": 0,
+        "learned": 0
+      }
+    ]
+  }
+}

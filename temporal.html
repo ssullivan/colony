@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Temporal Brain · Colony</title>
+<link rel="stylesheet" href="temporal.css?v=17">
+</head>
+<body>
+<header><a href="index.html" class="brand">◌ Colony</a><span>17 &nbsp; / &nbsp; Time lab</span><a href="index.html">← Back to pond</a></header>
+<main>
+<div class="intro">
+<div><h1>The Temporal <em>Brain</em></h1><p>Food blooms every 400 ticks. Can swimmers learn to arrive early?</p></div>
+<button id="probe" class="cta">Test a missing bloom ↗</button>
+</div>
+<div class="grid">
+<section class="tank">
+<div class="stage">
+<canvas id="pool" width="1440" height="810" aria-label="Swimmers competing at two food patches. Select an individual or use the inspector arrows."></canvas>
+<div id="stamp"></div><div id="clock"></div>
+</div>
+<div class="row controls">
+<div class="seg" id="rates"><button id="play">Pause</button><button data-rate="1">1×</button><button data-rate="8">8×</button><button data-rate="64">64×</button><button data-rate="512">512×</button></div>
+<button id="setup">New run</button>
+</div>
+</section>
+<section class="inspect">
+<div class="row"><small>Memory inspector</small><div><button id="prev" aria-label="Previous swimmer">←</button> <button id="next" aria-label="Next swimmer">→</button></div></div>
+<h2 id="who"></h2>
+<div id="meta"></div>
+<div class="row"><span id="rest"></span><span id="energy"></span></div>
+<div class="bar"><div id="pressure"></div></div>
+<div class="row key"><small id="unitCount"></small><span><i></i> − &nbsp; <i></i> +</span></div>
+<div id="units"></div>
+<div id="unitInfo"></div>
+<canvas id="history" width="650" height="116" aria-label="Selected memory state over the last 200 ticks"></canvas>
+<div class="row"><span id="state"></span><button id="ablate">Silence in test ↗</button></div>
+<details id="genes"><summary>Sleep traits and motor commands</summary><div id="traits"></div></details>
+</section>
+</div>
+<section class="competition">
+<div class="row"><h2>Six ways to remember</h2><small id="population"></small></div>
+<p>Choose a lineage to inspect a living swimmer. The strip shows how the population changes.</p>
+<canvas id="share" width="1800" height="76" aria-label="Living share of each architecture, sampled every 100 ticks"></canvas>
+<div class="scroll"><table>
+<thead><tr><th>Architecture</th><th>Alive</th><th>Births</th><th>Max gen.</th><th>Cycle survival</th><th>Asleep</th><th>Cost / 1k ticks</th><th>Births / 100 cost</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<details><summary>How do food, sleep and inheritance work?</summary>
+<p>The west patch feeds continuously. The east patch pays more for 65 ticks every 400 ticks. Both divide their yield among visitors. The shared navigation reflex converts a brain’s steering bias into a target between the patches. Forward effort and three local signals use the other four outputs. The lab is a separate, flat habitat with no predators.</p>
+<p>Every 60 ticks, residents compete to reproduce. A well-fed parent can displace a weaker resident when the 36 places are full. Young inherit the architecture, with mutations to weights, activation curves, memory dynamics and sleep traits. They start with fresh memories. Lifespans reach 14,400 ticks.</p>
+<p>Rest reduces energy use and stops feeding. Sleep pressure, the internal rhythm, hunger and food cues control sleep and waking. During sleep a swimmer can replay sensory input from its last meal. The cost column counts modeled computation and memory per 1,000 awake ticks. Birth efficiency uses the total brain cost, including sleep. Cycle survival counts residents present at the start of a completed cycle who lived to its end. Asleep is the share of all swimmer ticks spent asleep.</p>
+<p>Choose New run to remove the light cycle or change the seed. Your run saves separately from the main pond. High speeds depend on the device.</p>
+</details>
+</section>
+<section class="study">
+<small>Paired experiment</small>
+<div class="row"><h2>Does daylight help?</h2><button id="batch" class="cta">Compare three seeds</button></div>
+<p>Raise matched founders with and without daylight for 4,800 ticks. Test every survivor in the dark, then repeat with its memory cleared every tick. This experiment leaves the live tank unchanged.</p>
+<div id="progress" role="status"></div>
+<div id="results"></div><button id="download" hidden>Download observations ↓</button>
+</section>
+</main>
+<dialog id="config">
+<form id="newrun"><div class="row"><h2>New run</h2><button type="button" data-close>Close ×</button></div>
+<p>Replace this lab population only. The main pond stays saved.</p>
+<label>Seed <input id="seed" maxlength="32" required pattern=".*\S.*"></label>
+<label><input type="checkbox" id="light"> Daylight cycle</label>
+<button class="cta">Start with 36 swimmers</button></form>
+</dialog>
+<dialog id="test">
+<div class="row"><small id="tested"></small><button data-close>Close ×</button></div>
+<h2>The missing bloom</h2>
+<p>Two copies start at the west patch. After four blooms we skip one, then delay the next four by 80 ticks. The copies stay awake in darkness, with fixed hunger and no peers.</p>
+<div class="row opts"><label>Control <select id="lesion"></select></label><label><input type="checkbox" id="blind"> Hide landmarks after training</label></div>
+<div id="key"><span>Intact</span><span id="controlName"></span><span>Food present</span></div>
+<canvas id="paths" width="1220" height="302" aria-label="Position over time of intact and control copies against the feeding schedule"></canvas>
+<div id="scores"></div>
+<div id="arrivals"></div>
+<p id="meaning"></p>
+<details><summary>Pulse memory and test protocol</summary>
+<p>Early and due measure time at the east patch in two 40-tick windows, half a cycle apart, before the omitted bloom. Shift compares the windows before the last delayed bloom and its original due time. A constant camper scores zero difference. Travel time alone can create a difference, so compare the control. Arrival counts ticks from each delayed bloom to the first visit within its 65-tick feeding window. Zero includes swimmers already present. A dash marks a miss.</p>
+<p>In a separate test, give one twin a single food pulse and the other no pulse. Feed both zero inputs from then on. The numbers show root mean square separation of their internal states. Persistence alone does not demonstrate useful recall.</p>
+<div id="pulse"></div>
+</details>
+</dialog>
+<script src="cortex.js?v=16"></script>
+<script src="temporal.js?v=17"></script>
+<script src="time-trial.js?v=17"></script>
+<script src="time-ui.js?v=17"></script>
+</body>
+</html>

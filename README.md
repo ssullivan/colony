@@ -1,8 +1,67 @@
-# Colony · The Arms Race
+# Colony · The Temporal Brain
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 54 founders compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+
+## The Temporal Brain · v17
+
+**[Open the time lab](https://ssullivan.github.io/colony/temporal.html)** to watch 36 swimmers compete. The lab runs in a separate flat tank with its own local save. Opening it leaves your 3D pond intact.
+
+Choose a swimmer or a lineage. The inspector shows its live memory, energy, sleep pressure and replay count. Pick a state to see its last 200 observed ticks, with a vertical scale that adjusts to its activity. **Silence in test** compares two copies of that genome. **Test a missing bloom** clears the control copy’s memory every tick instead. Neither test touches the live swimmer.
+
+### Can a swimmer tell time?
+
+The western food patch is always open. The more valuable eastern patch opens for 65 ticks every 400 ticks. Food is shared, so crowding can make switching sites worthwhile. A swimmer can also camp or simply follow its neighbors. It gets no bonus for anticipating a bloom.
+
+Six matched groups start with the same positions, orientations and common sensory and decision weights. A sparse network gates 12 inputs, extracts 24 features, combines memory and current features in 24 fusion neurons, then uses 12 decision neurons and five outputs. A shared steering reflex converts the first output into a target between the patches. The others set thrust and three local chemical signals. The lab gives every swimmer the same movement physics.
+
+| Architecture | State | Mechanism |
+| --- | ---: | --- |
+| Recurrent | 8 | Sparse feedback |
+| GRU | 16 | Reset and update gates |
+| Diagonal SSM | 32 | Independent exponential decay |
+| Selective SSM | 32 | Input-dependent memory rate and readout |
+| GRU + SSM | 48 | Parallel 16-cell GRU and 32-state selective memory |
+| Oscillatory SSM | 32 | Sixteen damped rotating pairs |
+
+The selective state-space model is a small custom recurrence. Each state has a time constant from 1 to 16,384 ticks. A positive input-dependent rate sets the retained fraction `a = exp(−rate / timeConstant)`. New state is `a × old + (1 − a) × tanh(write × feature)`. Rotating pairs first rotate their previous state by an inherited angle. The readout combines the memory and a direct feature bypass. Each pair shares one decay rate and period.
+
+Brains pay a modeled cost for synapses, gates and state storage. The price is a simulation assumption. Every 60 ticks a tournament can produce an offspring from a well-fed parent, displacing a weaker resident if the tank is full. Offspring inherit architecture and mutate weights, activation curves, time constants, oscillation periods and sleep traits. They start without their parent’s memories. Architecture frequencies change by selection and chance. Maximum age is 14,400 ticks.
+
+Sleep saves energy and suspends feeding. An inherited rhythm, sleep pressure, hunger and food cues govern sleeping and waking. During sleep, swimmers can rehearse the most recent meal’s sensory pattern every eight ticks. Replay updates state. The temporal lab does not train weights within a lifetime or assume that replay improves performance.
+
+### Testing anticipation
+
+Trials start copies with empty memories at the west patch, in darkness, awake, with fixed hunger and no peers. The first four blooms start at ticks 300, 700, 1,100 and 1,500. Omit the bloom at 1,900. Delay the next four by 80 ticks. Optionally hide both landmarks after training. The steering reflex still handles navigation toward the chosen target.
+
+- **Due − early** compares time inside the eastern patch at ticks 1,860–1,899 with ticks 1,660–1,699. Constant camping scores zero.
+- **Shift** compares occupancy just before the final delayed bloom with occupancy just before its old start time. The arrival table counts time to first contact within each delayed feeding window.
+- **Pulse memory** compares state vectors after one copy receives a single food cue and both receive zero inputs thereafter. State separation can persist without helping behavior.
+
+A location, trajectory or repeated motor pattern can carry information even after clearing the neural state. Compare controls and seeds before interpreting a timing score.
+
+### What happened
+
+The in-browser comparison runs for 4,800 ticks and exports JSON. I also ran longer paired competitions for 14,400 ticks each on `lagoon`, `kelp` and `sand`. Each survivor’s genome faced the same missing-bloom trial. The numbers pool swimmers within each condition. Relatives share ancestry, so these are three paired seeds.
+
+| Tested genomes | N | Early | Due | Due − early | Memory cleared | Shift |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Founders | 108 | 17.55% | 19.98% | +2.43 pp | +0.32 pp | −1.83 pp |
+| Raised with daylight | 107 | 47.64% | 44.91% | −2.73 pp | +0.07 pp | −2.50 pp |
+| Raised in darkness | 102 | 40.37% | 43.04% | +2.67 pp | +1.67 pp | −0.64 pp |
+
+Swimmers visited the patch more often after evolution. The timing advantage was inconsistent, and neither group showed a positive mean shift. These runs give no clear evidence of an independently evolved clock.
+
+In one longer dark run on `lagoon`, a lineage reached generation 200 at tick 1,255,380. All 36 surviving brains were selective SSMs. Their mean timing score was zero, and three stayed at the patch throughout the gap. Dominance in this tank did not establish anticipation. [Download the recorded results](temporal-results.json).
+
+Run the checks and reproduce the longer studies with Node. The last command stops when a lineage reaches generation 200, the tank empties or 1.6 million ticks elapse.
+
+```sh
+node temporal.cjs
+node temporal-study.cjs 14400 lagoon kelp sand
+node temporal-long.cjs lagoon 200
+```
 
 ## The Arms Race · v16
 
