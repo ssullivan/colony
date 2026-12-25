@@ -177,7 +177,7 @@ const Digestion=(()=>{
   const arrivals=[]
   // Transit integrates the water actually visited, including warm vents.
   // The individual cannot sense the remaining work or its packet timers.
-  const speed=.65+.5*clamp((column.temperature(c)-5)/19)
+  const speed=.65+.5*clamp((column.temperature(c,p)-5)/19)
   for(let i=g.packets.length-1;i>=0;i--){
    const packet=g.packets[i]
    packet.age++

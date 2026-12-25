@@ -1,4 +1,4 @@
-# Colony · The Pleasure Center
+# Colony · Moving Water
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,10 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Moving Water · v64
+
+[Try the depth and current controls](https://ssullivan.github.io/colony/#water). Fish carry momentum, feel water slip over their skin and sense changes in pressure, temperature and light. Try the same target at the surface and in deep water. [Physics and matched trials](MOVING-WATER.md) · [PyTorch training engine and fish-exam adapter](python/)
 
 ## The Pleasure Center · v63
 

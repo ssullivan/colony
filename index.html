@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Pleasure Center</title>
+<title>Colony · Moving Water</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=63">
+<link rel="stylesheet" href="language.css?v=64">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>63 &nbsp; / &nbsp; The Pleasure Center</small><h1>What feels<br><em>good?</em></h1><button class="listen21 joyLink">Test a preference →</button> <button class="listen21 tempoLink">Swap time memories ↗</button></div>
+<div id="question"><small>64 &nbsp; / &nbsp; Moving Water</small><h1>How deep<br><em>can I see?</em></h1><button class="listen21 waterLink">Dive deeper →</button> <button class="listen21 joyLink">Test a preference ↗</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 63</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 64</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Cause <em>and Quantity</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="water64">Moving water</button>
 <button data-page="joy63">Pleasure</button>
 <button data-page="tempo62">The price of time</button>
 <button data-page="approach61">The approach</button>
@@ -432,6 +433,30 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="water64" hidden>
+<div class="controls58"><h3>What can it see down here?</h3><button id="spawn64" class="primary">Set up a sea →</button></div>
+<p>Move the same swimmer through the water column. The pale circle marks its sight range. You can see all five food particles. The fish can only see the ones inside the circle.</p>
+<div class="box58">
+<canvas id="depth64" width="760" height="414" role="img" aria-label="Side view of a swimmer at the selected depth, the edge of its vision and five food particles"></canvas>
+<div class="slider58"><label for="level64">Depth</label><input id="level64" type="range" min="5" max="175" step="5" value="50"><output id="z64" for="level64"></output></div>
+<div class="slider58"><label for="day64">Day phase</label><input id="day64" type="range" min="0" max="399" value="0"><output id="t64" for="day64"></output></div>
+<div class="slider58"><label for="cloud64">Turbidity</label><input id="cloud64" type="range" min="0" max="100" value="10"><output id="haze64" for="cloud64"></output></div>
+<p id="seen64" aria-live="polite"></p>
+<div id="profile64"></div>
+<details><summary>How does the fish feel this?</summary>
+<p>Its body responds to pressure and pressure changes, warmth and warming or cooling, available light and visual contrast. Three more signals respond to water slipping along the body, across the flanks and over the back. Their inherited connections feed both neural pathways.</p>
+<p>The diagram shows a settled response in a clear stretch of the Sunlit Reef. Day phase runs from bright at tick 0 through dim at tick 200. Turbidity models more suspended algae. The same five targets follow the fish at fixed distances. In the sea, vision takes time to adjust and kelp and rocks can block a view.</p></details>
+</div>
+<h3>Drifting with a current</h3>
+<div class="box58">
+<p>A resting fish starts in still water. A cross current begins. Compare how quickly it picks up speed side-on and nose-first.</p>
+<div class="slider58"><label for="glide64">Ticks</label><input id="glide64" type="range" min="0" max="36" value="4"><output id="elapsed64" for="glide64"></output></div>
+<div id="drift64"></div>
+<p id="force64"></p>
+</div>
+<div class="box58" id="live64" hidden><div class="controls58"><h3>In your sea</h3><button id="follow64">Inspect fish →</button></div><p id="state64"></p></div>
+<div class="controls58"><button id="pleasure64">Try the pleasure center →</button><a href="https://github.com/ssullivan/colony/blob/main/MOVING-WATER.md">Physics and tests ↗</a><a href="https://github.com/ssullivan/colony/tree/main/python">PyTorch engine ↗</a></div>
 </div>
 <div id="joy63" hidden>
 <div class="controls58"><h3>What makes a fish come back?</h3><button class="primary" id="spawn63">Set up a sea →</button></div>
@@ -2272,6 +2297,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
+<label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption">Pleasure center <select id="pleasure63"><option value="full" selected>Sensation and learned preferences</option><option value="feel">Sensation alone</option><option value="off">Off</option></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
 <label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
@@ -2291,11 +2317,11 @@
 <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Start pond</button></div>
 </form>
 </dialog>
-<script src="pain.js?v=40"></script>
+<script src="pain.js?v=64"></script>
 <script src="nursery.js?v=53"></script>
 <script src="pursuit.js?v=38"></script>
 <script src="ledges.js?v=61"></script>
-<script src="habitat.js?v=37"></script>
+<script src="habitat.js?v=64"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
@@ -2304,9 +2330,9 @@
 <script src="regions.js?v=54"></script>
 <script src="grounds.js?v=40"></script>
 <script src="sea.js?v=54"></script>
-<script src="body.js?v=38"></script>
+<script src="body.js?v=64"></script>
 <script src="curiosity.js?v=43"></script>
-<script src="column.js?v=61"></script>
+<script src="column.js?v=64"></script>
 <script src="cognition.js?v=63"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
@@ -2319,20 +2345,20 @@
 <script src="expectations.js?v=23"></script>
 <script src="social.js?v=23"></script>
 <script src="language.js?v=35"></script>
-<script src="integrated.js?v=51"></script>
+<script src="integrated.js?v=64"></script>
 <script src="pond-storage.js?v=31"></script>
 <script src="plumes.js?v=40"></script>
 <script src="relearning.js?v=31"></script>
 <script src="forage.js?v=55.1"></script>
 <script src="mushroom.js?v=51"></script>
-<script src="fanout.js?v=33"></script>
+<script src="fanout.js?v=64"></script>
 <script src="waters.js?v=35"></script>
 <script src="tasting.js?v=40"></script>
 <script src="silt.js?v=35"></script>
 <script src="personal.js?v=41"></script>
 <script src="pleasure.js?v=63"></script>
 <script src="pleasure-ui.js?v=63"></script>
-<script src="digestion.js?v=63"></script>
+<script src="digestion.js?v=64"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
@@ -2380,7 +2406,9 @@
 <script src="nest-ui.js?v=59"></script>
 <script src="shoal.js?v=56"></script>
 <script src="food-web.js?v=55.1"></script>
-<script src="pond.js?v=63"></script>
+<script src="hydro.js?v=64"></script>
+<script src="hydro-ui.js?v=64"></script>
+<script src="pond.js?v=64"></script>
 <script src="passage.js?v=56"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2408,7 +2436,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=61"></script>
-<script src="deck.js?v=63"></script>
+<script src="deck.js?v=64"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2446,6 +2474,6 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=63"></script>
-<script src="app.js?v=63"></script>
+<script src="language-ui.js?v=64"></script>
+<script src="app.js?v=64"></script>
 </html>

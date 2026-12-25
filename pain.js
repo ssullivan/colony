@@ -40,8 +40,10 @@ const Pain=(()=>{
  function strike(c,x,y,z,force){
   if(!c.pain||force<=.35)return
   const u=Math.cos(c.a),v=Math.sin(c.a),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch)
-  const along=x*u+y*v,right=y*u-x*v
-  const front=along*cp+z*sp,down=z*cp-along*sp
+  const along=x*u+y*v,side=y*u-x*v
+  const front=along*cp+z*sp,vertical=z*cp-along*sp
+  const bank=c.hydro?c.roll||0:0,cr=Math.cos(bank),sr=Math.sin(bank)
+  const right=side*cr+vertical*sr,down=vertical*cr-side*sr
   const size=Math.hypot(front,right,down)
   if(!size)return
   const intensity=bound((force-.35)/2.1)/size

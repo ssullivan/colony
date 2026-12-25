@@ -96,15 +96,15 @@ const Habitat=(()=>{
    v.x+=pull*dx;v.y+=pull*dy
   }
  }
- function drift(p,o,pad,dx=0,dy=0){
+ function drift(p,o,pad,dx=0,dy=0,advect=true){
   const {x,y}=o, tile=tiles[index(x,y)]
-  if(p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
-  if(p.basin&&p.currents){
+  if(advect&&p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
+  if(advect&&p.basin&&p.currents){
    const v=water(p,o,o.z)
    dx+=v.x;dy+=v.y
   }
-  o.x=(x+dx+(p.currents?tile.u:0)+width)%width
-  o.y=(y+dy+(p.currents?tile.v:0)+height)%height
+  o.x=(x+dx+(advect&&p.currents?tile.u:0)+width)%width
+  o.y=(y+dy+(advect&&p.currents?tile.v:0)+height)%height
   if(!(o.z<120))resolve(o,pad,x,y)
  }
  function blocked(c,dx,dy,d,dz=0,sys){

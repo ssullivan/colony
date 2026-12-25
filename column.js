@@ -25,7 +25,15 @@ const Column=(()=>{
   for(const [x,y] of vents)v=Math.max(v,1-((o.x-x)**2+(o.y-y)**2)/6400)
   return v*(o.z-105)/75
  }
- function temperature(o){return 24-19*o.z/D+14*vent(o)}
+ function temperature(o,p){
+  const base=24-19*o.z/D+14*vent(o)
+  if(!p?.hydro?.senses)return base
+  // A daily heating wave fades and lags with depth. A moving front
+  // also sweeps across the basin, continuous across the two seams.
+  const day=Math.cos(p.t*Math.PI/200-.016*o.z)
+  const front=Math.sin(2*Math.PI*(o.x/960+o.y/720)-p.t*.009)
+  return base+2.4*day*Math.exp(-o.z/42)+1.6*front*Math.exp(-o.z/110)
+ }
  function light(p,o){return p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)}
  function current(p,o){
   if(!p.currents)return 0
@@ -85,27 +93,29 @@ const Column=(()=>{
  }
  function sight(p,c,base,bonus=0){
   const dark=c.diving[5],sun=light(p,c)
-  const range=Math.max(24,base*zones.sites[zones.zone(c)][4]*(.48+.34*dark+.44*sun))+bonus
+  const contrast=c.hydro?.skin?.contrast
+  const sensitivity=contrast==null ? .48+.34*dark+.44*sun : .23+.2*dark+.92*contrast
+  const range=Math.max(contrast==null?24:16,base*zones.sites[zones.zone(c)][4]*sensitivity)+bonus
   if(!p.sea)return range
   const i=sea.index(c)
   const canopy=p.forest?kelp.density(p,c):0
-  return Math.max(18,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy-(p.sea.silt?.[i]||0)))
+  return Math.max(contrast==null?18:12,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy-(p.sea.silt?.[i]||0)))
  }
  function command(p,c,a){
   const target=a.choice?.target||a.targets?.[0]
   const dz=target?.z||0
   a.startDepth=c.z
+  const skin=c.hydro?.skin
   const input=[clamp(dz/23,-1,1)*(a.evade?-1:1),c.body?body.pressure(c.diving[0]*D)-c.body.pressure:c.diving[0]-c.z/D,
-   c.body?.distress??Math.max(0,.65-c.air),light(p,c)-.35,c.body?.change??c.vz/2,(temperature(c)-14)/12,
+   c.body?.distress??Math.max(0,.65-c.air),(skin?.light??light(p,c))-.35,c.body?.change??c.vz/2,skin?.warmth??(temperature(c)-14)/12,
    a.deep?.features[0]??a.hidden[0],1]
   let sum=0
   for(let k=0;k<input.length;k++)sum+=input[k]*c.fins[k]
   a.dive=Math.tanh(sum)
  }
  function swim(p,c,a){
-  const [,buoyancy,storage,fin,tolerance,dark]=c.diving
+  const [,buoyancy,,fin]=c.diving
   const temp=temperature(c)
-  const stress=Math.max(0,Math.abs(temp-15)-4-7*tolerance)
   const effort=a.dive*(.55+1.35*fin)
   // Rotate fin force between depth and the lateral body axis. The
   // full stroke still costs energy, including when the animal banks.
@@ -122,6 +132,11 @@ const Column=(()=>{
   }
   if(p.ledges&&reef.ledges.resolve(p.ledges,c,7))a.bump=true
   c.vz=c.z-previous
+  metabolism(p,c,a,effort,temp)
+ }
+ function metabolism(p,c,a,effort,temp){
+  const [,,storage,fin,tolerance,dark]=c.diving
+  const stress=Math.max(0,Math.abs(temp-15)-4-7*tolerance)
   if(c.body)body.exchange(p,c,a,effort,vent(c))
   else{
    const demand=.0021+.001*a.thrust+.002*Math.abs(effort)
@@ -226,6 +241,6 @@ const Column=(()=>{
   const i=sample(c)
   for(let k=0;k<3;k++)inputs[9+k]=p.field[i+k*N]
  }
- return {D,N,levels,names,vents,band,sites,voxel,sample,temperature,current,light,init,hatch,place,drift,sight,command,swim,steer,mix,emit,sense,deposit,withoutPeers}
+ return {D,N,levels,names,vents,band,sites,voxel,sample,temperature,current,light,init,hatch,place,drift,sight,command,swim,metabolism,steer,mix,emit,sense,deposit,withoutPeers}
 })()
 if(typeof module!=='undefined')module.exports=Column

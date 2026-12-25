@@ -43,7 +43,7 @@ const Fanout=(()=>{
  // decision have not been computed yet. No minute or season is supplied.
  function timing(p,c){
   const {x,y}=c.temporal.mind
-  return [x,y,clamp(2*column.light(p,c)-1),...c.fly.events.map(t=>t==null?0:1/(1+(c.age-t)/64))]
+  return [x,y,clamp(2*(c.hydro?.skin?.light??column.light(p,c))-1),...c.fly.events.map(t=>t==null?0:1/(1+(c.age-t)/64))]
  }
  function begin(p,c){
   const time=timing(p,c)

@@ -71,6 +71,7 @@ function configureColumn(mode,fresh=false){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
+     if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water')
      if($('bank61').checked)Ledges.enableBank(strait)
      const rule=$('nestRule56').value
      if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
@@ -581,6 +582,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
+ $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')
  $('bank61').checked=!!p.ledges?.bank
  $('nestRule56').value=p.nests?.mode??'off'

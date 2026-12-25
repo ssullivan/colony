@@ -28,6 +28,7 @@ const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?nu
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
+const hydrodynamics=typeof module==='undefined'?(typeof Hydro==='undefined'?null:Hydro):require('./hydro')
 const pleasureCentre=typeof module==='undefined'?(typeof Pleasure==='undefined'?null:Pleasure):require('./pleasure')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
 const lateralLine=typeof module==='undefined'?(typeof Lateral==='undefined'?null:Lateral):require('./lateral')
@@ -390,6 +391,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const hurt=p.pain?nociception.sense(p,c):null
  const warning=p.warning?warningSense.read(p,c,nerves,view):null
  const affect=p.pleasure?pleasureCentre.project(c,nerves,targets):null
+ if(p.hydro)hydrodynamics.project(c,nerves)
  if(hurt)nociception.project(c,hurt,nerves)
  if(fan)fanout.project(c,fan,nerves)
  const nectar=p.orchard&&!hunting?orchards.sense(p,c):null
@@ -469,6 +471,7 @@ function move(c,action,p){
  const [motor,,agility]=c.g
  const stride=p?.predation&&c.hunter?(c.digest ? .72 : 1.24):1
  let speed=(1.25+motor*3)*action.thrust*stride*(action.stride??1)
+ const axialSpeed=speed
  if(p?.ledges)speed=world.ledges.rotate(c,action,speed)
  c.a=wrap(c.a+(p?.ledges?c.yawRate:(.055+.38*agility)*action.turn),TAU)
  if(p?.sea){
@@ -476,6 +479,7 @@ function move(c,action,p){
   c.effort=Math.abs(action.thrust)
   c.stroke=((c.stroke??c.id*3)+(action.rest ? .035:.09+.37*c.effort))%TAU
  }
+ if(p?.hydro)return hydrodynamics.move(p,c,action,axialSpeed)
  if(p?.column)column.swim(p,c,action)
  if(c.body){
   if(c.bank&&action.sideForce){
@@ -547,6 +551,7 @@ function step(p){
   if(p.assay)p.assay.ticks++
   if(p.plumes)plumes.breathe(p,c)
   if(p.web)c.intakeWeb=c.toxin=0
+  if(p.hydro?.senses)hydrodynamics.sense(p,c)
   if(p.pleasure)pleasureCentre.tick(p,c)
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
@@ -691,6 +696,7 @@ function step(p){
   if(p.orchard)orchards.hatch(child)
   if(p.pain)nociception.hatch(child,c)
   if(p.pleasure)pleasureCentre.hatch(child,c)
+  if(p.hydro)hydrodynamics.hatch(child,c,p)
   if(p.warning)warningSense.hatch(child)
   if(p.anemones)polyps.hatch(child)
   if(p.anemones?.fins)tailTypes.born(child,p.anemones,c)

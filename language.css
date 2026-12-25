@@ -1048,3 +1048,12 @@
  #joy63 .buttons63{display:grid;grid-template-columns:1fr 1fr}
  #results63 table{font-size:12px}
 }
+#depth64{display:block;width:100%;margin:0 auto 16px;border-radius:14px}
+#water64 .slider58{grid-template-columns:78px minmax(0,1fr) 48px}
+#water64 summary{color:#b9e6dc;cursor:pointer}
+#water64 #seen64{font:19px/1.4 Georgia;color:#c6ffe2}
+#water64 :is(#profile64,#drift64){margin:16px 0}
+#water64 :is(#profile64,#drift64)>div{display:grid;grid-template-columns:76px 1fr 42px;gap:6px;align-items:center;margin:10px 0;font:14px Arial;color:#d0e9df}
+#water64 b{text-align:right;font-variant-numeric:tabular-nums}
+#water64 :is(#profile64,#drift64)>div>div{background:#264b57;border-radius:6px;overflow:hidden}
+#water64 i{display:block;height:10px;border-radius:6px}

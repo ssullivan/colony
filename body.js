@@ -56,8 +56,11 @@ const Body=(()=>{
    const drag=1-.17*kelp.density(p,c)
    b.vx*=drag;b.vy*=drag
   }
-  const {x,y}=c
-  reef.drift(p,c,7,b.vx,b.vy)
+  translate(p,c,true)
+ }
+ function translate(p,c,advect){
+  const {x,y,body:b}=c
+  reef.drift(p,c,7,b.vx,b.vy,advect)
   // Remove momentum into the contact normal, retaining tangential motion.
   if(c.z<120)return
   for(const [rx,ry,r] of reef.tiles[reef.index(c.x,c.y)].near){
@@ -93,6 +96,6 @@ const Body=(()=>{
   c.e-=cost
   sys.pumping+=cost;sys.strain+=b.distress;sys.ticks++
  }
- return {enable,hatch,pressure,currents,coast,propel,exchange}
+ return {enable,hatch,pressure,currents,coast,propel,translate,exchange}
 })()
 if(typeof module!=='undefined')module.exports=Body

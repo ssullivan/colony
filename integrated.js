@@ -38,7 +38,7 @@ const Integrated=(()=>{
   const t=c.temporal,m=t.mind
   const target=a.targets?.[0],near=!!target&&!a.route&&target.dist<50
   const sky={on:near,hazard:hazard(threat),cue:a.inputs[9]}
-  const sun=W.light(p,c)
+  const sun=c.hydro?.skin?.light??W.light(p,c)
   // Sleep uses the time lab's body oscillator and wake receptor. An acute
   // threat or low oxygen can interrupt rest even without a food signal.
   const reserves=c.body?118*(1-c.body.hunger):c.e

@@ -141,7 +141,7 @@ function setupDeck(){
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
     '<div class="row"><span>Hunger</span><b id="appetite"></b></div>'+
     '<div class="row"><span>Axial thrust</span><b id="forwardValue"></b></div>'+
-    '<p id="work56" hidden></p><p id="attitude35"></p><p id="ache38"></p><p id="feeling63" hidden></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
+    '<p id="work56" hidden></p><p id="attitude35"></p><p id="ache38"></p><p id="feeling63" hidden></p><p id="senses64" hidden></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
     '<p id="breathing23"></p><div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
     '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
@@ -161,7 +161,7 @@ function setupDeck(){
    $('tactic').innerHTML='<b>'+a.behavior+'</b><br>'+traits
   }
   $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
-  $('temp').textContent=column.temperature(c).toFixed(1)+' °C'
+  $('temp').textContent=column.temperature(c,p).toFixed(1)+' °C'
   const m=c.nest
   $('work56').hidden=!m||c.hunter
   if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
@@ -229,6 +229,8 @@ function setupDeck(){
   $('forwardValue').textContent=(a.thrust<0?'Reverse ':'')+percent(Math.abs(a.thrust))
   $('attitude35').hidden=!c.rim
   if(c.rim)$('attitude35').textContent=(c.bank?'Roll '+Math.round(c.roll*180/Math.PI)+'° · ':'')+'Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
+  $('senses64').hidden=!c.hydro
+  if(c.hydro)$('senses64').textContent=HydroView.describe(p,c)
   $('feeling63').hidden=!a.affect
   if(a.affect){
    const [like,want,up,down]=a.affect
