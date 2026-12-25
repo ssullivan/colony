@@ -34,6 +34,44 @@ const Places=(()=>{
   const side=fixed?r.side+gain*(match.side-r.side):r.side
   return {front,side,fixed,gain,shift:fixed?gain*Math.sqrt(best):0}
  }
+ // A meal may precede a close view of an opening. Bind the pressure
+ // and approach to that meal, then wait for a forward swim through it.
+ // These offsets start at the swimmer, in its own rotating frame.
+ function trace(r,a,at){
+  if(r.kind!=='meal'||r.trail||at-r.at>360)return
+  const face=a.face
+  const start=r.entry
+  if(start&&(at-start.at>70||a.withdraw||a.thrust<0)){
+   delete r.entry
+   return
+  }
+  if(!start){
+   if(face?.near&&face.offset!=null&&Math.abs(face.offset)<=8&&a.thrust>0&&r.front< -24)
+    r.entry={front:0,side:0,axis:{front:1,side:0},pressure:a.pressure,at}
+   return
+  }
+  const advance=-start.front*start.axis.front-start.side*start.axis.side
+  if(advance<50)return
+  if(Math.abs(a.pressure-start.pressure)<.10&&Math.hypot(start.front,start.side)<62){
+   r.trail={front:start.front,side:start.side,pressure:start.pressure,
+    exit:{front:0,side:0},at}
+  }
+  delete r.entry
+ }
+ // Project onto the remembered traverse. Steer first for the far end,
+ // then through the opening. Once homeward of it, release the detour.
+ function waypoint(r,pressure){
+  const t=r.trail
+  if(!t)return
+  const f=t.exit.front-t.front,s=t.exit.side-t.side,len=Math.hypot(f,s)
+  if(len<1)return
+  const along=-(t.front*f+t.side*s)/len
+  const home=((r.front-t.front)*f+(r.side-t.side)*s)/len
+  if(along<4||home>0)return
+  const aim=Math.min(len,Math.max(0,along-26))/len
+  const front=t.front+aim*f,side=t.side+aim*s,vertical=150*(t.pressure-pressure)
+  return {front,side,vertical,distance:Math.hypot(front,side,vertical)}
+ }
  function recall(p,c,view,hunger){
   if(!p.memory||!p.routes||p.navigation.mode==='none')return
   const b=c.body
@@ -52,12 +90,14 @@ const Places=(()=>{
    const outcome=meal&&p.navigation.outcomes?r.outcome??0:0
    const value=need*confidence*r.quality*(1+outcome)/(1+distance/180)
    if(value>.034&&(!best||value>best.value))
-    best={...position,kind:r.kind,at:r.at,distance,vertical,confidence,value}
+    best={...position,kind:r.kind,at:r.at,distance,vertical,confidence,value,
+     ...(p.navigation.trail&&c.hydro?.eye&&r.trail?{via:waypoint(r,b.pressure)}:{})}
   }
   return best
  }
  function guide(c,route,inputs,targets,contacts){
-  const {front,side,vertical:z,distance:dist,confidence}=route
+  const {front,side,vertical:z,distance:dist}=route.via||route
+  const {confidence}=route
   const strength=(.2+.42*confidence)*(1-dist/330)
   const cos=Math.cos(c.a),sin=Math.sin(c.a)
   const t={x:front*cos-side*sin,y:front*sin+side*cos,z,d:dist*dist,dist,
@@ -115,6 +155,13 @@ const Places=(()=>{
    r.front-=x;r.side-=y
    r.uncertainty+=.17+.035*Math.abs(x)
    for(const anchor of r.anchors)rotate(anchor)
+   if(r.entry){
+    rotate(r.entry);rotate(r.entry.axis)
+    r.entry.front-=x;r.entry.side-=y
+   }
+   if(r.trail)for(const point of [r.trail,r.trail.exit]){
+    rotate(point);point.front-=x;point.side-=y
+   }
   }
  }
  function update(p,c,a,heading){
@@ -132,6 +179,7 @@ const Places=(()=>{
   for(let i=m.records.length-1;i>=0;i--){
    const r=m.records[i]
    if(p.t-r.at>life){m.records.splice(i,1);continue}
+   if(sys.trail&&learning&&c.hydro?.eye)trace(r,a,p.t)
    const fix=locate(r,a.view,awake&&sys.mode==='landmarks')
    if(fix.fixed){
     r.front=fix.front;r.side=fix.side
@@ -174,6 +222,15 @@ const Places=(()=>{
   }
   m.travel+=eye?Math.hypot(forward,lateral):Math.hypot(b.vx,b.vy)
  }
- return {limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,update}
+ // The brain already sees the chosen waypoint through guide(). Set the
+ // pressure goal before the lip reflex and other safety overrides run.
+ function follow(c,a){
+  const v=a.route?.via
+  if(!v||a.rest||a.evade||a.surfacing||a.victim||a.relay||a.alarm||a.polyp||a.orient||
+     a.integration?.sky.hazard||a.integration?.next.asleep||c.body.distress>.25||c.body.breath>.4)return
+  a.dive=Math.tanh(v.vertical/18-.55*c.body.change)
+  a.backtrack=true
+ }
+ return {trace,waypoint,follow,limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,update}
 })()
 if(typeof module!=='undefined')module.exports=Places

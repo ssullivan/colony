@@ -3,6 +3,7 @@
 // Silvers are small, basin-resident forage fish. The optional six-cell
 // predictor adds caution to local reflexes. They have their own census.
 const Shoal=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const K=typeof module==='undefined'?Kelp:require('./kelp')
  const clamp=(x,n)=>Math.max(-n,Math.min(n,x))
@@ -98,7 +99,7 @@ const Shoal=(()=>{
   }
  }
  function see(p,c,o,limit){
-  const x=wrap(o.x-c.x,960),y=wrap(o.y-c.y,720),z=o.z-c.z,d=x*x+y*y+z*z
+  const x=wrap(o.x-c.x,lakeWidth),y=wrap(o.y-c.y,720),z=o.z-c.z,d=x*x+y*y+z*z
   if(d>=limit*limit||H.blocked(c,x,y,x*x+y*y,z,p.ledges))return
   return {x,y,z,r:Math.sqrt(d),o}
  }

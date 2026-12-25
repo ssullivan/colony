@@ -3,6 +3,7 @@
 // Nociception in the swimmer's own frame. Only contact physics reads a
 // surface normal. A brain gets eight bounded signals and no cause label.
 const Pain=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const names=['Snout','Tail','Left flank','Right flank','Back','Belly','Gills','Gut']
  const sites=[[13,0,0],[-21,0,0],[1,-5,0],[1,5,0],[0,0,-7],[0,0,6],[7,0,0],[-4,0,2]]
  const modes={local:'Body map',pooled:'Pooled touch',silent:'New signals muted'}
@@ -63,7 +64,7 @@ const Pain=(()=>{
  }
  function defend(h,c){
   const dx=h.x-c.x,dy=h.y-c.y
-  strike(c,dx-Math.round(dx/960)*960,dy-Math.round(dy/720)*720,h.z-c.z,1.5+.7*h.arms.power)
+  strike(c,dx-Math.round(dx/lakeWidth)*lakeWidth,dy-Math.round(dy/720)*720,h.z-c.z,1.5+.7*h.arms.power)
   pulse(h,0,.55+.42*c.arms.spines)
   h.pain.hits++
  }

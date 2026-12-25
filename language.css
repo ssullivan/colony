@@ -1095,3 +1095,11 @@
 #bars69 i:nth-child(2){background:#81b9ff}
 #bars69 i:last-child{background:#ffbc81}
 @media(max-width:480px){#trust69 .slider58{font-size:13px}#trust69 .slider58 label{max-width:80px}}
+#skin70{display:block;width:100%;max-width:640px;margin:16px auto;background:radial-gradient(ellipse at 55% 0,#164757,#051e2c 90%);border:1px solid #41717c;border-radius:20px}
+#visits70{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#languageLab #visits70 button{border-radius:14px;text-align:left;padding:12px}
+#visits70 small{display:block;margin-top:5px}
+#languageLab #visits70 button[aria-pressed=true] small{color:inherit}
+#living70 .slider58{grid-template-columns:auto minmax(0,1fr) 34px}
+#languageLab #report70{color:#ffdb99}
+#living70 select{margin-block:3px}

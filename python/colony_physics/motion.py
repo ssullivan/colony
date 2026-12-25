@@ -121,9 +121,29 @@ def _arches(x, y, z, vx, vy, vz, arches):
     return x, y, z, vx, vy, vz
 
 
+def _relief(x, y, z, vx, vy, vz, forms):
+    for form in forms.unbind(-2):
+        cx, cy, cz, a, b, h = form.unbind(-1)
+        a, b, h = a + 7, b + 7, h + 7
+        u, v, w = (x - cx) / a, (y - cy) / b, (z - cz) / h
+        q = u.square() + v.square() + w.square()
+        hit = q < 1
+        factor = 1.00001 / torch.where(q > 0, q, 1.).sqrt()
+        x = torch.where(hit, cx + (x - cx) * factor, x)
+        y = torch.where(hit, cy + (y - cy) * factor, y)
+        tip = cz + torch.where(cz == 0, h + .01, -h - .01)
+        z = torch.where(hit, torch.where(q > 0, cz + (z - cz) * factor, tip), z)
+        nx, ny, nz = u / a, v / b, w / h
+        norm2 = nx.square() + ny.square() + nz.square()
+        speed = (nx * vx + ny * vy + nz * vz).clamp_max(0) / torch.where(norm2 > 0, norm2, 1.)
+        speed = torch.where(hit, speed, 0.)
+        vx, vy, vz = vx - speed * nx, vy - speed * ny, vz - speed * nz
+    return x, y, z, vx, vy, vz
+
+
 def step(s, command, *, flow=None, kelp=0., ballast=0., motor=.5, agility=.5, fin=.5,
          buoyancy=.5, stride=1., pitch_genes=None, pitch_command=None, rocks=None,
-         arches=None, wrap=True):
+         arches=None, wrap=True, width=960., forms=None, return_impact=False):
     """One stroke. command[..., 3 or 4] = turn, thrust, dive, optional bank.
 
     Commands are post-reflex motor outputs. Supply pitch_command for an
@@ -159,15 +179,24 @@ def step(s, command, *, flow=None, kelp=0., ballast=0., motor=.5, agility=.5, fi
         z, vz = torch.where(top, 119.99, z), torch.where(top, 0., vz)
     x, y = s.x + vx, s.y + vy
     if wrap:
-        x, y = (x + 960) % 960, (y + 720) % 720
+        x, y = (x + width) % width, (y + 720) % 720
     if rocks is not None:
         x, y, vx, vy = _reef(x, y, z, vx, vy, s.x, s.y, rocks)
+    if forms is not None:
+        x, y, z, vx, vy, vz = _relief(x, y, z, vx, vy, vz, forms)
     if arches is not None:
         x, y, z, vx, vy, vz = _arches(x, y, z, vx, vy, vz, arches)
     press = s.press + .24 * (pressure(z) - s.press)
     change = s.change + .34 * ((65 * (press - s.press)).tanh() - s.change)
     forward, side, down = slip.unbind(-1)
-    return State(x, y, z, a, vx, vy, vz, pitch, yaw, roll, rate, trim, press, change,
+    result = State(x, y, z, a, vx, vy, vz, pitch, yaw, roll, rate, trim, press, change,
                  s.forward + .28 * ((forward / 3).tanh() - s.forward),
                  s.side + .28 * (side.tanh() - s.side),
                  s.down + .28 * ((down / 1.5).tanh() - s.down), s.age + 1)
+    if not return_impact:
+        return result
+    impact = ground + torch.stack((s.x - x, s.y - y, s.z - z), -1)
+    if wrap:
+        periods = impact.new_tensor([width, 720., 1.])
+        impact = impact - (impact / periods + .5).floor() * impact.new_tensor([width, 720., 0.])
+    return result, impact

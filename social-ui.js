@@ -22,7 +22,7 @@ const SocialView=(()=>{
   // Same world, copied signal, same receiver. Only the signature differs.
   const side=+$('side22').value,angle=c.a+side*Math.PI/2
   const e={id:r.id,t:world.t-1,kind:r.k<3?'sound':'light',band:r.k%3,power:.7,duration:3,
-   x:(c.x+24*Math.cos(angle)+960)%960,y:(c.y+24*Math.sin(angle)+720)%720,z:c.z}
+   x:(c.x+24*Math.cos(angle)+W)%W,y:(c.y+24*Math.sin(angle)+720)%720,z:c.z}
   const test={...world,language:{...world.language,waves:[e]},probeScent:Array(6).fill(0)}
   const familiar=decide(test,c)
   e.id=-1

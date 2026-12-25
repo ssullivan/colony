@@ -1,6 +1,6 @@
 'use strict'
 
-const W=960, H=720, TAU=2*Math.PI
+const W=typeof module==='undefined'?TankWidth:require('./tank-width'), H=720, TAU=2*Math.PI
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
@@ -435,6 +435,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(action.pursuit)action.nectar=nectar
  else if(p.orchard)orchards.plan(p,c,action,nectar)
  if(p.anemones)polyps.plan(p,c,action)
+ if(action.route?.via)places.follow(c,action)
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
@@ -531,6 +532,7 @@ function step(p){
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
  if(p.t%4===0)(p.column?column:world).mix(p)
  if(p.web?.shoal)foodWeb.school.step(p,foodWeb)
+ if(p.hydro?.touch)hydrodynamics.touch.prepare(p)
  if(p.language)language.begin(p)
  const socialActions=p.social?new Map():null
  const launches=[],deposits=[],attacks=[],alerts=[],learning=new Map()

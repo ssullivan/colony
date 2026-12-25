@@ -52,12 +52,12 @@ function showKnowledge(c,action){
 function paintBiomes(pool){
  ctx.save()
  regions.sites.forEach(([,x,y,color],i)=>{
-  const r=pool.regions[i],left=i%3*320,top=i<3?0:360
+  const r=pool.regions[i],left=i%3*W/3,top=i<3?0:360
   const glow=ctx.createRadialGradient(x,y,0,x,y,215)
   glow.addColorStop(0,color+(r.stock?'33':'12'));glow.addColorStop(1,color+'05')
-  ctx.fillStyle=glow;ctx.fillRect(left,top,320,360)
+  ctx.fillStyle=glow;ctx.fillRect(left,top,W/3,360)
   ctx.strokeStyle='#cdffed35';ctx.lineWidth=1;ctx.setLineDash([3,7])
-  ctx.strokeRect(left,top,320,360);ctx.setLineDash([])
+  ctx.strokeRect(left,top,W/3,360);ctx.setLineDash([])
   ctx.strokeStyle=color+'50';ctx.lineWidth=3
   ctx.beginPath();ctx.arc(x,y,62,0,TAU);ctx.stroke()
   if(r.stock){

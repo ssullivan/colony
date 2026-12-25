@@ -68,7 +68,7 @@ const HydroView=(()=>{
  }
  function describe(pool,c){
   const k=c.hydro.skin
-  const text='Pressure '+percent(c.body.pressure)+' · Flow across flank '+percent(Math.abs(c.hydro.flow[1]))+'.'
+  const text=(c.hydro.touch?LivingView.summary(c.hydro.touch)+' ':'')+'Pressure '+percent(c.body.pressure)+' · Flow across flank '+percent(Math.abs(c.hydro.flow[1]))+'.'
   if(!k)return text
   const range=Column.sight(pool,c,32+128*c.g[1],pool.race&&pool.predation&&c.hunter?38:0)
   return text+' Light '+percent(k.light)+' · Sight '+range.toFixed(1)+' · '+(k.change>.025?'Warming':k.change<-.025?'Cooling':'Steady temperature')+'.'

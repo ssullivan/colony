@@ -3,6 +3,7 @@
 // Each canopy shape has a shared luminous symbiont. Flash first, then
 // particles drifting up or down. Only the physical world sees the rule.
 const Curiosity=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const K=typeof module==='undefined'?Kelp:require('./kelp')
  const modes={watch:'Watch only',progress:'Seek learning progress',surprise:'Seek surprise'}
  const experts=['Steady flow','Flash color','Even odds']
@@ -42,7 +43,7 @@ const Curiosity=(()=>{
   let v=0
   for(const b of p.forest.beds){
    let x=Math.abs(b.x-o.x),y=Math.abs(b.y-o.y)
-   x=Math.min(x,960-x);y=Math.min(y,720-y)
+   x=Math.min(x,lakeWidth-x);y=Math.min(y,720-y)
    const edge=1-(x*x+y*y)/(b.radius*b.radius)
    if(edge>0)v+=.52*edge*clamp(1-Math.abs(o.z-K.crown(b))/55)*(p.curiosity.beats[b.kind].down?1:-1)
   }

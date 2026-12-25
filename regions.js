@@ -3,6 +3,7 @@
 // Only the environment and the observer read the hidden chemistry. The
 // controller can use location, weather signals and its own past meals.
 const Regions=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const habitat=typeof module==='undefined'?Habitat:require('./habitat.js')
  const memory=typeof module==='undefined'?Adaptation:require('./adaptation.js')
  const states=['Spring bloom','Algal invasion','Nutrient collapse','Toxic bloom']
@@ -15,6 +16,7 @@ const Regions=(()=>{
   ['Tidal channel',518,545,'#74d8fa',.93,2],
   ['Nursery lagoon',747,508,'#ffd58a',1,0]
  ]
+ for(const site of sites)site[1]*=lakeWidth/960
  const capacity=20,warning=65
  const founder={trust:.85,delay:190}
  // Keep the matched assays fixed. In the live world only these parameters
@@ -30,7 +32,7 @@ const Regions=(()=>{
   p.strategyState=stream.rng
   return {trust:Math.round(trust*100)/100,delay}
  }
- const zone=o=>Math.floor(o.x/320)+3*Math.floor(o.y/360)
+ const zone=o=>Math.floor(3*o.x/lakeWidth)+3*Math.floor(o.y/360)
  const cueName=code=>(code&1?'Warm':'Cool')+' · '+(code&2?'high':'low')+' pressure'
  function draw(r){
   r.rng=(Math.imul(r.rng,1664525)+1013904223)>>>0
@@ -87,7 +89,7 @@ const Regions=(()=>{
    if(n>=Math.min(11,r.stock))return
    const [,x,y]=sites[i],angle=u*2*Math.PI,radius=51*Math.sqrt(v)
    f={x:x+radius*Math.cos(angle),y:y+radius*Math.sin(angle),site:i}
-  }else f={x:u*960,y:v*720}
+  }else f={x:u*lakeWidth,y:v*720}
   f.kind=kind
   f.expires=p.t+245
   habitat.relocate(f,3)

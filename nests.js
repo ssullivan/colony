@@ -3,6 +3,7 @@
 // Shells are durable, non-food objects. Each belongs to exactly one basin
 // and has a single authoritative entry, even while in a swimmer's mouth.
 const Nests=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const Q=typeof module==='undefined'?Agency:require('./agency')
  const R=typeof module==='undefined'?Sequence:require('./sequence')
@@ -17,7 +18,7 @@ const Nests=(()=>{
  const neural=mode=>reward(mode)||['builder','blind','threshold'].includes(mode)
  const wrap=(x,w)=>x-w*Math.round(x/w)
  const clip=x=>Math.max(-1,Math.min(1,x))
- const delta=(a,b)=>[wrap(b.x-a.x,960),wrap(b.y-a.y,720),b.z-a.z]
+ const delta=(a,b)=>[wrap(b.x-a.x,lakeWidth),wrap(b.y-a.y,720),b.z-a.z]
  const distance=(a,b)=>Math.hypot(...delta(a,b))
  const radius=15,life=150
  function mind(){
@@ -128,6 +129,7 @@ const Nests=(()=>{
     const site={x:b.x,y:b.y,z:Math.min(98,b.top+18),until:0,loose:0,need:2+(p.state>>>0)%3}
     // Leave room for the circular shelf, including all material on it.
     if(p.ledges?.walls.some(w=>Math.abs(w.x-b.x)<68&&Math.abs(w.y-b.y)<160))continue
+    if(p.ledges?.relief&&H.ledges.relief.resolve(p.ledges.relief,{...site},47))continue
     if(s.sites.some(o=>distance(o,site)<100))continue
     s.sites.push(site)
     for(let j=0;j<7;j++){
@@ -154,7 +156,7 @@ const Nests=(()=>{
   const pitch=c.pitch||0,size=(c.age<180?.81:1.03)*(1+.24*c.g[0])
   const reach=13*size*Math.cos(pitch)
   for(let f=1;f>0;f-=.25){
-   const o={x:(c.x+f*reach*Math.cos(c.a)+960)%960,y:(c.y+f*reach*Math.sin(c.a)+720)%720,
+   const o={x:(c.x+f*reach*Math.cos(c.a)+lakeWidth)%lakeWidth,y:(c.y+f*reach*Math.sin(c.a)+720)%720,
     z:Math.max(3,Math.min(177,c.z+f*13*size*Math.sin(pitch)/3))}
    if(H.clear(o,3)&&visible(p,c,o,22)&&(!p.ledges||!H.ledges.resolve(p.ledges,o,3)))return o
   }
@@ -349,7 +351,7 @@ const Nests=(()=>{
     d:Math.hypot(x,y,z),mouth:distance(eye,o),vz:c.vz,confidence:Math.exp(-age/30)})
    handles.push(index)
   }
-  const expected=focus&&{x:(c.x+focus.x+960)%960,y:(c.y+focus.y+720)%720,z:c.z+focus.z}
+  const expected=focus&&{x:(c.x+focus.x+lakeWidth)%lakeWidth,y:(c.y+focus.y+720)%720,z:c.z+focus.z}
   let obscured=!!expected
   for(const b of s.sites){
    if(b.until>p.t||!visible(p,c,b,range))continue
@@ -541,7 +543,7 @@ const Nests=(()=>{
   if(m.origin){
    const [x,y,z]=m.origin,f=m.builder?.focus
    const eye=c.hydro?.eye,u=Math.cos(c.a),v=Math.sin(c.a)
-   const dx=eye?eye.forward*u-eye.side*v:wrap(c.x-x,960)
+   const dx=eye?eye.forward*u-eye.side*v:wrap(c.x-x,lakeWidth)
    const dy=eye?eye.forward*v+eye.side*u:wrap(c.y-y,720)
    const dz=eye?.down??(c.z-z)
    for(const record of [f,m.touch?.watch])if(record){

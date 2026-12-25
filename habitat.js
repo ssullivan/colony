@@ -3,7 +3,7 @@
 // A shared physical map makes experiments with different seeds comparable.
 const Habitat=(()=>{
  const ledges=typeof module==='undefined'?(typeof Ledges==='undefined'?null:Ledges):require('./ledges')
- const width=960,height=720,size=16,cols=width/size,rows=height/size,N=cols*rows
+ const width=typeof module==='undefined'?TankWidth:require('./tank-width'),height=720,size=16,cols=width/size,rows=height/size,N=cols*rows
  const caves=[{x:236,y:216,a:.32},{x:746,y:510,a:3.6}]
  const rocks=[[490,305,49],[523,355,31],[553,375,19],[421,582,39],
   [387,554,19],[801,139,43],[843,174,25],[111,522,32],[589,101,25]]
@@ -98,7 +98,7 @@ const Habitat=(()=>{
  }
  function drift(p,o,pad,dx=0,dy=0,advect=true){
   const {x,y}=o, tile=tiles[index(x,y)]
-  if(advect&&p.regions&&p.currents&&x>=320&&x<640&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
+  if(advect&&p.regions&&p.currents&&x>=width/3&&x<2*width/3&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
   if(advect&&p.basin&&p.currents){
    const v=water(p,o,o.z)
    dx+=v.x;dy+=v.y

@@ -3,6 +3,7 @@
 // The same rectangular solids drive collisions, occlusion and rendering.
 // X and Y wrap in open water. Both walls are well away from the seams.
 const Ledges=(()=>{
+ const relief=typeof module==='undefined'?Relief:require('./relief')
  const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const half=13,span=106,lip=18,top=17,opening=83
  function layout(seed,reach=false){
@@ -46,10 +47,11 @@ const Ledges=(()=>{
   }
   return w
  }
- function enable(w,mode='recall'){
+ function enable(w,mode='recall',varied=false){
   for(const p of w.basins){
    if(p.ledges)continue
    p.ledges={walls:layout(p.seed,p.basin?.i===2),mode,since:p.t,bumps:0,looks:0,recalls:0,reverse:0}
+   if(varied)p.ledges.relief=relief.layout(p.basin.i)
    for(const c of p.cells){hatch(c);resolve(p.ledges,c,7)}
    for(const f of p.food)resolve(p.ledges,f,3)
   }
@@ -57,6 +59,7 @@ const Ledges=(()=>{
  }
  // Slab intersection on the actual sight segment, including vertical rays.
  function blocked(sys,o,dx,dy,dz){
+  if(sys.relief&&relief.blocked(sys.relief,o,dx,dy,dz))return true
   for(const wall of sys.walls){
    if(Math.abs(o.x-wall.x)>half+Math.abs(dx)||Math.abs(o.y-wall.y)>span+Math.abs(dy))continue
    for(const box of wall.boxes){
@@ -78,6 +81,7 @@ const Ledges=(()=>{
  // Travel in one physics step is shorter than the thinnest solid.
  // Project to the nearest face, retaining momentum along the wall.
  function resolve(sys,o,r){
+  const bumped=sys.relief&&relief.resolve(sys.relief,o,r,nociception)
   for(const wall of sys.walls){
    if(Math.abs(o.x-wall.x)>=half+r||Math.abs(o.y-wall.y)>=span+r)continue
    const dx=o.x-wall.x,dy=o.y-wall.y,dz=o.z-wall.z
@@ -97,7 +101,7 @@ const Ledges=(()=>{
    if(old)nociception.wall(o,old)
    return true
   }
-  return false
+  return !!bumped
  }
  // The band on the face is visible further away than the dim lip.
  // This is the only function the pilot uses with access to geometry.
@@ -109,6 +113,7 @@ const Ledges=(()=>{
    if(d< -half||d>Math.min(96,range+half)||Math.abs(c.y+Math.max(0,d)*Math.sin(c.a)-w.y)>opening-7)continue
    if(c.z<top-5)continue
    const dz=w.z-c.z
+   if(sys.relief&&relief.blocked(sys.relief,c,dx,Math.tan(c.a)*dx,0))continue
    const edge=Math.abs(dz)<=25&&Math.hypot(Math.max(0,d-half),dz)<=Math.min(36,range)
    return {band:w.band,offset:edge?4*Math.round(dz/4):null,near:d<half+14}
   }
@@ -191,6 +196,6 @@ const Ledges=(()=>{
   m.memory[v.band]=old==null?pressure:old+.28*(pressure-old)
   m.looks++;sys.looks++
  }
- return {half,span,lip,top,opening,layout,enable,enableBank,hatch,blocked,resolve,sense,steer,plan,motor,rotate,commit}
+ return {relief,half,span,lip,top,opening,layout,enable,enableBank,hatch,blocked,resolve,sense,steer,plan,motor,rotate,commit}
 })()
 if(typeof module!=='undefined')module.exports=Ledges

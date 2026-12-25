@@ -45,26 +45,26 @@ const SafetyView=(()=>{
    (mode==='learn'?'The original visual system has one set of weights.':
    'The warning adds alarm to motion and subtracts safety, bounded between zero and one. Sunlight '+parts[0]+', shade '+parts[1]+'.')
  }
- // A slice through the actual 16 × 12 × 6 volume at the swimmer’s y.
+ // A slice through the actual water column at the swimmer’s y.
  // The horizontal axis wraps, keeping the observer in the middle.
  function water(){
   const g=$('column52').getContext('2d'),z=fish.z
-  const u=(fish.x+480)%960,clamp=x=>Math.max(0,Math.min(1,x))
+  const u=(fish.x+W-480)%W,clamp=x=>Math.max(0,Math.min(1,x))
   g.fillStyle='#061522';g.fillRect(0,0,840,340)
-  for(let j=0;j<16;j++){
-   const left=(60*j-u+960)%960
+  for(let j=0;j<Sea.X;j++){
+   const left=(60*j-u+W)%W
    for(let k=0;k<180;k++){
     const o={x:j*60+30,y:fish.y,z:k+.5}
     const l=clamp(Math.sqrt(Column.light(p,o)))
-    const solid=Sea.cells[j+Math.floor(o.y/60)*16+Math.floor(k/30)*192].solid
+    const solid=Sea.cells[j+Math.floor(o.y/60)*Sea.X+Math.floor(k/30)*Sea.S].solid
     g.fillStyle=solid?'#081b23':'rgb('+Math.round(6+71*l)+','+Math.round(21+191*l)+','+Math.round(41+170*l)+')'
-    for(const d of [left,left-960])g.fillRect(Math.floor(d*.875),Math.floor(k*340/180),54,2)
+    for(const d of [left,left-W])g.fillRect(Math.floor(d*.875),Math.floor(k*340/180),54,2)
    }
   }
   g.fillStyle='#0a202c'
   for(const wall of p.ledges?.walls??[])for(const [a,b,c,d,e,f] of wall.boxes)if(fish.y>=c&&fish.y<=d){
-   const x=(a-u+960)%960
-   for(const left of [x,x-960])g.fillRect(left*.875,e*340/180,(b-a)*.875,(f-e)*340/180)
+   const x=(a-u+W)%W
+   for(const left of [x,x-W])g.fillRect(left*.875,e*340/180,(b-a)*.875,(f-e)*340/180)
   }
   const y=z*340/180
   g.strokeStyle='#d4fff788';g.lineWidth=2;g.setLineDash([6,8])

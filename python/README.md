@@ -58,3 +58,41 @@ Skip the motor correction during escape, breathing emergencies and sleep. Pass t
 For v68, the motor estimate uses water moving over the body. Landmark displacement relative to that estimate gives local drift. Read `optic.predict(eye, thrust)` as steady forward travel only where `eye.samples >= 4`. On a change of basin use `eye = optic.cross(eye, crossed)` with a boolean mask of shape [batch]. This clears local drift and drops the in-progress comparison on those rows while retaining the motor calibration. For a newborn reset the whole eye. Neither the maze adapter nor the motion equations need to change to use the new calibration.
 
 Run `python python/check_optic.py` from Colony's root. This compares the browser and PyTorch motor command, estimated travel, number of lessons and learned rates over 192 steps on eight synthetic sensory streams for both modes, including a partial basin crossing. It includes missing views, collisions, turns, reverse strokes, ambiguous matches and frozen updates.
+
+## v70 · Wider reefs and skin contact
+
+The original calls keep a width of 960. Pass the same width to motion, water and touch. To use the new five-basin geometry, run this from the repository root.
+
+```sh
+COLONY_WIDTH=1440 node export-reef.cjs delta > /tmp/reef.json
+```
+
+Use `node export-reef.cjs --stdin < saved-sea.json` with a serialized Combined world for the exact walls of that sea. This exports static geometry. Tides, swimming neighbors, canopy density and changing water chemistry are runtime inputs.
+
+```python
+import json
+import torch
+from colony_physics import initial, step, water, touch
+
+with open("/tmp/reef.json") as source:
+    sea = json.load(source)
+basin = sea["basins"][1]
+pose = torch.tensor([[[8., 380., 40., 0.], [1438., 381., 42., 0.]]])
+s = initial(pose)
+env = dict(width=sea["width"], forms=pose.new_tensor(basin["forms"]),
+           arches=pose.new_tensor(basin["arches"]))
+terrain = dict(**env, rocks=pose.new_tensor(sea["rocks"]))
+pads, raw, skin = touch.initial(s), None, None
+for t in range(32):
+    s, pads = touch.prepare(s, pads, raw=raw, **terrain)
+    skin = water.sample(s, t, skin, forms=env["forms"], width=env["width"])
+    cues = torch.cat((water.channels(s, skin), pads.signal), -1)
+    motors = torch.zeros_like(pose)  # replace with policy(cues)
+    flow = water.current(s.x, s.y, s.z, t, springs=basin["springs"], **env)
+    s, residual = step(s, motors, flow=flow, return_impact=True, **terrain)
+    raw = touch.impact(s, residual)
+```
+
+Keep fish together on the last state axis, with independent schools in preceding dimensions. Pair contacts cost O(fish²) per school. Use the same ballast in prepare and step, and supply stable IDs for coincident fish. Pass any additional contact, such as an anemone brush, through `torch.maximum(raw, touch.press(s, direction, load))`. Direction points toward the contact in world coordinates. The 14 channels are snout, tail, then left, right, back and belly for each of head, trunk and rear. This exposes the raw sensory interface for training. Colony projects the signals through 42 inherited weights before its deep brain. Quantization and contact decisions can interrupt gradients.
+
+Run `python python/check_touch.py` for the JS comparison at both widths and `python python/check_physics.py` for the earlier motion and gradient checks.

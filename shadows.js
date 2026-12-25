@@ -3,6 +3,7 @@
 // Wide-field silhouettes arrive before a resolved danger cue. Geometry
 // ends at scan(). Neither the retina nor the learner gets a swimmer ID.
 const Shadows=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const M=typeof module==='undefined'?Mushroom:require('./mushroom')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const A=typeof module==='undefined'?Arms:require('./arms')
@@ -41,7 +42,7 @@ const Shadows=(()=>{
   const u=Math.cos(c.a),v=Math.sin(c.a),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch)
   for(const o of p.cells){
    if(o===c)continue
-   const dx=wrap(o.x-c.x,960),dy=wrap(o.y-c.y,720),dz=o.z-c.z
+   const dx=wrap(o.x-c.x,lakeWidth),dy=wrap(o.y-c.y,720),dz=o.z-c.z
    const d2=dx*dx+dy*dy+dz*dz
    if(!d2||d2>=reach*reach||!A.visible(c,o,d2,reach))continue
    const length=Math.sqrt(d2),axis=dx*u+dy*v,front=(axis*cp+dz*sp)/length

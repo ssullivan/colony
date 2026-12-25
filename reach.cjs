@@ -9,8 +9,8 @@ function habitat(seed='delta',fresh=true){
  if(fresh)T.expand(w,36)
  return install(w)
 }
-function install(w){
- for(const name of ['undertow','judgment','digestion','plumes','relearning','imagination','silt','foresight','fanout','tasting','waters','ledges'])require('./'+name).enable(w,({relearning:'ordered',foresight:'replay'})[name])
+function install(w,varied=false){
+ for(const name of ['undertow','judgment','digestion','plumes','relearning','imagination','silt','foresight','fanout','tasting','waters','ledges'])require('./'+name).enable(w,({relearning:'ordered',foresight:'replay'})[name],name==='ledges'?varied:undefined)
  for(const b of w.basins)require('./kelp').garden(b)
  return require('./orchards').enable(w)
 }

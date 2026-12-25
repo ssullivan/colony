@@ -66,22 +66,22 @@ const PlumeView=(()=>{
   const z=point.z=+$('z29').value
   if(!layer||layer.z!==z){
    layer=document.createElement('canvas')
-   layer.width=160;layer.height=120;layer.z=z
-   const ctx=layer.getContext('2d'),image=ctx.createImageData(160,120)
-   for(let j=0;j<120;j++)for(let i=0;i<160;i++){
+   layer.width=W/6;layer.height=120;layer.z=z
+   const ctx=layer.getContext('2d'),image=ctx.createImageData(W/6,120)
+   for(let j=0;j<120;j++)for(let i=0;i<W/6;i++){
     const o={x:6*i+3,y:6*j+3,z}
     const rgb=z>=120&&!Habitat.clear(o,0)?[0,0,0]:P.tint(P.sample(p,o))
-    const k=(j*160+i)*4
+    const k=(j*W/6+i)*4
     image.data.set([5+rgb[0]*198,25+rgb[1]*198,35+rgb[2]*198,255],k)
    }
    ctx.putImageData(image,0,0)
   }
   g.drawImage(layer,0,0,q.width,q.height)
   g.save()
-  g.scale(2/3,2/3)
+  g.scale(q.width/W,q.height/720)
   g.lineWidth=2;g.strokeStyle='#c7ece95c';g.setLineDash([6,5])
-  g.beginPath();g.moveTo(0,360);g.lineTo(960,360)
-  for(const x of [320,640]){g.moveTo(x,0);g.lineTo(x,720)}
+  g.beginPath();g.moveTo(0,360);g.lineTo(W,360)
+  for(const x of [W/3,2*W/3]){g.moveTo(x,0);g.lineTo(x,720)}
   g.stroke();g.setLineDash([])
   for(const c of p.cells)if(Math.abs(c.z-z)<16){
    g.fillStyle=c.hunter?'#ff9568':'#e8fff6';g.beginPath();g.arc(c.x,c.y,5,0,2*Math.PI);g.fill()
@@ -183,7 +183,7 @@ const PlumeView=(()=>{
   }
   $('map29').onclick=e=>{
    const r=$('map29').getBoundingClientRect()
-   point.x=Math.max(0,Math.min(959,960*(e.clientX-r.left)/r.width))
+   point.x=Math.max(0,Math.min(W-1,W*(e.clientX-r.left)/r.width))
    point.y=Math.max(0,Math.min(719,720*(e.clientY-r.top)/r.height))
    slice()
   }
@@ -191,7 +191,7 @@ const PlumeView=(()=>{
    const step={ArrowUp:[0,-30],ArrowDown:[0,30],ArrowLeft:[-30,0],ArrowRight:[30,0]}[e.key]
    if(!step)return
    e.preventDefault()
-   point.x=(point.x+step[0]+960)%960;point.y=(point.y+step[1]+720)%720
+   point.x=(point.x+step[0]+W)%W;point.y=(point.y+step[1]+720)%720
    slice()
   }
  }

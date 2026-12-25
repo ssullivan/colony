@@ -2,6 +2,7 @@
 
 // A separate stream keeps inspection and rendering out of inheritance and combat.
 const Arms=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
  const names=['Pursuer','Ambusher','Angler']
@@ -96,7 +97,7 @@ const Arms=(()=>{
    }else{
     let best=Infinity,dx,dy
     for(const [x,y] of reef.rocks){
-     const u=wrap(x-c.x,960),v=wrap(y-c.y,720),d=u*u+v*v
+     const u=wrap(x-c.x,lakeWidth),v=wrap(y-c.y,720),d=u*u+v*v
      if(d<best){best=d;dx=u;dy=v}
     }
     a.behavior='Seeking cover'
@@ -125,7 +126,7 @@ const Arms=(()=>{
   let peers=0,x=0,y=0,z=0,alarm,lure,best=Infinity
   for(const o of p.cells){
    if(o===c||o.hunter&&!lit(o))continue
-   const u=wrap(o.x-c.x,960),v=wrap(o.y-c.y,720),w=o.z-c.z
+   const u=wrap(o.x-c.x,lakeWidth),v=wrap(o.y-c.y,720),w=o.z-c.z
    const d=u*u+v*v+w*w
    if(d>(o.hunter?(88+72*o.arms.power)**2:80**2)||reef.blocked(c,u,v,u*u+v*v,w,p.ledges))continue
    if(o.hunter){

@@ -4,10 +4,10 @@
 // The CPU uses the same basis for hit tests and back-projection as the GPU.
 function cameraPose(w,h,yaw,pitch,zoom,focus){
  const u=Math.cos(yaw),v=Math.sin(yaw),s=Math.sin(pitch),c=Math.cos(pitch)
- const width=960*Math.abs(u)+720*Math.abs(v)
- const height=540*c+(720*Math.abs(u)+960*Math.abs(v))*s
+ const width=W*Math.abs(u)+720*Math.abs(v)
+ const height=540*c+(720*Math.abs(u)+W*Math.abs(v))*s
  const sx=w*.9/width*zoom,sy=h*.745/height*zoom
- const origin=focus?[focus.x,focus.y,focus.z*3]:[480,360,270]
+ const origin=focus?[focus.x,focus.y,focus.z*3]:[W/2,360,270]
  const right=[u,v,0],down=[-v*s,u*s,c],near=[-v*c,u*c,-s]
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
  function project(o){
@@ -17,7 +17,7 @@ function cameraPose(w,h,yaw,pitch,zoom,focus){
  function unproject(x,y){
   const a=(x-w/2)/sx,b=(y-h*.493)/sy
   const pt=origin.map((o,i)=>o+a*right[i]+b*down[i])
-  return {x:Math.min(959,Math.max(0,pt[0])),y:Math.min(719,Math.max(0,pt[1])),z:Math.min(177,Math.max(3,pt[2]/3))}
+  return {x:Math.min(W-1,Math.max(0,pt[0])),y:Math.min(719,Math.max(0,pt[1])),z:Math.min(177,Math.max(3,pt[2]/3))}
  }
  return {origin,right,down,near,sx,sy,project,unproject}
 }
@@ -242,6 +242,45 @@ function mouthOpening(c,feeding){
 // A warmer or cooler mineral band marks each wall at every depth.
 // Store mesh data off the pool so drawing and saving never interact.
 const reefMeshes=new WeakMap()
+// Static, faceted strata. The same axes determine occlusion and contact.
+// Downward roots have hanging tips. Banks carry short blades on the crest.
+function reliefMesh(terrain){
+ if(reefMeshes.has(terrain))return reefMeshes.get(terrain)
+ const faces=[],color=terrain.color
+ let state=16443
+ const draw=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+ for(const [x,y,z,a,b,h] of terrain.forms){
+  const count=14,sign=z?-1:1
+  const point=(u,t)=>[x+a*Math.cos(u)*Math.cos(t),y+b*Math.sin(u)*Math.cos(t),3*(z+sign*h*Math.sin(t))]
+  let prev
+  for(let j=0;j<=7;j++){
+   const row=[]
+   for(let i=0;i<count;i++)row.push(point((i+.17*(j%2))*TAU/count,Math.PI*j/14))
+   if(prev)for(let i=0;i<count;i++){
+    const next=(i+1)%count
+    const l=(.47+.3*draw()+.15*Math.cos(i*TAU/count))*(.5+j*.07)
+    const tint=j===4||j>=6?color:color.map((c,k)=>.34*c+[.04,.12,.17][k])
+    faces.push([prev[i],row[i],prev[next],tint,l],[row[i],row[next],prev[next],tint,l*.8])
+   }
+   prev=row
+  }
+  const root=!z,grass=terrain.name==='Seagrass banks'
+  for(let i=0;i<(grass?65:26);i++){
+   const u=draw()*TAU,t=.5+draw(),base=point(u,t)
+   const l=9+draw()*(root?60:grass?29:19)
+   const tip=[base[0]+8*Math.cos(u),base[1]+7*Math.sin(u),base[2]+sign*l]
+   const tint=grass?[.32,.84,.42]:root?[.53,.54,.26]:color
+   const width=grass?1.5:2.5
+   faces.push([base,[base[0]+width,base[1]+width,base[2]],tip,tint,.9])
+   if(!grass)for(const d of [-1,1]){
+    const fork=base.map((v,k)=>(v+tip[k])/2)
+    faces.push([fork,[fork[0]-2,fork[1]+1,fork[2]],[tip[0]+6*d,tip[1]-7*d,tip[2]],tint,1.12])
+   }
+  }
+ }
+ reefMeshes.set(terrain,faces)
+ return faces
+}
 function reefMesh(wall){
  if(reefMeshes.has(wall))return reefMeshes.get(wall)
  const faces=[]
@@ -394,7 +433,7 @@ function makeAquarium(canvas){
     float ray=pow(max(0.,1.-abs(a+b)*.85),5.);
     float sand=.90+.11*ripples+.08*sin(v.x+v.y*.5)+.35*ray*light;
     vec3 bed=tint*sand*mix(.43,1.,shoal);
-    vec2 outer=abs(surface-vec2(480.,360.))-vec2(480.,360.);
+    vec2 outer=abs(surface-vec2(${W/2}.,360.))-vec2(${W/2}.,360.);
     float ext=1.-smoothstep(20.,259.,max(outer.x,outer.y));
     float fade=smoothstep(0.,.27,-nearby.z)*ext;
     gl_FragColor=vec4(mix(bed,vec3(.02,.155,.185),fog*.8),fade);return;
@@ -522,7 +561,7 @@ function makeAquarium(canvas){
   if(rnd()<.72)fan(x,y,557-elevation,12+16*rnd(),rnd()-.5,3,rnd()<.32?[.98,.48,.36]:[.12,.62,.56])
  }
  for(let i=0;i<175;i++){
-  const x=rnd()*960,y=rnd()*720
+  const x=rnd()*W,y=rnd()*720
   stone(x,y,568,8+34*rnd(),34+36*rnd(),7)
   if(i%3===0){
    const col=rnd()<.5?[.075,.42,.39]:[.1,.31,.37]
@@ -541,13 +580,13 @@ function makeAquarium(canvas){
  // Keep their detail subdued so rock silhouettes never hide a resident.
  for(let j=0;j<96;j++){
   const a=j*2.39996
-  const x=480+(690+rnd()*110)*Math.cos(a)
+  const x=W/2+(W/2+210+rnd()*110)*Math.cos(a)
   const y=360+(568+rnd()*100)*Math.sin(a)
   stone(x,y,607,40+38*rnd(),45+27*rnd(),7)
  }
  for(let i=0;i<3000;i++){
   const a=.32+.72*rnd()
-  vertex(dust,[rnd()*1250-140,rnd()*990-120,rnd()*690-75],[.47*a,.96*a,.88*a],1+rnd()*4)
+  vertex(dust,[rnd()*(W+290)-140,rnd()*990-120,rnd()*690-75],[.47*a,.96*a,.88*a],1+rnd()*4)
  }
  // Keep the bottom below the deepest swimming level. A broad shelf
  // extends past all four edges so the camera never sees a tank seam.
@@ -560,7 +599,7 @@ function makeAquarium(canvas){
  let rim
  for(let j=-9;j<=33;j++){
   const row=[]
-  for(let i=-9;i<=41;i++)row.push(sand(i*30,j*30))
+  for(let i=-9;i<=W/30+9;i++)row.push(sand(i*30,j*30))
   if(rim)for(let i=1;i<row.length;i++){
    for(const [xyz,rgb] of [rim[i-1],rim[i],row[i],rim[i-1],row[i],row[i-1]])vertex(bed,xyz,rgb)
   }
@@ -925,6 +964,7 @@ function makeAquarium(canvas){
      const faces=[]
      wallSource=pool.ledges.walls
      for(const wall of wallSource)for(const face of reefMesh(wall))tri(faces,...face)
+     if(pool.ledges.relief)for(const face of reliefMesh(pool.ledges.relief))tri(faces,...face)
      wallBuffer=upload(faces);wallSize=faces.length
     }
     batch(wallBuffer,wallSize,0)
@@ -1079,9 +1119,9 @@ function simpleAquarium(canvas){
     haze.addColorStop(0,'rgba(163,221,89,'+a*(pose.light?.34:.085)+')');haze.addColorStop(1,'rgba(163,221,89,0)')
     g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
    }
-   if(pool.ledges)for(const wall of pool.ledges.walls){
+   if(pool.ledges)for(const wall of [...pool.ledges.walls,pool.ledges.relief].filter(Boolean)){
     const point=([x,y,z])=>pose.project({x,y,z:z/3})
-    const faces=reefMesh(wall).map(([a,b,c,color,l])=>[point(a),point(b),point(c),color,l])
+    const faces=(wall.forms?reliefMesh(wall):reefMesh(wall)).map(([a,b,c,color,l])=>[point(a),point(b),point(c),color,l])
     faces.sort((a,b)=>a[0].d+a[1].d+a[2].d-b[0].d-b[1].d-b[2].d)
     g.save()
     for(const [a,b,c,rgb,light] of faces){

@@ -3,6 +3,7 @@
 // A local cue predicts the next touch. The hidden polarity is consulted
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const V=typeof module==='undefined'?Reliability:require('./reliability')
  const D=typeof module==='undefined'?Dialect:require('./dialect')
  const S=typeof module==='undefined'?Patience:require('./patience')
@@ -20,20 +21,21 @@ const Anemones=(()=>{
  // Fixed colonies can only change their open/closed state. A 120-unit
  // tile and its eight neighbors cover the largest visual search, even
  // across a seam. Append in original order to preserve exact tie breaks.
+ const across=lakeWidth/120
  const tiles=new WeakMap()
  function nearby(beds,c){
   if(beds.length<48)return beds
   let grid=tiles.get(beds)
   if(!grid){
-   grid=Array.from({length:48},()=>[])
+   grid=Array.from({length:6*across},()=>[])
    for(const b of beds){
     const x=Math.floor(b.x/120),y=Math.floor(b.y/120)
     for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)
-     grid[((j+6)%6)*8+(i+8)%8].push(b)
+     grid[((j+6)%6)*across+(i+across)%across].push(b)
    }
    tiles.set(beds,grid)
   }
-  return grid[(Math.floor(c.y/120)+6)%6*8+(Math.floor(c.x/120)+8)%8]
+  return grid[(Math.floor(c.y/120)+6)%6*across+(Math.floor(c.x/120)+across)%across]
  }
  function random(key){
   let s=2166136261
@@ -59,9 +61,9 @@ const Anemones=(()=>{
    const rand=random('polyp/'+p.seed),beds=[]
    for(let i=0;beds.length<density;i++){
     if(i>density*100)throw Error('No room in this basin')
-    const o={x:960*rand(),y:720*rand(),z:25+110*rand(),kind:beds.length%4,shut:0}
+    const o={x:lakeWidth*rand(),y:720*rand(),z:25+110*rand(),kind:beds.length%4,shut:0}
     if(!H.clear({...o,z:o.z+9},10)||H.ledges.resolve(p.ledges,o,10))continue
-    if(beds.some(b=>wrap(o.x-b.x,960)**2+wrap(o.y-b.y,720)**2+(o.z-b.z)**2<26**2))continue
+    if(beds.some(b=>wrap(o.x-b.x,lakeWidth)**2+wrap(o.y-b.y,720)**2+(o.z-b.z)**2<26**2))continue
     beds.push(o)
    }
    p.anemones={mode,since:p.t,sting:pair.slice(),beds,visits:0,stings:0}
@@ -107,7 +109,7 @@ const Anemones=(()=>{
   let best,folded,bestCost=Infinity,bestDistance=Infinity
   for(const o of nearby(sys.beds,c)){
    if(o.shut>p.t&&(!wait||o.kind!==wait.k))continue
-   const dx=wrap(o.x-c.x,960)
+   const dx=wrap(o.x-c.x,lakeWidth)
    if(Math.abs(dx)>=Math.max(radius,scan,wait?24:0))continue
    const dy=wrap(o.y-c.y,720),dz=o.z-c.z,d=dx*dx+dy*dy,d2=d+dz*dz
    if(o.shut>p.t){
@@ -168,11 +170,12 @@ const Anemones=(()=>{
   if(a.declined)m.declines++
   for(const o of nearby(sys.beds,c)){
    if(o.shut>p.t)continue
-   const dx=wrap(o.x-c.x,960)
+   const dx=wrap(o.x-c.x,lakeWidth)
    if(Math.abs(dx)>13)continue
    const dy=wrap(o.y-c.y,720),dz=o.z-c.z,d=dx*dx+dy*dy
    if(d+dz*dz>169||H.blocked(c,dx,dy,d,dz,p.ledges))continue
    const r=A.predict(m.context,features(c,o.kind,p.plumes.mode==='blind'),null,'mix')
+   if(c.hydro?.touch)(typeof module==='undefined'?Touch:require('./touch')).press(c,dx,dy,dz,.36)
    const before=c.pain.levels.slice(0,6)
    o.shut=p.t+120
    m.visits++;sys.visits++

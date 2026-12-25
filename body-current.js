@@ -2,6 +2,7 @@
 // Two bodies with identical landmark histories. The examiner controls
 // the flume. Neither the motor model nor its readout sees those controls.
 const BodyCurrent=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const [L,H,O,K,B]=typeof module==='undefined'?[OpticLane,Hydro,Optic,Kelp,Body]:
   ['optic-lane','hydro','optic','kelp','body'].map(k=>require('./'+k))
  const change=96,leave=240,finish=leave+12,effort=.52
@@ -22,7 +23,7 @@ const BodyCurrent=(()=>{
   const prior=c.x
   H.move(p,c,{dive:0,turn:0,thrust},speed(c)*thrust*fin,{x:flow,y:0,z:0})
   c.age++
-  return c.x-prior+(c.x-prior< -480?960:0)
+  return c.x-prior+(c.x-prior< -lakeWidth/2?lakeWidth:0)
  }
  function transfer(p,c,m,fin,request){
   // As in a tidal crossing, clear the local drift and the unmatched

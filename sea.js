@@ -1,11 +1,12 @@
 'use strict'
 
-// Concentrations in a 16 × 12 × 6 water column, in relative units.
+// Concentrations in a 16 or 24 × 12 × 6 water column, in relative units.
 // All rates are simulation parameters. One update spans eight pond ticks.
 const Sea=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const kelp=typeof module==='undefined'?(typeof Kelp==='undefined'?null:Kelp):require('./kelp')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
- const X=16,Y=12,Z=6,S=X*Y,N=S*Z,interval=8
+ const X=lakeWidth/60,Y=12,Z=6,S=X*Y,N=S*Z,interval=8
  const clamp=(v,max=1)=>Math.max(0,Math.min(max,v))
  const cells=Array.from({length:N},(_,i)=>{
   const x=(i%X+.5)*60,y=(Math.floor(i/X)%Y+.5)*60,z=(Math.floor(i/S)+.5)*30
@@ -129,7 +130,7 @@ const Sea=(()=>{
   let opacity=0
   for(let j=0;j<8;j++){
    const k=(j+.5)/8
-   const i=index({x:(c.x+dx*k+960)%960,y:(c.y+dy*k+720)%720,z:c.z+dz*k})
+   const i=index({x:(c.x+dx*k+lakeWidth)%lakeWidth,y:(c.y+dy*k+720)%720,z:c.z+dz*k})
    opacity+=p.sea.algae[i]+.5*p.sea.debris[i]+(p.sea.silt?.[i]||0)
   }
   return Math.exp(-opacity*d/400)

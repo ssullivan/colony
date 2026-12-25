@@ -4,6 +4,7 @@
 // World geometry ends at deliver(). The controller sees a local vibration
 // and its body-relative direction, with no sender or danger labels.
 const Lateral=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const modes={adaptive:'Learn each rhythm',shared:'Learn one response',fixed:'Fixed reflex'}
  const clip=x=>Math.min(1,Math.max(0,x))
@@ -48,7 +49,7 @@ const Lateral=(()=>{
   const range=42+width
   for(const c of p.cells){
    if(c===o||c.hunter||!c.age)continue
-   const dx=wrap(o.x-c.x,960),dy=wrap(o.y-c.y,720),dz=o.z-c.z
+   const dx=wrap(o.x-c.x,lakeWidth),dy=wrap(o.y-c.y,720),dz=o.z-c.z
    const d2=dx*dx+dy*dy+dz*dz
    if(d2>=range*range||!d2)continue
    const d=Math.sqrt(d2),amp=round(clip(power*(1-d/range)))

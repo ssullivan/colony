@@ -2,6 +2,8 @@
 // Ground velocity persists across strokes. Forces and drag are evaluated
 // in the swimmer's rotating frame, relative to the local water velocity.
 const Hydro=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
+ const touch=typeof module==='undefined'?Touch:require('./touch')
  const optic=typeof module==='undefined'?Optic:require('./optic')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const K=typeof module==='undefined'?Kelp:require('./kelp')
@@ -20,6 +22,7 @@ const Hydro=(()=>{
    const gains=Array.from({length:24},(_,i)=>clamp((old?.skin?.gains[i]??0)+(old ? .08 : .43)*(draw()-draw()),-1,1))
    c.hydro.skin={gains,...receptors(null,C.temperature(c,p),C.light(p,c))}
   }
+  if(p?.hydro?.touch)touch.hatch(c,parent,draw)
  }
  const quantize=x=>Math.round(64*x)/64
  function receptors(prior,temp,light){
@@ -35,12 +38,13 @@ const Hydro=(()=>{
   const k=c.hydro.skin
   Object.assign(k,receptors(k,C.temperature(c,p),C.light(p,c)))
  }
- function enable(w,senses=false){
+ function enable(w,senses=false,tactile=false){
   for(const p of w.basins){
    if(!p.ledges||!p.physiology)throw Error('Water-relative motion needs a Combined body')
    if(p.hydro)continue
    p.hydro={ticks:0,speed:0,slip:0}
    if(senses)p.hydro.senses=true
+   if(tactile)p.hydro.touch=true
    for(const c of p.cells)hatch(c,null,p)
   }
   return w
@@ -48,6 +52,7 @@ const Hydro=(()=>{
  function project(c,nerves){
   const {wires,flow}=c.hydro
   for(let j=0;j<24;j++)nerves[j]+=wires[j]*flow[j%3]
+  if(c.hydro.touch)touch.project(c.hydro.touch,nerves)
   const k=c.hydro.skin
   if(k){
    const x=[2*c.body.pressure-1,c.body.change,quantize(k.warmth),quantize(k.change),2*k.light-1,2*k.contrast-1]
@@ -59,9 +64,13 @@ const Hydro=(()=>{
   if(p.currents){
    const tile=H.tiles[H.index(c.x,c.y)]
    flow.x+=tile.u;flow.y+=tile.v
-   if(p.regions&&c.x>=320&&c.x<640&&c.y>=360)flow.x+=.64*Math.sin(p.t*Math.PI/160)
+   if(p.regions&&c.x>=lakeWidth/3&&c.x<2*lakeWidth/3&&c.y>=360)flow.x+=.64*Math.sin(p.t*Math.PI/160)
   }
   flow.z=C.current(p,c)
+  if(p.currents&&p.ledges?.relief){
+   for(const w of p.ledges.walls)H.ledges.relief.arch(w,c,flow)
+   H.ledges.relief.deflect(p.ledges.relief,c,flow)
+  }
   return flow
  }
  // Solve m (v' - v) = force - k v' - q |v'| v' for each axis.
@@ -97,7 +106,7 @@ const Hydro=(()=>{
   const v=integrate({x:b.vx,y:b.vy,z:c.vz},flow,c.a,c.pitch,c.roll||0,speed,effort,sink,p.forest?K.density(p,c):0,mass)
   b.vx=v.x;b.vy=v.y;c.vz=v.z
   m.trim+=.006*(c.z-m.trim)
-  const z=c.z
+  const z=c.z,x=c.x,y=c.y
   c.z=clamp(z+c.vz,3,C.D-3)
   if(c.z!==z+c.vz){
    if(c.pain&&c.vz>0)PainModel.strike(c,0,0,1,c.vz)
@@ -109,6 +118,13 @@ const Hydro=(()=>{
   }
   B.translate(p,c,false)
   const hit=H.ledges.resolve(p.ledges,c,7)
+  if(m.touch){
+   // Compare intended and resolved displacement, with seam wrapping.
+   const dx=x+v.x-c.x,dy=y+v.y-c.y,dz=z+v.z-c.z
+   const u=dx-lakeWidth*Math.round(dx/lakeWidth),w=dy-720*Math.round(dy/720)
+   const push=Math.hypot(u,w,dz)
+   if(push>.0001)touch.press(c,u,w,dz,.32+.55*push)
+  }
   H.ledges.commit(p,c,a,hit)
   C.metabolism(p,c,a,effort,temp)
   // Low-pass, saturating mechanoreceptors measured over this stroke.
@@ -118,6 +134,6 @@ const Hydro=(()=>{
   if(p.hydro.optic)optic.stroke(p,c,a,hit)
   p.hydro.ticks++;p.hydro.speed+=Math.hypot(b.vx,b.vy,c.vz);p.hydro.slip+=Math.abs(v.lateral)
  }
- return {optic,hatch,enable,receptors,sense,project,water,damp,integrate,buoyancy,move}
+ return {touch,optic,hatch,enable,receptors,sense,project,water,damp,integrate,buoyancy,move}
 })()
 if(typeof module!=='undefined')module.exports=Hydro

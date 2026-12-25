@@ -81,11 +81,11 @@ const PassageView=(()=>{
  function map(pool,i){
   const m=pool.basin,button=document.createElement('button')
   const canvas=document.createElement('canvas')
-  canvas.width=960;canvas.height=720
+  canvas.width=W;canvas.height=720
   const g=canvas.getContext('2d')
-  const bg=g.createLinearGradient(0,0,950,710)
+  const bg=g.createLinearGradient(0,0,W,720)
   bg.addColorStop(0,['#1c615e','#245260','#867036','#534676','#228063'][i]);bg.addColorStop(1,'#071d30')
-  g.fillStyle=bg;g.fillRect(0,0,960,720)
+  g.fillStyle=bg;g.fillRect(0,0,W,720)
   function dot(o,r,color,outline){
    g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2)
    g.fillStyle=color;g.fill()
@@ -93,6 +93,11 @@ const PassageView=(()=>{
   }
   for(const bed of pool.forest.beds)dot(bed,bed.radius,'#a4e59c21','#bde87753')
   for(const [x,y,r] of Habitat.rocks)dot({x,y},r,'#06152a88')
+  const terrain=pool.ledges?.relief
+  if(terrain)for(const [x,y,z,a,b] of terrain.forms){
+   g.fillStyle='rgba('+terrain.color.map(x=>Math.round(255*x)).join(',')+',.71)'
+   g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()
+  }
   if(pool.ledges)for(const wall of pool.ledges.walls){
    g.fillStyle=wall.band?'#d8956e':'#63d7bf'
    g.fillRect(wall.x-13,wall.y-106,26,212)
@@ -101,7 +106,7 @@ const PassageView=(()=>{
   for(const gate of m.branch?[m,m.branch]:[m])dot(gate,gate.radius??Passage.radius,'#ffd78a33','#ffe595')
   for(const c of pool.cells)dot(c,c.trips?13:9,pool.predation&&c.hunter?'#ff946d':'#c5ffee',c.trips?'#ffe595':null)
   const title=document.createElement('strong')
-  title.textContent=m.name+' ↗'
+  title.textContent=m.name+' ↗'+(terrain?' · '+terrain.name:'')
   button.append(canvas,title,pool.cells.length+' alive · '+count(pool.cells.filter(c=>c.trips).length,'traveler'))
   button.setAttribute('aria-pressed',p===pool)
   button.onclick=()=>visit(i)

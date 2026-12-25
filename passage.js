@@ -3,6 +3,7 @@
 // Basin clocks advance together. Exchange starts once every population
 // has completed its tick.
 const Passage=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const P=typeof module==='undefined'?{pond,step,setPredation}:require('./pond')
  const sea=typeof module==='undefined'?Sea:require('./sea')
  const lang=typeof module==='undefined'?Language:require('./language')
@@ -14,7 +15,7 @@ const Passage=(()=>{
  const period=500,radius=54,halfDepth=36
  function mouth(i,nextId){
   return {i,nextId,name:i?'Shaded Sound':'Sunlit Reef',sun:i ? .68:1,
-   x:i?150:810,y:330,z:60,flow:0}
+   x:i?150:lakeWidth-150,y:330,z:60,flow:0}
  }
  function tide(w){
   const [a,b,reach]=w.basins
@@ -71,7 +72,7 @@ const Passage=(()=>{
   const next=Math.max(a.basin.nextId,b.basin.nextId)
   const gate={...mouth(2,next),name:'Amber Reach',sun:1,radius:75}
   const reach=sibling(a,a.seed+'-reach',gate,founders)
-  b.basin.branch={x:810,y:330,z:60,flow:0,radius:75}
+  b.basin.branch={x:lakeWidth-150,y:330,z:60,flow:0,radius:75}
   w.reach={since:a.t}
   w.basins.push(reach)
   w.traffic.push(0,0)
@@ -102,7 +103,7 @@ const Passage=(()=>{
    const gate={...mouth(i,next),radius:75,name:deep?'Violet Narrows':'Jade Banks',
     sun:deep ? .46:.94,period:deep?600:320,offset:deep?Math.PI/4:-Math.PI/2}
    const p=sibling(a,a.seed+(deep?'-narrows':'-banks'),gate,21)
-   w.basins[i-1].basin.branch={x:810,y:330,z:60,flow:0,radius:75}
+   w.basins[i-1].basin.branch={x:lakeWidth-150,y:330,z:60,flow:0,radius:75}
    w.basins.push(p)
    w.traffic.push(0,0)
    // A winding lane between two dense walls, then low open banks
@@ -114,6 +115,11 @@ const Passage=(()=>{
      {x,y,kind:j%2,top:18+6*(j%4),radius:58+j%3*8})
    })
    if(!deep)gate.springs=[{x:480,y:350}]
+  }
+  if(lakeWidth>960)for(const {forest,basin} of w.basins){
+   for(let i=0;i<4;i++)forest.beds.push({
+    x:1020+220*(i%2)+basin.i*18,y:195+335*Math.floor(i/2)+42*Math.sin(i+basin.i),
+    top:29+9*((i+basin.i)%6),radius:57+5*basin.i,kind:(i+basin.i)%3,mass:.8})
   }
   const first=Math.max(...w.basins.map(b=>b.basin.nextId))
   for(const {basin} of w.basins){
@@ -169,6 +175,7 @@ const Passage=(()=>{
    src.cells.splice(i,1);dst.cells.push(c)
    dst.origins[c.root]??=src.origins[c.root]
    c.x+=exit.x-m.x
+   if(dst.ledges?.relief)(typeof module==='undefined'?Ledges:require('./ledges')).resolve(dst.ledges,c,7)
    c.track=null;c.alarm=null
    if(c.hydro?.eye)(typeof module==='undefined'?Optic:require('./optic')).cross(c.hydro.eye)
    if(c.shadow)c.shadow.frame=c.shadow.pending=null

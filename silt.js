@@ -4,12 +4,14 @@
 // of food. A fin stroke transfers grains into a moving parcel. Nothing
 // comes back to the bed until the parcel settles, possibly elsewhere.
 const Silt=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const sea=typeof module==='undefined'?Sea:require('./sea')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
  const kelp=typeof module==='undefined'?Kelp:require('./kelp')
- const index=o=>Math.floor(o.x/30)+32*Math.floor(o.y/30)
- const center=i=>({x:(i%32+.5)*30,y:(Math.floor(i/32)+.5)*30,z:177})
- const n=32*24,lifetime=72,meal=.025,fee=.7
+ const across=lakeWidth/30
+ const index=o=>Math.floor(o.x/30)+across*Math.floor(o.y/30)
+ const center=i=>({x:(i%across+.5)*30,y:(Math.floor(i/across)+.5)*30,z:177})
+ const n=across*24,lifetime=72,meal=.025,fee=.7
  const names={learn:'Learned sweep',fixed:'Random sweep',locked:'No sweep'}
  function enable(w,mode='learn'){
   if(!Object.hasOwn(names,mode))throw Error('Unknown sediment policy')
@@ -66,7 +68,7 @@ const Silt=(()=>{
   if(found){
    // A released particle can drift, change nutritional value, expire,
    // or be intercepted. It cannot be eaten on the tick that exposed it.
-   const f={x:(c.x+dx*8+960)%960,y:(c.y+dy*8+720)%720,z:c.z-3,
+   const f={x:(c.x+dx*8+lakeWidth)%lakeWidth,y:(c.y+dy*8+720)%720,z:c.z-3,
     kind:0,payload:26,sifted:c.id,siftedAt:p.t,expires:p.t+160}
    if(!reef.clear(f,3)||reef.blocked(c,dx*8,dy*8,64,-3)){f.x=c.x;f.y=c.y}
    if(p.ledges)reef.ledges.resolve(p.ledges,f,3)

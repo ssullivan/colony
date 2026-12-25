@@ -3,6 +3,7 @@
 // A small inherited input projection and eleven output neurons surround
 // either existing brain. There are no signal labels in the controller.
 const Language=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
  const social=typeof module==='undefined'?(typeof Social==='undefined'?null:Social):require('./social')
  const water=typeof module==='undefined'?Column:require('./column')
@@ -44,7 +45,7 @@ const Language=(()=>{
  function strength(c,e,t,sys){
   const age=t-e.t
   if(age<1||e.id===c.id)return 0
-  const dx=wrap(e.x-c.x,960),dy=wrap(e.y-c.y,720),dz=e.z-c.z
+  const dx=wrap(e.x-c.x,lakeWidth),dy=wrap(e.y-c.y,720),dz=e.z-c.z
   const horizontal=dx*dx+dy*dy,d=Math.sqrt(horizontal+dz*dz)
   if(e.kind==='sound'){
    const k=age-1-Math.floor(d/speed)
@@ -68,7 +69,7 @@ const Language=(()=>{
     let level=strength(c,e,p.t,p.ledges)
     if(!level)continue
     const j=e.kind==='sound'?0:3
-    const dx=wrap(e.x-c.x,960),dy=wrap(e.y-c.y,720),dz=e.z-c.z
+    const dx=wrap(e.x-c.x,lakeWidth),dy=wrap(e.y-c.y,720),dz=e.z-c.z
     const distance=Math.max(1,Math.sqrt(dx*dx+dy*dy+dz*dz))
     if(p.sea&&e.kind==='light')level*=sea.clarity(p,c,dx,dy,dz,distance)
     raw[6+j+e.band]+=level

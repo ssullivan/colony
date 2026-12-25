@@ -4,6 +4,7 @@
 // One slot per bed, counted against the ordinary-food cap even while
 // growing. A missed delivery is never replaced with free food.
 const Grounds=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const R=typeof module==='undefined'?Regions:require('./regions')
  const names={patch:'Replenishing grounds',quiet:'Grounds without scent',off:'Original drift'}
  const sites=[
@@ -17,9 +18,22 @@ const Grounds=(()=>{
    if(p.grounds||mode==='off')continue
    const beds=sites.flatMap((points,j)=>points.map(([x,y],k)=>{
     const kind=(k+j+p.basin.i)%3,period=82+8*((k+j)%3)
-    return {x,y,z:35+28*((k+2*j)%3),kind,period,next:p.t+12+((47*j+31*k)%65),
+    return {x:x*lakeWidth/960,y,z:35+28*((k+2*j)%3),kind,period,next:p.t+12+((47*j+31*k)%65),
      scent:0,reserve:null,released:0,eaten:0}
    }))
+   if(p.ledges?.relief){
+    const H=typeof module==='undefined'?Habitat:require('./habitat')
+    for(const bed of beds){
+     // Search in the same territory so the local chemistry stays intact.
+     const zone=R.zone(bed)
+     for(let n=0;n<180;n++){
+      const r=9*Math.sqrt(n),a=n*2.4
+      const o={x:bed.x+r*Math.cos(a),y:bed.y+r*Math.sin(a),z:bed.z}
+      if(R.zone(o)!==zone||!H.clear(o,10)||H.ledges.resolve(p.ledges,o,10))continue
+      Object.assign(bed,o);break
+     }
+    }
+   }
    p.grounds={beds,mode,since:p.t,pending:0,caught:0,released:0,eaten:0,returns:0}
   }
   return w

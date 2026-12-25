@@ -90,7 +90,7 @@ function setupObservatory(){
     stop(count+' seed'+(count===1?'':'s')+' · Day '+days+' · '+outcome)
    }
    if(location.protocol!=='file:'&&window.Worker){
-    const job=worker=new Worker('observatory-worker.js?v=16')
+    const job=worker=new Worker('observatory-worker.js?v=70&width=960')
     job.onmessage=e=>{if(job===worker)receive(e.data)}
     job.onerror=()=>{if(job===worker)stop('The experiment could not finish. Reload to retry.')}
     job.postMessage({seed,control,architecture,habitat,days})

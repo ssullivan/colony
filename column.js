@@ -2,6 +2,7 @@
 
 // Positive z points down. Depth is in simulated metres, time in pond ticks.
 const Column=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
  const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
@@ -31,10 +32,10 @@ const Column=(()=>{
   // A daily heating wave fades and lags with depth. A moving front
   // also sweeps across the basin, continuous across the two seams.
   const day=Math.cos(p.t*Math.PI/200-.016*o.z)
-  const front=Math.sin(2*Math.PI*(o.x/960+o.y/720)-p.t*.009)
+  const front=Math.sin(2*Math.PI*(o.x/lakeWidth+o.y/720)-p.t*.009)
   return base+2.4*day*Math.exp(-o.z/42)+1.6*front*Math.exp(-o.z/110)
  }
- function light(p,o){return p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)}
+ function light(p,o){return (p.ledges?.relief?reef.ledges.relief.shade(p.ledges.relief,o):1)*p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)}
  function current(p,o){
   if(!p.currents)return 0
   let flow=.23*Math.sin(o.x/90+p.t/113)*Math.cos(o.y/110)-.85*vent(o)
@@ -166,7 +167,7 @@ const Column=(()=>{
   if(!gate){a.choice={...a.choice,index:0,key:a.choice.key-a.choice.index};delete a.policy}
  }
  // Eight layers with reflecting surface, bottom and reef boundaries.
- const X=32,Y=24,L=8,S=X*Y,N=S*L
+ const X=lakeWidth/30,Y=24,L=8,S=X*Y,N=S*L
  const voxel=o=>Math.floor(o.x/30)+X*Math.floor(o.y/30)+S*clamp(Math.floor(o.z*L/D),0,L-1)
  const scratch=new Float64Array(6*N)
  const sites=Array.from({length:N},(_,i)=>{

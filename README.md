@@ -1,4 +1,4 @@
-# Colony · The Adaptive Decision Maker
+# Colony · Living Reefs
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Living Reefs · v70
+
+[Try a touch](https://ssullivan.github.io/colony/#touch) or [visit the original tanks](https://ssullivan.github.io/colony/?width=960). The default tanks span **1,440 × 720 × 180**, with 50% more water and a separate save for each width. Open Map to visit the coral towers, root forest, rock shelves, basalt ravine and seagrass banks.
+
+In a new Combined sea, a gentle brush can reach the brain without triggering pain. Hold a touch in the Observatory, bank the fish and watch the active skin regions change. Choose **Last stroke in the sea** to read the real swimmer. [How the physics works and what the return experiments found](LIVING-REEFS.md) · [PyTorch training interface](python/README.md)
 
 ## The Adaptive Decision Maker · v69
 

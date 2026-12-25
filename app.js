@@ -65,7 +65,7 @@ function configureColumn(mode,fresh=false){
     if(sampling)Tasting.enable(strait,reef||mode==='v34'?'learn':key)
     if(reef){
      Waters.enable(strait,Waters.names[key]?key:'local')
-     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall')
+     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall',fresh&&mode==='combined'&&$('land70').checked)
     }
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
@@ -76,8 +76,9 @@ function configureColumn(mode,fresh=false){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
-     if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water')
+     if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water',$('feel70').checked)
      if(p.hydro&&$('eyes67').value!=='off')Optic.enable(strait,$('eyes67').value)
+     if(p.hydro?.optic&&$('trail70').checked)for(const b of strait.basins)b.navigation.trail=true
      if($('bank61').checked)Ledges.enableBank(strait)
      const rule=$('nestRule56').value
      if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
@@ -234,7 +235,7 @@ function sync(){
  if(!inhabited())$('play').textContent='Extinct'
 }
 const bg=document.createElement('canvas')
-bg.width=W;bg.height=H
+$('water').width=W;bg.width=W;bg.height=H
 const b=bg.getContext('2d'),light=b.createRadialGradient(360,245,20,400,280,640)
 light.addColorStop(0,'#174948')
 light.addColorStop(1,'#061d23')
@@ -566,6 +567,8 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
+ $('feelOption70').hidden=$('physics64').value==='off'
+ $('trailOption70').hidden=$('physics64').value==='off'||$('eyes67').value==='off'
  $('optics67').hidden=$('physics64').value==='off'
  $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
  $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
@@ -581,6 +584,7 @@ function options38(){
 $('regime').addEventListener('change',options38)
 $('system21').addEventListener('change',options38)
 $('life38').addEventListener('change',options38)
+$('eyes67').addEventListener('change',options38)
 $('physics64').addEventListener('change',options38)
 $('nestRule56').addEventListener('change',options38)
 $('webRule54').addEventListener('change',options38)
@@ -592,6 +596,9 @@ $('reset').onclick=()=>{
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('size65').value=strait?.basins.length===3?'3':'5'
+ $('land70').checked=p.pain?!!p.ledges?.relief:true
+ $('feel70').checked=p.pain?!!p.hydro?.touch:true
+ $('trail70').checked=p.pain?!!p.navigation?.trail:true
  $('eyes67').value=p.hydro?.optic??(p.pain?'off':'split')
  $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')

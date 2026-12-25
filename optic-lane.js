@@ -2,6 +2,7 @@
 // A straight, still-water lane. Clamp the requested effort, then let
 // the same motor readout, moving-water body and eyes as in the sea run.
 const OpticLane=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const [P,S,B,K,L,H,O]=typeof module==='undefined'?
   [{pond,move},Sea,Body,Kelp,Ledges,Hydro,Optic]:
   ['pond','sea','body','kelp','ledges','hydro','optic'].map(k=>require('./'+k))
@@ -39,7 +40,7 @@ const OpticLane=(()=>{
    if(t>=start&&t<end)a.stride=factor
    const x=c.x,prior=eye.samples
    P.move(c,a,p);c.age++
-   frames.push({travel:c.x-x+(c.x<x?960:0),effort:a.thrust,response:eye.response,
+   frames.push({travel:c.x-x+(c.x<x?lakeWidth:0),effort:a.thrust,response:eye.response,
     reference:eye.reference,sample:eye.samples>prior?eye.last.measured:null})
   }
   return {frames,views}

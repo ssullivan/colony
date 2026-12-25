@@ -3,6 +3,7 @@
 // Hidden colony chemistry, retinal observations and the private learner
 // are separate. Neither the tide clock nor the color key enters a learner.
 const Turnover=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const D=typeof module==='undefined'?Dialect:require('./dialect')
  const I=typeof module==='undefined'?Mirror:require('./mirror')
  const M=typeof module==='undefined'?Markings:require('./markings')
@@ -58,10 +59,10 @@ const Turnover=(()=>{
  }
  const wrap=(x,d)=>x-d*Math.round(x/d)
  function distance(a,b){
-  return wrap(b.x-a.x,960)**2+wrap(b.y-a.y,720)**2+(b.z-a.z)**2
+  return wrap(b.x-a.x,lakeWidth)**2+wrap(b.y-a.y,720)**2+(b.z-a.z)**2
  }
  function visible(c,o,range){
-  const x=wrap(o.x-c.x,960),y=wrap(o.y-c.y,720),z=o.z-c.z
+  const x=wrap(o.x-c.x,lakeWidth),y=wrap(o.y-c.y,720),z=o.z-c.z
   const flat=x*x+y*y,d=flat+z*z
   if(d>range*range)return false
   const forward=Math.cos(c.pitch)*(Math.cos(c.a)*x+Math.sin(c.a)*y)+Math.sin(c.pitch)*z
@@ -69,7 +70,7 @@ const Turnover=(()=>{
  }
  function sight(p,c,o,a){
   if(!a||a.integration.next.asleep||!visible(c,o,a.range))return false
-  const x=wrap(o.x-c.x,960),y=wrap(o.y-c.y,720)
+  const x=wrap(o.x-c.x,lakeWidth),y=wrap(o.y-c.y,720)
   return !H.blocked(c,x,y,x*x+y*y,o.z-c.z,p.ledges)
  }
  // Pair a visibly closing colony with a nearby swimmer, then track its

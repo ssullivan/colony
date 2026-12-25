@@ -3,6 +3,7 @@
 // Kelp is part of the physical world. Shapes repeat, so a glimpse of a
 // particular canopy cannot reveal a unique site or a global position.
 const Kelp=(()=>{
+ const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
  const kinds=['Ribbon','Fan','Pearl']
  const colors=[[.55,.82,.31],[.94,.65,.23],[.25,.85,.74]]
@@ -21,7 +22,7 @@ const Kelp=(()=>{
   if(!p.forest||o.z<30)return 0
   let cover=0
   for(const b of p.forest.beds){
-   const dx=wrap(b.x-o.x,960),dy=wrap(b.y-o.y,720)
+   const dx=wrap(b.x-o.x,lakeWidth),dy=wrap(b.y-o.y,720)
    const r=1-(dx*dx+dy*dy)/(b.radius*b.radius)
    if(r>0)cover=Math.max(cover,r*b.mass*Math.min(1,(o.z-crown(b)+8)/22))
   }
@@ -47,6 +48,7 @@ const Kelp=(()=>{
    const f={x:b.x+r*Math.cos(a),y:b.y+r*Math.sin(a),z:crown(b)+6,
     kind:5,bud:i,expires:p.t+416}
    if(f.z>=120&&!reef.clear(f,4))f.z=119
+   if(p.ledges?.relief)reef.ledges.resolve(p.ledges,f,3)
    p.food.push(f)
    b.reserve=0;stats.grown++
   }
@@ -97,7 +99,7 @@ const Kelp=(()=>{
   const view=[]
   const cos=Math.cos(c.a),sin=Math.sin(c.a)
   for(const b of p.forest.beds){
-   const dx=wrap(b.x-c.x,960),dy=wrap(b.y-c.y,720),d=dx*dx+dy*dy
+   const dx=wrap(b.x-c.x,lakeWidth),dy=wrap(b.y-c.y,720),d=dx*dx+dy*dy
    const dz=Math.max(0,crown(b)-c.z)
    if(d+dz*dz>(range+48*b.mass)**2||reef.blocked(c,dx,dy,d,dz,p.ledges))continue
    const step=4+4*Math.floor(Math.sqrt(d)/65)

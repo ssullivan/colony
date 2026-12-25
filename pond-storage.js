@@ -4,7 +4,8 @@
 // save intact while moving the active pond to a single IndexedDB record.
 const PondStorage=(()=>{
  let db,latest=0
- const fallback='colony.pond.v21'
+ const wide=TankWidth!==960,key=wide?'wide70':'pond'
+ const fallback=wide?'colony.wide70':'colony.pond.v21'
  async function read(){
   try{
    const stored=await new Promise((resolve,reject)=>{
@@ -14,13 +15,14 @@ const PondStorage=(()=>{
     request.onblocked=()=>reject(Error('Storage busy'))
     request.onsuccess=()=>{
      db=request.result
-     const get=db.transaction('saves').objectStore('saves').get('pond')
+     const get=db.transaction('saves').objectStore('saves').get(key)
      get.onsuccess=()=>resolve(get.result)
      get.onerror=()=>reject(get.error)
     }
    })
    if(stored)return stored
   }catch{db=null}
+  if(wide){try{return JSON.parse(localStorage.getItem(fallback))}catch{return}}
   for(const v of [21,11,10,6,5,4,2,1]){
    try{
     const item=localStorage.getItem('colony.pond.v'+v)
@@ -37,7 +39,7 @@ const PondStorage=(()=>{
   try{
    if(!db){localStorage.setItem(fallback,JSON.stringify(pond));success();return}
    const tx=db.transaction('saves','readwrite')
-   tx.objectStore('saves').put(pond,'pond')
+   tx.objectStore('saves').put(pond,key)
    tx.oncomplete=success;tx.onabort=failed
   }catch{failed()}
  }
