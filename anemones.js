@@ -3,6 +3,7 @@
 // A local cue predicts the next touch. The hidden polarity is consulted
 // only by contact physics. No outcome, site ID or position goes to memory.
 const Anemones=(()=>{
+ const V=typeof module==='undefined'?Reliability:require('./reliability')
  const D=typeof module==='undefined'?Dialect:require('./dialect')
  const S=typeof module==='undefined'?Patience:require('./patience')
  const Q=typeof module==='undefined'?Inquiry:require('./inquiry')
@@ -14,7 +15,7 @@ const Anemones=(()=>{
  const G=typeof module==='undefined'?Pursuit:require('./pursuit')
  const names=['Rose','Honey','Ice','Violet']
  const colors=[[1,.36,.48],[1,.78,.24],[.3,.9,1],[.76,.58,1]]
- const modes={learn:'Remember touches',...R.modes,naive:'Approach all',passive:'Swim past'}
+ const modes={learn:'Remember touches',adaptive:'Learn color reliability',...R.modes,naive:'Approach all',passive:'Swim past'}
  const wrap=(x,d)=>x-d*Math.round(x/d)
  // Fixed colonies can only change their open/closed state. A 120-unit
  // tile and its eight neighbors cover the largest visual search, even
@@ -85,7 +86,8 @@ const Anemones=(()=>{
   const odor=Math.max(...r.votes[1]),episode=Math.max(...r.votes[2])
   return {odor,episode,w,risk:w*odor+(1-w)*episode}
  }
- function forecast(mode,context,x){
+ function forecast(mode,context,x,age){
+  if(mode==='adaptive')return V.estimate(context.reliability,x.shape,age)
   const base=recall(context,x).risk
   return R.modes[mode]?R.score(context,x.shape,base):base
  }
@@ -101,7 +103,8 @@ const Anemones=(()=>{
   const query=!wait&&sys.fins?.inquiry&&Q.open(p,c,a)
   const scan=query?Math.min(radius,96):0,views=query?[]:null
   for(const t of a.targets)if(!t.cue&&!t.route)radius=Math.min(radius,t.dist)
-  let best,folded
+  const adaptive=sys.mode==='adaptive'&&p.memory&&p.forecast&&p.pain.mode==='local'
+  let best,folded,bestCost=Infinity,bestDistance=Infinity
   for(const o of nearby(sys.beds,c)){
    if(o.shut>p.t&&(!wait||o.kind!==wait.k))continue
    const dx=wrap(o.x-c.x,960)
@@ -115,6 +118,17 @@ const Anemones=(()=>{
     continue
    }
    if(d2>=Math.max(radius*radius,scan*scan)||H.blocked(c,dx,dy,d,dz,p.ledges))continue
+   if(adaptive){
+    const risk=V.estimate(c.anemone.context.reliability,o.kind,c.age)
+    if(risk>V.limit){a.declined=true;continue}
+    const u=Math.cos(c.a),v=Math.sin(c.a)
+    const view=G.view({dist:Math.sqrt(d2),side:dy*u-dx*v,front:dx*u+dy*v,z:dz})
+    const cost=V.cost(view,risk)
+    if(cost<bestCost||cost===bestCost&&d2<bestDistance){
+     bestCost=cost;bestDistance=d2;best={kind:o.kind,risk,...view}
+    }
+    continue
+   }
    const x=features(c,o.kind,p.plumes.mode==='blind')
    const risk=sys.mode!=='naive'&&p.memory&&p.forecast&&p.pain.mode==='local'?forecast(sys.mode,c.anemone.context,x):0
    const u=Math.cos(c.a),v=Math.sin(c.a)
@@ -183,6 +197,7 @@ const Anemones=(()=>{
    let lesson=null
    if(p.memory&&p.forecast&&p.reinforce&&!p.frozen&&!a.integration.next.asleep&&p.pain.mode==='local'){
     const delta=before.map((v,j)=>Math.max(0,c.pain.levels[j]-v))
+    if(sys.mode==='adaptive'&&Math.max(...before)<.55)V.learn(m.context,o.kind,c.age+1,Math.max(...delta))
     const fast=R.modes[sys.mode]&&Math.max(...before)<.55
     const base=fast?recall(m.context,r.x).risk:0
     A.learn(m.context,r,delta)

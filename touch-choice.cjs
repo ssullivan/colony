@@ -7,7 +7,7 @@ const {start}=require('./expanse-check.cjs')
 const action=()=>({integration:{next:{},sky:{}},targets:[],range:100,meal:-1})
 const counts=()=>({safe:0,wrong:0,refused:0})
 const row=()=>({safeFirst:counts(),stingFirst:counts(),bothStung:counts()})
-const records={learn:row(),revise:row(),erase:row()}
+const records={adaptive:row(),learn:row(),revise:row(),erase:row()}
 const probe={intact:row(),swap:row(),erase:row()}
 // Observer only. Can the fast memory distinguish a quiet touch from
 // an unfamiliar colour? Rank by the stored pulse with a neutral prior.
@@ -78,6 +78,7 @@ for(const result of [...Object.values(records),...Object.values(probe)]){
  for(const counts of Object.values(result))assert.equal(counts.safe+counts.wrong+counts.refused,n)
 }
 for(const name of ['safeFirst','stingFirst']){
+ assert.equal(records.adaptive[name].safe,n)
  assert.equal(probe.intact[name].safe,n)
  assert.equal(probe.swap[name].wrong,n)
  assert.equal(probe.erase[name].refused,n)

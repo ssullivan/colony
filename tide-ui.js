@@ -52,7 +52,7 @@ const TideView=(()=>{
   const ctx=fish.anemone.context,m=ctx.changes
   $('scores44').innerHTML=N.names.map((name,k)=>{
    const x=N.features(fish,k,p.plumes.mode==='blind')
-   const risk=N.forecast(sys.mode,ctx,x)
+   const risk=N.forecast(sys.mode,ctx,x,fish.age)
    return meter(name,risk,'',color(k))
   }).join('')
   $('counts44').textContent=fish.anemone.visits+' touches · '+(m?.seen??0)+' witnessed reactions · '+

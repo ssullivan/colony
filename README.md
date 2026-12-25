@@ -1,4 +1,4 @@
-# Colony · Body or Current?
+# Colony · The Adaptive Decision Maker
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Adaptive Decision Maker · v69
+
+[Compare two memories](https://ssullivan.github.io/colony/#learning-safety). Rose was safe a while ago. Honey was safe just now, but it’s farther away. Two fish with identical memories of Rose and Honey can turn in opposite directions because they learned different lessons about how long colors stay reliable.
+
+Choose **Set up a reef** to try the new anemone controller in a Combined sea. Across 12 paired seasonal seas, the new controller took 103 fewer stings than fast touch. The same ranking rule with fixed weights took 39 fewer stings again. We found no clear advantage for learning the weights in these seas. Survival and reproduction were inconclusive. [Study, controls and limits](LEARNING-SAFETY.md)
 
 ## Body or Current? · v68
 

@@ -11,13 +11,13 @@ const ReefLearning=(()=>{
  const meter=(label,value,note,color)=>'<div class="score43"><span>'+label+'</span><i><b style="background:'+color+';width:'+pct(value)+'"></b></i><span>'+note+'</span></div>'
  let morph=0,given=false,donor,recipient,models
  function risk(c,kind){
-  return N.forecast(p.anemones?.mode,c.anemone.context,N.features(c,kind,p.plumes.mode==='blind'))
+  return N.forecast(p.anemones?.mode,c.anemone.context,N.features(c,kind,p.plumes.mode==='blind'),c.age)
  }
  function compare(){
   const k=+$('test43').value
   $('risks43').innerHTML=[donor,recipient].map((c,i)=>{
    const r=risk(c,k)
-   return meter(i?'Recipient':'Donor',r,pct(r)+' · '+(r>.18?'skip':'visit'),i?'#97efca':'#ffb681')
+   return meter(i?'Recipient':'Donor',r,pct(r)+' · '+(r>(p.anemones?.mode==='adaptive'?Reliability.limit:.18)?'skip':'visit'),i?'#97efca':'#ffb681')
   }).join('')
   $('explain43').textContent=(given?'Memory transferred. ':'The recipient has no sting memory. ')+
    (k===morph?'Testing the same color.':'Testing a different color.')+' The live fish are unchanged.'
@@ -35,7 +35,7 @@ const ReefLearning=(()=>{
    d.x=60;d.y=70;d.z=52;d.a=0;d.pitch=0
    d.pain.levels.fill(0);d.pain.acute.fill(0);d.pain.sore.fill(0)
    const q={...p,memory:true,forecast:true,reinforce:true,frozen:false,
-    anemones:{visits:0,stings:0,sting:sting?[morph]:[],beds:[{kind:morph,x:70,y:70,z:52,shut:0}]}}
+    web:null,anemones:{mode:p.anemones?.mode==='adaptive'?'adaptive':'learn',visits:0,stings:0,sting:sting?[morph]:[],beds:[{kind:morph,x:70,y:70,z:52,shut:0}]}}
    N.contact(q,d,{integration:{next:{asleep:false}}})
    return d
   }

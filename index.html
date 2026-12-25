@@ -5,7 +5,7 @@
 <title>Colony · Body or Current?</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=68">
+<link rel="stylesheet" href="language.css?v=69">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>68 &nbsp; / &nbsp; Body or Current?</small><h1>Is it me<br><em>or the tide?</em></h1><button class="listen21 flumeLink">Test two fish →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>69 &nbsp; / &nbsp; The Adaptive Decision Maker</small><h1>Still safe<br><em>to touch?</em></h1><button class="listen21 trustLink69">Compare memories →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 68</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 69</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="trust69">Learning safety</button>
 <button data-page="flume68">Body or current?</button>
 <button data-page="optic67">Learning to swim</button>
 <button data-page="return66">The taste of a place</button>
@@ -437,6 +438,29 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="trust69" hidden>
+<div class="controls58"><h3>How long does a safe touch count?</h3><button id="setup69" class="primary">Set up a reef →</button></div>
+<p>These two fish had the same number of stings. Ice and Violet stayed predictable for one and kept changing for the other. Now both encounter Rose and Honey.</p>
+<div class="controls58" id="settings69">
+<label>Lesson <select id="lesson69"><option value="two">Both safe</option><option value="safe">Honey safe</option><option value="sting">Honey stung</option><option value="both">Both stung</option></select></label>
+<label>Memory <select id="control69"><option value="own">Each fish’s own</option><option value="fixed">Freeze weights</option><option value="swap">Swap colors</option><option value="erase">Erase touches</option></select></label>
+</div>
+<div class="slider58"><label for="delay69">Ticks since first touch</label><input id="delay69" type="range" min="10" max="700" step="10" value="240"><output id="ticks69" for="delay69"></output></div>
+<canvas id="choice69" width="960" height="540" role="img" aria-label="Two fish choosing between anemones. Percentages show predicted risk of a sting."></canvas>
+<p id="decision69" aria-live="polite"></p>
+<div class="box58"><h3>How long each fish trusts a color</h3>
+<div id="bars69"></div>
+<p id="detail69"></p></div>
+<div class="controls58"><h3>In your basin</h3><select id="subject69" aria-label="Inspect a grazer’s estimates"></select></div>
+<p id="live69"></p><p id="errors69" hidden></p>
+<details><summary>How well did it work?</summary>
+<p>With frequent color changes, fish chose a stinging target 9.8% of the time versus 52.3% with frozen weights. They chose a longer swim. With occasional changes the new learner’s risk predictions were slightly worse. Each condition used 1,536 first choices.</p>
+<p>Across 12 paired seasonal seas over 900 ticks, the new controller took 2,347 stings versus 2,450 for fast touch. The new ranking rule with fixed weights took 2,308 stings. Survival and reproduction were inconclusive. Frozen weights predicted pain slightly better on the same 3,062 repeat encounters.</p>
+<p>Each choice uses the same approach controller as the sea. The drawing shows its first target. Rose is 32 units away and Honey is 44. A greater risk can outweigh a shorter swim. If both predictions exceed 72%, the fish leaves them alone.</p>
+<p>The trials above isolate touch from hunger, fatigue and other animals. The two earlier colors each gave six lessons. Swapping colors exchanges the Rose and Honey records. Freezing keeps the original balance of long, medium and short memories. Erasing removes the touch records while preserving that balance.</p>
+<a href="https://github.com/ssullivan/colony/blob/main/LEARNING-SAFETY.md">Study and limits ↗</a>
+<button id="previous69">Try Body or Current →</button></details>
 </div>
 <div id="flume68" hidden>
 <div class="controls58"><h3>Same view, different cause</h3><button id="setup68" class="primary">Set up a sea →</button></div>
@@ -2450,7 +2474,8 @@
 <script src="turnover.js?v=50"></script>
 <script src="inquiry.js?v=49"></script>
 <script src="patience.js?v=50"></script>
-<script src="anemones.js?v=54"></script>
+<script src="reliability.js?v=69"></script>
+<script src="anemones.js?v=69"></script>
 <script src="lateral.js?v=50"></script>
 <script src="safety.js?v=52"></script>
 <script src="shadows.js?v=52"></script>
@@ -2529,9 +2554,9 @@
 <script src="shared-view.js?v=50"></script>
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
-<script src="reef-learning-ui.js?v=65"></script>
+<script src="reef-learning-ui.js?v=69"></script>
 <script src="tide-trial.js?v=45"></script>
-<script src="tide-ui.js?v=44"></script>
+<script src="tide-ui.js?v=69"></script>
 <script src="markings-trial.js?v=45"></script>
 <script src="markings-ui.js?v=45"></script>
 <script src="lateral-trial.js?v=46"></script>
@@ -2558,6 +2583,8 @@
 <script src="body-current-ui.js?v=68"></script>
 <script src="optic-ui.js?v=68"></script>
 <script src="return-ui.js?v=66"></script>
-<script src="language-ui.js?v=68"></script>
+<script src="reliability-trial.js?v=69"></script>
+<script src="reliability-ui.js?v=69"></script>
+<script src="language-ui.js?v=69"></script>
 <script src="app.js?v=68"></script>
 </html>
