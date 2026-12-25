@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Deliberating Mind</title>
+<title>Colony · The Planning Mind</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=98">
 <link rel="stylesheet" href="language.css?v=93">
-<link rel="stylesheet" href="ocean.css?v=102">
+<link rel="stylesheet" href="ocean.css?v=103">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -23,7 +23,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>102 &nbsp; / &nbsp; The Deliberating Mind</small><h1>Which move<br><em>will pay off?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
+<div id="question"><small>103 &nbsp; / &nbsp; The Planning Mind</small><h1>When is it worth<br><em>turning back?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="detours103" href="planning.html">Detours ↗</a> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button id="diet100">Diet</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -392,7 +392,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 102</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 103</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -2789,7 +2789,7 @@
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
-<p><strong>Diet and learning.</strong> New Combined seas let hunters chase cyan copepods, orange mysids, silvers and grazers throughout life. Select Diet to follow a fish. <a href="?ocean=1&amp;seed=delta&amp;thinking=deliberate">Try deliberation</a> to see several strokes scored side by side. The judge weighs predicted progress and food against pain, losing sight of food, effort and breathing. Feedback can change the next pass, up to four. The control leaves that input blank. A transformer reviews up to four visible targets twice by default. In Adaptive, a neuron decides after each pass whether to continue, up to four passes. It learns from progress toward the target, energy cost and delayed gut reactions. Trained instincts add recent meal, sting and dead-end locations from place cells, plus a fading intended heading. Place tokens require route learning and water senses. The shuffled control rearranges the trained block. A frozen gate keeps its inherited weights. The no-forecast control hides predictions from the gate alone. The eight bars show learned weights, with green for positive and orange for negative. Gut feedback updates them after a delay. Choose Hunter diet when starting a new sea to compare fixed and adaptive thinking.</p>
+<p><strong>Diet and learning.</strong> New Combined seas let hunters chase cyan copepods, orange mysids, silvers and grazers throughout life. Select Diet to follow a fish. <a href="planning.html">Watch a detour</a> or <a href="?ocean=1&amp;seed=delta&amp;thinking=planning">try planning</a>. The fish can project up to 24 strokes, swim one, then plan again. The control projects only one stroke. <a href="?ocean=1&amp;seed=delta&amp;thinking=deliberate">Try deliberation</a> to see several strokes scored side by side. The judge weighs predicted progress and food against pain, losing sight of food, effort and breathing. Feedback can change the next pass, up to four. The control leaves that input blank. A transformer reviews up to four visible targets twice by default. In Adaptive, a neuron decides after each pass whether to continue, up to four passes. It learns from progress toward the target, energy cost and delayed gut reactions. Trained instincts add recent meal, sting and dead-end locations from place cells, plus a fading intended heading. Place tokens require route learning and water senses. The shuffled control rearranges the trained block. A frozen gate keeps its inherited weights. The no-forecast control hides predictions from the gate alone. The eight bars show learned weights, with green for positive and orange for negative. Gut feedback updates them after a delay. Choose Hunter diet when starting a new sea to compare fixed and adaptive thinking.</p>
 <p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately. With Plankton first and Copepods, hunters compete with grazers for loose plankton during their first 180 ticks. They can taste it, spit it out or get sick from a bad meal. They switch to hunting fish at maturity. In the Copepods setting, look for cyan specks. Zoom in to see their antennae and paired swimming legs.</p>
 <p><strong>Selection.</strong> Extended lives spreads 36 founders across five or three habitats. Long lives starts with 108. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
@@ -2899,7 +2899,7 @@
 <label class="startOption" id="stoneOption59" hidden><input id="stone59" type="checkbox"> Mix shells and heavier pebbles</label>
 <label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
 <label class="startOption">Food supply <select id="webRule54"><option value="learn" selected>Silvers + copepods · Six cells</option><option value="draw">Original draw · No forage animals</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
-<label class="startOption" id="dietOption100">Hunter diet <select id="prey100"><option value="loop">Shrimp shoals · 2 passes</option><option value="deliberate">Deliberate · forecast moves</option><option value="noReview">Control · no return signal</option><option value="trained">Adaptive · trained instincts</option><option value="shuffled">Adaptive · shuffled instincts</option><option value="adaptive">Adaptive · random start</option><option value="fixedGate">Adaptive · frozen gate</option><option value="blindGate">Adaptive · no forecast input</option><option value="once">Shrimp shoals · 1 pass</option><option value="swarm">Shrimp shoals · no transformer</option><option value="mysids">Small mysid shoals</option><option value="choice">Lifelong choice</option><option value="legacy">v99 · Plankton first</option></select></label>
+<label class="startOption" id="dietOption100">Hunter diet <select id="prey100"><option value="loop">Shrimp shoals · 2 passes</option><option value="planning">Plan · 24 strokes</option><option value="oneStroke">Control · one stroke</option><option value="deliberate">Deliberate · forecast moves</option><option value="noReview">Control · no return signal</option><option value="trained">Adaptive · trained instincts</option><option value="shuffled">Adaptive · shuffled instincts</option><option value="adaptive">Adaptive · random start</option><option value="fixedGate">Adaptive · frozen gate</option><option value="blindGate">Adaptive · no forecast input</option><option value="once">Shrimp shoals · 1 pass</option><option value="swarm">Shrimp shoals · no transformer</option><option value="mysids">Small mysid shoals</option><option value="choice">Lifelong choice</option><option value="legacy">v99 · Plankton first</option></select></label>
 <p id="dietInfo93"></p>
 <label class="startOption" id="starterOption93" hidden><input type="checkbox" id="starter93"> Trial · Let young hunters eat plankton until age 320</label>
 <label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="recall">Remember the patch</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
@@ -2950,7 +2950,7 @@
 <script src="social.js?v=97"></script>
 <script src="language.js?v=91"></script>
 <script src="integrated.js?v=84"></script>
-<script src="pond-storage.js?v=102"></script>
+<script src="pond-storage.js?v=103"></script>
 <script src="flavor.js?v=84"></script>
 <script src="plumes.js?v=86"></script>
 <script src="relearning.js?v=97"></script>
@@ -3035,8 +3035,9 @@
 <script src="family.js?v=95"></script>
 <script src="birth-weights.js?v=101"></script>
 <script src="loop-brain.js?v=102"></script>
-<script src="deliberation.js?v=102"></script>
-<script src="life-history.js?v=102"></script>
+<script src="planning.js?v=103"></script>
+<script src="deliberation.js?v=103"></script>
+<script src="life-history.js?v=103"></script>
 <script src="pond.js?v=102"></script>
 <script src="frontier.js?v=100"></script>
 <script src="passage.js?v=99"></script>
@@ -3147,11 +3148,11 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
-<script src="language-ui.js?v=102"></script>
-<script src="swim-frames.js?v=100"></script>
+<script src="language-ui.js?v=103"></script>
+<script src="swim-frames.js?v=103"></script>
 <script src="live-controller.js?v=102"></script>
 <script src="live-scripts.js?v=97"></script>
-<script src="ocean-ui.js?v=102"></script>
-<script src="diet-ui.js?v=102"></script>
-<script src="app.js?v=102"></script>
+<script src="ocean-ui.js?v=103"></script>
+<script src="diet-ui.js?v=103"></script>
+<script src="app.js?v=103"></script>
 </html>

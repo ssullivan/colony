@@ -1,10 +1,77 @@
-# Colony · The Deliberating Mind
+# Colony · The Planning Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random neural weights. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Planning Mind · v103
+
+[Watch the recorded detours](https://ssullivan.github.io/colony/planning.html) · [Start a planning ocean](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=planning) · [One-stroke control](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=oneStroke)
+
+Choose **Diet** and follow a swimmer. The profile shows the last route decision, with the fish facing up. Mint marks the selected forecast, orange the alternatives, grey the sensed surfaces. These are estimates in the fish’s frame. The age tells you when it made that choice. Many strokes need no route decision. The default remains two passes and each experimental ocean has its own save. Both new modes are also available on restart in the five-basin lab.
+
+### How a fish can give up distance to gain clearance
+
+The [planner](planning.js) operates inside the [deliberation loop](deliberation.js). It uses an existing meal memory or the leading visible target when a nearby obstruction threatens the approach. It needs route memory, forecasting, optic flow, a usable motion estimate and a goal within 36 vertical units. Specialized responses including breathing, escape and ledge handling keep priority.
+
+- A range sensor samples up to 25 bearings. [Surface memory](reef-map.js) keeps at most 48 samples for up to 52 strokes, adjusted by perceived movement, turns and depth. A path through those samples suggests where to bend.
+- The transformer sees the goal and a hint of the bend. Each pass considers two to four sequences. The fish can go directly, follow the bend, swing wide with an initial reverse when space is tight, or slow down. Each sequence steers again at each projected location using the animal’s estimated speed, yaw response and drift. The animal stops projecting on predicted contact, arrival or its horizon.
+- The score combines projected progress, clearance and effort with the learned one-stroke judge. Projected gain and risk go back to the transformer. Four passes remain the maximum. Each simulated step costs 0.000012 energy in addition to the v102 bill. Only the first motor command runs. The next actual sensation teaches the existing judge and predictor. Imagined outcomes never become training labels.
+
+The planner projects horizontal movement at eye depth in a 3D sea. It holds the goal stationary, leaves vertical control to the body and cannot predict another animal’s future motion. The route alternatives and multi-step scoring rule are programmed. The private one-step judge, motion estimates and stopping policy learn. These tests do not establish that the transformer independently learned planning.
+
+### Detour tests
+
+The [flume](planning-trial.cjs) pairs four bodies in each of eight practice seeds with two obstacle sides and two initial headings. The fish starts with a former meal 140 units away. A single 80-unit survey precedes a drop to 28-unit visibility. The 3D body has 130 strokes to come within 18 units of the old meal. It updates the bearing by sensed motion. No food is respawned. Clean arrival requires zero rock contacts.
+
+| Clean arrivals out of 128 | Blind fork | Tight turn | Clear water |
+|---|---:|---:|---:|
+| 24 strokes | 128 | 123 | 124 |
+| One stroke, same options | 0 | 40 | 124 |
+| Earlier map steering | 128 | 0 | 128 |
+| v102 in this flume | 0 | 0 | 0 |
+
+**The tight turn best distinguishes the controllers.** The planner moved away under reverse thrust in 128 trials and finished cleanly in 123. Map steering arrived 120 times, scraping the rock every time. Both solved the fork. Substituting the opposite fork’s initial survey reversed all 128 first choices for the planner. The one-stroke control has the same map, proposed sequences and judge with the projection capped at one. The v102 comparison excludes route cues from deliberation and can coast even in open water. This flume supplies a simplified baseline stroke to each controller, so its v102 row cannot measure the full ocean brain.
+
+In [six paired practice oceans](planning-results.json), the planner made 579 detours in 746 blocked approaches among founders. At stroke 900, **34 of 36 founding hunters** survived in each mode. Grazer survival was **106 of 180** with planning and **107 of 180** with one stroke. No survival advantage emerged. The active food web was audited for energy balance after each tick. Trials reuse bodies and strokes, so the independent units are seeds.
+
+### Predators and silverfish
+
+[Six default oceans](silver-contact-results.json) produced 33,422 hunter decisions in 900 strokes per ocean. At the decision instant, a local silver was within 16 horizontal units on 21 ticks. Depth ruled out contact on 20. The single true 3D contact led to a strike and catch. Repeated ticks can belong to the same encounter. This test samples the simulation before each hunter moves. It cannot identify a particular camera view or rule out a contact between samples. Distant hunters are enlarged for legibility. A 65-stroke delay after a fish catch, four occupied gut slots, solid cover or another closer meal can also prevent a strike. The worker now includes digestion and surfacing state so a disabled lure stays dark in Observe.
+
+[Three 600-stroke runs](angler-results.json) found seven founding anglers. The hunting circuit chose luring on 2,638 of 4,200 strokes. Only 299 of those had a same-basin grazer within nominal range, even before testing occlusion. Two anglers waited the full 600 strokes with zero meals and zero hunting updates. All were alive at that endpoint. The light can draw [grazers](arms.js), while [silvers](shoal.js) flee a visible hunter within 74 units regardless of its light. [Empty waits](hunter-learning.js) teach ambushers, leaving anglers without that lesson. The lure display indicates that the light is active, even if the animal is pursuing prey.
+
+The next experiment should let anglers learn when to leave an empty spot, with waiting, pulsing and relocating competing for the same energy budget. Then give silvers a prey-like light cue and let experience teach caution. Hold food supply and capture radius fixed and measure approaches, strikes, energy, survival and offspring reaching adulthood. The default hunting rules and food supply are unchanged in this release.
+
+### Reproduce v103
+
+Run from the repository root with Node. The browser check takes a served site URL and requires Playwright and Chromium.
+
+```sh
+node planning-check.cjs
+mkdir -p runs103
+for i in 1 2 3 4 5 6 7 8
+do
+  node planning-study.cjs flume inlet-$i > runs103/flume-inlet-$i.json
+done
+for seed in delta brine-1 brine-2 brine-3 brine-4 brine-5
+do
+  for mode in planning oneStroke
+  do
+    node planning-study.cjs "$mode" "$seed" > "runs103/$mode-$seed.json"
+  done
+  node silver-contact-study.cjs "$seed"
+done
+for seed in delta brine-2 brine-5
+do
+  node angler-study.cjs "$seed"
+done
+node planning-report.cjs runs103
+node planning-report.cjs replay
+node planning-browser.cjs http://127.0.0.1:8699/
+```
 
 ## The Deliberating Mind · v102
 

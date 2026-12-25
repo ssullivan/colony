@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony · The long way round</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -45%,#185052,transparent 78%),#061c26;color:#f6f2dc;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:22px 4vw 48px}
+header,nav,.bar,article footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #afe5da2b}
+a{color:#93ead3;text-underline-offset:4px}
+header a{text-decoration:none}
+header a:first-child{font:26px Georgia;color:inherit}
+small{font-size:11px;color:#91cecb;text-transform:uppercase;letter-spacing:.15em}
+h1{font:normal clamp(40px,6vw,70px)/1 Georgia;margin:24px 0 10px;letter-spacing:-.04em}
+p{margin:8px 0 20px;color:#bfdbd7;max-width:74ch}
+nav{justify-content:start;gap:6px}
+button,select{font:inherit;color:#d6f7ed;border:1px solid #578585;border-radius:30px;padding:8px 14px;background:#0d3039;cursor:pointer}
+button[aria-pressed=true],#play{background:#adf2d9;color:#08332e;border-color:transparent}
+button:hover,select:hover{box-shadow:0 0 0 2px #dbffe475}
+#panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+article{border-radius:18px;overflow:hidden;background:#10333d;border:1px solid #afd4c333}
+article .bar,article footer{padding:10px 16px}
+article footer{font-variant-numeric:tabular-nums;color:#bcdbdb;font-size:14px}
+article b{font-size:16px;font-weight:550;color:#98f6db}
+article+article b{color:#ffc698}
+canvas{display:block;width:100%;aspect-ratio:1.94}
+.controls{background:#0b2b36;border-radius:16px;padding:12px}
+#play{min-width:90px}input{min-width:60px;flex:1;accent-color:#aaf1db;cursor:ew-resize}
+output{font-variant-numeric:tabular-nums;min-width:90px}
+strong{color:#ffe3a5}
+#lesson{font-size:17px;margin-top:22px}
+details{border-block:1px solid #afe5da2b;padding:14px 0;color:#c3dad9}
+summary{cursor:pointer;color:#a8f7dd}
+@media(max-width:690px){
+ main{padding:14px 12px 36px}header{padding-bottom:10px}h1{font-size:36px;margin:16px 0 6px}
+ body,article footer{font-size:13px}p{margin:6px 0 12px}
+ #panels{grid-template-columns:1fr;gap:8px;margin:10px 0}
+ article .bar,article footer{padding:5px 10px}article b{font-size:14px}button,select{padding:6px 10px}
+ .controls{gap:6px;padding:8px}#play{min-width:68px}output{min-width:65px}
+}
+</style>
+<main>
+<header><a href="./">◉ Colony</a><a href="?ocean=1&amp;thinking=planning&amp;seed=delta">Open the planning ocean ↗</a></header>
+<h1>The long way round</h1>
+<p>One fish, two replays. Can it reach a remembered meal without scraping the reef? The gold ring marks the goal. Drag the slider to compare the same stroke.</p>
+<div class="bar">
+<nav aria-label="Course">
+<button data-scene="fork">Blind fork</button><button data-scene="close">Tight turn</button><button data-scene="clear">Open water</button>
+</nav>
+<label>Compare with <select id="other"><option value="oneStroke">One stroke</option><option value="map">Map steering</option><option value="deliberate">v102</option><option value="swap">Swapped memory</option></select></label>
+</div>
+<section id="panels"></section>
+<div class="controls">
+<button id="play">Play</button><input id="time" type="range" aria-label="Replay stroke" value="0" min="0" max="130"><output id="count" for="time"></output>
+</div>
+<p id="lesson"></p>
+<details><summary>What did the fish know?</summary>
+<p>This is an overhead replay of a three-dimensional swim. Both copies have the same body and an initial bearing and distance to a former meal. A survey reaches 80 units before visibility drops to 28. The planner keeps the surface samples, predicts up to 24 strokes and takes just one. Its rock estimates stay at eye depth. The drawings show the rock cross sections at the starting depth.</p>
+<p>The one-stroke control has the same map and steering options. Map steering uses the earlier surface planner. Swapped memory gives the planner a survey from the opposite fork. The v102 comparison lacks the new route input and often coasts even in open water.</p>
+<p>All replays use the first swimmer from inlet-1 with the same right-hand obstacle and starting angle. The text above summarizes all 128 paired trials per course. <a href="planning-results.json">Read the measurements ↗</a></p>
+</details>
+</main>
+<script src="planning-replay.js?v=103"></script>
+<script src="planning-ui.js?v=103"></script>
+</html>

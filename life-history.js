@@ -26,7 +26,7 @@ const LifeHistory=(()=>{
    flash:0,near:0,displays:0}
   if(c.hunter)predator(c)
   const mode=p.life100.mode
-  if(mode==='deliberate'||mode==='noReview'){
+  if(['planning','oneStroke','deliberate','noReview'].includes(mode)){
    loop.hatch(c,parent,rand,'trained')
    const mind=browser?Deliberation:require('./deliberation')
    mind.hatch(c,mode)
@@ -35,7 +35,7 @@ const LifeHistory=(()=>{
  function predator(c){
   c.diet100={w:[0,0,0,0],meals:[0,0,0,0],seen:0,updates:0}
  }
- const depths={deliberate:loop.limit,noReview:loop.limit,choice:0,mysids:0,swarm:0,once:1,loop:2,trained:loop.limit,shuffled:loop.limit,adaptive:loop.limit,fixedGate:loop.limit,blindGate:loop.limit}
+ const depths={planning:loop.limit,oneStroke:loop.limit,deliberate:loop.limit,noReview:loop.limit,choice:0,mysids:0,swarm:0,once:1,loop:2,trained:loop.limit,shuffled:loop.limit,adaptive:loop.limit,fixedGate:loop.limit,blindGate:loop.limit}
  function enable(p,mode){
   if(p.life100||!p.web?.shoal||!p.hunt90||!p.digestion||!p.integrated)return
   if(!Object.hasOwn(depths,mode))return

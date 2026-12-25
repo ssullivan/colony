@@ -22,6 +22,26 @@ const DietView=(()=>{
    '<p>On the same views, learned weights changed the stopping point '+g.learnedChanges+' times.'+
     (g.blind?'':' Forecast inputs changed it '+g.forecastChanges+' times in '+g.forecasts+' views with forecasts.')+'</p></article>'
  }
+ function routes(m){
+  const r=m.last
+  let figure='<p>Waiting for a remembered meal or an obstructed approach.</p>'
+  if(r){
+   const point=([f,s])=>[160+1.6*s,158-1.6*f]
+   const [x,y]=point([r.goal.front,r.goal.side])
+   const traces=r.paths.map((p,i)=>'<polyline fill="none" stroke="'+(i?'#ffb580':'#89ffee')+'" stroke-width="'+(i?1.6:3)+'" points="'+p.trace.map(v=>point(v).join(',')).join(' ')+'"/>').reverse().join('')
+   const rocks=r.points.map(v=>{const [x,y]=point(v);return '<circle fill="#c5d6e2" cx="'+x+'" cy="'+y+'" r="3"/>'}).join('')
+   figure='<p>Age '+r.age+' · '+(r.blocked?'Obstruction':'Open approach')+' · '+r.paths[0].name+'</p>'+
+    '<svg viewBox="0 0 320 196" role="img" aria-label="Predicted paths in the swimmer’s frame, facing up">'+
+    '<path d="M160 0V196 M0 158H320" stroke="#295360"/>'+rocks+traces+
+    '<path d="M160 150l-5 14 5-3 5 3Z" fill="white"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffda79"/></svg>'+
+    '<p>Facing up · Mint won, orange shows alternatives. Grey marks are sensed rock. The gold goal can lie beyond the frame.</p>'+
+    '<table><thead><tr><th>Plan</th><th>Steps</th><th>Gain</th><th>Clearance</th></tr></thead><tbody>'+
+    r.paths.map(v=>'<tr><th>'+v.name+'</th><td>'+v.steps+'</td><td>'+v.gain.toFixed(1)+'</td><td>'+(v.near>=90?'90+':v.near.toFixed(1))+'</td></tr>').join('')+'</tbody></table>'
+  }
+  return '<article id="route103"><strong>Planning mind</strong> · '+m.horizon+' stroke'+(m.horizon===1?' control':' horizon')+
+   figure+'<p>'+m.choices+' route choices · '+m.detours+' detours in '+m.blocked+' blocked approaches · '+m.back+' reverse strokes</p>'+
+   '<a href="planning.html" target="_blank" rel="noopener">Watch a detour replay ↗</a></article>'
+ }
  function deliberating(d,g){
   const r=d.summary,f=d.comparison
   const n=x=>x.toFixed(2)
@@ -45,6 +65,7 @@ const DietView=(()=>{
   if(!m)return
   let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
   if(b){
+   if(c.deliberation?.planning)text+=routes(c.deliberation.planning)
    if(c.deliberation)text+=deliberating(c.deliberation,b.gate)
    else if(b.gate)text+=thinking(b.gate,b)
    text+='<p>Transformer · '+b.passes+' passes over '+b.looks+' views · '+b.lessons+' delayed updates'+
@@ -93,9 +114,11 @@ const DietView=(()=>{
    const females=adults.filter(({c})=>c.morph100.female).length
    const depth=p.life100.depth,first=fish[0]?.c.loop100,gate=first?.gate
    const link='?ocean=1&amp;thinking=trained&amp;seed='+encodeURIComponent(OceanSeed||'delta')
-   const deciding=['deliberate','noReview'].includes(p.life100.mode)
+   const deciding=['planning','oneStroke','deliberate','noReview'].includes(p.life100.mode)
    const experiment='?ocean=1&amp;thinking=deliberate&amp;seed='+encodeURIComponent(OceanSeed||'delta')
-   const description=deciding?(p.life100.mode==='deliberate'?'Deliberating mind · Each pass sends its best move and forecast into the next. ':'Control · The next pass gets a blank feedback token. ')+
+   const planning=['planning','oneStroke'].includes(p.life100.mode)
+   const description=planning?'Planning mind · '+(p.life100.mode==='planning'?'Up to 24 strokes ahead. ':'One stroke ahead. ')+
+    'Compare projected paths to a remembered meal or around a nearby obstruction. The swimmer takes one stroke and looks again.':deciding?(p.life100.mode==='deliberate'?'Deliberating mind · Each pass sends its best move and forecast into the next. ':'Control · The next pass gets a blank feedback token. ')+
     'Each fish scores several possible strokes, takes up to four passes and learns from the outcome. Follow one to compare predictions with what it felt.':gate?title(gate,first.school)+' · Each fish takes one to four passes. A close contest can prompt a second look. '+
     (first.school?'Place memories and a fading heading enter the loop. ':'')+
     (gate.fixed?'The stopping neuron keeps its inherited weights.':gate.blind?'The stopping neuron learns without forecast inputs.':'Each fish learns when the extra energy pays off using movement and delayed gut feedback.'):
@@ -105,7 +128,8 @@ const DietView=(()=>{
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
     '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
-    description+'</p>'+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
+    description+'</p><p><a href="planning.html">Watch the detour trials ↗</a></p>'+
+    (planning?'':'<p><a href="'+experiment.replace('thinking=deliberate','thinking=planning')+'">Try the planning mind ↗</a></p>')+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
    box.querySelectorAll('canvas').forEach((canvas,i)=>{
     const g=canvas.getContext('2d')

@@ -1,0 +1,351 @@
+{
+ "ticks": 600,
+ "mode": "loop",
+ "prey": [
+  "copepod",
+  "mysid",
+  "silver",
+  "grazer"
+ ],
+ "data": [
+  {
+   "seed": "delta",
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "start": 86.98124130442739,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 60.57907088861046,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "updates": 9
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "start": 82.66770531237125,
+     "ticks": 600,
+     "lit": 255,
+     "lure": 242,
+     "lureNear": 0,
+     "alive": true,
+     "end": 248.2787757506305,
+     "meals": [
+      0,
+      9,
+      0,
+      0
+     ],
+     "updates": 12
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "start": 84.21175051340833,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 33.65814746479538,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "updates": 0
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "start": 74.96338884253055,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 50.20462430200187,
+     "meals": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "updates": 10
+    },
+    {
+     "id": 34697,
+     "style": "Ambusher",
+     "start": 63.624800932593644,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 8.090795071079343,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "updates": 6
+    },
+    {
+     "id": 38929,
+     "style": "Angler",
+     "start": 74.17428839858621,
+     "ticks": 600,
+     "lit": 600,
+     "lure": 600,
+     "lureNear": 0,
+     "alive": true,
+     "end": 14.192526795954917,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "seed": "brine-2",
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "start": 56.147340814583,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 172.16109248909342,
+     "meals": [
+      1,
+      6,
+      0,
+      0
+     ],
+     "updates": 45
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "start": 64.1669290130958,
+     "ticks": 600,
+     "lit": 600,
+     "lure": 600,
+     "lureNear": 0,
+     "alive": true,
+     "end": 1.0592807344281108,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "updates": 0
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "start": 68.70755520928651,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 36.325595345971585,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "updates": 3
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "start": 90.08887628884986,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 22.235900040265484,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "updates": 15
+    },
+    {
+     "id": 34705,
+     "style": "Angler",
+     "start": 71.86660517612472,
+     "ticks": 600,
+     "lit": 26,
+     "lure": 1,
+     "lureNear": 0,
+     "alive": true,
+     "end": 119.82332316158214,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "updates": 7
+    },
+    {
+     "id": 38921,
+     "style": "Ambusher",
+     "start": 85.71693037869409,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 180.24730271142442,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "updates": 17
+    }
+   ]
+  },
+  {
+   "seed": "brine-5",
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "start": 91.77804376231506,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 133.82353224788548,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "updates": 21
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "start": 89.00539344223216,
+     "ticks": 600,
+     "lit": 405,
+     "lure": 323,
+     "lureNear": 71,
+     "alive": true,
+     "end": 221.2816526186599,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "updates": 24
+    },
+    {
+     "id": 34961,
+     "style": "Angler",
+     "start": 83.40208957809955,
+     "ticks": 600,
+     "lit": 535,
+     "lure": 529,
+     "lureNear": 130,
+     "alive": true,
+     "end": 82.48400512774752,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "updates": 1
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "start": 54.605742496438324,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 29.894824794137804,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "updates": 19
+    },
+    {
+     "id": 34697,
+     "style": "Ambusher",
+     "start": 88.14568302873522,
+     "ticks": 600,
+     "lit": 0,
+     "lure": 0,
+     "lureNear": 0,
+     "alive": true,
+     "end": 232.55559475548665,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "updates": 12
+    },
+    {
+     "id": 38929,
+     "style": "Angler",
+     "start": 61.679415069986135,
+     "ticks": 600,
+     "lit": 369,
+     "lure": 343,
+     "lureNear": 98,
+     "alive": true,
+     "end": 17.60784957928072,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "updates": 5
+    }
+   ]
+  }
+ ]
+}

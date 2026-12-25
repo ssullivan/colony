@@ -1,0 +1,1649 @@
+{
+ "trials": {
+  "fork": {
+   "planning": {
+    "runs": 128,
+    "correct": 128,
+    "arrived": 128,
+    "clean": 128,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "oneStroke": {
+    "runs": 128,
+    "correct": 45,
+    "arrived": 10,
+    "clean": 0,
+    "bumps": 3973,
+    "retreated": 9,
+    "backAndClean": 0
+   },
+   "deliberate": {
+    "runs": 128,
+    "correct": 0,
+    "arrived": 0,
+    "clean": 0,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "swap": {
+    "runs": 128,
+    "correct": 0,
+    "arrived": 0,
+    "clean": 0,
+    "bumps": 3513,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "map": {
+    "runs": 128,
+    "correct": 128,
+    "arrived": 128,
+    "clean": 128,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   }
+  },
+  "close": {
+   "planning": {
+    "runs": 128,
+    "arrived": 123,
+    "clean": 123,
+    "bumps": 0,
+    "retreated": 128,
+    "backAndClean": 123
+   },
+   "oneStroke": {
+    "runs": 128,
+    "arrived": 58,
+    "clean": 40,
+    "bumps": 3573,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "deliberate": {
+    "runs": 128,
+    "arrived": 0,
+    "clean": 0,
+    "bumps": 372,
+    "retreated": 2,
+    "backAndClean": 0
+   },
+   "map": {
+    "runs": 128,
+    "arrived": 120,
+    "clean": 0,
+    "bumps": 1145,
+    "retreated": 0,
+    "backAndClean": 0
+   }
+  },
+  "clear": {
+   "planning": {
+    "runs": 128,
+    "arrived": 124,
+    "clean": 124,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "oneStroke": {
+    "runs": 128,
+    "arrived": 124,
+    "clean": 124,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "deliberate": {
+    "runs": 128,
+    "arrived": 0,
+    "clean": 0,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   },
+   "map": {
+    "runs": 128,
+    "arrived": 128,
+    "clean": 128,
+    "bumps": 0,
+    "retreated": 0,
+    "backAndClean": 0
+   }
+  }
+ },
+ "seas": {
+  "planning": {
+   "hunters": {
+    "choices": 188,
+    "blocked": 185,
+    "detours": 161,
+    "back": 16,
+    "steps": 16290,
+    "alive": 34
+   },
+   "grazers": {
+    "choices": 1554,
+    "blocked": 561,
+    "detours": 418,
+    "back": 86,
+    "steps": 104806,
+    "alive": 106
+   }
+  },
+  "oneStroke": {
+   "hunters": {
+    "choices": 108,
+    "blocked": 104,
+    "detours": 40,
+    "back": 4,
+    "steps": 844,
+    "alive": 34
+   },
+   "grazers": {
+    "choices": 1447,
+    "blocked": 411,
+    "detours": 134,
+    "back": 34,
+    "steps": 6094,
+    "alive": 107
+   }
+  }
+ },
+ "flume": [
+  {
+   "seed": "inlet-1",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 11,
+      "arrived": 2,
+      "clean": 0,
+      "bumps": 211,
+      "retreated": 2,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 157,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 16
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 10,
+      "clean": 8,
+      "bumps": 80,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 82,
+      "retreated": 1,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 14,
+      "clean": 0,
+      "bumps": 136,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-2",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 6,
+      "arrived": 4,
+      "clean": 0,
+      "bumps": 519,
+      "retreated": 3,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 574,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 16
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 5,
+      "clean": 4,
+      "bumps": 574,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 50,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 0,
+      "bumps": 148,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-3",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 6,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 472,
+      "retreated": 1,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 551,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 16
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 9,
+      "clean": 4,
+      "bumps": 515,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 7,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 14,
+      "clean": 0,
+      "bumps": 164,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-4",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 6,
+      "arrived": 2,
+      "clean": 0,
+      "bumps": 515,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 336,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 15,
+      "clean": 15,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 15
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 8,
+      "clean": 8,
+      "bumps": 312,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 0,
+      "bumps": 156,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 12,
+      "clean": 12,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 12,
+      "clean": 12,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-5",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 2,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 443,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 365,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 16
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 4,
+      "clean": 4,
+      "bumps": 343,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 0,
+      "bumps": 130,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-6",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 5,
+      "arrived": 1,
+      "clean": 0,
+      "bumps": 516,
+      "retreated": 2,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 537,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 16
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 8,
+      "clean": 4,
+      "bumps": 492,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 167,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 14,
+      "clean": 0,
+      "bumps": 116,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-7",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 4,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 809,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 503,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 16
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 4,
+      "clean": 4,
+      "bumps": 602,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 0,
+      "bumps": 141,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  },
+  {
+   "seed": "inlet-8",
+   "results": {
+    "fork": {
+     "planning": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "correct": 5,
+      "arrived": 1,
+      "clean": 0,
+      "bumps": 488,
+      "retreated": 1,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "swap": {
+      "runs": 16,
+      "correct": 0,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 490,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "correct": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "close": {
+     "planning": {
+      "runs": 16,
+      "arrived": 12,
+      "clean": 12,
+      "bumps": 0,
+      "retreated": 16,
+      "backAndClean": 12
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 10,
+      "clean": 4,
+      "bumps": 655,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 66,
+      "retreated": 1,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 14,
+      "clean": 0,
+      "bumps": 154,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    },
+    "clear": {
+     "planning": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "oneStroke": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "deliberate": {
+      "runs": 16,
+      "arrived": 0,
+      "clean": 0,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     },
+     "map": {
+      "runs": 16,
+      "arrived": 16,
+      "clean": 16,
+      "bumps": 0,
+      "retreated": 0,
+      "backAndClean": 0
+     }
+    }
+   }
+  }
+ ],
+ "oceans": [
+  {
+   "seed": "delta",
+   "mode": "planning",
+   "ticks": 900,
+   "start": 1729239.6150333416,
+   "opening": 466.6231753039174,
+   "absorbed": 1149.97,
+   "harm": 0,
+   "hunterTicks": 5266,
+   "alive600": 6,
+   "alive900": 5,
+   "alive": 5,
+   "young": 1,
+   "grazers": 30,
+   "grazerFounders": 21,
+   "fish": 1,
+   "pods": 14,
+   "mysids": 21,
+   "silvers": 93,
+   "shrimpLeft": 341,
+   "copepodsLeft": 106,
+   "digestionStarts": 34,
+   "opportunities": 631,
+   "updates": 34,
+   "looks": 2359,
+   "passes": 4475,
+   "lessons": 34,
+   "changed": 0,
+   "error": 8.16071406006813e-8,
+   "huntersPlanning": {
+    "choices": 47,
+    "blocked": 44,
+    "detours": 44,
+    "back": 2,
+    "steps": 4101
+   },
+   "grazersPlanning": {
+    "choices": 195,
+    "blocked": 94,
+    "detours": 73,
+    "back": 0,
+    "steps": 18460
+   }
+  },
+  {
+   "seed": "brine-1",
+   "mode": "planning",
+   "ticks": 900,
+   "start": 1730386.6027436282,
+   "opening": 410.2116166083142,
+   "absorbed": 1069.87,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 3,
+   "grazers": 27,
+   "grazerFounders": 18,
+   "fish": 1,
+   "pods": 1,
+   "mysids": 28,
+   "silvers": 74,
+   "shrimpLeft": 220,
+   "copepodsLeft": 108,
+   "digestionStarts": 30,
+   "opportunities": 1026,
+   "updates": 30,
+   "looks": 2026,
+   "passes": 3842,
+   "lessons": 30,
+   "changed": 0,
+   "error": 6.193295121192932e-8,
+   "huntersPlanning": {
+    "choices": 29,
+    "blocked": 29,
+    "detours": 23,
+    "back": 6,
+    "steps": 2527
+   },
+   "grazersPlanning": {
+    "choices": 485,
+    "blocked": 197,
+    "detours": 136,
+    "back": 45,
+    "steps": 32077
+   }
+  },
+  {
+   "seed": "brine-2",
+   "mode": "planning",
+   "ticks": 900,
+   "start": 1730378.44664719,
+   "opening": 436.694236880634,
+   "absorbed": 2431.3,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 3,
+   "grazers": 20,
+   "grazerFounders": 14,
+   "fish": 0,
+   "pods": 19,
+   "mysids": 55,
+   "silvers": 92,
+   "shrimpLeft": 265,
+   "copepodsLeft": 117,
+   "digestionStarts": 67,
+   "opportunities": 1628,
+   "updates": 65,
+   "looks": 1427,
+   "passes": 2428,
+   "lessons": 65,
+   "changed": 0,
+   "error": 6.984919309616089e-8,
+   "huntersPlanning": {
+    "choices": 42,
+    "blocked": 42,
+    "detours": 40,
+    "back": 2,
+    "steps": 4336
+   },
+   "grazersPlanning": {
+    "choices": 258,
+    "blocked": 21,
+    "detours": 13,
+    "back": 0,
+    "steps": 12458
+   }
+  },
+  {
+   "seed": "brine-3",
+   "mode": "planning",
+   "ticks": 900,
+   "start": 1729390.4747982877,
+   "opening": 437.6589945629239,
+   "absorbed": 1173.46,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 2,
+   "grazers": 26,
+   "grazerFounders": 18,
+   "fish": 5,
+   "pods": 10,
+   "mysids": 19,
+   "silvers": 84,
+   "shrimpLeft": 294,
+   "copepodsLeft": 126,
+   "digestionStarts": 33,
+   "opportunities": 905,
+   "updates": 33,
+   "looks": 1748,
+   "passes": 3248,
+   "lessons": 33,
+   "changed": 0,
+   "error": 7.35744833946228e-8,
+   "huntersPlanning": {
+    "choices": 0,
+    "blocked": 0,
+    "detours": 0,
+    "back": 0,
+    "steps": 0
+   },
+   "grazersPlanning": {
+    "choices": 363,
+    "blocked": 140,
+    "detours": 108,
+    "back": 18,
+    "steps": 24648
+   }
+  },
+  {
+   "seed": "brine-4",
+   "mode": "planning",
+   "ticks": 900,
+   "start": 1733741.540137066,
+   "opening": 481.5070720310323,
+   "absorbed": 848.28,
+   "harm": 0,
+   "hunterTicks": 5231,
+   "alive600": 6,
+   "alive900": 5,
+   "alive": 5,
+   "young": 3,
+   "grazers": 24,
+   "grazerFounders": 18,
+   "fish": 2,
+   "pods": 1,
+   "mysids": 22,
+   "silvers": 132,
+   "shrimpLeft": 427,
+   "copepodsLeft": 162,
+   "digestionStarts": 23,
+   "opportunities": 929,
+   "updates": 23,
+   "looks": 1144,
+   "passes": 2056,
+   "lessons": 23,
+   "changed": 0,
+   "error": 1.026783138513565e-7,
+   "huntersPlanning": {
+    "choices": 7,
+    "blocked": 7,
+    "detours": 7,
+    "back": 0,
+    "steps": 465
+   },
+   "grazersPlanning": {
+    "choices": 140,
+    "blocked": 36,
+    "detours": 22,
+    "back": 7,
+    "steps": 10068
+   }
+  },
+  {
+   "seed": "brine-5",
+   "mode": "planning",
+   "ticks": 900,
+   "start": 1729419.3434865782,
+   "opening": 468.61636737780645,
+   "absorbed": 954.35,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 1,
+   "grazers": 25,
+   "grazerFounders": 17,
+   "fish": 5,
+   "pods": 8,
+   "mysids": 23,
+   "silvers": 95,
+   "shrimpLeft": 345,
+   "copepodsLeft": 136,
+   "digestionStarts": 31,
+   "opportunities": 1303,
+   "updates": 31,
+   "looks": 1485,
+   "passes": 2446,
+   "lessons": 31,
+   "changed": 0,
+   "error": 8.12578946352005e-8,
+   "huntersPlanning": {
+    "choices": 63,
+    "blocked": 63,
+    "detours": 47,
+    "back": 6,
+    "steps": 4861
+   },
+   "grazersPlanning": {
+    "choices": 113,
+    "blocked": 73,
+    "detours": 66,
+    "back": 16,
+    "steps": 7095
+   }
+  },
+  {
+   "seed": "delta",
+   "mode": "oneStroke",
+   "ticks": 900,
+   "start": 1729239.6150333416,
+   "opening": 466.6231753039174,
+   "absorbed": 1138.45,
+   "harm": 0,
+   "hunterTicks": 5266,
+   "alive600": 6,
+   "alive900": 5,
+   "alive": 5,
+   "young": 1,
+   "grazers": 28,
+   "grazerFounders": 19,
+   "fish": 0,
+   "pods": 14,
+   "mysids": 23,
+   "silvers": 107,
+   "shrimpLeft": 401,
+   "copepodsLeft": 121,
+   "digestionStarts": 35,
+   "opportunities": 590,
+   "updates": 35,
+   "looks": 2276,
+   "passes": 4338,
+   "lessons": 35,
+   "changed": 0,
+   "error": 7.986091077327728e-8,
+   "huntersPlanning": {
+    "choices": 22,
+    "blocked": 18,
+    "detours": 14,
+    "back": 0,
+    "steps": 156
+   },
+   "grazersPlanning": {
+    "choices": 294,
+    "blocked": 128,
+    "detours": 37,
+    "back": 11,
+    "steps": 1418
+   }
+  },
+  {
+   "seed": "brine-1",
+   "mode": "oneStroke",
+   "ticks": 900,
+   "start": 1730386.6027436282,
+   "opening": 410.2116166083142,
+   "absorbed": 1010.03,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 3,
+   "grazers": 25,
+   "grazerFounders": 17,
+   "fish": 1,
+   "pods": 1,
+   "mysids": 30,
+   "silvers": 70,
+   "shrimpLeft": 214,
+   "copepodsLeft": 118,
+   "digestionStarts": 29,
+   "opportunities": 1162,
+   "updates": 29,
+   "looks": 1879,
+   "passes": 3569,
+   "lessons": 29,
+   "changed": 0,
+   "error": 5.212496034801006e-8,
+   "huntersPlanning": {
+    "choices": 23,
+    "blocked": 23,
+    "detours": 8,
+    "back": 2,
+    "steps": 212
+   },
+   "grazersPlanning": {
+    "choices": 220,
+    "blocked": 42,
+    "detours": 8,
+    "back": 2,
+    "steps": 918
+   }
+  },
+  {
+   "seed": "brine-2",
+   "mode": "oneStroke",
+   "ticks": 900,
+   "start": 1730378.44664719,
+   "opening": 436.694236880634,
+   "absorbed": 2332.31,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 3,
+   "grazers": 24,
+   "grazerFounders": 17,
+   "fish": 0,
+   "pods": 22,
+   "mysids": 46,
+   "silvers": 92,
+   "shrimpLeft": 275,
+   "copepodsLeft": 113,
+   "digestionStarts": 67,
+   "opportunities": 1299,
+   "updates": 66,
+   "looks": 1527,
+   "passes": 2624,
+   "lessons": 66,
+   "changed": 0,
+   "error": 6.693881005048752e-8,
+   "huntersPlanning": {
+    "choices": 34,
+    "blocked": 34,
+    "detours": 13,
+    "back": 2,
+    "steps": 268
+   },
+   "grazersPlanning": {
+    "choices": 418,
+    "blocked": 59,
+    "detours": 28,
+    "back": 0,
+    "steps": 1458
+   }
+  },
+  {
+   "seed": "brine-3",
+   "mode": "oneStroke",
+   "ticks": 900,
+   "start": 1729390.4747982877,
+   "opening": 437.6589945629239,
+   "absorbed": 1200.5,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 3,
+   "grazers": 28,
+   "grazerFounders": 18,
+   "fish": 4,
+   "pods": 12,
+   "mysids": 25,
+   "silvers": 88,
+   "shrimpLeft": 289,
+   "copepodsLeft": 108,
+   "digestionStarts": 36,
+   "opportunities": 988,
+   "updates": 34,
+   "looks": 1739,
+   "passes": 3226,
+   "lessons": 34,
+   "changed": 0,
+   "error": 8.323695510625839e-8,
+   "huntersPlanning": {
+    "choices": 0,
+    "blocked": 0,
+    "detours": 0,
+    "back": 0,
+    "steps": 0
+   },
+   "grazersPlanning": {
+    "choices": 223,
+    "blocked": 70,
+    "detours": 26,
+    "back": 7,
+    "steps": 1004
+   }
+  },
+  {
+   "seed": "brine-4",
+   "mode": "oneStroke",
+   "ticks": 900,
+   "start": 1733741.540137066,
+   "opening": 481.5070720310323,
+   "absorbed": 804.71,
+   "harm": 0,
+   "hunterTicks": 5231,
+   "alive600": 6,
+   "alive900": 5,
+   "alive": 5,
+   "young": 3,
+   "grazers": 24,
+   "grazerFounders": 19,
+   "fish": 4,
+   "pods": 1,
+   "mysids": 21,
+   "silvers": 120,
+   "shrimpLeft": 403,
+   "copepodsLeft": 167,
+   "digestionStarts": 21,
+   "opportunities": 944,
+   "updates": 22,
+   "looks": 1050,
+   "passes": 1916,
+   "lessons": 22,
+   "changed": 0,
+   "error": 1.0337680578231812e-7,
+   "huntersPlanning": {
+    "choices": 10,
+    "blocked": 10,
+    "detours": 3,
+    "back": 0,
+    "steps": 60
+   },
+   "grazersPlanning": {
+    "choices": 234,
+    "blocked": 71,
+    "detours": 28,
+    "back": 14,
+    "steps": 946
+   }
+  },
+  {
+   "seed": "brine-5",
+   "mode": "oneStroke",
+   "ticks": 900,
+   "start": 1729419.3434865782,
+   "opening": 468.61636737780645,
+   "absorbed": 814.02,
+   "harm": 0,
+   "hunterTicks": 5400,
+   "alive600": 6,
+   "alive900": 6,
+   "alive": 6,
+   "young": 2,
+   "grazers": 26,
+   "grazerFounders": 17,
+   "fish": 6,
+   "pods": 8,
+   "mysids": 13,
+   "silvers": 99,
+   "shrimpLeft": 387,
+   "copepodsLeft": 139,
+   "digestionStarts": 24,
+   "opportunities": 1211,
+   "updates": 24,
+   "looks": 1161,
+   "passes": 1965,
+   "lessons": 24,
+   "changed": 0,
+   "error": 8.66129994392395e-8,
+   "huntersPlanning": {
+    "choices": 19,
+    "blocked": 19,
+    "detours": 2,
+    "back": 0,
+    "steps": 148
+   },
+   "grazersPlanning": {
+    "choices": 58,
+    "blocked": 41,
+    "detours": 7,
+    "back": 0,
+    "steps": 350
+   }
+  }
+ ]
+}

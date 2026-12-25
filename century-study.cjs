@@ -4,7 +4,7 @@ process.env.COLONY_WIDTH='1440'
 const F=require('./frontier'),T=require('./passage'),web=require('./food-web'),assert=require('node:assert/strict')
 const modes=['legacy','choice','mysids','swarm','once','loop'],seeds=['delta','brine-1','brine-2','brine-3','brine-4','brine-5']
 function run(mode,seed,ticks=1500,summarize){
- assert(modes.includes(mode)||['deliberate','noReview','adaptive','fixedGate','blindGate','trained','shuffled'].includes(mode))
+ assert(modes.includes(mode)||['planning','oneStroke','deliberate','noReview','adaptive','fixedGate','blindGate','trained','shuffled'].includes(mode))
  const w=F.start(seed,mode)
  const fish=()=>w.basins.flatMap(p=>p.cells)
  const founders=fish(),hunters=founders.filter(c=>c.hunter)

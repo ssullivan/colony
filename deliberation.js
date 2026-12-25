@@ -5,6 +5,7 @@
 const Deliberation=(()=>{
  const browser=typeof module==='undefined'
  const loop=browser?LoopBrain:require('./loop-brain')
+ const planner=browser?Planning:require('./planning')
  const cells=browser?PlaceCells:require('./place-cells')
  const clamp=(x,lo=-1,hi=1)=>Math.min(hi,Math.max(lo,x))
  const pos=x=>clamp(x,0)
@@ -17,6 +18,7 @@ const Deliberation=(()=>{
    memory:names.map(()=>zeros(8)),last:zeros(8),previous:null,pending:null,fatigue:0,
    surprise:0,lessons:0,stored:0,decisions:0,rounds:0,revised:0,changed:0,stops:[0,0,0,0],
    predictions:0,loss:0,priorLoss:0,judgeLoss:0,interrupted:0,energy:0,summary:null}
+  if(mode==='planning'||mode==='oneStroke')c.deliberation.planning=planner.hatch(mode==='oneStroke')
  }
  function update(w,x,err,rate){
   const step=rate*err/(.3+dot(x,x))
@@ -47,6 +49,10 @@ const Deliberation=(()=>{
   const memories=cells.tokens(c.places?.cells,b.pressure)
   tokens.push(...memories)
   if(plan[3]>.12)tokens.push([0,.5,plan[0],plan[1],plan[2],.55,plan[3],0])
+  if(s.trip){
+   const {t,blocked,path}=s.trip
+   tokens.push([0,t.strength,t.side,t.front,t.z/t.dist,+blocked,(path[1]?.[1]||0)/12,-.5])
+  }
   tokens.push(s.motion,d.last,[s.wall,s.danger,...s.recall],zeros(8))
   return {x:Float64Array.from(tokens.flat()),recalled:memories.length>0,plan:plan[3]>.12}
  }
@@ -66,6 +72,7 @@ const Deliberation=(()=>{
   const b=c.loop100,d=c.deliberation
   const code=i=>Array.from(x.subarray(8*i,8*i+8),Math.tanh)
   const core=code(0)
+  if(s.trip)return planner.propose(s.trip,current(a),core)
   const ranked=s.targets.map((t,i)=>{
    const h=code(i+1)
    let value=0
@@ -132,7 +139,7 @@ const Deliberation=(()=>{
   const b=c.loop100,d=c.deliberation,g=b.gate
   const {x,recalled,plan}=encode(c,s)
   const t={grad:zeros(9),tokens:x.length/8,leaders:[],recalled,plan,forecastChange:false,learnedChange:false}
-  let selected,previous,first,rounds=[],last
+  let selected,previous,first,rounds=[],last,steps=0
   for(let pass=1;pass<=loop.limit;pass++){
    loop.block(x,b.genes)
    const candidates=propose(c,a,s,x)
@@ -141,6 +148,7 @@ const Deliberation=(()=>{
     Object.assign(o,forecasted,judge(c,o,forecasted.predicted))
     // A small continuity preference prevents score ties from causing thrashing.
     o.score+=(o.id===0?.025:0)+.034*(o.target?.bias||0)
+    if(o.future){o.returnSignal=planner.score(s.trip,o);steps+=o.future.steps}
    }
    candidates.sort((a,b)=>b.score-a.score)
    selected=candidates[0];last=candidates
@@ -151,7 +159,7 @@ const Deliberation=(()=>{
    if(pass===1)t.bucket=s.targets.length<2?0:tie<.5?1:2
    if(pass===loop.limit){t.stop='Budget';break}
    const pred=selected.predicted
-   const risk=Math.max(pred[2],pred[3],pred[5])
+   const risk=Math.max(pred[2],pred[3],pred[5],selected.returnSignal?.[1]||0)
    const features=[1-tie,tie,+(previous!=null&&previous!==selected.id),pos(.32-selected.score),
     c.body.hunger,c.body.breath,pass-1,d.surprise,risk]
    const prob=loop.probability(g,features,true),sample=loop.coin(c,pass)
@@ -165,10 +173,12 @@ const Deliberation=(()=>{
    previous=selected.id
    // Return the proposed move and its predicted consequences to the next
    // pass. The matched control withholds only this message.
-   x.set(blind?zeros(8):[selected.m.turn,selected.m.thrust,...pred],x.length-8)
+   const message=[selected.m.turn,selected.m.thrust,...pred]
+   if(selected.returnSignal)[message[2],message[5]]=selected.returnSignal
+   x.set(blind?zeros(8):message,x.length-8)
   }
   t.aim=selected.target?.t
-  return {selected,first,rounds,last,thought:t}
+  return {selected,first,rounds,last,thought:t,trip:s.trip,steps}
  }
  function plan(p,c,a){
   if(!p.memory||!p.forecast||a.integration.next.asleep)return
@@ -185,7 +195,9 @@ const Deliberation=(()=>{
    return
   }
   if(!eligible(c,a))return
-  const s=sense(c,a),r=review(c,a,s),o=r.selected
+  const s=sense(c,a)
+  if(c.deliberation.planning)planner.observe(p,c,a,s)
+  const r=review(c,a,s),o=r.selected
   a.review102=r;a.thought=r.thought
   if(o.id!==0){
    Object.assign(a,o.m)
@@ -200,10 +212,12 @@ const Deliberation=(()=>{
  function commit(p,c,a){
   const d=c.deliberation
   if(!p.memory){
-   if(d.pending||d.decisions||d.lessons)hatch(c,d.blind?'noReview':'deliberate')
+   if(d.pending||d.decisions||d.lessons||d.planning?.map.length)hatch(c,d.planning?(d.planning.horizon===1?'oneStroke':'planning'):d.blind?'noReview':'deliberate')
    return
   }
+  if(d.planning&&!p.routes)d.planning.map=[]
   if(!p.forecast||a.integration.next.asleep){d.pending=null;return}
+  if(d.planning)planner.commit(c,a,d)
   const s=sense(c,a),r=a.review102
   if(a.contactTokens){
    const cost=.0002*a.contactTokens
@@ -234,10 +248,11 @@ const Deliberation=(()=>{
   const j=r?o:judge(c,o,f.predicted)
   const t=o.target?.t
   d.pending={age:c.age,features:f.features,anchor:f.anchor,predicted:f.predicted,values:j.values,prior:j.prior,
-   scene:s.scene,aim:t?[t.front,t.side,t.z/Math.max(1,t.dist)]:null,effort:effort(m),
+   scene:s.scene,remembered:!!t?.route,aim:t?[t.front,t.side,t.z/Math.max(1,t.dist)]:null,effort:effort(m),
    hunger:c.body.hunger,pain:s.pain,taste:t?.taste||0,progress:0}
  }
  function moved(c,a){
+  if(c.deliberation.planning)planner.move(c)
   const r=c.deliberation.pending
   if(!r)return
   const eye=c.hydro?.eye??(a.strideCue&&{forward:a.strideCue.front,side:a.strideCue.side,down:0})
@@ -249,7 +264,7 @@ const Deliberation=(()=>{
   r.effort=c.effort??Math.abs(a.thrust)
  }
  function settle(d,r,s,c){
-  const actual=[r.progress,+s.contact,pos(s.pain-r.pain),+!!(r.aim&&!s.targets.length),r.effort,c.body.breath]
+  const actual=[r.progress,+s.contact,pos(s.pain-r.pain),+!!(r.aim&&!r.remembered&&!s.targets.length),r.effort,c.body.breath]
   const errors=actual.map((v,i)=>v-r.predicted[i])
   const surprise=Math.sqrt(dot(errors,errors)/errors.length)
   const store=surprise>Math.max(.12,1.6*d.surprise)
