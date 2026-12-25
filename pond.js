@@ -449,6 +449,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(warning)warningSense.steer(c,action)
  if(p.ledges)world.ledges.motor(c,action)
  if(p.hydro?.optic)hydrodynamics.optic.plan(p,c,action)
+ if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).plan(p,c,action)
  if(race||p.imagination){
   if(action.path){
    action.path=[]
@@ -562,6 +563,7 @@ function step(p){
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
+  if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).commit(p,c,action)
   if(p.shadows)silhouettes.commit(p,c,action)
   if(p.lateral)lateralLine.commit(p,c,action)
   if(p.curiosity)curiosityModel.commit(p,c,action)

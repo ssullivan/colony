@@ -102,17 +102,24 @@ const Wayfinding=(()=>{
    ...(record?{options,selected,view}:{})}
  }
  function enable(w,mode,classroom=false){
+  const impact=['impact','impactBrake'].includes(mode)?mode:null
+  if(impact){
+   if(w.basins.some(p=>!p.hydro?.touch||!p.hydro.optic))throw Error('Impact needs touch and visual motion')
+   mode='fieldFixed'
+  }
   if((mode==='field'||mode==='fieldFixed')&&w.basins.some(p=>!p.hydro?.senses))throw Error('Field school needs water senses')
   if(!roaming(mode)&&!['plan','short','mirror','direct','watch','gap','chart','chartGap','chartNow','solid','solidNow'].includes(mode))throw Error('Unknown route forecast')
   for(const p of w.basins){
    if(!p.imagination||!p.ledges||!p.navigation)throw Error('Needs imagination, ledges and place memory')
    delete p.shallows
+   if(impact)p.impact={mode:impact,counts:[0,0,0,0,0,0],completed:0,interrupted:0}
+   else delete p.impact
    p.imagination.travel={mode,looks:0,blocked:0,detours:0,changes:0,reranked:0}
    if(charted(mode))Object.assign(p.imagination.travel,{recalled:0,influenced:0})
    if(roaming(mode))Object.assign(p.imagination.travel,{passive:0,blockedRecall:0,blockedChanges:0,
     starts:0,skips:0,spent:0,completed:0,improved:0,interrupted:0})
    if(student(mode))Object.assign(p.imagination.travel,{students:0,scored:0,clearings:0,trendError:0,levelError:0})
-   for(const c of p.cells)if(c.imagine){delete c.imagine.reefMap;delete c.imagine.scout;delete c.imagine.visibility}
+   for(const c of p.cells)if(c.imagine){delete c.imagine.avoid;delete c.imagine.reefMap;delete c.imagine.scout;delete c.imagine.visibility}
   }
   if(student(mode)&&!classroom){
    const school=typeof module==='undefined'?TideSchool:require('./tide-school')

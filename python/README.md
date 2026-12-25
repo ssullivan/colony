@@ -231,3 +231,25 @@ with torch.no_grad():
 ```
 
 Input shape is batch × time × 4. The four columns use the archive's integer bins. The model normalizes them internally. Pass `hidden[:, -1].unsqueeze(0)` into the next call only for the same uninterrupted sequence. Use `field_school.load(params, recurrent=False)` for the separately trained memoryless network. For the personal-learning control, apply the 13 private offsets to the logit using the current hidden vector and a bias. Call `field_school.learn` after the outcome matures, using the **original** hidden state and prediction. See `python/check_field_school.py` for the full update order and parity check.
+
+## Before Impact · v80
+
+The [five-stroke forecast](../BEFORE-IMPACT.md) maps a batch of 51 observations plus five motor commands to a displacement and two risks. The network shares parameters across all six alternatives. To run the exported model from the repository root, use
+
+```python
+import gzip
+import json
+from pathlib import Path
+import torch
+from colony_physics import impact
+
+params = json.loads(Path("impact-weights.js").read_text().splitlines()[1].split("=", 1)[1])
+model = impact.load(params)
+with gzip.open("impact-v80.json.gz") as stream:
+    view = json.load(stream)["test"][0]["events"][0]
+x = torch.tensor([view["x"] + cmd for cmd in view["cmd"]])
+with torch.no_grad():
+    forward, right, down, contact, pain = model.predict(x).unbind(-1)
+```
+
+Use `model(x)` during training for displacement divided by ten and untransformed logits. Input scaling happens inside the model. Run `python python/check_impact.py` to check the JavaScript forecasts, choices and input gradients. For the separate Compass visibility comparison use the [standard-library reader](shared_water.py) with the [frozen schedule](../VISIBILITY.md).

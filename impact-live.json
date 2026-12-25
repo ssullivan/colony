@@ -1,0 +1,686 @@
+[
+ {
+  "seed": "shoal-turn-test-0",
+  "mode": "fieldFixed",
+  "pain": 304,
+  "contacts": 714,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 70,
+  "meals": 3190,
+  "bumps": 752
+ },
+ {
+  "seed": "shoal-turn-test-1",
+  "mode": "fieldFixed",
+  "pain": 320,
+  "contacts": 1037,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 68,
+  "meals": 3533,
+  "bumps": 1421
+ },
+ {
+  "seed": "shoal-turn-test-2",
+  "mode": "fieldFixed",
+  "pain": 238,
+  "contacts": 898,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 65,
+  "meals": 2688,
+  "bumps": 1267
+ },
+ {
+  "seed": "shoal-turn-test-3",
+  "mode": "fieldFixed",
+  "pain": 325,
+  "contacts": 1015,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 68,
+  "meals": 2758,
+  "bumps": 1178
+ },
+ {
+  "seed": "shoal-turn-test-4",
+  "mode": "fieldFixed",
+  "pain": 228,
+  "contacts": 988,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 66,
+  "meals": 2868,
+  "bumps": 1300
+ },
+ {
+  "seed": "shoal-turn-test-5",
+  "mode": "fieldFixed",
+  "pain": 277,
+  "contacts": 1102,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 63,
+  "meals": 2503,
+  "bumps": 1137
+ },
+ {
+  "seed": "shoal-turn-test-6",
+  "mode": "fieldFixed",
+  "pain": 493,
+  "contacts": 1096,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 70,
+  "meals": 2809,
+  "bumps": 1327
+ },
+ {
+  "seed": "shoal-turn-test-7",
+  "mode": "fieldFixed",
+  "pain": 369,
+  "contacts": 1492,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 72,
+  "meals": 1931,
+  "bumps": 1784
+ },
+ {
+  "seed": "shoal-turn-test-8",
+  "mode": "fieldFixed",
+  "pain": 236,
+  "contacts": 859,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 68,
+  "meals": 3137,
+  "bumps": 1172
+ },
+ {
+  "seed": "shoal-turn-test-9",
+  "mode": "fieldFixed",
+  "pain": 343,
+  "contacts": 1480,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 66,
+  "meals": 2509,
+  "bumps": 1550
+ },
+ {
+  "seed": "shoal-turn-test-10",
+  "mode": "fieldFixed",
+  "pain": 297,
+  "contacts": 1198,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 72,
+  "meals": 2803,
+  "bumps": 1363
+ },
+ {
+  "seed": "shoal-turn-test-11",
+  "mode": "fieldFixed",
+  "pain": 508,
+  "contacts": 1636,
+  "counts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 0,
+  "interrupted": 0,
+  "alive": 66,
+  "meals": 2538,
+  "bumps": 1647
+ },
+ {
+  "seed": "shoal-turn-test-0",
+  "mode": "impact",
+  "pain": 320,
+  "contacts": 1090,
+  "counts": [
+   56,
+   8,
+   5,
+   5,
+   2,
+   0
+  ],
+  "completed": 15,
+  "interrupted": 5,
+  "alive": 70,
+  "meals": 3644,
+  "bumps": 1265
+ },
+ {
+  "seed": "shoal-turn-test-1",
+  "mode": "impact",
+  "pain": 311,
+  "contacts": 1169,
+  "counts": [
+   83,
+   30,
+   6,
+   7,
+   4,
+   1
+  ],
+  "completed": 39,
+  "interrupted": 9,
+  "alive": 71,
+  "meals": 3759,
+  "bumps": 1620
+ },
+ {
+  "seed": "shoal-turn-test-2",
+  "mode": "impact",
+  "pain": 202,
+  "contacts": 711,
+  "counts": [
+   66,
+   33,
+   12,
+   14,
+   2,
+   0
+  ],
+  "completed": 49,
+  "interrupted": 12,
+  "alive": 71,
+  "meals": 3314,
+  "bumps": 1153
+ },
+ {
+  "seed": "shoal-turn-test-3",
+  "mode": "impact",
+  "pain": 347,
+  "contacts": 1089,
+  "counts": [
+   86,
+   27,
+   12,
+   7,
+   6,
+   0
+  ],
+  "completed": 40,
+  "interrupted": 11,
+  "alive": 65,
+  "meals": 2165,
+  "bumps": 1173
+ },
+ {
+  "seed": "shoal-turn-test-4",
+  "mode": "impact",
+  "pain": 196,
+  "contacts": 1016,
+  "counts": [
+   26,
+   11,
+   3,
+   2,
+   2,
+   0
+  ],
+  "completed": 10,
+  "interrupted": 8,
+  "alive": 68,
+  "meals": 2685,
+  "bumps": 1262
+ },
+ {
+  "seed": "shoal-turn-test-5",
+  "mode": "impact",
+  "pain": 239,
+  "contacts": 1153,
+  "counts": [
+   81,
+   52,
+   14,
+   9,
+   4,
+   0
+  ],
+  "completed": 62,
+  "interrupted": 16,
+  "alive": 66,
+  "meals": 2406,
+  "bumps": 1189
+ },
+ {
+  "seed": "shoal-turn-test-6",
+  "mode": "impact",
+  "pain": 464,
+  "contacts": 929,
+  "counts": [
+   70,
+   14,
+   7,
+   5,
+   2,
+   1
+  ],
+  "completed": 23,
+  "interrupted": 6,
+  "alive": 70,
+  "meals": 2555,
+  "bumps": 1160
+ },
+ {
+  "seed": "shoal-turn-test-7",
+  "mode": "impact",
+  "pain": 254,
+  "contacts": 1379,
+  "counts": [
+   54,
+   17,
+   10,
+   7,
+   0,
+   0
+  ],
+  "completed": 23,
+  "interrupted": 11,
+  "alive": 72,
+  "meals": 1642,
+  "bumps": 1607
+ },
+ {
+  "seed": "shoal-turn-test-8",
+  "mode": "impact",
+  "pain": 292,
+  "contacts": 1110,
+  "counts": [
+   76,
+   24,
+   13,
+   4,
+   2,
+   0
+  ],
+  "completed": 35,
+  "interrupted": 8,
+  "alive": 68,
+  "meals": 2916,
+  "bumps": 1421
+ },
+ {
+  "seed": "shoal-turn-test-9",
+  "mode": "impact",
+  "pain": 372,
+  "contacts": 1636,
+  "counts": [
+   83,
+   30,
+   7,
+   9,
+   2,
+   0
+  ],
+  "completed": 31,
+  "interrupted": 17,
+  "alive": 67,
+  "meals": 2776,
+  "bumps": 1664
+ },
+ {
+  "seed": "shoal-turn-test-10",
+  "mode": "impact",
+  "pain": 279,
+  "contacts": 1029,
+  "counts": [
+   80,
+   35,
+   10,
+   14,
+   3,
+   2
+  ],
+  "completed": 40,
+  "interrupted": 24,
+  "alive": 71,
+  "meals": 2682,
+  "bumps": 1151
+ },
+ {
+  "seed": "shoal-turn-test-11",
+  "mode": "impact",
+  "pain": 408,
+  "contacts": 1760,
+  "counts": [
+   72,
+   17,
+   13,
+   15,
+   4,
+   0
+  ],
+  "completed": 27,
+  "interrupted": 22,
+  "alive": 70,
+  "meals": 2672,
+  "bumps": 1833
+ },
+ {
+  "seed": "shoal-turn-test-0",
+  "mode": "impactBrake",
+  "pain": 288,
+  "contacts": 842,
+  "counts": [
+   62,
+   70,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 66,
+  "interrupted": 4,
+  "alive": 70,
+  "meals": 3512,
+  "bumps": 910
+ },
+ {
+  "seed": "shoal-turn-test-1",
+  "mode": "impactBrake",
+  "pain": 347,
+  "contacts": 1081,
+  "counts": [
+   35,
+   47,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 42,
+  "interrupted": 5,
+  "alive": 71,
+  "meals": 3478,
+  "bumps": 1487
+ },
+ {
+  "seed": "shoal-turn-test-2",
+  "mode": "impactBrake",
+  "pain": 238,
+  "contacts": 835,
+  "counts": [
+   59,
+   110,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 100,
+  "interrupted": 10,
+  "alive": 72,
+  "meals": 3175,
+  "bumps": 1232
+ },
+ {
+  "seed": "shoal-turn-test-3",
+  "mode": "impactBrake",
+  "pain": 338,
+  "contacts": 1296,
+  "counts": [
+   122,
+   103,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 87,
+  "interrupted": 16,
+  "alive": 68,
+  "meals": 2536,
+  "bumps": 1474
+ },
+ {
+  "seed": "shoal-turn-test-4",
+  "mode": "impactBrake",
+  "pain": 217,
+  "contacts": 1259,
+  "counts": [
+   39,
+   52,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 37,
+  "interrupted": 15,
+  "alive": 68,
+  "meals": 2794,
+  "bumps": 1554
+ },
+ {
+  "seed": "shoal-turn-test-5",
+  "mode": "impactBrake",
+  "pain": 282,
+  "contacts": 1435,
+  "counts": [
+   71,
+   116,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 103,
+  "interrupted": 12,
+  "alive": 68,
+  "meals": 2470,
+  "bumps": 1466
+ },
+ {
+  "seed": "shoal-turn-test-6",
+  "mode": "impactBrake",
+  "pain": 497,
+  "contacts": 1137,
+  "counts": [
+   84,
+   50,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 42,
+  "interrupted": 7,
+  "alive": 71,
+  "meals": 2790,
+  "bumps": 1368
+ },
+ {
+  "seed": "shoal-turn-test-7",
+  "mode": "impactBrake",
+  "pain": 271,
+  "contacts": 1603,
+  "counts": [
+   89,
+   87,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 69,
+  "interrupted": 17,
+  "alive": 73,
+  "meals": 1490,
+  "bumps": 1831
+ },
+ {
+  "seed": "shoal-turn-test-8",
+  "mode": "impactBrake",
+  "pain": 267,
+  "contacts": 1074,
+  "counts": [
+   51,
+   96,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 84,
+  "interrupted": 12,
+  "alive": 68,
+  "meals": 3348,
+  "bumps": 1306
+ },
+ {
+  "seed": "shoal-turn-test-9",
+  "mode": "impactBrake",
+  "pain": 284,
+  "contacts": 1213,
+  "counts": [
+   85,
+   74,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 59,
+  "interrupted": 15,
+  "alive": 67,
+  "meals": 2609,
+  "bumps": 1229
+ },
+ {
+  "seed": "shoal-turn-test-10",
+  "mode": "impactBrake",
+  "pain": 337,
+  "contacts": 1167,
+  "counts": [
+   83,
+   84,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 70,
+  "interrupted": 14,
+  "alive": 71,
+  "meals": 2563,
+  "bumps": 1331
+ },
+ {
+  "seed": "shoal-turn-test-11",
+  "mode": "impactBrake",
+  "pain": 416,
+  "contacts": 1519,
+  "counts": [
+   85,
+   82,
+   0,
+   0,
+   0,
+   0
+  ],
+  "completed": 67,
+  "interrupted": 15,
+  "alive": 66,
+  "meals": 2549,
+  "bumps": 1614
+ }
+]

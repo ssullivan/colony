@@ -1,4 +1,4 @@
-# Colony · Field School
+# Colony · Before Impact
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Before Impact · v80
+
+[Try six moves](https://ssullivan.github.io/colony/#before-impact). A fish can now forecast where it will end up and whether a move will hurt. Pick a turn, brake, rise or dive. Reveal the next five strokes. Use **Release graduates** to put the optional planner into the Combined brain.
+
+In 1,478 recorded approaches, 151 of its choices led to a painful strike. Continuing led to 307. Braking every time led to 120 but sacrificed much more movement. In free swims across 12 paired seas we found no clear survival advantage. [Methods and limitations](BEFORE-IMPACT.md) · [Training and test data](impact-v80.json.gz) · [Free swims](impact-live.json)
+
+For the Colony and Compass comparison, the [visibility schedule and seeds](visibility-v78.json) stay fixed. The [Python reader](python/shared_water.py) replays the [shared protocol](VISIBILITY.md) without a simulator dependency.
 
 ## Field School · v79
 

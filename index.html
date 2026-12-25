@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Field School</title>
+<title>Colony · Before Impact</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=79">
+<link rel="stylesheet" href="language.css?v=80">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>79 &nbsp; / &nbsp; Field School</small><h1>Can a fish predict<br><em>clear water?</em></h1><button class="listen21 fieldLink79">Test a forecast →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>80 &nbsp; / &nbsp; Before Impact</small><h1>Can a fish see<br><em>a crash coming?</em></h1><button class="listen21 impactLink80">Try six moves →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 79</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 80</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="impact80">Before impact</button>
 <button data-page="field79">Field school</button>
 <button data-page="fork78">Tide school</button>
 <button data-page="fork77">A second look</button>
@@ -446,6 +447,28 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="impact80" hidden>
+<div class="controls58"><h3>Before impact</h3><button class="primary" id="setup80">Release graduates →</button></div>
+<p>One swimmer, six possible moves. Pick a move and see where the fish expects to be in five strokes.</p>
+<div class="controls58"><label>Approach <select id="case80"></select></label></div>
+<div id="scene80">
+<div id="risks80" role="group" aria-label="Predicted chance of a painful strike"></div>
+<div id="advice80"></div>
+<svg id="track80" viewBox="0 0 480 203" role="img" aria-label="Five-stroke forecast seen from above and in depth"></svg>
+<div id="legend80"><span>● Forecast</span><span>◆ Seen rock</span><span id="actual80">○ Actual</span></div>
+</div>
+<div class="controls58"><button class="primary" id="reveal80" aria-pressed="false">Swim five strokes</button><button id="pick80">Fish’s choice</button></div>
+<p id="answer80" aria-live="polite"></p>
+<details><summary>How to read the forecast</summary>
+<p>Each percentage estimates the chance of a painful strike. The fish also weighs the chance of brushing the reef and the distance from its intended destination. A brake cuts thrust and lets momentum carry the body.</p>
+<p>The overhead view points along the initial heading. The depth view shows change from the starting depth. The diamonds show only the nearest visible surfaces at eye level.</p>
+<p>We copied a real swimmer six times and held each command for five strokes. The first five examples show successes. The last two show mistakes. A free swimmer can break off early to breathe or flee.</p></details>
+<h3>Did it help?</h3>
+<p>Across 1,478 approaches, 307 included a painful strike when the fish continued. Its chosen moves cut that to 151 while retaining 94% of the displacement. Always braking cut strikes to 120 and retained 63%.</p>
+<p>In 12 free-swimming seas the planner recorded 3,684 painful strokes against 3,938 for the existing brain. Reef contacts rose. The differences in pain, contact and survival were all uncertain. The planner is optional.</p>
+<h3>In your sea</h3><p id="live80"></p>
+<p><a href="https://github.com/ssullivan/colony/blob/main/BEFORE-IMPACT.md">Methods ↗</a> · <a href="impact-study.json">Scores ↗</a> · <a href="impact-v80.json.gz">Training and test swims ↗</a></p>
 </div>
 <div id="field79" hidden>
 <div class="controls58"><h3>Field school</h3><button class="primary" id="setup79">Release graduates →</button></div>
@@ -2659,7 +2682,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option id="fieldOption79" value="fieldFixed">Field school · Graduate</option><option id="fieldLearn79" value="field">Field school · Personal learning</option><option value="school">Tidal water · Graduate</option><option value="novice">Tidal water · No practice</option><option value="slowSchool">Tidal water · Slow practice</option><option value="level">Tidal water · Ignore trends</option><option value="scout">Learn when to look</option><option value="inspect">Always look at uncertain forks</option><option value="roam">Map while swimming</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
+<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option id="impactOption80" value="impact">Before impact · Six moves</option><option id="fieldOption79" value="fieldFixed">Field school · Graduate</option><option id="fieldLearn79" value="field">Field school · Personal learning</option><option value="school">Tidal water · Graduate</option><option value="novice">Tidal water · No practice</option><option value="slowSchool">Tidal water · Slow practice</option><option value="level">Tidal water · Ignore trends</option><option value="scout">Learn when to look</option><option value="inspect">Always look at uncertain forks</option><option value="roam">Map while swimming</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="split" selected>Separate body and current</option><option value="learn">Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
@@ -2737,8 +2760,8 @@
 <script src="field-weights.js?v=79"></script>
 <script src="field-brain.js?v=79"></script>
 <script src="visibility.js?v=79"></script>
-<script src="wayfinding.js?v=79"></script>
-<script src="imagination.js?v=78"></script>
+<script src="wayfinding.js?v=80"></script>
+<script src="imagination.js?v=80"></script>
 <script src="orchards.js?v=67"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
@@ -2792,8 +2815,8 @@
 <script src="grazing.js?v=74"></script>
 <script src="hydro.js?v=74"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=75"></script>
-<script src="passage.js?v=78"></script>
+<script src="pond.js?v=80"></script>
+<script src="passage.js?v=80"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -2881,6 +2904,11 @@
 <script src="fork-ui.js?v=78"></script>
 <script src="field-examples.js?v=79"></script>
 <script src="field-ui.js?v=79"></script>
-<script src="language-ui.js?v=79"></script>
-<script src="app.js?v=79"></script>
+<script src="impact.js?v=80"></script>
+<script src="impact-weights.js?v=80"></script>
+<script src="impact-brain.js?v=80"></script>
+<script src="impact-examples.js?v=80"></script>
+<script src="impact-ui.js?v=80"></script>
+<script src="language-ui.js?v=80"></script>
+<script src="app.js?v=80"></script>
 </html>

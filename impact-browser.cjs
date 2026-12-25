@@ -1,0 +1,72 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const url=process.argv[2]||require('node:url').pathToFileURL(__dirname+'/index.html').href
+async function check(browser,canvas){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const errors=[]
+ page.setDefaultTimeout(60000)
+ page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+ if(canvas)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(name,...args){return name==='webgl'?null:get.call(this,name,...args)}
+ })
+ await page.goto(url+'#before-impact')
+ await page.waitForSelector('#risks80 button')
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(strait))
+ const initial=await snapshot()
+ for(const width of [320,1120,390]){
+  await page.setViewportSize({width,height:844})
+  assert(await page.evaluate(()=>$('languageLab').scrollWidth<=$('languageLab').clientWidth+1))
+ }
+ if(process.env.SHOTS&&!canvas)await page.screenshot({path:'/tmp/impact80.png'})
+ assert.equal(await page.locator('#risks80 button').count(),6)
+ assert.match(await page.innerText('#answer80'),/^Left/)
+ await page.click('#reveal80')
+ assert.match(await page.innerText('#answer80'),/No painful/)
+ await page.click('#risks80 button')
+ assert.match(await page.innerText('#answer80'),/Pain on stroke/)
+ await page.click('#pick80')
+ assert.match(await page.innerText('#answer80'),/^Left/)
+ await page.selectOption('#case80','5')
+ assert.match(await page.innerText('#answer80'),/Continue · <1%/)
+ await page.click('#reveal80')
+ assert.match(await page.innerText('#answer80'),/Pain on stroke/)
+ await page.selectOption('#case80','6')
+ assert.match(await page.innerText('#answer80'),/chance of pain/)
+ await page.click('#reveal80')
+ assert.match(await page.innerText('#answer80'),/Pain on stroke/)
+ assert.equal(initial===await snapshot(),true)
+ await page.click('#setup80')
+ assert.equal(await page.inputValue('#travel75'),'impact')
+ assert(await page.isChecked('#spurs76'))
+ await page.uncheck('#feel70')
+ assert.equal(await page.inputValue('#travel75'),'off')
+ await page.check('#feel70')
+ await page.selectOption('#travel75','impact')
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.impact.mode==='impact'&&b.imagination.travel.mode==='fieldFixed'&&b.nests.tracks)))
+ await page.evaluate(()=>{
+  if(strait.basins.map(b=>b.ledges.relief.forks||0).join(',')!=='1,0,0,2,0')throw Error('Missing split reefs')
+  for(let i=0;i<55;i++)Passage.advance(strait)
+  render();save()
+ })
+ await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+ assert(await page.evaluate(()=>strait.basins.some(b=>b.impact.counts.some(n=>n>0)&&b.imagination.travel.scored>0&&b.cells.some(c=>c.imagine.visibility?.past.at(-1)?.field?.h.length===12))))
+ const saved=await snapshot()
+ await page.reload();await page.waitForSelector('#risks80 button')
+ assert.equal(saved===await snapshot(),true)
+ assert.match(await page.innerText('#live80'),/comparisons/)
+ await page.selectOption('#labSelect34','fork78')
+ await page.waitForSelector('#main78')
+ await page.selectOption('#labSelect34','impact80')
+ assert.equal(saved===await snapshot(),true)
+ assert(await page.evaluate(()=>strait.basins.every(b=>Math.abs(FoodWeb.audit(b).error)<.00001)))
+ assert.equal(await page.getAttribute('#ocean','data-renderer'),canvas?'Canvas':'WebGL')
+ assert.deepEqual(errors,[])
+ console.log(canvas?'Canvas':'WebGL','before impact, six moves, controls, replay, live inspection and save passed',url)
+ await page.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{await check(b,false);await check(b,true)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

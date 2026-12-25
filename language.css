@@ -1194,3 +1194,23 @@
 #stroke79{flex:1;min-width:70px;accent-color:#9aefce}
 #languageLab #field79 button.primary:hover{background:#edfff1;color:#084037}
 @media(max-width:540px){#languageLab #field79 :is(button,select){padding:8px;font-size:13px}}
+#scene80{background:radial-gradient(ellipse at 24% 55%,#113b45,#081d2c 80%);border:1px solid #48768080;color:#c6e4ea;border-radius:15px;margin:10px 0;padding:10px}
+#risks80{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#languageLab #risks80 button{padding:7px 0;font:13px/1.4 Arial;color:#b7d8df;background:#102c39;border:1px solid #365362;border-radius:10px}
+#risks80 strong{display:block;font:22px/1.1 Georgia;color:var(--risk);font-variant-numeric:tabular-nums}
+#languageLab #risks80 button:is(:hover,[aria-pressed=true]){color:#edfffc;background:#20504e;border-color:#8ef0cf}
+#languageLab #risks80 button[aria-pressed=true]{box-shadow:inset 0 -3px #8ef0cf}
+#track80{width:100%;display:block}
+#advice80,#legend80{font:14px/1.45 Arial;text-align:center}
+#advice80{margin:9px 0 4px}
+#legend80{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:13px}
+#legend80 span:first-child{color:#78ffd4}
+#actual80{color:#ffcc82}
+#languageLab #impact80 button.primary:hover{background:#edfff1;color:#084037}
+#impact80 label,#case80{max-width:100%}
+@media(max-width:540px){
+ #risks80{grid-template-columns:repeat(3,1fr)}
+ #languageLab #impact80 :is(button,select){padding:8px;font-size:13px}
+ #risks80 strong{font-size:19px}
+ #scene80{padding:7px}
+}
