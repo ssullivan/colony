@@ -1295,10 +1295,10 @@
 #bed86{font:normal 21px Georgia,serif;color:#d9fff4}
 #languageLab #detail86{margin:5px 0 14px}
 #counts86{padding-top:12px;border-top:1px solid #38606b}
-#languageLab:has(#reef86:not([hidden])) .tabs21{display:none}
-#languageLab:has(#reef86:not([hidden])) #labSelect34{display:block;width:100%;margin:14px 0 20px;color:#10373b;background:#c6f5db}
+#languageLab:has(:is(#reef86,#hunt90):not([hidden])) .tabs21{display:none}
+#languageLab:has(:is(#reef86,#hunt90):not([hidden])) #labSelect34{display:block;width:100%;margin:14px 0 20px;color:#10373b;background:#c6f5db}
 @media(min-width:760px){
- #languageLab:has(#reef86:not([hidden])) #labSelect34{float:right;margin:-51px 0 0;width:220px}
+ #languageLab:has(:is(#reef86,#hunt90):not([hidden])) #labSelect34{float:right;margin:-51px 0 0;width:220px}
  #map86{max-width:640px;margin:21px auto}
 }
 @media(max-width:520px){
@@ -1309,3 +1309,22 @@
 #question .voices89:hover{background:white}
 #question button.reefLink86{background:#092b3ee6;color:#e2fff8}
 #question button.reefLink86:hover{background:#185268}
+#controls90,#swim90{display:grid;gap:9px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#languageLab #controls90 select{display:block;margin-top:6px;width:100%}
+#swim90{grid-template-columns:repeat(3,minmax(0,1fr));font:14px/1.5 Arial;font-variant-numeric:tabular-nums}
+#swim90 section{display:grid;text-align:center;background:#061e29;border-radius:15px;padding:12px 0;color:#ffaf88;border:1px solid #28505c}
+#swim90 section:nth-child(2){color:#94ffca}
+#swim90 section:nth-child(3){color:#97ceff}
+#swim90 svg{width:100%;max-height:185px;margin:6px auto;background:radial-gradient(ellipse,#194355,transparent 72%)}
+#swim90 span{color:#c0d8de}
+#swim90 strong{font:21px Georgia;margin-bottom:5px}
+#swim90 b:last-child{margin-top:6px}
+#hunt90 small{display:block;line-height:1.5;margin-bottom:12px}
+#hunt90 summary{cursor:pointer}
+#log90{font:14px/1.5 monospace;color:#d0ecef}
+#log90 div{padding:5px 0;border-top:1px solid #36565c}
+@media(max-width:620px){
+ #controls90{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #swim90{gap:4px;font-size:12px}
+ #swim90 strong{font-size:17px}
+}

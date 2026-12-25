@@ -1,4 +1,4 @@
-# Colony · The Emergence of Language
+# Colony · The Learning Hunter
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Learning Hunter · v90
+
+[Train a twin](https://ssullivan.github.io/colony/#hunters). Choose a hunter and let a copy miss three times. Reverse the next crossing, then transfer just its aim or just its tactic weights to a third fish. Scroll down to inspect the live animal and recent attempts. The trial leaves your sea untouched.
+
+Combined hunters now learn from failed pursuits, defended bites and empty ambushes. Each keeps 58 private neural weights. On 2,160 controlled crossings, copies trained on three misses made 448 contacts. Frozen copies made 392 and a fixed lead made 420. After six misses the score fell to 412. In eight paired seas, 7 of 24 founding hunters survived in both the learning and frozen groups. [Methods and limitations](HUNTING.md) · [All 40 swims](hunter-learning-results.json)
 
 ## The Emergence of Language · v87–89
 

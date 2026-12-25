@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Emergence of Language</title>
+<title>Colony · The Learning Hunter</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=89">
+<link rel="stylesheet" href="language.css?v=90">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>89 &nbsp; / &nbsp; The Emergence of Language</small><h1>What do<br><em>fish say?</em></h1><a class="voices89" href="?lab=voices">Listen in →</a> <button class="listen21 reefLink86">Explore the reef →</button></div>
+<div id="question"><small>90 &nbsp; / &nbsp; The Learning Hunter</small><h1>What does<br><em>a miss teach?</em></h1><button class="listen21 huntLink90">Train a twin →</button> <button class="listen21 reefLink86">Explore the reef →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 89</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 90</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="hunt90">The Learning Hunter</button>
 <button data-page="reef86">The Living Reef</button>
 <button data-page="synapses84">A mind of its own</button>
 <button data-page="places24">Another way · Place memory</button>
@@ -2435,6 +2436,24 @@
 <p>Closed pairs finished with 448 survivors. Open pairs finished ahead on 5 of 12 seeds. Opening the gate changes both water exchange and migration, so this comparison can’t isolate either effect. A return trip can happen by drift alone.</p>
 <a href="passage-results.json">See all 24 runs ↗</a></details>
 </div>
+<div id="hunt90" hidden>
+<div class="row"><h3>What does a miss teach?</h3><select id="hunter90" aria-label="Hunter to copy"></select></div>
+<p>One copy practises chasing receding prey. A second starts fresh. Give a third copy some of the learned weights, then compare their turns on a new crossing. Your fish stays untouched.</p>
+<div id="controls90">
+<label>Practice<select id="lessons90"><option value="1">1 pass</option><option value="3" selected>3 passes</option><option value="6">6 passes</option></select></label>
+<label>Prey in practice<select id="side90"><option value="1">Right</option><option value="-1">Left</option></select></label>
+<label>Test crossing<select id="speed90"><option value="-4">Fast left</option><option value="-2">Slow left</option><option value="2">Slow right</option><option value="4" selected>Fast right</option></select></label>
+<label>Third copy gets<select id="part90"><option value="aim">Aim only</option><option value="value">Tactics only</option><option value="both">Both</option></select></label>
+</div>
+<p id="training90"></p>
+<div id="swim90" aria-live="polite"></div>
+<p id="result90"></p>
+<small>View from above · Each dot marks one stroke. The white trail is the prey. Lead aims ahead. Pursue aims at the prey’s current position. A gap under 16 means contact. Breathing, cruise commands and body pitch stay fixed.</small>
+<div class="row"><h3>In the sea</h3><button id="freeze90">Freeze hunting weights</button></div>
+<p id="live90"></p>
+<details><summary>Recent attempts across the sea</summary><p id="count90"></p><div id="log90"></div></details>
+<p><a href="https://github.com/ssullivan/colony/blob/main/HUNTING.md">Read the experiment ↗</a> · <a href="?lab=voices">Listen to the school →</a></p>
+</div>
 <div id="reef86" hidden>
 <h3>When is it safe to feed?</h3>
 <p>Green and gold beds release a steady scent. At dusk and dawn, feeding beds let leftover food drift away and fold into cover for ambush hunters. The others open. The pattern depends on depth and differs between seas.</p>
@@ -2845,7 +2864,8 @@
 <script src="cognition.js?v=67"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=86"></script>
+<script src="hunter-learning.js?v=90"></script>
+<script src="arms.js?v=90"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -2935,8 +2955,8 @@
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=89"></script>
-<script src="passage.js?v=89"></script>
+<script src="pond.js?v=90"></script>
+<script src="passage.js?v=90"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -3039,6 +3059,8 @@
 <script src="synapse-trial.js?v=84"></script>
 <script src="synapse-ui.js?v=84"></script>
 <script src="living-reef-ui.js?v=89"></script>
-<script src="language-ui.js?v=89"></script>
-<script src="app.js?v=89"></script>
+<script src="hunting-range.js?v=90"></script>
+<script src="hunter-learning-ui.js?v=90"></script>
+<script src="language-ui.js?v=90"></script>
+<script src="app.js?v=90"></script>
 </html>

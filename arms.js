@@ -2,6 +2,7 @@
 
 // A separate stream keeps inspection and rendering out of inheritance and combat.
 const Arms=(()=>{
+ const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
  const livingReef=typeof module==='undefined'?LivingReef:require('./living-reef')
  const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
@@ -86,7 +87,8 @@ const Arms=(()=>{
    return
   }
   if(c.digest){a.behavior=c.recovering>p.t?'Recovering':'Digesting';a.rest=true;return}
-  const target=a.targets[0]
+  if(p.hunt90&&hunterLearning.plan(p,c,a,!!c.canopy86||cover(c),steer))return
+  const target=p.hunt90&&p.hunt90.mode!=='off'&&a.route?null:a.targets[0]
   if(target&&(style===0||target.dist<55)){
    a.behavior=style?'Striking':'Pursuing'
    steer(c,a,target.x,target.y,target.z,.38+.45*power,1)

@@ -3,6 +3,7 @@
 const W=typeof module==='undefined'?TankWidth:require('./tank-width'), H=720, TAU=2*Math.PI
 const waterModel=typeof module==='undefined'?Liquid:require('./liquid')
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
+const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
 const cognition=typeof module==='undefined'?Cognition:require('./cognition.js')
@@ -265,6 +266,10 @@ function setPredation(p,enabled){
   p.cohorts={}
   for(const c of p.cells)neurons.record(p,c,sheltered(c))
  }
+ if(p.hunt90)for(const c of p.cells)if(c.hunter){
+  if(!c.hunt90)hunterLearning.hatch(c)
+  if(!enabled)hunterLearning.interrupt(p,c,'interrupted')
+ }
  if(!enabled&&p.race)for(const c of p.cells)delete c.alarm
  const latest=p.history.at(-1)
  if(p.race&&latest.t===p.t)latest.arms=enabled?arms.stats(p):null
@@ -382,6 +387,9 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
   }
   if(p.weather?.flash&&!inputs[0]&&!inputs[2])changing.cue(p,c,range,inputs,targets,contacts)
  }
+ // Preserve the prey-only observation before navigation adds remembered targets.
+ const prey90=p.hunt90&&hunting&&!fry&&targets[0]
+ const second90=prey90&&targets[1]
  if(view&&!targets.length){
   route=places.recall(p,c,view,hunger)
   if(route)places.guide(c,route,inputs,targets,contacts)
@@ -427,6 +435,11 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(hunting&&p.hunt90){
+  action.ready90=!fry&&!full&&!c.digest
+  if(prey90)action.sight90=hunterLearning.sight(prey90)
+  if(second90)action.second90=hunterLearning.sight(second90)
+ }
  if(affect)action.affect=affect
  if(warning)action.warning=warning
  if(hurt)action.hurt=hurt
@@ -770,6 +783,7 @@ function step(p,observeStroke,observer){
    if(p.race)arms.inherit(p,child,c)
    if(p.predation&&random(p)<.025&&!p.race?.fixedRoles)child.hunter=!c.hunter
    if(p.race&&child.hunter){
+    if(p.hunt90)hunterLearning.hatch(child)
     if(c.originalHunter)child.originalHunter=true
     if(!c.hunter)p.race.recruits++
    }
@@ -783,10 +797,13 @@ function step(p,observeStroke,observer){
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
  for(const [hunter,prey] of attacks){
   const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
+  const huntAction=p.hunt90&&socialActions.get(hunter)
+  if(huntAction&&i<0)huntAction.contested90=true
   if(i<0||!p.cells.includes(hunter)||sheltered(prey)||p.nests&&nesting.cover(p,prey))continue
   if(p.race&&!nurseryPrey(hunter,prey,p.nursery?.guard))continue
   if(p.reef86&&hunter.canopy86)p.reef86.strikes++
   if(p.race&&!prey.silver&&arms.defend(p,hunter,prey)){
+   if(huntAction)huntAction.catch90='defended'
    if(p.pain)nociception.defend(hunter,prey)
    continue
   }
@@ -812,12 +829,14 @@ function step(p,observeStroke,observer){
   }
   if(learning.has(hunter))learning.get(hunter).gain+=p.digestion?4:gain
   if(learning.has(prey))learning.get(prey).dead=true
+  if(huntAction)huntAction.catch90='landed'
   hunter.digest=65
   hunter.captures=(hunter.captures||0)+1
   p.hunts++
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
  }
+ if(p.hunt90&&p.predation)for(const [c,a] of socialActions)if(c.hunter)hunterLearning.finish(p,c,a)
  if(p.lateral)lateralLine.finish(p,socialActions)
  if(p.anemones&&p.social)seasonModel.finish(p,socialActions,polyps)
  if(p.social)for(const c of p.cells){

@@ -94,6 +94,7 @@ function configureColumn(mode,fresh=false){
       flexible:diet==='cycle',larger:diet==='larger'})
     }
     Pain.enable(strait,$('pain38').value)
+    if(!associationLab&&!p.hunt90)Hunt.enable(strait)
     if(fresh&&p.web&&p.hydro?.touch&&p.ledges?.relief&&$('graze71').value!=='off')
      Grazing.enable(strait,$('graze71').value)
     Pursuit.enable(strait,$('steer38').value)
@@ -766,6 +767,7 @@ async function startColony(){
   for(const basin of strait.basins)initializeBrains(basin)
   p=strait.basins[strait.focus]
   if(p.pain&&p.orchard&&p.fly)AssociationMemory.enable(strait)
+  if(p.pain&&p.orchard&&!p.hunt90)Hunt.enable(strait)
  }else if(saved)p=initializeBrains(saved)
  else{
   p=pond('delta',true,'deep','column',true,true,null,schoolSize('combined'))
