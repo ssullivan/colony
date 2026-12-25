@@ -33,7 +33,8 @@ const Undertow=(()=>{
   return w
  }
  function sense(p,c){
-  const top=reef.water(p,c,c.z-3),bottom=reef.water(p,c,c.z+3)
+  const sample=p.liquid?reef.fluid:reef.water
+  const top=sample(p,c,c.z-3),bottom=sample(p,c,c.z+3)
   const u=Math.cos(c.a),v=Math.sin(c.a)
   const x=top.x-bottom.x,y=top.y-bottom.y
   const signal=d=>Math.round(32*clip(50*d))/32

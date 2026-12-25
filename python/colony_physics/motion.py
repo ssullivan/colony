@@ -76,6 +76,7 @@ def _reef(x, y, z, vx, vy, ox, oy, rocks):
     # The browser resolves overlapping cylinders in map order. The loop
     # is over static geometry, never over the batch of swimmers.
     solid = z >= 120
+    ux, uy = vx, vy
     for rock in rocks.unbind(-2):
         rx, ry, radius = rock.unbind(-1)
         dx, dy = x - rx, y - ry
@@ -94,7 +95,11 @@ def _reef(x, y, z, vx, vy, ox, oy, rocks):
         force = ((dx * vx + dy * vy) / d.clamp_min(1e-18)).clamp_max(0)
         inward = torch.where(hit, force, 0.)
         vx, vy = vx - dx * inward, vy - dy * inward
-    stopped = solid & (x == ox) & (y == oy)
+    rx, ry, radius = rocks.unbind(-1)
+    struck = ((ox+ux)[..., None]-rx).square()+((oy+uy)[..., None]-ry).square() < (radius+7).square()
+    inward = (x[..., None]-rx)*vx[..., None]+(y[..., None]-ry)*vy[..., None] < -1e-5*(radius+7)
+    jam = ((vx != ux) | (vy != uy)) & (struck & inward).any(-1)
+    stopped = solid & (((x == ox) & (y == oy)) | jam)
     return x, y, torch.where(stopped, 0., vx), torch.where(stopped, 0., vy)
 
 
@@ -143,7 +148,7 @@ def _relief(x, y, z, vx, vy, vz, forms):
 
 def step(s, command, *, flow=None, kelp=0., ballast=0., motor=.5, agility=.5, fin=.5,
          buoyancy=.5, stride=1., pitch_genes=None, pitch_command=None, rocks=None,
-         arches=None, wrap=True, width=960., forms=None, return_impact=False):
+         arches=None, wrap=True, width=960., forms=None, return_impact=False, return_impulse=False):
     """One stroke. command[..., 3 or 4] = turn, thrust, dive, optional bank.
 
     Commands are post-reflex motor outputs. Supply pitch_command for an
@@ -193,6 +198,10 @@ def step(s, command, *, flow=None, kelp=0., ballast=0., motor=.5, agility=.5, fi
                  s.forward + .28 * ((forward / 3).tanh() - s.forward),
                  s.side + .28 * (side.tanh() - s.side),
                  s.down + .28 * ((down / 1.5).tanh() - s.down), s.age + 1)
+    if return_impulse:
+        if return_impact:
+            raise ValueError("Choose either displacement or velocity impulse")
+        return result, ground - torch.stack((vx, vy, vz), -1)
     if not return_impact:
         return result
     impact = ground + torch.stack((s.x - x, s.y - y, s.z - z), -1)

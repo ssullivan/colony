@@ -1,0 +1,67 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const url=process.argv[2]||require('node:url').pathToFileURL(__dirname+'/index.html').href
+async function check(browser,canvas){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const errors=[]
+ page.setDefaultTimeout(60000)
+ page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+ if(canvas)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(name,...args){return name==='webgl'?null:get.call(this,name,...args)}
+ })
+ await page.goto(url+'#moving-sea')
+ await page.waitForSelector('#currents82')
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(strait))
+ const initial=await snapshot()
+ for(const width of [320,1120,390]){
+  await page.setViewportSize({width,height:844})
+  assert(await page.evaluate(()=>$('languageLab').scrollWidth<=$('languageLab').clientWidth+1))
+ }
+ if(process.env.SHOTS&&!canvas)await page.screenshot({path:'/tmp/liquid82.png'})
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.liquid?.steps>0&&b.currents)))
+ await page.waitForFunction(()=>$('clock82').textContent!=='Stroke 0')
+ await page.click('#pause82')
+ assert.equal(await page.innerText('#pause82'),'Play')
+ await page.fill('#depth82','150')
+ assert.match(await page.innerText('#depthLabel82'),/^150/)
+ const mark=()=>page.evaluate(()=>$('currents82').toDataURL())
+ const before=await mark()
+ await page.click('#swirl82')
+ assert.match(await page.innerText('#reading82'),/At the ring/)
+ assert((await mark())!==before)
+ await page.uncheck('#wakes82')
+ await page.click('#reset82')
+ assert(await page.isChecked('#wakes82'))
+ assert.match(await page.innerText('#clock82'),/Stroke 0$/)
+ const box=await page.locator('#currents82').boundingBox()
+ await page.mouse.move(box.x+10,box.y+40)
+ await page.mouse.down()
+ await page.mouse.move(box.x+120,box.y+40,{steps:5})
+ await page.mouse.up()
+ assert.match(await page.innerText('#reading82'),/At the ring/)
+ await page.selectOption('#labSelect34','skin81')
+ assert.equal(initial===await snapshot(),true)
+ await page.click('#setup81')
+ await page.uncheck('#dynamic82')
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit();save()})
+ assert(await page.evaluate(()=>strait.basins.every(b=>!b.liquid)))
+ await page.reload();await page.waitForSelector('#use82')
+ await page.click('#use82')
+ await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.liquid?.steps===1)))
+ const saved=await snapshot()
+ await page.reload();await page.waitForSelector('#currents82')
+ assert.equal(saved===await snapshot(),true)
+ await page.click('#use82')
+ assert(await page.evaluate(()=>strait.basins.every(b=>!b.liquid&&b.currents)))
+ assert(await page.evaluate(()=>strait.basins.every(b=>Math.abs(FoodWeb.audit(b).error)<.00001)))
+ assert.equal(await page.getAttribute('#ocean','data-renderer'),canvas?'Canvas':'WebGL')
+ assert.deepEqual(errors,[])
+ console.log(canvas?'Canvas':'WebGL','current slice, stirring, controls, detached world, activation and save passed',url)
+ await page.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{await check(b,false);await check(b,true)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

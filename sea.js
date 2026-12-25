@@ -77,13 +77,15 @@ const Sea=(()=>{
    const {solid,edges,x,y,z}=cells[i]
    if(solid)continue
    const [l,r,t,h,up,down]=edges
-   const stream=p.anticipation?reef.stream(p,z):null
-   const u=cells[i].u+(stream?.x||0),v=cells[i].v+(stream?.y||0)
-   const flow=p.currents?interval/60:0
+   const stream=p.liquid?reef.fluid(p,cells[i]):p.anticipation?reef.stream(p,z):null
+   const u=p.liquid?stream.x:cells[i].u+(stream?.x||0),v=p.liquid?stream.y:cells[i].v+(stream?.y||0)
+   const w=p.liquid?2*stream.z:0
+   let flow=p.currents?interval/60:0
+   if(p.liquid)flow=Math.min(flow,.68/(Math.abs(u)+Math.abs(v)+Math.abs(w)||1))
    function mix(a){
     const q=a[i]
     return q+.011*(a[l]+a[r]+a[t]+a[h]-4*q)+.012*(a[up]+a[down]-2*q)+
-     flow*(Math.abs(u)*(a[u>0?l:r]-q)+Math.abs(v)*(a[v>0?t:h]-q))
+     flow*(Math.abs(u)*(a[u>0?l:r]-q)+Math.abs(v)*(a[v>0?t:h]-q)+Math.abs(w)*(a[w>0?up:down]-q))
    }
    const plankton=mix(A),food=mix(F),waste=mix(D)
    const light=p.weather.light*Math.exp(-z/75)*b.transmission[i]

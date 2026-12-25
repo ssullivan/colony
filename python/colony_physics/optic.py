@@ -55,8 +55,28 @@ def _round(x):
     return (128*x + .5).floor()/128
 
 
+def constrain(motion, drift, state, impulse, flow):
+    """Model rapid pressure and slip sensing at contact in the yaw frame."""
+    co, si = state.a.cos(), state.a.sin()
+
+    def rotate(q):
+        x, y, z = q.unbind(-1)
+        return torch.stack([x*co+y*si, y*co-x*si, z], -1)
+
+    def sensor(q):
+        return (64*q+.5).floor()/64
+
+    size = impulse.norm(dim=-1, keepdim=True)
+    axis = sensor(rotate(impulse) / size.clamp_min(1e-12))
+    slip = rotate(torch.stack([state.vx, state.vy, state.vz], -1)-flow)
+    local = 3*sensor((slip/3).tanh()).clamp(-.97, .97).atanh()
+    measured = local + torch.cat([drift, torch.zeros_like(size)], -1)
+    along = (measured*axis).sum(-1, keepdim=True)/axis.square().sum(-1, keepdim=True).clamp_min(1e-12)
+    return torch.where(size > .0001, _round(measured-along*axis), motion)
+
+
 @torch.no_grad()
-def advance(eye, view, state, thrust, *, learn=True, reset=False):
+def advance(eye, view, state, thrust, *, learn=True, reset=False, impulse=None, flow=None):
     """Use the pre-stroke view, post-stroke attitude and filtered flow.
 
     view is [batch, N >= 3, 3] with nearest first, kind / forward / right.
@@ -67,6 +87,10 @@ def advance(eye, view, state, thrust, *, learn=True, reset=False):
         raise ValueError("Pass a padded [batch, N >= 3, 3] view")
     learn = torch.as_tensor(learn, device=view.device, dtype=torch.bool)
     reset = torch.as_tensor(reset, device=view.device, dtype=torch.bool)
+    if impulse is not None:
+        if flow is None:
+            raise ValueError("Pass the same flow used for movement, including zero in still water")
+        reset = reset | (impulse.norm(dim=-1) > .0001)
     u, v = _round(state.yaw).cos(), _round(state.yaw).sin()
     cp, sp = _round(state.pitch).cos(), _round(state.pitch).sin()
     cr, sr = _round(state.roll).cos(), _round(state.roll).sin()
@@ -114,4 +138,6 @@ def advance(eye, view, state, thrust, *, learn=True, reset=False):
     delta = rotate(eye.delta)*(~fresh[:, None])+water
     skip = (eye.skip & ~fresh) | (thrust < 0) | ~learn
     motion = _round(torch.cat((water+drift, (3*f*sp+downward*cp)[:, None]), -1))
+    if impulse is not None:
+        motion = constrain(motion, drift, state, impulse, flow)
     return Eye(anchors, ticks, delta, drive, skip, drift, motion, samples, reference, response, effort if split else None)

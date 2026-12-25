@@ -413,6 +413,8 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(fan)action.fan=fan
  if(fan?.mouthPrior!=null)action.mouthPrior=fan.mouthPrior
  if(view)Object.assign(action,{view,route,range,heading:c.a,pressure:c.body.pressure,breath:c.body.breath,ache:c.body.distress})
+ if(view&&p.memory&&p.routes&&p.reinforce&&!p.frozen&&!full&&(!hunting||fry)&&meal<0)
+  places.inspect(p,c,action,world.blocked)
  if(listener?.contact)action.contact=listener.contact
  if(c.body)action.nerves=nerves
  if(shear)action.shear=shear
@@ -482,7 +484,7 @@ function move(c,action,p){
  if(p?.ledges)speed=world.ledges.rotate(c,action,speed)
  c.a=wrap(c.a+(p?.ledges?c.yawRate:(.055+.38*agility)*action.turn),TAU)
  if(p?.sea){
-  // Locomotion phase is visual only. Integrate it once per physical step.
+  // Animation and the wake use the same phase, integrated once per stroke.
   c.effort=Math.abs(action.thrust)
   c.stroke=((c.stroke??c.id*3)+(action.rest ? .035:.09+.37*c.effort))%TAU
  }
@@ -522,6 +524,7 @@ function step(p){
  if(p.regime)p.weather=changing.conditions(p)
  if(p.grounds)grounds.tick(p)
  if(p.orchard)orchards.tick(p)
+ if(p.liquid)(typeof module==='undefined'?Liquid:require('./liquid')).tick(p)
  if(p.sea)sea.tick(p)
  if(p.silt)sediment.tick(p)
  if(p.nests)nesting.tick(p)
@@ -628,6 +631,7 @@ function step(p){
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   if(p.warning)c.warning.touch.fill(0)
   move(c,action,p)
+  if(p.liquid)(typeof module==='undefined'?Liquid:require('./liquid')).kick(p,c,action)
   if(p.release)(typeof module==='undefined'?ReleaseTouch:require('./release-touch')).finish(p,c,action)
   if(p.nests)nesting.follow(p,c)
   if(p.anemones)polyps.contact(p,c,action)

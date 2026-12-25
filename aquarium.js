@@ -94,6 +94,34 @@ function aquariumScents(pool,emit){
  }
 }
 
+// Neutral specks trace the local 3D field. Keep this decorative state out
+// of saves and random streams. Re-seed after gaps in viewing a basin.
+const driftClouds=new WeakMap()
+function waterSpecks(pool,light,draw){
+ if(!pool.liquid||!pool.currents)return
+ let cloud=driftClouds.get(pool)
+ const seed=i=>({x:W*((i*.61803399)%1),y:720*((i*.41421356)%1),z:180*((i*.73205081)%1)})
+ if(!cloud||pool.t-cloud.t>16||pool.t<cloud.t){
+  cloud={t:pool.t,points:Array.from({length:192},(_,i)=>seed(i+1))}
+  driftClouds.set(pool,cloud)
+ }
+ const dt=pool.t-cloud.t
+ for(let i=0;i<cloud.points.length;i++){
+  let o=cloud.points[i]
+  if(dt){
+   const u=Liquid.sample(pool,o)
+   o.x=(o.x+dt*u.x+W)%W;o.y=(o.y+dt*u.y+720)%720
+   o.z=Math.min(180,Math.max(0,o.z+dt*u.z))
+  }
+  if(!world.clear(o,0)||pool.ledges&&world.ledges.blocked(pool.ledges,o,0,0,0)){
+   if(dt)cloud.points[i]=seed(193+pool.t*7+i)
+   continue
+  }
+  if(!light||i%2)draw(o)
+ }
+ cloud.t=pool.t
+}
+
 // Stagger haze samples across depth, keeping their positions stable in motion.
 function hazeSample(i){
  return ((i+(i>>4)+2*(i>>8))&3)===0
@@ -991,6 +1019,7 @@ function makeAquarium(canvas){
    }
    batch(scene,fixed.length,0)
    skin.length=moving.length=pts.length=glows.length=0
+   waterSpecks(pool,light,o=>vertex(pts,[o.x,o.y,3*o.z],[.31,.67,.68],3.6))
    if(pool.ledges){
     if(wallSource!==pool.ledges.walls){
      if(wallBuffer)gl.deleteBuffer(wallBuffer)
@@ -1145,6 +1174,7 @@ function simpleAquarium(canvas){
    g.fillStyle=col;g.beginPath();g.arc(x,y,size,0,TAU);g.fill()
   }
   if(!pose.portrait){
+   waterSpecks(pool,pose.light,o=>dot(o,1.1,'rgba(155,240,237,.55)'))
    for(const [x,y,r] of world.rocks){
     const a=pose.project({x,y,z:135}),b=pose.project({x,y,z:180})
     g.lineWidth=r*pose.sx*1.85;g.lineCap='round';g.strokeStyle='#102d39'

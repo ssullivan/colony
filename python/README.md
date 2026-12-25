@@ -254,6 +254,45 @@ with torch.no_grad():
 
 Use `model(x)` during training for displacement divided by ten and untransformed logits. Input scaling happens inside the model. Run `python python/check_impact.py` to check the JavaScript forecasts, choices and input gradients. For the separate Compass visibility comparison use the [standard-library reader](shared_water.py) with the [frozen schedule](../VISIBILITY.md).
 
+## The Moving Sea · v82
+
+Export the open faces and initial driving current from a seeded basin with `node liquid-export.cjs sound 0 > /tmp/basin.json` in the Colony directory. Add `COLONY_WIDTH=1440` before the command for the wide geometry. The three components of the velocity grid share shape `[depth, row, column]`. Depth increases downwards.
+
+This example swims in the exported field. It holds the background forcing fixed and omits body obstacles for a short, open-water stroke sequence.
+
+```python
+import json
+import torch
+from colony_physics import initial, step, liquid, optic
+
+with open("/tmp/basin.json") as f:
+    basin = json.load(f)
+mask, ambient = [torch.tensor(basin[k], dtype=torch.float64).reshape(basin["shape"])
+                 for k in ("mask", "ambient")]
+v = liquid.advance(torch.zeros_like(mask), mask, ambient, initial=True)
+fish = initial(v.new_tensor([[135., 300., 75., 0.], [110., 302., 77., 0.]]))
+eye = optic.initial(fish.x, split=True)
+view = v.new_full((2, 3, 3), -1.)  # no landmarks
+cmd = v.new_tensor([[.02, .85, .1, 0.], [0., .2, 0., 0.]])
+phase = torch.zeros_like(fish.x)
+pending = []
+for tick in range(1, 17):
+    if (tick + basin["index"]) % liquid.PERIOD == 0:
+        v = liquid.advance(v, mask, ambient, torch.cat(pending) if pending else None)
+        pending.clear()
+    flow = liquid.sample(v, torch.stack([fish.x, fish.y, fish.z], -1))
+    fish, impulse = step(fish, cmd, flow=flow, width=30*v.size(-1), return_impulse=True)
+    thrust, dive = cmd[:, 1], cmd[:, 2]
+    eye = optic.advance(eye, view, fish, thrust, impulse=impulse, flow=flow)
+    phase = phase + .09 + .37*thrust.abs()
+    active = thrust.square() + dive.square() >= .01
+    pending.append(liquid.wake(fish, thrust, dive, phase)[active])
+```
+
+All fish in one basin sample the same field before their kicks enter the next solve. Exclude resting animals and use each swimmer's own stroke phase. Pass the same flow used in movement to the eye. The impulse is the velocity removed by collision resolution. The eye uses its quantized direction and the renewed slip to estimate travel along the wall. Give the policy sensory channels and estimated motion. Keep positions, impulses and the fluid grid inside the simulator.
+
+To mirror a running world, supply its changing ambient field, stroke phases, body geometry and actual post-reflex commands. The exported mask constrains water only. Use the existing rock, arch and relief arguments to constrain bodies. Re-export the mask after changing the reef. Run `python python/check_liquid.py` for comparison with JavaScript at both widths.
+
 ## Feeling Free · v81
 
 [Feeling Free](../FEELING-FREE.md) learns to forecast fresh compression and pain on the next stroke. A private readout adjusts the compression estimate. In a training loop, keep a separate delta per fish and update it only for the move the animal actually made.

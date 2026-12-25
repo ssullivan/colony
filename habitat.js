@@ -96,7 +96,14 @@ const Habitat=(()=>{
    v.x+=pull*dx;v.y+=pull*dy
   }
  }
+ function fluid(p,o,z=o.z){
+  return (typeof module==='undefined'?Liquid:require('./liquid')).sample(p,o,z)
+ }
  function drift(p,o,pad,dx=0,dy=0,advect=true){
+  if(advect&&p.liquid){
+   const flow=fluid(p,o)
+   dx+=flow.x;dy+=flow.y;advect=false
+  }
   const {x,y}=o, tile=tiles[index(x,y)]
   if(advect&&p.regions&&p.currents&&x>=width/3&&x<2*width/3&&y>=360)dx+=.64*Math.sin(p.t*Math.PI/160)
   if(advect&&p.basin&&p.currents){
@@ -107,13 +114,14 @@ const Habitat=(()=>{
   o.y=(y+dy+(advect&&p.currents?tile.v:0)+height)%height
   if(!(o.z<120))resolve(o,pad,x,y)
  }
- function blocked(c,dx,dy,d,dz=0,sys){
+ function blocked(c,dx,dy,d,dz=0,sys,includeEnd=false){
   if(sys&&ledges.blocked(sys,c,dx,dy,dz))return true
-  if(!d)return false
+  if(!d&&!includeEnd)return false
   for(const [x,y,r] of tiles[index(c.x,c.y)].visible){
    const u=x-c.x,v=y-c.y
-   const t=(dx*u+dy*v)/d
-   if(t>0&&t<1&&!(c.z+dz*t<120)&&square(u-t*dx)+square(v-t*dy)<r*r)return true
+   const along=d?(dx*u+dy*v)/d:1
+   const t=includeEnd?Math.min(1,along):along
+   if(t>0&&(includeEnd||t<1)&&!(c.z+dz*t<120)&&square(u-t*dx)+square(v-t*dy)<r*r)return true
   }
   return false
  }
@@ -184,6 +192,6 @@ const Habitat=(()=>{
   for(const c of p.cells)relocate(c,7)
   for(const f of p.food)relocate(f,3)
  }
- return {ledges,rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,stream,water,drift,blocked,whiskers,mix,sense,emit,initialize}
+ return {ledges,rocks,patches,caves,tiles,size,rows,cols,N,index,climate,clear,relocate,stream,water,fluid,drift,blocked,whiskers,mix,sense,emit,initialize}
 })()
 if(typeof module!=='undefined')module.exports=Habitat

@@ -164,6 +164,24 @@ const Places=(()=>{
    }
   }
  }
+ // Check a remembered direction through the same pre-movement sight
+ // limits as food. A full mouth can suppress the entire food observation.
+ function inspect(p,c,a,blocked){
+  const u=Math.cos(c.a),v=Math.sin(c.a)
+  if(!(a.range>0))return
+  let empty=0
+  for(const [i,r] of c.places.records.entries()){
+   if(r.kind!=='meal'||p.t-r.at<=55)continue
+   const {front:f,side:s}=locate(r,a.view,p.navigation.mode==='landmarks')
+   const z=150*(r.pressure-a.pressure),d=f*f+s*s
+   if(d+z*z>=Math.min(18,a.range)**2)continue
+   const x=f*u-s*v,y=f*v+s*u
+   if(p.field&&blocked(c,x,y,d,z,p.ledges,true))continue
+   if(a.targets.some(t=>!t.route&&!t.cue&&(t.x-x)**2+(t.y-y)**2+(t.z-z)**2<18**2))continue
+   empty|=1<<i
+  }
+  if(empty)a.emptyPlaces=empty
+ }
  function update(p,c,a,heading){
   const m=c.places,b=c.body,sys=p.navigation
   if(!p.memory||!p.routes){
@@ -189,7 +207,8 @@ const Places=(()=>{
    const distance=Math.hypot(r.front,r.side,150*(r.pressure-a.pressure))
    if(learning&&distance<18&&p.t-r.at>55){
     // A fruitless visit weakens an old association.
-    if(r.kind==='meal'&&!(a.intake>0)||r.kind==='relief'&&a.breath>.5)r.quality*=.93
+    if(r.kind==='meal'&&(!(a.emptyPlaces&(1<<i))||a.intake>0))continue
+    if(r.kind==='meal'||r.kind==='relief'&&a.breath>.5)r.quality*=.93
     if(r.quality<.14)m.records.splice(i,1)
    }
   }
@@ -231,6 +250,6 @@ const Places=(()=>{
   a.dive=Math.tanh(v.vertical/18-.55*c.body.change)
   a.backtrack=true
  }
- return {trace,waypoint,follow,limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,update}
+ return {trace,waypoint,follow,limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,inspect,update}
 })()
 if(typeof module!=='undefined')module.exports=Places

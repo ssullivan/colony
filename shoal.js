@@ -170,7 +170,7 @@ const Shoal=(()=>{
    }
    c.a=a.a;c.vz=a.vz
    const z=c.z
-   c.z=Math.max(4,Math.min(176,z+c.vz))
+   c.z=Math.max(4,Math.min(176,z+c.vz+(p.liquid?H.fluid(p,c).z:0)))
    if(!H.clear(c,4))c.z=z
    H.drift(p,c,4,a.speed*Math.cos(c.a),a.speed*Math.sin(c.a))
    if(p.ledges)H.ledges.resolve(p.ledges,c,4)

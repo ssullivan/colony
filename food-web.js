@@ -154,9 +154,16 @@ const FoodWeb=(()=>{
    const cell=S.cells[i],q=a[i]
    if(cell.solid||!q)continue
    const [l,r,t,h,up,down]=cell.edges
-   const current=H.stream(p,cell.z)
-   const u=p.currents?(cell.u+current.x)*S.interval/60:0
-   const v=p.currents?(cell.v+current.y)*S.interval/60:0
+   const current=p.liquid?H.fluid(p,cell):H.stream(p,cell.z)
+   let u=p.currents?((p.liquid?0:cell.u)+current.x)*S.interval/60:0
+   let v=p.currents?((p.liquid?0:cell.v)+current.y)*S.interval/60:0
+   let w=0
+   if(p.liquid){
+    w=current.z*S.interval/30
+    const rate=Math.min(1,.68/(Math.abs(u)+Math.abs(v)+Math.abs(w)||1))
+    u*=rate;v*=rate;w*=rate
+    out[i]-=q*Math.abs(w);out[w<0?up:down]+=q*Math.abs(w)
+   }
    const x=.012*q,y=diff*q
    out[i]-=4*x+2*y+q*(sink+rise+Math.abs(u)+Math.abs(v))
    out[l]+=x;out[r]+=x;out[t]+=x;out[h]+=x

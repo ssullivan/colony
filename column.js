@@ -89,9 +89,11 @@ const Column=(()=>{
   place(p,f)
   if(f.site!=null||f.ground!=null||f.mineral||f.bud!=null)return
   const fall=f.kind===0?-.09:f.kind===2?.22:.05
-  f.z=clamp(f.z+fall+current(p,f),2,D-2)
+  const flow=p.liquid?reef.fluid(p,f):null
+  f.z=clamp(f.z+fall+(flow?flow.z:current(p,f)),2,D-2)
   if(f.z>=120&&!reef.clear(f,3))f.z=119
-  if(p.currents)reef.drift(p,f,3)
+  if(flow)reef.drift(p,f,3,flow.x,flow.y,false)
+  else if(p.currents)reef.drift(p,f,3)
  }
  function reach(contrast,base,dark,opacity){
   return Math.max(12,Math.max(16,base*(.23+.2*dark+.92*contrast))*Math.exp(-opacity))
@@ -193,14 +195,15 @@ const Column=(()=>{
    const o=sites[i]
    if(o.solid)continue
    const [l,r,t,b,u,d]=o.edges
-   const stream=p.anticipation?reef.stream(p,o.z):null
-   const vx=o.u+(stream?.x||0),vy=o.v+(stream?.y||0)
-   const flow=current(p,o)*4*L/D
+   const stream=p.liquid?reef.fluid(p,o):p.anticipation?reef.stream(p,o.z):null
+   const vx=p.liquid?stream.x:o.u+(stream?.x||0),vy=p.liquid?stream.y:o.v+(stream?.y||0)
+   const flow=(p.liquid?stream.z:current(p,o))*4*L/D
+   const rate=p.liquid?Math.min(1,.32/(Math.abs(flow)+(Math.abs(vx)+Math.abs(vy))*4/30||1)):1
    for(let k=0;k<field.length;k+=N){
     const v=field[k+i]
     const spread=(field[k+l]+field[k+r]+field[k+t]+field[k+b]+field[k+u]+field[k+d]-6*v)*(p.language?diffusion[k/N]:.096)
     const carry=p.currents?(Math.abs(vx)*(field[k+(vx>0?l:r)]-v)+Math.abs(vy)*(field[k+(vy>0?t:b)]-v))*4/30+Math.abs(flow)*(field[k+(flow>0?u:d)]-v):0
-    const next=(v+spread+carry)*(p.language?persistence[k/N]:.93)
+    const next=(v+spread+rate*carry)*(p.language?persistence[k/N]:.93)
     scratch[i+k]=next<.00002?0:next
    }
   }

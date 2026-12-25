@@ -60,6 +60,7 @@ const Body=(()=>{
  }
  function translate(p,c,advect){
   const {x,y,body:b}=c
+  const vx=b.vx,vy=b.vy
   reef.drift(p,c,7,b.vx,b.vy,advect)
   // Remove momentum into the contact normal, retaining tangential motion.
   if(c.z<120)return
@@ -71,6 +72,13 @@ const Body=(()=>{
    b.vx-=dx*inward;b.vy-=dy*inward
   }
   if(c.x===x&&c.y===y)b.vx=b.vy=0
+  // At a seam the final projection can leave momentum pointing back
+  // through the first stone. Only constrain stones actually penetrated
+  // by the proposed stroke. A single face still permits sliding.
+  if(b.vx!==vx||b.vy!==vy)for(const [rx,ry,r] of reef.tiles[reef.index(c.x,c.y)].near){
+   if((x+vx-rx)**2+(y+vy-ry)**2>=(r+7)**2)continue
+   if((c.x-rx)*b.vx+(c.y-ry)*b.vy< -1e-5*(r+7)){b.vx=b.vy=0;break}
+  }
  }
  function exchange(p,c,a,effort,vent){
   const b=c.body,sys=p.physiology

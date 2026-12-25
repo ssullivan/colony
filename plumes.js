@@ -27,14 +27,16 @@ const Plumes=(()=>{
   for(let i=0;i<sea.N;i++){
    const o=sea.cells[i]
    if(o.solid)continue
-   const [l,r,t,h,u,d]=o.edges,flow=reef.water(p,o,o.z)
-   const x=p.currents?(flow.x+o.u)*sea.interval/60:0
-   const y=p.currents?(flow.y+o.v)*sea.interval/60:0
+   const [l,r,t,h,u,d]=o.edges,flow=p.liquid?reef.fluid(p,o):reef.water(p,o,o.z)
+   const x=p.currents?(flow.x+(p.liquid?0:o.u))*sea.interval/60:0
+   const y=p.currents?(flow.y+(p.liquid?0:o.v))*sea.interval/60:0
+   const z=p.liquid?flow.z*sea.interval/30:0
+   const rate=p.liquid?Math.min(1,.6/(Math.abs(x)+Math.abs(y)+Math.abs(z)||1)):1
    const fresh=source(p,i)
    for(let k=0;k<4;k++){
     const a=field[k],q=a[i]
     const mixed=q+.035*(a[l]+a[r]+a[t]+a[h]-4*q)+.022*(a[u]+a[d]-2*q)
-     +Math.abs(x)*(a[x>0?l:r]-q)+Math.abs(y)*(a[y>0?t:h]-q)
+     +rate*(Math.abs(x)*(a[x>0?l:r]-q)+Math.abs(y)*(a[y>0?t:h]-q)+Math.abs(z)*(a[z>0?u:d]-q))
     out[k][i]=mixed+(k===3?.065:.18)*(fresh[k]-mixed)
    }
   }

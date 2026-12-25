@@ -1,0 +1,194 @@
+{
+ "v81": {
+  "blocked": [
+   {
+    "seed": "reef-00",
+    "trials": 12,
+    "missing": 0,
+    "lost": 11,
+    "expired": 3,
+    "strokes": 8877,
+    "held": 4613,
+    "planning": 2317,
+    "stuck": 5430,
+    "travel": 248.87934208668239,
+    "estimated": 2855.3300462426364,
+    "right": 4,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-01",
+    "trials": 12,
+    "missing": 0,
+    "lost": 12,
+    "expired": 0,
+    "strokes": 8181,
+    "held": 2869,
+    "planning": 2423,
+    "stuck": 6713,
+    "travel": 216.3380532911253,
+    "estimated": 3411.471212990529,
+    "right": 0,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-02",
+    "trials": 12,
+    "missing": 0,
+    "lost": 10,
+    "expired": 0,
+    "strokes": 6167,
+    "held": 2075,
+    "planning": 1128,
+    "stuck": 5285,
+    "travel": 118.6494949722981,
+    "estimated": 3465.060136367805,
+    "right": 2,
+    "arrivals": 2
+   }
+  ],
+  "blocked3": [
+   {
+    "seed": "reef-00",
+    "trials": 12,
+    "missing": 2,
+    "lost": 10,
+    "expired": 0,
+    "strokes": 4890,
+    "held": 1862,
+    "planning": 1643,
+    "stuck": 3805,
+    "travel": 124.38529946384733,
+    "estimated": 1127.1533546734715,
+    "right": 0,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-01",
+    "trials": 12,
+    "missing": 0,
+    "lost": 10,
+    "expired": 4,
+    "strokes": 7365,
+    "held": 4580,
+    "planning": 2046,
+    "stuck": 5873,
+    "travel": 218.56756299640463,
+    "estimated": 2509.545561046968,
+    "right": 0,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-02",
+    "trials": 12,
+    "missing": 0,
+    "lost": 11,
+    "expired": 0,
+    "strokes": 6954,
+    "held": 3009,
+    "planning": 2109,
+    "stuck": 5943,
+    "travel": 142.91924594324902,
+    "estimated": 2052.4450614277557,
+    "right": 0,
+    "arrivals": 0
+   }
+  ]
+ },
+ "v82": {
+  "blocked": [
+   {
+    "seed": "reef-00",
+    "trials": 12,
+    "missing": 0,
+    "lost": 6,
+    "expired": 6,
+    "strokes": 8877,
+    "held": 7379,
+    "planning": 4395,
+    "stuck": 4542,
+    "travel": 153.36578465409514,
+    "estimated": 137.72553543098127,
+    "right": 4,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-01",
+    "trials": 12,
+    "missing": 0,
+    "lost": 8,
+    "expired": 8,
+    "strokes": 8181,
+    "held": 7073,
+    "planning": 4049,
+    "stuck": 5304,
+    "travel": 285.8890424738035,
+    "estimated": 324.41267350975687,
+    "right": 0,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-02",
+    "trials": 12,
+    "missing": 0,
+    "lost": 4,
+    "expired": 4,
+    "strokes": 6167,
+    "held": 5733,
+    "planning": 3823,
+    "stuck": 5306,
+    "travel": 49.98069752919272,
+    "estimated": 41.93077351106796,
+    "right": 2,
+    "arrivals": 2
+   }
+  ],
+  "blocked3": [
+   {
+    "seed": "reef-00",
+    "trials": 12,
+    "missing": 2,
+    "lost": 0,
+    "expired": 0,
+    "strokes": 4890,
+    "held": 4287,
+    "planning": 3638,
+    "stuck": 3971,
+    "travel": 159.70876686073626,
+    "estimated": 156.02014361570562,
+    "right": 0,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-01",
+    "trials": 12,
+    "missing": 0,
+    "lost": 6,
+    "expired": 6,
+    "strokes": 7365,
+    "held": 7052,
+    "planning": 4199,
+    "stuck": 5216,
+    "travel": 193.23079284015705,
+    "estimated": 234.39508945227982,
+    "right": 0,
+    "arrivals": 0
+   },
+   {
+    "seed": "reef-02",
+    "trials": 12,
+    "missing": 0,
+    "lost": 4,
+    "expired": 4,
+    "strokes": 6954,
+    "held": 5248,
+    "planning": 3464,
+    "stuck": 6044,
+    "travel": 138.05930167405768,
+    "estimated": 227.61628197685263,
+    "right": 0,
+    "arrivals": 0
+   }
+  ]
+ }
+}

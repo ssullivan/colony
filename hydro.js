@@ -59,7 +59,7 @@ const Hydro=(()=>{
    for(let j=0;j<24;j++)nerves[j]+=k.gains[j]*x[j%6]
   }
  }
- function water(p,c){
+ function ambient(p,c){
   const flow=H.water(p,c,c.z)
   if(p.currents){
    const tile=H.tiles[H.index(c.x,c.y)]
@@ -67,6 +67,11 @@ const Hydro=(()=>{
    if(p.regions&&c.x>=lakeWidth/3&&c.x<2*lakeWidth/3&&c.y>=360)flow.x+=.64*Math.sin(p.t*Math.PI/160)
   }
   flow.z=C.current(p,c)
+  return flow
+ }
+ function water(p,c){
+  if(p.liquid)return H.fluid(p,c)
+  const flow=ambient(p,c)
   if(p.currents&&p.ledges?.relief){
    for(const w of p.ledges.walls)H.ledges.relief.arch(w,c,flow)
    H.ledges.relief.deflect(p.ledges.relief,c,flow)
@@ -143,9 +148,23 @@ const Hydro=(()=>{
    if(grazer.trained(p.film.mode))grazer.observe(p,c,a)
    if(p.film.mode==='recall')grazer.remember(p,c,a,hit)
   }
-  if(p.hydro.optic)optic.stroke(p,c,a,hit)
+  if(p.hydro.optic){
+   // The impulse has a direction even below the pain threshold, including
+   // on old deep stones which do not trip the ledge resolver.
+   const dx=v.x-b.vx,dy=v.y-b.vy,dz=v.z-c.vz,size=Math.hypot(dx,dy,dz)
+   let contact=null
+   if(size>.0001){
+    const u=Math.cos(c.a),s=Math.sin(c.a)
+    // Rapid slip receptors sample local water again as the body yields.
+    // No world position, ground velocity or wall identity goes to the eye.
+    const fx=b.vx-flow.x,fy=b.vy-flow.y
+    contact={axis:[quantize((dx*u+dy*s)/size),quantize((dy*u-dx*s)/size),quantize(dz/size)],
+     slip:[fx*u+fy*s,fy*u-fx*s,c.vz-flow.z].map(q=>quantize(Math.tanh(q/3)))}
+   }
+   optic.stroke(p,c,a,hit,contact)
+  }
   p.hydro.ticks++;p.hydro.speed+=Math.hypot(b.vx,b.vy,c.vz);p.hydro.slip+=Math.abs(v.lateral)
  }
- return {touch,optic,hatch,enable,receptors,sense,project,water,damp,integrate,buoyancy,move}
+ return {touch,optic,hatch,enable,receptors,sense,project,ambient,water,damp,integrate,buoyancy,move}
 })()
 if(typeof module!=='undefined')module.exports=Hydro

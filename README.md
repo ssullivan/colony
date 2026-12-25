@@ -1,4 +1,4 @@
-# Colony · Feeling Free
+# Colony · The Moving Sea
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Moving Sea · v82
+
+[Stir the water](https://ssullivan.github.io/colony/#moving-sea) in a copy of your basin. Drag through a school, change depth and toggle fish wakes. Fish now push the water with each stroke. The same 3D current moves other swimmers, carries food and scents, and changes the flow they feel on their skin. New Combined seas use it by default. Older saves can opt in, and phones can switch to lighter currents without restarting.
+
+A fish pressing against a wall now estimates how far it slid along it. Across 36 flat blocked-route practice layouts, the fraction of strokes with a remembered meal rose from 41% to 87%. Arrivals stayed at two. [Physics and results](MOVING-SEA.md) · [PyTorch training example](python/README.md#the-moving-sea--v82) · [Water runs](liquid-seas.json) · [Navigation runs](liquid-navigation.json)
 
 ## Feeling Free · v81
 

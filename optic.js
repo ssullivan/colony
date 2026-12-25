@@ -123,16 +123,28 @@ const Optic=(()=>{
   m.forward=round(front+m.driftF);m.side=round(side+m.driftS)
   m.down=round(axial*sp+down*cp)
  }
- function stroke(p,c,a,hit){
+ // Pressure constrains one axis. Keep estimated travel along the face.
+ function constrain(m,{axis:[x,y,z],slip}){
+  const n=x*x+y*y+z*z
+  if(!n)return
+  const [f,s,d]=slip.map(q=>3*Math.atanh(clip(q,-.97,.97)))
+  m.forward=f+m.driftF;m.side=s+m.driftS;m.down=d
+  const component=(m.forward*x+m.side*y+m.down*z)/n
+  m.forward=round(m.forward-component*x)
+  m.side=round(m.side-component*y)
+  m.down=round(m.down-component*z)
+ }
+ function stroke(p,c,a,hit,contact){
   const h=c.hydro
   if(!p.memory)h.eye=hatch(p.hydro.optic)
   const m=h.eye
-  const view=p.memory&&p.navigation.mode==='landmarks'&&!hit&&!a.rest?a.view:null
+  const view=p.memory&&p.navigation.mode==='landmarks'&&!hit&&!contact&&!a.rest?a.view:null
   advance(m,view,h.flow,c.pitch,c.roll||0,c.yawRate,a.thrust,
    p.hydro.optic!=='sense'&&p.reinforce&&!p.frozen&&!a.evade&&!a.surfacing&&!a.withdraw)
+  if(contact)constrain(m,contact)
   const u=Math.cos(c.a),v=Math.sin(c.a)
   a.motionCue={dx:m.forward*u-m.side*v,dy:m.forward*v+m.side*u,dz:m.down,yaw:round(c.yawRate)}
  }
- return {span,hatch,enable,cross,gain,predict,command,plan,match,advance,stroke}
+ return {span,hatch,enable,cross,gain,predict,command,plan,match,advance,constrain,stroke}
 })()
 if(typeof module!=='undefined')module.exports=Optic

@@ -108,6 +108,7 @@ function configureColumn(mode,fresh=false){
     if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
     if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
     if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
+    if(fresh&&p.hydro&&$('dynamic82').checked)Liquid.enable(strait)
     if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
    }
   }
@@ -579,6 +580,7 @@ function options38(){
  $('filmHelp71').hidden=!$('filmConfig71').hidden
  $('feelOption70').hidden=$('physics64').value==='off'
  $('trailOption70').hidden=$('physics64').value==='off'||$('eyes67').value==='off'
+ $('liquidOption82').hidden=$('physics64').value==='off'
  $('optics67').hidden=$('physics64').value==='off'
  $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
  $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
@@ -613,6 +615,7 @@ $('reset').onclick=()=>{
  $('feel70').checked=p.pain?!!p.hydro?.touch:true
  $('trail70').checked=p.pain?!!p.navigation?.trail:true
  $('eyes67').value=p.hydro?.optic??(p.pain?'off':'split')
+ $('dynamic82').checked=!!p.liquid
  $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')
  $('bank61').checked=!!p.ledges?.bank
