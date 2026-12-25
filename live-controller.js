@@ -63,11 +63,11 @@ function liveController(){
   credit=frames=ticks=0
   try{
    if(!worker){
-    worker=new Worker('live-worker.js?v=101&width='+W)
+    worker=new Worker('live-worker.js?v=102&width='+W)
     worker.onerror=failure;worker.onmessageerror=failure;worker.onmessage=receive
    }
    p.paused=paused;p.speed=speed
-   worker.postMessage({init:liveScripts(),world:strait,logs:SwimFrames.logs(strait),store:true})
+   worker.postMessage({init:liveScripts(),key:PondStorage.key,world:strait,logs:SwimFrames.logs(strait),store:true})
   }catch(e){failure(e)}
  }
  function after(action){

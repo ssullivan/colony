@@ -197,7 +197,7 @@ const LoopBrain=(()=>{
    g.histogram[t.passes-1]++;g.last=t.passes
    if(t.recalled)g.recalls++
    if(t.plan)g.plans++
-   if(a.targets.length>1&&t.passes>1){
+   if((c.deliberation||a.targets.length>1)&&t.passes>1){
     const final=t.leaders.at(-1)
     if(t.leaders[0]!==final)g.revised++
     // A pass matters to the final ranking if stopping just before it
@@ -260,6 +260,6 @@ const LoopBrain=(()=>{
   for(let k=0;k<d;k++)b.w[k]=Math.max(-1,Math.min(1,b.w[k]+delta*x[k]))
   b.lessons++
  }
- return {hatch,compare,commit,learn,limit,progress,carry,feedback,probability,block}
+ return {hatch,compare,commit,learn,limit,progress,carry,feedback,probability,block,coin}
 })()
 if(typeof module!=='undefined')module.exports=LoopBrain

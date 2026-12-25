@@ -5,6 +5,7 @@ const waterModel=typeof module==='undefined'?Liquid:require('./liquid')
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const eventCircuit=typeof module==='undefined'?EventBrain:require('./event-brain')
 const responses=typeof module==='undefined'?Communication:require('./communication')
+const deliberation=typeof module==='undefined'?(typeof Deliberation==='undefined'?null:Deliberation):require('./deliberation')
 const lifeHistory=typeof module==='undefined'?(typeof LifeHistory==='undefined'?null:LifeHistory):require('./life-history')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
@@ -341,10 +342,12 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   }
   if(mixed)lifeHistory.rank(forest,c,targets)
   if(attention&&left===0&&c.loop100){
-   const first=targets[0]
-   lifeHistory.loop.compare(c,targets,depth,memory,thought,signals[5])
-   if(mixed)targets.sort((a,b)=>b.priority-a.priority)
-   if(first!==targets[0])targets[0].reordered100=true
+   if(!c.deliberation){
+    const first=targets[0]
+    lifeHistory.loop.compare(c,targets,depth,memory,thought,signals[5])
+    if(mixed)targets.sort((a,b)=>b.priority-a.priority)
+    if(first!==targets[0])targets[0].reordered100=true
+   }
    if(best<contact&&nearest<local)targets.find(t=>t.d===best).mouth100=true
   }
   if(attention)cognition.attend(targets,signals,memory)
@@ -392,7 +395,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
- const thought=c.loop100?.gate?{forecast:p.forecast}:null
+ const thought=c.loop100?.gate&&!c.deliberation?{forecast:p.forecast}:null
  const view=p.navigation?kelp.glimpse(p,c,range):null
  let meal=-1,victim=null,route
  const fan=p.fly&&p.memory?fanout.begin(p,c):null
@@ -532,6 +535,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  if(p.hydro?.optic)hydrodynamics.optic.plan(p,c,action)
  if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).plan(p,c,action)
  if(p.release)(typeof module==='undefined'?ReleaseTouch:require('./release-touch')).plan(p,c,action)
+ if(c.deliberation)deliberation.plan(p,c,action)
  if(race||p.imagination){
   if(action.path){
    action.path=[]
@@ -681,6 +685,7 @@ function step(p,observeStroke,observer){
   if(action.withdraw)c.pain.withdrawals++
   if(p.pursuit)pursuit.commit(p,c,action)
   if(p.life100)lifeHistory.commit(p,c,action)
+  if(c.deliberation)deliberation.commit(p,c,action)
   if(p.nests)nesting.commit(p,c,action)
   if(p.tasting)tasting.contact(p,c,action)
   if(p.shore95&&!c.hunter&&c.age<180){
@@ -747,6 +752,7 @@ function step(p,observeStroke,observer){
   if(asleep){c.pending=null;c.track=null}
   else if(p.frozen)cognition.advanceTrack(c,action,action.motionCue?.dx??wrap(c.x-x,W),action.motionCue?.dy??wrap(c.y-y,H))
   else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
+  if(c.deliberation)deliberation.moved(c,action)
   if(action.thought)lifeHistory.loop.progress(c,action)
   if(c.loop100?.school)lifeHistory.loop.carry(p,c,action)
   if(p.signals){

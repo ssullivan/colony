@@ -60,3 +60,10 @@
 #depth101 section em{background:#167666}
 #depth101 section:nth-of-type(n+3) em{background:#b56026}
 #chart99 footer form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#mind102{background:#e5eee5;border-radius:12px;margin:10px 0;padding:12px;font:13px/1.45 Arial;font-variant-numeric:tabular-nums}
+#mind102 table{width:100%;border-collapse:collapse;font:inherit;font-size:12px}
+#mind102 th,#mind102 td{text-align:right;padding:4px 2px;border-bottom:1px solid #18494223}
+#mind102 th:first-child{text-align:left;padding-left:4px}
+#mind102>table tbody tr:first-child{background:#176558;color:white}
+#mind102 summary{color:#12534a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:400px){#mind102{padding:8px}#mind102 table{font-size:11px}}

@@ -1,10 +1,57 @@
-# Colony · The Second Look
+# Colony · The Deliberating Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random neural weights. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Deliberating Mind · v102
+
+[Watch the experiment](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=deliberate) or [open the same seed without the return signal](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=noReview). Choose **Diet**, follow a swimmer, then scroll to **Deliberating mind**. Pause to see the final candidates and the winner of each pass. Expand **Forecast and outcome** to see the most recently scored stroke. The two ages can differ because the fish needs another observation to know what happened, and its safety systems can take over.
+
+This is an opt-in Combined brain experiment. The chart and the five-basin restart menu offer both modes. The usual two-pass brain remains the default. Every ocean mode and seed has its own save, including background worker saves. Existing five-basin populations keep their brain when reloaded.
+
+### From a thought to a stroke
+
+1. **Propose.** The shared [v101 transformer](loop-brain.js) gets body sensations, up to four visible targets, available place memories, the last intended heading, local water flow, touch, apparent motion, previous controls, a recent exertion estimate and recalled errors. Each newborn gets its own copy of the trained weights. The original training covered target selection. The new motor primitives and feedback tokens have had no additional pretraining.
+2. **Predict.** Each pass offers three or four strokes. Continue uses the original brain’s steering. The alternatives include pursuit of up to two contacts, veering, coasting or reversing. Neural activity shapes steering, thrust, pitch, bank and dive. The [one-stroke world model](deliberation.js) estimates progress toward the intended contact, food within reach on the next look, increasing pain, losing all visible targets, propulsive effort and gill strain. It starts with a simple motion estimate and learns six private corrections. There is no simulated future sea. Progress uses estimated self-motion, so moving prey and uncertain water motion can fool it. A contact can be a different object from the original target.
+3. **Judge.** A separate value readout weighs those six predictions, hunger and expected taste. It learns a correction to its initial preferences from the outcome of the chosen move. The initial priorities, reward formula, small continuity bonus and motor primitives are designed by hand. The judge values an immediate outcome. Delayed digestion still teaches the food readout and stopping gate.
+4. **Reconsider or act.** A clear, sufficiently rewarding, low-risk lead ends deliberation early. Otherwise a learned gate can request another pass. The winning turn, thrust and six predictions return as an eight-number token. The control blanks just this token, keeping the same judge, forecasts, gate and cap. Pass four always ends in action. No extra physical time passes. Each token costs 0.0002 energy per pass and each candidate costs 0.00013 per pass. A bite in reach gets a single encoding for digestion.
+5. **Learn from the next look.** The model and judge train on executed strokes, including ordinary swims and protective responses. The fish keeps a single pending prediction. The error is the root mean square across the six outcomes. Above both 0.12 and 1.6 times recent average error, the fish updates six small associative readouts of the current context. Similar situations can recall those errors in later decisions. Several updates can modify the same memory weights. Learned weights start empty in offspring. Sleep and disabled forecasts break the prediction trace. Frozen learning leaves weights unchanged.
+
+Existing urgent escape and breathing responses take precedence. The loop arbitrates swimming. Other circuits still control eating, shell handling, signaling and sleep. “Lost” measures loss of visual contact, not whether the fish knows its geographic location. The longer-horizon personal sensation model continues to run separately.
+
+### Did returning the prediction matter?
+
+In a 200-stroke replay of the focus region of `delta`, 401 of 657 decisions reached a second pass. Four ended on a different action than the first pass. Blanking the return token on identical views for exactly the same number of passes changed **2 of 401** winning actions and shifted at least one motor command by more than 0.01 on **35 of 401**. This isolates the token’s immediate influence. It cannot establish a survival benefit.
+
+[Six paired practice oceans](deliberation-results.json) ran for 900 strokes each. The control kept learning and used its own stopping decisions. Counts cover founders, including lessons before death.
+
+| Mode | Hunters alive / 36 | Grazers alive / 180 | Hunter revisions / repeated choices | Grazer revisions / repeated choices |
+|---|---:|---:|---:|---:|
+| Return signal | 25 | 89 | 56 / 4,141 | 785 / 28,789 |
+| Blank token | 27 | 93 | 34 / 4,557 | 891 / 29,655 |
+
+A revision counts a change of action family or pursuit target between the first and final pass. Coast and reverse share a family. A small steering adjustment can occur within one family. With the return signal, hunters averaged 1.83 passes per decision and grazers 1.92. Both groups together made 134,841 forecast updates and 5,538 surprise updates.
+
+For the return-signal group, the learned corrections lowered pooled one-step forecast RMSE from **0.0623 to 0.0449** for hunters and **0.0821 to 0.0667** for grazers. In each sea, both roles improved on their own uncorrected estimates on the same executed strokes. This compares predictions before each update, including strokes when safety took priority. It says nothing about unchosen moves. Both modes showed better forecasts with learning. **No survival advantage for the return signal emerged.** Only six seeds were paired. The v101 trained group had [29 hunters alive at 900](depth-results.json), a descriptive comparison across different controllers. Every active region balanced its energy ledger within 0.000001.
+
+Reproduce with Node from the repository root. The browser check uses Playwright, Chromium and a local server on port 8699 or a supplied site URL.
+
+```sh
+node deliberation-check.cjs
+mkdir -p runs102
+for seed in delta brine-1 brine-2 brine-3 brine-4 brine-5
+do
+  for mode in deliberate noReview
+  do
+    node deliberation-study.cjs "$mode" "$seed" > "runs102/$mode-$seed.json"
+  done
+done
+node deliberation-report.cjs runs102
+node deliberation-browser.cjs
+```
 
 ## The Second Look · v101
 

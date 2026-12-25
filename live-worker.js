@@ -1,11 +1,11 @@
 'use strict'
 // The worker owns all basins between init and release. One request in
 // flight bounds latency, including at high simulation speeds.
-let region,liquidStep, ocean,ready,db,lastSave=0
+let region,liquidStep, ocean,saveKey,ready,db,lastSave=0
 function persist(){
- if(!db)return
+ if(!db||!saveKey)return
  const tx=db.transaction('saves','readwrite')
- tx.objectStore('saves').put(ocean,ocean.ocean?'ocean99:'+ocean.ocean.seed:TankWidth===960?'pond':'wide70')
+ tx.objectStore('saves').put(ocean,saveKey)
  tx.oncomplete=()=>postMessage({saved:true})
  tx.onabort=()=>postMessage({saved:false})
 }
@@ -16,7 +16,7 @@ onmessage=({data:m})=>{
     importScripts(...m.init)
     ready=true
    }
-   ocean=m.world;region=liquidStep=undefined
+   saveKey=m.key;ocean=m.world;region=liquidStep=undefined
    if(m.logs)SwimFrames.logs(ocean,m.logs)
    if(m.store&&!db){
     const request=indexedDB.open('colony-habitat',1)

@@ -22,6 +22,21 @@ const DietView=(()=>{
    '<p>On the same views, learned weights changed the stopping point '+g.learnedChanges+' times.'+
     (g.blind?'':' Forecast inputs changed it '+g.forecastChanges+' times in '+g.forecasts+' views with forecasts.')+'</p></article>'
  }
+ function deliberating(d,g){
+  const r=d.summary,f=d.comparison
+  const n=x=>x.toFixed(2)
+  const choice=r?'<p>Age '+r.age+' · '+r.rounds.map(o=>o.name).join(' → ')+' · '+r.stop+'</p>'+
+   '<table aria-label="Final predictions"><thead><tr><th>Move</th><th>Gain</th><th>Food</th><th>Pain</th><th>Lost</th><th>Score</th></tr></thead><tbody>'+
+   r.options.map(o=>'<tr><th>'+o.name+'</th>'+o.predicted.slice(0,4).map(x=>'<td>'+n(x)+'</td>').join('')+
+    '<td>'+n(o.score)+'</td></tr>').join('')+'</tbody></table>':'<p>Waiting for a free stroke.</p>'
+  const comparison=f?'<p><b>Last outcome · age '+f.age+'</b><br>Error '+n(f.surprise)+(f.store?' · Surprise stored':'')+'</p>'+
+   '<details><summary>Forecast and outcome</summary><table><thead><tr><th>Sense</th><th>Forecast</th><th>Felt</th></tr></thead><tbody>'+
+   Deliberation.names.map((label,i)=>'<tr><th>'+label+'</th><td>'+n(f.predicted[i])+'</td><td>'+n(f.actual[i])+'</td></tr>').join('')+
+   '</tbody></table><p>Gain estimates progress toward a target. Food means within reach. Lost means all food or prey disappeared from view. Effort and gill strain also affect the score. Reflexes can take over between decisions.</p></details>':''
+  return '<article id="mind102"><strong>'+(d.blind?'Control · no return signal':'Deliberating mind')+'</strong> · '+mean(d.rounds,d.decisions)+' passes per choice'+
+   choice+'<p>'+d.revised+' changes of mind in '+g.compared[0]+' repeated choices · '+d.changed+' departures from ordinary steering</p>'+
+   comparison+'<p>'+d.lessons+' lessons · '+d.stored+' surprise memories · '+n(d.energy+g.energy)+' energy spent</p></article>'
+ }
  function inspect(c){
   const box=$('phenotype100')
   if(!box)return
@@ -30,9 +45,10 @@ const DietView=(()=>{
   if(!m)return
   let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
   if(b){
-   if(b.gate)text+=thinking(b.gate,b)
+   if(c.deliberation)text+=deliberating(c.deliberation,b.gate)
+   else if(b.gate)text+=thinking(b.gate,b)
    text+='<p>Transformer · '+b.passes+' passes over '+b.looks+' views · '+b.lessons+' delayed updates'+
-    (d?' · '+b.changed+' prey rankings changed':'')+'</p>'
+    (d&&!c.deliberation?' · '+b.changed+' prey rankings changed':'')+'</p>'
    const label='Learned weights · '+b.w.map(x=>x.toFixed(3)).join(', ')
    text+='<div class="weights100" role="img" aria-label="'+label+'" title="'+label+'">'+b.w.map(x=>
     '<i><em style="width:'+percent(Math.abs(x))+';background:'+(x<0?'#c46845':'#138573')+'"></em></i>').join('')+'</div>'
@@ -48,7 +64,7 @@ const DietView=(()=>{
    const expanded=box.querySelector('details')?.open
    box.innerHTML=text
    display.set(box,text)
-   if(expanded&&b?.gate)box.querySelector('details').open=true
+   if(expanded&&box.querySelector('details'))box.querySelector('details').open=true
   }
  }
  function start(){
@@ -77,7 +93,10 @@ const DietView=(()=>{
    const females=adults.filter(({c})=>c.morph100.female).length
    const depth=p.life100.depth,first=fish[0]?.c.loop100,gate=first?.gate
    const link='?ocean=1&amp;thinking=trained&amp;seed='+encodeURIComponent(OceanSeed||'delta')
-   const description=gate?title(gate,first.school)+' · Each fish takes one to four passes. A close contest can prompt a second look. '+
+   const deciding=['deliberate','noReview'].includes(p.life100.mode)
+   const experiment='?ocean=1&amp;thinking=deliberate&amp;seed='+encodeURIComponent(OceanSeed||'delta')
+   const description=deciding?(p.life100.mode==='deliberate'?'Deliberating mind · Each pass sends its best move and forecast into the next. ':'Control · The next pass gets a blank feedback token. ')+
+    'Each fish scores several possible strokes, takes up to four passes and learns from the outcome. Follow one to compare predictions with what it felt.':gate?title(gate,first.school)+' · Each fish takes one to four passes. A close contest can prompt a second look. '+
     (first.school?'Place memories and a fading heading enter the loop. ':'')+
     (gate.fixed?'The stopping neuron keeps its inherited weights.':gate.blind?'The stopping neuron learns without forecast inputs.':'Each fish learns when the extra energy pays off using movement and delayed gut feedback.'):
     (depth?'Each fish compares its body and up to four visible targets in '+(depth===1?'one pass.':'two passes through the same transformer.')+' Digestion trains its private weights.':'Transformer off.')
@@ -86,7 +105,7 @@ const DietView=(()=>{
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
     '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
-    description+'</p>'+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
+    description+'</p>'+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
    box.querySelectorAll('canvas').forEach((canvas,i)=>{
     const g=canvas.getContext('2d')

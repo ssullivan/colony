@@ -1,0 +1,72 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const base=process.argv[2]||'http://127.0.0.1:8699/'
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  const errors=[]
+  page.setDefaultTimeout(65000)
+  page.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)})
+  page.on('console',m=>{if(m.text().includes('reverting')){errors.push(m.text());console.error(m.text())}})
+  const running=()=>page.waitForFunction(()=>typeof live97!=='undefined'&&live97?.view()?.t>p.t+4)
+  const path=base+'?ocean=1&seed=delta&thinking=deliberate'
+  await page.goto(path)
+  await running()
+  await page.evaluate(()=>live97.save())
+  await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+  const keys=await page.evaluate(()=>new Promise(resolve=>{
+   const db=indexedDB.open('colony-habitat')
+   db.onsuccess=()=>{
+    const keys=db.result.transaction('saves').objectStore('saves').getAllKeys()
+    keys.onsuccess=()=>resolve(keys.result)
+   }
+  }))
+  assert.deepEqual(keys,['thinking:deliberate:delta'])
+  await page.click('#diet100')
+  await page.waitForSelector('#menu100[open]')
+  assert((await page.innerText('#stock100')).includes('Deliberating mind'))
+  const hunter=await page.evaluate(()=>{
+   const fish=strait.basins.flatMap(b=>b.cells).filter(c=>c.hunter)
+   return fish.findIndex(c=>c.loop100.looks===Math.max(...fish.map(f=>f.loop100.looks)))
+  })
+  await page.locator('#choices100 button').nth(hunter).click()
+  await page.waitForSelector('#mind102')
+  await page.waitForFunction(()=>selected.deliberation.decisions>0&&selected.deliberation.lessons>0)
+  await page.evaluate(()=>{if(!paused)$('toggleTime').click()})
+  await page.waitForFunction(()=>!live97.active&&paused&&$('status').textContent==='Saved on this device')
+  const check=await page.evaluate(()=>{
+   const node=$('mind102')
+   node.scrollIntoView({block:'center'})
+   return {id:selected.id,mind:selected.deliberation,text:node.innerText,fit:$('profile').scrollWidth<=$('profile').clientWidth}
+  })
+  assert((await page.locator('#mind102>table tbody tr').count())>=2)
+  assert(check.fit&&!/NaN|undefined|Infinity/.test(check.text))
+  console.log(check.text)
+  assert(await page.evaluate(()=>selected.loop100.genes.slice(0,384).every((v,i)=>v===BirthWeights.block[i])))
+  await page.screenshot({path:'/tmp/102.png'})
+  await page.click('#unfollow')
+  await page.click('#tide25')
+  await page.waitForSelector('#chart99[open]')
+  assert.equal(await page.inputValue('#thinking101'),'deliberate')
+  await page.selectOption('#thinking101','loop')
+  await page.locator('#chart99 footer button').click()
+  await running()
+  assert.equal(await page.evaluate(()=>p.life100.depth),2)
+  await page.goto(path)
+  await page.waitForFunction(()=>typeof live97!=='undefined'&&live97&&paused)
+  assert.deepEqual(await page.evaluate(id=>strait.basins.flatMap(b=>b.cells).find(c=>c.id===id).deliberation,check.id),check.mind)
+  await page.setViewportSize({width:1280,height:820})
+  await page.goto(base)
+  await running()
+  await page.evaluate(()=>$('toggleTime').click())
+  await page.waitForFunction(()=>!live97.active&&paused)
+  await page.evaluate(()=>$('reset').click())
+  await page.selectOption('#prey100','noReview')
+  await page.evaluate(()=>$('newpond').requestSubmit())
+  await page.waitForFunction(()=>p.life100?.mode==='noReview')
+  assert(await page.evaluate(()=>strait.basins.every(b=>b.cells.every(c=>c.deliberation.blind))))
+  assert.deepEqual(errors,[])
+  console.log('Deliberation inspection, worker, chart, isolated save, reload and five-basin controls passed')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
