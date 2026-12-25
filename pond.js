@@ -28,6 +28,7 @@ const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?nu
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
+const pleasureCentre=typeof module==='undefined'?(typeof Pleasure==='undefined'?null:Pleasure):require('./pleasure')
 const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
 const lateralLine=typeof module==='undefined'?(typeof Lateral==='undefined'?null:Lateral):require('./lateral')
 const silhouettes=typeof module==='undefined'?(typeof Shadows==='undefined'?null:Shadows):require('./shadows')
@@ -282,7 +283,10 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   if(attention){
    let j=targets.length
    while(j>0&&targets[j-1].d>d)j--
-   targets.splice(j,0,{x:dx,y:dy,z:dz,d,taste})
+   const target={x:dx,y:dy,z:dz,d,taste}
+   if(diet?.pleasure?.mode==='full'&&diet.memory&&tasting.ordinary(obj))
+    target.want=pleasureCentre.want(c.pleasure,c.body.hunger,obj.kind)
+   targets.splice(j,0,target)
    if(targets.length>4)targets.pop()
   }
  }
@@ -385,6 +389,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  const vibration=p.lateral?lateralLine.read(p,c,nerves):null
  const hurt=p.pain?nociception.sense(p,c):null
  const warning=p.warning?warningSense.read(p,c,nerves,view):null
+ const affect=p.pleasure?pleasureCentre.project(c,nerves,targets):null
  if(hurt)nociception.project(c,hurt,nerves)
  if(fan)fanout.project(c,fan,nerves)
  const nectar=p.orchard&&!hunting?orchards.sense(p,c):null
@@ -399,6 +404,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(affect)action.affect=affect
  if(warning)action.warning=warning
  if(hurt)action.hurt=hurt
  if(fan)action.fan=fan
@@ -541,6 +547,7 @@ function step(p){
   if(p.assay)p.assay.ticks++
   if(p.plumes)plumes.breathe(p,c)
   if(p.web)c.intakeWeb=c.toxin=0
+  if(p.pleasure)pleasureCentre.tick(p,c)
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
   const action=decide(p,c)
@@ -683,6 +690,7 @@ function step(p){
   if(p.ledges)world.ledges.hatch(child,c)
   if(p.orchard)orchards.hatch(child)
   if(p.pain)nociception.hatch(child,c)
+  if(p.pleasure)pleasureCentre.hatch(child,c)
   if(p.warning)warningSense.hatch(child)
   if(p.anemones)polyps.hatch(child)
   if(p.anemones?.fins)tailTypes.born(child,p.anemones,c)

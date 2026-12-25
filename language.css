@@ -1030,3 +1030,21 @@
  #twins62,#odds62{padding:12px 9px}
  #results62 table{font-size:12px}
 }
+#choice63{display:block;width:100%;max-width:660px;margin:0 auto 16px;border-radius:14px}
+#joy63 .slider58{grid-template-columns:86px minmax(0,1fr) 45px}
+#joy63 .buttons63{display:flex;flex-wrap:wrap;gap:8px}
+#joy63 summary{color:#b9e6dc;cursor:pointer}
+#joy63 #share63{font:19px/1.4 Georgia;color:#c6ffe2}
+#signals63,#body63{margin:16px 0 10px}
+#signals63>div,#body63>div{display:grid;grid-template-columns:90px 1fr 48px;gap:7px;align-items:center;margin:9px 0;font:14px Arial;color:#d0e9df}
+#joy63 b{text-align:right;font-variant-numeric:tabular-nums}
+#signals63>div>div,#body63>div>div{background:#264b57;border-radius:6px;overflow:hidden}
+#joy63 i{display:block;height:10px;border-radius:6px}
+#results63 table{width:100%;font:14px/1.45 Arial}
+#results63 :is(th,td){padding:5px 2px;text-align:left}
+#results63 :is(th,td):last-child{text-align:right;white-space:nowrap}
+@media(max-width:540px){
+ #joy63 :is(select,button){font-size:13px;padding:9px}
+ #joy63 .buttons63{display:grid;grid-template-columns:1fr 1fr}
+ #results63 table{font-size:12px}
+}

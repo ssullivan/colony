@@ -141,7 +141,7 @@ function setupDeck(){
     '<div class="row"><span>Oxygen reserve</span><b id="airValue"></b></div><div class="track"><div id="airBar" style="background:#258471"></div></div>'+
     '<div class="row"><span>Hunger</span><b id="appetite"></b></div>'+
     '<div class="row"><span>Axial thrust</span><b id="forwardValue"></b></div>'+
-    '<p id="work56" hidden></p><p id="attitude35"></p><p id="ache38"></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
+    '<p id="work56" hidden></p><p id="attitude35"></p><p id="ache38"></p><p id="feeling63" hidden></p><div class="row"><span>Vertical thrust</span><b id="diveValue"></b></div>'+
     '<div class="row"><span>Planner influence</span><b id="weightValue"></b></div>'+
     '<p id="breathing23"></p><div id="tactic"></div><details id="social"><summary>Hunger and neighbor signals</summary>'+
     '<p id="alarmStatus"></p><p id="peerEffect"></p><p id="appetiteEffect"></p>'+
@@ -229,6 +229,12 @@ function setupDeck(){
   $('forwardValue').textContent=(a.thrust<0?'Reverse ':'')+percent(Math.abs(a.thrust))
   $('attitude35').hidden=!c.rim
   if(c.rim)$('attitude35').textContent=(c.bank?'Roll '+Math.round(c.roll*180/Math.PI)+'° · ':'')+'Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
+  $('feeling63').hidden=!a.affect
+  if(a.affect){
+   const [like,want,up,down]=a.affect
+   $('feeling63').textContent='Pleasure '+percent(like)+' · Anticipation '+percent(want)+' · '+
+    (down>up?'Disappointment '+percent(down):'Positive surprise '+percent(up))
+  }
   $('ache38').hidden=!c.pain
   if(c.pain){
    const v=c.pain.levels,k=v.indexOf(Math.max(...v))

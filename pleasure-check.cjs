@@ -1,0 +1,58 @@
+'use strict'
+const assert=require('node:assert/strict')
+const L=require('./pleasure'),P=require('./pond'),D=require('./digestion'),A=require('./passage')
+const {setup}=require('./longevity-study.cjs'),{condition}=require('./pleasure-study.cjs')
+const w=L.enable(setup('affect-check','long')),p=w.basins[0],c=p.cells[1]
+const fresh=structuredClone(c)
+const clone=()=>structuredClone(fresh.pleasure)
+const q=clone(),cue=[{kind:1,share:1}]
+const first=L.reaction(q,.9,1,cue)
+const second=L.reaction(q,.9,1,cue)
+assert(first.liking>second.liking&&second.liking>0)
+assert(second.error<first.error&&second.expected>0)
+assert(L.want(q,.05,1)<L.want(q,.9,1))
+const bad=L.reaction(q,.9,-1,cue)
+assert.equal(bad.liking,0);assert(bad.error<0)
+assert.equal(q.expected[2],0)
+assert.equal(L.reaction(q,.8,1,[]).error,null)
+const mix=clone()
+L.reaction(mix,1,1,[{kind:1,share:.75},{kind:2,share:.25}])
+assert(Math.abs(mix.expected[1]-3*mix.expected[2])<1e-10)
+const child={id:10000,temporal:{pressure:0},body:{distress:0}}
+L.hatch(child,{pleasure:q})
+assert.notDeepEqual(q.wires,child.pleasure.wires)
+assert.equal(child.pleasure.learned,0);assert(child.pleasure.expected.every(x=>!x))
+const fake={pleasure:clone(),body:{distress:.5},temporal:{pressure:.8}}
+L.tick(p,fake);assert.equal(fake.pleasure.liking,0)
+fake.body.distress=.2;fake.temporal.pressure=.5
+L.tick(p,fake);const peak=fake.pleasure.liking
+L.tick(p,fake);assert(peak>fake.pleasure.liking&&peak>0)
+assert(fake.pleasure.expected.every(x=>!x))
+const original=c.pleasure.expected.slice()
+const weights=condition(p,c)
+assert.deepEqual(original,c.pleasure.expected)
+assert(weights[1]>0)
+const donor=structuredClone(c)
+D.swallow(p,donor,{shear:{}},1,24)
+for(let j=0;j<32;j++){L.tick(p,donor);D.tick(p,donor)}
+assert.equal(donor.pleasure.meals,0)
+assert.deepEqual(donor.pleasure.expected,original)
+const sensory=structuredClone(c)
+const feel={...p,pleasure:{...p.pleasure,mode:'feel'}}
+L.digest(feel,sensory,1,cue)
+assert(sensory.pleasure.liking>0&&sensory.pleasure.learned===0)
+const before=P.decide(p,c)
+L.digest(p,c,1,cue)
+const snapshot=JSON.stringify(c)
+const after=P.decide(p,c)
+assert.equal(snapshot,JSON.stringify(c))
+assert(after.affect[0]>0&&after.affect[2]>0)
+assert.notDeepEqual(before.deep.features,after.deep.features)
+assert.notDeepEqual(before.integration.state,after.integration.state)
+const masked=structuredClone(c)
+L.tick({...p,memory:false},masked)
+assert(masked.pleasure.expected.every(x=>!x))
+const copy=JSON.parse(JSON.stringify(w))
+for(let j=0;j<5;j++){A.advance(w);A.advance(copy)}
+assert(JSON.stringify(w)===JSON.stringify(copy))
+console.log('Delayed pleasure, satiation, recovery, disappointment, memory gates, both neural pathways and replay passed')

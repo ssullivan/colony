@@ -1,4 +1,4 @@
-# Colony · The Price of Time
+# Colony · The Pleasure Center
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Pleasure Center · v63
+
+**[Try a preference](https://ssullivan.github.io/colony/#pleasure)**. Change hunger after four good experiences. Swap the pleasure estimates between foods or give an unexpectedly bad meal. The inspector shows current pleasure, anticipation and surprise.
+
+In controlled swims, hungry copies with a learned preference reached the farther amber first on 288 of 366 starts. Erasing that memory gave two. Nearly full fish with the same preference reached it first eight times. In free swimming we found no clear reproductive advantage. [Read the controls and results](THE-PLEASURE-CENTER.md).
 
 ## The Price of Time · v62
 

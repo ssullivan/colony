@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Price of Time</title>
+<title>Colony · The Pleasure Center</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=62">
+<link rel="stylesheet" href="language.css?v=63">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>62 &nbsp; / &nbsp; The Price of Time</small><h1>Worth the<br><em>swim?</em></h1><button class="listen21 tempoLink">Swap memories →</button> <button class="listen21 aimLink">Compare swims ↗</button></div>
+<div id="question"><small>63 &nbsp; / &nbsp; The Pleasure Center</small><h1>What feels<br><em>good?</em></h1><button class="listen21 joyLink">Test a preference →</button> <button class="listen21 tempoLink">Swap time memories ↗</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 62</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 63</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Cause <em>and Quantity</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="joy63">Pleasure</button>
 <button data-page="tempo62">The price of time</button>
 <button data-page="approach61">The approach</button>
 <button data-page="nudge60">A little push</button>
@@ -431,6 +432,41 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="joy63" hidden>
+<div class="controls58"><h3>What makes a fish come back?</h3><button class="primary" id="spawn63">Set up a sea →</button></div>
+<p>Four amber meals felt good. Now the same fish sees amber and pearl. Make it less hungry, move amber farther away or change what happens after a meal.</p>
+<div class="box58">
+<canvas id="choice63" width="740" height="322" role="img" aria-label="How a fish divides its attention between amber and pearl"></canvas>
+<div class="slider58"><label for="hunger63">Hunger</label><input id="hunger63" type="range" min="0" max="100" step="5" value="85"><output for="hunger63" id="need63"></output></div>
+<div class="slider58"><label for="gap63">Amber offset</label><input id="gap63" type="range" min="0" max="8" step="1" value="3"><output for="gap63" id="extra63"></output></div>
+<div class="controls58"><label for="memory63">Preference memory</label><select id="memory63"><option value="keep">Keep</option><option value="erase">Erase</option><option value="swap">Swap colors</option></select></div>
+<p id="share63" aria-live="polite"></p>
+<h3>Give another lesson</h3>
+<div class="buttons63"><button id="good63">Good amber</button><button id="bad63">Bad amber</button><button id="pearl63">Good pearl</button><button id="reset63">Reset</button></div>
+<div id="signals63"></div>
+<p id="last63" aria-live="polite"></p>
+<details><summary>How to read the experiment</summary>
+<p>The bars show the latest gut reaction. Pleasure is its positive effect. Surprise is the difference from the expected pleasure. When a familiar food disappoints, that difference is negative.</p>
+<p>Training uses synthetic reactions 160 ticks apart at 85% hunger. The sliders and memory controls change only the next test, 160 ticks after the latest response. The picture shows the share of visual attention, with a fixed sight range and all other food memories held equal. It does not predict which food the body will reach.</p></details>
+</div>
+<div class="box58" id="live63" hidden>
+<div class="controls58"><h3>In your sea</h3><button id="follow63">Inspect fish →</button></div>
+<p id="basin63"></p>
+<select id="subject63" aria-label="Choose a swimmer"></select>
+<div id="body63"></div>
+<p id="recent63"></p>
+</div>
+<details class="box58" id="results63"><summary>Did it actually swim to the food?</summary>
+<p>We gave four amber meals to an isolated copy of each grazer. Only the learned pleasure estimates moved into a fresh copy. It had 30 ticks to reach either food. Positions were mirrored to test both sides.</p>
+<p>When foods were equally far away, hungry fish with the learned preference reached amber first on all 374 starts. Erasing the estimates gave 187. Then we moved amber three units farther forward.</p>
+<table><thead><tr><th>At the longer distance</th><th>Amber first</th></tr></thead><tbody>
+<tr><td>Hungry</td><td>288 / 366</td></tr><tr><td>Hungry, memory erased</td><td>2 / 366</td></tr>
+<tr><td>Hungry, colors swapped</td><td>0 / 366</td></tr>
+<tr><td>Nearly full</td><td>8 / 366</td></tr><tr><td>Nearly full, memory erased</td><td>0 / 366</td></tr></tbody></table>
+<p>This is a calibrated swimming test. Both foods started in sight. The ordinary pond adds currents, competing memories, hunger, predators and other fish.</p>
+</details>
+<div class="controls58"><button id="time63">Test time memory →</button><a href="https://github.com/ssullivan/colony/blob/main/THE-PLEASURE-CENTER.md">Methods and data ↗</a></div>
 </div>
 <div id="tempo62" hidden>
 <div class="controls58"><h3>Is a push worth the time?</h3><button id="spawn62" class="primary">Set up a sea →</button></div>
@@ -2236,6 +2272,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
+<label class="startOption">Pleasure center <select id="pleasure63"><option value="full" selected>Sensation and learned preferences</option><option value="feel">Sensation alone</option><option value="off">Off</option></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
 <label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
 <label class="startOption" id="founderOption58" hidden>Shell vision <select id="founder58"><option value="fresh">Fresh eyes</option><option value="school">Shell lessons</option><option value="mixed">Mixed lessons</option></select></label>
@@ -2270,7 +2307,7 @@
 <script src="body.js?v=38"></script>
 <script src="curiosity.js?v=43"></script>
 <script src="column.js?v=61"></script>
-<script src="cognition.js?v=16"></script>
+<script src="cognition.js?v=63"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
 <script src="arms.js?v=35"></script>
@@ -2293,7 +2330,9 @@
 <script src="tasting.js?v=40"></script>
 <script src="silt.js?v=35"></script>
 <script src="personal.js?v=41"></script>
-<script src="digestion.js?v=54"></script>
+<script src="pleasure.js?v=63"></script>
+<script src="pleasure-ui.js?v=63"></script>
+<script src="digestion.js?v=63"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
@@ -2341,7 +2380,7 @@
 <script src="nest-ui.js?v=59"></script>
 <script src="shoal.js?v=56"></script>
 <script src="food-web.js?v=55.1"></script>
-<script src="pond.js?v=61"></script>
+<script src="pond.js?v=63"></script>
 <script src="passage.js?v=56"></script>
 <script src="passage-ui.js?v=38"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2369,7 +2408,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=61"></script>
-<script src="deck.js?v=62"></script>
+<script src="deck.js?v=63"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2407,6 +2446,6 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=62"></script>
-<script src="app.js?v=61"></script>
+<script src="language-ui.js?v=63"></script>
+<script src="app.js?v=63"></script>
 </html>

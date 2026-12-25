@@ -9,6 +9,7 @@ const Digestion=(()=>{
  const column=typeof module==='undefined'?Column:require('./column')
  const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plumes):require('./plumes')
  const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
+ const pleasure=typeof module==='undefined'?(typeof Pleasure==='undefined'?null:Pleasure):require('./pleasure')
  const names=['Plankton','Amber','Pearl','Vent food','Prey','Kelp bud']
  const policies={trace:'Learned delay',latest:'Newest bite',fifo:'Oldest bite',none:'No credit'}
  const capacity=4,absorption=12,lifetime=128
@@ -198,13 +199,17 @@ const Digestion=(()=>{
   g.nausea=clamp(g.nausea-Math.min(0,signal))
   g.relief=clamp(g.relief+Math.max(0,signal))
   if(p.fly&&p.memory&&signal<0)c.fly.events[2]=c.age
-  if(!signal||!p.memory||!p.reinforce||p.frozen)return
+  if(!signal||!p.memory||!p.reinforce||p.frozen){
+   if(signal&&p.pleasure)pleasure.digest(p,c,signal,[])
+   return
+  }
   const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
   const credit=feel(m,signal,rule,p.relearning,p.fly?(r,share)=>{
    if(p.personal)personalModel.digest(c,r,share,signal)
    fanout.learn(p,c,r,share,signal)
    if(p.tasting)tasting.learn(p,c,r,share,signal)
   }:null)
+  if(p.pleasure)pleasure.digest(p,c,signal,credit)
   // Only observer counters compare the inferred ages with true arrivals.
   if(arrivals.length>1){sys.ambiguous++;return}
   sys.tagged+=credit.filter(r=>r.arm!=null).reduce((n,r)=>n+r.share,0)
