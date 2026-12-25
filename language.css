@@ -1006,3 +1006,27 @@
  #approach61 :is(button,select){padding:9px;font-size:13px}
  #approach61 .controls58{gap:7px}
 }
+#tempo62 summary{color:#b9e6dc;cursor:pointer}
+#tempo62 .slider58{grid-template-columns:82px minmax(0,1fr) 30px}
+#tempo62 .controls58{gap:8px}
+#tempo62 #answer62{font:18px/1.4 Georgia;color:#bbfadd;margin-bottom:12px}
+#twins62,#odds62{background:#07232f;padding:12px 15px;border-radius:14px;margin:12px 0 16px}
+.chance62{color:#97d6ff;font:14px/1.4 Arial}
+.chance62+ .chance62{margin-top:16px;color:#93efc8}
+.chance62>div:first-child{display:flex;align-items:center;gap:10px}
+.chance62 svg{flex:none}
+.chance62 b{font:21px Georgia;white-space:nowrap;margin-left:auto}
+.meter62{height:12px;background:#264b57;border-radius:8px;overflow:hidden;margin:6px 0}
+.meter62 i{display:block;height:100%;background:currentColor;border-radius:8px}
+#subject62{margin-top:8px}
+#results62 table{width:100%;font:14px/1.5 Arial}
+#results62 :is(th,td){padding:5px 2px;text-align:right}
+#results62 :is(th,td):first-child{text-align:left}
+@media(max-width:540px){
+ #tempo62 :is(select,button){font-size:13px;padding:9px}
+ .chance62>div:first-child{gap:5px;font-size:13px}
+ .chance62 b{font-size:16px}
+ .chance62 svg{width:35px}
+ #twins62,#odds62{padding:12px 9px}
+ #results62 table{font-size:12px}
+}

@@ -40,8 +40,14 @@ function run(seed,mode,wash=false,genome=null,options={}){
  }
  const r={seed,mode,builders:builders.size,repeat:returns.size,adults,error,
   alive:w.basins.flatMap(p=>p.cells).filter(c=>initial.has(c)).length}
- r.basins=w.basins.map(({nests:s})=>{
+ r.basins=w.basins.map(({nests:s,cells})=>{
   const {sites,objects,log,...stats}=s
+  if(s.tempo){
+   const {carry,push,censored}=s.tempo
+   stats.pending=cells.filter(c=>c.nest.tempo?.active).length
+   assert.equal(s.approach.plans,carry.ended+push.ended+stats.pending+censored)
+   assert.equal(push.unseen,s.motion.missed)
+  }
   return {...stats,need:sites[0].need,sites:sites.length,carried:s.lifts-s.drops}
  })
  return r

@@ -182,6 +182,10 @@ function setupDeck(){
     if(q)$('work56').textContent+=' Last values · press '+q.push.toFixed(2)+' · wait '+q.wait.toFixed(2)+'. '+m.credit.updates+' updates.'
    }else if(p.nests.mode!=='threshold')$('work56').textContent+=' '+m.builder.trials+' brace lessons.'
    if(f&&m.builder.path&&!m.touch?.watch&&m.load==null)$('work56').textContent+=m.builder.path.push?' Lining up a push.':' Approaching to carry.'
+   if(m.tempo){
+    const r=m.tempo.active??m.tempo.last
+    if(r)$('work56').textContent+=' '+m.tempo.lessons+' timing lessons. '+(r.push?'Push':'Carry')+' · '+r.ticks+' ticks · '+(r.outcome||'in progress')+'.'
+   }
    if(m.touch){
     const t=m.touch
     $('work56').textContent+=' '+t.lessons+' handling lessons. '+(t.watch?'Watching the piece move.':t.last?(t.last.push?'Nudge':'Carry')+(t.last.delivered?' reached the rim.':' missed.'):'')

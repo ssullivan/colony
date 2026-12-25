@@ -1,4 +1,4 @@
-# Colony · The Approach
+# Colony · The Price of Time
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Price of Time · v62
+
+**[Swap two fish’s memories of time](https://ssullivan.github.io/colony/#tempo)**. Teach two fish the same successful deliveries with different delays. Transfer only what they learned about duration. Try a disrupted approach, then test the same question on residents of your own sea.
+
+The new builders learn from interrupted attempts and time spent. In 12 new matched seas they spent half as many strokes lining up pushes and finished 329 shelters, up from 241. Carry-only fish still finished 387. We found no clear advantage in how many young reached adulthood. [Read the experiment](THE-PRICE-OF-TIME.md).
 
 ## The Approach · v61
 

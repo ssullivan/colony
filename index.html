@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Approach</title>
+<title>Colony · The Price of Time</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=61">
+<link rel="stylesheet" href="language.css?v=62">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>61 &nbsp; / &nbsp; The Approach</small><h1>Which way<br><em>around?</em></h1><button class="listen21 aimLink">Compare swims →</button> <button class="listen21 nudgeLink">Try a nudge ↗</button></div>
+<div id="question"><small>62 &nbsp; / &nbsp; The Price of Time</small><h1>Worth the<br><em>swim?</em></h1><button class="listen21 tempoLink">Swap memories →</button> <button class="listen21 aimLink">Compare swims ↗</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 61</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 62</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Cause <em>and Quantity</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="tempo62">The price of time</button>
 <button data-page="approach61">The approach</button>
 <button data-page="nudge60">A little push</button>
 <button data-page="sequence59">Behind the kelp</button>
@@ -430,6 +431,43 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="tempo62" hidden>
+<div class="controls58"><h3>Is a push worth the time?</h3><button id="spawn62" class="primary">Set up a sea →</button></div>
+<p>Two copies of one fish have the same six successful pushes and six successful carries in their training records. Carrying took 24 ticks. A push took 12 ticks for the blue fish. Change how long it took the green fish.</p>
+<div class="box58">
+<div class="slider58"><label for="delay62">Push time</label><input id="delay62" type="range" min="8" max="64" step="2" value="48"><output id="ticks62" for="delay62"></output></div>
+<div class="slider58"><label for="breaks62">Interrupted</label><input id="breaks62" type="range" min="0" max="4" value="0"><output id="count62" for="breaks62"></output></div>
+<p id="history62"></p>
+<div id="twins62"></div>
+<div class="controls58"><label for="edit62">Time memory</label><select id="edit62"><option value="keep">Keep</option><option value="swap">Swap between fish</option><option value="erase">Erase in both</option></select>
+<button id="reset62">Reset</button></div>
+<p id="answer62" aria-live="polite"></p>
+<details><summary>What does the test isolate?</summary>
+<p>These are controlled lessons. Both fish now face the same shell, lined up with a nest. The bars show the chance of pushing instead of picking it up. The same decision runs in the sea.</p>
+<p>Try swapping the time estimates. Only the weights predicting duration move. Interruptions add attempts that ended before contact. Each lasted as long as a successful push. The fish remembers how often it lost the opportunity even after you erase time.</p>
+</details>
+</div>
+<div class="box58" id="live62" hidden>
+<div class="controls58"><h3>Your sea</h3><button id="follow62">Inspect fish →</button></div>
+<p id="summary62"></p>
+<div id="probe62"><label for="subject62">Test a swimmer from this basin</label>
+<select id="subject62"></select>
+<p id="log62"></p>
+<div id="odds62"></div>
+<p id="explain62"></p></div>
+</div>
+<details id="results62" class="box58"><summary>What happened in 12 new seas?</summary>
+<p>Five groups swam for 900 ticks in each sea. The main measure was how many young grazers reached adulthood.</p>
+<table><thead><tr><th>Choice</th><th>Shelters</th><th>Adult young</th></tr></thead>
+<tbody><tr><td>Carry only</td><td>387</td><td>195</td></tr>
+<tr><td>Previous</td><td>241</td><td>182</td></tr>
+<tr><td>Time only</td><td>262</td><td>202</td></tr>
+<tr><td>Interruptions only</td><td>299</td><td>183</td></tr>
+<tr><td>Both</td><td>329</td><td>195</td></tr></tbody></table>
+<p>With both predictions, fish spent about half as many strokes lining up pushes as the previous builders. They completed more shelters. We found no clear increase in the number of young reaching adulthood.</p>
+</details>
+<div class="controls58"><button id="compare62">Watch the route →</button><a href="https://github.com/ssullivan/colony/blob/main/THE-PRICE-OF-TIME.md">Methods and data ↗</a></div>
 </div>
 <div id="approach61" hidden>
 <div class="row"><h3>The approach</h3><button id="spawn61" class="primary">Set up a sea →</button></div>
@@ -2199,7 +2237,7 @@
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
-<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
 <label class="startOption" id="founderOption58" hidden>Shell vision <select id="founder58"><option value="fresh">Fresh eyes</option><option value="school">Shell lessons</option><option value="mixed">Mixed lessons</option></select></label>
 <label class="startOption" id="adaptOption58" hidden><input id="adapt58" type="checkbox"> Adapt to recent outcomes</label>
 <label class="startOption" id="shiftOption58" hidden><input id="shift58" type="checkbox"> Change rim behavior every 360 ticks</label>
@@ -2291,7 +2329,10 @@
 <script src="approach.js?v=61"></script>
 <script src="approach-trial.js?v=61"></script>
 <script src="approach-ui.js?v=61"></script>
-<script src="nests.js?v=61"></script>
+<script src="tempo.js?v=62"></script>
+<script src="tempo-lab.js?v=62"></script>
+<script src="tempo-ui.js?v=62"></script>
+<script src="nests.js?v=62"></script>
 <script src="nudge-trial.js?v=60"></script>
 <script src="nudge-ui.js?v=60"></script>
 <script src="permanence.js?v=59"></script>
@@ -2328,7 +2369,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=61"></script>
-<script src="deck.js?v=61"></script>
+<script src="deck.js?v=62"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2366,6 +2407,6 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=61"></script>
+<script src="language-ui.js?v=62"></script>
 <script src="app.js?v=61"></script>
 </html>

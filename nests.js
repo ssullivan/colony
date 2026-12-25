@@ -12,7 +12,8 @@ const Nests=(()=>{
  const U=typeof module==='undefined'?Nudge:require('./nudge')
  const C=typeof module==='undefined'?Credit:require('./credit')
  const initial=typeof module==='undefined'?CreditWeights:require('./credit-weights')
- const reward=mode=>['reward','fixed','myopic','explore','nudge','practised','angle'].includes(mode)
+ const T=typeof module==='undefined'?Tempo:require('./tempo')
+ const reward=mode=>T.modes.includes(mode)||['reward','fixed','myopic','explore','nudge','practised','angle'].includes(mode)
  const neural=mode=>reward(mode)||['builder','blind','threshold'].includes(mode)
  const wrap=(x,w)=>x-w*Math.round(x/w)
  const clip=x=>Math.max(-1,Math.min(1,x))
@@ -107,7 +108,8 @@ const Nests=(()=>{
    if(p.nests)continue
    const s=p.nests={mode,sites:[],objects:[],lifts:0,drops:0,placed:0,attempts:0,finished:0,skips:0,spills:0,log:[]}
    if(neural(mode)||mode==='pilot')s.kelp={searches:0,seenAgain:0,empty:0,calls:0}
-   if(mode==='angle')s.approach={plans:0,pushPlans:0,strokes:0}
+   if(T.modes.includes(mode))s.tempo=T.stats()
+   if(mode==='angle'||s.tempo)s.approach={plans:0,pushPlans:0,strokes:0}
    if(mode==='nudge'||mode==='practised'||s.approach)s.motion={pushes:0,impacts:0,arrived:0,falls:0,observed:0,missed:0}
    if(reward(mode))s.learning={updates:0,changed:0,press:0,wait:0}
    if(sequence)s.sequence=structuredClone(sequence)
@@ -287,6 +289,10 @@ const Nests=(()=>{
   if(!c.nest)return
   release(p,c,true);reset(c.nest)
   if(c.nest.builder){c.nest.builder.focus=null;delete c.nest.builder.path}
+  if(c.nest.tempo?.active){
+   c.nest.tempo.active=null
+   p.nests.tempo.censored++
+  }
   if(c.nest.touch){
    c.nest.touch.watch=null
    c.nest.touch.carry=null
@@ -375,7 +381,11 @@ const Nests=(()=>{
       const temp=m.touch?{bits:m.touch.bits,w:m.touch.w}:U.hatch(c.id)
       if(!m.touch)temp.w[1]=aimWeights.push
       const cue=U.cue(align,o.stone,Math.hypot(dx,dy))
-      a.builder.path={cue,push:U.choose(temp,cue)}
+      if(s.tempo){
+       const x=T.encode(cue,o.mouth,o.z)
+       a.builder.decision=T.decide(m.tempo??T.hatch(),x,temp,s.mode)
+       a.builder.path={cue,push:a.builder.decision.push}
+      }else a.builder.path={cue,push:U.choose(temp,cue)}
       a.builder.nextBits=temp.bits
      }
      if(a.builder.path.push){
@@ -475,6 +485,8 @@ const Nests=(()=>{
  function commit(p,c,a){
   const m=c.nest
   if(m.wait)m.wait--
+  const clock=p.nests.tempo
+  if(clock&&(m.tempo||a.builder?.decision))T.step(m.tempo??=T.hatch(),clock,a.builder)
   if(a.builder){
    const brain=m.builder??=B.hatch(),k=p.nests.kelp
    brain.focus=a.builder.focus;brain.last=a.builder.output
@@ -509,6 +521,7 @@ const Nests=(()=>{
    U.learn(m.touch,cue,false,a.placement!=null,spent)
    m.touch.carry=null
   }
+  if(clock&&m.tempo)T.observe(m.tempo,clock,m.touch)
   if(m.builder?.focus||m.touch?.watch)m.origin=[c.x,c.y,c.z]
   if(a.builder&&a.grip){
    const ok=a.grip.drop?a.placement!=null:pushed||m.load!=null
