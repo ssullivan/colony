@@ -450,6 +450,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.ledges)world.ledges.motor(c,action)
  if(p.hydro?.optic)hydrodynamics.optic.plan(p,c,action)
  if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).plan(p,c,action)
+ if(p.release)(typeof module==='undefined'?ReleaseTouch:require('./release-touch')).plan(p,c,action)
  if(race||p.imagination){
   if(action.path){
    action.path=[]
@@ -627,6 +628,7 @@ function step(p){
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   if(p.warning)c.warning.touch.fill(0)
   move(c,action,p)
+  if(p.release)(typeof module==='undefined'?ReleaseTouch:require('./release-touch')).finish(p,c,action)
   if(p.nests)nesting.follow(p,c)
   if(p.anemones)polyps.contact(p,c,action)
   if(p.warning)warningSense.commit(p,c,action)

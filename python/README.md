@@ -253,3 +253,28 @@ with torch.no_grad():
 ```
 
 Use `model(x)` during training for displacement divided by ten and untransformed logits. Input scaling happens inside the model. Run `python python/check_impact.py` to check the JavaScript forecasts, choices and input gradients. For the separate Compass visibility comparison use the [standard-library reader](shared_water.py) with the [frozen schedule](../VISIBILITY.md).
+
+## Feeling Free · v81
+
+[Feeling Free](../FEELING-FREE.md) learns to forecast fresh compression and pain on the next stroke. A private readout adjusts the compression estimate. In a training loop, keep a separate delta per fish and update it only for the move the animal actually made.
+
+```python
+import gzip
+import json
+from pathlib import Path
+import torch
+from colony_physics import release
+
+params = json.loads(Path("release-weights.js").read_text().splitlines()[1].split("=", 1)[1])
+model = release.load(params)
+with gzip.open("release-v81.json.gz") as stream:
+    e = json.load(stream)["test"][0]["events"][0]
+x = torch.tensor([e["x"] + command for command in e["cmd"]])
+delta = x.new_zeros(25)
+with torch.no_grad():
+    risks, features = model.predict(x, delta)
+    # The original swimmer executed command 0 in this recording.
+    delta = release.learn(delta, features[0], risks[0, 0], e["y"][0][0])
+```
+
+For batched animals with eight options use inputs of shape [fish, 8, 44] and pass `delta[:, None, :]` to predict. For the pooled control load `release-pooled.js` and apply `release.pool(x)`. Run `python python/check_release.py` to compare both forecasts and the sequence of personal decisions against JavaScript.

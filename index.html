@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Before Impact</title>
+<title>Colony · Feeling Free</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=80">
+<link rel="stylesheet" href="language.css?v=81">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>80 &nbsp; / &nbsp; Before Impact</small><h1>Can a fish see<br><em>a crash coming?</em></h1><button class="listen21 impactLink80">Try six moves →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>81 &nbsp; / &nbsp; Feeling Free</small><h1>Can a fish feel<br><em>its way free?</em></h1><button class="listen21 skinLink81">Try the touch test →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 80</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 81</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="skin81">Feeling free</button>
 <button data-page="impact80">Before impact</button>
 <button data-page="field79">Field school</button>
 <button data-page="fork78">Tide school</button>
@@ -447,6 +448,28 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="skin81" hidden>
+<div class="controls58"><h3>Feeling free</h3><button class="primary" id="setup81">Release swimmers →</button></div>
+<p>A fish feels pressure on its skin. Can it find a move that frees it on the next stroke?</p>
+<div class="controls58"><label>Swimmer <select id="case81"></select></label><button id="erase81" aria-pressed="false">Erase lessons</button></div>
+<div id="scene81">
+<svg id="body81" viewBox="0 0 540 164" role="img"></svg>
+<div id="feel81"></div>
+<div id="moves81" role="group" aria-label="Predicted chance of another squeeze by move"></div>
+<p id="chosen81" aria-live="polite"></p>
+</div>
+<div class="controls58"><button class="primary" id="reveal81" aria-pressed="false">Try one stroke</button><button id="select81">Fish’s choice</button></div>
+<p id="answer81" aria-live="polite"></p>
+<details><summary>How to read the skin</summary>
+<p>The two views show the same swimmer. Fourteen sites feel contact. Brighter amber marks stronger signals. The percentages predict fresh compression during a stroke. The fish also weighs the chance of pain and a small cost for changing its mind.</p>
+<p>Erase lessons to remove only the changes this fish learned from its own touches. The body, its current signals and its school training stay the same. We selected four examples where experience helped and one where it hurt. Every move was tried in a separate copy.</p></details>
+<h3>How long did learning help?</h3>
+<p>Across 7,865 decisions, the school model chose moves that led to 687 fresh squeezes. With personal learning that fell to 616. Most of the benefit came during closely spaced touches. After gaps of 20 strokes or more, we found no clear benefit.</p>
+<h3>What happened in open water?</h3>
+<p>Across 12 new seas, repeated reef contacts fell from 17.86 to 13.57 per 1,000 swimming strokes. The fixed model reached 13.50. Personal lessons improved the forecasts, but added no clear reduction in contact. Survival remained uncertain.</p>
+<h3>In your sea</h3><p id="live81"></p>
+<p><a href="https://github.com/ssullivan/colony/blob/main/FEELING-FREE.md">Methods ↗</a> · <a href="release-memory.json">Memory tests ↗</a> · <a href="release-v81.json.gz">Training and test data ↗</a></p>
 </div>
 <div id="impact80" hidden>
 <div class="controls58"><h3>Before impact</h3><button class="primary" id="setup80">Release graduates →</button></div>
@@ -2682,7 +2705,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option id="impactOption80" value="impact">Before impact · Six moves</option><option id="fieldOption79" value="fieldFixed">Field school · Graduate</option><option id="fieldLearn79" value="field">Field school · Personal learning</option><option value="school">Tidal water · Graduate</option><option value="novice">Tidal water · No practice</option><option value="slowSchool">Tidal water · Slow practice</option><option value="level">Tidal water · Ignore trends</option><option value="scout">Learn when to look</option><option value="inspect">Always look at uncertain forks</option><option value="roam">Map while swimming</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
+<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option id="skinOption81" value="skin">Feeling free · Personal learning</option><option id="skinFixed81" value="skinFixed">Feeling free · Fixed</option><option id="impactOption80" value="impact">Before impact · Six moves</option><option id="fieldOption79" value="fieldFixed">Field school · Graduate</option><option id="fieldLearn79" value="field">Field school · Personal learning</option><option value="school">Tidal water · Graduate</option><option value="novice">Tidal water · No practice</option><option value="slowSchool">Tidal water · Slow practice</option><option value="level">Tidal water · Ignore trends</option><option value="scout">Learn when to look</option><option value="inspect">Always look at uncertain forks</option><option value="roam">Map while swimming</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="split" selected>Separate body and current</option><option value="learn">Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
@@ -2760,8 +2783,8 @@
 <script src="field-weights.js?v=79"></script>
 <script src="field-brain.js?v=79"></script>
 <script src="visibility.js?v=79"></script>
-<script src="wayfinding.js?v=80"></script>
-<script src="imagination.js?v=80"></script>
+<script src="wayfinding.js?v=81"></script>
+<script src="imagination.js?v=81"></script>
 <script src="orchards.js?v=67"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
@@ -2815,7 +2838,7 @@
 <script src="grazing.js?v=74"></script>
 <script src="hydro.js?v=74"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=80"></script>
+<script src="pond.js?v=81"></script>
 <script src="passage.js?v=80"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2906,9 +2929,13 @@
 <script src="field-ui.js?v=79"></script>
 <script src="impact.js?v=80"></script>
 <script src="impact-weights.js?v=80"></script>
-<script src="impact-brain.js?v=80"></script>
+<script src="impact-brain.js?v=81"></script>
 <script src="impact-examples.js?v=80"></script>
 <script src="impact-ui.js?v=80"></script>
-<script src="language-ui.js?v=80"></script>
-<script src="app.js?v=80"></script>
+<script src="release-weights.js?v=81"></script>
+<script src="release-touch.js?v=81"></script>
+<script src="release-examples.js?v=81"></script>
+<script src="release-ui.js?v=81"></script>
+<script src="language-ui.js?v=81"></script>
+<script src="app.js?v=81"></script>
 </html>

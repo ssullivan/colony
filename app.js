@@ -572,8 +572,8 @@ for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70'
 function options38(){
  $('fieldOption79').disabled=$('fieldLearn79').disabled=$('physics64').value!=='water'
  if($('fieldOption79').disabled&&$('travel75').value.startsWith('field'))$('travel75').value='off'
- $('impactOption80').disabled=$('fieldOption79').disabled||!$('feel70').checked||$('eyes67').value==='off'
- if($('impactOption80').disabled&&$('travel75').value==='impact')$('travel75').value='off'
+ $('skinOption81').disabled=$('skinFixed81').disabled=$('impactOption80').disabled=$('fieldOption79').disabled||!$('feel70').checked||$('eyes67').value==='off'
+ if($('impactOption80').disabled&&['impact','skin','skinFixed'].includes($('travel75').value))$('travel75').value='off'
  $('forkOption76').hidden=!$('land70').checked
  $('filmConfig71').hidden=$('webRule54').value==='draw'||!$('land70').checked||!$('feel70').checked||$('physics64').value==='off'
  $('filmHelp71').hidden=!$('filmConfig71').hidden
@@ -604,7 +604,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
- $('travel75').value=p.impact?.mode??p.imagination?.travel?.mode??'off'
+ $('travel75').value=p.release?.mode??p.impact?.mode??p.imagination?.travel?.mode??'off'
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('size65').value=strait?.basins.length===3?'3':'5'
  $('graze71').value=p.film?.mode??'off'

@@ -2,16 +2,22 @@
 const ImpactBrain=(()=>{
  const weights=typeof module==='undefined'?ImpactWeights:require('./impact-weights')
  const sigmoid=x=>1/(1+Math.exp(-x))
- function predict(x,command){
-  let v=x.concat(command).map((q,i)=>(q-weights.center[i])/weights.scale[i])
+ function forward(params,x,command){
+  let hidden
+  let v=x.concat(command).map((q,i)=>(q-params.center[i])/params.scale[i])
   for(const k of [0,2,4]){
-   const matrix=weights['layers.'+k+'.weight'],bias=weights['layers.'+k+'.bias']
+   if(k===4)hidden=v
+   const matrix=params['layers.'+k+'.weight'],bias=params['layers.'+k+'.bias']
    v=matrix.map((row,i)=>{
     let y=bias[i]
     for(let j=0;j<row.length;j++)y+=v[j]*row[j]
     return k===4?y:y*sigmoid(y)
    })
   }
+  return {hidden,logits:v}
+ }
+ function predict(x,command){
+  const {logits:v}=forward(weights,x,command)
   return [10*v[0],10*v[1],10*v[2],sigmoid(v[3]),sigmoid(v[4])]
  }
  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
@@ -27,6 +33,6 @@ const ImpactBrain=(()=>{
   const predicted=cmd.map(q=>predict(x,q))
   return {predicted,pick:choose(predicted)}
  }
- return {predict,distance,cost,choose,compare}
+ return {forward,predict,distance,cost,choose,compare}
 })()
 if(typeof module!=='undefined')module.exports=ImpactBrain

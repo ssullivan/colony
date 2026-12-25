@@ -1214,3 +1214,21 @@
  #risks80 strong{font-size:19px}
  #scene80{padding:7px}
 }
+#scene81{background:radial-gradient(ellipse at 50% 18%,#143e48,#081d2c 80%);border:1px solid #48768080;color:#c6e4ea;border-radius:15px;margin:10px 0;padding:10px}
+#body81{display:block;width:100%;max-width:560px;margin:auto}
+#feel81,#scene81 #chosen81{text-align:center;font:15px/1.3 Arial;color:#ffe6af;margin:6px 0 12px}
+#scene81 #chosen81{margin:10px 0 0;color:#c3e4e7}
+#moves81{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#languageLab #moves81 button{padding:7px 0;font:13px/1.4 Arial;color:#b7d8df;background:#102c39;border:1px solid #365362;border-radius:10px}
+#moves81 strong{display:block;font:22px/1.1 Georgia;font-variant-numeric:tabular-nums}
+#languageLab #moves81 button:is(:hover,[aria-pressed=true]){color:#edfffc;background:#20504e;border-color:#8ef0cf}
+#languageLab #moves81 button[aria-pressed=true]{box-shadow:inset 0 -3px #8ef0cf}
+#languageLab #skin81 button.primary:hover{background:#edfff1;color:#084037}
+#skin81 label,#case81{max-width:100%}
+@media(max-width:720px){
+ #moves81{grid-template-columns:repeat(4,1fr);gap:4px}
+ #languageLab #skin81 :is(button,select){padding:8px;font-size:13px}
+ #moves81 strong{font-size:19px}
+ #scene81{padding:7px}
+}
+@media(max-width:365px){#languageLab #moves81 button{font-size:11px}}

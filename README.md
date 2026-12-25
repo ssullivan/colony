@@ -1,4 +1,4 @@
-# Colony · Before Impact
+# Colony · Feeling Free
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Feeling Free · v81
+
+[Try the touch test](https://ssullivan.github.io/colony/#feeling-free). See what presses against a fish’s skin, erase its private lessons and try each of eight moves in a copy. **Release swimmers** adds a trained touch model to the Combined brain alongside the five-stroke planner. Each grazer can adjust its own predictions after a stroke. Route planning also offers a fixed twin.
+
+In 12 new seas the rate of repeated reef contacts fell about 24% compared with v80. The fixed twin did about as well. Personal learning improved forecasts during repeated touches, with no clear advantage after a break or for survival. [Methods](FEELING-FREE.md) · [Matched memory tests](release-memory.json) · [Free swims](release-live.json) · [Training and test data](release-v81.json.gz)
 
 ## Before Impact · v80
 

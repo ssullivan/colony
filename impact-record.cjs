@@ -6,7 +6,7 @@ const wrap=(d,w)=>d-w*Math.round(d/w)
 // Isolate all physics writes, including gas exchange, contact and banking.
 // Each body holds its final commands for five strokes in the same water.
 // No neighbors or new goals intervene in the detached experiment.
-function project(pool,fish,a,command){
+function detached(pool,fish,a,command){
  const c={...fish,body:{...fish.body},rim:structuredClone(fish.rim),bank:fish.bank&&{...fish.bank},
   hydro:{...fish.hydro,flow:fish.hydro.flow.slice(),touch:structuredClone(fish.hydro.touch)},
   pain:structuredClone(fish.pain),warning:null}
@@ -14,6 +14,10 @@ function project(pool,fish,a,command){
   physiology:{...pool.physiology},sea:{...pool.sea,demand:new Float64Array(pool.sea.demand.length)}}
  const action={stride:a.stride}
  I.apply(action,command)
+ return {c,p,action}
+}
+function project(pool,fish,a,command){
+ const {c,p,action}=detached(pool,fish,a,command)
  const u=Math.cos(c.a),v=Math.sin(c.a),path=[]
  for(let k=0;k<I.horizon;k++){
   P.move(c,action,p)
@@ -50,4 +54,4 @@ if(require.main===module){
  fs.writeFileSync(dir+'/'+i+'.json.gz',zlib.gzipSync(raw))
  console.log(r.seed,r.events.length,'approaches, baseline hits',r.events.filter(e=>e.paths[0].at(-1)[3]).length)
 }
-module.exports={seeds,read,trial,project}
+module.exports={seeds,read,trial,project,detached}

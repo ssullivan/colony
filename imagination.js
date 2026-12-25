@@ -14,7 +14,7 @@ const Imagination=(()=>{
  const next=x=>(Math.imul(x,1664525)+1013904223)>>>0
  const blank=()=>[0,0,0]
  function reset(m){
-  delete m.avoid;delete m.journey;delete m.reefMap;delete m.scout;delete m.visibility
+  delete m.skinDelta;delete m.avoid;delete m.journey;delete m.reefMap;delete m.scout;delete m.visibility
   m.weights=Array(540).fill(0)
   m.queue=[];m.active=m.last=null;m.samples=blank();m.tries=blank()
  }

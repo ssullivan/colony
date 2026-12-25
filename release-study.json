@@ -1,0 +1,1150 @@
+[
+ {
+  "seed": "shoal-turn-test-0",
+  "n": 646,
+  "fish": 39,
+  "audit": {
+   "strokes": 52317,
+   "hits": 1090,
+   "repeats": 849,
+   "back": 367,
+   "pain": 320,
+   "nearChange": 9,
+   "byReason": {
+    "feeding": 65,
+    "plan": 62,
+    "ready": 95,
+    "quiet": 25,
+    "withdraw": 24,
+    "air": 360,
+    "rest": 459
+   },
+   "repeatReason": {
+    "feeding": 20,
+    "ready": 93,
+    "plan": 54,
+    "withdraw": 24,
+    "air": 209,
+    "rest": 449
+   },
+   "renewed": 2728
+  },
+  "counts": [
+   434,
+   0,
+   34,
+   2,
+   5,
+   3,
+   85,
+   83
+  ],
+  "changed": 18,
+  "error": {
+   "fixed": 0.11486894051701038,
+   "personal": 0.09695157234119244,
+   "pooled": 0.12392437862111488,
+   "pain": 0.009616057871028913,
+   "pooledPain": 0.008194764388817093
+  },
+  "continue": {
+   "pressure": 101,
+   "pain": 4,
+   "hits": 95
+  },
+  "coast": {
+   "pressure": 123,
+   "pain": 0,
+   "hits": 110
+  },
+  "reverse": {
+   "pressure": 73,
+   "pain": 0,
+   "hits": 60
+  },
+  "fixed": {
+   "pressure": 8,
+   "pain": 0,
+   "hits": 8
+  },
+  "personal": {
+   "pressure": 5,
+   "pain": 0,
+   "hits": 5
+  },
+  "pooled": {
+   "pressure": 33,
+   "pain": 1,
+   "hits": 32
+  },
+  "opposite": {
+   "pressure": 105,
+   "pain": 17,
+   "hits": 97
+  },
+  "coastSame": {
+   "pressure": 88,
+   "pain": 0,
+   "hits": 80
+  },
+  "oracle": {
+   "pressure": 0,
+   "pain": 0,
+   "hits": 0
+  }
+ },
+ {
+  "seed": "shoal-turn-test-1",
+  "n": 917,
+  "fish": 49,
+  "audit": {
+   "strokes": 53203,
+   "hits": 1169,
+   "repeats": 937,
+   "back": 561,
+   "pain": 311,
+   "nearChange": 12,
+   "byReason": {
+    "feeding": 61,
+    "plan": 41,
+    "air": 554,
+    "ready": 155,
+    "quiet": 12,
+    "withdraw": 6,
+    "rest": 320,
+    "danger": 20
+   },
+   "repeatReason": {
+    "plan": 34,
+    "air": 387,
+    "feeding": 25,
+    "ready": 152,
+    "withdraw": 6,
+    "rest": 315,
+    "danger": 18
+   },
+   "renewed": 3221
+  },
+  "counts": [
+   367,
+   0,
+   21,
+   12,
+   31,
+   2,
+   90,
+   394
+  ],
+  "changed": 20,
+  "error": {
+   "fixed": 0.04717090790584977,
+   "personal": 0.04174790226363546,
+   "pooled": 0.08374924721778416,
+   "pain": 0.007549260440148225,
+   "pooledPain": 0.00687058608055148
+  },
+  "continue": {
+   "pressure": 532,
+   "pain": 5,
+   "hits": 155
+  },
+  "coast": {
+   "pressure": 562,
+   "pain": 0,
+   "hits": 172
+  },
+  "reverse": {
+   "pressure": 528,
+   "pain": 12,
+   "hits": 138
+  },
+  "fixed": {
+   "pressure": 69,
+   "pain": 0,
+   "hits": 64
+  },
+  "personal": {
+   "pressure": 62,
+   "pain": 0,
+   "hits": 57
+  },
+  "pooled": {
+   "pressure": 97,
+   "pain": 6,
+   "hits": 89
+  },
+  "opposite": {
+   "pressure": 553,
+   "pain": 25,
+   "hits": 173
+  },
+  "coastSame": {
+   "pressure": 531,
+   "pain": 0,
+   "hits": 152
+  },
+  "oracle": {
+   "pressure": 52,
+   "pain": 0,
+   "hits": 49
+  }
+ },
+ {
+  "seed": "shoal-turn-test-2",
+  "n": 641,
+  "fish": 51,
+  "audit": {
+   "strokes": 53328,
+   "hits": 711,
+   "repeats": 531,
+   "back": 340,
+   "pain": 202,
+   "nearChange": 40,
+   "byReason": {
+    "feeding": 40,
+    "ready": 118,
+    "plan": 53,
+    "withdraw": 9,
+    "air": 327,
+    "quiet": 11,
+    "rest": 153
+   },
+   "repeatReason": {
+    "ready": 109,
+    "plan": 46,
+    "feeding": 3,
+    "withdraw": 9,
+    "air": 218,
+    "rest": 146
+   },
+   "renewed": 2001
+  },
+  "counts": [
+   327,
+   0,
+   82,
+   8,
+   7,
+   3,
+   27,
+   187
+  ],
+  "changed": 39,
+  "error": {
+   "fixed": 0.07337858484604602,
+   "personal": 0.06288466093011363,
+   "pooled": 0.12369075519742982,
+   "pain": 0.009255239154075884,
+   "pooledPain": 0.010626026139861194
+  },
+  "continue": {
+   "pressure": 251,
+   "pain": 1,
+   "hits": 118
+  },
+  "coast": {
+   "pressure": 320,
+   "pain": 1,
+   "hits": 172
+  },
+  "reverse": {
+   "pressure": 194,
+   "pain": 10,
+   "hits": 45
+  },
+  "fixed": {
+   "pressure": 38,
+   "pain": 1,
+   "hits": 30
+  },
+  "personal": {
+   "pressure": 30,
+   "pain": 1,
+   "hits": 22
+  },
+  "pooled": {
+   "pressure": 99,
+   "pain": 1,
+   "hits": 97
+  },
+  "opposite": {
+   "pressure": 304,
+   "pain": 15,
+   "hits": 162
+  },
+  "coastSame": {
+   "pressure": 280,
+   "pain": 1,
+   "hits": 139
+  },
+  "oracle": {
+   "pressure": 8,
+   "pain": 1,
+   "hits": 7
+  }
+ },
+ {
+  "seed": "shoal-turn-test-3",
+  "n": 464,
+  "fish": 43,
+  "audit": {
+   "strokes": 50058,
+   "hits": 1089,
+   "repeats": 815,
+   "back": 434,
+   "pain": 347,
+   "nearChange": 45,
+   "byReason": {
+    "feeding": 97,
+    "air": 434,
+    "withdraw": 8,
+    "ready": 110,
+    "plan": 61,
+    "quiet": 7,
+    "rest": 332,
+    "danger": 40
+   },
+   "repeatReason": {
+    "withdraw": 7,
+    "ready": 108,
+    "feeding": 3,
+    "plan": 44,
+    "air": 295,
+    "rest": 323,
+    "danger": 35
+   },
+   "renewed": 1874
+  },
+  "counts": [
+   344,
+   0,
+   32,
+   16,
+   3,
+   4,
+   46,
+   19
+  ],
+  "changed": 33,
+  "error": {
+   "fixed": 0.09644052907807488,
+   "personal": 0.08814662650001266,
+   "pooled": 0.15649873764870206,
+   "pain": 0.018642169738607963,
+   "pooledPain": 0.019657821714188537
+  },
+  "continue": {
+   "pressure": 120,
+   "pain": 5,
+   "hits": 110
+  },
+  "coast": {
+   "pressure": 163,
+   "pain": 0,
+   "hits": 147
+  },
+  "reverse": {
+   "pressure": 75,
+   "pain": 7,
+   "hits": 59
+  },
+  "fixed": {
+   "pressure": 66,
+   "pain": 0,
+   "hits": 56
+  },
+  "personal": {
+   "pressure": 46,
+   "pain": 0,
+   "hits": 36
+  },
+  "pooled": {
+   "pressure": 82,
+   "pain": 0,
+   "hits": 72
+  },
+  "opposite": {
+   "pressure": 137,
+   "pain": 24,
+   "hits": 125
+  },
+  "coastSame": {
+   "pressure": 116,
+   "pain": 0,
+   "hits": 104
+  },
+  "oracle": {
+   "pressure": 22,
+   "pain": 0,
+   "hits": 20
+  }
+ },
+ {
+  "seed": "shoal-turn-test-4",
+  "n": 368,
+  "fish": 41,
+  "audit": {
+   "strokes": 50719,
+   "hits": 1016,
+   "repeats": 790,
+   "back": 380,
+   "pain": 196,
+   "nearChange": 8,
+   "byReason": {
+    "feeding": 30,
+    "ready": 86,
+    "plan": 59,
+    "air": 431,
+    "quiet": 7,
+    "withdraw": 11,
+    "rest": 380,
+    "danger": 12
+   },
+   "repeatReason": {
+    "plan": 45,
+    "air": 271,
+    "feeding": 4,
+    "ready": 83,
+    "withdraw": 6,
+    "rest": 372,
+    "danger": 9
+   },
+   "renewed": 2415
+  },
+  "counts": [
+   154,
+   0,
+   6,
+   0,
+   0,
+   1,
+   85,
+   122
+  ],
+  "changed": 4,
+  "error": {
+   "fixed": 0.05270233972069954,
+   "personal": 0.05112659545247928,
+   "pooled": 0.10908133721921436,
+   "pain": 0.017296385452081002,
+   "pooledPain": 0.014604015687159416
+  },
+  "continue": {
+   "pressure": 197,
+   "pain": 2,
+   "hits": 86
+  },
+  "coast": {
+   "pressure": 231,
+   "pain": 0,
+   "hits": 97
+  },
+  "reverse": {
+   "pressure": 199,
+   "pain": 1,
+   "hits": 65
+  },
+  "fixed": {
+   "pressure": 32,
+   "pain": 0,
+   "hits": 0
+  },
+  "personal": {
+   "pressure": 30,
+   "pain": 0,
+   "hits": 0
+  },
+  "pooled": {
+   "pressure": 49,
+   "pain": 1,
+   "hits": 17
+  },
+  "opposite": {
+   "pressure": 213,
+   "pain": 15,
+   "hits": 95
+  },
+  "coastSame": {
+   "pressure": 194,
+   "pain": 0,
+   "hits": 76
+  },
+  "oracle": {
+   "pressure": 28,
+   "pain": 0,
+   "hits": 0
+  }
+ },
+ {
+  "seed": "shoal-turn-test-5",
+  "n": 999,
+  "fish": 52,
+  "audit": {
+   "strokes": 51245,
+   "hits": 1153,
+   "repeats": 982,
+   "back": 490,
+   "pain": 239,
+   "nearChange": 181,
+   "byReason": {
+    "ready": 231,
+    "quiet": 19,
+    "feeding": 60,
+    "air": 349,
+    "plan": 177,
+    "withdraw": 6,
+    "rest": 291,
+    "danger": 20
+   },
+   "repeatReason": {
+    "ready": 223,
+    "plan": 161,
+    "air": 281,
+    "withdraw": 6,
+    "feeding": 9,
+    "rest": 285,
+    "danger": 17
+   },
+   "renewed": 2451
+  },
+  "counts": [
+   475,
+   0,
+   100,
+   42,
+   8,
+   14,
+   95,
+   265
+  ],
+  "changed": 40,
+  "error": {
+   "fixed": 0.0824140512642084,
+   "personal": 0.06572090875624105,
+   "pooled": 0.13929948392409405,
+   "pain": 0.010921633511135523,
+   "pooledPain": 0.008859362933139363
+  },
+  "continue": {
+   "pressure": 466,
+   "pain": 7,
+   "hits": 231
+  },
+  "coast": {
+   "pressure": 552,
+   "pain": 1,
+   "hits": 308
+  },
+  "reverse": {
+   "pressure": 410,
+   "pain": 27,
+   "hits": 166
+  },
+  "fixed": {
+   "pressure": 110,
+   "pain": 1,
+   "hits": 109
+  },
+  "personal": {
+   "pressure": 102,
+   "pain": 1,
+   "hits": 101
+  },
+  "pooled": {
+   "pressure": 190,
+   "pain": 1,
+   "hits": 182
+  },
+  "opposite": {
+   "pressure": 486,
+   "pain": 24,
+   "hits": 246
+  },
+  "coastSame": {
+   "pressure": 487,
+   "pain": 2,
+   "hits": 247
+  },
+  "oracle": {
+   "pressure": 71,
+   "pain": 0,
+   "hits": 71
+  }
+ },
+ {
+  "seed": "shoal-turn-test-6",
+  "n": 393,
+  "fish": 43,
+  "audit": {
+   "strokes": 51880,
+   "hits": 929,
+   "repeats": 673,
+   "back": 411,
+   "pain": 464,
+   "nearChange": 28,
+   "byReason": {
+    "ready": 65,
+    "feeding": 56,
+    "plan": 46,
+    "air": 522,
+    "quiet": 8,
+    "rest": 209,
+    "danger": 18,
+    "withdraw": 5
+   },
+   "repeatReason": {
+    "ready": 62,
+    "plan": 42,
+    "air": 340,
+    "feeding": 9,
+    "rest": 198,
+    "danger": 17,
+    "withdraw": 5
+   },
+   "renewed": 2553
+  },
+  "counts": [
+   272,
+   0,
+   26,
+   14,
+   12,
+   0,
+   49,
+   20
+  ],
+  "changed": 14,
+  "error": {
+   "fixed": 0.09752347759553005,
+   "personal": 0.09226206586258766,
+   "pooled": 0.13991374416954155,
+   "pain": 0.01638338663360079,
+   "pooledPain": 0.015745349852269226
+  },
+  "continue": {
+   "pressure": 70,
+   "pain": 1,
+   "hits": 65
+  },
+  "coast": {
+   "pressure": 106,
+   "pain": 1,
+   "hits": 84
+  },
+  "reverse": {
+   "pressure": 64,
+   "pain": 8,
+   "hits": 41
+  },
+  "fixed": {
+   "pressure": 23,
+   "pain": 1,
+   "hits": 22
+  },
+  "personal": {
+   "pressure": 19,
+   "pain": 1,
+   "hits": 18
+  },
+  "pooled": {
+   "pressure": 38,
+   "pain": 1,
+   "hits": 36
+  },
+  "opposite": {
+   "pressure": 100,
+   "pain": 17,
+   "hits": 90
+  },
+  "coastSame": {
+   "pressure": 68,
+   "pain": 1,
+   "hits": 58
+  },
+  "oracle": {
+   "pressure": 4,
+   "pain": 1,
+   "hits": 4
+  }
+ },
+ {
+  "seed": "shoal-turn-test-7",
+  "n": 861,
+  "fish": 47,
+  "audit": {
+   "strokes": 52953,
+   "hits": 1379,
+   "repeats": 1061,
+   "back": 573,
+   "pain": 254,
+   "nearChange": 31,
+   "byReason": {
+    "feeding": 120,
+    "air": 626,
+    "plan": 67,
+    "ready": 82,
+    "withdraw": 10,
+    "quiet": 22,
+    "rest": 445,
+    "danger": 7
+   },
+   "repeatReason": {
+    "feeding": 40,
+    "air": 440,
+    "plan": 56,
+    "ready": 81,
+    "withdraw": 9,
+    "rest": 429,
+    "danger": 6
+   },
+   "renewed": 3302
+  },
+  "counts": [
+   333,
+   0,
+   13,
+   13,
+   8,
+   2,
+   67,
+   425
+  ],
+  "changed": 13,
+  "error": {
+   "fixed": 0.10810703887299335,
+   "personal": 0.10640029977482092,
+   "pooled": 0.1328207690480221,
+   "pain": 0.011019928419923053,
+   "pooledPain": 0.007860028955294246
+  },
+  "continue": {
+   "pressure": 482,
+   "pain": 5,
+   "hits": 82
+  },
+  "coast": {
+   "pressure": 416,
+   "pain": 0,
+   "hits": 87
+  },
+  "reverse": {
+   "pressure": 368,
+   "pain": 12,
+   "hits": 63
+  },
+  "fixed": {
+   "pressure": 20,
+   "pain": 0,
+   "hits": 19
+  },
+  "personal": {
+   "pressure": 14,
+   "pain": 0,
+   "hits": 13
+  },
+  "pooled": {
+   "pressure": 41,
+   "pain": 0,
+   "hits": 37
+  },
+  "opposite": {
+   "pressure": 506,
+   "pain": 17,
+   "hits": 94
+  },
+  "coastSame": {
+   "pressure": 369,
+   "pain": 0,
+   "hits": 52
+  },
+  "oracle": {
+   "pressure": 0,
+   "pain": 0,
+   "hits": 0
+  }
+ },
+ {
+  "seed": "shoal-turn-test-8",
+  "n": 412,
+  "fish": 45,
+  "audit": {
+   "strokes": 51212,
+   "hits": 1110,
+   "repeats": 867,
+   "back": 583,
+   "pain": 292,
+   "nearChange": 19,
+   "byReason": {
+    "feeding": 78,
+    "ready": 77,
+    "quiet": 12,
+    "plan": 21,
+    "air": 688,
+    "danger": 2,
+    "withdraw": 8,
+    "rest": 224
+   },
+   "repeatReason": {
+    "ready": 68,
+    "plan": 14,
+    "air": 547,
+    "danger": 1,
+    "withdraw": 6,
+    "rest": 218,
+    "feeding": 13
+   },
+   "renewed": 2195
+  },
+  "counts": [
+   268,
+   0,
+   29,
+   4,
+   0,
+   4,
+   69,
+   38
+  ],
+  "changed": 12,
+  "error": {
+   "fixed": 0.10080150457672869,
+   "personal": 0.09624943895249465,
+   "pooled": 0.15955485511157474,
+   "pain": 0.02271101855648068,
+   "pooledPain": 0.023640618962910805
+  },
+  "continue": {
+   "pressure": 87,
+   "pain": 3,
+   "hits": 77
+  },
+  "coast": {
+   "pressure": 102,
+   "pain": 0,
+   "hits": 81
+  },
+  "reverse": {
+   "pressure": 48,
+   "pain": 2,
+   "hits": 26
+  },
+  "fixed": {
+   "pressure": 11,
+   "pain": 0,
+   "hits": 11
+  },
+  "personal": {
+   "pressure": 11,
+   "pain": 0,
+   "hits": 11
+  },
+  "pooled": {
+   "pressure": 46,
+   "pain": 0,
+   "hits": 46
+  },
+  "opposite": {
+   "pressure": 117,
+   "pain": 8,
+   "hits": 103
+  },
+  "coastSame": {
+   "pressure": 69,
+   "pain": 0,
+   "hits": 55
+  },
+  "oracle": {
+   "pressure": 2,
+   "pain": 0,
+   "hits": 2
+  }
+ },
+ {
+  "seed": "shoal-turn-test-9",
+  "n": 655,
+  "fish": 41,
+  "audit": {
+   "strokes": 51322,
+   "hits": 1636,
+   "repeats": 1308,
+   "back": 793,
+   "pain": 372,
+   "nearChange": 17,
+   "byReason": {
+    "feeding": 111,
+    "ready": 200,
+    "plan": 45,
+    "air": 783,
+    "quiet": 16,
+    "withdraw": 14,
+    "rest": 462,
+    "danger": 5
+   },
+   "repeatReason": {
+    "ready": 192,
+    "plan": 39,
+    "air": 592,
+    "withdraw": 12,
+    "feeding": 14,
+    "rest": 455,
+    "danger": 4
+   },
+   "renewed": 2706
+  },
+  "counts": [
+   359,
+   0,
+   39,
+   28,
+   4,
+   19,
+   109,
+   97
+  ],
+  "changed": 21,
+  "error": {
+   "fixed": 0.10499170739094806,
+   "personal": 0.1010127837677099,
+   "pooled": 0.1716989241595521,
+   "pain": 0.025834575598967024,
+   "pooledPain": 0.020722886402445132
+  },
+  "continue": {
+   "pressure": 264,
+   "pain": 40,
+   "hits": 200
+  },
+  "coast": {
+   "pressure": 334,
+   "pain": 1,
+   "hits": 253
+  },
+  "reverse": {
+   "pressure": 228,
+   "pain": 40,
+   "hits": 149
+  },
+  "fixed": {
+   "pressure": 72,
+   "pain": 5,
+   "hits": 61
+  },
+  "personal": {
+   "pressure": 72,
+   "pain": 5,
+   "hits": 61
+  },
+  "pooled": {
+   "pressure": 120,
+   "pain": 6,
+   "hits": 111
+  },
+  "opposite": {
+   "pressure": 309,
+   "pain": 33,
+   "hits": 242
+  },
+  "coastSame": {
+   "pressure": 260,
+   "pain": 3,
+   "hits": 194
+  },
+  "oracle": {
+   "pressure": 37,
+   "pain": 0,
+   "hits": 33
+  }
+ },
+ {
+  "seed": "shoal-turn-test-10",
+  "n": 917,
+  "fish": 56,
+  "audit": {
+   "strokes": 52853,
+   "hits": 1029,
+   "repeats": 751,
+   "back": 440,
+   "pain": 279,
+   "nearChange": 50,
+   "byReason": {
+    "feeding": 111,
+    "ready": 213,
+    "plan": 115,
+    "air": 262,
+    "quiet": 31,
+    "withdraw": 13,
+    "rest": 262,
+    "danger": 22
+   },
+   "repeatReason": {
+    "ready": 204,
+    "plan": 72,
+    "air": 161,
+    "withdraw": 10,
+    "feeding": 31,
+    "rest": 254,
+    "danger": 19
+   },
+   "renewed": 2376
+  },
+  "counts": [
+   581,
+   0,
+   49,
+   37,
+   6,
+   21,
+   115,
+   108
+  ],
+  "changed": 25,
+  "error": {
+   "fixed": 0.10570667485797437,
+   "personal": 0.09909820829278303,
+   "pooled": 0.1455316779229077,
+   "pain": 0.018029862612546195,
+   "pooledPain": 0.01598876768481644
+  },
+  "continue": {
+   "pressure": 336,
+   "pain": 8,
+   "hits": 213
+  },
+  "coast": {
+   "pressure": 431,
+   "pain": 3,
+   "hits": 293
+  },
+  "reverse": {
+   "pressure": 303,
+   "pain": 14,
+   "hits": 164
+  },
+  "fixed": {
+   "pressure": 130,
+   "pain": 3,
+   "hits": 65
+  },
+  "personal": {
+   "pressure": 125,
+   "pain": 3,
+   "hits": 60
+  },
+  "pooled": {
+   "pressure": 159,
+   "pain": 3,
+   "hits": 141
+  },
+  "opposite": {
+   "pressure": 375,
+   "pain": 45,
+   "hits": 241
+  },
+  "coastSame": {
+   "pressure": 352,
+   "pain": 3,
+   "hits": 218
+  },
+  "oracle": {
+   "pressure": 36,
+   "pain": 1,
+   "hits": 36
+  }
+ },
+ {
+  "seed": "shoal-turn-test-11",
+  "n": 592,
+  "fish": 52,
+  "audit": {
+   "strokes": 52820,
+   "hits": 1760,
+   "repeats": 1452,
+   "back": 681,
+   "pain": 408,
+   "nearChange": 40,
+   "byReason": {
+    "ready": 181,
+    "plan": 102,
+    "air": 678,
+    "feeding": 66,
+    "withdraw": 12,
+    "quiet": 14,
+    "rest": 702,
+    "danger": 5
+   },
+   "repeatReason": {
+    "air": 467,
+    "ready": 176,
+    "withdraw": 10,
+    "plan": 87,
+    "feeding": 21,
+    "rest": 687,
+    "danger": 4
+   },
+   "renewed": 3703
+  },
+  "counts": [
+   342,
+   0,
+   36,
+   38,
+   16,
+   5,
+   87,
+   68
+  ],
+  "changed": 19,
+  "error": {
+   "fixed": 0.10805841918981185,
+   "personal": 0.10273981344977144,
+   "pooled": 0.15342835446596206,
+   "pain": 0.00994774514170688,
+   "pooledPain": 0.013341921925013295
+  },
+  "continue": {
+   "pressure": 287,
+   "pain": 1,
+   "hits": 181
+  },
+  "coast": {
+   "pressure": 352,
+   "pain": 0,
+   "hits": 229
+  },
+  "reverse": {
+   "pressure": 270,
+   "pain": 6,
+   "hits": 147
+  },
+  "fixed": {
+   "pressure": 108,
+   "pain": 0,
+   "hits": 47
+  },
+  "personal": {
+   "pressure": 100,
+   "pain": 0,
+   "hits": 39
+  },
+  "pooled": {
+   "pressure": 148,
+   "pain": 1,
+   "hits": 87
+  },
+  "opposite": {
+   "pressure": 298,
+   "pain": 28,
+   "hits": 188
+  },
+  "coastSame": {
+   "pressure": 294,
+   "pain": 0,
+   "hits": 184
+  },
+  "oracle": {
+   "pressure": 42,
+   "pain": 0,
+   "hits": 20
+  }
+ }
+]
