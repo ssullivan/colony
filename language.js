@@ -55,7 +55,7 @@ const Language=(()=>{
   if(age>e.duration||d>=150||reef.blocked(c,dx,dy,horizontal,dz,sys))return 0
   return e.power*(1-d/150)**2
  }
- function receive(p,c,inputs,listener){
+ function receive(p,c,inputs,listener,listen){
   const attended=listener?zeros(6):null
   const l=p.language,v=c.voice
   const raw=zeros(12),direction=zeros(6)
@@ -72,6 +72,7 @@ const Language=(()=>{
     const dx=wrap(e.x-c.x,lakeWidth),dy=wrap(e.y-c.y,720),dz=e.z-c.z
     const distance=Math.max(1,Math.sqrt(dx*dx+dy*dy+dz*dz))
     if(p.sea&&e.kind==='light')level*=sea.clarity(p,c,dx,dy,dz,distance)
+    if(listen)listen(e,level)
     raw[6+j+e.band]+=level
     let gain=1
     if(listener&&level>=social.minimum){

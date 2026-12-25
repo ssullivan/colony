@@ -40,7 +40,7 @@ Food is the sum of signed values at swallowing. This includes pending digestion 
 
 Wide gained 2.92 survival points over Original (95% interval −3.37 to +9.22) and 0.021 adult children per founder (−0.016 to +0.057). Against Simple, the differences were +1.17 points (−2.70 to +5.04) and −0.012 adult children (−0.059 to +0.035). This leaves an evolutionary advantage unresolved. Guide also failed to establish a benefit over False guide. Directing effort toward anchored food can sacrifice other feeding opportunities.
 
-Across all 108 runs only ten attacks began under canopy cover, with five captures. These environments tested foraging much more often than ambush avoidance. Each direct birth changed 16 of 3,072 inherited connections. Three extra projection banks are regenerated from the wiring, so 16 changes can affect many expanded cells. These short runs measure mutation and first-generation reproduction. They cannot establish selection over generations.
+Across all 108 runs only ten contacts occurred while hunters were flagged as covered, with five captures. These environments tested foraging much more often than ambush avoidance. Each direct birth changed 16 of 3,072 inherited connections. Three extra projection banks are regenerated from the wiring, so 16 changes can affect many expanded cells. These short runs measure mutation and first-generation reproduction. They cannot establish selection over generations.
 
 ### Did predictions improve?
 

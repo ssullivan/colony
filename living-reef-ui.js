@@ -52,7 +52,7 @@ const LivingReefView=(()=>{
     stock[j]+' food particles held here · '+b.meals+' meals taken here since planting.'
   }
   select(id)
-  $('counts86').textContent=r.deliveries+' particles caught by beds · '+r.meals+' meals eaten · '+r.watch+' hunter ticks in cover · '+r.strikes+' ambush attempts · '+r.kills+' captures'
+  $('counts86').textContent=r.deliveries+' particles caught by beds · '+r.meals+' meals eaten · '+r.watch+' hunter ticks in cover · '+r.strikes+' contacts from cover · '+r.kills+' captures'
   if(!q.predation)$('counts86').textContent+=' · Predators are off'
  }
  function start(){

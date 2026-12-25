@@ -3,9 +3,10 @@ const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
 const names=['Speed','Sight','Agility']
 let strait=null
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
+const voiceLab=new URLSearchParams(location.search).get('lab')==='voices'
 const associationLab=new URLSearchParams(location.search).get('lab')==='associations'
 function save(){
- if(!p||associationLab)return
+ if(!p||associationLab||voiceLab)return
  p.paused=paused;p.speed=speed
  PondStorage.write(strait||p,$('status'))
 }
@@ -736,6 +737,20 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',save)
 async function startColony(){
+ if(voiceLab){
+  document.querySelector('main').hidden=true
+  const style=document.createElement('link')
+  style.rel='stylesheet';style.href='voices/view.css?v=89';document.head.append(style)
+  for(const file of ['recorder','chamber','decoder','view']){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='voices/'+file+'.js?v=89'
+    script.onload=resolve;script.onerror=reject
+    document.head.append(script)
+   })
+  }
+  return SignalLab.start()
+ }
  if(associationLab){
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script')

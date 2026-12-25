@@ -1305,3 +1305,7 @@
  #map86{aspect-ratio:1.42}
  #languageLab #map86 button{width:25px}
 }
+#question .voices89{pointer-events:auto;display:inline-block;background:#d1ffe5;color:#062f36;font:15px Arial,sans-serif;letter-spacing:0;border-radius:36px;margin-top:17px;padding:13px 20px;border:1px solid #dcffe975;text-decoration:none;text-shadow:none}
+#question .voices89:hover{background:white}
+#question button.reefLink86{background:#092b3ee6;color:#e2fff8}
+#question button.reefLink86:hover{background:#185268}

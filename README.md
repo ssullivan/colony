@@ -1,4 +1,4 @@
-# Colony · The Living Reef
+# Colony · The Emergence of Language
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -19,11 +19,19 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## The Emergence of Language · v87–89
+
+[Listen to a school](https://ssullivan.github.io/colony/?lab=voices), train an independent decoder and replay a call to a copy of a receiver. The Signal Observatory can start with 36, 63 or 108 swimmers or read a copy of your saved Combined sea. It never writes to the pond.
+
+Eight recorded calls from fish that detected predators changed a receiver’s motor command in safe water. So did all seven available comparison calls from the same senders. We have evidence that fish respond. We have yet to identify a shared warning signal. [Read the decoder and playback study](VOICES.md).
+
 ## The Living Reef · v86
 
 [Explore the reef](https://ssullivan.github.io/colony/#living-reef). Each basin has 24 scented beds. At dawn and dusk the feeding beds fold into cover for ambush hunters. Preview the next turn, select a bed or watch the fronds in the aquarium. New Combined seas use the reef. Existing drift ponds can add it without restarting.
 
 In 18 paired seas, 66.67% of the founding grazers with 2,048 sparse cells survived to tick 900, compared with 63.74% without the extra forecasts. The uncertainty still includes no difference. [Read all six comparisons and reproduce the swims](LIVING-REEF-86.md).
+
+[Predator learning research](PREDATOR-LEARNING.md) examines why a missed lunge, a defended bite and an empty hunting spot need different feedback.
 
 ## Seven Forecasts · v85
 

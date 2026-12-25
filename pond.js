@@ -355,7 +355,7 @@ function plankton(_,f){return f.kind===0&&f.site==null&&f.ground==null&&tasting.
 function peerSight(p,c,range,inputs,contacts,danger,race){
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race,null,null,p.ledges)
 }
-function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
+function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen){
  const hunting=p.predation&&c.hunter
  const fry=hunting&&p.web?.nursery&&c.age<changing.maturity
  const race=p.predation&&p.race
@@ -399,7 +399,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  }
  if(p.field){
   world.whiskers(c,inputs,contacts)
-  if(p.language)reception=language.receive(p,c,inputs,listener)
+  if(p.language)reception=language.receive(p,c,inputs,listener,listen)
   else if(p.column)column.sense(p,c,inputs)
   else world.sense(p,c,inputs)
   if(p.regions&&!p.plumes)regions.sense(p,c,inputs)
@@ -536,7 +536,7 @@ function seasonParticle(p,food){
  if(p.grounds)grounds.intercept(p,food)
 }
 
-function step(p,observeStroke){
+function step(p,observeStroke,observer){
  if(!p.cells.length&&!p.basin)return
  p.t++
  if(p.anemones)seasonModel.tick(p)
@@ -588,7 +588,8 @@ function step(p,observeStroke){
   if(p.pleasure)pleasureCentre.tick(p,c)
   if(p.digestion)digestion.tick(p,c)
   if(p.pain)nociception.tick(c)
-  const action=decide(p,c)
+  const action=decide(p,c,undefined,undefined,observer?.hear)
+  if(observer)observer.decision(p,c,action)
   if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).commit(p,c,action)
   if(p.shadows)silhouettes.commit(p,c,action)
   if(p.lateral)lateralLine.commit(p,c,action)
@@ -832,6 +833,7 @@ function step(p,observeStroke){
  for(const [cell,action] of learning)plastic.feedback(p,cell,action,action.dead)
  // All swimmers sample the same chemical field before anyone deposits.
  if(p.language)language.finish(p,launches)
+ if(observer)observer.deposits(p,deposits)
  if(p.column)column.deposit(p,deposits)
  else for(let j=0;j<deposits.length;j+=2)world.emit(p,deposits[j],deposits[j+1])
  if(p.t%100===0||(!p.cells.length&&p.history.at(-1)?.n))record(p)
