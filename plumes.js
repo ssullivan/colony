@@ -4,6 +4,7 @@
 // background compound from detritus. Only water transport reads the
 // community. The animal gets four sluggish, saturating receptor signals.
 const Plumes=(()=>{
+ const livingReef=typeof module==='undefined'?LivingReef:require('./living-reef')
  const grounds=typeof module==='undefined'?(typeof Grounds==='undefined'?null:Grounds):require('./grounds')
  const sea=typeof module==='undefined'?Sea:require('./sea')
  const reef=typeof module==='undefined'?Habitat:require('./habitat')
@@ -102,6 +103,7 @@ const Plumes=(()=>{
  function breathe(p,c){
   if(p.plumes.mode==='blind')return
   const water=sample(p,c)
+  if(p.reef86)livingReef.perfume(p,c,water)
   if(p.grounds)grounds.perfume(p,c,water)
   inhale(c.nose,water)
  }

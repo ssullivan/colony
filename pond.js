@@ -40,6 +40,7 @@ const seasonModel=typeof module==='undefined'?(typeof Turnover==='undefined'?nul
 const polyps=typeof module==='undefined'?(typeof Anemones==='undefined'?null:Anemones):require('./anemones')
 const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
 const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
+const livingReef=typeof module==='undefined'?LivingReef:require('./living-reef')
 const grounds=typeof module==='undefined'?(typeof Grounds==='undefined'?null:Grounds):require('./grounds')
 const warningSense=typeof module==='undefined'?(typeof Warning==='undefined'?null:Warning):require('./warning')
 const grazer=typeof module==='undefined'?(typeof Grazing==='undefined'?null:Grazing):require('./grazing')
@@ -529,6 +530,7 @@ function calibrate(c){
 }
 
 function seasonParticle(p,food){
+ if(p.reef86)livingReef.settle(p,food)
  if(p.relearning)relearning.condition(p,food)
  if(p.tasting)tasting.coat(p,food)
  if(p.grounds)grounds.intercept(p,food)
@@ -542,6 +544,7 @@ function step(p,observeStroke){
  if(p.regions)regions.tick(p)
  if(p.regime)p.weather=changing.conditions(p)
  if(p.grounds)grounds.tick(p)
+ if(p.reef86)livingReef.tick(p)
  if(p.orchard)orchards.tick(p)
  if(p.liquid)waterModel.tick(p)
  if(p.sea)sea.tick(p)
@@ -625,6 +628,7 @@ function step(p,observeStroke){
     p.web.pods[p.predation&&c.hunter?'hunter':'grazer']++
     gain=Math.min(gain,f.pod.energy)
    }
+   if(f.bed86!=null)livingReef.harvest(p,f)
    if(f.ground!=null)grounds.harvest(p,c,f)
    if(f.orchard!=null)orchards.harvest(p,c,f)
    else if(f.bud!=null)p.forest.garden.eaten++
@@ -780,10 +784,12 @@ function step(p,observeStroke){
   const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
   if(i<0||!p.cells.includes(hunter)||sheltered(prey)||p.nests&&nesting.cover(p,prey))continue
   if(p.race&&!nurseryPrey(hunter,prey,p.nursery?.guard))continue
+  if(p.reef86&&hunter.canopy86)p.reef86.strikes++
   if(p.race&&!prey.silver&&arms.defend(p,hunter,prey)){
    if(p.pain)nociception.defend(hunter,prey)
    continue
   }
+  if(p.reef86&&hunter.canopy86)p.reef86.kills++
   if(p.race)p.race.kills[hunter.arms.style]++
   if(!prey.silver){
    if(p.nests)nesting.leave(p,prey)

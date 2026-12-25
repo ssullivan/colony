@@ -96,7 +96,9 @@ function configureColumn(mode,fresh=false){
     if(fresh&&p.web&&p.hydro?.touch&&p.ledges?.relief&&$('graze71').value!=='off')
      Grazing.enable(strait,$('graze71').value)
     Pursuit.enable(strait,$('steer38').value)
-    Grounds.enable(strait,$('ground39').value)
+    if($('ground39').value==='living'){
+     if(fresh&&!associationLab)LivingReef.enable(strait)
+    }else Grounds.enable(strait,$('ground39').value)
     if($('shadows51').value!=='off')Shadows.enable(strait,$('shadows51').value)
     if($('sense46').value!=='off')Lateral.enable(strait,$('sense46').value)
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
@@ -642,7 +644,7 @@ $('reset').onclick=()=>{
  $('choice42').value=p.curiosity?.mode??'off'
  $('choice41').value=p.personal?.mode??'off'
  $('warn40').value=p.warning?.mode??'off'
- $('ground39').value=p.grounds?.mode??'off'
+ $('ground39').value=p.reef86?'living':p.grounds?.mode??'off'
  options38()
  $('withHunters').checked=!p.column||!!p.predation
  $('founders').value=p.architecture||(p.column?'classic':'mixed')

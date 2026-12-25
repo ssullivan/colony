@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Seven Forecasts</title>
+<title>Colony · The Living Reef</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=85">
+<link rel="stylesheet" href="language.css?v=86">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>85 &nbsp; / &nbsp; Seven Forecasts</small><h1>What can a<br><em>fish predict?</em></h1><button class="listen21 flyLink">See its forecasts →</button> <button class="listen21 waterLink82">Stir the sea →</button></div>
+<div id="question"><small>86 &nbsp; / &nbsp; The Living Reef</small><h1>Where is it<br><em>safe to feed?</em></h1><button class="listen21 reefLink86">Explore the reef →</button> <button class="listen21 flyLink">See forecasts →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 85</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 86</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="reef86">The Living Reef</button>
 <button data-page="synapses84">A mind of its own</button>
 <button data-page="places24">Another way · Place memory</button>
 <button data-page="water82">The moving sea</button>
@@ -2434,6 +2435,23 @@
 <p>Closed pairs finished with 448 survivors. Open pairs finished ahead on 5 of 12 seeds. Opening the gate changes both water exchange and migration, so this comparison can’t isolate either effect. A return trip can happen by drift alone.</p>
 <a href="passage-results.json">See all 24 runs ↗</a></details>
 </div>
+<div id="reef86" hidden>
+<h3>When is it safe to feed?</h3>
+<p>Green and gold beds release a steady scent. At dusk and dawn, feeding beds let leftover food drift away and fold into cover for ambush hunters. The others open. The pattern depends on depth and differs between seas.</p>
+<div id="start86"><p id="explain86"></p><button class="primary" id="add86">Plant the Living Reef</button></div>
+<div id="live86" hidden>
+<div class="row"><select id="basin86" aria-label="Reef basin"></select><span id="phase86"></span><button id="flip86" aria-pressed="false">Preview dusk</button></div>
+<div id="map86" role="group" aria-label="Schematic view of reef beds from above"></div>
+<p>Select a bed on the diagram. Solid circles catch food. Rings offer cover. S marks shallow beds and D marks deep beds.</p>
+<div aria-live="polite"><div id="bed86"></div><p id="detail86"></p></div>
+<p id="counts86"></p>
+</div>
+<details><summary>What can a fish learn?</summary>
+<p>A grazer feels pressure and light and smells the water. Its 2,048 sparse cells can combine these cues. Its seven forecasts include a meal or danger in the next eight strokes. Only the observer sees this map. A bed can open without catching a meal, and cover can be empty.</p>
+<button class="listen21 flyLink">Inspect the sparse brain →</button>
+</details>
+<p><a href="https://github.com/ssullivan/colony/blob/main/LIVING-REEF-86.md">Compare six foraging strategies ↗</a></p>
+</div>
 <div id="synapses84" hidden>
 <h3>Can one fish borrow another’s lesson?</h3>
 <p>Two identical swimmers learned opposite lessons. One saw a cue before danger, heard a call before trouble and felt sick after a mild meal. Its twin learned that all three were safe. Change the first swimmer’s weights and test it again.</p>
@@ -2793,7 +2811,7 @@
 <label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="recall">Remember the patch</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
 <p id="filmHelp71">Reef grazing needs a food web, distinct reefs, water physics and surface touch.</p>
 <p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
-<label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
+<label class="startOption">Ordinary food <select id="ground39"><option value="living" selected>Living Reef</option><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
 </div>
@@ -2816,16 +2834,17 @@
 <script src="place-cells.js?v=83"></script>
 <script src="places.js?v=83"></script>
 <script src="regions.js?v=70"></script>
+<script src="living-reef.js?v=86"></script>
 <script src="grounds.js?v=70"></script>
 <script src="sea.js?v=82"></script>
 <script src="body.js?v=82"></script>
 <script src="curiosity.js?v=70"></script>
 <script src="shoal-water.js?v=78"></script>
-<script src="column.js?v=82"></script>
+<script src="column.js?v=86"></script>
 <script src="cognition.js?v=67"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
-<script src="arms.js?v=70"></script>
+<script src="arms.js?v=86"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -2837,7 +2856,7 @@
 <script src="integrated.js?v=84"></script>
 <script src="pond-storage.js?v=70"></script>
 <script src="flavor.js?v=84"></script>
-<script src="plumes.js?v=84"></script>
+<script src="plumes.js?v=86"></script>
 <script src="relearning.js?v=84"></script>
 <script src="forage.js?v=84"></script>
 <script src="mushroom.js?v=51"></script>
@@ -2915,7 +2934,7 @@
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=85"></script>
+<script src="pond.js?v=86"></script>
 <script src="passage.js?v=85"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2942,7 +2961,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
-<script src="aquarium.js?v=84"></script>
+<script src="aquarium.js?v=86"></script>
 <script src="deck.js?v=67"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
@@ -2952,7 +2971,7 @@
 <script src="foresight-ui.js?v=33"></script>
 <script src="ledge-trial.js?v=35"></script>
 <script src="twins.js?v=84"></script>
-<script src="twins-ui.js?v=84"></script>
+<script src="twins-ui.js?v=86"></script>
 <script src="pain-ui.js?v=38"></script>
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
@@ -3018,6 +3037,7 @@
 <script src="liquid-ui.js?v=82"></script>
 <script src="synapse-trial.js?v=84"></script>
 <script src="synapse-ui.js?v=84"></script>
-<script src="language-ui.js?v=85"></script>
-<script src="app.js?v=85"></script>
+<script src="living-reef-ui.js?v=86"></script>
+<script src="language-ui.js?v=86"></script>
+<script src="app.js?v=86"></script>
 </html>

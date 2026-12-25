@@ -1,4 +1,4 @@
-# Colony · Seven Forecasts
+# Colony · The Living Reef
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Living Reef · v86
+
+[Explore the reef](https://ssullivan.github.io/colony/#living-reef). Each basin has 24 scented beds. At dawn and dusk the feeding beds fold into cover for ambush hunters. Preview the next turn, select a bed or watch the fronds in the aquarium. New Combined seas use the reef. Existing drift ponds can add it without restarting.
+
+In 18 paired seas, 66.67% of the founding grazers with 2,048 sparse cells survived to tick 900, compared with 63.74% without the extra forecasts. The uncertainty still includes no difference. [Read all six comparisons and reproduce the swims](LIVING-REEF-86.md).
 
 ## Seven Forecasts · v85
 

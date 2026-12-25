@@ -1281,3 +1281,27 @@
 #layer85{width:100%;height:auto;background:#041822;border-radius:10px;margin-top:12px}
 #circuit85 #key85{font:13px/1.4 Arial;color:#bedfdf}
 #pattern85{max-width:560px;margin:0 auto 18px}
+
+/* The Living Reef */
+#map86{display:block;position:relative;aspect-ratio:2/1;margin:22px 0 18px;background:
+ linear-gradient(#77b8be28 1px,transparent 1px) 0 0/100% 50%,
+ linear-gradient(90deg,#77b8be28 1px,transparent 1px) 0 0/33.333% 100%,
+ radial-gradient(ellipse at 25% 30%,#124550,transparent 70%),#051f2a;
+ border-radius:14px;box-shadow:0 0 0 1px #42676c}
+#languageLab #map86 button{position:absolute;transform:translate(-50%,-50%);display:grid;place-content:center;width:clamp(21px,4.3vw,34px);height:auto;aspect-ratio:1;padding:0;border:1px solid var(--tone);border-radius:50%;font:12px monospace;color:var(--tone);background:#0a2834;touch-action:manipulation}
+#languageLab #map86 button[data-open=true]{background:var(--tone);color:#05212c;box-shadow:0 0 22px color-mix(in srgb,var(--tone) 38%,transparent)}
+#languageLab #map86 button:is([aria-pressed=true],:hover){outline:2px solid #fff;outline-offset:3px;z-index:2}
+#languageLab #phase86{color:#edfff6}
+#bed86{font:normal 21px Georgia,serif;color:#d9fff4}
+#languageLab #detail86{margin:5px 0 14px}
+#counts86{padding-top:12px;border-top:1px solid #38606b}
+#languageLab:has(#reef86:not([hidden])) .tabs21{display:none}
+#languageLab:has(#reef86:not([hidden])) #labSelect34{display:block;width:100%;margin:14px 0 20px;color:#10373b;background:#c6f5db}
+@media(min-width:760px){
+ #languageLab:has(#reef86:not([hidden])) #labSelect34{float:right;margin:-51px 0 0;width:220px}
+ #map86{max-width:640px;margin:21px auto}
+}
+@media(max-width:520px){
+ #map86{aspect-ratio:1.42}
+ #languageLab #map86 button{width:25px}
+}

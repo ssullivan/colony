@@ -163,6 +163,21 @@ function gardenFans(pool,branch,glow){
 // The rim opens with the local ripening pulse. Both renderers use the
 // same placement and clock, with no effect on fish or spawning.
 function rosettes(pool,line,bud){
+ if(pool.reef86)for(const b of pool.reef86.beds){
+  // Feeding fronds spread into a broad crown. The closed canopy curls
+  // around a hollow where a hunting fish can wait.
+  const open=LivingReef.open(pool.reef86,b,pool.t)
+  const color=b.scent?[1,.71,.29]:[.31,.99,.74]
+  const root=[b.x,b.y,3*b.z+22],sway=Math.sin(pool.t*.045+b.y)*3
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4+b.x,dx=Math.cos(a),dy=Math.sin(a)
+   const stem=[b.x+dx*14,b.y+dy*14,3*b.z+9]
+   const reach=open?24+sway:9+sway*.4
+   const tip=[b.x+sway+dx*reach,b.y+dy*reach,3*b.z+(open?-5:-18)+3*Math.cos(a*3)]
+   line(root,stem,color);line(stem,tip,color)
+   if(open||j%2===0)bud(tip,color,open?1:.04)
+  }
+ }
  if(!pool.grounds)return
  const colors=[[.55,.94,.62],[1,.75,.39],[1,.52,.8]]
  for(const b of pool.grounds.beds){

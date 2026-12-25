@@ -87,7 +87,7 @@ const Column=(()=>{
  }
  function drift(p,f){
   place(p,f)
-  if(f.site!=null||f.ground!=null||f.mineral||f.bud!=null)return
+  if(f.site!=null||f.bed86!=null||f.ground!=null||f.mineral||f.bud!=null)return
   const fall=f.kind===0?-.09:f.kind===2?.22:.05
   const flow=p.liquid?reef.fluid(p,f):null
   f.z=clamp(f.z+fall+(flow?flow.z:current(p,f)),2,D-2)

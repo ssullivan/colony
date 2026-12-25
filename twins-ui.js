@@ -68,8 +68,8 @@ const TwinView=(()=>{
  function beds(){
   const active=!!p.grounds
   $('active39').hidden=!active
-  $('add39').hidden=active||!p.pain
-  $('invite39').textContent=active?'Production uses existing food slots. A persistent scent marks each bed in the scented setting.':
+  $('add39').hidden=active||!p.pain||!!p.reef86
+  $('invite39').textContent=p.reef86?'This sea has the Living Reef. Choose Learning grounds in a new pond to run this earlier experiment.':active?'Production uses existing food slots. A persistent scent marks each bed in the scented setting.':
    p.pain?'This sea uses ordinary drift. Starting the grounds changes where some future food matures.':'Start a Combined sea or add body signals in the body map.'
   if(!active)return
   const menu=$('basin39')

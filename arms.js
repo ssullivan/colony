@@ -2,6 +2,7 @@
 
 // A separate stream keeps inspection and rendering out of inheritance and combat.
 const Arms=(()=>{
+ const livingReef=typeof module==='undefined'?LivingReef:require('./living-reef')
  const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
@@ -65,7 +66,7 @@ const Arms=(()=>{
   if(d<=16**2)return true
   if(!o.hunter)return d<(range*(1-.48*o.arms.pattern))**2
   if(c.hunter)return true
-  if(lit(o)||o.arms.style===1&&cover(o))return d<(38-18*o.arms.power)**2
+  if(lit(o)||o.arms.style===1&&(o.canopy86||cover(o)))return d<(38-18*o.arms.power)**2
   return true
  }
  // Blend a reflex with the controller's steering. All vectors are relative,
@@ -92,7 +93,13 @@ const Arms=(()=>{
    a.stride=1+power*(style ? .85:.48)
    a.cost+=.032*power
   }else if(style===1&&(c.body?rested(c):c.air>.32)){
-   if(cover(c)){
+   const canopy=p.reef86&&livingReef.cover(p,c,a.range)
+   if(canopy&&canopy.d<39**2){
+    a.behavior='In reef cover';a.thrust*=.09;a.dive*=.15;a.rest=true
+   }else if(canopy){
+    a.behavior='Approaching reef'
+    steer(c,a,canopy.x,canopy.y,canopy.z,.72,.84)
+   }else if(cover(c)){
     a.behavior='In cover';a.thrust*=.09;a.dive*=.15;a.rest=true
    }else{
     let best=Infinity,dx,dy
