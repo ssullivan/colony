@@ -1,4 +1,4 @@
-# Colony · The Blind Fork
+# Colony · A Second Look
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Second Look · v77
+
+[Try a crossing](https://ssullivan.github.io/colony/#look-around). Two fish remember a meal behind rock. Each has to gather its own views. One learns whether it pays to slow down. Change the water, swap practice histories or try a twin that waits without turning.
+
+When the water briefly cleared, the trained fish chose the open passage **384 times in 384 trials**. Swimming on gave 209 correct choices. Waiting without turning also gave 384. In lasting murk all groups scored 50% and the trained fish saved seven strokes on average over always looking. In 12 free-swimming seas only nine inspections started and neither completed look revealed distant rock. The new modes remain optional. [Methods and results](SECOND-LOOK.md) · [PyTorch](python/README.md)
 
 ## The Blind Fork · v76
 

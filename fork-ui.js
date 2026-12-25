@@ -1,5 +1,6 @@
 'use strict'
-const ForkView=(()=>{
+function forkViewer(active){
+ const get=id=>$(active?id.replace(/76$/,'77'):id)
  let pool,rows,focus=0,animation
  const colors=['#83f9d1','#ffb682'],tau=2*Math.PI
  const frame=(r,t)=>r.frames[Math.max(0,Math.min(t,r.ticks))]
@@ -42,8 +43,8 @@ const ForkView=(()=>{
   g.restore()
  }
  function draw(){
-  const t=+$('frame76').value,survey=t<0,r=rows[focus],f=frame(r,t),g=$('chart76').getContext('2d')
-  const show=$('reveal76').checked
+  const t=+get('frame76').value,survey=t<0,r=rows[focus],f=frame(r,t),g=get('chart76').getContext('2d')
+  const show=get('reveal76').checked
   const water=g.createLinearGradient(0,0,180,730)
   water.addColorStop(0,'#145064');water.addColorStop(1,'#051827')
   g.fillStyle=water;g.fillRect(0,0,1024,736)
@@ -54,14 +55,14 @@ const ForkView=(()=>{
    g.strokeStyle='#60b5c11a';g.lineWidth=.62;g.stroke()
   }
   if(show)for(const form of r.forms)rock(g,form,f.z)
-  if(!survey&&r.range<80){
+  if(!survey&&(f.range??r.range)<80){
    for(let i=1;i<600;i++)circle(g,239+(i*37+t*.1)%202,278+i*i*163%145,.15+i%4*.06,'#fdf3cc38')
   }
   circle(g,r.goal.x,r.goal.y,18,'#a7eb6720','#ccf78799')
   for(let i=1;i<=11;i++)circle(g,r.goal.x+i*.91*Math.sin(2*i),r.goal.y+i*.96*Math.cos(2*i),1,'#d5fc8b')
   g.save();g.translate(f.x,f.y);g.rotate(f.a)
   const points=survey?r.survey:f.q?.view??[]
-  const range=survey?80:r.range
+  const range=survey?80:f.range??r.range??28
   g.beginPath();g.moveTo(0,0);g.arc(0,0,range,-.3*tau,.3*tau);g.closePath()
   g.fillStyle='#99fee213';g.fill();g.strokeStyle='#b2e1eb55';g.lineWidth=.34;g.stroke()
   if(!survey&&f.q?.path){
@@ -78,32 +79,32 @@ const ForkView=(()=>{
    const run=rows[i],s=frame(run,t)
    if(!survey)line(g,run.frames.slice(0,t+1).map(m=>[m.x,m.y]),colors[i],.9)
    swimmer(g,s,t,i)
-   const label=i?'Twin':'Own memory',btn=$(i?'other76':'main76')
+   const label=i?'Twin':active?'Learner':'Own memory',btn=get(i?'other76':'main76')
    btn.setAttribute('aria-pressed',i===focus)
-   const pos=run.entered&&t>=run.entered?(run.entry===1?'Lower':'Upper'):'Approaching'
+   const pos=s.look?.turn!=null?'Looking '+s.look.age:run.entered&&t>=run.entered?(run.entry===1?'Lower':'Upper'):'Approaching'
    btn.textContent=label+'\n'+(survey?'First look':t>=run.ticks?run.arrived?'Arrived · '+run.ticks:'Timed out':pos+' · '+s.bumps+' contacts')
   }
   g.restore()
-  $('clock76').textContent=survey?'Before':t+' / '+$('frame76').max
+  get('clock76').textContent=survey?'Before':t+' / '+get('frame76').max
   const fresh=points.filter(o=>!o.age).length
   const note=focus?'Twin':'Green fish'
-  $('decision76').textContent=survey?'Both see the same '+points.length+' points. The memory intervention comes after this glimpse.':
+  get('decision76').textContent=survey?'Both see the same '+points.length+' points. The memory intervention comes after this glimpse.':
    t>=r.ticks?note+' · '+(r.correct?'Entered the open passage.':r.entry?'Entered the dead end.':'Never reached the fork.')+' '+r.bumps+' strokes in contact with rock.':
-   note+' · '+fresh+' points in view, '+(points.length-fresh)+' remembered.'+
+   note+' · '+(active?(f.look?.turn!=null?'Slowing to look. ':f.range===80?'Clear view! ':f.look?.skip?'Swimming on. ':''):'')+fresh+' points in view, '+(points.length-fresh)+' remembered.'+
     (f.q?.influenced?' Removing its map would change this stroke.':'')
  }
- function stop(){cancelAnimationFrame(animation);$('play76').textContent='Replay'}
- function jump(t){stop();$('frame76').value=t;draw()}
+ function stop(){cancelAnimationFrame(animation);get('play76').textContent='Replay'}
+ function jump(t){stop();get('frame76').value=t;draw()}
  function play(){
-  if($('play76').textContent==='Pause')return stop()
-  const bar=$('frame76')
-  if(+bar.value>=+bar.max)bar.value=-1
+  if(get('play76').textContent==='Pause')return stop()
+  const bar=get('frame76')
+  if(+bar.value>=+bar.max)bar.value=bar.min
   draw()
   const start=performance.now()-(+bar.value<0?0:950+66*Number(bar.value))
-  $('play76').textContent='Pause'
+  get('play76').textContent='Pause'
   function tick(now){
-   if(!$('languageLab').open||$('fork76').hidden)return stop()
-   const t=Math.max(-1,Math.floor((now-start-950)/66))
+   if(!get('languageLab').open||get('fork76').hidden)return stop()
+   const t=Math.max(+bar.min,Math.floor((now-start-950)/66))
    if(+bar.value!==t){bar.value=t;draw()}
    if(+bar.value>=+bar.max)return stop()
    animation=requestAnimationFrame(tick)
@@ -111,37 +112,62 @@ const ForkView=(()=>{
   animation=requestAnimationFrame(tick)
  }
  function compare(){
-  const c=pool.cells[+$('fish76').value]
-  const opts={practice:WayfindingTrial.practice(pool,c),record:true,side:+$('exit76').value,
-   range:+$('range76').value,heading:+$('heading76').value,size:+$('size76').value,delay:+$('delay76').value}
-  rows=['solid',$('twin76').value].map(mode=>ForkTrial.swim(pool,c,mode,opts))
-  $('frame76').max=Math.max(...rows.map(r=>r.ticks))
+  const c=pool.cells[+get('fish76').value]
+  const opts={practice:WayfindingTrial.practice(pool,c),record:true,side:+get('exit76').value,
+   heading:+get('heading76').value,size:+get('size76').value}
+  if(active&&get('waterType77').value==='Infinity'&&get('twin76').value==='erase')get('twin76').value='inspect'
+  const twin=get('twin76').value
+  if(active){
+   opts.opening=+get('waterType77').value
+   const setting=get('practice77').value
+   const clear=Number.isFinite(opts.opening)!==(setting==='other')
+   const history=setting==='none'?null:ScoutTrial.train(pool,c,clear,opts.practice)
+   const other=twin==='reverse'?ScoutTrial.train(pool,c,!clear,opts.practice):null
+   rows=[ScoutTrial.swim(pool,c,'scout',{...opts,history}),
+    ScoutTrial.swim(pool,c,other?'scout':twin,{...opts,history:other})]
+   get('learning77').textContent=(history?'After '+history.samples+' completed looks in practice':'Before practice')+
+    ', the learner gives a longer view a '+Math.round((history?.value??.5)*100)+'% chance. '+
+    (rows[0].frames[0].look?.skip?'It swims on.':'It slows to look.')+
+    (Number.isFinite(opts.opening)?' Both fish get two clear strokes starting at '+opts.opening+'.':' The water stays cloudy.')
+   get('jumps76').children[1].textContent=Number.isFinite(opts.opening)?'Clearing':'Still cloudy'
+   get('twin76').querySelector('[value=erase]').disabled=!Number.isFinite(opts.opening)
+  }else{
+   opts.range=+get('range76').value;opts.delay=+get('delay76').value
+   rows=['solid',twin].map(mode=>ForkTrial.swim(pool,c,mode,opts))
+  }
+  get('frame76').max=Math.max(...rows.map(r=>r.ticks))
   jump(0)
  }
  function show(){
   if(!pool){
    pool=GrazingTrial.pool('compass')
-   pool.cells.forEach((c,i)=>$('fish76').add(new Option('#'+c.id,i)))
-   for(const id of ['fish76','twin76','size76','exit76','range76','delay76','heading76'])$(id).onchange=compare
-   $('reveal76').onchange=draw
-   $('main76').onclick=()=>{focus=0;draw()}
-   $('other76').onclick=()=>{focus=1;draw()}
-   $('frame76').oninput=()=>{stop();draw()}
-   $('play76').onclick=play
-   Array.from($('jumps76').children).forEach((btn,i)=>btn.onclick=()=>jump([-1,0,rows[focus].entered??36,+$('frame76').max][i]))
-   $('setup76').onclick=()=>{
+   pool.cells.forEach((c,i)=>get('fish76').add(new Option('#'+c.id,i)))
+   if(active)get('fish76').value='3'
+   const controls=active?['waterType77','practice77']:['range76','delay76']
+   for(const id of ['fish76','twin76','size76','exit76','heading76',...controls])get(id).onchange=compare
+   get('reveal76').onchange=draw
+   get('main76').onclick=()=>{focus=0;draw()}
+   get('other76').onclick=()=>{focus=1;draw()}
+   get('frame76').oninput=()=>{stop();draw()}
+   get('play76').onclick=play
+   Array.from(get('jumps76').children).forEach((btn,i)=>btn.onclick=()=>jump([active?0:-1,active?Math.min(16,rows[focus].opening):0,rows[focus].entered??36,+get('frame76').max][i]))
+   get('setup76').onclick=()=>{
     GrazeView.setup('recall')
-    $('travel75').value='solid';$('spurs76').checked=true
-    $('size65').value='5';$('eyes67').value='split';$('nestRule56').value='tracks'
-    $('bank61').checked=$('trail70').checked=$('surge57').checked=true
-    options38();$('travel75').focus()
+    get('travel75').value=active?'scout':'solid';$('spurs76').checked=true
+    get('size65').value='5';get('eyes67').value='split';get('nestRule56').value='tracks'
+    get('bank61').checked=get('trail70').checked=get('surge57').checked=true
+    options38();get('travel75').focus()
    }
   }
   focus=0;compare()
   const m=p.imagination?.travel
-  $('live76').textContent=m?.recalled!=null?p.basin.name+' · '+m.looks+' route decisions. '+m.recalled+
+  get('live76').textContent=active&&m?.passive!=null?p.basin.name+' · '+m.passive+' passing views. Of '+m.blocked+
+   ' blocked decisions, older observations changed '+m.blockedChanges+' proposed commands. '+m.starts+
+   ' looks started, '+m.completed+' finished and '+m.improved+' revealed distant rock.':
+   m?.recalled!=null?p.basin.name+' · '+m.looks+' route decisions. '+m.recalled+
    ' used older surface points. Memory changed '+m.influenced+' commands compared with the same current view.':
    'Set up a split reef to try surface memory in a Combined sea. Sunlit Reef has one fork. Violet Narrows has two. You can review the settings before starting.'
  }
  return {show}
-})()
+}
+const ForkView=forkViewer(false),ScoutView=forkViewer(true)

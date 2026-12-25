@@ -31,14 +31,14 @@ const WayfindingTrial=(()=>{
   // A single good memory to start. From here on, update it only with
   // rounded body motion. Do not correct it against the true finish.
   Object.assign(c.places.records[0],{front:140*Math.cos(heading),side:-140*Math.sin(heading)})
-  const frames=[],survey=course?.survey(p,c)
+  const frames=[],survey=course?.survey?.(p,c)
   let entry=0,entered=null
   let arrived=false,t=0,first=0
   for(;t<limit;t++){
    p.t=250+t
    T.prepare(p);H.sense(p,c);D.tick(c)
    const route=P.recall(p,c,[],.65)
-   const a={route,turn:0,dive:0,thrust:.45,targets:[],range:course?.range??80,meal:-1,inputs:[0,0,0],
+   const a={route,turn:0,dive:0,thrust:.45,targets:[],range:course?.sight?.(t)??course?.range??80,meal:-1,inputs:[0,0,0],
     integration:{sky:{hazard:false},next:{}},breath:c.body.breath}
    // Use the same pressure feedback as a remembered opening. No
    // controller sees the true target depth or vertical displacement.
@@ -46,11 +46,13 @@ const WayfindingTrial=(()=>{
     const vertical=150*(c.places.records[0].pressure-c.body.pressure)
     a.dive=Math.tanh(vertical/18-.55*c.body.change)
    }
+   course?.before?.(c,t)
    I.plan(p,c,a,record)
+   course?.after?.(a,t)
    if(!first&&a.journey?.offset)first=Math.sign(a.journey.offset)
    D.reflex(a,D.sense(p,c));L.motor(c,a)
    if(record)frames.push({x:c.x,y:c.y,z:c.z,a:c.a,q:a.journey,route,bumps:c.rim.bumps})
-   if(course&&record)Object.assign(frames.at(-1),{pressure:c.body.pressure,motion:W.body(c)})
+   if(course&&record)Object.assign(frames.at(-1),{pressure:c.body.pressure,motion:W.body(c),range:a.range,look:a.look,turn:a.turn,thrust:a.thrust})
    const speed=(1.25+3*c.g[0])*a.thrust
    L.rotate(c,a,speed);c.a+=c.yawRate
    H.move(p,c,a,speed,R.water(p.ledges.relief,c,flow,true))
@@ -64,6 +66,7 @@ const WayfindingTrial=(()=>{
    if(arrived)break
   }
   if(record)frames.push({x:c.x,y:c.y,z:c.z,a:c.a,bumps:c.rim.bumps})
+  course?.finish?.(c)
   return {arrived,ticks:Math.min(t+1,limit),bumps:c.rim.bumps,first,...p.imagination.travel,
    ...(course?{entry,entered,...(record?{survey}:{})}:{}),
    ...(record?{frames,rock:clear?null:rock,start,goal}:{})}

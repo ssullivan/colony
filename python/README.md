@@ -169,3 +169,14 @@ Run `python python/check_wayfinding.py` to compare batched calculations with JS 
 Call `plan = reef_map.choose(model, goal, state)` with the same five motion estimates as v75 and one forward/right goal per fish. Use `plan.command` for turn and thrust. The first `plan.length` entries of each path are valid. For the point-only control pass `solid=False`. The three alternative commands can be priced by passing a separate predicted `burden` per alternative.
 
 After every stroke call `state = reef_map.advance(state, yaw, motion)` with yaw change and the measured forward/right displacement in the new frame. Clear the state at migration. Run `python python/check_reef_map.py` to compare 320 updates and decisions against recorded JavaScript swims.
+
+## Learning when to look · v77
+
+Use `from colony_physics import scout` alongside `reef_map`. Initialize each batch with `memory = scout.initial(pressure)`. A route step after merging the current observations is
+
+```python
+plan = reef_map.choose(model, goal, state)
+command, memory = scout.step(memory, goal, state, sight, model[:, 1], plan, eligible)
+```
+
+Use the rounded yaw rate and a boolean eligibility vector. Supply finite placeholder inputs for inactive swimmers. Call once per stroke, marking interrupted routes ineligible so cooldown and interruption handling stay current. Apply the returned command only on eligible routes, preserving safety overrides. The caller supplies observations, including passing views, and advances the surface map after movement as in v76. Reset both memories on migration. Use `mode="roam"` for passive mapping, `mode="inspect"` for fixed inspections or the default `"scout"` to learn. Use `frozen=True` to disable estimate updates. Run `python python/check_scout.py` to check 450 commands and 18 final estimates against JavaScript.

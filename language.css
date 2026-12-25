@@ -1152,25 +1152,25 @@
  #languageLab #detour75 :is(button,select){padding:8px 10px;font-size:13px}
 }
 
-#water76{margin:12px auto;background:#06232e;border-radius:16px;overflow:hidden;width:min(100%,640px)}
-#chart76{width:100%;display:block}
-#readouts76{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
-#languageLab #readouts76 button{white-space:pre-line;border:1px solid transparent;border-radius:10px;font:14px/1.55 Arial;padding:6px;background:#05202b;color:#83f9d1}
-#languageLab #readouts76 #other76{color:#ffbd8d}
-#languageLab #readouts76 button:is(:hover,[aria-pressed=true]){background:#103b45;border-color:currentColor}
-#fork76 input{accent-color:#97f4c6}
-#frame76{flex:1;min-width:56px}
-#clock76{font:14px monospace}
-#fork76 .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#fork76 details .controls58{margin:12px 0}
-#jumps76{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-#languageLab #decision76{color:#e3fff4}
-#legend76{font:14px Arial}
-#legend76 span{color:#ffdc84}
-#legend76 span+span{color:#d2c1ff}
-#languageLab #fork76 button.primary:hover{background:#edfff1;color:#084037}
+:is(#water76,#water77){margin:12px auto;background:#06232e;border-radius:16px;overflow:hidden;width:min(100%,640px)}
+:is(#chart76,#chart77){width:100%;display:block}
+:is(#readouts76,#readouts77){display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+#languageLab :is(#readouts76,#readouts77) button{white-space:pre-line;border:1px solid transparent;border-radius:10px;font:14px/1.55 Arial;padding:6px;background:#05202b;color:#83f9d1}
+#languageLab :is(#readouts76,#readouts77) :is(#other76,#other77){color:#ffbd8d}
+#languageLab :is(#readouts76,#readouts77) button:is(:hover,[aria-pressed=true]){background:#103b45;border-color:currentColor}
+:is(#fork76,#fork77) input{accent-color:#97f4c6}
+:is(#frame76,#frame77){flex:1;min-width:56px}
+:is(#clock76,#clock77){font:14px monospace}
+:is(#fork76,#fork77) .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#fork76,#fork77) details .controls58{margin:12px 0}
+:is(#jumps76,#jumps77){display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#languageLab :is(#decision76,#decision77){color:#e3fff4}
+:is(#legend76,#legend77){font:14px Arial}
+:is(#legend76,#legend77) span{color:#ffdc84}
+:is(#legend76,#legend77) span+span{color:#d2c1ff}
+#languageLab :is(#fork76,#fork77) button.primary:hover{background:#edfff1;color:#084037}
 @media(max-width:540px){
- #languageLab #fork76 :is(button,select){padding:8px 10px;font-size:13px}
- #languageLab #jumps76 button{padding:7px;font-size:12px}
- #languageLab #readouts76 button{font-size:12px}
+ #languageLab :is(#fork76,#fork77) :is(button,select){padding:8px 10px;font-size:13px}
+ #languageLab :is(#jumps76,#jumps77) button{padding:7px;font-size:12px}
+ #languageLab :is(#readouts76,#readouts77) button{font-size:12px}
 }

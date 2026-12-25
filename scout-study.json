@@ -1,0 +1,1814 @@
+[
+ {
+  "seed": "shoals-0",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 31,
+    "clean": 31,
+    "contacts": 0,
+    "ticks": 2691,
+    "spent": 372,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 210,
+    "ticks": 3010,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 210,
+    "ticks": 3010,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 31,
+    "clean": 31,
+    "contacts": 0,
+    "ticks": 2691,
+    "spent": 372,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2686,
+    "spent": 372,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 24,
+    "arrivals": 24,
+    "clean": 17,
+    "contacts": 88,
+    "ticks": 2958,
+    "spent": 522,
+    "starts": 44,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 141,
+    "ticks": 3012,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 115,
+    "ticks": 3288,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 141,
+    "ticks": 3012,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 115,
+    "ticks": 3288,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 15,
+    "contacts": 92,
+    "ticks": 3254,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 115,
+    "ticks": 3288,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-1",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2258,
+    "spent": 392,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 179,
+    "ticks": 2782,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 179,
+    "ticks": 2782,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2258,
+    "spent": 392,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 30,
+    "clean": 30,
+    "contacts": 30,
+    "ticks": 2310,
+    "spent": 424,
+    "starts": 34,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 29,
+    "arrivals": 29,
+    "clean": 23,
+    "contacts": 41,
+    "ticks": 2377,
+    "spent": 440,
+    "starts": 35,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 186,
+    "ticks": 2782,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 113,
+    "ticks": 3026,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 186,
+    "ticks": 2782,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 113,
+    "ticks": 3026,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 150,
+    "ticks": 3028,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 113,
+    "ticks": 3026,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-2",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2157,
+    "spent": 384,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 11,
+    "contacts": 214,
+    "ticks": 2798,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 11,
+    "contacts": 214,
+    "ticks": 2798,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2157,
+    "spent": 384,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 30,
+    "contacts": 14,
+    "ticks": 2220,
+    "spent": 416,
+    "starts": 34,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 31,
+    "arrivals": 31,
+    "clean": 25,
+    "contacts": 13,
+    "ticks": 2209,
+    "spent": 400,
+    "starts": 33,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 11,
+    "contacts": 172,
+    "ticks": 2798,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 130,
+    "ticks": 2972,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 11,
+    "contacts": 172,
+    "ticks": 2798,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 130,
+    "ticks": 2972,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 122,
+    "ticks": 3029,
+    "spent": 784,
+    "starts": 50,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 130,
+    "ticks": 2972,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-3",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 1853,
+    "spent": 328,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 178,
+    "ticks": 2628,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 178,
+    "ticks": 2628,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 1853,
+    "spent": 328,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 30,
+    "contacts": 32,
+    "ticks": 1938,
+    "spent": 360,
+    "starts": 34,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 26,
+    "arrivals": 26,
+    "clean": 20,
+    "contacts": 63,
+    "ticks": 2234,
+    "spent": 424,
+    "starts": 38,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 153,
+    "ticks": 2628,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 100,
+    "ticks": 2853,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 153,
+    "ticks": 2628,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 100,
+    "ticks": 2853,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 178,
+    "ticks": 2940,
+    "spent": 800,
+    "starts": 50,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 100,
+    "ticks": 2853,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-4",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2101,
+    "spent": 392,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 182,
+    "ticks": 2708,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 182,
+    "ticks": 2708,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2101,
+    "spent": 392,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2096,
+    "spent": 392,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 30,
+    "arrivals": 30,
+    "clean": 28,
+    "contacts": 31,
+    "ticks": 2229,
+    "spent": 424,
+    "starts": 34,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 154,
+    "ticks": 2706,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 98,
+    "ticks": 2947,
+    "spent": 767,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 154,
+    "ticks": 2706,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 98,
+    "ticks": 2947,
+    "spent": 767,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 114,
+    "ticks": 2945,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 98,
+    "ticks": 2947,
+    "spent": 767,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-5",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2668,
+    "spent": 376,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 18,
+    "arrivals": 18,
+    "clean": 16,
+    "contacts": 195,
+    "ticks": 2976,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 18,
+    "arrivals": 18,
+    "clean": 16,
+    "contacts": 195,
+    "ticks": 2976,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2668,
+    "spent": 376,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2668,
+    "spent": 376,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 24,
+    "arrivals": 21,
+    "clean": 21,
+    "contacts": 117,
+    "ticks": 2936,
+    "spent": 552,
+    "starts": 43,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 155,
+    "ticks": 3006,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 129,
+    "ticks": 3241,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 155,
+    "ticks": 3006,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 129,
+    "ticks": 3241,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 182,
+    "ticks": 3288,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 129,
+    "ticks": 3241,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-6",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 30,
+    "clean": 30,
+    "contacts": 16,
+    "ticks": 2394,
+    "spent": 428,
+    "starts": 34,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 18,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 247,
+    "ticks": 2852,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 18,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 247,
+    "ticks": 2852,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 30,
+    "clean": 30,
+    "contacts": 16,
+    "ticks": 2394,
+    "spent": 428,
+    "starts": 34,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2326,
+    "spent": 396,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 27,
+    "arrivals": 24,
+    "clean": 17,
+    "contacts": 127,
+    "ticks": 2560,
+    "spent": 524,
+    "starts": 40,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 155,
+    "ticks": 2863,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 81,
+    "ticks": 3054,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 155,
+    "ticks": 2863,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 81,
+    "ticks": 3054,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 12,
+    "contacts": 95,
+    "ticks": 3058,
+    "spent": 770,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 81,
+    "ticks": 3054,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-7",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2102,
+    "spent": 380,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 196,
+    "ticks": 2719,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 196,
+    "ticks": 2719,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2102,
+    "spent": 380,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2102,
+    "spent": 380,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 26,
+    "arrivals": 25,
+    "clean": 20,
+    "contacts": 79,
+    "ticks": 2432,
+    "spent": 487,
+    "starts": 39,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 112,
+    "ticks": 2719,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 86,
+    "ticks": 2960,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 112,
+    "ticks": 2719,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 86,
+    "ticks": 2960,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 142,
+    "ticks": 2956,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 86,
+    "ticks": 2960,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-8",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 23,
+    "clean": 22,
+    "contacts": 9,
+    "ticks": 2863,
+    "spent": 387,
+    "starts": 36,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 20,
+    "arrivals": 19,
+    "clean": 14,
+    "contacts": 164,
+    "ticks": 2999,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 20,
+    "arrivals": 19,
+    "clean": 14,
+    "contacts": 164,
+    "ticks": 2999,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 23,
+    "clean": 22,
+    "contacts": 9,
+    "ticks": 2863,
+    "spent": 387,
+    "starts": 36,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 24,
+    "clean": 22,
+    "contacts": 12,
+    "ticks": 2898,
+    "spent": 412,
+    "starts": 38,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 23,
+    "arrivals": 15,
+    "clean": 14,
+    "contacts": 166,
+    "ticks": 3107,
+    "spent": 632,
+    "starts": 50,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 11,
+    "contacts": 238,
+    "ticks": 3188,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 11,
+    "clean": 10,
+    "contacts": 119,
+    "ticks": 3372,
+    "spent": 802,
+    "starts": 52,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 11,
+    "contacts": 238,
+    "ticks": 3188,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 11,
+    "clean": 10,
+    "contacts": 119,
+    "ticks": 3372,
+    "spent": 802,
+    "starts": 52,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 12,
+    "clean": 12,
+    "contacts": 152,
+    "ticks": 3308,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 11,
+    "clean": 10,
+    "contacts": 119,
+    "ticks": 3372,
+    "spent": 802,
+    "starts": 52,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-9",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2673,
+    "spent": 396,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 18,
+    "arrivals": 18,
+    "clean": 18,
+    "contacts": 162,
+    "ticks": 2958,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 18,
+    "arrivals": 18,
+    "clean": 18,
+    "contacts": 162,
+    "ticks": 2958,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2673,
+    "spent": 396,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2676,
+    "spent": 396,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 24,
+    "arrivals": 20,
+    "clean": 16,
+    "contacts": 77,
+    "ticks": 2917,
+    "spent": 540,
+    "starts": 41,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 118,
+    "ticks": 2990,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 91,
+    "ticks": 3228,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 118,
+    "ticks": 2990,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 91,
+    "ticks": 3228,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 106,
+    "ticks": 3227,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 91,
+    "ticks": 3228,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-10",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2878,
+    "spent": 420,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 18,
+    "arrivals": 18,
+    "clean": 18,
+    "contacts": 172,
+    "ticks": 3035,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 18,
+    "arrivals": 18,
+    "clean": 18,
+    "contacts": 172,
+    "ticks": 3035,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2878,
+    "spent": 420,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2876,
+    "spent": 420,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 26,
+    "arrivals": 19,
+    "clean": 16,
+    "contacts": 124,
+    "ticks": 3000,
+    "spent": 599,
+    "starts": 44,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 178,
+    "ticks": 3109,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 13,
+    "clean": 13,
+    "contacts": 90,
+    "ticks": 3324,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 178,
+    "ticks": 3109,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 13,
+    "clean": 13,
+    "contacts": 90,
+    "ticks": 3324,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 12,
+    "clean": 12,
+    "contacts": 208,
+    "ticks": 3352,
+    "spent": 800,
+    "starts": 50,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 13,
+    "clean": 13,
+    "contacts": 90,
+    "ticks": 3324,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ },
+ {
+  "seed": "shoals-11",
+  "pulse": {
+   "learn": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2679,
+    "spent": 368,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 21,
+    "arrivals": 19,
+    "clean": 16,
+    "contacts": 193,
+    "ticks": 2959,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 21,
+    "arrivals": 19,
+    "clean": 16,
+    "contacts": 193,
+    "ticks": 2959,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2679,
+    "spent": 368,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 30,
+    "contacts": 12,
+    "ticks": 2708,
+    "spent": 368,
+    "starts": 32,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 31,
+    "arrivals": 25,
+    "clean": 22,
+    "contacts": 119,
+    "ticks": 2814,
+    "spent": 480,
+    "starts": 39,
+    "improved": 32,
+    "entered": 32,
+    "blocked": 32
+   }
+  },
+  "murk": {
+   "learn": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 243,
+    "ticks": 3050,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "reverse": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 137,
+    "ticks": 3270,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "roam": {
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 15,
+    "contacts": 243,
+    "ticks": 3050,
+    "spent": 0,
+    "starts": 0,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "inspect": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 137,
+    "ticks": 3270,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "still": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 132,
+    "ticks": 3244,
+    "spent": 768,
+    "starts": 48,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   },
+   "erase": {
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 137,
+    "ticks": 3270,
+    "spent": 784,
+    "starts": 49,
+    "improved": 0,
+    "entered": 32,
+    "blocked": 32
+   }
+  }
+ }
+]
