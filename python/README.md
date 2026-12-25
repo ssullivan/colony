@@ -317,3 +317,7 @@ with torch.no_grad():
 ```
 
 For batched animals with eight options use inputs of shape [fish, 8, 44] and pass `delta[:, None, :]` to predict. For the pooled control load `release-pooled.js` and apply `release.pool(x)`. Run `python python/check_release.py` to compare both forecasts and the sequence of personal decisions against JavaScript.
+
+## Living Water · v96
+
+Run `node reef-forms.cjs delta` in the repository root to export the five basins for a seed. Each basin's `forms` list includes the new arch shapes. Supply it as a floating-point tensor to motion and water with width 1440. Leave `arches=None` for this geometry. The older rectangular passages are only for historical layouts. Run `python python/check_arch.py` for contact and flow parity. The display depth setting never changes these coordinates.

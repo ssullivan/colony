@@ -148,12 +148,12 @@ const Forage=(()=>{
  }
  // A tapered silver flank and a forked yellow tail. Tail motion builds
  // towards the caudal fin. Canvas and WebGL share the same triangles.
- function silver(c,t,face){
+ function silver(c,t,face,depth=3){
   const u=Math.cos(c.a),v=Math.sin(c.a),wave=.47*t+c.id
   const size=.68+.32*Math.min(1,c.age/180),pitch=.25*c.vz
   const point=(x,y,z)=>{
    y+=Math.sin(wave+x*.45)*Math.max(0,-x/8)**2*1.38
-   return [c.x+size*(u*x-v*y),c.y+size*(v*x+u*y),3*c.z+size*(z+pitch*x)]
+   return [c.x+size*(u*x-v*y),c.y+size*(v*x+u*y),3*c.z+size*(z+pitch*x)*3/depth]
   }
   const back=[.12,.43,.57],stripe=[.52,.87,.95],silver=[.88,.98,1],gold=[1,.75,.28]
   const bands=[back,stripe,silver,silver,stripe,back]
@@ -174,12 +174,12 @@ const Forage=(()=>{
    face(point(3.2,1.32*side,-.3),point(4.15,1.22*side,-.84),point(4.4,1.28*side,.2),[.02,.1,.15],1)
   }
  }
- function drawSilver(g,c,t,project){
+ function drawSilver(g,c,t,project,depth=3){
   const mesh=[]
   silver(c,t,(a,b,d,color,shade)=>{
    const points=[a,b,d].map(([x,y,z])=>project({x,y,z:z/3}))
    mesh.push({points,color,shade,depth:points.reduce((n,p)=>n+p.d,0)})
-  })
+  },depth)
   mesh.sort((a,b)=>a.depth-b.depth)
   for(const {points:[a,b,d],color,shade} of mesh){
    g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(d.x,d.y);g.closePath()

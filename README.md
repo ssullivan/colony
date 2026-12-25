@@ -1,4 +1,4 @@
-# Colony · The Nursery Shores
+# Colony · Living Water
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Living Water · v96
+
+The aquarium uses equal world units in all directions. Choose **? → Water depth** for a 3× depth exaggeration. Drag to orbit, Shift-drag or right-drag to pan, or use two fingers to pan and pinch. **Above** fits the whole basin. **Hide controls** clears the view. Escape or **Controls** brings it back. Lighting is sampled in world coordinates. The display still enlarges small fish at a distance.
+
+New Combined seas with distinct reefs grow curved rock passages. Each opening has a sill, two buttresses and a suspended arch. The [training export](reef-forms.cjs), visibility tests, collisions, touch, water flow and both renderers use the same ellipsoid parameters. Older saves keep their original passage geometry. [PyTorch parity test](python/check_arch.py)
 
 ## The Nursery Shores · v95
 

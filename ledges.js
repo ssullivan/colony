@@ -47,15 +47,29 @@ const Ledges=(()=>{
   }
   return w
  }
- function enable(w,mode='recall',varied=false){
+ function enable(w,mode='recall',varied=false,eroded=false){
   for(const p of w.basins){
    if(p.ledges)continue
    p.ledges={walls:layout(p.seed,p.basin?.i===2),mode,since:p.t,bumps:0,looks:0,recalls:0,reverse:0}
    if(varied)p.ledges.relief=relief.layout(p.basin.i,varied==='fork'?p.seed:null)
+   if(eroded&&p.ledges.relief)erode(p.ledges)
    for(const c of p.cells){hatch(c);resolve(p.ledges,c,7)}
    for(const f of p.food)resolve(p.ledges,f,3)
   }
   return w
+ }
+ // Arches in new basins use the existing ellipsoid primitives. Keep the
+ // centre of each passage for the sensory landmark and orchard clocks.
+ function erode(sys){
+  for(const w of sys.walls){
+   const {x,y,z}=w
+   if(w.eroded)continue
+   w.eroded=true;w.boxes=[]
+   const sill=180-z-lip
+   sys.relief.forms.push([x,y,180,27,111,sill],
+    [x-2,y-88,180,22,33,172-z*.24],[x+3,y+87,180,23,30,176-z*.26],
+    [x,y,z-31,19,105,13],[x+1,y-18,z-40,15,67,9])
+  }
  }
  // Slab intersection on the actual sight segment, including vertical rays.
  function blocked(sys,o,dx,dy,dz){
@@ -83,6 +97,7 @@ const Ledges=(()=>{
  function resolve(sys,o,r){
   const bumped=sys.relief&&relief.resolve(sys.relief,o,r,nociception)
   for(const wall of sys.walls){
+   if(wall.eroded)continue
    if(Math.abs(o.x-wall.x)>=half+r||Math.abs(o.y-wall.y)>=span+r)continue
    const dx=o.x-wall.x,dy=o.y-wall.y,dz=o.z-wall.z
    const freeY=opening-r,freeZ=lip-r
@@ -196,6 +211,6 @@ const Ledges=(()=>{
   m.memory[v.band]=old==null?pressure:old+.28*(pressure-old)
   m.looks++;sys.looks++
  }
- return {relief,half,span,lip,top,opening,layout,enable,enableBank,hatch,blocked,resolve,sense,steer,plan,motor,rotate,commit}
+ return {erode,relief,half,span,lip,top,opening,layout,enable,enableBank,hatch,blocked,resolve,sense,steer,plan,motor,rotate,commit}
 })()
 if(typeof module!=='undefined')module.exports=Ledges

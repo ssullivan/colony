@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Nursery Shores</title>
+<title>Colony · Living Water</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=95">
+<link rel="stylesheet" href="column.css?v=96">
 <link rel="stylesheet" href="language.css?v=93">
 <div id="pilot" hidden>
 <div class="mast">
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>95 &nbsp; / &nbsp; The Nursery Shores</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
+<div id="question"><small>96 &nbsp; / &nbsp; Living Water</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -43,6 +43,7 @@
 </div>
 <div id="bank95" class="glass" hidden><span id="bankLabel95"></span><button id="next95">Next bed →</button><button id="leave95">Back ×</button></div>
 <div id="tip">Select a swimmer &nbsp; · &nbsp; Drag to orbit &nbsp; · &nbsp; Tap water to feed</div>
+<button id="quiet96" aria-pressed="false">Hide controls</button>
 <button id="guideOcean" aria-label="Field guide" title="Field guide">?</button>
 </div>
 <div id="profile" hidden>
@@ -389,7 +390,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 95</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 96</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -2733,6 +2734,8 @@
 <dialog id="guide">
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
+<div class="row"><label for="depth96">Water depth</label><select id="depth96"><option value="1">True scale</option><option value="3">Exaggerated · 3×</option></select></div>
+<p>Drag to orbit. Shift-drag or right-drag to pan. On a touch screen, use two fingers to pan and pinch to zoom. Above shows the entire basin. Choose Side to reset the camera. Hide controls for an uninterrupted view.</p>
 <div class="row"><label for="reefDetail">Aquarium detail</label>
 <select id="reefDetail"><option value="auto">Automatic</option><option value="light">Light</option><option value="full">Full</option></select></div>
 <p>Automatic uses Light on phones and small touch screens. Light reduces the resolution, kelp detail and glow effects. Close-ups stay sharp. Every swimmer still uses its full brain. The 3D aquarium leaves chemical trails invisible. Use Experiment → Signal overlay to see them. At high speeds the pond runs as fast as your device allows.</p>
@@ -2900,7 +2903,7 @@
 <script src="nursery.js?v=94"></script>
 <script src="pursuit.js?v=38"></script>
 <script src="relief.js?v=76"></script>
-<script src="ledges.js?v=76"></script>
+<script src="ledges.js?v=96"></script>
 <script src="habitat.js?v=83"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
@@ -2935,7 +2938,7 @@
 <script src="flavor.js?v=84"></script>
 <script src="plumes.js?v=86"></script>
 <script src="relearning.js?v=84"></script>
-<script src="forage.js?v=84"></script>
+<script src="forage.js?v=96"></script>
 <script src="mushroom.js?v=51"></script>
 <script src="fanout.js?v=84"></script>
 <script src="experiments/shared-sparse/projection.js?v=85"></script>
@@ -3010,7 +3013,7 @@
 <script src="reef-memory.js?v=74"></script>
 <script src="grazing.js?v=74"></script>
 <script src="liquid.js?v=82"></script>
-<script src="hydro.js?v=83"></script>
+<script src="hydro.js?v=96"></script>
 <script src="hydro-ui.js?v=70"></script>
 <script src="event-brain.js?v=92"></script>
 <script src="family.js?v=95"></script>
@@ -3041,8 +3044,8 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
-<script src="aquarium.js?v=95"></script>
-<script src="deck.js?v=95"></script>
+<script src="aquarium.js?v=96"></script>
+<script src="deck.js?v=96"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
@@ -3122,6 +3125,6 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
-<script src="language-ui.js?v=95"></script>
-<script src="app.js?v=95"></script>
+<script src="language-ui.js?v=96"></script>
+<script src="app.js?v=96"></script>
 </html>

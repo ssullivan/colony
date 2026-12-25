@@ -73,7 +73,7 @@ const Hydro=(()=>{
   if(p.liquid)return H.fluid(p,c)
   const flow=ambient(p,c)
   if(p.currents&&p.ledges?.relief){
-   for(const w of p.ledges.walls)H.ledges.relief.arch(w,c,flow)
+   for(const w of p.ledges.walls)if(!w.eroded)H.ledges.relief.arch(w,c,flow)
    H.ledges.relief.deflect(p.ledges.relief,c,flow)
   }
   return flow

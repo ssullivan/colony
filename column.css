@@ -188,3 +188,17 @@ body:not([data-view=experiment]){overflow:hidden;background:#03141e}
 #question #visit95:not([hidden]) + a{background:#062631c4;color:#ecfffa}
 @media(max-width:700px){#bank95{bottom:166px}#question #visit95,#question #visit95 + a{font-size:13px;padding:12px}}
 @media(max-height:540px){#bank95{bottom:74px}}
+
+/* Quiet aquarium */
+#quiet96{position:absolute;right:3.4vw;bottom:18px;color:#dbf3ed;background:#0825359c;border:1px solid #d6ffee40;border-radius:24px;font:13px Arial;padding:9px 15px}
+#quiet96:hover,#quiet96:focus-visible{background:#123f4d;opacity:1}
+body:not([data-view=observe]) #quiet96,.quiet96 #pilot,.quiet96 #viewport>:not(#quiet96,#ocean){display:none}
+.quiet96 #quiet96{opacity:.58}
+.quiet96 #quiet96:hover,.quiet96 #quiet96:focus-visible{opacity:1}
+.quiet96 #ocean{mask-image:none}
+@media(max-width:760px){
+ #quiet96{bottom:106px;right:52px;padding:8px 12px;font-size:12px}
+ .quiet96 #quiet96{bottom:16px;right:16px}
+ #tip{font-size:10px}
+}
+@media(max-height:540px){#quiet96{bottom:72px}}

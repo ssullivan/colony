@@ -1,25 +1,26 @@
 'use strict'
 
-// Orthographic camera. Depth in metres is exaggerated 3x for display.
+// Geometry buffers use three units per metre. Apply the chosen depth once at projection.
 // The CPU uses the same basis for hit tests and back-projection as the GPU.
-function cameraPose(w,h,yaw,pitch,zoom,focus){
+function cameraPose(w,h,yaw,pitch,zoom,focus,depth=3){
  const u=Math.cos(yaw),v=Math.sin(yaw),s=Math.sin(pitch),c=Math.cos(pitch)
  // One isotropic scale per viewport. Refitting the bounding box every
  // time the camera turns made rigid reefs stretch with the yaw angle.
- const sx=Math.min(h*.745/540,.92*Math.sqrt(w*h/(W*860)))*zoom,sy=sx
- const origin=focus?[focus.x,focus.y,focus.z*3]:[W/2,360,270]
+ const fit=Math.sqrt(w*h/(W*860))
+ const sx=(depth===1?Math.min(h/410,fit*(w<h?1.92:1.19)):Math.min(h*.745/540,.92*fit))*zoom,sy=sx
+ const origin=focus?[focus.x,focus.y,focus.z*depth]:[W/2,360,90*depth]
  const right=[u,v,0],down=[-v*s,u*s,c],near=[-v*c,u*c,-s]
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
  function project(o){
-  const d=[o.x-origin[0],o.y-origin[1],o.z*3-origin[2]]
+  const d=[o.x-origin[0],o.y-origin[1],o.z*depth-origin[2]]
   return {x:w/2+sx*dot(d,right),y:h*.493+sy*dot(d,down),d:dot(d,near)}
  }
  function unproject(x,y){
   const a=(x-w/2)/sx,b=(y-h*.493)/sy
   const pt=origin.map((o,i)=>o+a*right[i]+b*down[i])
-  return {x:Math.min(W-1,Math.max(0,pt[0])),y:Math.min(719,Math.max(0,pt[1])),z:Math.min(177,Math.max(3,pt[2]/3))}
+  return {x:Math.min(W-1,Math.max(0,pt[0])),y:Math.min(719,Math.max(0,pt[1])),z:Math.min(177,Math.max(3,pt[2]/depth))}
  }
- return {origin,right,down,near,sx,sy,project,unproject}
+ return {depth,origin,right,down,near,sx,sy,project,unproject}
 }
 
 // Rooted 3D fronds. The same centre lines drive both renderers.
@@ -292,16 +293,16 @@ function reliefMesh(terrain){
  let state=16443
  const draw=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
  for(const [x,y,z,a,b,h] of terrain.forms){
-  const count=14,sign=z?-1:1
+  const bridge=z!==0&&z!==180,count=bridge?22:16,sign=z?-1:1
   const point=(u,t)=>[x+a*Math.cos(u)*Math.cos(t),y+b*Math.sin(u)*Math.cos(t),3*(z+sign*h*Math.sin(t))]
   let prev
-  for(let j=0;j<=7;j++){
+  for(let j=bridge?-7:0;j<=7;j++){
    const row=[]
    for(let i=0;i<count;i++)row.push(point((i+.17*(j%2))*TAU/count,Math.PI*j/14))
    if(prev)for(let i=0;i<count;i++){
     const next=(i+1)%count
     const l=(.47+.3*draw()+.15*Math.cos(i*TAU/count))*(.5+j*.07)
-    const tint=j===4||j>=6?color:color.map((c,k)=>.34*c+[.04,.12,.17][k])
+    const tint=color.map((c,k)=>[.063,.155,.158][k]+c*(.19+.15*Math.sin(.64*j+i*.37)+.06*draw()))
     faces.push([prev[i],row[i],prev[next],tint,l],[row[i],row[next],prev[next],tint,l*.8])
    }
    prev=row
@@ -324,6 +325,7 @@ function reliefMesh(terrain){
  return faces
 }
 function reefMesh(wall){
+ if(wall.eroded)return []
  if(reefMeshes.has(wall))return reefMeshes.get(wall)
  const faces=[]
  const teal=wall.band===0
@@ -402,13 +404,17 @@ function makeAquarium(canvas){
  precision highp float;
  varying vec2 uv;
  uniform float time,sun,tilt,shade;
+ uniform vec3 centre,across,below;
  float wave(vec2 p){
    return sin(p.x*13.+sin(p.y*17.+time)*2.+time)+sin(p.x*32.-p.y*19.+time*.6)+.7*sin(p.x*55.+p.y*41.-time);
  }
  void main(){
-  float x=uv.x,y=1.-uv.y;
-  float d=mix(y,.51,tilt);
-  float r=x+.33*y;
+  vec3 at=centre+across*(uv.x-.5)+below*(.507-uv.y);
+  float x=(at.x+.53*at.y)*.0011,y=mix(at.z/180.,.51,tilt);
+  float surfaceLight=smoothstep(-1.25,0.,y);
+  y=clamp(y,.01,1.);
+  float d=y;
+  float r=x+.0013*at.z+time*.008;
   float glint=wave(vec2(x*1.8,1./(.045+abs(y-.053))*.064));
   float top=exp(-abs(y-.058)*18.)*(1.-tilt);
   float ray=pow(.5+.5*sin(r*34.+sin(r*12.+time*.3)*2.5+time*.12),3.);
@@ -427,10 +433,11 @@ function makeAquarium(canvas){
    col+=vec3(.042,.052,.009)*window;
   }else col=mix(col,vec3(col.r*.84+col.g*.08,col.g*.68,col.b*1.14),shade);
   col*=.5+.5*sun;
+  col=mix(vec3(.006,.067,.106),col,.32+.68*surfaceLight);
   for(int i=0;i<3;i++){
    float j=float(i);
    float floorY=.72+j*.081+.048*wave(vec2(x*.95+j*.44,1.7*j))+.007*wave(vec2(x*5.,2.*j));
-   col=mix(col,vec3(.012,.12-j*.04,.16-j*.044),smoothstep(floorY-.03,floorY+.02,y)*.74*(1.-tilt));
+   col=mix(col,vec3(.012,.12-j*.04,.16-j*.044),smoothstep(floorY-.08,floorY+.08,y)*.56*(1.-tilt));
   }
   col*=1.-.85*dot(uv-.5,uv-.5);
   gl_FragColor=vec4(col,1.);
@@ -441,20 +448,29 @@ function makeAquarium(canvas){
  attribute float radius;
  attribute vec2 uv;
  uniform vec3 origin,right,down,nearby;
- uniform float time,scale,light,kind;
+ uniform float time,scale,light,kind,depth;
  varying vec3 tint;
  varying vec2 surface;
  varying float fog,variant;
  void main(){
-   vec3 p=pos-origin;
+   vec3 world=vec3(pos.xy,pos.z/3.);
+   vec3 p=vec3(pos.xy,world.z*depth)-origin;
    if(kind>2.5){p.x+=4.*sin(pos.y+time);p.z+=6.*sin(pos.x+time*.4);}
    float z=dot(p,nearby);
    gl_Position=vec4(dot(p,right),.014-dot(p,down),-z/1550.,1.);
    gl_PointSize=max(1.,abs(radius)*scale);
-   fog=clamp(.17-z*.00065,0.,.58);
+   fog=clamp(.20-z*.00053+world.z*.00042,.03,.7);
    variant=radius;
    surface=kind< -1.5?pos.xy:uv;
-   tint=(kind<1.5?mix(rgb,vec3(.03,.19,.23),fog):rgb*(1.-fog))*(.78+.22*light);
+   float water=clamp(world.z/180.,0.,1.);
+   vec3 pigment=rgb*mix(vec3(1.14,1.09,1.),vec3(.48,.72,.84),water);
+   if(kind==0.){
+    // Bands of refracted sunlight move across world-space surfaces.
+    vec2 uvw=world.xy+vec2(.31,-.23)*world.z;
+    float caustic=sin(dot(uvw,vec2(.087,.031))+time)+cos(dot(uvw,vec2(.026,.113))-time*.72);
+    pigment*=.96+.48*light*(1.-water)*pow(max(0.,1.-abs(caustic)),4.);
+   }
+   tint=(kind<1.5?mix(pigment,vec3(.018,.205,.225),fog):rgb*(1.-fog))*(.78+.22*light);
  }`,`
  precision highp float;
  uniform float kind,time,scale,light;
@@ -722,7 +738,7 @@ function makeAquarium(canvas){
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
   // Enlarge distant fish uniformly, including the axis toward the camera.
   const size=Shadows.scale(c,hunter)*Math.max(1,.87/pose.sx)
-  const R=pose.right,B=pose.down
+  const R=pose.right,B=pose.down,stretch=3/pose.depth
   function pt(f,l,h){
    l+=bend(f)*(1-.85*recoil)
    if(curl&&f<0){
@@ -736,7 +752,7 @@ function makeAquarium(canvas){
    }
    const k=f*cp-h*sp
    const x=k*co-l*si,y=k*si+l*co,z=h*cp+f*sp
-   return [c.x+size*x,c.y+size*y,c.z*3+size*z]
+   return [c.x+size*x,c.y+size*y,c.z*3+size*z*stretch]
   }
   if(c.nest?.load!=null){
    const size=p.nests.objects[c.nest.load].size??1
@@ -744,10 +760,10 @@ function makeAquarium(canvas){
   }
   // Narrow edges have a stable thickness even when viewed end-on.
   function ray(from,to,width,col){
-   const dx=to[0]-from[0],dy=to[1]-from[1],dz=to[2]-from[2]
+   const dx=to[0]-from[0],dy=to[1]-from[1],dz=(to[2]-from[2])/stretch
    const u=dx*R[0]+dy*R[1],v=dx*B[0]+dy*B[1]+dz*B[2]
    const k=width*size/Math.max(.05,Math.hypot(u,v))
-   const edge=(point,s)=>point.map((n,i)=>n+s*k*(u*B[i]-v*R[i]))
+   const edge=(point,s)=>point.map((n,i)=>n+s*k*(u*B[i]-v*R[i])*(i===2?stretch:1))
    const a=edge(from,1),b=edge(from,-1),c=edge(to,1),d=edge(to,-1)
    tri(moving,a,b,c,col);tri(moving,b,c,d,col)
   }
@@ -974,6 +990,10 @@ function makeAquarium(canvas){
   gl.useProgram(sky)
   gl.bindBuffer(gl.ARRAY_BUFFER,quad)
   attribute(sky,'position',2,0,0)
+  const worldAxis=(v,k)=>[v[0]*k,v[1]*k,v[2]*k/pose.depth]
+  gl.uniform3fv(uni(sky,'centre'),worldAxis(pose.origin,1))
+  gl.uniform3fv(uni(sky,'across'),worldAxis(pose.right,canvas.width/(ratio*pose.sx)))
+  gl.uniform3fv(uni(sky,'below'),worldAxis(pose.down,canvas.height/(ratio*pose.sy)))
   gl.uniform1f(uni(sky,'time'),time);gl.uniform1f(uni(sky,'sun'),sun)
   gl.uniform1f(uni(sky,'shade'),pool.basin?.i||0)
   gl.uniform1f(uni(sky,'tilt'),-pose.near[2])
@@ -986,6 +1006,7 @@ function makeAquarium(canvas){
   gl.uniform3fv(uni(geo,'nearby'),near)
   gl.uniform3fv(uni(geo,'origin'),origin)
   gl.uniform1f(uni(geo,'time'),time);gl.uniform1f(uni(geo,'scale'),scale)
+  gl.uniform1f(uni(geo,'depth'),pose.depth)
   gl.uniform1f(uni(geo,'light'),sun)
   gl.enable(gl.DEPTH_TEST)
   if(!pose.portrait){
@@ -1069,7 +1090,7 @@ function makeAquarium(canvas){
    }
    // Keep individual food particles, no full-volume glow pass.
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish){
-    Forage.silver(c,pool.t,(a,b,d,tint,s)=>tri(moving,a,b,d,tint,s))
+    Forage.silver(c,pool.t,(a,b,d,tint,s)=>tri(moving,a,b,d,tint,s),pose.depth)
     vertex(glows,[c.x,c.y,c.z*3],[.12,.26,.32],24)
    }
    for(const f of pool.food){
@@ -1231,7 +1252,7 @@ function simpleAquarium(canvas){
      NestView.shell(g,pt.x,pt.y,j*2.4+(o.spin||0),Math.max(2,3.3*pose.sx*(o.size??1)),o.bed!=null||o.author!=null?'#c2f9de':'#ffcf90',o.stone)
     }
    }
-   if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project)
+   if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project,pose.depth)
    for(const f of pool.food)if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
     const pos=pose.project(f)
     if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)

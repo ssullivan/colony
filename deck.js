@@ -4,6 +4,23 @@ function setupDeck(){
  const main=document.querySelector('main'),viewport=$('viewport'),canvas=$('ocean')
  let mode='experiment',camera='side',yaw=0,pitch=0,zoom=1,pose,renderer,drag,shift=false
  let portrait=false,dragFrame,bank=null,rulerHeight
+ let centre=null,depth=1
+ const clamp=(n,max)=>Math.min(max,Math.max(0,n))
+ const depthMenu=$('depth96')
+ try{if(localStorage.getItem('colony.depth')==='3')depth=3}catch{}
+ depthMenu.value=String(depth)
+ depthMenu.onchange=()=>{
+  depth=Number(depthMenu.value);rulerHeight=null
+  try{localStorage.setItem('colony.depth',String(depth))}catch{}
+  draw()
+ }
+ function unclutter(hide){
+  document.body.classList.toggle('quiet96',hide)
+  $('quiet96').setAttribute('aria-pressed',String(hide))
+  $('quiet96').textContent=hide?'Controls':'Hide controls'
+ }
+ $('quiet96').onclick=()=>unclutter(!document.body.classList.contains('quiet96'))
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')unclutter(false)})
  const detail=$('reefDetail')
  const mobile=matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 700px), (pointer: coarse) and (max-width: 1024px)')
  try{
@@ -46,9 +63,10 @@ function setupDeck(){
   $('viewer').hidden=!showing()
   $('profile').hidden=!inspecting()
   $('question').hidden=inspecting()||camera!=='side'||zoom!==1
+  if(mode!=='observe')unclutter(false)
   main.hidden=showing()
   document.body.dataset.view=mode
-  $('depthRuler').hidden=camera!=='side'||zoom!==1||inspecting()
+  $('depthRuler').hidden=camera!=='side'||pitch!==0||zoom!==1||inspecting()
 
  }
  function switchTo(next){
@@ -67,13 +85,13 @@ function setupDeck(){
   sync();window.scrollTo(0,0)
  }
  function setCamera(type){
-  bank=null;rulerHeight=null
+  bank=null;rulerHeight=null;centre=null
   camera=type
   pitch=type==='orbit' ? .47:type==='top'?Math.PI/2:0
   yaw=type==='orbit'?-.58:p.ledges&&type==='side'&&!portrait ? .58:0
   // Above is also the whole-basin overview on narrow screens.
   const w=viewport.clientWidth,h=viewport.clientHeight
-  zoom=type==='top'&&w&&h?Math.min(w*.93/W,h*.74/720)/cameraPose(w,h,0,0,1).sx:1
+  zoom=type==='top'&&w&&h?Math.min(w*.93/W,h*.74/720)/cameraPose(w,h,0,0,1,null,depth).sx:1
  }
  // Keep a moving subject in profile as it turns. A constant, square
  // projection avoids apparent size changes when heading changes.
@@ -101,6 +119,7 @@ function setupDeck(){
   $('obsWorld').value=p.column?'column':'intelligence'
   $('obsWorld').dispatchEvent(new Event('input'))
   switchTo(p.column?'observe':'experiment')
+  if(p.column&&p.ledges?.relief&&!portrait)pitch=.26
  }
  function navigate(next){
   switchTo(next);update();render()
@@ -118,7 +137,7 @@ function setupDeck(){
   if(!renderer)renderer=makeAquarium(canvas)
   canvas.dataset.renderer=renderer.backend
   pose=portrait&&selected?portraitPose(width,height,selected):
-   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:bank?.point)
+   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:centre??bank?.point,depth)
   if(!$('depthRuler').hidden&&rulerHeight!==height+'-'+width){
    rulerHeight=height+'-'+width
    for(const [i,label] of [...$('depthRuler').children].entries()){
@@ -325,7 +344,7 @@ function setupDeck(){
   PassageView.status()
   $('liveDay').textContent='Day '+Math.floor(p.t/100)
   $('population').textContent=p.cells.length+(p.web?.shoal?' + '+p.web.shoal.fish.length+' silvers':' alive')
-  $('tip').textContent=!p.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':'Select a swimmer  ·  Drag to orbit  ·  Tap water to feed'
+  $('tip').textContent=!p.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':mobile.matches?'Drag to orbit · Two fingers to pan or zoom':'Drag to orbit  ·  Shift-drag to pan  ·  Tap water to feed'
   const hunters=p.predation?p.cells.filter(c=>c.hunter).length:0
   $('huntToggle').setAttribute('aria-pressed',!!p.predation)
   $('huntToggle').textContent=p.predation?'Predators · '+hunters:'Predators off'
@@ -387,7 +406,7 @@ function setupDeck(){
   setCamera('orbit')
   bank={pool:p,index,point:{x:b.x,y:b.y,z:(Kelp.crown(b)+Kelp.bottom(b))*.5}}
   pitch=.82
-  zoom=3.2
+  zoom=depth===1?2.3:3.2
   sync();draw()
  }
  $('visit95').onclick=()=>watchBed(0)
@@ -398,17 +417,44 @@ function setupDeck(){
  $('more').onclick=()=>magnify(1.25)
  $('home').onclick=()=>{setCamera('side');sync();draw()}
  canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(e.deltaY<0?1.12:1/1.12)},{passive:false})
+ const pointers=new Map()
+ let pinch
+ function pan(start,x,y){
+  if(inspecting()||!start.pose)return
+  const {origin,right,down,sx}=start.pose
+  const move=i=>origin[i]-(x*right[i]+y*down[i])/sx
+  centre={x:clamp(move(0),W),y:clamp(move(1),720),z:clamp(move(2)/depth,180)}
+  shift=true;camera='orbit'
+  if(!dragFrame)dragFrame=requestAnimationFrame(()=>{sync();draw()})
+ }
+ canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onpointerdown=e=>{
+  pointers.set(e.pointerId,[e.clientX,e.clientY])
+  if(pointers.size===2&&!inspecting()){
+   const [a,b]=pointers.values()
+   pinch={pose,zoom,x:(a[0]+b[0])*.5,y:(a[1]+b[1])*.5,distance:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
+   canvas.setPointerCapture(e.pointerId)
+   drag=null;shift=true;return
+  }
   if(!e.isPrimary)return
-  drag={x:e.clientX,y:e.clientY,pitch,yaw}
+  drag={x:e.clientX,y:e.clientY,pitch,yaw,pan:e.shiftKey||e.button===2,pose}
   shift=false
   canvas.setPointerCapture(e.pointerId)
  }
  canvas.onpointermove=e=>{
+  if(pointers.has(e.pointerId))pointers.set(e.pointerId,[e.clientX,e.clientY])
+  if(pinch&&pointers.size===2){
+   const [a,b]=pointers.values()
+   const distance=Math.hypot(b[0]-a[0],b[1]-a[1])
+   zoom=Math.max(.3,Math.min(5,pinch.zoom*distance/pinch.distance))
+   pan(pinch,(a[0]+b[0])*.5-pinch.x,(a[1]+b[1])*.5-pinch.y)
+   return
+  }
   if(!drag||!e.isPrimary)return
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
   if(Math.hypot(dx,dy)<5&&!shift)return
   const first=!shift
+  if(drag.pan){pan(drag,dx,dy);return}
   shift=true;camera='orbit'
   yaw=drag.yaw+dx*.007
   pitch=Math.max(0,Math.min(Math.PI/2,drag.pitch-dy*.006))
@@ -416,8 +462,9 @@ function setupDeck(){
   // A tick drawing the latest camera also satisfies this request.
   if(!dragFrame)dragFrame=requestAnimationFrame(draw)
  }
- canvas.onpointercancel=()=>{drag=null}
+ canvas.onpointercancel=e=>{drag=pinch=null;pointers.delete(e.pointerId)}
  canvas.onpointerup=e=>{
+  pointers.delete(e.pointerId);pinch=null
   if(!drag||!e.isPrimary)return
   drag=null
   if(shift||portrait||!p.cells.length)return

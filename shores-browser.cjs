@@ -22,15 +22,15 @@ async function check(browser,canvas){
  assert.deepEqual(initial,[4,2,4,2,4].map(n=>[n,'learn',6,16,true,true,true]))
  const poses=await page.evaluate(()=>{
   let count=0
-  for(const [width,height] of [[390,844],[1440,800]]){
-   const scale=cameraPose(width,height,0,0,1).sx
+  for(const depth of [1,3])for(const [width,height] of [[390,844],[1440,800]]){
+   const scale=cameraPose(width,height,0,0,1,null,depth).sx
    for(let j=0;j<=360;j+=5)for(const pitch of [0,.45,1.2,Math.PI/2]){
-    const pose=cameraPose(width,height,j*Math.PI/180,pitch,1)
+    const pose=cameraPose(width,height,j*Math.PI/180,pitch,1,null,depth)
     if(pose.sx!==scale||pose.sy!==scale)throw Error('Camera changed magnification')
     const point=pose.unproject(width*.52,height*.48),q=pose.project(point)
     if(Math.hypot(q.x-width*.52,q.y-height*.48)>1e-6)throw Error('Picking drifted')
     for(const v of [pose.right,pose.down]){
-     const r=pose.project({x:point.x+24*v[0],y:point.y+24*v[1],z:point.z+8*v[2]})
+     const r=pose.project({x:point.x+24*v[0],y:point.y+24*v[1],z:point.z+(24/depth)*v[2]})
      if(Math.abs(Math.hypot(r.x-q.x,r.y-q.y)-24*scale)>1e-6)throw Error('Distorted axis')
     }
     count++
@@ -38,7 +38,7 @@ async function check(browser,canvas){
   }
   return count
  })
- assert.equal(poses,584)
+ assert.equal(poses,1168)
  const unchanged=await page.evaluate(()=>{
   const state=JSON.stringify(strait)
   const cloud=p.plumes.field,signals=p.field

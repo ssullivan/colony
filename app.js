@@ -67,7 +67,7 @@ function configureColumn(mode,fresh=false){
     if(sampling)Tasting.enable(strait,reef||mode==='v34'?'learn':key)
     if(reef){
      Waters.enable(strait,Waters.names[key]?key:'local')
-     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall',fresh&&mode==='combined'&&$('land70').checked&&($('spurs76').checked?'fork':true))
+     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall',fresh&&mode==='combined'&&$('land70').checked&&($('spurs76').checked?'fork':true),fresh&&!associationLab&&!voiceLab&&mode==='combined')
     }
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
