@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Reading the Current</title>
+<title>Colony · Out of Sight</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=73">
+<link rel="stylesheet" href="language.css?v=74">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>73 &nbsp; / &nbsp; Reading the Current</small><h1>Can a fish feel<br>the <em>current?</em></h1><button class="listen21 grazeLink71">Race the tide →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>74 &nbsp; / &nbsp; Out of Sight</small><h1>Can a fish remember<br>what it <em>can’t see?</em></h1><button class="listen21 recallLink74">Test its memory →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 73</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 74</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="return74">Out of sight</button>
 <button data-page="land71">Reading the current</button>
 <button data-page="living70">Living reefs</button>
 <button data-page="trust69">Learning safety</button>
@@ -440,6 +441,37 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="return74" hidden>
+<div class="controls58"><h3>Out of sight</h3><button class="primary" id="setup74">Set up a memory reef →</button></div>
+<p>Two copies see algae once. An escape turn puts the patch behind them. Which way will each fish turn when it can look again?</p>
+<div class="controls58">
+<label>Compare <select id="twin74"><option value="swap">Opposite memory</option><option value="reflex">Turn back reflex</option><option value="spin">Rotation alone</option><option value="erase">Memory erased</option><option value="stale">Frozen position</option><option value="resetTrust">Reset patience</option></select></label>
+<label>Patch <select id="patch74"><option value="-1">Upper reef</option><option value="1">Lower reef</option></select></label>
+<label><input type="checkbox" id="gone74"> Remove during escape</label>
+</div>
+<div id="pair74">
+<div><b>Own memory</b><canvas id="own74" width="600" height="520" aria-label="Overhead view of fish with its own memory"></canvas><span id="statusOwn74"></span></div>
+<div><b id="label74"></b><canvas id="other74" width="600" height="520" aria-label="Overhead view of comparison fish"></canvas><span id="statusOther74"></span></div>
+</div>
+<div class="controls58"><button id="play74">Replay</button><input id="frame74" type="range" aria-label="Stroke in the turn test" min="0"><output id="tick74"></output></div>
+<div id="jumps74"><button>Glimpse</button><button>Escape</button><button>First choice</button><button>End</button></div>
+<p id="explain74"></p>
+<p class="key74"><b>●</b> Algae &nbsp; <em>◌</em> Predicted position &nbsp; ↷ Turn command</p>
+<details><summary>Change the swimmer, past experience and current</summary>
+<div class="controls58">
+<label>Body <select id="body74"></select></label>
+<label>Escape <select id="turn74"><option value="1">Clockwise</option><option value="-1">Counterclockwise</option></select></label>
+<label>Flow <select id="water74"><option value="0">Still</option><option value="-.32">Westward</option><option value=".32">Eastward</option></select></label>
+<label>Earlier encounters <select id="past74"><option value="none">None</option><option value="stay">Four patches stayed</option><option value="lost">Four patches vanished</option></select></label>
+</div><p id="lesson74"></p></details>
+<details><summary>Does remembering help?</summary>
+<p>Across 1,152 approaches the fish took the shorter turn 1,146 times. With the opposite memory they did so 18 times. Tracking only the rotation also gave 1,146 correct turns. Sensing water motion halved the average position error but brought no clear gain in meals.</p>
+<p>When the patch was removed, fish stopped searching after three empty looks in 1,020 trials. Other searches could time out or be interrupted. <a href="https://github.com/ssullivan/colony/blob/main/OUT-OF-SIGHT.md">Experiment and limitations ↗</a></p>
+<p>In 12 free-swimming worlds, 69 of 1,116 founding grazers used the new search. The fish gathered 235 reef meals versus 234 without it. The difference was uncertain.</p>
+<button class="listen21 grazeLink71">Try the current test →</button></details>
+<h3>In your sea</h3><p id="live74"></p>
+<div id="inspect74" hidden><label>Grazer <select id="fish74"></select></label><p id="trace74"></p></div>
 </div>
 <div id="land71" hidden>
 <div class="controls58"><h3>Can they land gently?</h3><button class="primary" id="setup71">Set up a grazing reef →</button></div>
@@ -2471,7 +2503,7 @@
 <label class="startOption" id="stoneOption59" hidden><input id="stone59" type="checkbox"> Mix shells and heavier pebbles</label>
 <label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
 <label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="learn">Silvers · Six cells</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
-<label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
+<label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="recall">Remember the patch</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
 <p id="filmHelp71">Reef grazing needs a food web, distinct reefs, water physics and surface touch.</p>
 <p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
@@ -2579,11 +2611,12 @@
 <script src="touch.js?v=70"></script>
 <script src="practice.js?v=72"></script>
 <script src="closing.js?v=73"></script>
-<script src="grazing.js?v=73"></script>
-<script src="hydro.js?v=73"></script>
+<script src="reef-memory.js?v=74"></script>
+<script src="grazing.js?v=74"></script>
+<script src="hydro.js?v=74"></script>
 <script src="hydro-ui.js?v=70"></script>
 <script src="pond.js?v=71"></script>
-<script src="passage.js?v=73"></script>
+<script src="passage.js?v=74"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -2657,8 +2690,10 @@
 <script src="reliability-trial.js?v=69"></script>
 <script src="reliability-ui.js?v=69"></script>
 <script src="grazing-trial.js?v=73"></script>
-<script src="grazing-ui.js?v=73"></script>
+<script src="recall-trial.js?v=74"></script>
+<script src="recall-ui.js?v=74"></script>
+<script src="grazing-ui.js?v=74"></script>
 <script src="living-ui.js?v=70"></script>
-<script src="language-ui.js?v=73"></script>
+<script src="language-ui.js?v=74"></script>
 <script src="app.js?v=71"></script>
 </html>

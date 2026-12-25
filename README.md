@@ -1,4 +1,4 @@
-# Colony · Reading the Current
+# Colony · Out of Sight
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Out of Sight · v74
+
+[Watch two fish turn back](https://ssullivan.github.io/colony/#out-of-sight). A single glimpse of algae precedes an escape. Reverse the memory, remove the patch, or let the fish learn how long to search from four earlier encounters. Each dotted ring marks the fish's own estimate.
+
+With its own memory, the fish took the shorter turn **1,146 times in 1,152 trials**. Flipping the remembered side reduced that to 18. Tracking rotation alone also scored 1,146. In 12 free-swimming worlds only 69 founding grazers searched for a lost patch, with no clear gain in meals or survival. **Remember the patch** remains optional. [Methods and controls](OUT-OF-SIGHT.md) · [PyTorch](python/README.md)
 
 ## Reading the Current · v73
 

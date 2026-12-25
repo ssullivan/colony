@@ -134,3 +134,22 @@ drive = closing.command(base, track)
 Here `base` is the learned v72 final drive, and `visible` is a boolean tensor for a continuous, eligible grazing approach. Supply finite placeholders for missing views. Reset on collisions and crossings. Use the correction only within 28 units and apply the usual bearing, safety and actuator limits. The v71 contact model starts from `0.255 / base`. The visual history changes during a frozen evaluation.
 
 `water.deflect(x, y, z, flow, forms)` bends an incident flow along the same reef surfaces as `water.current`. Use it once when supplying your own field. Run `python python/check_closing.py` to verify the estimate, drive, flow and position against 1,262 strokes from the JS lane.
+
+## v74 · Remember a patch while turning
+
+Use one memory per swimmer. The state holds a body-relative point, validity mask, age, attempted searches, consecutive misses and learned confidence. The example assumes batched vectors. Initialize once at birth.
+
+```python
+from colony_physics import reef_memory as reef
+
+memory = reef.initial(fish.x)
+memory, search, found, empty = reef.look(
+    memory, view, visible, attending, sight, learn=True)
+request = reef.orient(memory, fish.yaw)
+motors = torch.where(search[..., None], request, motors)
+fish = step(fish, motors)
+flow = torch.stack((fish.forward, fish.side, fish.down), -1)
+memory = reef.advance(memory, flow, fish.yaw, fish.pitch, fish.roll)
+```
+
+Pass the rounded view as range, bearing and vertical offset. Use finite zeros for an absent target. The boolean attending mask must exclude competing choices and escapes. The visible mask denotes an actual observation. Supply the visual range capped at 88. The orienting command has three channels for turn, thrust and dive. Apply the usual actuator limits and safety checks. Clear active positions with the reset mask on interruptions such as crossing into another basin. A frozen evaluation uses `learn=False` while continuing to update the position. Run `python python/check_reef_memory.py` for a stroke-by-stroke comparison of 32 turns with JavaScript.

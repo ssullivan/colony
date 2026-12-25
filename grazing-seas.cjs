@@ -14,6 +14,7 @@ function run(seed,mode){
  const founders=E.check(w).filter(c=>!c.hunter)
  const r={seed,mode,bites:0,scattered:0,lessons:0,students:0,repeat:0,reused:0,attempts:0,alive:0,hits:0}
  const reused=new Set(),foundersSet=new Set(founders)
+ if(mode==='recall')Object.assign(r,{seekers:0,searches:0,turns:0,returns:0,empty:0,expired:0,studentsOfTrust:0})
  if(mode==='closing')Object.assign(r,{watched:0,adjusted:0,strokes:0,first:0})
  if(mode==='practice')Object.assign(r,{calibrated:0,early:0,first:0})
  for(let tick=0;tick<600;tick++){
@@ -36,6 +37,12 @@ function run(seed,mode){
  }
  const alive=new Set(E.check(w))
  for(const c of founders){
+  if(mode==='recall'&&c.graze.recall){
+   const m=c.graze.recall
+   r.seekers+=+(m.searches>0)
+   r.studentsOfTrust+=+(m.trust!==.75)
+   for(const key of ['searches','turns','returns','empty','expired'])r[key]+=m[key]
+  }
   if(mode==='closing'){
    r.watched+=+(c.graze.readings>0)
    r.adjusted+=+(c.graze.adjusted>0)

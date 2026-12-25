@@ -9,8 +9,10 @@ const Grazing=(()=>{
  const F=typeof module==='undefined'?FoodWeb:require('./food-web')
  const practice=typeof module==='undefined'?Practice:require('./practice')
  const closing=typeof module==='undefined'?Closing:require('./closing')
- const trained=mode=>mode==='practice'||mode==='closing'
- const modes={closing:'Watch the reef',practice:'Learn while swimming',learn:'Learn from touch',slow:'Fixed gentle stroke',direct:'Direct approach',off:'No reef grazing'}
+ const memory=typeof module==='undefined'?ReefMemory:require('./reef-memory')
+ const watches=mode=>mode==='closing'||mode==='recall'
+ const trained=mode=>mode==='practice'||watches(mode)
+ const modes={recall:'Remember the patch',closing:'Watch the reef',practice:'Learn while swimming',learn:'Learn from touch',slow:'Fixed gentle stroke',direct:'Direct approach',off:'No reef grazing'}
  const energy=12,limit=1.05,prior=.43,goal=.255
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
  const wrap=(x,w)=>x-w*Math.round(x/w)
@@ -86,20 +88,41 @@ const Grazing=(()=>{
   if(a.polyp)range=Math.min(range,a.polyp.range)
   for(const o of a.targets)if(!o.route&&!o.cue)range=Math.min(range,o.dist)
   const view=see(p,c,range)
+  const recall=p.memory&&p.forecast
+  if(mode==='recall'&&recall){
+   // A closer meal can censor the view. That is no evidence of absence.
+   if(!view&&(a.polyp||a.route||a.targets.some(o=>!o.cue&&!o.route)))return
+   const decision=memory.look(c.graze.recall,view,Math.min(88,a.range))
+   if(decision)a.patch=decision
+   if(decision?.search){
+    Object.assign(a,memory.orient(decision.search,c.yawRate))
+    a.behavior='Looking back for algae'
+    delete a.choice;delete a.policy;delete a.pursuit;delete a.orient
+    delete a.inquiry;delete a.feeding
+    return
+   }
+  }
   if(!view)return
   const motor=G.motor(view,c.yawRate,c.body.change)
-  const recall=p.memory&&p.forecast
   const base=driveFor(c.graze,mode,recall)
-  const track=mode==='closing'&&recall?closing.track(c.graze.track,view,c.hydro.flow[0]):null
+  const track=watches(mode)&&recall?closing.track(c.graze.track,view,c.hydro.flow[0]):null
   const drive=track?closing.command(base,track.drift):base
   // Even a very close target needs forward effort to make contact.
   if(view.range<=28)motor.thrust=drive*Math.max(.12,Math.cos(view.bearing))
   a.grazing={view,drive,before:c.pain.levels[0]}
-  if(mode==='closing')Object.assign(a.grazing,{track,base})
+  if(watches(mode))Object.assign(a.grazing,{track,base})
   Object.assign(a,motor)
   a.behavior='Grazing on the reef'
   delete a.choice;delete a.policy;delete a.pursuit;delete a.orient
   delete a.polyp;delete a.inquiry;delete a.feeding
+ }
+ function remember(p,c,a,hit){
+  const m=c.graze
+  if(c.hunter||!p.memory){delete m.recall;return}
+  if(!m.recall&&!a.patch)return
+  const r=m.recall??=memory.initial()
+  if(!p.forecast||hit||a.rest||a.integration?.next.asleep||c.nest?.load!=null){r.file=null;return}
+  memory.stroke(r,a.patch,c.hydro.flow,c.yawRate,c.pitch,c.roll||0,p.reinforce&&!p.frozen)
  }
  function learn(m,pressure,pain,age){
   if(m.effort<.1||pressure<.08)return false
@@ -118,7 +141,7 @@ const Grazing=(()=>{
   if(c.hunter||sys.mode==='off')return
   if(!p.memory){m.gain=prior;m.effort=0;m.last=null;delete m.cruise}
   if(a.grazing)m.approaches++
-  if(sys.mode==='closing'){
+  if(watches(sys.mode)){
    m.track=a.grazing?.track??null
    if(m.track&&m.track.history.length>=9&&m.track.range<=28){
     m.readings=(m.readings||0)+1
@@ -163,6 +186,6 @@ const Grazing=(()=>{
    return
   }
  }
- return {closing,trained,driveFor,observe,practice,modes,energy,limit,prior,goal,hatch,layout,enable,ripe,see,command,plan,learn,commit}
+ return {memory,remember,watches,closing,trained,driveFor,observe,practice,modes,energy,limit,prior,goal,hatch,layout,enable,ripe,see,command,plan,learn,commit}
 })()
 if(typeof module!=='undefined')module.exports=Grazing

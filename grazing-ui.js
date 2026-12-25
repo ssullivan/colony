@@ -161,7 +161,7 @@ const GrazeView=(()=>{
   const fromSea=id===-1&&live
   const recall=!fromSea||p.memory&&p.forecast
   const method=fromSea?p.film.mode:$('source72').value
-  const cruise=G.trained(method),watch=method==='closing'
+  const cruise=G.trained(method),watch=G.watches(method)
   $('closing73').hidden=!watch
   for(const o of $('compare71').options)if(['ignore','invert'].includes(o.value))o.hidden=o.disabled=!watch
   if($('compare71').selectedOptions[0]?.disabled)$('compare71').value='erase'
@@ -187,14 +187,14 @@ const GrazeView=(()=>{
   if(practice)trace(practice.frames)
   const gain=fromSea&&recall?live.graze.gain:cruise||fromSea?G.prior:train(id)
   const memory=fromSea&&recall?live.graze.cruise:practice?.memory
-  const own=run(fish,method,gain,memory)
+  const own=run(fish,watch?'closing':method,gain,memory)
   const twin=structuredClone(fish)
   twin.graze.last=null
   let other
   if(mode==='ignore'||mode==='invert')other=run(fish,mode==='invert'?'closing':'practice',gain,memory,mode==='invert')
   else if(mode==='direct')other=run(twin,'direct',G.prior)
   else if(mode==='tuned')other=run(twin,'learn',G.goal/.27)
-  else if(cruise)other=run(twin,method,G.prior,mode==='swap'?T.cruise(tank,tank.cells[peer],fromSea?40:n).memory:null)
+  else if(cruise)other=run(twin,watch?'closing':method,G.prior,mode==='swap'?T.cruise(tank,tank.cells[peer],fromSea?40:n).memory:null)
   else other=run(twin,'learn',mode==='swap'?train(peer):G.prior)
   rows=[own,other]
   $('lessons71').value=fromSea?'—':n
@@ -220,7 +220,7 @@ const GrazeView=(()=>{
    (q?'Last lesson at age '+q.age+'. Snout pressure '+pct(q.pressure)+', new pain '+pct(q.pain)+'. Learned drive changed from '+pct(G.command(q.old))+' to '+pct(G.command(m.gain))+'.':
    'No fresh snout pulse recorded during an approach yet.')
   if(G.trained(p.film.mode))$('trace71').textContent+=' '+(m.cruise?.updates||0)+' swimming updates. Current drive '+pct(G.driveFor(m,'practice',p.memory&&p.forecast))+'.'
-  if(p.film.mode==='closing')$('trace71').textContent+=m.latest?
+  if(G.watches(p.film.mode))$('trace71').textContent+=m.latest?
    ' Last estimate at age '+m.latest.age+' · '+m.latest.drift.toFixed(2)+' units per tick. Requested '+pct(m.latest.drive)+' thrust.':' Waiting for a steady view of a patch.'
   if(+$('body71').value===-1)compare()
  }
@@ -229,7 +229,7 @@ const GrazeView=(()=>{
    tank=T.pool('practice')
    $('fish71').onchange=inspect
    $('copy71').onclick=()=>{
-    $('source72').value=G.trained(p.film.mode)?p.film.mode:'learn'
+    $('source72').value=G.watches(p.film.mode)?'closing':G.trained(p.film.mode)?p.film.mode:'learn'
     source()
     $('body71').value='-1'
     compare();$('flank71').scrollIntoView({block:'center'})
@@ -242,14 +242,7 @@ const GrazeView=(()=>{
    $('shape73').onchange=$('body71').onchange=$('compare71').onchange=$('flow71').onchange=$('practice71').oninput=compare
    $('frame71').oninput=()=>{stop();draw()}
    $('play71').onclick=play
-   $('setup71').onclick=()=>{
-    $('languageLab').close();$('reset').click()
-    $('regime').value='column';$('system21').value='combined'
-    $('regime').dispatchEvent(new Event('change'))
-    $('physics64').value='water';$('feel70').checked=$('land70').checked=true
-    $('pain38').value='local';$('webRule54').value='pods';$('graze71').value=$('source72').value
-    options38();$('graze71').focus()
-   }
+   $('setup71').onclick=()=>setup($('source72').value)
   }
   const s=p.film
   const school=s&&s.mode!=='off'?p.cells.filter(c=>!c.hunter).sort((a,b)=>b.graze.lessons-a.graze.lessons):[]
@@ -267,6 +260,14 @@ const GrazeView=(()=>{
   $('live71').textContent=!s||s.mode==='off'?'Grazing is off. Set up a grazing reef to start a new Combined sea with a food web and tactile learning.':
    p.basin.name+' · '+s.beds.filter(o=>G.ripe(p,o)).length+' ripe patches · '+s.bites+' meals · '+s.scattered+' scattered · '+s.lessons+' lessons.'
  }
- return {show}
+ function setup(mode){
+  $('languageLab').close();$('reset').click()
+  $('regime').value='column';$('system21').value='combined'
+  $('regime').dispatchEvent(new Event('change'))
+  $('physics64').value='water';$('feel70').checked=$('land70').checked=true
+  $('pain38').value='local';$('webRule54').value='pods';$('graze71').value=mode
+  options38();$('graze71').focus()
+ }
+ return {show,setup}
 })()
 if(typeof module!=='undefined')module.exports=GrazeView

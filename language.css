@@ -1114,3 +1114,24 @@
 #chart73{display:block;width:100%;max-width:620px;margin:8px auto;background:#082637;border-radius:14px}
 #languageLab #estimate73{color:#bcebdc;font-variant-numeric:tabular-nums}
 #land71 .controls58 select{max-width:55vw}
+#pair74{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0;font:15px/1.4 Arial}
+#pair74>div{min-width:0;color:#8df1d2;background:#08212c;border-radius:16px;overflow:hidden}
+#pair74>div+div{color:#ffc48a}
+#pair74 :is(b,span){display:block;padding:9px 12px}
+#pair74 canvas{display:block;width:100%}
+#frame74{flex:1;min-width:60px;accent-color:#94efc3}
+#tick74{font:14px monospace}
+#jumps74{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#languageLab #explain74{color:#edfdf8;margin-bottom:4px}
+#languageLab .key74 b{color:#caf275}
+#languageLab .key74 em{color:#ffeab6;font:22px Arial;vertical-align:middle}
+#return74 input[type=checkbox]{accent-color:#9dfac6}
+#return74 .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#return74 details .controls58{margin:12px 0}
+#languageLab #return74 button.primary:hover{background:#edfff1;color:#084037}
+@media(max-width:540px){
+ #pair74{font-size:12px;gap:5px}
+ #pair74 :is(b,span){padding:7px}
+ #languageLab #return74 :is(button,select){padding:8px 10px;font-size:13px}
+ #languageLab #jumps74 button{padding:7px;font-size:12px}
+}
