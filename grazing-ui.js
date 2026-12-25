@@ -1,8 +1,9 @@
 'use strict'
 const GrazeView=(()=>{
  const T=GrazingTrial,G=Grazing,pct=v=>Math.round(v*100)+'%'
- let tank,rows,animation,live
- const labels={erase:'Erased',swap:'Swapped',tuned:'Fixed',direct:'Full thrust'}
+ let tank,rows,animation,live,traces
+ const subject=()=>$('closing73').hidden?'Own memory':'Watches reef'
+ const labels={ignore:'No drift cue',invert:'Reversed',erase:'Erased',swap:'Swapped',tuned:'Fixed',direct:'Full thrust'}
  const outcome=q=>q.bite?'Meal collected':q.scattered?'Algae scattered':q.hit?'Missed patch':'Out of time'
  function swimmer(g,q,t,tint){
   g.save()
@@ -26,6 +27,20 @@ const GrazeView=(()=>{
   g.beginPath();g.moveTo(21,-14);g.quadraticCurveTo(8,0,21,13);g.stroke()
   g.restore()
  }
+ // Seed once in the cutaway and follow the same field as the bodies.
+ // Replaying or scrubbing has no effect on these tracer paths.
+ function particles(row,ticks){
+  const {bed,form}=row,terrain={forms:[form]},surge=+$('flow71').value
+  const bent=$('shape73').value==='bent'
+  const dots=Array.from({length:148},(_,k)=>({
+   x:bed.x+(k*197%1250-1195)/10,y:bed.y,z:bed.z+(k*83%336-170)/9
+  }))
+  return Array.from({length:ticks},()=>dots.map(o=>{
+   const v=T.water(terrain,o,surge,bent)
+   o.x+=v.x;o.y+=v.y;o.z+=v.z
+   return [o.x,o.z,v.x,v.z]
+  }))
+ }
  function lane(g,row,t,i){
   const tint=i?'#ffbe83':'#8df1d2',step=Math.min(row.tick,t)
   const frame=row.frames[step-1],done=t>=row.tick
@@ -34,9 +49,14 @@ const GrazeView=(()=>{
   const water=g.createLinearGradient(0,0,0,250)
   water.addColorStop(0,'#164859');water.addColorStop(1,'#031c2d')
   g.fillStyle=water;g.fillRect(0,0,940,243)
-  for(let k=0;k<84;k++){
-   g.fillStyle='rgba(166,245,233,'+(.12+k%4*.05)+')'
-   g.beginPath();g.arc((k*197+t*+$('flow71').value*8+940)%940,k*83%243,1+k%3,0,7);g.fill()
+  const dots=traces[step-1]
+  for(const [k,[x,z,u,w]] of dots.entries()){
+   g.fillStyle='rgba(166,245,233,'+(.16+k%4*.07)+')'
+   g.beginPath();g.arc(X(x),Y(z),1+k%3,0,7);g.fill()
+   if(k%3===0){
+    g.strokeStyle='rgba(166,245,233,.18)';g.lineWidth=1.7
+    g.beginPath();g.moveTo(X(x),Y(z));g.lineTo(X(x-u*6),Y(z-w*6));g.stroke()
+   }
   }
   const [cx,,cz,r,,h]=row.form
   function edge(z,offset=0){return X(cx-(r+offset)*Math.sqrt(1-((z-cz)/(h+offset))**2))}
@@ -65,17 +85,36 @@ const GrazeView=(()=>{
   g.save();g.translate(X(frame.x),Y(frame.z))
   swimmer(g,frame,step,tint);g.restore()
   g.font='bold 33px Arial';g.fillStyle=tint
-  g.fillText(i?labels[$('compare71').value]:'Own memory',28,45)
+  g.fillText(i?labels[$('compare71').value]:subject(),28,45)
   g.font='30px Arial';g.fillStyle='#effef8'
   g.fillText(done?outcome(row):'Approaching',372,45)
   g.font='28px Arial';g.fillStyle='#cce8ec'
-  g.fillText('Final drive '+pct(row.drive)+'     ·     Snout pain '+pct(frame.pain)+'     ·     Tick '+step,28,221)
+  g.fillText('Thrust '+pct(frame.thrust)+'     ·     Snout pain '+pct(frame.pain)+'     ·     Tick '+step,28,221)
   g.restore()
+ }
+ function chart(){
+  const max=+$('frame71').max,x=t=>54+560*(t-1)/(max-1),y=v=>143-87*v
+  const path=(row,color,style)=>'<polyline fill="none" stroke="'+color+'" stroke-width="5" '+style+' points="'+
+   row.frames.map((f,i)=>[x(i+1),y(f.thrust)].join(',')).join(' ')+'"/>'
+  $('chart73').innerHTML='<path d="M54 56H614M54 143H614" stroke="#457084"/>'+
+   '<g font-size="24"><text x="54" y="32" fill="#8df1d2">Thrust</text><text x="299" y="32" fill="#ffbe83">Twin  – – –</text>'+
+   '<text x="7" y="64" fill="#b5cfde">Full</text><text x="15" y="151" fill="#b5cfde">0</text></g>'+
+   path(rows[0],'#8df1d2','')+path(rows[1],'#ffbe83','stroke-dasharray="9 8"')+
+   '<path id="mark73" d="M0 44V162" stroke="white" stroke-width="2"/>'
+ }
+ function reading(t){
+  const q=rows[0].frames[Math.min(t,rows[0].tick)-1].cue
+  $('mark73').setAttribute('transform','translate('+(54+560*(t-1)/(+$('frame71').max-1))+',0)')
+  const head='Tick '+Math.min(t,rows[0].tick)+' · '
+  $('estimate73').textContent=head+(!q?.count?'No clear view.':q.count<9?'Tracking the patch. '+q.count+' of 9 views needed.':
+   'Estimated drift '+(q.drift>0?'+':'')+q.drift.toFixed(2)+' units per tick. '+
+    (q.view.range>28?'Still cruising.':'Requested thrust '+pct(q.base)+' → '+pct(q.drive)+'.'))
  }
  function draw(){
   const t=+$('frame71').value,g=$('flank71').getContext('2d')
   g.fillStyle='#518481';g.fillRect(0,0,940,488)
   rows.forEach((r,i)=>lane(g,r,t,i))
+  if(!$('closing73').hidden)reading(t)
   $('stroke71').value=t+' / '+$('frame71').max
  }
  function stop(){
@@ -106,23 +145,27 @@ const GrazeView=(()=>{
    'Move the practice slider to let the fish swim.'
  }
  function source(){
-  const swim=$('source72').value==='practice'
+  const swim=G.trained($('source72').value),watch=$('source72').value==='closing'
   $('practice71').max=swim?40:4
   $('practice71').value=swim?40:1
   $('duration72').textContent=swim?'Cruise strokes':'Practice swims'
-  $('body71').value=swim?'3':'2'
-  $('flow71').value=swim?'-.14':'0'
-  $('compare71').value='erase'
+  $('body71').value=watch?'0':swim?'3':'2'
+  $('flow71').value=watch?'.55':swim?'-.14':'0'
+  $('compare71').value=watch?'ignore':'erase'
+  $('shape73').value='straight'
   compare()
  }
  function compare(){
   stop()
   const id=+$('body71').value,n=+$('practice71').value
-  const mode=$('compare71').value
   const fromSea=id===-1&&live
   const recall=!fromSea||p.memory&&p.forecast
   const method=fromSea?p.film.mode:$('source72').value
-  const cruise=method==='practice'
+  const cruise=G.trained(method),watch=method==='closing'
+  $('closing73').hidden=!watch
+  for(const o of $('compare71').options)if(['ignore','invert'].includes(o.value))o.hidden=o.disabled=!watch
+  if($('compare71').selectedOptions[0]?.disabled)$('compare71').value='erase'
+  const mode=$('compare71').value
   $('practice71').disabled=$('source72').disabled=!!fromSea
   $('training72').hidden=!cruise||!!fromSea
   const fish=fromSea?structuredClone(tank.cells[0]):tank.cells[id]
@@ -138,26 +181,34 @@ const GrazeView=(()=>{
    return gain
   }
   const peer=id===2?3:2
-  const run=(body,key,gain,memory)=>T.swim(tank,body,gain,key,{surge:+$('flow71').value,z:88,radius:72,record:true,cruise:memory})
+  const run=(body,key,gain,memory,invert=false)=>T.swim(tank,body,gain,key,{surge:+$('flow71').value,
+   deflect:$('shape73').value==='bent',z:88,radius:72,record:true,cruise:memory,invert})
   const practice=cruise&&!fromSea?T.cruise(tank,fish,n,true):null
   if(practice)trace(practice.frames)
   const gain=fromSea&&recall?live.graze.gain:cruise||fromSea?G.prior:train(id)
-  const own=run(fish,method,gain,fromSea&&recall?live.graze.cruise:practice?.memory)
+  const memory=fromSea&&recall?live.graze.cruise:practice?.memory
+  const own=run(fish,method,gain,memory)
   const twin=structuredClone(fish)
   twin.graze.last=null
   let other
-  if(mode==='direct')other=run(twin,'direct',G.prior)
+  if(mode==='ignore'||mode==='invert')other=run(fish,mode==='invert'?'closing':'practice',gain,memory,mode==='invert')
+  else if(mode==='direct')other=run(twin,'direct',G.prior)
   else if(mode==='tuned')other=run(twin,'learn',G.goal/.27)
-  else if(cruise)other=run(twin,'practice',G.prior,mode==='swap'?T.cruise(tank,tank.cells[peer],fromSea?40:n).memory:null)
+  else if(cruise)other=run(twin,method,G.prior,mode==='swap'?T.cruise(tank,tank.cells[peer],fromSea?40:n).memory:null)
   else other=run(twin,'learn',mode==='swap'?train(peer):G.prior)
   rows=[own,other]
   $('lessons71').value=fromSea?'—':n
   const slider=$('frame71')
   slider.max=Math.max(...rows.map(q=>q.tick));slider.value=slider.max
-  $('result71').textContent=rows.map((q,i)=>(i?labels[mode]:'Own memory')+' · '+outcome(q).toLowerCase()+' in '+q.tick+' ticks.').join(' ')
+  traces=particles(own,+slider.max)
+  $('result71').textContent=rows.map((q,i)=>(i?labels[mode]:subject())+' · '+outcome(q).toLowerCase()+' in '+q.tick+' ticks.').join(' ')
   const pre=fromSea?'Using the body and calibration of #'+live.id+' ('+G.modes[method]+')':
    cruise?'After '+n+' strokes in empty water':'After '+n+' practice '+(n===1?'swim':'swims')
-  $('learned71').textContent=pre+', this fish requests '+pct(own.drive)+' thrust near the rock. Its twin requests '+pct(other.drive)+'.'+
+  if(watch)chart()
+  const near=own.frames.filter(f=>f.cue?.view?.range<=28)
+  const percent=near.map(f=>f.cue.drive)
+  $('learned71').textContent=watch&&near.length?pre+', its requests near the rock range from '+pct(Math.min(...percent))+' to '+pct(Math.max(...percent))+'.':
+   pre+', this fish requests '+pct(own.drive)+' thrust near the rock. Its twin requests '+pct(other.drive)+'.'+
    (mode==='swap'?' The twin uses a different body’s calibration.':'')
   draw()
  }
@@ -168,7 +219,9 @@ const GrazeView=(()=>{
   $('trace71').textContent=m.lessons+' lessons · '+m.bites+' meals · '+m.scattered+' scattered. '+
    (q?'Last lesson at age '+q.age+'. Snout pressure '+pct(q.pressure)+', new pain '+pct(q.pain)+'. Learned drive changed from '+pct(G.command(q.old))+' to '+pct(G.command(m.gain))+'.':
    'No fresh snout pulse recorded during an approach yet.')
-  if(p.film.mode==='practice')$('trace71').textContent+=' '+(m.cruise?.updates||0)+' swimming updates. Current drive '+pct(G.driveFor(m,'practice',p.memory&&p.forecast))+'.'
+  if(G.trained(p.film.mode))$('trace71').textContent+=' '+(m.cruise?.updates||0)+' swimming updates. Current drive '+pct(G.driveFor(m,'practice',p.memory&&p.forecast))+'.'
+  if(p.film.mode==='closing')$('trace71').textContent+=m.latest?
+   ' Last estimate at age '+m.latest.age+' · '+m.latest.drift.toFixed(2)+' units per tick. Requested '+pct(m.latest.drive)+' thrust.':' Waiting for a steady view of a patch.'
   if(+$('body71').value===-1)compare()
  }
  function show(){
@@ -176,16 +229,17 @@ const GrazeView=(()=>{
    tank=T.pool('practice')
    $('fish71').onchange=inspect
    $('copy71').onclick=()=>{
-    $('source72').value=p.film.mode==='practice'?'practice':'learn'
+    $('source72').value=G.trained(p.film.mode)?p.film.mode:'learn'
     source()
-    $('body71').value='-1';$('compare71').value='erase'
+    $('body71').value='-1'
     compare();$('flank71').scrollIntoView({block:'center'})
    }
    for(const [id,name] of [[2,'Strong'],[0,'Medium'],[3,'Light']])$('body71').add(new Option(name,id))
    $('source72').onchange=source
+   if(location.hash==='#practice')$('source72').value='practice'
    if(location.hash==='#graze')$('source72').value='learn'
    source()
-   $('body71').onchange=$('compare71').onchange=$('flow71').onchange=$('practice71').oninput=compare
+   $('shape73').onchange=$('body71').onchange=$('compare71').onchange=$('flow71').onchange=$('practice71').oninput=compare
    $('frame71').oninput=()=>{stop();draw()}
    $('play71').onclick=play
    $('setup71').onclick=()=>{

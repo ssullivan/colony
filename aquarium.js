@@ -28,18 +28,41 @@ function fronds(pool,visit){
  const phase=pool.t*.029
  for(const bed of pool.forest.beds){
   const h=180-Kelp.crown(bed)
+  // Sample at two heights per stand. Lower fronds can be sheltered
+  // even when the canopy reaches into fast water above the rock.
+  const sample=t=>Hydro.water(pool,{x:bed.x,y:bed.y,z:180-t*h})
+  const lower=pool.hydro?sample(.5):null,upper=pool.hydro?sample(1):null
   for(let j=0;j<11;j++){
    const a=j*2.4+bed.x,r=bed.radius*.79*Math.sqrt(j/11)
    const x=bed.x+r*Math.cos(a),y=bed.y+r*Math.sin(a)
    const height=h*(1-.43*j/11)
-   const current=pool.anticipation?Habitat.water(pool,{x,y},180-height):{x:0,y:0}
+   const current=!lower&&pool.anticipation?Habitat.water(pool,{x,y},180-height):{x:0,y:0}
    const curve=t=>{
     const sway=7*Math.sin(phase+x*.012+t*3)+4*Math.sin(phase*.61+y*.02+t*6)
     const fan=bed.kind===1?24:9
-    return [x+t*(sway+fan*Math.cos(a)+42*t*current.x),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)+42*t*current.y),540-t*height*3]
+    const q=Math.max(0,2*t*height/h-1)
+    const bend=axis=>lower?25*Math.tanh(1.4*(lower[axis]+q*(upper[axis]-lower[axis]))):42*current[axis]
+    return [x+t*(sway+fan*Math.cos(a)+t*bend('x')),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)+t*bend('y')),540-t*height*3]
    }
    visit(bed,curve,a,j)
   }
+ }
+}
+
+// A tuft bends along the local tangent. The root, food contact point and
+// collision surface stay fixed. Return scene coordinates for both renderers.
+function reefBlades(pool,o,near,visit){
+ const [x,y,z,a,b,h]=pool.ledges.relief.forms[o.face]
+ const nx=(o.x-x)/a,ny=(o.y-y)/b,nz=(o.z-z)/h
+ if(near&&nx*near[0]+ny*near[1]+nz*near[2]<0)return
+ const current=Hydro.water(pool,o)
+ const u=nx/a,v=ny/b,w=nz/h
+ const d=(u*current.x+v*current.y+w*current.z)/(u*u+v*v+w*w)
+ const dx=7*Math.tanh(current.x-d*u),dy=7*Math.tanh(current.y-d*v),dz=9*Math.tanh(current.z-d*w)
+ for(let j=-2;j<=2;j++){
+  const bx=o.x+ny*j*2.3,by=o.y-nx*j*2.3,k=6+1.5*Math.sin(pool.t*.018+j+o.x)
+  visit([bx-ny*2,by+nx*2,3*o.z-3],[bx+ny*2,by-nx*2,3*o.z+3],
+   [bx+nx*k+dx,by+ny*k+dy,3*o.z+nz*k*2+dz])
  }
 }
 
@@ -971,14 +994,10 @@ function makeAquarium(canvas){
    }
    if(pool.film&&pool.film.mode!=='off')for(const o of pool.film.beds){
     if(!Grazing.ripe(pool,o))continue
-    const [x,y,z,a,b,h]=pool.ledges.relief.forms[o.face]
-    const nx=(o.x-x)/a,ny=(o.y-y)/b,nz=(o.z-z)/h
-    for(let j=-2;j<=2;j++){
-     const bx=o.x+ny*j*2.3,by=o.y-nx*j*2.3
-     const k=6+1.5*Math.sin(time+j+o.x),tip=[bx+nx*k,by+ny*k,3*o.z+nz*k*2]
-     tri(moving,[bx-ny*2,by+nx*2,3*o.z-3],[bx+ny*2,by-nx*2,3*o.z+3],tip,[.52,.91,.25],.87)
+    reefBlades(pool,o,null,(a,b,tip)=>{
+     tri(moving,a,b,tip,[.52,.91,.25],.87)
      vertex(pts,tip,[.82,1,.38],2.6)
-    }
+    })
    }
    fronds(pool,(bed,curve,angle,j)=>{
     const color=Kelp.colors[bed.kind]
@@ -1143,10 +1162,13 @@ function simpleAquarium(canvas){
    }
    if(pool.film&&pool.film.mode!=='off')for(const o of pool.film.beds){
     if(!Grazing.ripe(pool,o))continue
-    const [x,y,z,a,b,h]=pool.ledges.relief.forms[o.face]
-    const nx=(o.x-x)/a,ny=(o.y-y)/b,nz=(o.z-z)/h
-    if(nx*pose.near[0]+ny*pose.near[1]+nz*pose.near[2]<0)continue
-    for(let j=-2;j<=2;j++)dot({x:o.x+nx*4+ny*j*2,y:o.y+ny*4-nx*j*2,z:o.z+nz*3+Math.sin(j)},1.5,'#d9fb77')
+    reefBlades(pool,o,pose.near,(a,b,tip)=>{
+     const end={x:tip[0],y:tip[1],z:tip[2]/3}
+     const base=pose.project({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,z:o.z}),to=pose.project(end)
+     g.strokeStyle='#8ecd58';g.lineWidth=1.8
+     g.beginPath();g.moveTo(base.x,base.y);g.lineTo(to.x,to.y);g.stroke()
+     dot(end,1.5,'#d9fb77')
+    })
    }
    fronds(pool,(bed,curve,angle)=>{
     const project=([x,y,z])=>pose.project({x,y,z:z/3})

@@ -8,7 +8,9 @@ const Grazing=(()=>{
  const S=typeof module==='undefined'?Sea:require('./sea')
  const F=typeof module==='undefined'?FoodWeb:require('./food-web')
  const practice=typeof module==='undefined'?Practice:require('./practice')
- const modes={practice:'Learn while swimming',learn:'Learn from touch',slow:'Fixed gentle stroke',direct:'Direct approach',off:'No reef grazing'}
+ const closing=typeof module==='undefined'?Closing:require('./closing')
+ const trained=mode=>mode==='practice'||mode==='closing'
+ const modes={closing:'Watch the reef',practice:'Learn while swimming',learn:'Learn from touch',slow:'Fixed gentle stroke',direct:'Direct approach',off:'No reef grazing'}
  const energy=12,limit=1.05,prior=.43,goal=.255
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
  const wrap=(x,w)=>x-w*Math.round(x/w)
@@ -64,7 +66,7 @@ const Grazing=(()=>{
  function driveFor(m,mode,recall){
   if(mode==='direct')return 1
   if(mode==='slow')return practice.cold
-  if(mode==='practice'&&(!recall||!m.last))return practice.command(recall?m.cruise:null)
+  if(trained(mode)&&(!recall||!m.last))return practice.command(recall?m.cruise:null)
   return command(recall?m.gain:prior)
  }
  function observe(p,c,a){
@@ -86,10 +88,14 @@ const Grazing=(()=>{
   const view=see(p,c,range)
   if(!view)return
   const motor=G.motor(view,c.yawRate,c.body.change)
-  const drive=driveFor(c.graze,mode,p.memory&&p.forecast)
+  const recall=p.memory&&p.forecast
+  const base=driveFor(c.graze,mode,recall)
+  const track=mode==='closing'&&recall?closing.track(c.graze.track,view,c.hydro.flow[0]):null
+  const drive=track?closing.command(base,track.drift):base
   // Even a very close target needs forward effort to make contact.
   if(view.range<=28)motor.thrust=drive*Math.max(.12,Math.cos(view.bearing))
   a.grazing={view,drive,before:c.pain.levels[0]}
+  if(mode==='closing')Object.assign(a.grazing,{track,base})
   Object.assign(a,motor)
   a.behavior='Grazing on the reef'
   delete a.choice;delete a.policy;delete a.pursuit;delete a.orient
@@ -112,8 +118,17 @@ const Grazing=(()=>{
   if(c.hunter||sys.mode==='off')return
   if(!p.memory){m.gain=prior;m.effort=0;m.last=null;delete m.cruise}
   if(a.grazing)m.approaches++
-  if(sys.mode==='practice'&&a.grazing&&!m.last&&!p.frozen&&p.memory&&p.forecast&&p.reinforce)
-   m.gain=goal/a.grazing.drive
+  if(sys.mode==='closing'){
+   m.track=a.grazing?.track??null
+   if(m.track&&m.track.history.length>=9&&m.track.range<=28){
+    m.readings=(m.readings||0)+1
+    if(Math.abs(a.grazing.drive-a.grazing.base)>.01)m.adjusted=(m.adjusted||0)+1
+    m.latest={age:c.age,drift:m.track.drift,base:a.grazing.base,drive:a.grazing.drive}
+   }
+   if(hit||a.rest||a.withdraw||a.integration?.next.asleep)m.track=null
+  }
+  if(trained(sys.mode)&&a.grazing&&!m.last&&!p.frozen&&p.memory&&p.forecast&&p.reinforce)
+   m.gain=goal/(a.grazing.base??a.grazing.drive)
   m.effort+=.3*(Math.max(0,a.thrust)-m.effort)
   // A new snout pulse is sufficient to teach. The learner never sees
   // the surface test, speed, or fate of the algae below.
@@ -148,6 +163,6 @@ const Grazing=(()=>{
    return
   }
  }
- return {driveFor,observe,practice,modes,energy,limit,prior,goal,hatch,layout,enable,ripe,see,command,plan,learn,commit}
+ return {closing,trained,driveFor,observe,practice,modes,energy,limit,prior,goal,hatch,layout,enable,ripe,see,command,plan,learn,commit}
 })()
 if(typeof module!=='undefined')module.exports=Grazing

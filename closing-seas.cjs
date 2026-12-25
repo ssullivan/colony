@@ -1,0 +1,22 @@
+'use strict'
+const {run,seeds}=require('./grazing-seas.cjs')
+const {paired}=require('./silver-report.cjs'),fs=require('node:fs'),assert=require('node:assert/strict')
+const base=require('./practice-seas.json'),dir=process.argv[2]
+if(dir==='--one'){
+ console.log(JSON.stringify(run(seeds[+process.argv[3]],'closing')))
+}else{
+ const data=dir?seeds.map((_,i)=>JSON.parse(fs.readFileSync(dir+'/'+i+'.json'))):require('./closing-seas.json')
+ for(const group of [base,data])assert.deepEqual(group.map(r=>r.seed),seeds)
+ for(const r of data){
+  assert.equal(r.mode,'closing')
+  assert(r.adjusted<=r.watched&&r.watched<=r.first&&r.first<=93)
+  assert(r.strokes>=r.adjusted&&r.strokes<=r.attempts&&r.alive<=93)
+  for(const k of Object.keys(r).slice(2))assert(Number.isInteger(r[k])&&r[k]>=0)
+ }
+ const sum=xs=>xs.reduce((a,b)=>a+b,0)
+ for(const key of Object.keys(data[0]).slice(2)){
+  const a=data.map(r=>r[key]),b=base.map(r=>r[key])
+  console.log(key,sum(a),...(key in base[0]?['vs',sum(b),paired(a,b)]:[]))
+ }
+ if(dir)fs.writeFileSync('closing-seas.json',JSON.stringify(data,null,1)+'\n')
+}

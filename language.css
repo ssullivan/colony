@@ -1111,3 +1111,6 @@
 #languageLab #result71{color:#ffdfad}
 #languageLab #land71 h3{margin:10px 0}
 #response72{display:block;width:100%;max-width:620px;margin:auto;background:#082637;border-radius:14px}
+#chart73{display:block;width:100%;max-width:620px;margin:8px auto;background:#082637;border-radius:14px}
+#languageLab #estimate73{color:#bcebdc;font-variant-numeric:tabular-nums}
+#land71 .controls58 select{max-width:55vw}

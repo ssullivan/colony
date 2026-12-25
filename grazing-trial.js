@@ -44,6 +44,11 @@ const GrazingTrial=(()=>{
   }
   return {memory,frames}
  }
+ function water(terrain,point,surge,deflect){
+  const flow={x:surge,y:0,z:0}
+  if(deflect)L.relief.deflect(terrain,point,flow)
+  return flow
+ }
  function swim(pool,original,gain,mode,config={}){
   const {radius=58,y=0,z=76,offset=0,surge=0,record=false,train=false}=config
   const c=structuredClone(original)
@@ -65,20 +70,28 @@ const GrazingTrial=(()=>{
    T.prepare(p);H.sense(p,c);D.tick(c)
    const a={turn:0,dive:0,thrust:0,targets:[],range:80,meal:-1,integration:{sky:{},next:{}}}
    G.plan(p,c,a)
+   // Diagnostic intervention on a copy. Reverse only the inferred drift.
+   if(config.invert&&a.grazing?.track&&a.grazing.view.range<=28){
+    a.grazing.drive=G.closing.command(a.grazing.base,-a.grazing.track.drift)
+    a.thrust=a.grazing.drive*Math.max(.12,Math.cos(a.grazing.view.bearing))
+   }
    if(a.grazing)drive=a.grazing.drive
    D.reflex(a,D.sense(p,c));L.motor(c,a)
-   // Uniform flume velocity is an environment input.
+   const flow=water(p.ledges.relief,c,surge,config.deflect)
+   const track=a.grazing?.track
+   const cue=record&&mode==='closing'?{view:a.grazing?.view,forward:c.hydro.flow[0],drift:track?.drift,
+    count:track?.history.length,drive,base:a.grazing?.base}:null
    const speed=(1.25+3*c.g[0])*a.thrust
    L.rotate(c,a,speed);c.a+=c.yawRate
-   H.move(p,c,a,speed,{x:surge,y:0,z:0})
+   H.move(p,c,a,speed,flow)
    c.age++
    peak=Math.max(peak,c.pain.levels[0])
-   if(record)frames.push({x:c.x,y:c.y,z:c.z,a:c.a,pitch:c.pitch,command:[a.turn,a.thrust,a.dive,a.pitch],grazing:!!a.grazing,thrust:a.thrust,pain:c.pain.levels[0],pad:c.hydro.touch.raw[0]})
+   if(record)frames.push({cue,flow,x:c.x,y:c.y,z:c.z,a:c.a,pitch:c.pitch,command:[a.turn,a.thrust,a.dive,a.pitch],grazing:!!a.grazing,thrust:a.thrust,pain:c.pain.levels[0],pad:c.hydro.touch.raw[0]})
    if(c.rim.bumps){impact=t+1;break}
   }
   return {gain:c.graze.gain,lesson:c.graze.last,drive,bite:c.graze.bites,scattered:c.graze.scattered,
    tick:impact||stop,pain:peak,hit:+!!impact,...(record?{frames,form,bed}:{})}
  }
- return {pool,swim,cruise}
+ return {pool,swim,cruise,water}
 })()
 if(typeof module!=='undefined')module.exports=GrazingTrial

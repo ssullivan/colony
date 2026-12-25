@@ -177,6 +177,7 @@ const Passage=(()=>{
    c.x+=exit.x-m.x
    if(dst.ledges?.relief)(typeof module==='undefined'?Ledges:require('./ledges')).resolve(dst.ledges,c,7)
    c.track=null;c.alarm=null
+   if(c.graze?.track)c.graze.track=null
    if(c.hydro?.eye)(typeof module==='undefined'?Optic:require('./optic')).cross(c.hydro.eye)
    if(c.shadow)c.shadow.frame=c.shadow.pending=null
    if(src.curiosity){src.curiosity.missed+=c.curiosity.pending.length;c.curiosity.pending.length=0}

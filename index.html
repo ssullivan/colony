@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Before First Contact</title>
+<title>Colony · Reading the Current</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=72">
+<link rel="stylesheet" href="language.css?v=73">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>72 &nbsp; / &nbsp; Before First Contact</small><h1>Can a fish know<br>its <em>own strength?</em></h1><button class="listen21 grazeLink71">Test two fish →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>73 &nbsp; / &nbsp; Reading the Current</small><h1>Can a fish feel<br>the <em>current?</em></h1><button class="listen21 grazeLink71">Race the tide →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,12 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 72</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 73</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
-<button data-page="land71">Before first contact</button>
+<button data-page="land71">Reading the current</button>
 <button data-page="living70">Living reefs</button>
 <button data-page="trust69">Learning safety</button>
 <button data-page="flume68">Body or current?</button>
@@ -442,24 +442,33 @@
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
 <div id="land71" hidden>
-<div class="controls58"><h3>The first landing</h3><button class="primary" id="setup71">Set up a grazing reef →</button></div>
-<p>Two copies swim toward algae on a rock. A gentle landing earns a meal. Hit too hard and the algae scatter. Stop short and the fish goes hungry.</p>
+<div class="controls58"><h3>Can they land gently?</h3><button class="primary" id="setup71">Set up a grazing reef →</button></div>
+<p>Two copies of one fish approach a patch of algae. A gentle landing earns a meal. Hit too hard and the algae scatter.</p>
 <div class="controls58">
-<label>Learn from <select id="source72"><option value="practice">Swimming</option><option value="learn">Reef contact</option></select></label>
+<label>Strategy <select id="source72"><option value="closing">Watch the reef</option><option value="practice">Swimming</option><option value="learn">Reef contact</option></select></label>
 <label>Body <select id="body71" aria-label="Swimming strength"></select></label>
-<label>Compare <select id="compare71"><option value="erase">Memory erased</option><option value="swap">Swapped memory</option><option value="tuned">Fixed 27% thrust</option><option value="direct">Full thrust</option></select></label>
-<label>Water <select id="flow71"><option value="0">Still</option><option value="-.14">Head current</option><option value=".14">Tail current</option></select></label>
+<label>Compare <select id="compare71"><option value="ignore">Ignore drift</option><option value="invert">Reverse estimate</option><option value="erase">Memory erased</option><option value="swap">Swapped memory</option><option value="tuned">Fixed 27% thrust</option><option value="direct">Full thrust</option></select></label>
+<label>Water <select id="flow71"><option value="0">Still</option><option value="-.14">Head current</option><option value=".14">Tail current</option><option value="-.55">Strong head current</option><option value=".55">Strong tail current</option></select></label>
+<label>Flow <select id="shape73"><option value="straight">Straight</option><option value="bent">Bend around rock</option></select></label>
 </div>
 <div class="slider58"><label id="duration72" for="practice71">Practice swims</label><input type="range" id="practice71" min="0" max="4" step="1" value="1"><output id="lessons71"></output></div>
 <canvas id="flank71" width="940" height="488" role="img" aria-label="Side view of two real simulated approaches in a separate training lane"></canvas>
 <div class="controls58"><button id="play71">Replay</button><input type="range" id="frame71" aria-label="Stroke" min="1" max="72" value="72"><output id="stroke71"></output></div>
 <p id="result71" aria-live="polite"></p>
 <p id="learned71"></p>
+<div id="closing73">
+<p>The fish compares how fast the reef gets closer with the water it feels on its body. Drag the replay slider to see when it adjusts.</p>
+<svg id="chart73" viewBox="0 0 640 180" role="img" aria-label="Applied thrust by tick for both swimmers"></svg>
+<p id="estimate73"></p>
+</div>
 <details id="training72"><summary>What did it learn in open water?</summary>
 <p>The fish feels water flowing along its body. It predicts this sensation from recent strokes and adjusts its estimate when the two disagree. Its twin starts cautiously at 24% thrust if you erase the memory.</p>
 <svg id="response72" viewBox="0 0 640 176" role="img" aria-label="Water pressure across practice strokes, predicted and felt"></svg>
 <p id="errors72"></p></details>
 <details><summary>What did the experiments show?</summary>
+<p>In a straight flow, watching the reef earned 520 meals in 576 approaches. Ignoring drift earned 192. When the current bent around the rock as it does in the sea, the scores were 576 and 561. <a href="https://github.com/ssullivan/colony/blob/main/CLOSING.md">Read the study ↗</a></p>
+<p>In 12 free-swimming worlds, 166 of 1,116 founding grazers adjusted their thrust. The swimmers gathered 234 reef meals versus 228 without the adjustment. They also scattered 49 patches versus 38. These differences were uncertain.</p>
+<h4>Earlier tests in gentle water</h4>
 <p>After 40 strokes in empty water, fish collected 383 of 384 meals in 72 ticks. They got 331 after erasure and 295 with another swimmer’s memory. These tests used 96 bodies and four approaches each. <a href="https://github.com/ssullivan/colony/blob/main/PRACTICE.md">First landing study ↗</a></p>
 <p>Across 12 free-swimming seas, grazers gathered 228 reef meals. Erasing just the swimming memory left 203. The difference was uncertain, and we found no clear survival benefit.</p>
 <h4>Earlier tests with reef contact</h4>
@@ -2462,7 +2471,7 @@
 <label class="startOption" id="stoneOption59" hidden><input id="stone59" type="checkbox"> Mix shells and heavier pebbles</label>
 <label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
 <label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw</option><option value="learn">Silvers · Six cells</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
-<label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
+<label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
 <p id="filmHelp71">Reef grazing needs a food web, distinct reefs, water physics and surface touch.</p>
 <p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters eat small plankton until age 180, then switch to fish. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
@@ -2569,11 +2578,12 @@
 <script src="optic.js?v=68"></script>
 <script src="touch.js?v=70"></script>
 <script src="practice.js?v=72"></script>
-<script src="grazing.js?v=72"></script>
-<script src="hydro.js?v=72"></script>
+<script src="closing.js?v=73"></script>
+<script src="grazing.js?v=73"></script>
+<script src="hydro.js?v=73"></script>
 <script src="hydro-ui.js?v=70"></script>
 <script src="pond.js?v=71"></script>
-<script src="passage.js?v=70"></script>
+<script src="passage.js?v=73"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -2599,7 +2609,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
-<script src="aquarium.js?v=71"></script>
+<script src="aquarium.js?v=73"></script>
 <script src="deck.js?v=67"></script>
 <script src="places-ui.js?v=66"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -2646,9 +2656,9 @@
 <script src="return-ui.js?v=66"></script>
 <script src="reliability-trial.js?v=69"></script>
 <script src="reliability-ui.js?v=69"></script>
-<script src="grazing-trial.js?v=72"></script>
-<script src="grazing-ui.js?v=72"></script>
+<script src="grazing-trial.js?v=73"></script>
+<script src="grazing-ui.js?v=73"></script>
 <script src="living-ui.js?v=70"></script>
-<script src="language-ui.js?v=72"></script>
+<script src="language-ui.js?v=73"></script>
 <script src="app.js?v=71"></script>
 </html>

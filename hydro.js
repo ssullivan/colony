@@ -138,7 +138,7 @@ const Hydro=(()=>{
   // No current map or ground coordinates are passed into the brain.
   const pressure=[Math.tanh(v.axial/3),Math.tanh(v.lateral),Math.tanh(v.normal/1.5)]
   for(let i=0;i<3;i++)m.flow[i]+=.28*(pressure[i]-m.flow[i])
-  if(p.film?.mode==='practice')(typeof module==='undefined'?Grazing:require('./grazing')).observe(p,c,a)
+  if(p.film?.mode==='practice'||p.film?.mode==='closing')(typeof module==='undefined'?Grazing:require('./grazing')).observe(p,c,a)
   if(p.hydro.optic)optic.stroke(p,c,a,hit)
   p.hydro.ticks++;p.hydro.speed+=Math.hypot(b.vx,b.vy,c.vz);p.hydro.slip+=Math.abs(v.lateral)
  }

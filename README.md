@@ -1,4 +1,4 @@
-# Colony · Before First Contact
+# Colony · Reading the Current
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Reading the Current · v73
+
+[Race two copies of one fish](https://ssullivan.github.io/colony/#current). Both know their own swimming strength. One remembers how quickly the reef gets closer compared with the water it feels. Give them a strong tail current, then let the flow bend around the rock. The new graph follows their actual thrust stroke by stroke.
+
+Watching the reef helped in a straight channel. With the sea's rock deflection, the gap shrank to **576 versus 561 meals** in 576 attempts. Across 12 free-swimming worlds, the feeding and survival differences were uncertain. **Watch the reef** remains optional. Kelp and reef algae now bend with local currents in both renderers. [Experiment and limitations](CLOSING.md) · [PyTorch](python/README.md)
 
 ## Before First Contact · v72
 

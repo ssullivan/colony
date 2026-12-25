@@ -63,16 +63,23 @@ def current(x, y, z, tick, *, tide=0., swell=0., mouths=(), springs=(), extra=0.
                 fz = fz + (.48 * fx * gain * (dx / 24).tanh() * (dz / 16).tanh()
                            * (1 - dz.abs() / 60).clamp_min(0))
                 fx = fx + gain * (1.55 * throat - 1) * fx
-        for form in forms.unbind(-2):
-            cx, cy, cz, a, b, h = form.unbind(-1)
-            u, v, w = (x - cx) / a, (y - cy) / b, (z - cz) / h
-            dist = (u.square() + v.square() + w.square()).clamp_min(1e-18).sqrt()
-            gain = ((1.8 - dist) / .8).clamp(0, 1)
-            nx, ny, nz = u / a, v / b, w / h
-            q = nx.square() + ny.square() + nz.square()
-            dot = (nx * fx + ny * fy + nz * fz) / torch.where(q > 0, q, 1.)
-            fx, fy, fz = (f + gain * (.28 * f - 1.28 * dot * n)
-                          for f, n in ((fx, nx), (fy, ny), (fz, nz)))
+        return deflect(x, y, z, torch.stack((fx, fy, fz), -1), forms)
+    return torch.stack((fx, fy, fz), -1)
+
+
+def deflect(x, y, z, flow, forms):
+    """Bend a supplied flow along submerged reef surfaces, as in the sea."""
+    fx, fy, fz = flow.unbind(-1)
+    for form in forms.unbind(-2):
+        cx, cy, cz, a, b, h = form.unbind(-1)
+        u, v, w = (x - cx) / a, (y - cy) / b, (z - cz) / h
+        dist = (u.square() + v.square() + w.square()).clamp_min(1e-18).sqrt()
+        gain = ((1.8 - dist) / .8).clamp(0, 1)
+        nx, ny, nz = u / a, v / b, w / h
+        q = nx.square() + ny.square() + nz.square()
+        dot = (nx * fx + ny * fy + nz * fz) / torch.where(q > 0, q, 1.)
+        fx, fy, fz = (f + gain * (.28 * f - 1.28 * dot * n)
+                      for f, n in ((fx, nx), (fy, ny), (fz, nz)))
     return torch.stack((fx, fy, fz), -1)
 
 

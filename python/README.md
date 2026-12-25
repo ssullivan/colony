@@ -121,3 +121,16 @@ request = practice.command(memory)
 ```
 
 The request applies near a reef. Use it to seed the v71 contact predictor with gain `0.255 / request` until its first valid contact lesson. Keep the effort trace running. At the first lesson switch to the updated contact gain and stop fitting the swimming response. Freeze the entire state for evaluation. Run `python python/check_practice.py` to compare 40 strokes for each of eight fish against the browser equations. The check uses the actual motor and pitch commands and integrates water motion independently.
+
+## v73 · Drift from pressure and visual motion
+
+Use `from colony_physics import closing`. Initialize with `track = closing.initial(fish.x)` and keep one row per fish. Before movement, pass the rounded distance and vertical offset in units of four, the bearing rounded to 1/16 radian, and the previous stroke's filtered forward sensation.
+
+```python
+track = closing.track(track, distance, bearing, down, fish.forward, visible)
+drive = closing.command(base, track)
+```
+
+Here `base` is the learned v72 final drive, and `visible` is a boolean tensor for a continuous, eligible grazing approach. Supply finite placeholders for missing views. Reset on collisions and crossings. Use the correction only within 28 units and apply the usual bearing, safety and actuator limits. The v71 contact model starts from `0.255 / base`. The visual history changes during a frozen evaluation.
+
+`water.deflect(x, y, z, flow, forms)` bends an incident flow along the same reef surfaces as `water.current`. Use it once when supplying your own field. Run `python python/check_closing.py` to verify the estimate, drive, flow and position against 1,262 strokes from the JS lane.
