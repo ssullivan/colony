@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony · Survival study</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 92% 0,#1f4855,transparent 45rem),#061e29;color:#effff8;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1000px;width:92%;margin:auto;padding:22px 0 54px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #426069}
+a{color:#adf7ce;text-underline-offset:4px}
+h1,h2{font:normal clamp(33px,5.5vw,56px)/1.06 Georgia,serif;letter-spacing:-.04em;margin:30px 0 14px}
+h2{font-size:26px;letter-spacing:-.02em;margin:0}
+p{color:#bfd9dc;margin:10px 0 16px;max-width:75ch}
+small{color:#acd9d2;font:12px monospace;letter-spacing:.07em;text-transform:uppercase}
+button,select{background:#113947;color:#f0fffb;border:1px solid #4e707b;border-radius:24px;font:inherit;font-size:14px;padding:10px 15px;cursor:pointer}
+button:hover{background:#205268}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#b8f5d2;color:#062e31;border-color:transparent}
+nav{justify-content:flex-start;margin:24px 0 12px;gap:7px}
+section{background:#092831;border-radius:20px;border:1px solid #345761;padding:clamp(14px,3vw,27px);margin:18px 0}
+#values{display:grid;grid-template-columns:repeat(3,1fr);font-variant-numeric:tabular-nums;gap:12px;margin:20px 0}
+#values b{display:block;font:normal clamp(24px,4vw,41px)/1.3 Georgia}
+#values div:first-child b{color:#9bf7ce}
+#values div:nth-child(2) b{color:#ffbf8d}
+#curve{width:100%;display:block;overflow:visible}
+#curve text{fill:#aecdd0;font:12px monospace}
+#seas{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+#seas button{padding:7px 0;border-radius:8px;font:14px/1.5 monospace;min-width:0;background:#133946}
+#seas button[data-sign="1"]{color:#adf7ce;background:#174e46}
+#seas button[data-sign="-1"]{color:#ffcca2;background:#513930}
+#seas button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#seas button:hover{border-color:white}
+#seas span{display:block;font-size:11px;color:#e6eeef}
+#selection{color:#e4fff4}
+#comparison{margin:12px 0 0}
+#tasteResult{border-left:3px solid #9bf7ce;padding-left:14px;color:#eafff2}
+details{border-top:1px solid #345761;padding-top:16px}
+summary{cursor:pointer}
+@media(max-width:760px){#seas{grid-template-columns:repeat(6,1fr)}body{font-size:14px}nav{display:grid;grid-template-columns:repeat(2,1fr)}nav button{padding:9px 8px}small{font-size:11px}#values{gap:4px}}
+</style>
+<main>
+<header><a href="./index.html#sparse">← Colony</a><small>24 matched seas</small></header>
+<h1>Which lessons help fish thrive?</h1>
+<p>Each sea starts with the same 93 grazing fish and 15 hunters as its twin. We change one circuit and let the two populations swim, feed and reproduce independently.</p>
+<nav aria-label="Choose a circuit">
+<button value="wide">2,048 cells</button>
+<button value="noDream">Dream replay</button>
+<button value="noTrust">Social trust</button>
+<button value="noTaste">Taste</button>
+</nav>
+<p id="description"></p>
+<p id="tasteResult" hidden></p>
+<section aria-label="Study results">
+<div class="row"><h2 id="heading"></h2>
+<select id="metric" aria-label="Outcome"><option value="1">Founders alive</option><option value="2">Adult offspring</option></select></div>
+<div id="values" aria-live="polite">
+<div><small>With</small><b id="with"></b></div>
+<div><small>Without</small><b id="without"></b></div>
+<div><small>Difference</small><b id="delta"></b></div>
+</div>
+<p id="axis"></p>
+<svg id="curve" role="img" aria-label="Average effect at 300-tick intervals"></svg>
+<p id="comparison"></p>
+</section>
+<section>
+<h2>Did the seas agree?</h2>
+<p>Each tile shows the change in fish count in one sea. Mint means more fish with the circuit, peach means fewer. Select a tile to inspect the pair.</p>
+<div id="seas"></div>
+<p id="selection" aria-live="polite"></p>
+</section>
+<details><summary>How to read the study</summary>
+<p>We count the original grazers after migrations and captures. Each of their direct offspring counts once when it reaches 180 ticks, even if it later dies. A newborn near the end can run out of time to qualify. Descendants beyond the first generation do not count.</p>
+<p>Each chart point is the average change with the circuit enabled. Vertical lines show unadjusted 95% paired t intervals across 24 seeds. Fish in the same sea affect each other, so each seed contributes one pair. Several comparisons are shown. A narrow interval around zero suggests little effect at this scale. A broad interval leaves the direction uncertain.</p>
+<p>The three v84 comparisons cover 2,400 ticks. The separate 2,048-cell comparison covers the first 900 ticks only. The circuits affect both fish and their neighbours. The study measures their combined population effects.</p>
+</details>
+<p><a id="download" download="colony-fitness.json">Download the paired counts ↓</a> · <a href="https://github.com/ssullivan/colony/blob/main/FITNESS.md">Methods and results ↗</a></p>
+</main>
+<script src="fitness-results.js?v=85"></script>
+<script src="fitness-view.js?v=85"></script>
+</html>

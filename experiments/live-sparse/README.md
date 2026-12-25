@@ -49,7 +49,7 @@ The [study](study.cjs) used 108 long-lived founders in each of 12 fresh five-bas
 
 The largest absolute difference between the two trusted networks was 0.000141. Only the skin result excluded zero in an unadjusted 95% paired t interval across seas. The change in error was −0.000027 [−0.000042, −0.000011]. Seven comparisons make this exploratory. A single offset did better on skin, danger and danger after calls. History did best on meals after calls and caller reward.
 
-Every 32 ticks we also asked for the next command in a copy. We replaced the original swimmer in that copy so it could never see itself as a neighbour. Of 10,841 awake decisions, 512 cells changed 1,921 and 2,048 changed 1,950 by at least 0.001 on turn, thrust or dive. Those tiny shifts measure influence. Their value for survival requires a free-swimming comparison.
+Every 32 ticks we also asked for the next command in a copy. We replaced the original swimmer in that copy so it could never see itself as a neighbour. Of 10,841 awake decisions, 512 cells changed 1,921 and 2,048 changed 1,950 by at least 0.001 on turn, thrust or dive. Those tiny shifts measure influence. A [separate 24-sea trial](../../FITNESS.md) tested how the 2,048-cell circuit affects survival and adult offspring through tick 900.
 
 ## Performance and reproduction
 

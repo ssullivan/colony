@@ -34,6 +34,8 @@ Each newborn gets private blank learning weights. The social viewer probes livin
 
 Opening a v83 pond retains the swimmers, bodies and navigation. The old replay lists, caller records and taste tables are discarded. Their replacement circuits start empty. Previously published experiments on those systems describe the versions that produced them.
 
+For the free-swimming comparison, see [survival and adult offspring in 24 matched seas](FITNESS.md).
+
 ## Reproduce
 
 Run `node synapse-check.cjs` for the paired interventions, newborn isolation, reload, odor generalization and transition tests. The [test chamber](synapse-trial.js) is shared with the browser. Run `node synapse-browser.cjs` with Playwright and Chromium for the controls and inspectors. The independent subsystem checks include `dream.cjs`, `social-brain.cjs`, `sea.cjs`, `digestion.cjs`, `tasting.cjs`, `plumes.cjs`, `relearning.cjs`, `fanout.cjs` and `reef.cjs`.

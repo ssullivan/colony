@@ -25,11 +25,13 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 In 12 matched seas, the 512-cell network changed 1,921 of 10,841 sampled commands. The 2,048-cell network changed 1,950. The larger layer had little advantage in prediction error, and a single learned adjustment beat both on several tasks. Combined uses 2,048 cells with 104 winners. The original 512-cell taste circuit retains its weights. The smaller forecast network remains available in the comparison lab. [Read the comparison and reproduce it](experiments/live-sparse/README.md).
 
+**[Do the forecasts help fish survive?](https://ssullivan.github.io/colony/fitness.html)** Compare survival and adult offspring in 24 matched seas, inspect individual pairs or download the counts. [Read the methods and results](FITNESS.md).
+
 ## A Mind of Its Own · v84
 
 [Swap one lesson between twins](https://ssullivan.github.io/colony/#synapses). Combined swimmers now generate dreams from recurrent weights, learn trust through voice and signal weights, and adjust taste from delayed gut feedback. Each newborn starts with private, untrained connections for these lessons.
 
-In a controlled test across 24 newborn seeds, swapping only the taste circuit reversed the meal choice while the social response and dream forecast stayed fixed. The other two circuits passed the same isolation test. Survival benefits remain unmeasured. [See the experiment and results](SYNAPSES.md).
+In a controlled test across 24 newborn seeds, swapping only the taste circuit reversed the meal choice while the social response and dream forecast stayed fixed. The other two circuits passed the same isolation test. [See the isolation tests](SYNAPSES.md) and the [separate survival and reproduction study](FITNESS.md).
 
 **Older saves** keep the fish and their navigation. The replaced dream, social and taste stores start fresh.
 
