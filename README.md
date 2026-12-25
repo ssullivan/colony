@@ -1,4 +1,4 @@
-# Colony · The Listening Brain
+# Colony · Training tanks
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Training tanks · v92
+
+Open [the lightweight gyms](https://ssullivan.github.io/colony/gyms.html) to watch one exercise at a time. Try **+20 trials**, then **Compare**. The shell writer receives private information, decides where to leave a third shell and swims away. A reader arrives later. With learning frozen, trained pairs answered 2,460 of 3,072 probes correctly. Misleading the writer dropped that to 182.
+
+[Watch the attention heads](https://ssullivan.github.io/colony/gyms.html#memory) as a fish learns a delayed light cue. The new Transformer solved this small task but predicted ordinary sea sensations less accurately than repeating the current observation. It remains optional in the Combined sea. [Methods, controls and timing](GYMS.md)
 
 ## The Listening Brain · v91
 

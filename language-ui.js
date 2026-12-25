@@ -21,6 +21,15 @@ const LanguageView=(()=>{
   $('model21').textContent=model(c)
   $('rest21').textContent=c.temporal?.asleep?'Resting':''
   $('memory21').textContent=details(c)
+  const m92=c.events92
+  $('forecast92').hidden=!m92
+  if(m92){
+   const last=m92.prev?.blocks[1].att[0]
+   const focus=last?m92.events[last.indexOf(Math.max(...last))].tag:'No context'
+   $('forecast92').textContent='Transformer · '+m92.events.length+'/32 events · '+m92.updates+
+    ' updates · Block 2, head 1 focuses on '+focus+
+    (m92.n?' · Error '+(m92.loss/m92.n).toFixed(3)+' vs '+(m92.naive/m92.n).toFixed(3)+' for persistence':'')
+  }
   SocialView.inspect(c,a)
   $('inspect23').hidden=!c.body
   $('inspect41').hidden=!c.pain
@@ -143,7 +152,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='91 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='92 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l

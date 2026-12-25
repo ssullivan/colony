@@ -95,6 +95,7 @@ function configureColumn(mode,fresh=false){
     }
     Pain.enable(strait,$('pain38').value)
     if(!associationLab&&!p.hunt90)Hunt.enable(strait)
+    if(fresh&&!associationLab&&$('events92').value!=='off')EventBrain.enable(strait,$('events92').value)
     if(fresh&&p.web&&p.hydro?.touch&&p.ledges?.relief&&$('graze71').value!=='off')
      Grazing.enable(strait,$('graze71').value)
     Pursuit.enable(strait,$('steer38').value)
@@ -614,6 +615,7 @@ $('reset').onclick=()=>{
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('travel75').value=p.release?.mode??p.impact?.mode??p.imagination?.travel?.mode??'off'
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
+ $('events92').value=p.events92?.mode??'off'
  $('size65').value=strait?.basins.length===3?'3':'5'
  $('graze71').value=p.film?.mode??'off'
  $('spurs76').checked=!!strait?.basins.some(b=>b.ledges?.relief?.forks)

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony · Training tanks</title>
+<link rel="stylesheet" href="gyms.css?v=92">
+<header><a href="index.html" class="logo"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="17" cy="17" r="15"/><circle cx="13" cy="13" r="5"/><circle cx="22" cy="20" r="4"/><circle cx="12" cy="24" r="1"/></svg>Colony</a><span>Training tanks</span><a href="index.html" class="back">Full sea ↗</a></header>
+<main>
+<nav aria-label="Choose a tank">
+<button data-room="shell"><svg viewBox="0 0 24 24"><path d="M10 21Q-5 10 6 5Q12 0 18 5Q29 10 14 21Z M12 20 6 6 M12 20V4 M12 20 18 6"/></svg>Shell writing</button>
+<button data-room="calls"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4"/></svg>Listening</button>
+<button data-room="hunt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M1 12h5m12 0h5M12 1v5m0 12v5"/></svg>Hunting</button>
+<button data-room="memory"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h8M8 18h8M7 8l10 8M7 16 17 8"/></svg>Attention</button>
+</nav>
+<div class="title"><h1 id="question"></h1><button id="new" title="Start with a new seed"></button></div>
+<p id="about"></p>
+<div class="grid">
+<section class="pool">
+<div class="water">
+<canvas id="tank" width="860" height="500" role="img" aria-label="Overhead view of the current fish exercise"></canvas>
+<div class="hud"><span id="trial"></span><span id="stage"></span></div>
+<div id="legend"></div>
+</div>
+<input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through this trial">
+<div class="transport">
+<button id="play">Pause</button><button id="step" title="Finish one trial and pause">Step</button>
+<button id="batch" title="Train twenty more trials">+20 trials</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+<button id="reset" title="Restart with the same seed">↺ Reset</button>
+</div>
+<div class="note" id="note" role="status"></div>
+</section>
+<aside>
+<div class="heading"><h2>Learning</h2><span id="n"></span></div>
+<div id="weights"></div>
+<div class="heading chartTitle"><strong id="metric">Recent accuracy</strong><strong id="score"></strong></div>
+<svg id="chart" viewBox="0 0 320 96" role="img" aria-label="Rolling rate of success over the last ten trials"></svg>
+<div class="axis"><span id="first"></span><span id="last"></span></div>
+<div id="strip"></div>
+<p id="key"></p>
+</aside>
+</div>
+<section class="bottom">
+<div class="experiment"><h2>Test the memory</h2><p id="explain"></p>
+<div class="test"><select id="probe" aria-label="Test intervention"></select><button id="compare">Compare →</button></div>
+<div id="result" role="status"></div></div>
+<div><h2>What you’re watching</h2><p id="method"></p><a href="https://github.com/ssullivan/colony/blob/main/GYMS.md">Experiment notes ↗</a></div>
+</section>
+<details id="brain"><summary>Explore the brain pathways</summary>
+<div class="pathways">
+<div><button data-circuit="sense">Sensation</button><button data-circuit="state">GRU + SSM</button><button data-circuit="sparse">Sparse learning</button><button data-circuit="events">Transformer</button><button data-circuit="motor">Movement &amp; calls</button></div>
+<div class="twocol"><section><strong>Combined fish</strong><p id="fishInfo"></p></section><section><strong>Typical language Transformer</strong><p id="modelInfo"></p></section></div>
+</div></details>
+<footer>v92 &nbsp; / &nbsp; Isolated simulations &nbsp; · &nbsp; The full sea stays untouched.</footer>
+</main>
+<script src="tank-width.js?v=92"></script>
+<script src="pain.js?v=92"></script>
+<script src="pursuit.js?v=92"></script>
+<script src="relief.js?v=92"></script>
+<script src="ledges.js?v=92"></script>
+<script src="habitat.js?v=92"></script>
+<script src="adaptation.js?v=92"></script>
+<script src="kelp.js?v=92"></script>
+<script src="regions.js?v=92"></script>
+<script src="living-reef.js?v=92"></script>
+<script src="sea.js?v=92"></script>
+<script src="body.js?v=92"></script>
+<script src="column.js?v=92"></script>
+<script src="hunter-learning.js?v=92"></script>
+<script src="arms.js?v=92"></script>
+<script src="expectations.js?v=92"></script>
+<script src="communication.js?v=92"></script>
+<script src="social.js?v=92"></script>
+<script src="language.js?v=92"></script>
+<script src="adaptive-effects.js?v=92"></script>
+<script src="agency.js?v=92"></script>
+<script src="shell-school.js?v=92"></script>
+<script src="sequence.js?v=92"></script>
+<script src="builder-weights.js?v=92"></script>
+<script src="builder.js?v=92"></script>
+<script src="credit-weights.js?v=92"></script>
+<script src="credit.js?v=92"></script>
+<script src="nudge.js?v=92"></script>
+<script src="aim-weights.js?v=92"></script>
+<script src="approach.js?v=92"></script>
+<script src="tempo.js?v=92"></script>
+<script src="shell-memory.js?v=92"></script>
+<script src="nests.js?v=92"></script>
+<script src="touch.js?v=92"></script>
+<script src="optic.js?v=92"></script>
+<script src="hydro.js?v=92"></script>
+<script src="hunting-range.js?v=92"></script>
+<script src="shell-writer.js?v=92"></script>
+<script src="event-brain.js?v=92"></script>
+<script src="gyms.js?v=92"></script>
+<script src="gym-water.js?v=92"></script>
+<script src="gyms-ui.js?v=92"></script>
+</html>

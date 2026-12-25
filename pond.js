@@ -3,6 +3,7 @@
 const W=typeof module==='undefined'?TankWidth:require('./tank-width'), H=720, TAU=2*Math.PI
 const waterModel=typeof module==='undefined'?Liquid:require('./liquid')
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
+const eventCircuit=typeof module==='undefined'?EventBrain:require('./event-brain')
 const responses=typeof module==='undefined'?Communication:require('./communication')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
@@ -487,6 +488,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
   }
   responses.orient(p,c,action,pursuit.motor)
  }
+ if(p.events92)eventCircuit.guide(p,c,action)
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
@@ -611,6 +613,7 @@ function step(p,observeStroke,observer){
   if(p.pain)nociception.tick(c)
   const action=decide(p,c,undefined,undefined,observer?.hear)
   if(observer)observer.decision(p,c,action)
+  if(p.events92)eventCircuit.commit(p,c,action)
   if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).commit(p,c,action)
   if(p.shadows)silhouettes.commit(p,c,action)
   if(p.lateral)lateralLine.commit(p,c,action)
@@ -740,6 +743,7 @@ function step(p,observeStroke,observer){
   if(p.language)language.hatch(p,child,c)
   if(p.integrated)integrated.hatch(p,child,c)
   if(p.social)socialBrain.hatch(p,child,c)
+  if(p.events92)eventCircuit.hatch(p,child)
   if(p.physiology)bodySense.hatch(p,child,c)
   if(p.navigation)places.hatch(child)
   if(p.anticipation)undertow.hatch(p,child,c)

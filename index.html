@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Listening Brain</title>
+<title>Colony · Training Tanks</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=91">
+<link rel="stylesheet" href="language.css?v=92">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>91 &nbsp; / &nbsp; The Listening Brain</small><h1>Can fish read<br><em>shells?</em></h1><button class="listen21 listenLink91">Try a lesson →</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
+<div id="question"><small>92 &nbsp; / &nbsp; Training tanks</small><h1>Can fish learn<br><em>to write?</em></h1><a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Try a lesson →</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -180,7 +180,7 @@
 <div class="browse"><button id="prev" aria-label="Previous swimmer">←</button><button id="next" aria-label="Next swimmer">→</button></div></div>
 <p id="bio"></p><div id="mind21" hidden>
 <div class="row"><b id="model21"></b><small id="rest21"></small></div>
-<p id="memory21"></p><p id="intent31"></p><button class="listen21 futureLink" id="inspect41">World model ↗</button><button class="listen21 bodyLink" id="inspect38">Body map ↗</button><button class="listen21 rimLink" id="inspect35">Reef arches ↗</button><button class="listen21 mouthLink" id="inspect34">First taste ↗</button><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
+<p id="memory21"></p><p id="forecast92" hidden></p><p id="intent31"></p><button class="listen21 futureLink" id="inspect41">World model ↗</button><button class="listen21 bodyLink" id="inspect38">Body map ↗</button><button class="listen21 rimLink" id="inspect35">Reef arches ↗</button><button class="listen21 mouthLink" id="inspect34">First taste ↗</button><button class="listen21 flyLink" id="inspect33">Sparse brain ↗</button><button class="listen21 trustLink" id="inspect32">Forecasts ↗</button><button class="listen21 mindLink" id="inspect31">Four futures ↗</button><button class="listen21 returnLink" id="inspect30">Return test ↗</button><button class="listen21 smellLink" id="inspect29">Bloom scents ↗</button><button class="listen21 tasteLink" id="inspect28">Taste memory ↗</button><button class="listen21 choiceLink" id="inspect27">Three paths ↗</button><button class="listen21 flowLink" id="inspect26">Flow forecast ↗</button><p id="summary22"></p><button class="listen21 placeLink" id="inspect24">Places ↗</button> <button class="listen21 seaLink" id="inspect23">Body senses ↗</button> <button class="listen21 socialLink" id="inspect22">Social memory ↗</button><div id="bars21"></div>
 <button class="listen21">Probe this brain ↗</button></div><div id="diver" hidden></div><p id="life"></p><p id="knowledge" hidden></p><p id="role" hidden></p>
 <button id="testReversal">Test learning ↗</button>
 <button id="scopeOpen" class="primary" hidden>Open neural lab ↗</button>
@@ -388,7 +388,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 91</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 92</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -2814,6 +2814,8 @@
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
 <div class="startOption"><a class="width70"></a> · Separate save</div>
+<label class="startOption">Event Transformer <select id="events92"><option value="off">Off</option><option value="shadow">Learn and forecast only</option><option value="guide">Forecast and steer</option></select></label>
+<p class="fine">Experimental · More compute per fish. Try Smaller schools for 63 founders. <a href="gyms.html#memory">Watch four attention heads ↗</a></p>
 <label class="startOption">Sea size <select id="size65"><option value="5" selected>Five connected basins</option><option value="3">Three · Original</option></select></label>
 <label class="startOption"><input type="checkbox" id="land70" checked> Distinct reefs, shadows and currents</label>
 <label class="startOption" id="forkOption76"><input type="checkbox" id="spurs76"> Split reefs · Blind channels</label>
@@ -2975,7 +2977,8 @@
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=91"></script>
+<script src="event-brain.js?v=92"></script>
+<script src="pond.js?v=92"></script>
 <script src="passage.js?v=91"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -3083,6 +3086,6 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=91"></script>
-<script src="language-ui.js?v=91"></script>
-<script src="app.js?v=90"></script>
+<script src="language-ui.js?v=92"></script>
+<script src="app.js?v=92"></script>
 </html>
