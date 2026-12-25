@@ -174,6 +174,7 @@ const NestView=(()=>{
   if(s){
    const carriers=p.cells.filter(c=>c.nest.load!=null)
    $('census56').textContent=p.basin.name+' · '+carriers.length+' carrying now · '+s.placed+' placed · '+s.finished+' shelters built · '+s.sites.filter(b=>b.until>p.t).length+' active.'
+   if(s.free)$('census56').textContent=p.basin.name+' · Free placement · '+carriers.length+' carrying now · '+(s.drops-s.spills)+' releases · '+s.spills+' spills.'
    if(s.materials)$('census56').textContent+=' Builders placed '+s.materials.placed+' pebbles.'
    if(s.wash)$('census56').textContent+=' Surges moved '+s.wash.swept+' pieces.'
    if(s.observations)$('census56').textContent+=' Looking changed '+s.observations.changed+' of '+s.observations.looks+' decisions compared with deliveries alone.'

@@ -85,7 +85,7 @@ function configureColumn(mode,fresh=false){
      if(p.hydro?.optic&&$('trail70').checked)for(const b of strait.basins)b.navigation.trail=true
      if($('bank61').checked)Ledges.enableBank(strait)
      const rule=$('nestRule56').value
-     if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
+     if(!['off','free'].includes(rule))Nests.enable(strait,rule,$('surge57').checked,
       rule==='agency'&&$('founder58').value!=='fresh'?Agency.pack(ShellSchool.train(56321,32,$('founder58').value==='mixed')):null,
       {materials:$('stone59').checked&&['pulse','map','glance'].includes(rule),adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
      const diet=$('webRule54').value
@@ -102,6 +102,7 @@ function configureColumn(mode,fresh=false){
     if($('ground39').value==='living'){
      if(fresh&&!associationLab)LivingReef.enable(strait)
     }else Grounds.enable(strait,$('ground39').value)
+    if(fresh&&!associationLab&&!voiceLab&&$('nestRule56').value==='free')FreeMarks.enable(strait)
     if($('shadows51').value!=='off')Shadows.enable(strait,$('shadows51').value)
     if($('sense46').value!=='off')Lateral.enable(strait,$('sense46').value)
     if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
@@ -419,8 +420,8 @@ function inspect(c,action){
   }
  }
  $('life').hidden=!p.regime
- $('life').textContent=changing.stage(c)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
- if(p.nursery?.mode==='long'&&!c.hunter&&!c.due){
+ $('life').textContent=changing.stage(c,p.nursery?.elder)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
+ if(p.nursery?.ripe&&(!c.hunter||p.nursery.capacity)&&!c.due){
   const wait=Math.max(p.nursery.ripe-c.age,(c.nextBrood??0)-p.t)
   $('life').textContent+=wait>0?' · Breeding in ≥'+wait+' ticks':' · Breeding needs '+p.nursery.need+' energy'
  }
@@ -591,8 +592,9 @@ function options38(){
  $('optics67').hidden=$('physics64').value==='off'
  $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
  $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
- $('surgeOption57').hidden=$('nestRule56').value==='off'
+ $('surgeOption57').hidden=['off','free'].includes($('nestRule56').value)
  $('webNote54').hidden=$('webRule54').value==='draw'
+ $('terms93').hidden=$('life38').value!=='coast'
  $('terms53').hidden=$('life38').value!=='long'
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
  $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'

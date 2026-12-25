@@ -1340,3 +1340,13 @@
 @media(min-width:701px){#controls91{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){#weights91{grid-template-columns:1fr}}
 @media(max-width:430px){#question .listen21{padding:10px 11px;font-size:13px}}
+
+#deaths93{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#deaths93 span{padding:10px 2px;border-radius:10px;background:#103742;color:#bedddd;font:13px Arial}
+#deaths93 b{display:block;margin-top:5px;color:#ffd59b;font:24px Georgia}
+#scene93{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:4%;border:1px solid #2c5861;border-radius:16px;overflow:hidden;background:#092935}
+#scene93>div{padding:10px 10px 10px 0}
+#scene93 #bed93{width:100%;background:radial-gradient(#1b525a,#092935 71%)}
+#languageLab #scene93 p{font-size:14px;margin:6px 0}
+#scene93 b{color:#abf3cf}
+#marks93{margin-bottom:24px}

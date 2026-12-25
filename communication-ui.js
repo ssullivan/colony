@@ -17,7 +17,42 @@ const ListeningView=(()=>{
    '<path d="M122 114Q111 103 99 112L90 108V120L99 116Q111 125 122 114" fill="currentColor"/><circle cx="116" cy="113" r="1.5" fill="#072830"/></svg>'+
    '<b>'+(q.mark==null?'No mark':outcome(q.value))+'</b><span>Weight '+signed(q.value)+'</span></section>'
  }
+ function photograph(b){
+  const delta=(x,w)=>x-Math.round(x/w)*w
+  return p.nests.objects.filter(o=>o.held==null&&o.settled&&Math.abs(o.z-b.z)<=3)
+   .map(o=>({front:delta(o.x-b.x,TankWidth),side:delta(o.y-b.y,720),author:o.author,at:o.at}))
+   .filter(o=>Math.hypot(o.front,o.side)<=44).sort((a,b)=>(b.at??-1)-(a.at??-1))
+ }
+ function scene(){
+  if(!p.nests?.free||!$('site93').value)return
+  const s=p.nests,points=photograph(s.sites[+$('site93').value]),recent=points[0]
+  const c=readers[+$('reader91').value]
+  $('bed93').innerHTML='<circle r="43" fill="none" stroke="#498184" stroke-width=".55" stroke-dasharray="1 3"/>'+
+   points.map(o=>'<g transform="translate('+o.front+' '+o.side+')"><path d="M0 4Q-8 -1 -3 -4Q0 -6 3 -4Q8 -1 0 4Z" fill="'+
+    (o.author==null?'#ffd598':'#9bffda')+'" stroke="#073949" stroke-width=".6"/><path d="M0 3L-2 -2M0 3V-3M0 3L2 -2" fill="none" stroke="#174c58" stroke-width=".5"/></g>').join('')
+  $('name93').textContent=p.basin.name+' · Tick '+p.t
+  $('who93').textContent=recent?.author!=null?'Latest release by #'+recent.author+' at tick '+recent.at:'No released shells here yet'
+  $('value93').textContent=c&&points.length>=2?'Grazer #'+c.id:'Waiting for a grazer and two shells'
+  $('control93').textContent=''
+  if(c&&points.length>=2){
+   const score=ps=>signed(FreeMarks.value(c.temporal.mind.social.w.layout,FreeMarks.encode(ps)))
+   const test=[{front:-recent.side,side:recent.front},...points.slice(1)]
+   $('control93').textContent='As seen '+score(points)+' · One shell moved '+score(test)
+  }
+ }
+ function shelves(){
+  const s=p.nests,menu=$('site93')
+  menu.hidden=$('marks93').hidden=!s?.free
+  $('empty93').hidden=!!s?.free
+  if(!s?.free)return
+  const choices=s.sites.map((b,i)=>({i,t:photograph(b)[0]?.at??-1})).sort((a,b)=>b.t-a.t)
+  menu.replaceChildren(...choices.map(({i,t})=>new Option('Bed '+(i+1)+(t<0?'':' · moved'),i)))
+  const f=s.free
+  $('totals93').textContent='This basin · '+(s.drops-s.spills)+' releases · '+f.others+' of '+f.looks+' glimpses included a shell moved by another swimmer. Learned weights changed the first candidate on '+f.changed+' of '+f.choices+' pickups.'
+  scene()
+ }
  function probe(){
+  scene()
   const c=readers[+$('reader91').value]
   if(!c)return
   const rows=ShellReading.trial(c,{band:+$('channel91').value,reverse:$('mapping91').value==='reverse',
@@ -31,7 +66,7 @@ const ListeningView=(()=>{
   const m=c.temporal.mind.social
   $('actual91').textContent='Grazer #'+c.id+' · '+m.completed+' completed call windows. '+
    (m.orient?(m.orient.seek?'Approaching':'Avoiding')+' a call. ':'')+
-   (p.nests?'Shell reading is active on visible shelves.':'For live shells, choose Set up a pond → Nest building → Under kelp.')+
+   (p.nests?.free?'Free placement uses separate layout weights. Rows and triangles below belong to the controlled lesson.':p.nests?'Shell reading is active on visible shelves.':'For live shells, choose Set up a pond → Shells → Free placement.')+
    ' The numbers show learned associations before safety checks. A magnitude above 0.12 can steer.'
  }
  function select(){
@@ -42,6 +77,7 @@ const ListeningView=(()=>{
  }
  function show(){
   readers=p.cells.filter(c=>p.social&&Communication.listening(p,c)&&c.voice)
+  shelves()
   $('empty91').hidden=!!readers.length
   $('experiment91').hidden=!readers.length
   if(!readers.length)return
@@ -51,6 +87,7 @@ const ListeningView=(()=>{
   select()
  }
  function start(){
+  $('site93').onchange=scene
   $('reader91').onchange=select
   for(const id of ['control91','angle91','mapping91','channel91','caller91'])$(id).onchange=probe
  }

@@ -93,7 +93,7 @@ const LongevityView=(()=>{
    tr.cells[2].style.color=colors[+gates[i]]
   })
   const finalChange=summary.long.lastGrazers/summary.standard.lastGrazers-1
-  $('verdict53').textContent=(passed?'All three targets passed. New Combined seas start with Long lives.':'The new rules missed at least one target. Original remains the default.')+
+  $('verdict53').textContent=(passed?'Long lives passed all three targets in this study.':'The new rules missed at least one target. Original remains the default.')+
    ' On day 30 alone, the mean grazer count went from '+f(summary.standard.lastGrazers)+' to '+f(summary.long.lastGrazers)+
    ' ('+percent(Math.abs(finalChange))+(finalChange>=0?' higher':' lower')+').'+
    (Math.abs(finalChange)>.2?' This single reading falls outside the 20% band.':'')
@@ -102,6 +102,13 @@ const LongevityView=(()=>{
  }
  async function show(){
   const m=strait?.lifetimes
+  $('losses93').hidden=!p.nursery
+  if(p.nursery){
+   for(const key of ['energy','hunted','age']){
+    $(key+'93').textContent=strait.basins.reduce((n,b)=>n+(b.nursery.deaths?.[key]??0),0)
+   }
+   $('deathNote93').textContent='All basins · Founders and descendants since tracking began. Energy losses include the cost of movement, breathing, brain activity and reproduction. Age limit '+(p.nursery.lifespan??changing.lifespan).toLocaleString('en-US')+' ticks.'
+  }
   $('school53').hidden=!m
   if(m){
    $('alive53').textContent=m.alive+' / '+m.n
@@ -128,13 +135,18 @@ const LongevityView=(()=>{
  }
  function start(tab){
   $('prior52').onclick=()=>{tab('safe52');$('languageLab').scrollTop=0}
+  $('start93').onclick=()=>setup(null,true)
   $('start53').onclick=()=>setup()
   $('trySeed53').onclick=()=>setup($('oneSea53').value)
-  function setup(seed){
+  function setup(seed,coast=false){
    $('languageLab').close();$('reset').click()
    if(seed)$('newseed').value=seed
    $('regime').value='column';$('regime').dispatchEvent(new Event('change'))
-   $('system21').value='combined';$('life38').value='long';$('webRule54').value='draw';options38()
+   $('system21').value='combined';$('life38').value=coast?'coast':'long'
+   if(coast){
+    $('nestRule56').value='free';$('ground39').value='living'
+   }else $('webRule54').value='draw'
+   options38()
    $('life38').focus()
   }
  }

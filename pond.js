@@ -16,6 +16,7 @@ const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const marks=typeof module==='undefined'?(typeof FreeMarks==='undefined'?null:FreeMarks):require('./free-marks')
 const nesting=typeof module==='undefined'?(typeof Nests==='undefined'?null:Nests):require('./nests')
 const foodWeb=typeof module==='undefined'?(typeof FoodWeb==='undefined'?null:FoodWeb):require('./food-web')
 const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
@@ -478,17 +479,18 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
  if(p.shadows)silhouettes.plan(p,c,action,range)
- if(p.nests)nesting.plan(p,c,action,danger?.[0])
+ if(p.nests&&!p.nests.free)nesting.plan(p,c,action,danger?.[0])
  if(action.journey&&action.builder?.output)delete action.journey
  if(p.navigation?.trail)places.cells.plan(p,c,action,pursuit.motor)
  if(p.social&&p.pursuit){
-  if(p.nests&&p.memory&&responses.listening(p,c)&&!action.integration.next.asleep){
+  if(p.nests&&!p.nests.free&&p.memory&&responses.listening(p,c)&&!action.integration.next.asleep){
    const shelf=action.builder?.tracks??nesting.scan(p,c,Math.min(95,range))
    if(shelf)responses.readMark(p,c,action,shelf.state,socialBrain.traits(c))
   }
   responses.orient(p,c,action,pursuit.motor)
  }
  if(p.events92)eventCircuit.guide(p,c,action)
+ if(p.nests?.free)marks.plan(p,c,action,danger?.[0])
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
@@ -695,7 +697,7 @@ function step(p,observeStroke,observer){
    c.e-=.006*action.emit.reduce((sum,v)=>sum+v,0)
   }
   c.age++
-  if(p.regime&&c.age>=changing.elder)c.e-=.05
+  if(p.regime&&c.age>=(p.nursery?.elder??changing.elder))c.e-=.05
   if(p.stats)p.stats[+!!c.deep].ticks++
   let metabolism=p.column ? .45:p.regions ? .74:1
   if(p.race&&p.predation&&c.hunter)metabolism=action.rest ? .17:.32
@@ -710,7 +712,8 @@ function step(p,observeStroke,observer){
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
   if(p.web)foodWeb.spend(p,c,energy)
-  if(c.e<=0||c.age>=(p.regime?changing.lifespan:1300)){
+  if(c.e<=0||c.age>=(p.regime?p.nursery?.lifespan??changing.lifespan:1300)){
+   if(p.nursery)(p.nursery.deaths??={energy:0,age:0,hunted:0})[c.e<=0?'energy':'age']++
    if(p.curiosity)p.curiosity.missed+=c.curiosity.pending.length
    if(p.personal)personalModel.lost(p,c)
    if(p.nests)nesting.leave(p,c)
@@ -722,9 +725,10 @@ function step(p,observeStroke,observer){
   // Conception reserves 55 energy for one offspring and spends 8. A
   // gestating parent still has to survive until delivery.
   if(p.regime){
-   const recovering=p.nursery?.spacing&&!c.hunter?p.nursery:null
+   const recovering=p.nursery?.spacing&&(!c.hunter||p.nursery.capacity)?p.nursery:null
    if(!c.due&&c.age>=(recovering?recovering.ripe??270:changing.maturity)&&c.e>=(recovering?recovering.need??145:118)&&
-      (!recovering||p.t>=(c.nextBrood??0))){
+      (!recovering||p.t>=(c.nextBrood??0))&&
+      (!recovering?.capacity||p.cells.length+p.cells.filter(o=>o.due).length<recovering.capacity)){
     c.e-=63
     if(p.web)foodWeb.respire(p,c,8-foodWeb.tissue)
     c.due=p.t+changing.gestation
@@ -822,6 +826,7 @@ function step(p,observeStroke,observer){
   if(p.reef86&&hunter.canopy86)p.reef86.kills++
   if(p.race)p.race.kills[hunter.arms.style]++
   if(!prey.silver){
+   if(p.nursery)(p.nursery.deaths??={energy:0,age:0,hunted:0}).hunted++
    if(p.nests)nesting.leave(p,prey)
    p.cells.splice(i,1)
    if(p.curiosity)p.curiosity.missed+=prey.curiosity.pending.length
@@ -854,6 +859,7 @@ function step(p,observeStroke,observer){
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)
+  if(action&&p.nests?.free)marks.finish(p,c,action)
   if(action&&p.fly?.association)associations.observe(p,c,action)
   if(action&&observeStroke)observeStroke(p,c,action)
   if(action&&p.judgment)judgment.finish(p,c,action)

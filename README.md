@@ -1,8 +1,8 @@
-# Colony · Training tanks
+# Colony · Shell marks
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 108 founders spread across five connected basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 36 founders spread across five connected basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic picks Light for narrow windows and small touch screens. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
 
@@ -19,6 +19,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## Shell marks · v93
+
+[Read shell beds](https://ssullivan.github.io/colony/#listening) or [see what ends a life](https://ssullivan.github.io/colony/#lifespan). New Combined seas start with 30 grazers and six hunters. Existing worlds retain their settings. To try the new defaults, choose **Set up 36 fish and loose shells** under Lifetimes. Starting a new sea replaces the saved one.
+
+A grazer can pick up any visible loose shell and choose a new spot using its own learned weights. There are no prescribed shapes. In one 1,500-tick sea, fish released 71 shells and encountered another swimmer’s work in 125 observation windows. Shared meaning remains unproven. [How placement, learning and mortality work](SHELL-MARKS.md) · [Three runs on the same seed](coast-results.json)
+
 ## Training tanks · v92
 
 Open [the lightweight gyms](https://ssullivan.github.io/colony/gyms.html) to watch one exercise at a time. Try **+20 trials**, then **Compare**. The shell writer receives private information, decides where to leave a third shell and swims away. A reader arrives later. With learning frozen, trained pairs answered 2,460 of 3,072 probes correctly. Misleading the writer dropped that to 182.
@@ -27,7 +33,7 @@ Open [the lightweight gyms](https://ssullivan.github.io/colony/gyms.html) to wat
 
 ## The Listening Brain · v91
 
-Choose **Try a lesson**. Two callers use the same signal for opposite things. Can a grazer transfer what it learned from them to a row and a triangle of shells? Reverse the lessons, rotate the marks or remove a shell. The panel also shows what your live grazers have learned.
+Choose **Read shells** and scroll to the controlled lesson. Two callers use the same signal for opposite things. Can a grazer transfer what it learned from them to a row and a triangle of shells? Reverse the lessons, rotate the marks or remove a shell. The panel also shows what your live grazers have learned.
 
 Across 1,488 stationary probes, readers chose the learned direction 1,240 times and abstained 248 times. The carrier followed a script. [Read the shell, call and hunting experiments](LISTENING.md) · [Talking-room results](communication-results.json)
 

@@ -172,6 +172,7 @@ const Nests=(()=>{
   const o=p.nests.objects[index],m=c.nest
   if(!o||o.held!=null||o.roll||o.slide||o.bed!=null||m.load!=null||distance(lip(p,c),o)>9||!visible(p,c,o,24))return false
   o.held=c.id;o.settled=false;o.vz=0
+  if(p.nests.free){delete o.author;delete o.at}
   m.load=index;m.held=0
   Object.assign(o,lip(p,c))
   if(p.nests.policy){
@@ -232,6 +233,12 @@ const Nests=(()=>{
   o.vz=0;o.settled=false
   s.drops++
   if(spill){s.spills++;log(p,c,'let go');return}
+  if(s.free){
+   // Observer metadata never appears in visual features.
+   o.author=c.id;o.at=p.t
+   log(p,c,'released a loose shell')
+   return
+  }
   const i=s.sites.findIndex(b=>b.until<=p.t&&distance(b,o)<=radius)
   if(i<0){log(p,c,'dropped a shell');return}
   const b=s.sites[i]
@@ -305,6 +312,7 @@ const Nests=(()=>{
  function leave(p,c){
   if(!c.nest)return
   release(p,c,true);reset(c.nest);delete c.nest.shelf
+  delete c.nest.pen;delete c.nest.layoutTrace;delete c.nest.impulse
   if(c.nest.builder){c.nest.builder.focus=null;delete c.nest.builder.path}
   if(c.nest.tempo?.active){
    c.nest.tempo.active=null
@@ -617,6 +625,6 @@ const Nests=(()=>{
   }
   if(c.nest.load!=null)Object.assign(p.nests.objects[c.nest.load],lip(p,c))
  }
- return {scan,enable,mind,pulse,brace,feedback,reset,lip,cover,load,release,leave,tick,plan,commit,follow,life,radius,glimpse,update,pixel,reach}
+ return {visible,relative,scan,enable,mind,pulse,brace,feedback,reset,lip,cover,load,release,leave,tick,plan,commit,follow,life,radius,glimpse,update,pixel,reach}
 })()
 if(typeof module!=='undefined')module.exports=Nests

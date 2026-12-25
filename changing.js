@@ -8,7 +8,7 @@ const Changing=(()=>{
  const profiles={control:'Clear water',night:'Nightfall',diet:'Shifting diet',bloom:'Tidal blooms',changing:'Changing world'}
  const foods=['Plankton','Amber','Pearl']
  const gestation=75,maturity=180,elder=4000,lifespan=6000
- function stage(c){return c.due?'Gestating':c.age<maturity?'Juvenile':c.age<elder?'Adult':'Elder'}
+ function stage(c,old=elder){return c.due?'Gestating':c.age<maturity?'Juvenile':c.age<old?'Adult':'Elder'}
  function conditions(p){
   const all=p.regime==='changing'
   const tide=all||p.regime==='bloom',diet=all||p.regime==='diet'||!!p.regions
