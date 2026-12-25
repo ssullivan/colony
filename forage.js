@@ -125,11 +125,12 @@ const Forage=(()=>{
   }
   g.restore()
  }
+ const reaction=c=>(typeof module==='undefined'?Tasting:require('./tasting')).last(c)
  const phase=(p,f)=>f.pod?tau*((p.t+f.pod.phase)%23)/23:.016*p.t+f.expires*.79+f.x*.014
  // A short fan of water leaving the lips. Draw from the recorded
  // reaction age, independently of frame rate or simulation randomness.
  function jet(c,emit){
-  const last=c.mouth?.log[0]
+  const last=reaction(c)
   if(!last?.spit)return
   const age=c.age-last.age
   if(age<1||age>9)return
@@ -141,7 +142,7 @@ const Forage=(()=>{
  }
  const gape=c=>{
   const age=c.gut?.packets.at(-1)?.age
-  const last=c.mouth?.log[0]
+  const last=reaction(c)
   const since=last?.spit?c.age-last.age:Infinity
   return Math.max(age<12?Math.sin(Math.PI*(age+1)/13):0,since<8?Math.sin(Math.PI*since/8):0)
  }

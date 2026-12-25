@@ -28,10 +28,10 @@ const clone=structuredClone
  const weights=clone(f.model.weights)
  D.tick(p,c);assert.deepEqual(f.model.weights,weights)
  c.temporal.mind.x*=-1
- for(let i=0;i<5&&!f.feedback;i++){c.age++;D.tick(p,c)}
- assert(f.feedback&&f.feedback.bad===1)
+ for(let i=0;i<5&&!F.feedback(f);i++){c.age++;D.tick(p,c)}
+ assert(F.feedback(f)&&F.feedback(f).bad===1)
  assert.equal(f.events[2],c.age)
- assert.deepEqual(f.feedback.code,code)
+ assert.deepEqual(F.feedback(f).code,code)
  assert.deepEqual(f.model.weights.flatMap((v,i)=>v?[i]:[]),code.map(i=>512+i).sort((a,b)=>a-b))
  assert.equal(f.stats.credit,1)
  assert.equal(f.stats.sparse,.25)

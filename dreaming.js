@@ -6,7 +6,7 @@ const Dreaming=(()=>{
  const C=typeof module==='undefined'?Calibration:require('./calibration')
  const M=typeof module==='undefined'?MetaClock:require('./metaclock')
  const cap=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
- const names=['No replay','Real replay','Dream replay']
+ const names=['No replay','Generated replay','Dream replay']
  const variants=['Earlier','Later','Weak cue','Absent','Hunter']
  const windowTicks=1200,minSamples=48
  function draw(r){
@@ -60,7 +60,7 @@ const Dreaming=(()=>{
   c.g.reg=Array.from({length:7},(_,i)=>old?cap(old[i]+.18*(draw(rng)-draw(rng))):draw(rng))
   const m=c.mind
   m.w=Array(12).fill(0)
-  m.episodes=[];m.trace=[];m.dreams=0;m.residual=.16
+  reset(m);m.dreams=0;m.residual=.16
   m.replayRng={seed:rng.seed};m.ruleRng={seed:m.seed};m.maskRng={seed:(rng.seed^0x6c6543ab)>>>0}
   if(parent?.mind.cal)m.cal=C.create()
   if(parent?.mind.plan)m.plan=true
@@ -113,19 +113,64 @@ const Dreaming=(()=>{
   if(k===4){x[9]=1;label=0}
   return {x,label,k}
  }
+ // Twelve competing neurons reconstruct the 12 inputs. Recurrent
+ // synapses learn transitions between successive waking forecasts.
+ const units=12,zeros=()=>Array(units).fill(0)
+ const displays=new WeakMap() // Last generated strip, observer only.
+ function reset(m){
+  m.dream={input:[],link:[],outcome:zeros(),bias:zeros()}
+  m.activeDream=-1
+  displays.delete(m)
+ }
+ function encode(m,x,label){
+  const w=m.dream
+  let best=Infinity,i=-1
+  for(let j=0;j<w.input.length;j++){
+   let d=0
+   for(let k=1;k<x.length;k++)d+=(x[k]-w.input[j][k])**2
+   if(d<best){best=d;i=j}
+  }
+  if(best>.38&&w.input.length<units){
+   i=w.input.length
+   w.input.push(x.slice());w.link.push(zeros())
+  }
+  const rate=Math.max(.08,1/(1+w.bias[i]))
+  for(let j=1;j<x.length;j++)w.input[i][j]+=rate*(x[j]-w.input[i][j])
+  w.outcome[i]+=rate*(label-w.outcome[i])
+  w.bias[i]++
+  if(m.activeDream>=0)w.link[m.activeDream][i]++
+  m.activeDream=i
+ }
+ const mass=row=>row.reduce((n,v)=>n+v,0)
+ function sample(row,r){
+  let q=draw(r)*mass(row)
+  for(let i=0;i<row.length;i++)if((q-=row[i])<0)return i
+  return row.lastIndexOf(Math.max(...row))
+ }
+ function generate(w,r){
+  const out=[]
+  if(!w.input.length||mass(w.bias)<.01)return out
+  let i=sample(w.bias,r)
+  for(let t=0;t<16;t++){
+   out.push({x:w.input[i].slice(),label:+(draw(r)<w.outcome[i]),t:t*M.interval})
+   // Restart at an active unit if this state has no learned successor.
+   i=sample(mass(w.link[i])>.01?w.link[i]:w.bias,r)
+  }
+  return out
+ }
  function replay(c,kind){
-  const m=c.mind,list=m.episodes,r=m.replayRng
-  if(!kind||!list.length)return 0
-  const count=Math.min(16,list.length),start=Math.floor(draw(r)*(list.length-count+1))
+  if(!kind)return 0
+  const m=c.mind,r=m.replayRng,list=generate(m.dream,r)
+  if(!list.length)return 0
   const variant=Math.floor(draw(r)*variants.length)
   const trace=[]
-  for(let i=start;i<start+count;i++){
+  for(let i=0;i<list.length;i++){
    const e=list[i],sample=kind===2?imagine(list,i,variant):{...e,k:-1}
    learn(m.trial,sample.x,sample.label,c.g.reg,.12+.58*c.g.reg[6])
    trace.push({t:e.t,real:e.label,imagined:sample.label,cue:sample.x[8],k:sample.k})
   }
-  m.trace=trace;m.dreams++
-  return count*(kind===2 ? .014:.009)
+  displays.set(m,trace);m.dreams++
+  return list.length*(kind===2 ? .014:.009)
  }
  function decide(c){
   const m=c.mind,r=m.trial
@@ -140,8 +185,8 @@ const Dreaming=(()=>{
  function update(c,sky,sun,kind,wasAsleep){
   const m=c.mind
   let fee=m.reason?S.fee:0
-  while(m.episodes.length&&m.episodes[0].t<c.age-span(c))m.episodes.shift()
-  if(c.asleep&&!wasAsleep&&m.episodes.length>=12){
+  if(c.asleep)m.activeDream=-1
+  if(c.asleep&&!wasAsleep&&mass(m.dream.bias)>=11){
    if(!m.trial){begin(c);fee+=.14}
    fee+=replay(c,kind)
   }
@@ -149,6 +194,13 @@ const Dreaming=(()=>{
   if(r)fee+=.0015
   m.spent+=fee
   if(c.age%M.interval)return fee
+  // Inherited retention sets a time constant, with no timestamped list.
+  const fade=Math.exp(-M.interval/span(c))
+  for(let i=0;i<m.dream.input.length;i++){
+   m.dream.bias[i]*=fade
+   const row=m.dream.link[i]
+   for(let j=0;j<row.length;j++)row[j]*=fade
+  }
   const old=m.pending.length===M.horizon/M.interval?m.pending.shift():null
   if(old&&!c.asleep){
    const label=+(sky.on&&!sky.hazard)
@@ -157,8 +209,7 @@ const Dreaming=(()=>{
    if(old.reason)S.confirm(m.reason,old.reason,label,c.age)
    m.error+=(issued-label)**2;m.n++;m.residual+=.06*(loss-m.residual)
    if(old.blend)C.confirm(m.cal,old.blend,label)
-   m.episodes.push({x:old.x,label,t:c.age,forecast:issued})
-   if(m.episodes.length>160)m.episodes.shift()
+   encode(m,old.x,label)
    // Only predictions issued by this specific candidate can qualify.
    const paired=r&&old.id===r.id
    if(paired){
@@ -169,6 +220,7 @@ const Dreaming=(()=>{
    if(r)learn(r,masked,label,c.g.reg)
   }
   if(r&&((c.age-r.since>=windowTicks&&r.n>=minSamples&&r.positive)||c.age-r.since>=2400))decide(c)
+  if(!old)m.activeDream=-1
   let ticket=null
   if(!c.asleep){
    const x=features(c,sky,sun)
@@ -189,6 +241,6 @@ const Dreaming=(()=>{
   for(const c of p.cells){c.mind.cal=C.create();c.mind.plan=plan}
   return p
  }
- return {meanTraits:S.mean,calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
+ return {units,reset,encode,generate,strip:m=>displays.get(m),meanTraits:S.mean,calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
 })()
 if(typeof module!=='undefined')module.exports=Dreaming

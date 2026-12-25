@@ -46,7 +46,7 @@ for(let t=0;t<2000;t++){
  const prior=m.w.slice()
  assert(D.update(c,sky,0,2,false)>0)
  assert.deepEqual(m.w,prior)
- assert(m.trial&&m.dreams===1&&m.trace.length)
+ assert(m.trial&&m.dreams===1&&D.strip(m).length)
  c.asleep=false
  for(++c.age;c.age<424;c.age++)D.update(c,sky,0,2,false)
  assert.equal(m.trial.n,0)
@@ -66,13 +66,13 @@ for(let t=0;t<2000;t++){
 }
 for(let j=0;j<720;j++){T.step(a);T.step(b)}
 assert(a.cells.some(c=>c.mind.trial))
-assert(b.cells.every(c=>c.mind.trace.every(e=>e.real===e.imagined)))
+assert(b.cells.every(c=>(D.strip(c.mind)||[]).every(e=>e.real===e.imagined)))
 const restored=JSON.parse(JSON.stringify(a))
 for(let j=0;j<1800;j++){T.step(a);T.step(restored)}
 assert.deepEqual(a,restored)
 assert(a.cells.some(c=>c.gen>0))
 assert(a.cells.some(c=>c.mind.attempts>0))
-assert(a.cells.every(c=>c.mind.episodes.length<=160&&c.mind.episodes.every(e=>c.age-e.t<=D.span(c))))
+assert(a.cells.every(c=>c.mind.dream.input.length<=12&&!('episodes' in c.mind)))
 assert(a.cells.every(c=>c.g.reg.every(x=>x>=0&&x<=1)))
 assert(a.stats.every(s=>s.transitions<=s.exposed))
 {

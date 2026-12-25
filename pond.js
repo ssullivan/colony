@@ -172,6 +172,22 @@ function initializeBrains(p){
   }
  }
  for(const c of p.cells){
+  // Older ponds keep their bodies and other networks. Retire event stores.
+  const m=c.temporal?.mind,b=c.palate
+  if(m?.episodes){delete m.episodes;delete m.trace;integrated.resetDream(m)}
+  if(m?.social&&!m.social.w)m.social=socialBrain.empty()
+  if(b&&!b.flavor){
+   delete b.taste;delete b.local;delete b.history;delete b.scents
+   if(b.flex)delete b.flex.history
+   if(c.personal)delete c.personal.taste.history
+   if(c.fly){delete c.fly.last;delete c.fly.feedback}
+   digestion.empty(b)
+   if(c.nose)b.odor=plumes.weights()
+  }
+  if(c.mouth?.bins){
+   const state=c.mouth.state
+   tasting.hatch(p,c);c.mouth.state=state
+  }
   c.memory??=[0,0,0,0,0]
   if(initial){
    c.brain=controller(p)
@@ -276,7 +292,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   let taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
   if(fan&&diet?.digestion&&!obj.mineral&&obj.bud==null)taste=fanout.taste(diet,c,fan,obj.kind,taste)
   if(fan&&diet?.tasting&&diet.context&&tasting.ordinary(obj)){
-   taste=tasting.approach(c,obj.kind,taste)
+   if(diet.memory) taste=tasting.approach(c,obj.kind,taste)
    if(taste==null)continue
   }
   if(diet?.digestion&&taste<-.34&&c.body.hunger<.87)continue

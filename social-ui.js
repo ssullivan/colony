@@ -11,11 +11,19 @@ const SocialView=(()=>{
  }
  const count=n=>n.toLocaleString('en-US')
  let world
+ // Observer-only probes on a common channel. The swimmer never sees a roster.
+ function candidates(c){
+  if(!c||world.social.mode!=='individual')return []
+  const k=1
+  return world.cells.filter(peer=>peer!==c)
+   .map(({id})=>({id,k,...Social.predict(c,id,k,world.t,true)}))
+   .filter(r=>r.known).sort((a,b)=>b.confidence-a.confidence).slice(0,8)
+ }
  function inspect(c,a){
   const s=c.temporal?.mind.social
   $('inspect22').hidden=$('summary22').hidden=!s
   if(!s)return
-  $('summary22').textContent=(p.social.mode==='individual'?s.contacts.length+'/8 callers remembered':'Anonymous learning')+
+  $('summary22').textContent=(p.social.mode==='individual'?s.w.voice.filter(Boolean).length+' active voice weights':'Anonymous learning')+
    ' · '+s.completed+' observations'+(a.contact?.known?' · Recognizes #'+a.contact.id:'')
  }
  function probe(c,r){
@@ -27,8 +35,7 @@ const SocialView=(()=>{
   const familiar=decide(test,c)
   e.id=-1
   const stranger=decide(test,c)
-  $('evidence22').textContent='#'+r.id+' · '+name(r.k)+' · '+r.n+(r.n===1?' observation · ':' observations · ')+(world.t-r.updated)+
-   ' ticks since last score. Net food energy '+signed(r.food)+' · '+r.danger+' ticks near danger.'
+  $('evidence22').textContent='#'+r.id+' · '+name(r.k)+' · familiarity '+Math.round(r.confidence*100)+'% · predicted value '+signed(r.value)
   const blocked=!world.memory||!world.signals||world.language.deaf||!world.language.listen[e.kind]
   const note=blocked?'Memory or reception is disabled.':familiar.integration.next.asleep?'This swimmer is asleep.':
    !familiar.contact?'The reef blocks this flash. Try a different direction.':''
@@ -46,7 +53,8 @@ const SocialView=(()=>{
  function show(){
   const c=world.cells.find(c=>c.id===+$('animal22').value)
   const s=c&&memory(c),sys=world.social
-  $('experiment22').hidden=!s?.contacts.length
+  const signals=candidates(c)
+  $('experiment22').hidden=!signals.length
   $('preview22').hidden=!c||world!==p||sys.mode!=='individual'||!!sys.completed||!world.memory||!world.signals||!world.reinforce
   const badge=world===p?'':'Preview · '+(world.t-p.t)+' ticks ahead in a copy. '
   const status=$('status22')
@@ -57,20 +65,20 @@ const SocialView=(()=>{
    status.textContent+='This control learns about signal types only. Set up a combined social pond for individual recognition.'
    return
   }
-  if(!s.contacts.length){
+  if(!signals.length){
    status.textContent+=!world.memory||!world.signals||world.language.deaf||!world.reinforce?
     'Enable memory, signaling, reception and reward for new observations.':
-    'Return to the pond and allow 24 awake ticks after a call or flash. Swimmers with memories appear first in the list.'
+    'No strong response to a living sender here. A call or flash takes 24 awake ticks to score.'
    return
   }
   const list=$('contacts22')
   list.replaceChildren()
   let best=-1,choice
-  for(const r of s.contacts){
-   const button=document.createElement('button'),v=Social.opinion(r,world.t,genes)
+  for(const r of signals){
+   const button=document.createElement('button'),v=r.value
    button.style.setProperty('--tone',Language.colors[6+r.k])
    button.style.setProperty('--offset',50+49*v+'%')
-   button.innerHTML='<span>#'+r.id+'<b>'+signed(v)+'</b></span><i></i><small>'+name(r.k)+' · ×'+r.n+'</small>'
+   button.innerHTML='<span>#'+r.id+'<b>'+signed(v)+'</b></span><i></i><small>'+name(r.k)+' · '+Math.round(r.confidence*100)+'%'+'</small>'
    button.onclick=()=>{
     for(const item of list.children)item.setAttribute('aria-pressed',item===button)
     probe(c,r)
@@ -84,13 +92,13 @@ const SocialView=(()=>{
  function populate(){
   const el=$('animal22')
   el.replaceChildren()
-  const swimmers=world.cells.slice().sort((a,b)=>memory(b).contacts.length-memory(a).contacts.length||memory(b).completed-memory(a).completed)
-  for(const c of swimmers)el.add(new Option('#'+c.id+' · '+(world.predation&&c.hunter?'Hunter':'Grazer')+' · '+memory(c).contacts.length+'/8',c.id))
+  const swimmers=world.cells.slice().sort((a,b)=>memory(b).completed-memory(a).completed)
+  for(const c of swimmers)el.add(new Option('#'+c.id+' · '+(world.predation&&c.hunter?'Hunter':'Grazer')+' · '+memory(c).completed+' observations',c.id))
   if(world===p&&selected&&p.cells.includes(selected))el.value=selected.id
   else if(world!==p){
    // Highlight the strongest recognition effect in the short preview.
    let best=0
-   for(const c of swimmers)if(!c.temporal.asleep)for(const r of memory(c).contacts){
+   for(const c of swimmers)if(!c.temporal.asleep)for(const r of candidates(c)){
     const change=difference(c,r)
     if(change>best){best=change;el.value=c.id}
    }

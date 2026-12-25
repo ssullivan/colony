@@ -43,7 +43,7 @@ const Integrated=(()=>{
   // threat or low oxygen can interrupt rest even without a food signal.
   const reserves=c.body?118*(1-c.body.hunger):c.e
   const next={g:t.g,e:reserves,pressure:t.pressure,asleep:t.asleep,left:t.left,
-   mind:{x:m.x,y:m.y,episodes:true}}
+   mind:{x:m.x,y:m.y,dream:true}}
   T.sleep(next,[0,0,0,0,0,0,+near],sun)
   if(a.hurt?.severity>=.42||sky.hazard||(c.body?c.body.distress>.35:c.air<.2))next.asleep=false
   a.integration={next,sky,sun}
@@ -75,7 +75,11 @@ const Integrated=(()=>{
   const was=t.asleep,prior=m.n,loss=m.error,dreams=m.dreams,trials=m.attempts,kept=m.kept
   t.age++;t.e=next.e;t.pressure=next.pressure;t.left=next.left;t.phase=next.phase;t.asleep=next.asleep
   m.x=next.mind.x;m.y=next.mind.y
-  const fee=D.update(t,sky,sun,2,was)+T.costs[t.g.type]*(t.asleep ? .24:1)+.005
+  if(!p.memory){
+   if(m.dream.input.length)D.reset(m)
+   m.pending.length=0;m.trial=null;m.forecast=.16
+  }
+  const fee=(p.memory?D.update(t,sky,sun,2,was):0)+T.costs[t.g.type]*(t.asleep ? .24:1)+.005
   if(state)t.memory=state
   sys.ticks++;sys.sleep+=+t.asleep;sys.energy+=fee
   sys.samples+=m.n-prior;sys.error+=m.error-loss;sys.dreams+=m.dreams-dreams
@@ -83,6 +87,6 @@ const Integrated=(()=>{
   c.e-=fee
   return t.asleep
  }
- return {enable,hatch,hazard,plan,rest,commit}
+ return {resetDream:D.reset,enable,hatch,hazard,plan,rest,commit}
 })()
 if(typeof module!=='undefined')module.exports=Integrated

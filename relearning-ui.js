@@ -76,9 +76,9 @@ const RelearningView=(()=>{
    }
    container.append(unit)
   }
-  $('recent30').textContent=m.history.length?'Recent associations, newest first. The last column shows the reaction felt later. Several bites can share a reaction.':'No reactions assigned yet.'
+  $('recent30').textContent=R.history(m).length?'Recent associations, newest first. The last column shows the reaction felt later. Several bites can share a reaction.':'No reactions assigned yet.'
   $('history30').replaceChildren()
-  for(const h of m.history)row('history30',[Digestion.names[h.kind],signed(h.fast),signed(h.slow),signed(h.chosen),signed(h.signal)])
+  for(const h of R.history(m))row('history30',[Digestion.names[h.kind],signed(h.fast),signed(h.slow),signed(h.chosen),signed(h.signal)])
  }
  function display(){
   if(!trials)return

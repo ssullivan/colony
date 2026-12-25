@@ -13,7 +13,7 @@ const TastingView=(()=>{
   const {prior,hunger}=event||{prior:0,hunger:c.body.hunger}
   const odor=+$('odor35').value/32
   const {score,threshold,spit,slope,evidence}=p.waters?
-   Waters.decide(m.lessons,odor,p.waters.mode,b,hunger,prior):M.decide(prior,hunger,m.bins,b)
+   Waters.decide(m.coating,odor,p.waters.mode,b,hunger,prior):M.decide(prior,hunger,m.contact,b)
   if(p.waters){
    $('level35').textContent=Math.round(odor*100)+'%'
    $('rule35').textContent=Waters.names[p.waters.mode]+' · '+
@@ -27,14 +27,14 @@ const TastingView=(()=>{
   $('reflex34').textContent='Starting reflex · '+decision(reflex).toLowerCase()
   for(const button of $('scale34').children)button.setAttribute('aria-pressed',+button.value===b)
   for(const [i,row] of Array.from($('risk34').children).entries())row.classList.toggle('chosen',i===b)
-  const n=m.bins[b].n
+  const n=M.evidence(m.contact,b)
   $('reason34').textContent='Hunger '+Math.round(100*hunger)+'% · acceptance score '+signed(score)+
    (spit?' falls below ':' reaches ')+'the threshold of '+signed(threshold)+'. '+
    (p.waters?'':n?'This taste has received '+n.toFixed(2)+' bites’ worth of feedback.':'No feedback for this taste yet.')
  }
  function choose(i){
   const m=c.mouth
-  event=m.log[i]
+  event=M.view(m).log[i]
   const k=event?.kind??0
   const g=$('food34').getContext('2d')
   g.clearRect(0,0,300,200)
@@ -43,7 +43,7 @@ const TastingView=(()=>{
   $('story34').textContent=event?Digestion.names[k]+' · '+(c.age-event.age)+' ticks ago. '+
    'Bitterness '+event.b+'/4. This swimmer '+(event.spit?'spat it out.':'swallowed it.')+
    (event.reflex!==event.spit?' Learning reversed the starting reflex.':''):
-   'This swimmer has yet to sample food. Try an unfamiliar plankton meal with a neutral forecast.'
+   'No recent sample on display. Try an unfamiliar plankton meal with a neutral forecast.'
   $('instruction34').textContent=event?'Replay with today’s brain and the hunger and forecast from that moment. Change the bitterness below.':
    'Try a taste in a paused copy. The pond stays unchanged.'
   for(const el of $('recent34').children)el.setAttribute('aria-pressed',+el.value===i)
@@ -55,9 +55,9 @@ const TastingView=(()=>{
  function show(){
   c=p.cells.find(o=>o.id===+$('fish34').value)
   if(!c)return
-  const m=c.mouth,r=m.lesson
+  const m=c.mouth,r=M.view(m).lesson
   $('recent34').replaceChildren()
-  m.log.forEach((e,i)=>{
+  M.view(m).log.forEach((e,i)=>{
    const el=document.createElement('button')
    el.value=i
    el.textContent=Digestion.names[e.kind]+' · '+(c.age-e.age)+'t'
@@ -85,7 +85,7 @@ const TastingView=(()=>{
    s.flips+' decisions differed from the starting reflex at the same hunger and forecast.'
   const menu=$('fish34')
   menu.replaceChildren()
-  const rank=o=>10*Number(o.mouth.log.some(e=>e.spit!==e.reflex))+o.mouth.log.length
+  const rank=o=>10*Number(M.view(o.mouth).log.some(e=>e.spit!==e.reflex))+M.view(o.mouth).log.length
   for(const o of fish.sort((a,b)=>rank(b)-rank(a)))menu.add(new Option((o.hunter?'Hunter #':'Grazer #')+o.id,o.id))
   if(fish.includes(selected))menu.value=selected.id
   show()

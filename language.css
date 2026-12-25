@@ -1252,3 +1252,21 @@
 #languageLab #links83{font-size:13px;color:#8ed9ce}
 #languageLab #choice83{color:#ffe7ae}
 @media(max-width:480px){#languageLab #probes83 button{font-size:12px;padding:8px 6px}}
+
+#transfer84{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 20px}
+#transfer84 button{flex:auto;padding:10px}
+#readouts84{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#readouts84 div{display:grid;background:#061e29;border:1px solid #34515a;border-radius:16px;padding:18px;gap:10px}
+#readouts84 strong{font:normal 28px Georgia}
+#readouts84 i{width:100%;height:7px;background:linear-gradient(90deg,#ef9f93,#ffe0a4,#91efcf);border-radius:5px;position:relative;margin:4px 0}
+#readouts84 i:after{content:"";position:absolute;left:calc(50% + 49% * var(--v));transform:translateX(-50%);width:10px;height:15px;top:-6px;border:2px solid #062636;border-radius:6px;background:white;transition:left .22s}
+#readouts84 span{font:13px/1.4 Arial;color:#afd4d6}
+@media(max-width:650px){
+ #readouts84{grid-template-columns:1fr}
+ #readouts84 div{grid-template-columns:1fr auto;gap:6px;padding:12px;align-items:center}
+ #readouts84 strong{font-size:22px}
+ #readouts84 i,#readouts84 span{grid-column:1/-1}
+}
+
+#languageLab:has(#synapses84:not([hidden])) .tabs21{display:none}
+#languageLab:has(#synapses84:not([hidden])) #labSelect34{display:block;margin:14px 0 8px}

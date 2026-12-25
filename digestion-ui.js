@@ -11,7 +11,7 @@ const DigestionView=(()=>{
   const c=structuredClone({body:animal.body,gut:animal.gut,palate:animal.palate})
   Object.assign(c,{x:400,y:180,e:80})
   Object.assign(c.gut,{packets:[],full:0,nausea:0,relief:0})
-  Object.assign(c.palate,{traces:[],history:[]})
+  Object.assign(c.palate,{traces:[]})
   const water=$('water28').value,bad=+$('bad28').value
   const events=[],curve=[]
   for(let t=0;t<=160;t++){
@@ -22,7 +22,7 @@ const DigestionView=(()=>{
    if(q.digestion.meals>before){
     const first=c.gut.packets.some(r=>r.steps===1&&r.age===t)
     const both=q.digestion.meals-before===2
-    events.push({t,source:both?null:first?0:1,credit:n===c.palate.samples?[]:c.palate.history[0].credit,
+    events.push({t,source:both?null:first?0:1,credit:n===c.palate.samples?[]:D.history(c.palate)[0].credit,
      sick:!both&&bad===(first?0:1)})
    }
    if(t===0||t===gap){
@@ -105,12 +105,12 @@ const DigestionView=(()=>{
   $('food28').textContent='Flavor preferences · '+D.names.map((s,i)=>s+' '+signed(D.estimate(p,animal,i))).join(' · ')
   $('arms28').textContent='Digestive feedback by forecast · '+m.advisers.map((v,i)=>Judgment.names[i]+' '+signed(v)).join(' · ')
   $('history28').replaceChildren('Recent reactions, newest first')
-  for(const r of m.history){
+  for(const r of D.history(m)){
    const el=document.createElement('p')
    el.textContent=(r.signal>0?'Relief':'Nausea')+' · '+r.credit.map(v=>D.names[v.kind]+' '+v.age+' ticks earlier ('+pct(v.share)+')').join(' · ')
    $('history28').append(el)
   }
-  if(!m.history.length)$('history28').textContent='No reactions assigned yet.'
+  if(!D.history(m).length)$('history28').textContent='No reactions assigned yet.'
   pulse=0;simulate()
  }
  function refresh(){

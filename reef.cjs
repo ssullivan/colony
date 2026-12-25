@@ -12,20 +12,20 @@ assert.notEqual(W.coating({mask:1},0,.2),W.coating({mask:1},1,.2))
  const m=c.mouth
  const a={shear:{},odor:.25,sample:0}
  D.swallow(p,c,a,1,-22)
- assert.equal(m.lessons.length,0)
+ assert(!m.coating.support.some(Boolean))
  c.nose.sense[3]=.8
- for(let i=0;i<95&&!m.lessons.length;i++)D.tick(p,c)
- assert.equal(m.lessons[0].odor,.25)
- const choice=(x,mode='local')=>W.decide(m.lessons,x,mode,0,.1,0).spit
+ for(let i=0;i<95&&!m.coating.support.some(Boolean);i++)D.tick(p,c)
+ assert(W.recall(m.coating,.25).evidence>.99)
+ const choice=(x,mode='local')=>W.decide(m.coating,x,mode,0,.1,0).spit
  assert(choice(.25))
  assert(!choice(.8))
  assert(choice(.8,'pooled'))
  assert(!choice(.25,'naive'))
  assert(!choice(.25,'fixed'))
  for(let i=0;i<24;i++)W.learn(m,{odor:.7,sample:4},.3,.5)
- assert.equal(m.lessons.length,16)
+ assert.equal(m.coating.value.length,14)
  M.contact({...p,memory:false},c,{meal:-1})
- assert(!m.lessons.length)
+ assert(!m.coating.support.some(Boolean))
 }
 const point=(dx,dz,dy=0)=>({x:wall.x+dx,y:wall.y+dy,z:wall.z+dz})
 {

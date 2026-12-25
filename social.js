@@ -4,7 +4,8 @@
 // pulse. The receiver never looks up the sender's role, family or health.
 const Social=(()=>{
  const expectations=typeof module==='undefined'?(typeof Expectations==='undefined'?null:Expectations):require('./expectations')
- const limit=8,windowTicks=24,minimum=.04,fee=.0018
+ const results=new WeakMap()
+ const windowTicks=24,minimum=.04,fee=.0018
  const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x))
  function hatch(p,c,parent){
   const t=c.temporal,old=parent?.temporal.g.social
@@ -15,13 +16,12 @@ const Social=(()=>{
    return state/4294967296
   }
   t.g.social=Array.from({length:3},(_,i)=>old?clamp(old[i]+.18*(draw()-draw())):draw())
-  t.mind.social={contacts:[],channels:Array.from({length:6},()=>({value:0,n:0})),
-   pending:null,last:null,completed:0,repeat:0}
+  t.mind.social=empty()
  }
  function enable(p,mode='individual'){
   if(!p.integrated||!p.language||p.social)return p
   p.social={mode,seed:(p.state^0x4be17f25)>>>0,since:p.t,completed:0,repeat:0,energy:0,
-   predictionError:0,anonymousError:0,evictions:0}
+   predictionError:0,anonymousError:0}
   for(const c of p.cells)hatch(p,c)
   return p
  }
@@ -29,16 +29,48 @@ const Social=(()=>{
   const [rate,retention,attention]=c.temporal.g.social
   return {rate:.16+.54*rate,half:180+1020*retention,attention:.3+.7*attention}
  }
- function lookup(s,id){return s.contacts.find(r=>r.id===id)}
- function opinion(row,now,genes){
-  return row?.n?row.value*2**(-Math.max(0,now-row.updated)/genes.half):0
+ // Four sparse projections of the stable pulse signature. Each group
+ // activates one of 32 inputs. Different senders can overlap and interfere.
+ const outputs=5,width=128
+ function empty(){
+  return {w:{voice:Array(outputs*width).fill(0),channel:Array(outputs*6).fill(0),at:0},
+   pending:null,completed:0,repeat:0}
+ }
+ function code(id){
+  let x=Math.imul(id^0x736ef12d,0x9e3779b1)>>>0
+  x=Math.imul(x^(x>>>16),0x85ebca6b)
+  x^=x>>>13
+  return [x&31,32+(x>>>5&31),64+(x>>>10&31),96+(x>>>15&31)]
+ }
+ const fade=(w,now,g)=>2**(-Math.max(0,now-w.at)/g.half)
+ function read(weights,inputs,scale){
+  const out=[0,0,0,0,0]
+  for(const j of inputs)for(let k=0;k<outputs;k++)out[k]+=weights[j*outputs+k]*scale/inputs.length
+  return out
+ }
+ function train(weights,inputs,target,rate){
+  const out=read(weights,inputs,1)
+  for(const j of inputs)for(let k=0;k<outputs;k++){
+   const i=j*outputs+k
+   weights[i]=clamp(weights[i]+(k===0?1:rate)*(target[k]-out[k]),-2,2)
+  }
  }
  function predict(c,id,k,now,individual){
-  const s=c.temporal.mind.social,genes=traits(c),row=individual&&lookup(s,id)
-  const anonymous=opinion(s.channels[k],now,genes)
-  const familiarity=row?.n?row.n/(row.n+1):0
-  const value=anonymous+familiarity*(opinion(row,now,genes)-anonymous)
-  return {anonymous,value,attention:genes.attention*value,known:familiarity>0}
+  const {w}=c.temporal.mind.social,genes=traits(c),scale=fade(w,now,genes)
+  const channel=read(w.channel,[k],scale)
+  const voice=individual&&id>=0?read(w.voice,code(id),scale):[0,0,0,0,0]
+  const known=voice[0]>.58,confidence=known?clamp(voice[0]):0
+  const anonymous=channel[1],value=clamp(anonymous+confidence*(voice[1]-anonymous),-1,1)
+  return {anonymous,value,attention:genes.attention*value,known,confidence,
+   channel:channel.slice(2),caller:voice.slice(2).map(v=>confidence*v)}
+ }
+ function learn(w,r,now,genes,reward){
+  const scale=fade(w,now,genes)
+  for(const weights of [w.channel,w.voice])for(let i=0;i<weights.length;i++)weights[i]*=scale
+  w.at=now
+  const target=[1,reward,+(r.food>0),+(r.danger>0),(r.poor||0)/windowTicks]
+  train(w.channel,[r.k],target,genes.rate)
+  if(r.id!=null)train(w.voice,code(r.id),target,genes.rate)
  }
  // Pure observation. The strongest raw pulse starts the next trial, so
  // paying more attention to an individual cannot change which one is scored.
@@ -48,9 +80,9 @@ const Social=(()=>{
   const info={id:e.id,k,level,bearing,...estimate}
   if(p.outcomes){
    const s=c.temporal.mind.social,genes=traits(c)
-   Object.assign(info,expectations.predict(s,estimate.known?lookup(s,e.id):null,k,p.t,genes,context))
+   Object.assign(info,expectations.predict(s.w,estimate.channel,estimate.caller,context))
    if(p.outcomes.policy!=='score'){
-    const skill=p.outcomes.policy==='selective'?(s.skill||[0,0,0]):null
+    const skill=p.outcomes.policy==='selective'?(s.w.skill||[0,0,0]):null
     expectations.weigh(info,hunger,c.body,genes.attention,skill)
    }
   }
@@ -62,16 +94,15 @@ const Social=(()=>{
   a.turn=clamp(a.turn+.5*bias*contact.bearing,-1,1)
   a.thrust=clamp(a.thrust+.14*(contact.effort==null?bias:contact.effort*Math.sqrt(contact.level)))
  }
- function learn(row,reward,now,genes){
-  const prior=opinion(row,now,genes)
-  row.value=prior+genes.rate*(reward-prior)
-  row.updated=now;row.n++
- }
  // Called after all attacks and feeding are resolved. Only later awake
  // ticks count. Conception, basal metabolism and sensor costs aren't meals.
  function finish(p,c,a){
   const sys=p.social,s=c.temporal.mind.social
-  if(!p.memory||!p.signals||p.language.deaf){
+  if(!p.memory){
+   if(s.completed||s.pending)c.temporal.mind.social=empty()
+   return
+  }
+  if(!p.signals||p.language.deaf){
    s.pending=null
    return
   }
@@ -87,22 +118,13 @@ const Social=(()=>{
    if(p.t-r.start>=windowTicks){
     const reward=clamp(r.food/32-.8*Math.min(1,r.danger/6),-1,1)
     const genes=traits(c)
-    learn(s.channels[r.k],reward,p.t,genes)
-    if(sys.mode==='individual'){
-     let row=lookup(s,r.id)
-     if(row)s.contacts.splice(s.contacts.indexOf(row),1)
-     else row={id:r.id,n:0,value:0,food:0,danger:0}
-     row.food+=r.food;row.danger+=r.danger;row.k=r.k
-     learn(row,reward,p.t,genes)
-     s.contacts.unshift(row)
-     if(s.contacts.length>limit){s.contacts.pop();sys.evictions++}
-    }
-    if(p.outcomes)expectations.finish(p,s,r,sys.mode==='individual'?s.contacts[0]:null,genes,windowTicks)
+    learn(s.w,r,p.t,genes,reward)
+    if(p.outcomes)expectations.finish(p,s.w,r,genes,windowTicks)
     s.completed++;sys.completed++
     if(r.known){s.repeat++;sys.repeat++}
     sys.predictionError+=(reward-r.value)**2
     sys.anonymousError+=(reward-r.anonymous)**2
-    s.last={...r,reward,at:p.t}
+    results.set(s,{reward,food:r.food,value:r.value,known:r.known})
     s.pending=null
    }
   }
@@ -114,6 +136,6 @@ const Social=(()=>{
     hazard:a.integration.sky.hazard,poor:0})
   }
  }
- return {limit,windowTicks,minimum,fee,enable,hatch,traits,lookup,opinion,predict,observe,steer,finish}
+ return {last:s=>results.get(s),empty,windowTicks,minimum,fee,enable,hatch,traits,predict,observe,steer,finish}
 })()
 if(typeof module!=='undefined')module.exports=Social

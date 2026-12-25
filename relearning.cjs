@@ -32,7 +32,7 @@ const wait=(p,c,t)=>{for(let i=0;i<t;i++)D.tick(p,c)}
  same(P.decide(p,c),P.decide(q,d));same(c.palate,d.palate)
  assert.equal(c.palate.flex.count,0)
  wait(p,c,98);wait(q,d,98)
- assert(c.palate.flex.history[0].signal<0&&d.palate.flex.history[0].signal>0)
+ assert(R.history(c.palate.flex)[0].signal<0&&R.history(d.palate.flex)[0].signal>0)
 }
 {
  const p=copy().basins[0],c=p.cells[0],m=c.palate.flex
@@ -51,14 +51,14 @@ const wait=(p,c,t)=>{for(let i=0;i<t;i++)D.tick(p,c)}
  const saved=clone(m)
  train(one,.6,.01);same(m,saved)
  for(let i=0;i<16;i++)train([i&1,(i>>1)&1,(i>>2)&1,(i>>3)&1],1)
- assert.equal(m.units.length,R.limit);assert.equal(m.history.length,8)
+ assert.equal(m.units.length,R.limit);assert.equal(R.history(m).length,8)
  const child={id:11177,nose:c.nose,palate:{}}
  R.hatch(p,child,c)
  const a=child.palate.flex
  assert(a.units.length===0&&a.count===0&&a.advantage===0)
  assert(Math.abs(a.rate-m.rate)<.044&&Math.abs(a.sensitivity-m.sensitivity)<.29)
  p.memory=false;D.empty(c.palate)
- assert(!m.units.length&&!m.count&&!m.history.length)
+ assert(!m.units.length&&!m.count&&!R.history(m).length)
 }
 {
  const p=copy().basins[0],c=p.cells[0],m=c.palate
@@ -92,7 +92,7 @@ const wait=(p,c,t)=>{for(let i=0;i<t;i++)D.tick(p,c)}
  bite(a,c,35)
  const old=clone(c.palate.traces[0].prediction)
  // Predictions and smell are those recorded before crossing.
- c.palate.taste[1]=-.8
+ require('./flavor').train(c.palate.flavor,1,-.8,1)
  T.advance(q)
  assert.equal(b.cells[0],c)
  const saved=JSON.parse(JSON.stringify(q))
@@ -100,7 +100,7 @@ const wait=(p,c,t)=>{for(let i=0;i<t;i++)D.tick(p,c)}
  same(JSON.parse(JSON.stringify(q)),JSON.parse(JSON.stringify(saved)))
  const m=c.palate.flex
  same(m.units[0].center,one)
- assert.equal(m.history[0].chosen,old.chosen)
+ assert.equal(R.history(m)[0].chosen,old.chosen)
  assert.equal(b.relearning.samples,1)
 }
 {

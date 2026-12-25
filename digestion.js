@@ -3,6 +3,7 @@
 // The stomach knows what was swallowed. The learner sees a sequence of
 // flavors and later, separate, signed sensations with no source labels.
 const Digestion=(()=>{
+ const flavor=typeof module==='undefined'?Flavor:require('./flavor')
  const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
  const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
  const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
@@ -16,12 +17,13 @@ const Digestion=(()=>{
  const clamp=x=>Math.max(0,Math.min(1,x))
  const band=pressure=>Math.min(3,Math.floor(4*pressure))
  const next=s=>(Math.imul(1664525,s)+1013904223)>>>0
- const scores=()=>Array(names.length).fill(0)
+ const reactions=new WeakMap() // Read-only observer display, excluded from saves.
+ const history=m=>reactions.get(m)||[]
  function empty(m){
   if(m.flex)relearning.clear(m.flex)
-  if(m.scents)m.scents=[]
-  m.traces=[];m.history=[];m.delay=m.genes[0];m.samples=0;m.isolated=0
-  m.taste=scores();m.local=Array.from({length:4},scores)
+  if(m.odor)m.odor=plumes.weights()
+  m.traces=[];reactions.delete(m);m.delay=m.genes[0];m.samples=0;m.isolated=0
+  m.flavor=flavor.weights(5)
   m.advisers=[0,0,0]
  }
  function hatch(p,c,parent){
@@ -65,17 +67,17 @@ const Digestion=(()=>{
  function advance(m){
   for(const r of m.traces)r.age++
   while(m.traces.length&&m.traces[0].age>lifetime)m.traces.shift()
-  for(let i=0;i<names.length;i++){
-   m.taste[i]*=.996
-   for(const row of m.local)row[i]*=.998
+  for(let j=0;j<m.flavor.length;j++){
+   const row=m.flavor[j]
+   for(let i=0;i<row.length;i++)row[i]*=j?.998:.996
   }
   for(let i=0;i<3;i++)m.advisers[i]*=.997
  }
  function familiar(p,c,kind,sense){
   if(!p.memory||!p.reinforce)return 0
   const m=c.palate
-  const general=m.taste[kind]
-  const local=m.local[band(c.body.pressure)][kind]
+  const general=flavor.read(m.flavor,kind)
+  const local=flavor.read(m.flavor,kind,1+band(c.body.pressure))
   const weight=p.context?Math.abs(local)*(c.strategy?.trust??.85):0
   const prior=general+weight*(local-general)
   return p.context&&p.plumes&&plumes.paired(p)?plumes.recall(c,kind,prior,sense,p.plumes.mode!=='recall'):prior
@@ -121,9 +123,8 @@ const Digestion=(()=>{
   const credit=[]
   for(const {r,share} of shares){
    const i=r.kind,alpha=m.genes[2]*share
-   const local=m.local[r.band]
-   m.taste[i]+=alpha*(signal-m.taste[i])
-   local[i]+=alpha*(signal-local[i])
+   flavor.train(m.flavor,i,signal,alpha)
+   flavor.train(m.flavor,i,signal,alpha,1+r.band)
    if(r.arm!=null)m.advisers[r.arm]+=.45*share*(signal-m.advisers[r.arm])
    if(onCredit)onCredit(r,share)
    if(r.scent)plumes.learn(m,r,share,signal)
@@ -138,8 +139,7 @@ const Digestion=(()=>{
    credit.push({kind:i,age:r.age,share,arm:r.arm})
   }
   m.samples++
-  m.history.unshift({signal,delay:old,credit})
-  if(m.history.length>6)m.history.pop()
+  reactions.set(m,[{signal,delay:old,credit},...history(m).slice(0,5)])
   return credit
  }
  function swallow(p,c,a,kind,value){
@@ -222,6 +222,6 @@ const Digestion=(()=>{
    sys.matched+=credit.find(r=>r.age===arrivals[0])?.share??0
   }
  }
- return {capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,familiar,estimate,assign,feel,swallow,tick}
+ return {history,capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,familiar,estimate,assign,feel,swallow,tick}
 })()
 if(typeof module!=='undefined')module.exports=Digestion

@@ -51,7 +51,7 @@ const Twins=(()=>{
  function cut(c,lesion,source){
   const t=c.temporal,m=c.warning.context
   if(lesion==='ssm'||lesion==='all')t.memory.fill(0,16,48)
-  if(lesion==='dream'||lesion==='all')t.mind.episodes=[]
+  if(lesion==='dream'||lesion==='all')(typeof module==='undefined'?Dreaming:require('./dreaming')).reset(t.mind)
   if(['episode','both','all'].includes(lesion))m.events=[]
   if(['odor','both','all'].includes(lesion))m.links=[]
   if(lesion==='all'){m.errors=[[0,0,0],[0,0,0]];m.fit=[[0,0],[0,0]]}
@@ -80,7 +80,7 @@ const Twins=(()=>{
     return [0,1].map(k=>probe(pool,c,k,mode))
    })
   }
-  return {rows,side,first,delay,mode,episodes:copies.map(c=>c.temporal.mind.episodes.length)}
+  return {rows,side,first,delay,mode,episodes:copies.map(c=>c.temporal.mind.dream.input.length)}
  }
  return {compare,probe,train,cut,cuts,odors}
 })()

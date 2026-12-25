@@ -13,17 +13,17 @@ function probe(seed){
   const f=p.food[a.meal]
   contact(p,c,a)
   if(c.gen!==0||!M.ordinary(f)||a.sample==null&&a.meal>=0)return
-  const {b,spit,prior,hunger,score,threshold,reflex}=c.mouth.log[0]
-  const d=i=>M.decide(prior,hunger,c.mouth.bins,i)
+  const {b,spit,prior,hunger,score,threshold,reflex}=M.view(c.mouth).log[0]
+  const d=i=>M.decide(prior,hunger,c.mouth.contact,i)
   const again=(b>0&&d(b-1).spit!==spit)||(b<4&&d(b+1).spit!==spit)
   let reject=spit
   if(again){
    s.again++
    // Replicate the receptor on a disposable mouth with the next
    // noise draw. Do not advance the actual fish or change its log.
-   const clone={e:c.e,age:c.age,body:c.body,mouth:{state:c.mouth.state,bins:c.mouth.bins,log:[],recent:[]}}
+   const clone={e:c.e,age:c.age,body:c.body,mouth:structuredClone(c.mouth)}
    contact({...p,tasting:{...p.tasting},food:[{kind:f.kind,film:f.film,site:0}]},clone,{meal:0,mouthPrior:prior})
-   reject=(clone.mouth.log[0].score+score)/2<threshold
+   reject=(M.view(clone.mouth).log[0].score+score)/2<threshold
   }
   // Only the observer has access to this endpoint.
   const v=f.payload

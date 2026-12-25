@@ -5,47 +5,38 @@ const DreamView=(()=>{
  const pct=v=>Math.round(v*100)+'%'
  const score=(sum,n)=>n?(sum/n).toFixed(4):'—'
  const colors=['#84d6e6','#ffce83','#cfadff']
- let lastTrace=null,previous
- function episodes(m){
-  const g=$('episodes').getContext('2d'),a=m.episodes
+ function episodes(m,c){
+  const g=$('episodes').getContext('2d'),w=m.dream
   g.clearRect(0,0,840,122)
-  if(!a.length)return
-  const from=a.at(-1).t-1200
-  g.lineWidth=4;g.strokeStyle='#85d4e3';g.beginPath()
-  for(const e of a){
-   const x=826-(a.at(-1).t-e.t)*.675
-   if(e.t<from)continue
-   if(e.label){g.fillStyle='#ffcc7766';g.fillRect(x-3,10,6,102)}
-   const y=105-e.forecast*86
-   if(previous===e.t-8)g.lineTo(x,y)
-   else g.moveTo(x,y)
-   previous=e.t
-   g.fillStyle='#85d4e3';g.fillRect(x-2,y-2,4,4)
+  for(let i=0;i<w.input.length;i++){
+   const h=98*w.outcome[i],f=98*D.predict(m,w.input[i],c)
+   g.fillStyle='#85d4e3';g.fillRect(9+70*i,110-f,23,f+2)
+   g.fillStyle='#ffcc77';g.fillRect(34+70*i,110-h,23,h+2)
   }
-  previous=null;g.stroke()
  }
+ let lastTrace
  function strip(m){
-  if(lastTrace===m.trace)return
-  lastTrace=m.trace
-  const a=m.trace
+  if(lastTrace===D.strip(m)&&lastTrace)return
+  lastTrace=D.strip(m)
+  const a=lastTrace||[]
   $('variation').textContent=[...new Set(a.map(e=>D.variants[e.k]||'Unchanged'))].join(' · ')
   $('strips').replaceChildren()
   if(!a.length){
-   $('episodeText').textContent='After 12 scored forecasts, the next sleep can start a trial.'
+   $('episodeText').textContent='Sleep can start a trial after enough forecasts. The last generated strip appears here during this session.'
    return
   }
-  for(const [name,k] of [['Actual','real'],['Replay','imagined']]){
+  for(const [name,k] of [['Generated','real'],['Replay','imagined']]){
    const line=document.createElement('div')
    line.className='sequence';line.textContent=name
    for(const e of a){
     const cell=document.createElement('span')
     cell.className=e[k]?k:''
-    cell.title='Age '+e.t+' · '+(e[k]?'Safe bloom':'No safe bloom')
+    cell.title='Step '+(1+e.t/8)+' · '+(e[k]?'Safe bloom':'No safe bloom')
     line.append(cell)
    }
    $('strips').append(line)
   }
-  $('episodeText').textContent='Ages '+a[0].t+'–'+a.at(-1).t+' · Lit tiles mark safe blooms. Weak cues can change the input alone.'
+  $('episodeText').textContent='Lit tiles indicate imagined safe blooms. The top row comes from the learned transition weights.'
  }
  function inspect(c,p){
   $('dreamLog').hidden=!c
@@ -67,8 +58,8 @@ const DreamView=(()=>{
   $('v18Rule').hidden=true
   $('dreamer').textContent='Memory of swimmer #'+c.id
   $('sleepState').textContent=(c.asleep?'Asleep':'Awake')+' · '+m.dreams+' replays'
-  $('episodeCount').textContent=m.episodes.length+' stored'
-  episodes(m);strip(m)
+  $('episodeCount').textContent=m.dream.input.length+' / 12 neurons'
+  episodes(m,c);strip(m)
   if(!p.replay)$('episodeText').textContent='Replay is off. New rules still compete on future observations.'
   $('realScore').textContent=r?score(r.base,r.n):'—'
   $('altScore').textContent=r?score(r.score,r.n):'—'
@@ -121,7 +112,7 @@ const DreamView=(()=>{
   }))
   const format=v=>key==='visits'?(100*v).toFixed(2)+'%':v.toFixed(key==='loss'?4:2)
   const max=Math.max(...rows.flat(),.001)
-  $('legend19').innerHTML=D.names.map((name,i)=>'<span><i style="background:'+colors[i]+'"></i> '+name+'</span>').join('')
+  $('legend19').innerHTML=data.conditions.map((name,i)=>'<span><i style="background:'+colors[i]+'"></i> '+name+'</span>').join('')
   $('chart19').replaceChildren()
   rows.forEach((values,i)=>{
    if(key==='danger'&&i<6)return
@@ -162,7 +153,7 @@ const DreamView=(()=>{
    finish({foundersPerSeed:n,architectures:Temporal.names,conditions:D.names,tests:L.names,runs,total:L.merge(runs)})
   }
   if(location.protocol!=='file:'&&typeof Worker!=='undefined'){
-   const worker=run.worker=new Worker('dream-worker.js?v=20.1')
+   const worker=run.worker=new Worker('dream-worker.js?v=84')
    worker.onmessage=({data})=>{
     if(job!==run)return
     if(data.result)runs.push(data.result)
@@ -190,7 +181,7 @@ const DreamView=(()=>{
   Temporal.names.forEach((name,i)=>$('lineage').add(new Option(name,i)))
   $('generalization').hidden=false
   if(location.protocol!=='file:')fetch('dream-results.json?v=19').then(r=>r.json()).then(data=>{
-   if(!results&&!job){finish(data);$('dreamProgress').textContent='Published run · '+$('dreamProgress').textContent}
+   if(!results&&!job){finish(data);$('dreamProgress').textContent='Published v19 run · '+$('dreamProgress').textContent}
   }).catch(()=>{$('dreamProgress').textContent='Run a comparison to see results.'})
  }
  return {inspect,paint,init}

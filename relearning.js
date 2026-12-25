@@ -19,8 +19,10 @@ const Relearning=(()=>{
   const speed=clamp(.5+column.temperature(f)/25,.6,1.6)
   f.payload+=(target-f.payload)*speed/[28,56,84][f.kind]
  }
+ const logs=new WeakMap()
+ const history=m=>logs.get(m)||[]
  function clear(m){
-  m.units=[];m.advantage=0;m.count=0;m.history=[]
+  m.units=[];m.advantage=0;m.count=0;logs.delete(m)
  }
  function hatch(p,c,parent){
   let state=(p.relearning.seed^Math.imul(c.id,0xd68bd879))>>>0
@@ -86,9 +88,8 @@ const Relearning=(()=>{
   m.advantage=clamp(keep*m.advantage+share*delta,-3,3)
   unit.advantage=clamp(keep*unit.advantage+share*delta,-3,3)
   m.count++
-  m.history.unshift({kind:i,age:r.age,signal,share,weight,slow,fast,chosen})
-  if(m.history.length>8)m.history.pop()
+  logs.set(m,[{kind:i,age:r.age,signal,share,weight,slow,fast,chosen},...history(m).slice(0,7)])
  }
- return {modes,conditions,limit,condition,enable,hatch,clear,predict,learn}
+ return {history,modes,conditions,limit,condition,enable,hatch,clear,predict,learn}
 })()
 if(typeof module!=='undefined')module.exports=Relearning

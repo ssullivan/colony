@@ -183,7 +183,7 @@ const Temporal=(()=>{
   c.left--;c.pressure=Math.max(0,c.pressure-.022)
   c.thrust=0;c.signals=[0,0,0]
   // Rehearse a sensory snapshot of the last meal, without moving or feeding.
-  if(!c.mind?.episodes&&c.trace&&c.left%8===0&&replay>0){
+  if(!c.mind?.dream&&c.trace&&c.left%8===0&&replay>0){
    const next=brain(c.g,c.memory,c.trace).state
    for(let i=0;i<next.length;i++)c.memory[i]+=replay*(next[i]-c.memory[i])
    c.replays=(c.replays||0)+1
@@ -253,7 +253,7 @@ const Temporal=(()=>{
    c.site=resting?0:near(c,west)?1:on&&near(c,east)?2:0
    if(sky?.hazard&&near(c,east)){c.e-=.34;c.site=0}
    if(c.site){
-    c.trace=input
+    if(!c.mind?.dream)c.trace=input
     if(c.site===1)left++
     else right++
    }

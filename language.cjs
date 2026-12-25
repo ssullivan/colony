@@ -73,7 +73,7 @@ const make=(mode='hybrid')=>{
  assert.notDeepEqual(copy.voice.gain,c.voice.gain)
  assert.equal(copy.temporal.mind.n,0)
  assert.equal(copy.temporal.mind.reason.seen,0)
- assert.equal(copy.temporal.mind.episodes.length,0)
+ assert.equal(copy.temporal.mind.dream.input.length,0)
  assert.equal(copy.temporal.g.type,c.temporal.g.type)
  const r=make('competition')
  assert.equal(new Set(r.cells.map(o=>o.temporal.g.type)).size,6)

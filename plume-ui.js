@@ -117,11 +117,16 @@ const PlumeView=(()=>{
  function select(){
   animal=p.cells.find(c=>c.id===+$('animal29').value)
   if(!animal)return
-  $('nose29').textContent=P.modes[p.plumes.mode]+' · '+animal.palate.scents.length+' scent associations. The bars predict this animal’s receptor response. Its pressure, learned tastes and memories stay fixed.'
+  $('nose29').textContent=P.modes[p.plumes.mode]+' · '+animal.palate.odor.input.length+' tuned scent neurons. The bars predict this animal’s receptor response. Its pressure, learned tastes and memories stay fixed.'
   $('meals29').replaceChildren()
-  for(const e of animal.palate.scents.slice(0,4)){
+  const {input,strength,value}=animal.palate.odor
+  const units=input.map((scent,i)=>{
+   const weight=Math.max(...strength[i]),kind=strength[i].indexOf(weight)
+   return {scent,weight,kind,signal:value[i][kind]/weight}
+  }).sort((a,b)=>b.weight-a.weight)
+  for(const e of units.slice(0,4)){
    const row=document.createElement('div')
-   row.append(Digestion.names[e.kind]+' · '+(e.signal>0?'relief':'nausea')+' · '+Math.round(100*e.share)+'% of credit')
+   row.append(Digestion.names[e.kind]+' · '+(e.signal>0?'relief':'nausea')+' · weight '+e.weight.toFixed(2))
    for(const [k,v] of e.scent.entries()){
     const bar=document.createElement('span')
     bar.style.color=P.colors[k];bar.style.setProperty('--reading',Math.round(v*100)+'%')
@@ -143,8 +148,8 @@ const PlumeView=(()=>{
   if(!$('start29').hidden)return
   const el=$('animal29')
   el.replaceChildren()
-  for(const c of p.cells.slice().sort((a,b)=>b.palate.scents.length-a.palate.scents.length||Number(a.hunter)-Number(b.hunter)))
-   el.add(new Option('#'+c.id+' · '+(p.predation&&c.hunter?'Hunter':'Grazer')+' · '+c.palate.scents.length+' memories',c.id))
+  for(const c of p.cells.slice().sort((a,b)=>b.palate.odor.input.length-a.palate.odor.input.length||Number(a.hunter)-Number(b.hunter)))
+   el.add(new Option('#'+c.id+' · '+(p.predation&&c.hunter?'Hunter':'Grazer')+' · '+c.palate.odor.input.length+' scent neurons',c.id))
   if(selected&&p.cells.includes(selected))el.value=selected.id
   $('overlay29').textContent=p.overlay==='bloom'?'Hide in pond':'Show in pond'
   select()

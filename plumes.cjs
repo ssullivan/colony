@@ -70,10 +70,10 @@ const copy=()=>structuredClone(w)
  c.nose.sense=one.slice()
  eat(1,38)
  c.nose.sense.splice(0,4,...two)
- assert(!m.scents.length)
+ assert(!m.odor.input.length)
  wait()
- same(m.scents[0].scent,one)
- assert(m.scents[0].signal>0)
+ same(m.odor.input[0],one)
+ assert(m.odor.value[0][1]>0)
  eat(1,-16);wait()
  assert(D.estimate(p,c,1,one)>0&&D.estimate(p,c,1,two)<0)
  const off={...p,plumes:{mode:'sense'}}
@@ -81,17 +81,18 @@ const copy=()=>structuredClone(w)
  assert.notEqual(D.estimate(p,c,1,one),D.estimate(off,c,1))
  assert.equal(D.estimate({...p,memory:false},c,1),0)
  assert.equal(D.estimate({...p,reinforce:false},c,1),0)
- assert.equal(D.estimate({...p,context:false},c,1,one),m.taste[1])
+ assert.equal(D.estimate({...p,context:false},c,1,one),require('./flavor').read(m.flavor,1))
  for(let i=0;i<31;i++)P.learn(m,{kind:1,scent:one},.5,-1)
- assert.equal(m.scents.length,24)
+ assert.equal(m.odor.input.length,2)
+ assert(P.recall(c,1,0,one)<0)
  const child={id:45678,palate:{}}
  P.hatch(p,child,c)
  assert(Math.abs(child.nose.width-c.nose.width)<.019)
  assert(Math.abs(child.nose.rise-c.nose.rise)<.027)
  same(child.nose.sense,[0,0,0,0])
- same(child.palate.scents,[])
+ same(child.palate.odor.input,[])
  p.memory=false;D.tick(p,c)
- same(m.scents,[])
+ same(m.odor.input,[])
 }
 {
  for(const mode of Object.keys(P.modes)){
@@ -101,7 +102,7 @@ const copy=()=>structuredClone(w)
   assert.equal(c.nose.sense.some(v=>v>0),mode!=='blind')
   D.swallow(p,c,{shear:{choice:null}},2,-16)
   for(let t=0;t<128;t++)D.tick(p,c)
-  assert.equal(c.palate.scents.length,+P.paired(p))
+  assert.equal(c.palate.odor.input.length,+P.paired(p))
  }
 }
 {
@@ -115,7 +116,7 @@ const copy=()=>structuredClone(w)
  assert.equal(b.cells[0],c)
  const saved=JSON.parse(JSON.stringify(q))
  for(let k=0;k<92;k++){T.advance(q);T.advance(saved)}
- same(c.palate.scents[0].scent,remembered)
+ same(c.palate.odor.input[0],remembered)
  same(JSON.parse(JSON.stringify(q)),JSON.parse(JSON.stringify(saved)))
 }
 {

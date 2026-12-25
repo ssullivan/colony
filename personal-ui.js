@@ -48,7 +48,7 @@ const PersonalView=(()=>{
   }
   menu.disabled=records.length===1
   chart()
-  const meals=m?.taste.history||[]
+  const meals=D.meals(m?.taste)
   $('meal41').textContent=meals.length?(copy?'Copy':'Live')+' · predicted and felt gut signals':'Waiting for a meal and its delayed reaction.'
   $('gut41').replaceChildren()
   for(const r of meals){

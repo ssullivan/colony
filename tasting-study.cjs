@@ -28,7 +28,7 @@ function run(seed,mode,experiment){
   if(!fish.has(c)||!M.ordinary(f))return
   if(a.sample==null&&a.meal>=0){r.skip++;return}
   r.samples++
-  const event=c.mouth.log[0]
+  const event=M.view(c.mouth).log[0]
   if(experiment)experiment.observe(p,c,f,event)
   r.flips+=+(event.reflex!==event.spit)
   if(a.meal<0){r.spit++;r.badSpit+=+(f.payload<0)}
@@ -52,7 +52,7 @@ function run(seed,mode,experiment){
   r.gut+=gut
   r.net+=c.e-x.start
   r.retained+=(x.dead?0:c.e+gut)-x.start
-  if(c.mouth)r.credit+=c.mouth.bins.reduce((v,b)=>v+b.n,0)
+  if(c.mouth)r.credit+=[0,1,2,3,4].reduce((v,b)=>v+M.evidence(c.mouth.contact,b),0)
  }
  r.net+=55*r.eggs;r.retained+=55*r.eggs
  assert(Math.abs(r.swallowed-r.absorbed-r.gut)<1e-6)

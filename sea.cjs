@@ -79,7 +79,7 @@ function make(){
  const child=p.cells.find(o=>o.parent===c.id)
  assert(child.body&&child.body.nerves.length===24)
  assert.notDeepEqual(child.body.nerves,c.body.nerves)
- assert.equal(child.temporal.mind.social.weights,undefined)
+ assert.equal(child.temporal.mind.social.w.weights,undefined)
  for(let i=0;i<270;i++)P.step(p)
  assert(p.outcomes.n>0&&p.outcomes.n===p.social.completed)
  assert(p.sea.harvest>0&&p.sea.respiration>0)

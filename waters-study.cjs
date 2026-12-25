@@ -15,7 +15,7 @@ function run(seed,mode){
    if(e.slope<0)counts.inverted++
    // Compare a single choice with the same fish's history pooled
    // across odors. The observer reads the core only after the choice.
-   const shared=W.decide(c.mouth.lessons,e.odor,'pooled',e.b,e.hunger,e.prior)
+   const shared=W.decide(c.mouth.coating,e.odor,'pooled',e.b,e.hunger,e.prior)
    if(shared.spit!==e.spit){
     counts.different++
     if(e.spit===(f.payload<0))counts.better++

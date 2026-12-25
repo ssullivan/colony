@@ -65,7 +65,7 @@ const same=(a,b)=>assert(JSON.stringify(a)===JSON.stringify(b))
  D.digest(c,trace,.7,-.5)
  assert.deepEqual(trace.personal,prior)
  assert.equal(c.personal.taste.samples,.7)
- assert.equal(c.personal.taste.history[0].value,prior.value)
+ assert.equal(D.meals(c.personal.taste)[0].value,prior.value)
  assert(c.personal.taste.w.some(Boolean))
  pool.memory=false;D.commit(pool,c,a)
  assert(!c.personal.samples&&!c.personal.taste.samples)
@@ -99,7 +99,7 @@ for(let j=0;j<10;j++){T.advance(control);T.advance(replay)}
 same(control,replay)
 for(const b of control.basins)for(const c of b.cells){
  const m=c.personal
- assert(m.queue.length<=3&&m.history.length<=6&&m.taste.history.length<=5)
+ assert(m.queue.length<=3&&m.history.length<=6&&D.meals(m.taste).length<=5)
  assert(m.common.concat(m.local,m.fit,m.loss,m.taste.w).every(Number.isFinite))
 }
 console.log('Eight-tick credit, frozen prediction, alarm interrupts, missing observations, taste, no steering drift, save recovery and replay passed')

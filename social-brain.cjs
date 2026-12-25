@@ -21,18 +21,18 @@ function event(p,c,id,intake,hazard=false){
 {
  const p=make(),c=p.cells[0],s=c.temporal.mind.social
  event(p,c,2,32)
- assert.equal(s.last.reward,1)
- assert.equal(s.last.value,0)
- assert.equal(s.last.food,32)
+ assert.equal(S.last(s).reward,1)
+ assert.equal(S.last(s).value,0)
+ assert.equal(S.last(s).food,32)
  event(p,c,3,0,true)
- assert.equal(s.last.reward,-.8)
- assert.equal(s.last.known,false)
+ assert.equal(S.last(s).reward,-.8)
+ assert.equal(S.last(s).known,false)
  event(p,c,2,32)
  assert.equal(p.social.repeat,1)
- assert.equal(s.contacts.length,2)
- const [good,bad]=s.contacts,g=S.traits(c)
+ assert(!("contacts" in s))
+ const g=S.traits(c),good=S.predict(c,2,1,p.t,true),bad=S.predict(c,3,1,p.t,true)
  assert(good.value>0&&bad.value<0)
- assert(Math.abs(S.opinion(good,p.t+g.half,g)-good.value/2)<1e-9)
+ assert(Math.abs(S.predict(c,2,1,p.t+g.half,true).anonymous-good.anonymous/2)<1e-9)
  assert(S.observe(p,c,{id:2,kind:'light',band:2},1,1).known)
  Object.assign(c,{x:100,y:50,z:30,a:0})
  // Use a receptive genotype. Random founders can clamp this band to zero.
@@ -55,8 +55,8 @@ function event(p,c,id,intake,hazard=false){
  p.language.waves=[]
  assert(!P.decide({...p,probeScent:Array(6).fill(1)},c).contact)
  for(let id=4;id<=10;id++)event(p,c,id,0)
- assert.deepEqual(s.contacts.map(r=>r.id),[10,9,8,7,6,5,4,2])
- assert.equal(p.social.evictions,1)
+ assert.equal(s.w.voice.length,640)
+ assert(S.predict(c,10,1,p.t,true).known)
  const pending={contact:a.contact,integration:a.integration}
  S.finish(p,c,pending)
  assert(s.pending)
@@ -70,7 +70,7 @@ function event(p,c,id,intake,hazard=false){
  const a=S.predict(c,2,1,p.t,false),b=S.predict(c,3,1,p.t,false)
  assert.deepEqual(a,b)
  assert(a.value>0&&!a.known)
- assert.equal(c.temporal.mind.social.contacts.length,0)
+ assert(!c.temporal.mind.social.w.voice.some(Boolean))
  assert.equal(p.social.predictionError,p.social.anonymousError)
 }
 {

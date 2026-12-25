@@ -35,11 +35,11 @@ async function check(browser){
   }
   if(p.ledges||p.waters)return false
   for(let t=0;t<18;t++)Passage.advance(strait)
-  const before=()=>JSON.stringify(strait.basins.map(b=>b.cells.map(c=>[c.id,c.mouth.bins,c.gut,c.fly])))
+  const before=()=>JSON.stringify(strait.basins.map(b=>b.cells.map(c=>[c.id,c.mouth.contact,c.mouth.fast,c.gut,c.fly])))
   const old=before()
   document.querySelector('.rimLink').click()
   $('add35').click()
-  return old===before()&&currentSystem()==='v35'&&strait.basins.every(b=>b.ledges.since===18&&b.cells.every(c=>c.rim))
+  return old===before()&&currentSystem()==='v35'&&strait.basins.every(b=>b.ledges.since===18&&b.cells.every(c=>c.rim&&!c.mouth.coating.value.some(Boolean)))
  }))
  await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
  await page.reload()

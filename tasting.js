@@ -3,6 +3,7 @@
 // The coating and the food inside exchange compounds with the water at
 // different rates. Only the mouth can measure the coating, at contact.
 const Tasting=(()=>{
+ const flavor=typeof module==='undefined'?Flavor:require('./flavor')
  const R=typeof module==='undefined'?Regions:require('./regions')
  const W=typeof module==='undefined'?(typeof Waters==='undefined'?null:Waters):require('./waters')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
@@ -18,15 +19,22 @@ const Tasting=(()=>{
   const target=p.waters?W.coating(p.waters,type,base):base
   f.film=f.film==null?target:f.film+(target-f.film)/[9,14,22][f.kind]
  }
+ // Displays live outside the animal, including when a pond is saved.
+ const observations=new WeakMap()
+ function view(m){
+  if(!observations.has(m))observations.set(m,{log:[],lesson:null})
+  return observations.get(m)
+ }
  function reset(m){
-  if(m.lessons)m.lessons=[]
-  m.bins=Array.from({length:5},()=>({total:0,n:0}))
-  m.recent=[null,null,null];m.log=[];m.lesson=null
+  m.contact=flavor.weights(2)
+  m.fast=flavor.weights(3);m.at=null
+  if(m.coating)m.coating=W.weights()
+  observations.delete(m)
  }
  function hatch(p,c){
   c.mouth={state:(p.tasting.seed^Math.imul(c.id,0xbb67ae85))>>>0}
   reset(c.mouth)
-  if(p.waters)c.mouth.lessons=[]
+  if(p.waters)c.mouth.coating=W.weights()
  }
  function enable(w,mode='learn'){
   if(!Object.hasOwn(names,mode))throw Error('Unknown tasting mode')
@@ -39,20 +47,30 @@ const Tasting=(()=>{
   }
   return w
  }
- // One short-lived association per flavor. A fish may mistake a nearby
- // lookalike for a rejected morsel. No object identity or position.
+ // Fast synapses briefly inhibit a rejected flavor, then bias approach.
+ // One clock for the whole layer. Reading it never changes the weights.
+ const fade=(m,age)=>Math.exp(-.03*(age-m.at))
+ function imprint(m,k,age,score,spit){
+  const f=fade(m,age)
+  for(const row of m.fast)for(let j=0;j<row.length;j++)row[j]*=f
+  m.at=age
+  flavor.train(m.fast,k,1,1)
+  flavor.train(m.fast,k,score,1,1)
+  flavor.train(m.fast,k,+spit,1,2)
+ }
  function approach(c,k,prior){
-  const r=c.mouth.recent[k]
-  if(!r)return prior
-  const age=c.age-r.age
-  if(r.spit&&age<24)return null
-  return age>=100?prior:prior+.5*(1-age/100)*(r.score-prior)
+  const m=c.mouth,f=fade(m,c.age)
+  const confidence=flavor.read(m.fast,k)*f
+  if(confidence<.05)return prior
+  if(flavor.read(m.fast,k,2)*f>.49)return null
+  return prior+.5*(flavor.read(m.fast,k,1)*f-confidence*prior)
  }
- function estimate(bin,b){
-  return (1.5*(1-.5*b)+bin.total)/(1.5+bin.n)
+ const evidence=(w,b)=>Math.max(0,flavor.read(w,b))
+ function estimate(w,b){
+  return (1.5*(1-.5*b)+flavor.read(w,b,1))/(1.5+evidence(w,b))
  }
- function decide(prior,hunger,bins,b){
-  const taste=estimate(bins[b],b)
+ function decide(prior,hunger,w,b){
+  const taste=estimate(w,b)
   const score=.75*taste+.25*prior
   const threshold=-.06-.26*hunger
   return {taste,score,threshold,spit:score<threshold}
@@ -72,7 +90,7 @@ const Tasting=(()=>{
  function contact(p,c,a){
   const m=c.mouth,s=p.tasting
   if(!p.memory){
-   if(m.log.length||m.lesson)reset(m)
+   if(m.at!=null)reset(m)
    return
   }
   if(a.meal<0||!p.reinforce||!p.context||!p.weather.diet)return
@@ -82,14 +100,15 @@ const Tasting=(()=>{
   if(prior>.65){s.skip++;return}
   c.e-=fee;s.samples++
   const b=receptor(p,m,f),hunger=Math.max(0,c.body.hunger-.6*(a.hurt?.levels[7]??0))
-  const choice=p.waters?W.decide(m.lessons,c.nose.sense[3],p.waters.mode,b,hunger,prior):
-   decide(prior,hunger,m.bins,b)
+  const choice=p.waters?W.decide(m.coating,c.nose.sense[3],p.waters.mode,b,hunger,prior):
+   decide(prior,hunger,m.contact,b)
   const reflex=.75*(1-.5*b)+.25*prior<choice.threshold
   if(reflex!==choice.spit)s.flips++
   const event={age:c.age,kind:f.kind,b,hunger,prior,reflex,...choice}
-  m.log.unshift(event)
-  if(m.log.length>6)m.log.pop()
-  m.recent[f.kind]=event
+  const {log}=view(m)
+  log.unshift(event)
+  if(log.length>6)log.pop()
+  imprint(m,f.kind,c.age,choice.score,choice.spit)
   if(choice.spit){
    s.spit++
    // Eject loose food in a short jet. Anchored food stays on its patch.
@@ -104,12 +123,14 @@ const Tasting=(()=>{
  }
  function learn(p,c,r,share,signal){
   if(r.sample==null||p.tasting.mode==='reflex')return
-  const m=c.mouth,bin=m.bins[r.sample]
+  const m=c.mouth
   if(p.waters)W.learn(m,r,share,signal)
-  bin.total+=signal*share;bin.n+=share
+  flavor.add(m.contact,r.sample,share)
+  flavor.add(m.contact,r.sample,signal*share,1)
+  m.at??=c.age
   p.tasting.credit+=share
-  m.lesson={b:r.sample,kind:r.kind,age:c.age,lag:r.age,share,signal}
+  view(m).lesson={b:r.sample,kind:r.kind,age:c.age,lag:r.age,share,signal}
  }
- return {fee,names,enable,hatch,coat,ordinary,approach,estimate,decide,contact,learn}
+ return {last:c=>observations.get(c.mouth)?.log[0],view,evidence,fee,names,enable,hatch,coat,ordinary,approach,estimate,decide,contact,learn}
 })()
 if(typeof module!=='undefined')module.exports=Tasting

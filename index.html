@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Another Way</title>
+<title>Colony · A Mind of Its Own</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=83">
+<link rel="stylesheet" href="language.css?v=84">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>83 &nbsp; / &nbsp; Another Way</small><h1>Can a fish<br><em>change course?</em></h1><button class="listen21 placeLink">Test its memory →</button> <button class="listen21 waterLink82">Stir the sea →</button></div>
+<div id="question"><small>84 &nbsp; / &nbsp; A Mind of Its Own</small><h1>Where does a<br><em>lesson live?</em></h1><button class="listen21 synapseLink">Swap memories →</button> <button class="listen21 waterLink82">Stir the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 83</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 84</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="synapses84">A mind of its own</button>
 <button data-page="places24">Another way · Place memory</button>
 <button data-page="water82">The moving sea</button>
 <button data-page="skin81">Feeling free</button>
@@ -2413,6 +2414,26 @@
 <p>Closed pairs finished with 448 survivors. Open pairs finished ahead on 5 of 12 seeds. Opening the gate changes both water exchange and migration, so this comparison can’t isolate either effect. A return trip can happen by drift alone.</p>
 <a href="passage-results.json">See all 24 runs ↗</a></details>
 </div>
+<div id="synapses84" hidden>
+<h3>Can one fish borrow another’s lesson?</h3>
+<p>Two identical swimmers learned opposite lessons. One saw a cue before danger, heard a call before trouble and felt sick after a mild meal. Its twin learned that all three were safe. Change the first swimmer’s weights and test it again.</p>
+<label>Change <select id="area84"><option value="all">All three circuits</option><option value="dream">Dream replay only</option><option value="social">Social trust only</option><option value="taste">Taste only</option></select></label>
+<div id="transfer84" role="group" aria-label="Source of weights">
+<button value="own">Original</button><button value="erase">Erase</button><button value="twin">Copy twin</button>
+</div>
+<div id="readouts84" aria-live="polite">
+<div id="dream84"><small>Dream replay</small><strong></strong><i></i><span id="candidate84"></span></div>
+<div id="trust84"><small>Same caller</small><strong></strong><i></i><span id="turn84"></span></div>
+<div id="taste84"><small>Same meal</small><strong></strong><i></i><span id="score84"></span></div>
+</div>
+<p>Left to right, each scale runs from unfavorable to favorable. Try copying just taste. The meal decision changes while the other two responses stay put.</p>
+<details><summary>What does this test show?</summary>
+<p>These are controlled copies separate from the pond. Each gets 24 scored examples of the same cue, one call followed by 24 ticks of danger or a meal, and one mild sample followed by delayed digestion. The only change during a test is the source of the selected weights.</p>
+<p>Dream replay shows a candidate’s forecast after one generated sequence. In the pond it must beat the waking forecast on later observations before taking over. The turn is the social circuit’s contribution alone. The meal test isolates the scent and bitterness circuit at fixed hunger. A score below −0.086 triggers rejection.</p>
+<p>This checks where these lessons live. It leaves open whether they help fish survive.</p>
+<a href="temporal.html">Watch sleeping swimmers ↗</a>
+</details>
+</div>
 <div id="places24" hidden>
 <h3>One connection changes the route</h3>
 <p>In this demonstration, a fish has felt two ways to a meal. The short way just closed. Change the weights in a copy of its brain and watch the arrow.</p>
@@ -2513,8 +2534,8 @@
 <button id="preview22">Preview 96 ticks in a copy →</button>
 <button id="add22" class="primary">Add the combined social brain</button>
 <div id="experiment22" hidden>
-<small>Pick a sender · Negative scores discourage approach, positive scores encourage it. Cards show the older social score. The initial selection highlights the largest score difference.</small>
-<div id="contacts22" role="group" aria-label="Remembered senders, most recent first"></div>
+<small>Probe the same call with up to eight living senders. Each card shows its predicted value and familiarity. Overlapping signals can cause false recognition.</small>
+<div id="contacts22" role="group" aria-label="Strongest familiarity responses"></div>
 <div class="row"><h3>Same pulse, different sender</h3><label>Source <select id="side22"><option value="-1">Left</option><option value="1">Right</option><option value="0">Ahead</option></select></label></div>
 <p id="evidence22"></p>
 <div id="response22"></div><p id="forecast23"></p>
@@ -2522,8 +2543,8 @@
 </div>
 <details><summary>How does recognition work?</summary>
 <p>Every audible call or visible flash carries a unique signature. Swimmers can distinguish senders from birth. They have to learn what follows each encounter. Chemical trails mix and stay anonymous.</p>
-<p>In the v22 policy, the strongest pulse above the detection threshold starts a 24-tick observation. Meals raise the score and nearby threats lower it. Sleep interrupts the test. The swimmer learns about both the channel and the caller, remembering up to eight senders across colors and frequencies. It can misjudge a warning if danger often follows it.</p>
-<p>The v22 policy uses one score. A high score amplifies the signal entering the combined brain and encourages approach. A low score dampens it and biases steering away. Repeated observations give individual history more weight. The scores fade over time. In the breathing sea, the combined brain also predicts a meal, a threat and time spent breathing hard. When these forecasts beat recent averages, they get more influence. A warning can draw attention and still prompt a turn away. Young inherit mutated learning, forgetting and attention traits and start with empty memories.</p></details>
+<p>The strongest pulse above the detection threshold starts a 24-tick observation. Meals raise the score and nearby threats lower it. Sleep interrupts the test. The swimmer learns about both the channel and the caller, using four of 128 shared inputs for each voice. It can misjudge a warning if danger often follows it.</p>
+<p>The social circuit estimates a reward. A high score amplifies the signal entering the combined brain and encourages approach. A low score dampens it and biases steering away. A familiar signature brings the individual prediction into play. The scores fade over time. In the breathing sea, the combined brain also predicts a meal, a threat and time spent breathing hard. When these forecasts beat recent averages, they get more influence. A warning can draw attention and still prompt a turn away. Young inherit mutated learning, forgetting and attention traits and start with empty memories.</p></details>
 <div id="results22">
 <h3>v22 · Does recognition help?</h3>
 <p>In six 60-day runs, recognition improved prediction slightly on every seed. It changed 648 of 13,139 sampled decisions involving a familiar caller. More swimmers survived than with anonymous signals on two seeds out of six.</p>
@@ -2639,7 +2660,7 @@
 <p><strong>Habitat.</strong> Reefs block movement and sight. Find two sheltered caves where the current slows. Arrows show the flow carrying swimmers, food and chemicals. In earlier habitats, dotted rings mark renewable food patches. The brightest patch changes each season. A season lasts ten days and one day takes five seconds at 1×.</p>
 <p><strong>The Tidal Passage.</strong> Select a swimmer and choose Close-up to follow its body and gill motion. Drag to rotate the view or choose Show habitat to return. Look for green ribbons, amber fans and turquoise pearls. Kelp slows swimmers, limits sight and shelters grazers. Its growth and respiration change oxygen in the surrounding water. Place memory shows estimates of earlier meals and easier breathing. Use the drift slider to test the same memory with and without a visible landmark.</p>
 <p><strong>The Breathing Sea.</strong> Open Body senses to change the pressure and oxygen around a copy of a swimmer. The fins and tail follow effort, gill covers pump faster as breathing gets harder, and a red glow marks severe distress. In the new water column, swimmers coast, turn against drag and can be carried by currents.</p>
-<p><strong>The Social Brain.</strong> Choose Social memory to inspect a swimmer’s last eight callers and test how identity changes its response. Existing water columns can add social memory in place. Fresh water columns start with the deep and hybrid controllers working together. Sleep, dreams, calibration and evolving trust run in the same body. Signals opens a paused snapshot to test what a receiver would do. Under Restart you can isolate the new systems or let six memory architectures compete.</p>
+<p><strong>The Social Brain.</strong> Choose Social memory to probe a swimmer’s learned responses to nearby callers and test how identity changes its response. Existing water columns can add social memory in place. Fresh water columns start with the deep and hybrid controllers working together. Sleep, dreams, calibration and evolving trust run in the same body. Signals opens a paused snapshot to test what a receiver would do. Under Restart you can isolate the new systems or let six memory architectures compete.</p>
 <p>Three additional chemical trails, acoustic pulses and colored flashes have no preset meanings. Sound is simulated silently. Expanding amber rings mark acoustic pulses. Blue, green and violet flares mark light. The original alarm reflex is separate.</p>
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
@@ -2788,25 +2809,26 @@
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
-<script src="dreaming.js?v=20.1"></script>
-<script src="temporal.js?v=23"></script>
-<script src="expectations.js?v=23"></script>
-<script src="social.js?v=23"></script>
+<script src="dreaming.js?v=84"></script>
+<script src="temporal.js?v=84"></script>
+<script src="expectations.js?v=84"></script>
+<script src="social.js?v=84"></script>
 <script src="language.js?v=70"></script>
-<script src="integrated.js?v=64"></script>
+<script src="integrated.js?v=84"></script>
 <script src="pond-storage.js?v=70"></script>
-<script src="plumes.js?v=82"></script>
-<script src="relearning.js?v=31"></script>
-<script src="forage.js?v=55.1"></script>
+<script src="flavor.js?v=84"></script>
+<script src="plumes.js?v=84"></script>
+<script src="relearning.js?v=84"></script>
+<script src="forage.js?v=84"></script>
 <script src="mushroom.js?v=51"></script>
-<script src="fanout.js?v=64"></script>
-<script src="waters.js?v=35"></script>
-<script src="tasting.js?v=40"></script>
+<script src="fanout.js?v=84"></script>
+<script src="waters.js?v=84"></script>
+<script src="tasting.js?v=84"></script>
 <script src="silt.js?v=70"></script>
-<script src="personal.js?v=41"></script>
+<script src="personal.js?v=84"></script>
 <script src="pleasure.js?v=63"></script>
 <script src="pleasure-ui.js?v=63"></script>
-<script src="digestion.js?v=66"></script>
+<script src="digestion.js?v=84"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=82"></script>
 <script src="foresight.js?v=32"></script>
@@ -2871,7 +2893,7 @@
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=83"></script>
+<script src="pond.js?v=84"></script>
 <script src="passage.js?v=80"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2879,10 +2901,10 @@
 <script src="imagination-ui.js?v=41"></script>
 <script src="judgment-ui.js?v=37"></script>
 <script src="plume-trial.js?v=31"></script>
-<script src="relearning-trial.js?v=31"></script>
-<script src="relearning-ui.js?v=31"></script>
-<script src="plume-ui.js?v=70"></script>
-<script src="digestion-ui.js?v=31"></script>
+<script src="relearning-trial.js?v=84"></script>
+<script src="relearning-ui.js?v=84"></script>
+<script src="plume-ui.js?v=84"></script>
+<script src="digestion-ui.js?v=84"></script>
 <script src="undertow-ui.js?v=31"></script>
 <script src="neural.js?v=21"></script>
 <script src="water.js?v=31"></script>
@@ -2898,24 +2920,24 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
-<script src="aquarium.js?v=82"></script>
+<script src="aquarium.js?v=84"></script>
 <script src="deck.js?v=67"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
 <script src="sea-ui.js?v=23"></script>
-<script src="social-ui.js?v=70"></script>
+<script src="social-ui.js?v=84"></script>
 <script src="foresight-ui.js?v=33"></script>
 <script src="ledge-trial.js?v=35"></script>
-<script src="twins.js?v=40"></script>
-<script src="twins-ui.js?v=40"></script>
+<script src="twins.js?v=84"></script>
+<script src="twins-ui.js?v=84"></script>
 <script src="pain-ui.js?v=38"></script>
 <script src="orchard-ui.js?v=37"></script>
 <script src="ledge-ui.js?v=36"></script>
-<script src="tasting-ui.js?v=55.1"></script>
+<script src="tasting-ui.js?v=84"></script>
 <script src="shared-view.js?v=50"></script>
-<script src="fanout-ui.js?v=34"></script>
-<script src="personal-ui.js?v=41"></script>
+<script src="fanout-ui.js?v=84"></script>
+<script src="personal-ui.js?v=84"></script>
 <script src="reef-learning-ui.js?v=69"></script>
 <script src="tide-trial.js?v=45"></script>
 <script src="tide-ui.js?v=69"></script>
@@ -2972,6 +2994,8 @@
 <script src="release-examples.js?v=81"></script>
 <script src="release-ui.js?v=81"></script>
 <script src="liquid-ui.js?v=82"></script>
-<script src="language-ui.js?v=83"></script>
+<script src="synapse-trial.js?v=84"></script>
+<script src="synapse-ui.js?v=84"></script>
+<script src="language-ui.js?v=84"></script>
 <script src="app.js?v=82"></script>
 </html>

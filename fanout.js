@@ -3,6 +3,7 @@
 // Connect a sparse mushroom-body readout to the existing taste controller.
 // Inspection builds a temporary decision. Only real ticks commit state.
 const Fanout=(()=>{
+ const flavor=typeof module==='undefined'?Flavor:require('./flavor')
  const M=typeof module==='undefined'?Mushroom:require('./mushroom')
  const column=typeof module==='undefined'?Column:require('./column')
  const names={full:'Time + sparse learning',sparse:'Sparse learning alone',phase:'Clock pair alone',time:'Time inputs alone',watch:'Sparse prediction only'}
@@ -10,6 +11,7 @@ const Fanout=(()=>{
   'Green scent','Gold scent','Rose scent','Background scent','Hunger','Breathing','Distress','Pressure',
   'Pressure change','Fullness','Nausea','Relief','Plankton memory','Amber memory','Pearl memory',
   'Recurrent 1','Recurrent 2','Recurrent 3',...Array.from({length:24},(_,i)=>'Temporal '+(2*i+1))]
+ const lessons=new WeakMap()
  const stats=()=>({seen:0,credit:0,base:0,adjusted:0,sparse:0,changed:0})
  const clamp=v=>Math.max(-1,Math.min(1,v))
  function hatch(p,c,parent){
@@ -20,7 +22,7 @@ const Fanout=(()=>{
    const old=parent?.fly?.gains[i]
    return old==null?(draw()-.5)*.4:Math.max(-.3,Math.min(.3,old+.04*(draw()-draw())))
   })
-  c.fly={model,gains,events:[null,null,null],stats:stats(),last:null,feedback:null}
+  c.fly={model,gains,events:[null,null,null],stats:stats()}
  }
  function enable(w,mode='full'){
   if(!Object.hasOwn(names,mode))throw Error('Unknown sparse brain mode')
@@ -34,10 +36,10 @@ const Fanout=(()=>{
  }
  function clear(c){
   const f=c.fly
-  if(!f.last&&!f.stats.seen&&!f.feedback&&!f.events.some(v=>v!=null))return
+  if(!f.stats.seen&&!f.stats.credit&&!f.events.some(v=>v!=null))return
   M.clear(f.model)
   f.events.fill(null)
-  f.last=f.feedback=null;f.stats=stats()
+  lessons.delete(f);f.stats=stats()
  }
  // Use the last committed oscillator state. The next phase and sleep
  // decision have not been computed yet. No minute or season is supplied.
@@ -65,7 +67,7 @@ const Fanout=(()=>{
  function inputs(c,ctx){
   const b=c.body,g=c.gut,h=c.temporal.memory
   const x=[...ctx.time,...c.nose.sense,b.hunger,b.breath,b.distress,b.pressure,b.change,g.full,g.nausea,g.relief,
-   ...c.palate.taste.slice(0,3),...c.memory.slice(0,3)]
+   ...[0,1,2].map(k=>flavor.read(c.palate.flavor,k)),...c.memory.slice(0,3)]
   // Competition controls with shorter state vectors are zero-padded.
   for(let j=0;j<48;j+=2)x.push(clamp(h[j]??0))
   return x
@@ -88,7 +90,6 @@ const Fanout=(()=>{
   const f=c.fly
   if(a.integration.sky.hazard)f.events[1]=c.age
   if(!a.fan?.read||a.integration.next.asleep)return
-  f.last={...a.fan.read,age:c.age}
   for(const s of [f.stats,p.fly.stats]){
    s.seen++
    if(a.fan.changed)s.changed++
@@ -112,9 +113,9 @@ const Fanout=(()=>{
    s.adjusted+=share*((1-adjusted)/2-bad)**2
    s.sparse+=share*(risk-bad)**2
   }
-  f.feedback={kind:k,code,risk,share,bad,age:c.age,lag:trace.age}
+  lessons.set(f,{kind:k,code,risk,share,bad,age:c.age,lag:trace.age})
   M.learn(f.model,code,k,bad,share)
  }
- return {names,labels,enable,hatch,clear,begin,timing,inputs,read,project,taste,commit,archive,learn,adjusted}
+ return {feedback:f=>lessons.get(f),names,labels,enable,hatch,clear,begin,timing,inputs,read,project,taste,commit,archive,learn,adjusted}
 })()
 if(typeof module!=='undefined')module.exports=Fanout

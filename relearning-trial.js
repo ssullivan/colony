@@ -68,7 +68,7 @@ const RelearningTrial=(()=>{
     for(let t=0;t<48;t++)P.inhale(nose,room.water)
     return read(nose.sense)
    }
-   steps.push({kind:i?kind:0,signal:i?c.palate.history[0].signal:0,
+   steps.push({kind:i?kind:0,signal:i?D.history(c.palate)[0].signal:0,
     away:probe(away),home:probe(home)})
   }
   return {steps,away:away.better,home:home.better}

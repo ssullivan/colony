@@ -1,4 +1,4 @@
-# Colony · Another Way
+# Colony · A Mind of Its Own
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Mind of Its Own · v84
+
+[Swap one lesson between twins](https://ssullivan.github.io/colony/#synapses). Combined swimmers now generate dreams from recurrent weights, learn trust through voice and signal weights, and adjust taste from delayed gut feedback. Each newborn starts with private, untrained connections for these lessons.
+
+In a controlled test across 24 newborn seeds, swapping only the taste circuit reversed the meal choice while the social response and dream forecast stayed fixed. The other two circuits passed the same isolation test. Survival benefits remain unmeasured. [See the experiment and results](SYNAPSES.md).
+
+**Older saves** keep the fish and their navigation. The replaced dream, social and taste stores start fresh.
 
 ## Another Way · v83
 

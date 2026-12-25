@@ -12,7 +12,7 @@ const FanoutView=(()=>{
  }
  function cells(){
   const canvas=$('cells33'),g=canvas.getContext('2d'),index=+$('neuron33').value
-  const current=new Set(sample.code),prior=new Set(c.fly.feedback?.code)
+  const current=new Set(sample.code),prior=new Set(F.feedback(c.fly)?.code)
   g.clearRect(0,0,1280,640)
   for(let i=0;i<M.units;i++){
    const on=current.has(i),old=prior.has(i)
@@ -23,7 +23,7 @@ const FanoutView=(()=>{
    g.shadowBlur=0
    if(i===index){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(x,y,17,0,Math.PI*2);g.stroke()}
   }
-  $('overlap33').textContent=c.fly.feedback?sample.code.filter(i=>prior.has(i)).length+' cells shared with the last lesson':'No lesson yet'
+  $('overlap33').textContent=F.feedback(c.fly)?sample.code.filter(i=>prior.has(i)).length+' cells shared with the last lesson':'No lesson yet'
   $('links33').replaceChildren()
   for(const [i,sign] of M.links(c.fly.model,index)){
    const label=document.createElement('span'),v=document.createElement('b')
@@ -61,7 +61,7 @@ const FanoutView=(()=>{
   c=p.cells.find(o=>o.id===+$('fish33').value)
   if(!c)return
   original=preview(0)
-  const f=c.fly,lesson=f.feedback,s=f.stats
+  const f=c.fly,lesson=F.feedback(f),s=f.stats
   $('why33').textContent=F.names[p.fly.mode]+'. '+(original.active?'The current view activates this pattern.':
    'Preview of the pattern if a meal were visible now.')+' Select a bright cell to see its six inputs.'
   $('learn33').textContent=c.hunter?'Hunters eat prey. The three taste outputs here learn from grazer food.':lesson?'Last lesson · '+Digestion.names[lesson.kind]+'. '+(lesson.bad?'Nausea':'Relief')+

@@ -52,7 +52,7 @@ const Plumes=(()=>{
    return old?[draw()<.04?Math.floor(draw()*4):old[0],mutate(old[1],-1,1)]:[i%4,.46*(draw()-.5)]
   })
   c.nose={wires,rise:mutate(prior?.rise,.1,.32),width:mutate(prior?.width,.17,.32),level:blank(),sense:blank()}
-  c.palate.scents=[]
+  c.palate.odor=weights()
  }
  function enable(w,mode='cautious'){
   for(const p of w.basins){
@@ -112,32 +112,55 @@ const Plumes=(()=>{
    nerves[i]+=n.sense[k]*g
   }
  }
- // Store the smell at the bite, even if digestion finishes in a different
- // basin. The only outcome is the same anonymous sensation used for taste.
+ // Competitive radial basis layer. Each unit has four input weights
+ // and separate evidence and signed reward outputs for each kind.
+ const weights=()=>({input:[],strength:[],value:[]})
+ function distance(a,b){
+  let d=0
+  for(let k=0;k<4;k++)d+=(a[k]-b[k])**2
+  return d
+ }
  function learn(m,r,share,signal){
-  if(!r.scent||share<.025)return
-  m.scents.unshift({kind:r.kind,scent:r.scent,share,signal})
-  if(m.scents.length>24)m.scents.pop()
+  if(!r.scent||share<.025||r.kind>=3)return
+  const {input,strength,value}=m.odor
+  let winner=-1,best=Infinity,least=Infinity,weak=-1
+  for(let i=0;i<input.length;i++){
+   const d=distance(input[i],r.scent)
+   if(d<best){best=d;winner=i}
+   let mass=0
+   for(let k=0;k<3;k++){
+    value[i][k]*=.935
+    mass+=(strength[i][k]*=.935)
+   }
+   if(mass<least){least=mass;weak=i}
+  }
+  if(best>.025){
+   winner=input.length<8?input.length:weak
+   input[winner]=r.scent.slice()
+   strength[winner]=[0,0,0];value[winner]=[0,0,0]
+  }
+  const center=input[winner]
+  for(let k=0;k<4;k++)center[k]+=.25*share*(r.scent[k]-center[k])
+  strength[winner][r.kind]+=share
+  value[winner][r.kind]+=share*signal
  }
  const paired=p=>p.plumes?.mode==='recall'||p.plumes?.mode==='cautious'||p.plumes?.mode==='quiet'
  function recall(c,kind,prior,sense=c.nose.sense,cautious=false){
   if(kind>=3)return prior
   let evidence=0,value=0,closest=Infinity
-  const n=c.nose,m=c.palate
-  for(let i=0;i<m.scents.length;i++){
-   const e=m.scents[i]
-   if(e.kind!==kind)continue
-   let d=0
-   for(let k=0;k<4;k++)d+=(sense[k]-e.scent[k])**2
+  const n=c.nose,{input,strength,value:out}=c.palate.odor
+  for(let i=0;i<input.length;i++){
+   if(strength[i][kind]<.001)continue
+   const d=distance(input[i],sense)
    closest=Math.min(closest,d)
-   const w=e.share*Math.exp(-d/(2*n.width*n.width)-i/15)
-   evidence+=w;value+=w*e.signal
+   const a=Math.exp(-d/(2*n.width*n.width))
+   evidence+=a*strength[i][kind];value+=a*out[i][kind]
   }
   // Novelty gate based on receptor distance alone. Fall back to the
   // pressure-conditioned estimate outside the inherited tuning range.
   if(cautious&&closest>(1.6*n.width)**2)return prior
   return evidence?(.38*prior+value)/(.38+evidence):prior
  }
- return {enable,modes,colors,tint,hatch,tick,source,sample,inhale,breathe,project,learn,paired,recall}
+ return {weights,enable,modes,colors,tint,hatch,tick,source,sample,inhale,breathe,project,learn,paired,recall}
 })()
 if(typeof module!=='undefined')module.exports=Plumes

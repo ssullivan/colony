@@ -21,17 +21,11 @@ const Expectations=(()=>{
    return clamp(v)
   })
  }
- function trace(row,now,half){
-  const history=row?.outcomes
-  if(!history)return blank()
-  const weight=history.n/(history.n+2)*2**(-(now-history.at)/half)
-  return history.values.map(v=>weight*v)
- }
- function predict(s,row,k,now,genes,context){
-  const prior=s.prior?.values||blank()
+ function predict(s,channel,caller,context){
+  const prior=s.prior||blank()
   const x=[1,...context,...prior]
   // The local control sees exactly the same examples, including timing.
-  const features=[...x,...trace(s.channels[k],now,genes.half),...trace(row,now,genes.half)]
+  const features=[...x,...channel,...caller]
   return {prior,features,local:read(s.local,x),forecast:read(s.weights,features)}
  }
  function weigh(info,hunger,body,gain,skill){
@@ -57,10 +51,6 @@ const Expectations=(()=>{
    info.ascent*=clamp(3*skill[2])
   }
  }
- function learn(old,observed,now,rate){
-  const prior=old?.values||blank()
-  return {values:observed.map((x,i)=>prior[i]+rate*(x-prior[i])),at:now,n:(old?.n||0)+1}
- }
  function train(weights,x,prediction,y,rate){
   weights??=y.map(()=>Array(x.length).fill(0))
   const step=rate/(.1+x.reduce((v,f)=>v+f*f,0))
@@ -70,7 +60,7 @@ const Expectations=(()=>{
   }
   return weights
  }
- function finish(p,s,r,row,genes,windowTicks){
+ function finish(p,s,r,genes,windowTicks){
   const sys=p.outcomes
   const observed=[+(r.food>0),+(r.danger>0),r.poor/windowTicks]
   s.skill??=blank()
@@ -90,10 +80,7 @@ const Expectations=(()=>{
   sys.n++
   s.weights=train(s.weights,r.features,r.forecast,observed,genes.rate)
   s.local=train(s.local,r.features.slice(0,-6),r.local,observed,genes.rate)
-  s.prior=learn(s.prior,observed,p.t,genes.rate)
-  const channel=s.channels[r.k]
-  channel.outcomes=learn(channel.outcomes,observed,p.t,genes.rate)
-  if(row)row.outcomes=learn(row.outcomes,observed,p.t,genes.rate)
+  s.prior=observed.map((v,i)=>r.prior[i]+genes.rate*(v-r.prior[i]))
  }
  return {enable,predict,weigh,finish}
 })()

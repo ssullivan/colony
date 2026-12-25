@@ -8,7 +8,7 @@ const w=W.enable(G.enable(U.seed(make(),'haven')),'mix'),p=w.basins[0],c=p.cells
 {
  const world=JSON.stringify(w)
  const r=T.compare(p,c)
- assert.deepEqual(r.episodes,[8,8,8])
+ assert.deepEqual(r.episodes,[3,3,3])
  assert.equal(JSON.stringify(w),world)
  const [hit,safe,other]=r.rows.intact
  assert(hit[0].risk>.3&&!hit[1].risk)

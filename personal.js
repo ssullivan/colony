@@ -16,7 +16,7 @@ const Personal=(()=>{
   // existing imagination genome. No parent's experience is copied.
   c.personal={style,previous:null,fade:[1,1,1],common:zero(n*width),local:zero(n*4*small),fit:zero(n*2),loss:zero(n),
    tries:zero(5),samples:0,smooth:null,queue:[],history:[],worst:null,chosen:0,changed:0,
-   taste:{w:zero(12),samples:0,loss:0,history:[]}}
+   taste:{w:zero(12),samples:0,loss:0}}
  }
  function enable(w,mode='watch',style='adaptive'){
   if(!Object.hasOwn(modes,mode))throw Error('Unknown personal forecast mode')
@@ -172,6 +172,8 @@ const Personal=(()=>{
  }
  // A separate delayed readout predicts signed gut feedback for a
  // swallowed flavor. Archive it on the swimmer's fallible sensory trace.
+ const logs=new WeakMap()
+ const meals=m=>logs.get(m)||[]
  function meal(c,a,k,r){
   if(k>=3||!r.scent)return
   const m=c.personal.taste
@@ -189,9 +191,8 @@ const Personal=(()=>{
   add(m.w,0,x,.45*delta*share/(.5+dot(x,0,x)))
   m.loss+=(m.samples ? .25 : 1)*share*((signal-value)**2-m.loss)
   m.samples+=share
-  m.history.unshift({kind:r.kind,lag:r.age,share,prior,value,error,signal})
-  if(m.history.length>5)m.history.pop()
+  logs.set(m,[{kind:r.kind,lag:r.age,share,prior,value,error,signal},...meals(m).slice(0,4)])
  }
- return {modes,moves,labels,delay,enable,hatch,scene,feel,predict,propose,cost,settle,commit,lost,meal,digest}
+ return {meals,modes,moves,labels,delay,enable,hatch,scene,feel,predict,propose,cost,settle,commit,lost,meal,digest}
 })()
 if(typeof module!=='undefined')module.exports=Personal

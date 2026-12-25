@@ -108,9 +108,9 @@ function run(seed,mode,duration=ticks,setup){
   if(!f||!M.ordinary(food))return original(p,c,a)
   const prior=a.mouthPrior,context=sensed(c,food.kind)
   const r=contact(f,food,p.t,context,prior)
-  const old=c.mouth.log[0]
+  const old=M.view(c.mouth).log[0]
   original(p,c,a)
-  const sample=c.mouth.log[0]
+  const sample=M.view(c.mouth).log[0]
   if(r){
    if(old===sample)f.skip++
    else{

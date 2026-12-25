@@ -54,7 +54,7 @@ const TwinView=(()=>{
   }
   const delta=r[0][odor].turn-r[1][odor].turn
   $('effect40').textContent='First copy minus neutral · '+(delta>0?'+':'')+delta.toFixed(4)+' turn units. Positive means right.'
-  $('audit40').textContent='Before erasure · '+result.episodes.join(' / ')+' replay entries in these three brains.'
+  $('audit40').textContent='Before erasure · '+result.episodes.join(' / ')+' dream neurons in these three brains.'
   const weights=r[0][odor].gate
   $('gate40').textContent=weights?'First copy · proximity '+pct(weights[0])+' · scent '+pct(weights[1])+' · episode '+pct(weights[2]):
    'Only surface cues are available in this readout. There is no surface nearby.'

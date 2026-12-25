@@ -90,7 +90,7 @@ const wait=(p,c,n)=>{for(let k=0;k<n;k++)D.tick(p,c)}
  p.food=[{x:c.x,y:c.y,z:c.z,kind:1}]
  c.body.hunger=.4
  assert.equal(P.decide(p,c).meal,0)
- c.palate.taste[1]=-.9
+ require('./flavor').train(c.palate.flavor,1,-.9,1)
  assert.equal(P.decide(p,c).meal,-1)
  c.body.hunger=.9
  assert.equal(P.decide(p,c).meal,0)
