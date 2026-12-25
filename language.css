@@ -1076,3 +1076,11 @@
 #jumps67 [aria-pressed=true],#jumps67 [aria-pressed=true]:hover{color:#093238;background:#c8f5dc}
 #optic67 .slider58{grid-template-columns:64px minmax(0,1fr) 38px}
 @media(max-width:500px){#jumps67{display:grid;grid-template-columns:1fr 1fr}}
+
+#water68{display:block;width:100%;max-width:710px;border-radius:16px;margin:15px auto}
+#settings68 label{display:flex;align-items:center;gap:7px}
+#settings68 select{max-width:52vw}
+#phases68{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#phases68 [aria-pressed=true],#phases68 [aria-pressed=true]:hover{color:#093238;background:#c8f5dc}
+#flume68 .slider58{grid-template-columns:63px minmax(0,1fr) 38px}
+@media(max-width:420px){#languageLab #phases68 button{padding:8px 10px;font-size:13px}}

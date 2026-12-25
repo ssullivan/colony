@@ -66,6 +66,8 @@ const OpticView=(()=>{
  }
  function describe(c){
   const m=c.hydro.eye
+  if(m.body&&m.samples>=4)return 'Kelp comparisons '+m.samples+' · Fin response '+m.response.toFixed(2)+
+   ' · Drift '+m.driftF.toFixed(2)+' · Forward thrust scale at half effort '+pct(2*Optic.command(m,.5))+'.'
   return m.samples?'Kelp comparisons '+m.samples+' · Forward thrust scale '+pct(Optic.gain(m))+'.':
    'No learned visual response yet.'
  }

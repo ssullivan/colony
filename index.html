@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Learning to Swim</title>
+<title>Colony · Body or Current?</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=67">
+<link rel="stylesheet" href="language.css?v=68">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>67 &nbsp; / &nbsp; Learning to Swim</small><h1>Can I trust<br><em>my fins?</em></h1><button class="listen21 opticLink">Try the swim →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>68 &nbsp; / &nbsp; Body or Current?</small><h1>Is it me<br><em>or the tide?</em></h1><button class="listen21 flumeLink">Test two fish →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 67</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 68</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="flume68">Body or current?</button>
 <button data-page="optic67">Learning to swim</button>
 <button data-page="return66">The taste of a place</button>
 <button data-page="water64">Moving water</button>
@@ -436,6 +437,31 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="flume68" hidden>
+<div class="controls58"><h3>Same view, different cause</h3><button id="setup68" class="primary">Set up a sea →</button></div>
+<p id="challenge68"></p>
+<div class="controls58" id="settings68">
+<label>Test <select id="factor68"><optgroup label="Fins versus current"><option value=".70">30% weaker</option><option value=".85">15% weaker</option><option value="1.15">15% stronger</option><option value="1.30">30% stronger</option></optgroup><optgroup label="Changes cancel"><option value=".80">Hidden weakness</option><option value="1.20">Hidden strength</option></optgroup></select></label>
+<label>Memory <select id="rule68"><option value="split">Body and current</option><option value="learn">Earlier learner</option><option value="swap">Swap skin signals</option><option value="freeze">Freeze learning</option></select></label>
+<label>Body <select id="fish68"></select></label>
+</div>
+<canvas id="water68" width="800" height="506" role="img" aria-label="Two swimmers with matching views of kelp in training, then their paths in still water"></canvas>
+<div class="slider58"><label for="time68">Stroke</label><input id="time68" type="range" min="1" max="252" value="240"><output id="frame68" for="time68"></output></div>
+<div id="phases68"><button value="96">Before</button><button value="240">Matched</button><button value="252">Still water</button></div>
+<p id="read68" aria-live="polite"></p>
+<div class="box58"><h3>What will they carry over?</h3>
+<p id="transfer68"></p>
+<p id="scores68"></p></div>
+<div class="controls58"><h3>In your basin</h3><button id="follow68">Inspect fish →</button></div>
+<p id="live68"></p>
+<p>In 12 open seas, 684 founding grazers survived with separate estimates and 681 with earlier learning. Their populations raised 206 and 222 offspring to age 180, respectively. Neither difference was conclusive.</p>
+<details><summary>How the experiment works</summary>
+<p>Each pair starts with the same body. After stroke 96, one fish’s fins change. In the hidden tests that fish also gets a current that cancels the change. In the other tests the current goes to the second swimmer. We adjust it every stroke so the two fish see the same kelp and move equally far. Both receive the same motor commands until stroke 240. The display shows the experimenter’s view of the water.</p>
+<p>Both fish then enter still water. The change to the fins persists. Each fish uses its own estimate to adjust a new thrust request. We measure travel over the last four strokes of this short test. The earlier learner uses visual progress to calibrate thrust. The new learner also uses water passing over its skin to separate drift from propulsion.</p>
+<p>Body is estimated forward travel per unit of thrust through water. Combined includes the effect of current in the earlier motor estimate. Drift is the estimated forward current per stroke. Positive numbers mean a push from behind.</p>
+<p>Swap exchanges the two skin streams during the change. Freeze preserves the response learned before it. The trial menu runs the first pair from each tested sea. All outcomes are simulated locally.</p>
+<button id="older68">Try the earlier lane →</button> <a href="https://github.com/ssullivan/colony/blob/main/BODY-OR-CURRENT.md">Study and limits ↗</a></details>
 </div>
 <div id="optic67" hidden>
 <div class="controls58"><h3>When a stroke falls short</h3><button id="setup67" class="primary">Set up a sea →</button></div>
@@ -2348,7 +2374,7 @@
 <label class="startOption">Anticipation <select id="warn40"></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
-<label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="learn" selected>Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
+<label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="split" selected>Separate body and current</option><option value="learn">Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
 <label class="startOption">Pleasure center <select id="pleasure63"><option value="full" selected>Sensation and learned preferences</option><option value="feel">Sensation alone</option><option value="off">Off</option></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
 <label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
@@ -2457,8 +2483,8 @@
 <script src="nest-ui.js?v=59"></script>
 <script src="shoal.js?v=56"></script>
 <script src="food-web.js?v=55.1"></script>
-<script src="optic.js?v=67"></script>
-<script src="hydro.js?v=67"></script>
+<script src="optic.js?v=68"></script>
+<script src="hydro.js?v=68"></script>
 <script src="hydro-ui.js?v=64"></script>
 <script src="pond.js?v=67"></script>
 <script src="passage.js?v=67"></script>
@@ -2528,8 +2554,10 @@
 <script src="web-ui.js?v=65"></script>
 <script src="return-data.js?v=66"></script>
 <script src="optic-lane.js?v=67"></script>
-<script src="optic-ui.js?v=67"></script>
+<script src="body-current.js?v=68"></script>
+<script src="body-current-ui.js?v=68"></script>
+<script src="optic-ui.js?v=68"></script>
 <script src="return-ui.js?v=66"></script>
-<script src="language-ui.js?v=67"></script>
-<script src="app.js?v=67"></script>
+<script src="language-ui.js?v=68"></script>
+<script src="app.js?v=68"></script>
 </html>

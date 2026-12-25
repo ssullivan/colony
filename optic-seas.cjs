@@ -2,8 +2,12 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const {start,check}=require('./expanse-check.cjs'),T=require('./passage')
 const O=require('./optic'),{paired}=require('./silver-report.cjs')
-const modes=['sense','learn']
-const seeds=Array.from({length:12},(_,i)=>'visual-sea-'+i)
+const args=process.argv.slice(2)
+const split=args[0]==='--split'
+if(split)args.shift()
+const file=split?'body-current-seas.json':'optic-seas.json'
+const modes=split?['learn','split']:['sense','learn']
+const seeds=Array.from({length:12},(_,i)=>(split?'drift-sea-':'visual-sea-')+i)
 function run(seed,mode){
  const w=O.enable(start('long',true,seed),mode)
  for(const p of w.basins)p.navigation.outcomes=true
@@ -37,12 +41,12 @@ function run(seed,mode){
  for(const key of ['effort','skinError','visualError'])stats[key]/=stats.strokes
  return stats
 }
-if(process.argv[2]==='--one'){
- const i=Number(process.argv[3])
+if(args[0]==='--one'){
+ const i=Number(args[1])
  console.log(JSON.stringify(run(seeds[Math.floor(i/2)],modes[i%2])))
 }else{
- const dir=process.argv[2]
- const data=dir?Array.from({length:24},(_,i)=>JSON.parse(fs.readFileSync(dir+'/'+i+'.json'))):require('./optic-seas.json')
+ const dir=args[0]
+ const data=dir?Array.from({length:24},(_,i)=>JSON.parse(fs.readFileSync(dir+'/'+i+'.json'))):require('./'+file)
  assert.equal(data.length,24)
  for(const [i,r] of data.entries()){
   assert.equal(r.seed,seeds[Math.floor(i/2)])
@@ -56,5 +60,5 @@ if(process.argv[2]==='--one'){
   const rows=modes.map(m=>data.filter(r=>r.mode===m).map(r=>r[key]))
   console.log(key,rows.map(xs=>xs.reduce((a,b)=>a+b,0)),paired(rows[1],rows[0]))
  }
- if(dir)fs.writeFileSync('optic-seas.json',JSON.stringify(data)+'\n')
+ if(dir)fs.writeFileSync(file,JSON.stringify(data)+'\n')
 }

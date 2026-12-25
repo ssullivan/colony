@@ -36,9 +36,9 @@ python python/check_exam.py /home/ssullivan/fish-exam/python
 
 The first test compares independent rollouts with the JavaScript engine and checks gradients and a parameter update. The second substitutes the adapter in memory for a short teacher and student test. It leaves the exam source and saved models alone. The compatibility run used CPU. GPU behavior remains unverified.
 
-## Optional visual calibration · v67
+## Optional visual calibration · v67 and v68
 
-Use `from colony_physics import optic` for the same forward thrust adaptation as the browser. Keep a separate eye per fish. Start with `eye = optic.initial(state.x)`. For each stroke, take the pre-movement landmark view, apply the correction to the request, move, then update with the command actually sent to the body.
+Use `from colony_physics import optic` for the same forward thrust adaptation as the browser. Keep a separate eye per fish. Start with `eye = optic.initial(state.x, split=True)` for the v68 Combined learner. Omitting `split` preserves the v67 visual learner. For each stroke, take the pre-movement landmark view, apply the correction to the request, move, then update with the command actually sent to the body.
 
 ```python
 from colony_physics import optic
@@ -55,4 +55,6 @@ The caller supplies **visible landmarks** in a [batch, N, 3] floating point tens
 
 Skip the motor correction during escape, breathing emergencies and sleep. Pass the actual thrust to `advance`. Use its `learn=False` for frozen feedback or `reset=True` during sleep and obstacle contacts. Both accept per-fish masks. The estimates are updated without autograd. The thrust command still passes gradients through unsaturated movements. The existing maze adapter keeps its original input and action contract. Using visual calibration in that maze requires the caller to supply landmark observations.
 
-Run `python python/check_optic.py` from Colony's root. This compares the browser and PyTorch motor command, estimated travel, number of lessons and learned rates over 192 steps on eight synthetic sensory streams. It includes missing views, collisions, turns, reverse strokes, ambiguous matches and frozen updates.
+For v68, the motor estimate uses water moving over the body. Landmark displacement relative to that estimate gives local drift. Read `optic.predict(eye, thrust)` as steady forward travel only where `eye.samples >= 4`. On a change of basin use `eye = optic.cross(eye, crossed)` with a boolean mask of shape [batch]. This clears local drift and drops the in-progress comparison on those rows while retaining the motor calibration. For a newborn reset the whole eye. Neither the maze adapter nor the motion equations need to change to use the new calibration.
+
+Run `python python/check_optic.py` from Colony's root. This compares the browser and PyTorch motor command, estimated travel, number of lessons and learned rates over 192 steps on eight synthetic sensory streams for both modes, including a partial basin crossing. It includes missing views, collisions, turns, reverse strokes, ambiguous matches and frozen updates.

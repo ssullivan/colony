@@ -5,17 +5,19 @@ const Optic=(()=>{
  const span=12
  const clip=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
  const round=x=>Math.round(128*x)/128
- function hatch(){
-  return {window:null,reference:0,response:0,samples:0,missed:0,
+ function hatch(mode){
+  const m={window:null,reference:0,response:0,samples:0,missed:0,
    driftF:0,driftS:0,forward:0,side:0,down:0,last:null}
+  if(mode==='split')m.body={effort:0}
+  return m
  }
  function enable(w,mode='learn'){
-  if(!['learn','sense'].includes(mode))throw Error('Unknown visual response')
+  if(!['learn','sense','split'].includes(mode))throw Error('Unknown visual response')
   for(const p of w.basins){
    if(!p.hydro||!p.navigation)throw Error('Visual calibration needs moving water and place memory')
    if(p.hydro.optic)continue
    p.hydro.optic=mode
-   for(const c of p.cells)c.hydro.eye=hatch()
+   for(const c of p.cells)c.hydro.eye=hatch(mode)
   }
   return w
  }
@@ -26,11 +28,21 @@ const Optic=(()=>{
  function gain(m){
   return m.samples<4?1:clip(m.reference/Math.max(.5,m.response),.72,1.45)
  }
+ // Local flow adds velocity, whereas a change in propulsion scales it.
+ // The response travels with the animal. Drift rotates on a turn and
+ // expires when a new basin replaces the surrounding water.
+ function predict(m,effort){
+  if(m.samples<4)return null
+  return m.response*effort+(m.body?m.driftF:0)
+ }
  function command(m,thrust){
-  return thrust>0?Math.min(1,thrust*gain(m)):thrust
+  if(thrust<=0)return thrust
+  if(!m.body||m.samples<4)return Math.min(1,thrust*gain(m))
+  const need=(m.reference*thrust-m.driftF)/Math.max(.5,m.response)
+  return clip(need,.72*thrust,Math.min(1,1.45*thrust))
  }
  function plan(p,c,a){
-  if(!p.memory||p.hydro.optic!=='learn'||a.rest||a.evade||a.surfacing||a.withdraw||
+  if(!p.memory||p.hydro.optic==='sense'||a.rest||a.evade||a.surfacing||a.withdraw||
      a.integration?.next.asleep||a.integration?.sky.hazard||a.hurt?.severity>.4||c.body.breath>.55)return
   a.requested=a.thrust
   a.thrust=command(c.hydro.eye,a.thrust)
@@ -60,7 +72,10 @@ const Optic=(()=>{
   m.driftS+=.35*(clip(ds,-1,1)-m.driftS)
   const power=w.driveF**2+w.driveS**2
   if(!learn||power<16||w.reverse||w.strain)return
-  const measured=clip((seen.f*w.driveF+seen.s*w.driveS)/power,.45,6)
+  // Compare the two views to estimate current. In split mode only
+  // water-relative displacement can update the persistent motor model.
+  const travel=m.body?w:seen
+  const measured=clip((travel.f*w.driveF+travel.s*w.driveS)/power,.45,6)
   // A slow reference and a fast prediction adapt from different spans
   // of this individual's own experience. There is no ideal speed label.
   m.samples++
@@ -90,31 +105,34 @@ const Optic=(()=>{
    m.window={n:0,anchors:view.slice(0,3).map(({kind,front,side})=>({kind,front,side})),
     f:0,s:0,driveF:0,driveS:0,reverse:false,strain:false}
   }
+  // Match the lag of the skin receptors with a filtered efference copy.
+  if(m.body)m.body.effort+=.28*(thrust-m.body.effort)
   const w=m.window
   if(w){
    for(const a of w.anchors)rotate(a,u,v)
    const f=w.f,d=w.driveF
    w.f=f*u+w.s*v+front;w.s=w.s*u-f*v+side
-   w.driveF=d*u+w.driveS*v+thrust*cp;w.driveS=w.driveS*u-d*v
+   w.driveF=d*u+w.driveS*v+(m.body?.effort??thrust)*cp;w.driveS=w.driveS*u-d*v
    if(thrust<0)w.reverse=true
    if(!learn)w.strain=true
    w.n++
   }
   const f=m.driftF
-  m.driftF=.982*(u*f+v*m.driftS);m.driftS=.982*(u*m.driftS-v*f)
+  const retain=m.body ? .996:.982
+  m.driftF=retain*(u*f+v*m.driftS);m.driftS=retain*(u*m.driftS-v*f)
   m.forward=round(front+m.driftF);m.side=round(side+m.driftS)
   m.down=round(axial*sp+down*cp)
  }
  function stroke(p,c,a,hit){
   const h=c.hydro
-  if(!p.memory)h.eye=hatch()
+  if(!p.memory)h.eye=hatch(p.hydro.optic)
   const m=h.eye
   const view=p.memory&&p.navigation.mode==='landmarks'&&!hit&&!a.rest?a.view:null
   advance(m,view,h.flow,c.pitch,c.roll||0,c.yawRate,a.thrust,
-   p.hydro.optic==='learn'&&p.reinforce&&!p.frozen&&!a.evade&&!a.surfacing&&!a.withdraw)
+   p.hydro.optic!=='sense'&&p.reinforce&&!p.frozen&&!a.evade&&!a.surfacing&&!a.withdraw)
   const u=Math.cos(c.a),v=Math.sin(c.a)
   a.motionCue={dx:m.forward*u-m.side*v,dy:m.forward*v+m.side*u,dz:m.down,yaw:round(c.yawRate)}
  }
- return {span,hatch,enable,cross,gain,command,plan,match,advance,stroke}
+ return {span,hatch,enable,cross,gain,predict,command,plan,match,advance,stroke}
 })()
 if(typeof module!=='undefined')module.exports=Optic

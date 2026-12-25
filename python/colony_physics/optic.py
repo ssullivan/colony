@@ -1,4 +1,4 @@
-"""Optional visual motor calibration for the v67 Combined swimmer."""
+"""Optional visual motor calibration for the v67 and v68 Combined swimmers."""
 from typing import NamedTuple
 
 import torch
@@ -15,21 +15,40 @@ class Eye(NamedTuple):
     samples: torch.Tensor
     reference: torch.Tensor
     response: torch.Tensor
+    effort: torch.Tensor | None
 
 
-def initial(like):
+def initial(like, *, split=False):
     """like is a floating [batch] tensor, e.g. state.x."""
     n = like.shape[0]
     zero = torch.zeros_like(like)
     vec = like.new_zeros((n, 2))
     return Eye(like.new_full((n, 3, 3), -1.), zero, vec, vec, zero.bool(),
-               vec, like.new_zeros((n, 3)), zero, zero, zero)
+               vec, like.new_zeros((n, 3)), zero, zero, zero, zero if split else None)
+
+
+def cross(eye, mask):
+    """On migration remove local visual evidence and drift for selected fish."""
+    mask = torch.as_tensor(mask, device=eye.ticks.device, dtype=torch.bool)
+    return eye._replace(ticks=eye.ticks.masked_fill(mask, 0.),
+                        drift=eye.drift.masked_fill(mask[..., None], 0.))
+
+
+def predict(eye, thrust):
+    """Expected steady forward progress. Only valid where samples >= 4."""
+    return eye.response * thrust + (eye.drift[:, 0] if eye.effort is not None else 0.)
+
 
 
 def command(eye, thrust):
     """Leave reverse, rest and the first four comparisons unchanged."""
-    gain = (eye.reference / eye.response.clamp_min(.5)).clamp(.72, 1.45)
-    return torch.where((eye.samples >= 4) & (thrust > 0), (thrust * gain).clamp_max(1.), thrust)
+    if eye.effort is None:
+        gain = (eye.reference / eye.response.clamp_min(.5)).clamp(.72, 1.45)
+        corrected = (thrust * gain).clamp_max(1.)
+    else:
+        need = (eye.reference * thrust - eye.drift[:, 0]) / eye.response.clamp_min(.5)
+        corrected = torch.maximum(.72 * thrust, torch.minimum(1.45 * thrust, need)).clamp_max(1.)
+    return torch.where((eye.samples >= 4) & (thrust > 0), corrected, thrust)
 
 
 def _round(x):
@@ -74,11 +93,13 @@ def advance(eye, view, state, thrust, *, learn=True, reset=False):
     end = eye.ticks == 12
     found = end & ~reset & ok.any(1)
     update = ((seen-eye.delta)/12).clamp(-1, 1)
-    drift = eye.drift + .35*found[:, None]*(update-eye.drift)
-    drift = .982*rotate(drift)
+    drift = eye.drift + .35*(update-eye.drift)*found[:, None]
+    split = eye.effort is not None
+    drift = (.996 if split else .982)*rotate(drift)
     power = eye.drive.square().sum(-1)
     adapt = found & learn & ~eye.skip & (power >= 16)
-    measured = ((eye.drive*seen).sum(-1)/power.clamp_min(1)).clamp(.45, 6)
+    displacement = eye.delta if split else seen
+    measured = ((eye.drive*displacement).sum(-1)/power.clamp_min(1)).clamp(.45, 6)
     samples = eye.samples+adapt
     rate = 1/samples.clamp_min(1)
     response = eye.response + adapt*(measured-eye.response)*torch.where(samples <= 4, rate, .31)
@@ -88,8 +109,9 @@ def advance(eye, view, state, thrust, *, learn=True, reset=False):
     anchors = torch.where(fresh[:, None, None], view[:, :3], eye.anchors)
     anchors = torch.cat((anchors[..., :1], rotate(anchors[..., 1:])), -1)
     ticks = torch.where(active, torch.where(fresh, 1., eye.ticks+1), 0.)
-    drive = rotate(eye.drive)*(~fresh[:, None]) + torch.stack((thrust*cp, torch.zeros_like(thrust)), -1)
+    effort = eye.effort+.28*(thrust-eye.effort) if split else thrust
+    drive = rotate(eye.drive)*(~fresh[:, None]) + torch.stack((effort*cp, torch.zeros_like(thrust)), -1)
     delta = rotate(eye.delta)*(~fresh[:, None])+water
     skip = (eye.skip & ~fresh) | (thrust < 0) | ~learn
     motion = _round(torch.cat((water+drift, (3*f*sp+downward*cp)[:, None]), -1))
-    return Eye(anchors, ticks, delta, drive, skip, drift, motion, samples, reference, response)
+    return Eye(anchors, ticks, delta, drive, skip, drift, motion, samples, reference, response, effort if split else None)

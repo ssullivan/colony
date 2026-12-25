@@ -1,4 +1,4 @@
-# Colony · Learning to Swim
+# Colony · Body or Current?
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Body or Current? · v68
+
+[Try the matched swim](https://ssullivan.github.io/colony/#body-current). A weaker swimmer in still water and a healthy swimmer fighting a current can see exactly the same kelp go by. Move both to calm water. Which one should push harder?
+
+New Combined seas keep separate estimates of propulsion and drift. In 384 matched pairs, separating the two cut average travel error after transfer from 11.45% to 6.47%. It helped most when the current had fooled the earlier learner. In 12 paired open seas, neither survival nor reproduction improved conclusively. [Study, controls and limits](BODY-OR-CURRENT.md) · [PyTorch adapter](python/)
+
+[Can a fish remember safety?](BODY-OR-CURRENT.md#can-a-fish-remember-safety) A separate diagnostic checks what an anemone memory records and whether the next turn uses it.
 
 ## Learning to Swim · v67
 

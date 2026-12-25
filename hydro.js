@@ -15,7 +15,7 @@ const Hydro=(()=>{
   const old=parent?.hydro
   const wires=Array.from({length:24},(_,j)=>clamp((old?.wires[j]??0)+(old ? .07 : .32)*(draw()-draw()),-1,1))
   c.hydro={trim:c.z,flow:[0,0,0],wires}
-  if(p?.hydro?.optic)c.hydro.eye=optic.hatch()
+  if(p?.hydro?.optic)c.hydro.eye=optic.hatch(p.hydro.optic)
   if(p?.hydro?.senses){
    const gains=Array.from({length:24},(_,i)=>clamp((old?.skin?.gains[i]??0)+(old ? .08 : .43)*(draw()-draw()),-1,1))
    c.hydro.skin={gains,...receptors(null,C.temperature(c,p),C.light(p,c))}
@@ -87,8 +87,8 @@ const Hydro=(()=>{
   // Slowly regulated gas volume. Below trim the bladder compresses.
   return .36*(.5-trait)+.10*clamp(1-(10+trim)/(10+depth),-1,1)
  }
- function move(p,c,a,speed){
-  const b=c.body,m=c.hydro,flow=water(p,c),temp=C.temperature(c,p)
+ function move(p,c,a,speed,flow=water(p,c)){
+  const b=c.body,m=c.hydro,temp=C.temperature(c,p)
   const effort=a.dive*(.55+1.35*c.diving[3])
   const load=c.nest?.load
   const ballast=load==null ? 0 : p.nests.objects[load].stone ? .07 : .035
