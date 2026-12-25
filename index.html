@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Outer Sea</title>
+<title>Colony · The Taste of a Place</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=64">
+<link rel="stylesheet" href="language.css?v=66">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>65 &nbsp; / &nbsp; The Outer Sea</small><h1>How far<br><em>will they swim?</em></h1><button class="listen21 tideLink">Explore the sea →</button> <button class="listen21 waterLink">Dive deeper →</button></div>
+<div id="question"><small>66 &nbsp; / &nbsp; The Taste of a Place</small><h1>Which way<br><em>back?</em></h1><button class="listen21 return66Link">Swap memories →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 65</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 66</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="return66">The taste of a place</button>
 <button data-page="water64">Moving water</button>
 <button data-page="joy63">Pleasure</button>
 <button data-page="tempo62">The price of time</button>
@@ -435,6 +436,26 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="return66" hidden>
+<div class="controls58"><h3>Two meals, one choice</h3><button id="setup66" class="primary">Set up a sea →</button></div>
+<p>One amber meal brought relief. The other made the swimmer sick. Both sites are empty now. Swap just what it learned about the two places and follow the same fish again.</p>
+<div class="controls58">
+<label>Swimmer <select id="subject66"></select></label>
+<label>Good meal <select id="side66"><option value="0">Left</option><option value="1">Right</option></select></label>
+</div>
+<canvas id="paths66" width="780" height="528" role="img" aria-label="Recorded routes toward two empty meal sites seen from above"></canvas>
+<div id="controls66" role="group" aria-label="Place values"><button value="learned" aria-pressed="true">Keep</button><button value="erased" aria-pressed="false">Erase</button><button value="swapped" aria-pressed="false">Swap</button></div>
+<div class="slider58"><label for="tick66">Stroke</label><input id="tick66" type="range" min="0" max="52" value="52"><output id="time66" for="tick66"></output></div>
+<p id="choice66" aria-live="polite"></p>
+<div class="box58"><h3>Across 288 starts</h3><div id="results66"></div>
+<p>Each bar counts arrivals at the site of the good meal. Each fish tried both arrangements. The replay shows the first fish from each of 12 seeds. Each swim stops at the first arrival or after 52 strokes.</p></div>
+<p>In 12 matched seas, learned values changed 22% of eligible route suggestions. After 900 ticks, 720 founding grazers survived with learning and 723 with the original rule. Survival and reproduction showed no clear benefit.</p>
+<div class="controls58"><h3>In your basin</h3><button id="inspect66">See place memories →</button></div>
+<p id="live66"></p>
+<details><summary>What reached the brain?</summary>
+<p>The fish stores a position relative to its own body when it swallows. Digestion comes later. Its taste memory assigns the feeling to recent bites by their timing. Each remembered place learns from the share its bite receives, even across a migration.</p>
+<p>For this test, a fresh copy starts hungry with two equally distant memories. Only the two learned values move from the trained donor. The dotted lines are the other copies. The circles mark empty sites for the observer. Arrival requires getting within 16 units in 3D. A place can suggest a route when there is no visible target.</p>
+<a href="https://github.com/ssullivan/colony/blob/main/RETURN.md">Methods and free-swimming trials ↗</a></details></div>
 <div id="water64" hidden>
 <div class="controls58"><h3>What can it see down here?</h3><button id="spawn64" class="primary">Set up a sea →</button></div>
 <p>Move the same swimmer through the water column. The pale circle marks its sight range. You can see all five food particles. The fish can only see the ones inside the circle.</p>
@@ -2013,7 +2034,7 @@
 <div class="row"><button id="preview24">Swim 160 ticks in a copy →</button><button id="back24">Back to snapshot</button></div>
 </div>
 <details><summary>How do they navigate?</summary>
-<p>After a good meal or a return to easier breathing, a swimmer remembers the pressure and the position of nearby kelp relative to its body. It can remember six places. Newborns start with none.</p>
+<p>After swallowing food or finding easier breathing, a swimmer remembers the pressure and the position of nearby kelp relative to its body. It can remember six places. Newborns start with none.</p>
 <p>Turns and motion through the water update each estimate. Currents can carry a swimmer off course. A familiar canopy lets it correct the estimate, but similar beds can be confused. Greater uncertainty makes it rely more on the landmark.</p>
 <p>With no target in sight, hunger or hard breathing can bring a memory to mind. The estimated direction enters the same sensory pathway used for food. Urgent escape and breathing reflexes can still take over. The chart shows estimates in the swimmer’s frame. Only the headless study records actual past positions.</p>
 </details><div id="results24">
@@ -2302,6 +2323,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
+<label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption">Pleasure center <select id="pleasure63"><option value="full" selected>Sensation and learned preferences</option><option value="feel">Sensation alone</option><option value="off">Off</option></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
@@ -2331,7 +2353,7 @@
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
 <script src="kelp.js?v=54"></script>
-<script src="places.js?v=37"></script>
+<script src="places.js?v=66"></script>
 <script src="regions.js?v=54"></script>
 <script src="grounds.js?v=40"></script>
 <script src="sea.js?v=54"></script>
@@ -2363,7 +2385,7 @@
 <script src="personal.js?v=41"></script>
 <script src="pleasure.js?v=63"></script>
 <script src="pleasure-ui.js?v=63"></script>
-<script src="digestion.js?v=64"></script>
+<script src="digestion.js?v=66"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
@@ -2442,7 +2464,7 @@
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=65"></script>
 <script src="deck.js?v=64"></script>
-<script src="places-ui.js?v=31"></script>
+<script src="places-ui.js?v=66"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
 <script src="foresight-ui.js?v=33"></script>
@@ -2479,6 +2501,8 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=65"></script>
-<script src="language-ui.js?v=65"></script>
-<script src="app.js?v=65"></script>
+<script src="return-data.js?v=66"></script>
+<script src="return-ui.js?v=66"></script>
+<script src="language-ui.js?v=66"></script>
+<script src="app.js?v=66"></script>
 </html>

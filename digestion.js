@@ -204,7 +204,11 @@ const Digestion=(()=>{
    return
   }
   const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
-  const credit=feel(m,signal,rule,p.relearning,p.fly?(r,share)=>{
+  const places=p.navigation?.outcomes&&p.routes&&c.places?
+   (typeof module==='undefined'?Places:require('./places')):null
+  const credit=feel(m,signal,rule,p.relearning,p.fly||places?(r,share)=>{
+   if(places)places.digest(c.places,r,share,signal)
+   if(!p.fly)return
    if(p.personal)personalModel.digest(c,r,share,signal)
    fanout.learn(p,c,r,share,signal)
    if(p.tasting)tasting.learn(p,c,r,share,signal)

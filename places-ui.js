@@ -2,8 +2,9 @@
 
 const PlacesView=(()=>{
  const $=id=>document.getElementById(id)
- const label=r=>r.kind==='meal'?'Meal':'Easier breathing'
- const tone=r=>r.kind==='meal'?'#ffc776':'#78eddf'
+ const label=r=>r.kind!=='meal'?'Easier breathing':!r.credit?'Meal':
+  'Meal · '+(r.outcome>0?'+':'')+r.outcome.toFixed(2)
+ const tone=r=>r.outcome<0?'#ff9586':r.kind==='meal'?'#ffc776':'#78eddf'
  const colors=['#b3ea75','#ffbc63','#78f7eb']
  let pond,animal,action,index=0,job=0
  function plot(){
@@ -107,7 +108,7 @@ const PlacesView=(()=>{
  }
  function populate(){
   const el=$('animal24')
-  const rank=c=>c.places.records.length+10*c.places.records.filter(r=>r.anchors.length).length
+  const rank=c=>100*c.places.records.filter(r=>r.credit).length+c.places.records.length+10*c.places.records.filter(r=>r.anchors.length).length
   const candidates=pond.cells.slice().sort((a,b)=>rank(b)-rank(a))
   el.replaceChildren()
   let example

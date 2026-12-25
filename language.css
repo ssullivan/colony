@@ -1057,3 +1057,14 @@
 #water64 b{text-align:right;font-variant-numeric:tabular-nums}
 #water64 :is(#profile64,#drift64)>div>div{background:#264b57;border-radius:6px;overflow:hidden}
 #water64 i{display:block;height:10px;border-radius:6px}
+
+#paths66{display:block;width:100%;max-width:640px;border-radius:18px;margin:15px auto}
+#controls66{display:flex;gap:7px;justify-content:center}
+#controls66 [aria-pressed=true],#controls66 [aria-pressed=true]:hover{background:#c8f5dc;color:#093238}
+#return66 .slider58{grid-template-columns:72px minmax(0,1fr) 36px}
+#return66 .controls58 label{display:flex;align-items:center;gap:6px}
+#return66 .controls58 select{max-width:48vw}
+#results66>div{display:grid;align-items:center;grid-template-columns:48px 1fr 78px;gap:7px;margin:8px 0;font-size:14px}
+#results66>div>div{border-radius:6px;background:#254c55;overflow:hidden}
+#results66 i{display:block;height:10px;background:#97f3cb}
+#results66 b{text-align:right;font-variant-numeric:tabular-nums}

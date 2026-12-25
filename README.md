@@ -1,4 +1,4 @@
-# Colony · The Outer Sea
+# Colony · The Taste of a Place
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,14 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Taste of a Place · v66
+
+[Swap two place memories](https://ssullivan.github.io/colony/#homecoming). A fish remembers where it swallowed a meal before it knows how it will feel. New Combined swimmers can revise the value of that site when their stomach responds, even if they have since left the basin. Choose **Remember presence only** under **Meal sites** for the original rule.
+
+In 288 controlled starts with two known positions and no visible targets, copies reached the helpful site first 287 times with learned values, 143 times after erasure and zero times after exchanging the two values. Across 12 matched free-swimming seas, this changed route suggestions without a clear gain in survival or offspring. [Read the methods and free-swimming results](RETURN.md).
+
+[Zebrafish brain maps](ZEBRAFISH.md) · What researchers have traced in a real fish, what they have recorded, and how to test motor adaptation in Colony.
 
 ## The Outer Sea · v65
 

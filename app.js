@@ -72,6 +72,7 @@ function configureColumn(mode,fresh=false){
    if(garden)Orchards.enable(strait,wide||mode==='v36'?'return':mode.slice(0,-2))
    if(mode==='combined'){
     if(fresh){
+     if($('sites66').value==='learn')for(const b of strait.basins)b.navigation.outcomes=true
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
@@ -586,6 +587,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
+ $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('size65').value=strait?.basins.length===3?'3':'5'
  $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')

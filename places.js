@@ -49,7 +49,8 @@ const Places=(()=>{
    const distance=Math.hypot(position.front,position.side,vertical)
    if(distance<18||distance>310)continue
    const confidence=(1-age/(life+200))/(1+(position.fixed?6:r.uncertainty)/55)
-   const value=need*confidence*r.quality/(1+distance/180)
+   const outcome=meal&&p.navigation.outcomes?r.outcome??0:0
+   const value=need*confidence*r.quality*(1+outcome)/(1+distance/180)
    if(value>.034&&(!best||value>best.value))
     best={...position,kind:r.kind,at:r.at,distance,vertical,confidence,value}
   }
@@ -69,10 +70,36 @@ const Places=(()=>{
  }
  function remember(m,at,kind,pressure,view,quality){
   const i=m.records.findIndex(r=>r.kind===kind&&Math.hypot(r.front,r.side,150*(pressure-r.pressure))<34)
-  if(i>=0)m.records.splice(i,1)
+  const previous=i>=0?m.records.splice(i,1)[0]:null
   m.records.unshift({kind,at,pressure,quality,front:0,side:0,uncertainty:0,
    anchors:view.slice(0,2).map(v=>({...v}))})
   if(m.records.length>limit)m.records.pop()
+  return previous
+ }
+ // Each new trace gets a private association to a place, independent
+ // of the current basin. Repeated meals share a local estimate.
+ function meal(c,at,pressure,view,quality){
+  const m=c.places,prior=remember(m,at,'meal',pressure,view,quality)
+  const place=m.records[0]
+  place.link=prior?.link??at
+  place.outcome=prior?.outcome??0
+  place.credit=prior?.credit??0
+  const trace=c.palate.traces.at(-1)
+  if(trace?.age===0)trace.place=place.link
+ }
+ // The palate assigns credit by remembered timing. Never consult the
+ // physical packet, the animal's position or a food source identifier.
+ function digest(m,trace,share,signal){
+  if(trace.place==null||!(share>0))return
+  const match=r=>r.link===trace.place&&r.kind==='meal'
+  let record=m.records.find(match)
+  if(!record&&m.offshore)for(const bank of Object.values(m.offshore)){
+   record=bank.find(match)
+   if(record)break
+  }
+  if(!record)return
+  record.outcome+=.75*share*(signal-record.outcome)
+  record.credit+=share
  }
  // Apply a coarse vestibular turn, and displacement through the water
  // measured from the body. Currents relative to the seabed are unobserved.
@@ -125,7 +152,8 @@ const Places=(()=>{
     m.relief=false;sys.stored++
    }
    if(a.intake>=16){
-    remember(m,p.t,'meal',a.pressure,a.view,clamp(a.intake/32))
+    if(sys.outcomes&&a.swallowed)meal(c,p.t,a.pressure,a.view,clamp(a.intake/32))
+    else remember(m,p.t,'meal',a.pressure,a.view,clamp(a.intake/32))
     sys.stored++
    }
   }
@@ -145,6 +173,6 @@ const Places=(()=>{
   }
   m.travel+=Math.hypot(b.vx,b.vy)
  }
- return {limit,life,enable,hatch,locate,recall,guide,remember,integrate,update}
+ return {limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,update}
 })()
 if(typeof module!=='undefined')module.exports=Places

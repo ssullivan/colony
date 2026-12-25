@@ -1,8 +1,8 @@
 'use strict'
 const assert=require('node:assert/strict')
 const P=require('./pond'),T=require('./passage'),F=require('./food-web'),N=require('./nursery')
-function start(mode='long',hunters=true){
- const a=P.pond('beyond',true,'deep','column',true,true,null,22)
+function start(mode='long',hunters=true,seed='beyond'){
+ const a=P.pond(seed,true,'deep','column',true,true,null,22)
  if(hunters)P.setPredation(a,true)
  for(const name of ['language','integrated','social','sea','body','expectations','places'])require('./'+name).enable(a)
  const w=T.extend(T.expand(T.connect(a,true,22),22))
@@ -25,6 +25,8 @@ function check(w){
  }
  return cells
 }
+module.exports={start,check}
+if(require.main===module){
 for(const [mode,hunters,total,pred] of [['small',true,63,9],['haven',false,63,0],['long',true,108,15]]){
  const cells=check(start(mode,hunters))
  assert.equal(cells.length,total)
@@ -60,3 +62,4 @@ for(let i=0;i<450;i++){
  if(i%20===0)check(live)
 }
 console.log({alive:check(live).length,traffic:live.traffic,births:live.basins.map(b=>b.births),errors:live.basins.map(b=>F.audit(b).error)})
+}
