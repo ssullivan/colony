@@ -1103,3 +1103,10 @@
 #living70 .slider58{grid-template-columns:auto minmax(0,1fr) 34px}
 #languageLab #report70{color:#ffdb99}
 #living70 select{margin-block:3px}
+#flank71{display:block;width:100%;border-radius:18px;margin:12px 0}
+#land71 .controls58 label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#land71 .slider58{grid-template-columns:auto minmax(0,1fr) 21px}
+#frame71{min-width:64px;flex:1;accent-color:#99efc7}
+#stroke71{min-width:54px;font-variant-numeric:tabular-nums}
+#languageLab #result71{color:#ffdfad}
+#languageLab #land71 h3{margin:10px 0}

@@ -123,8 +123,15 @@ const Hydro=(()=>{
    const dx=x+v.x-c.x,dy=y+v.y-c.y,dz=z+v.z-c.z
    const u=dx-lakeWidth*Math.round(dx/lakeWidth),w=dy-720*Math.round(dy/720)
    const push=Math.hypot(u,w,dz)
-   if(push>.0001)touch.press(c,u,w,dz,.32+.55*push)
+   if(push>.0001){
+    // A radial correction on a sloping ellipsoid is not its normal.
+    // The lost velocity points into the face that exerted the impulse.
+    const x=v.x-b.vx,y=v.y-b.vy,z=v.z-c.vz,impact=Math.hypot(x,y,z)
+    if(p.ledges.relief&&impact>.0001)touch.press(c,x,y,z,.32+.55*impact)
+    else touch.press(c,u,w,dz,.32+.55*push)
+   }
   }
+  if(p.film)(typeof module==='undefined'?Grazing:require('./grazing')).commit(p,c,a,v,hit)
   H.ledges.commit(p,c,a,hit)
   C.metabolism(p,c,a,effort,temp)
   // Low-pass, saturating mechanoreceptors measured over this stroke.

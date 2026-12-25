@@ -40,6 +40,7 @@ const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'
 const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
 const grounds=typeof module==='undefined'?(typeof Grounds==='undefined'?null:Grounds):require('./grounds')
 const warningSense=typeof module==='undefined'?(typeof Warning==='undefined'?null:Warning):require('./warning')
+const grazer=typeof module==='undefined'?(typeof Grazing==='undefined'?null:Grazing):require('./grazing')
 const pursuit=typeof module==='undefined'?(typeof Pursuit==='undefined'?null:Pursuit):require('./pursuit')
 const orchards=typeof module==='undefined'?(typeof Orchards==='undefined'?null:Orchards):require('./orchards')
 const imagination=typeof module==='undefined'?(typeof Imagination==='undefined'?null:Imagination):require('./imagination')
@@ -435,7 +436,8 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(action.pursuit)action.nectar=nectar
  else if(p.orchard)orchards.plan(p,c,action,nectar)
  if(p.anemones)polyps.plan(p,c,action)
- if(action.route?.via)places.follow(c,action)
+ if(p.film)grazer.plan(p,c,action)
+ if(!action.grazing&&action.route?.via)places.follow(c,action)
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
@@ -708,6 +710,7 @@ function step(p){
   if(p.curiosity)curiosityModel.hatch(p,child,c)
   if(p.personal)personalModel.hatch(child,p.personal.style)
   if(p.pursuit)pursuit.hatch(child)
+  if(p.film)grazer.hatch(child)
   if(p.nests)child.nest=nesting.mind()
   child.parent=c.id
   child.root=c.root

@@ -969,6 +969,17 @@ function makeAquarium(canvas){
     }
     batch(wallBuffer,wallSize,0)
    }
+   if(pool.film&&pool.film.mode!=='off')for(const o of pool.film.beds){
+    if(!Grazing.ripe(pool,o))continue
+    const [x,y,z,a,b,h]=pool.ledges.relief.forms[o.face]
+    const nx=(o.x-x)/a,ny=(o.y-y)/b,nz=(o.z-z)/h
+    for(let j=-2;j<=2;j++){
+     const bx=o.x+ny*j*2.3,by=o.y-nx*j*2.3
+     const k=6+1.5*Math.sin(time+j+o.x),tip=[bx+nx*k,by+ny*k,3*o.z+nz*k*2]
+     tri(moving,[bx-ny*2,by+nx*2,3*o.z-3],[bx+ny*2,by-nx*2,3*o.z+3],tip,[.52,.91,.25],.87)
+     vertex(pts,tip,[.82,1,.38],2.6)
+    }
+   }
    fronds(pool,(bed,curve,angle,j)=>{
     const color=Kelp.colors[bed.kind]
     let root=curve(0)
@@ -1129,6 +1140,13 @@ function simpleAquarium(canvas){
      g.lineWidth=.55;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.closePath();g.fill();g.stroke()
     }
     g.restore()
+   }
+   if(pool.film&&pool.film.mode!=='off')for(const o of pool.film.beds){
+    if(!Grazing.ripe(pool,o))continue
+    const [x,y,z,a,b,h]=pool.ledges.relief.forms[o.face]
+    const nx=(o.x-x)/a,ny=(o.y-y)/b,nz=(o.z-z)/h
+    if(nx*pose.near[0]+ny*pose.near[1]+nz*pose.near[2]<0)continue
+    for(let j=-2;j<=2;j++)dot({x:o.x+nx*4+ny*j*2,y:o.y+ny*4-nx*j*2,z:o.z+nz*3+Math.sin(j)},1.5,'#d9fb77')
    }
    fronds(pool,(bed,curve,angle)=>{
     const project=([x,y,z])=>pose.project({x,y,z:z/3})

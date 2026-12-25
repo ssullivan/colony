@@ -1,0 +1,297 @@
+{
+ "calibration": [
+  {
+   "drive": 0.28,
+   "ticks": 14555,
+   "bites": 237
+  },
+  {
+   "drive": 0.27,
+   "ticks": 16562,
+   "bites": 326
+  },
+  {
+   "drive": 0.24,
+   "ticks": 19477,
+   "bites": 364
+  }
+ ],
+ "rows": [
+  {
+   "seed": "reef-school-0",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 11,
+     "tuned": 9,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 29,
+     "tuned": 20,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 31,
+     "tuned": 23,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-1",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 25,
+     "tuned": 20,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 31,
+     "tuned": 28,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 31,
+     "tuned": 32,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-2",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 23,
+     "tuned": 21,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 31,
+     "tuned": 29,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 32,
+     "tuned": 32,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-3",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 14,
+     "tuned": 19,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 28,
+     "tuned": 29,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 28,
+     "tuned": 32,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-4",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 21,
+     "tuned": 16,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 32,
+     "tuned": 28,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 32,
+     "tuned": 30,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-5",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 31,
+     "tuned": 29,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 32,
+     "tuned": 29,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 32,
+     "tuned": 31,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-6",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 18,
+     "tuned": 23,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 32,
+     "tuned": 28,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 32,
+     "tuned": 28,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-7",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 19,
+     "tuned": 23,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 28,
+     "tuned": 29,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 28,
+     "tuned": 29,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-8",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 21,
+     "tuned": 16,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 31,
+     "tuned": 24,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 32,
+     "tuned": 30,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-9",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 19,
+     "tuned": 22,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 32,
+     "tuned": 31,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 32,
+     "tuned": 32,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-10",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 22,
+     "tuned": 20,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 27,
+     "tuned": 26,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 28,
+     "tuned": 31,
+     "total": 32
+    }
+   ]
+  },
+  {
+   "seed": "reef-school-11",
+   "scores": [
+    {
+     "stop": 48,
+     "own": 24,
+     "tuned": 22,
+     "total": 32
+    },
+    {
+     "stop": 72,
+     "own": 31,
+     "tuned": 29,
+     "total": 32
+    },
+    {
+     "stop": 144,
+     "own": 31,
+     "tuned": 31,
+     "total": 32
+    }
+   ]
+  }
+ ]
+}

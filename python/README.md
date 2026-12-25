@@ -96,3 +96,11 @@ for t in range(32):
 Keep fish together on the last state axis, with independent schools in preceding dimensions. Pair contacts cost O(fish²) per school. Use the same ballast in prepare and step, and supply stable IDs for coincident fish. Pass any additional contact, such as an anemone brush, through `torch.maximum(raw, touch.press(s, direction, load))`. Direction points toward the contact in world coordinates. The 14 channels are snout, tail, then left, right, back and belly for each of head, trunk and rear. This exposes the raw sensory interface for training. Colony projects the signals through 42 inherited weights before its deep brain. Quantization and contact decisions can interrupt gradients.
 
 Run `python python/check_touch.py` for the JS comparison at both widths and `python python/check_physics.py` for the earlier motion and gradient checks.
+
+## v71 · Reef contact and learned approach
+
+With relief enabled, the second result from `step(..., return_impact=True)` uses the lost velocity for impacts with a measurable impulse. A pure displacement correction still uses the unresolved displacement. Pass the result to `touch.impact` as before.
+
+The `grazing` module implements the batched motor calibration and two environment helpers for a single-patch lane. Start with `memory = grazing.initial(s.x)`. During close approach, `grazing.command(memory)` gives the head-on drive. After the stroke update with `grazing.update(memory, applied_thrust, raw[..., 0], snout_pain_change, eligible=mask)`. The mask should allow learning only on awake grazing approaches with a fresh contact, previous snout signal below 0.08 and local learning enabled. Keep the effort trace moving on other strokes. Keep the learned gain between swims and clear it for new offspring.
+
+Run `python python/check_grazing.py` to replay 32 approaches. The test takes post-controller motor commands from the JS lane and independently computes motion, touch, first-impact pain, food collection, scattering and calibration. The isolated helper assumes clean initial skin and a single reef face. The full food web, eligibility decisions, visual search and competing swimmers remain the environment’s responsibility.

@@ -90,6 +90,8 @@ function configureColumn(mode,fresh=false){
       flexible:diet==='cycle',larger:diet==='larger'})
     }
     Pain.enable(strait,$('pain38').value)
+    if(fresh&&p.web&&p.hydro?.touch&&p.ledges?.relief&&$('graze71').value!=='off')
+     Grazing.enable(strait,$('graze71').value)
     Pursuit.enable(strait,$('steer38').value)
     Grounds.enable(strait,$('ground39').value)
     if($('shadows51').value!=='off')Shadows.enable(strait,$('shadows51').value)
@@ -565,8 +567,10 @@ for(const button of $('speeds').children){
 $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
-for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
+for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70','feel70'])$(id).addEventListener('change',options38)
 function options38(){
+ $('filmConfig71').hidden=$('webRule54').value==='draw'||!$('land70').checked||!$('feel70').checked||$('physics64').value==='off'
+ $('filmHelp71').hidden=!$('filmConfig71').hidden
  $('feelOption70').hidden=$('physics64').value==='off'
  $('trailOption70').hidden=$('physics64').value==='off'||$('eyes67').value==='off'
  $('optics67').hidden=$('physics64').value==='off'
@@ -596,6 +600,7 @@ $('reset').onclick=()=>{
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('size65').value=strait?.basins.length===3?'3':'5'
+ $('graze71').value=p.film?.mode??'off'
  $('land70').checked=p.pain?!!p.ledges?.relief:true
  $('feel70').checked=p.pain?!!p.hydro?.touch:true
  $('trail70').checked=p.pain?!!p.navigation?.trail:true

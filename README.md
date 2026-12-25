@@ -1,4 +1,4 @@
-# Colony · Living Reefs
+# Colony · The Gentle Grazer
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Gentle Grazer · v71
+
+[Try a landing](https://ssullivan.github.io/colony/#graze). Two copies of a swimmer approach edible algae on a sloping reef. Swap their motor memories, change the current or erase practice. A hard hit scatters the food. A gentle touch earns a meal. To try this in the five basins, choose **Set up a grazing reef**. The panel can also take a copy of a live grazer into the lane.
+
+With 72 ticks to reach the patch, practiced fish earned **364 of 384 meals** versus 330 with a tuned fixed stroke. The gap was uncertain with shorter or longer deadlines. In free swimming, only 152 of 1,116 founding learners got a lesson. They showed no clear advantage over fixed caution, so grazing stays optional. [Methods, controls and results](GENTLE-GRAZER.md) · [PyTorch training interface](python/README.md)
 
 ## Living Reefs · v70
 

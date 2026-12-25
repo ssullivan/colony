@@ -199,4 +199,8 @@ def step(s, command, *, flow=None, kelp=0., ballast=0., motor=.5, agility=.5, fi
     if wrap:
         periods = impact.new_tensor([width, 720., 1.])
         impact = impact - (impact / periods + .5).floor() * impact.new_tensor([width, 720., 0.])
+    if forms is not None:
+        lost = ground - torch.stack((vx, vy, vz), -1)
+        normal = (impact.norm(dim=-1) > .0001) & (lost.norm(dim=-1) > .0001)
+        impact = torch.where(normal.unsqueeze(-1), lost, impact)
     return result, impact
