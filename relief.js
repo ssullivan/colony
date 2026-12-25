@@ -15,7 +15,14 @@ const Relief=(()=>{
   ['Seagrass banks','Wide shallow banks shelter the bottom. A spring lifts water between the mounds.',[.25,.88,.67],
    [[119,69,180,89,49,110],[619,212,180,104,67,130],[649,337,180,64,37,91],[233,598,180,108,63,127],[411,410,180,91,35,93],[233,461,180,88,51,110]]]
  ]
- function layout(i){
+ // Two flanking spurs and a spine. The shorter spur closes one
+ // channel below the crest. The same solids feed vision and collisions.
+ function fork(x,y,side,size=0,direction=1){
+  return [[x-5*direction,y,180,30,13,174],
+   ...[-1,1].map(d=>[x,y+d*(55+size),180,55,14,174]),
+   [x+8*direction,y+side*(28+size/2),180,10,26+size/2,174]]
+ }
+ function layout(i,seed=null){
   const [name,description,color,forms]=habitats[i]
   const shapes=forms.map(v=>v.slice())
   if(lakeWidth>960)shapes.push(...[
@@ -25,7 +32,15 @@ const Relief=(()=>{
    [[1028,189,180,38,116,159],[1120,436,180,37,120,161],[1207,143,180,36,100,149],[1378,573,180,28,91,154]],
    [[1051,290,180,107,75,104],[1180,129,180,108,59,125],[1148,538,180,141,70,110],[1329,632,180,77,53,107]]
   ][i])
-  return {name,description,color:color.slice(),forms:shapes}
+  const terrain={name,description,color:color.slice(),forms:shapes}
+  if(seed!=null&&(i===0||i===3)){
+   const side=Array.from(seed).reduce((n,ch)=>(Math.imul(n,31)+ch.charCodeAt(0))>>>0,0)&1?1:-1
+   if(i===0)shapes.push(...fork(415,435,side))
+   else shapes.push(...fork(215,565,side),...fork(685,95,-side,2,-1))
+   terrain.forks=i===0?1:2
+   terrain.description+=i===0?' A split in the southwest reef ends in a blind channel.':' Two split reefs have blind channels on opposite sides.'
+  }
+  return terrain
  }
  function blocked(terrain,c,dx,dy,dz){
   for(const [x,y,z,a,b,h] of terrain.forms){
@@ -92,6 +107,6 @@ const Relief=(()=>{
   flow.x+=influence*(1.55*throat-1)*old
   flow.z+=.48*old*influence*Math.tanh(x/24)*Math.tanh(z/16)*Math.max(0,1-Math.abs(z)/60)
  }
- return {layout,blocked,resolve,shade,deflect,arch}
+ return {fork,layout,blocked,resolve,shade,deflect,arch}
 })()
 if(typeof module!=='undefined')module.exports=Relief

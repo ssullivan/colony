@@ -161,3 +161,11 @@ Use `from colony_physics import wayfinding` to compare a policy against the same
 The returned command contains turn and thrust. Inspect `endpoints`, `remaining`, `clearance`, `cost` and `selected` for the eleven alternatives. Optional `burden` gives a predicted sensation cost per alternative. Use zeros for the untrained crossing test. Modes include `short`, `direct`, `mirror` and `watch`. In watch mode, log the chosen command and keep your controller's stroke. For the reactive control use `wayfinding.gap(model, goal, points, valid)` instead. The training loop owns the senses, place memory, safety overrides and learning.
 
 Run `python python/check_wayfinding.py` to compare batched calculations with JS at sampled points in eight physical swims.
+
+## Surface memory and planning · v76
+
+`from colony_physics import reef_map` provides a batch of independent local maps. Start with `state = reef_map.initial(pressure)`. Pass one pressure reading per swimmer. On a glimpse, call `state = reef_map.merge(state, points, seen, sight, pressure)` with up to 25 finite, padded forward/right samples per body and a boolean mask. Each point is the first surface return on a 9-degree ray, rounded to the center of a four-unit range bin. The sight limit is per swimmer. The experiment supplies the observations.
+
+Call `plan = reef_map.choose(model, goal, state)` with the same five motion estimates as v75 and one forward/right goal per fish. Use `plan.command` for turn and thrust. The first `plan.length` entries of each path are valid. For the point-only control pass `solid=False`. The three alternative commands can be priced by passing a separate predicted `burden` per alternative.
+
+After every stroke call `state = reef_map.advance(state, yaw, motion)` with yaw change and the measured forward/right displacement in the new frame. Clear the state at migration. Run `python python/check_reef_map.py` to compare 320 updates and decisions against recorded JavaScript swims.

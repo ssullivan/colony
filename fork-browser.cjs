@@ -1,0 +1,82 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const url=process.argv[2]||require('node:url').pathToFileURL(__dirname+'/index.html').href
+async function check(browser,canvas){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const errors=[]
+ page.setDefaultTimeout(60000)
+ page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+ if(canvas)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(name,...args){return name==='webgl'?null:get.call(this,name,...args)}
+ })
+ await page.goto(url+'#blind-fork')
+ await page.waitForSelector('#main76')
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(strait))
+ const initial=await snapshot()
+ for(const width of [320,1120,390]){
+  await page.setViewportSize({width,height:844})
+  assert(await page.evaluate(()=>$('languageLab').scrollWidth<=$('languageLab').clientWidth+1))
+ }
+ if(process.env.SHOTS&&!canvas)await page.screenshot({path:'/tmp/fork76.png'})
+ const scrub=async (id,t)=>page.evaluate(([id,t])=>{$(id).value=t;$(id).dispatchEvent(new Event('input'))},[id,t])
+ const jump=async i=>page.click('#jumps76 button:nth-child('+i+')')
+ await jump(1)
+ assert.match(await page.innerText('#decision76'),/same 14 points/)
+ await jump(2)
+ assert.match(await page.innerText('#decision76'),/0 points in view, 14 remembered/)
+ await page.uncheck('#reveal76')
+ await page.click('#other76')
+ await jump(3)
+ assert.match(await page.innerText('#other76'),/Upper/)
+ await jump(4)
+ assert.match(await page.innerText('#main76'),/Arrived · 74/)
+ assert.match(await page.innerText('#other76'),/Timed out/)
+ for(const mode of ['solidForget','solidNow','gap','chart','chartGap']){
+  await page.selectOption('#twin76',mode)
+  assert(!/NaN|undefined/.test(await page.innerText('#decision76')))
+ }
+ await page.click('#main76')
+ await page.selectOption('#exit76','1')
+ await page.locator('#fork76 summary').first().click()
+ await page.selectOption('#delay76','53')
+ assert.match(await page.innerText('#decision76'),/0 remembered/)
+ await page.selectOption('#range76','80')
+ await page.selectOption('#size76','4')
+ await page.selectOption('#heading76','.12')
+ await page.selectOption('#fish76','4')
+ await page.click('#play76')
+ await page.waitForFunction(()=>+$('frame76').value>1)
+ await page.click('#play76')
+ await scrub('frame76',40)
+ assert.equal(initial===await snapshot(),true)
+ await page.click('#setup76')
+ assert.equal(await page.inputValue('#travel75'),'solid')
+ assert(await page.isChecked('#spurs76'))
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.imagination.travel.mode==='solid'&&b.nests.tracks)))
+ await page.evaluate(()=>{
+  if(strait.basins.map(b=>b.ledges.relief.forks||0).join(',')!=='1,0,0,2,0')throw Error('Missing split reefs')
+  for(let i=0;i<55;i++)Passage.advance(strait)
+  render();save()
+ })
+ await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+ assert(await page.evaluate(()=>strait.basins.some(b=>b.cells.some(c=>c.nest.shelf?.slots.length))))
+ const saved=await snapshot()
+ await page.reload();await page.waitForSelector('#main76')
+ assert.equal(saved===await snapshot(),true)
+ assert.match(await page.innerText('#live76'),/route decisions/)
+ await page.selectOption('#labSelect34','detour75')
+ await page.waitForSelector('#own75')
+ await page.selectOption('#labSelect34','fork76')
+ assert.equal(saved===await snapshot(),true)
+ assert(await page.evaluate(()=>strait.basins.every(b=>Math.abs(FoodWeb.audit(b).error)<.00001)))
+ assert.equal(await page.getAttribute('#ocean','data-renderer'),canvas?'Canvas':'WebGL')
+ assert.deepEqual(errors,[])
+ console.log(canvas?'Canvas':'WebGL','blind fork, memories, controls, replay, live inspection and save passed',url)
+ await page.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{await check(b,false);await check(b,true)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

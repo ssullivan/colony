@@ -51,7 +51,7 @@ const Ledges=(()=>{
   for(const p of w.basins){
    if(p.ledges)continue
    p.ledges={walls:layout(p.seed,p.basin?.i===2),mode,since:p.t,bumps:0,looks:0,recalls:0,reverse:0}
-   if(varied)p.ledges.relief=relief.layout(p.basin.i)
+   if(varied)p.ledges.relief=relief.layout(p.basin.i,varied==='fork'?p.seed:null)
    for(const c of p.cells){hatch(c);resolve(p.ledges,c,7)}
    for(const f of p.food)resolve(p.ledges,f,3)
   }

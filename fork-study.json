@@ -1,0 +1,710 @@
+[
+ {
+  "seed": "blind-fork-0",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 424,
+   "ticks": 5610
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 270,
+   "ticks": 5709
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 300,
+   "ticks": 5640
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 314,
+   "ticks": 5732
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 42,
+   "arrivals": 41,
+   "clean": 37,
+   "contacts": 100,
+   "ticks": 5765
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 30,
+   "contacts": 312,
+   "ticks": 5702
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 8,
+   "contacts": 874,
+   "ticks": 6084
+  }
+ },
+ {
+  "seed": "blind-fork-1",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 516,
+   "ticks": 5822
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 522,
+   "ticks": 6078
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 20,
+   "contacts": 304,
+   "ticks": 5970
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 450,
+   "ticks": 6106
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 36,
+   "clean": 33,
+   "contacts": 164,
+   "ticks": 6123
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 321,
+   "ticks": 5870
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 12,
+   "contacts": 940,
+   "ticks": 6376
+  }
+ },
+ {
+  "seed": "blind-fork-2",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 514,
+   "ticks": 5666
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 20,
+   "contacts": 458,
+   "ticks": 5838
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 24,
+   "clean": 16,
+   "contacts": 654,
+   "ticks": 6080
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 443,
+   "ticks": 5860
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 42,
+   "arrivals": 42,
+   "clean": 38,
+   "contacts": 127,
+   "ticks": 5711
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 331,
+   "ticks": 5710
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 12,
+   "contacts": 846,
+   "ticks": 6184
+  }
+ },
+ {
+  "seed": "blind-fork-3",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 440,
+   "ticks": 5726
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 12,
+   "contacts": 538,
+   "ticks": 6012
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 20,
+   "contacts": 240,
+   "ticks": 5860
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 8,
+   "contacts": 562,
+   "ticks": 6100
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 42,
+   "arrivals": 37,
+   "clean": 30,
+   "contacts": 151,
+   "ticks": 6142
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 296,
+   "ticks": 5856
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 20,
+   "clean": 12,
+   "contacts": 1194,
+   "ticks": 6752
+  }
+ },
+ {
+  "seed": "blind-fork-4",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 348,
+   "ticks": 5756
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 12,
+   "contacts": 446,
+   "ticks": 6026
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 350,
+   "ticks": 5842
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 12,
+   "contacts": 482,
+   "ticks": 6024
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 44,
+   "arrivals": 40,
+   "clean": 39,
+   "contacts": 100,
+   "ticks": 5753
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 269,
+   "ticks": 5810
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 8,
+   "contacts": 988,
+   "ticks": 6436
+  }
+ },
+ {
+  "seed": "blind-fork-5",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 420,
+   "ticks": 5930
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 383,
+   "ticks": 6008
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 28,
+   "contacts": 378,
+   "ticks": 5924
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 382,
+   "ticks": 6000
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 41,
+   "arrivals": 37,
+   "clean": 33,
+   "contacts": 160,
+   "ticks": 6101
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 30,
+   "contacts": 405,
+   "ticks": 5898
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 16,
+   "contacts": 842,
+   "ticks": 6160
+  }
+ },
+ {
+  "seed": "blind-fork-6",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 332,
+   "ticks": 5696
+  },
+  "forget": {
+   "entered": 56,
+   "correct": 28,
+   "arrivals": 28,
+   "clean": 8,
+   "contacts": 616,
+   "ticks": 6026
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 20,
+   "contacts": 328,
+   "ticks": 5834
+  },
+  "chartNow": {
+   "entered": 56,
+   "correct": 28,
+   "arrivals": 28,
+   "clean": 8,
+   "contacts": 632,
+   "ticks": 6020
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 38,
+   "clean": 37,
+   "contacts": 138,
+   "ticks": 5804
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 251,
+   "ticks": 5750
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 24,
+   "clean": 4,
+   "contacts": 1120,
+   "ticks": 6308
+  }
+ },
+ {
+  "seed": "blind-fork-7",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 312,
+   "ticks": 6132
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 410,
+   "ticks": 6442
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 28,
+   "contacts": 292,
+   "ticks": 6266
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 416,
+   "ticks": 6424
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 41,
+   "arrivals": 32,
+   "clean": 30,
+   "contacts": 124,
+   "ticks": 6415
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 376,
+   "ticks": 6172
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 716,
+   "ticks": 6524
+  }
+ },
+ {
+  "seed": "blind-fork-8",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 348,
+   "ticks": 6112
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 378,
+   "ticks": 6425
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 24,
+   "clean": 24,
+   "contacts": 558,
+   "ticks": 6380
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 411,
+   "ticks": 6416
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 35,
+   "clean": 33,
+   "contacts": 96,
+   "ticks": 6380
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 367,
+   "ticks": 6144
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 12,
+   "contacts": 746,
+   "ticks": 6624
+  }
+ },
+ {
+  "seed": "blind-fork-9",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 292,
+   "ticks": 5904
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 20,
+   "contacts": 402,
+   "ticks": 6038
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 246,
+   "ticks": 5934
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 20,
+   "contacts": 578,
+   "ticks": 6158
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 41,
+   "arrivals": 35,
+   "clean": 33,
+   "contacts": 85,
+   "ticks": 6110
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 299,
+   "ticks": 5960
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 12,
+   "contacts": 892,
+   "ticks": 6336
+  }
+ },
+ {
+  "seed": "blind-fork-10",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 300,
+   "ticks": 5776
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 260,
+   "ticks": 5876
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 28,
+   "contacts": 290,
+   "ticks": 5868
+  },
+  "chartNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 288,
+   "ticks": 5876
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 44,
+   "arrivals": 40,
+   "clean": 39,
+   "contacts": 69,
+   "ticks": 5878
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 310,
+   "ticks": 5804
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 16,
+   "contacts": 708,
+   "ticks": 6148
+  }
+ },
+ {
+  "seed": "blind-fork-11",
+  "chart": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 312,
+   "ticks": 5672
+  },
+  "forget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 16,
+   "contacts": 472,
+   "ticks": 5852
+  },
+  "swap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 234,
+   "ticks": 5804
+  },
+  "chartNow": {
+   "entered": 56,
+   "correct": 28,
+   "arrivals": 28,
+   "clean": 16,
+   "contacts": 472,
+   "ticks": 5848
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 42,
+   "clean": 40,
+   "contacts": 79,
+   "ticks": 5801
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 329,
+   "ticks": 5714
+  },
+  "plan": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 862,
+   "ticks": 6092
+  }
+ }
+]

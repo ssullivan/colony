@@ -177,6 +177,7 @@ const Passage=(()=>{
    c.x+=exit.x-m.x
    if(dst.ledges?.relief)(typeof module==='undefined'?Ledges:require('./ledges')).resolve(dst.ledges,c,7)
    c.track=null;c.alarm=null
+   if(c.imagine)delete c.imagine.reefMap
    if(c.graze?.recall)c.graze.recall.file=null
    if(c.graze?.track)c.graze.track=null
    if(c.hydro?.eye)(typeof module==='undefined'?Optic:require('./optic')).cross(c.hydro.eye)

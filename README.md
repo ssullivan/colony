@@ -1,4 +1,4 @@
-# Colony · The Way Around
+# Colony · The Blind Fork
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Blind Fork · v76
+
+[Swap a fish’s memory of the reef](https://ssullivan.github.io/colony/#blind-fork). One glance shows a blocked passage before the water clouds over. Watch the fish project a route, switch which passage is open, or let the memory expire. The same rock shapes can appear in Sunlit Reef and Violet Narrows.
+
+On 768 new crossings, fish with the correct survey chose the open channel **768 times**. Removing that first view gave **384** correct choices. Giving them the opposite survey gave **zero**. In 12 free-swimming seas earlier surface observations changed just **2 of 4,399** route commands. Both the split reefs and surface memory are optional. [Methods and controls](BLIND-FORK.md) · [PyTorch](python/README.md)
 
 ## The Way Around · v75
 

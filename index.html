@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Way Around</title>
+<title>Colony · The Blind Fork</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=75">
+<link rel="stylesheet" href="language.css?v=76">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>75 &nbsp; / &nbsp; The Way Around</small><h1>Can a fish plan<br>a <em>detour?</em></h1><button class="listen21 detourLink75">Compare paths →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>76 &nbsp; / &nbsp; The Blind Fork</small><h1>Can a fish remember<br>the <em>way out?</em></h1><button class="listen21 forkLink76">Try the fork →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 75</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 76</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="fork76">The blind fork</button>
 <button data-page="detour75">The way around</button>
 <button data-page="return74">Out of sight</button>
 <button data-page="land71">Reading the current</button>
@@ -442,6 +443,38 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="fork76" hidden>
+<div class="controls58"><h3>The blind fork</h3><button class="primary" id="setup76">Set up a split reef →</button></div>
+<p>A fish glimpses two passages before silt cuts its sight to 28 units. One ends in rock. Give its twin a memory from a reef where the other passage is blocked.</p>
+<div class="controls58">
+<label>Twin <select id="twin76"><option value="solidSwap">Opposite memory</option><option value="solidForget">Forget first look</option><option value="solidNow">No surface memory</option><option value="chart">Points only</option><option value="chartGap">Remembered gaps</option><option value="gap">Visible gaps</option></select></label>
+<label>Exit <select id="exit76"><option value="-1">Lower</option><option value="1">Upper</option></select></label>
+</div>
+<div id="water76">
+<canvas id="chart76" width="1024" height="736" aria-label="Overhead fork with two fish, their trails and the selected fish’s remembered surfaces"></canvas>
+<div id="readouts76"><button aria-pressed="true" id="main76">Own memory</button><button aria-pressed="false" id="other76">Twin</button></div>
+</div>
+<div class="controls58"><button id="play76">Replay</button><input type="range" id="frame76" min="-1" aria-label="Stroke in the split reef"><output id="clock76"></output></div>
+<div id="jumps76"><button>Glimpse</button><button>Cloud</button><button>Fork</button><button>End</button></div>
+<p id="decision76"></p>
+<div class="controls58" id="legend76"><span>● Seen</span><span>○ Remembered</span><label><input id="reveal76" type="checkbox" checked> Reveal reef</label></div>
+<p class="fine">Choose a fish under the picture to inspect its senses. The dashed line is its plan. The orange dot at the end of the short white line marks its prediction four strokes ahead. Revealing the rocks changes only your view.</p>
+<details><summary>Change the swim</summary>
+<div class="controls58">
+<label>Fish <select id="fish76"></select></label>
+<label>Start <select id="heading76"><option value="-.12">Angled up</option><option value="0">Straight</option><option value=".12">Angled down</option></select></label>
+<label>Width <select id="size76"><option value="-3">Narrow</option><option value="0">Medium</option><option value="4">Wide</option></select></label>
+<label>Memory age <select id="delay76"><option value="6">6 strokes</option><option value="34">34 strokes</option><option value="53">53 · expired</option></select></label>
+<label>Sight <select id="range76"><option value="28">Cloudy · 28</option><option value="80">Clear · 80</option></select></label>
+</div>
+<p>The two swimmers share a body and a memory of the meal. They start at rest. Each sees one 80-unit survey. The delay ages the survey without moving the fish. Reach the ring within 115 strokes to succeed. The fish can still miss it vertically.</p>
+</details>
+<h3>Does the earlier view help?</h3>
+<p id="result76">Across 768 new crossings, fish with the survey chose the open passage 768 times. Erasing the survey gave 384 correct choices. A survey from the opposite reef gave zero. The first group reached the meal 764 times. This test supplies the first glimpse and a meal memory.</p>
+<p>In 12 free-swimming seas the fish gathered their own views. Earlier points changed only 2 of 4,399 route commands. Survival was the same across all three groups.</p>
+<h3>In your sea</h3><p id="live76"></p>
+<p><a href="https://github.com/ssullivan/colony/blob/main/BLIND-FORK.md">How it works ↗</a> · <a href="fork-transfer.json">New layouts ↗</a> · <a href="solid-seas.json">Free swims ↗</a></p>
 </div>
 <div id="detour75" hidden>
 <div class="controls58"><h3>The way around</h3><button id="setup75" class="primary">Set up a planning sea →</button></div>
@@ -2513,6 +2546,7 @@
 <div class="startOption"><a class="width70"></a> · Separate save</div>
 <label class="startOption">Sea size <select id="size65"><option value="5" selected>Five connected basins</option><option value="3">Three · Original</option></select></label>
 <label class="startOption"><input type="checkbox" id="land70" checked> Distinct reefs, shadows and currents</label>
+<label class="startOption" id="forkOption76"><input type="checkbox" id="spurs76"> Split reefs · Blind channels</label>
 <label class="startOption" id="feelOption70"><input type="checkbox" id="feel70" checked> Surface touch and body contact</label>
 <label class="startOption" id="trailOption70"><input type="checkbox" id="trail70" checked> Remember the way through arches</label>
 <label class="startOption">Life history <select id="life38"><option value="standard">108 · Original</option><option value="long" selected>108 · Long lives</option><option value="small">63 · Smaller schools</option><option value="shelter">108 · Longer protection</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Protection + recovery</option></select></label>
@@ -2529,7 +2563,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
+<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="split" selected>Separate body and current</option><option value="learn">Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
@@ -2558,8 +2592,8 @@
 <script src="pain.js?v=70"></script>
 <script src="nursery.js?v=65"></script>
 <script src="pursuit.js?v=38"></script>
-<script src="relief.js?v=70"></script>
-<script src="ledges.js?v=70"></script>
+<script src="relief.js?v=76"></script>
+<script src="ledges.js?v=76"></script>
 <script src="habitat.js?v=70"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
@@ -2601,8 +2635,9 @@
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
-<script src="wayfinding.js?v=75"></script>
-<script src="imagination.js?v=75"></script>
+<script src="reef-map.js?v=76"></script>
+<script src="wayfinding.js?v=76"></script>
+<script src="imagination.js?v=76"></script>
 <script src="orchards.js?v=67"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
@@ -2657,7 +2692,7 @@
 <script src="hydro.js?v=74"></script>
 <script src="hydro-ui.js?v=70"></script>
 <script src="pond.js?v=75"></script>
-<script src="passage.js?v=74"></script>
+<script src="passage.js?v=76"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -2735,9 +2770,11 @@
 <script src="recall-ui.js?v=74"></script>
 <script src="grazing-ui.js?v=74"></script>
 <script src="living-ui.js?v=70"></script>
-<script src="wayfinding-trial.js?v=75"></script>
+<script src="wayfinding-trial.js?v=76"></script>
 <script src="shell-trial.js?v=75"></script>
 <script src="wayfinding-ui.js?v=75"></script>
-<script src="language-ui.js?v=75"></script>
-<script src="app.js?v=75"></script>
+<script src="fork-trial.js?v=76"></script>
+<script src="fork-ui.js?v=76"></script>
+<script src="language-ui.js?v=76"></script>
+<script src="app.js?v=76"></script>
 </html>

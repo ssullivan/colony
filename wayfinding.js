@@ -3,6 +3,8 @@
 // Sample the first solid at eye depth in 25 directions, in four-unit bins.
 const Wayfinding=(()=>{
  const H=typeof module==='undefined'?Habitat:require('./habitat')
+ const map=typeof module==='undefined'?(typeof ReefMap==='undefined'?null:ReefMap):require('./reef-map')
+ const charted=mode=>mode==='chart'||mode==='chartGap'||mode==='solid'
  const offsets=[0,-.35,.35,-.7,.7,-1.05,1.05,-1.4,1.4,-1.75,1.75]
  const clip=(x,l,h)=>Math.max(l,Math.min(h,x))
  const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
@@ -96,10 +98,12 @@ const Wayfinding=(()=>{
    ...(record?{options,selected,view}:{})}
  }
  function enable(w,mode){
-  if(!['plan','short','mirror','direct','watch','gap'].includes(mode))throw Error('Unknown route forecast')
+  if(!['plan','short','mirror','direct','watch','gap','chart','chartGap','chartNow','solid','solidNow'].includes(mode))throw Error('Unknown route forecast')
   for(const p of w.basins){
    if(!p.imagination||!p.ledges||!p.navigation)throw Error('Needs imagination, ledges and place memory')
    p.imagination.travel={mode,looks:0,blocked:0,detours:0,changes:0,reranked:0}
+   if(charted(mode))Object.assign(p.imagination.travel,{recalled:0,influenced:0})
+   for(const c of p.cells)if(c.imagine)delete c.imagine.reefMap
   }
   return w
  }
@@ -110,7 +114,23 @@ const Wayfinding=(()=>{
     a.maneuver!=null||a.meal>=0||c.body.breath>.21||Math.abs(r.vertical)>36||
     !(c.experience?.motion.steps>=6)||!(a.range>=16))return
   const goal={front:r.front,side:r.side}
-  const q=choose(body(c),goal,sense(p,c,a.range),sys.mode,record,burden)
+  const view=sense(p,c,a.range),motion=body(c)
+  let q
+  if(charted(sys.mode)||sys.mode==='chartNow'||sys.mode==='solidNow'){
+   const points=charted(sys.mode)?map.merge(c.imagine.reefMap,view,a.range,c.body.pressure):view
+   const pick=(pts,draw)=>sys.mode==='chartGap'?gap(motion,goal,pts):map.choose(motion,goal,pts,draw,burden,sys.mode==='solid'||sys.mode==='solidNow')
+   q=pick(points,record)
+   if(record)q.view=points
+   if(charted(sys.mode)){
+    a.surface=points
+    if(points.length>view.length){
+     q.recalled=true
+     const now=pick(view,false)
+     q.influenced=Math.abs(q.turn-now.turn)+Math.abs(q.thrust-now.thrust)>.001
+    }
+   }
+  }else q=choose(motion,goal,view,sys.mode,record,burden)
+  if(record)q.view??=view
   a.journey=q
   if(sys.mode==='watch'||p.imagination.mode==='watch')return
   a.turn=q.turn;a.thrust=q.thrust
@@ -118,8 +138,22 @@ const Wayfinding=(()=>{
  }
  function finish(p,c,a){
   const sys=p.imagination.travel,q=a.journey
-  if(!sys||!q)return
-  sys.looks++;sys.blocked+=+q.blocked;sys.detours+=+(q.offset!==0);sys.changes+=+q.changed;sys.reranked+=+q.reranked
+  if(!sys)return
+  if(!charted(sys.mode)||!p.memory||!p.routes||!p.forecast||!p.reinforce){
+   delete c.imagine.reefMap
+  }else{
+   const old=a.surface??c.imagine.reefMap
+   if(old?.length){
+    const eye=c.hydro?.eye,u=Math.cos(c.a),v=Math.sin(c.a)
+    const slots=map.advance(old,c.yawRate,eye?.forward??(c.body.vx*u+c.body.vy*v),eye?.side??(c.body.vy*u-c.body.vx*v))
+    if(slots.length)c.imagine.reefMap=slots
+    else delete c.imagine.reefMap
+   }else delete c.imagine.reefMap
+   if(q?.recalled)sys.recalled++
+   if(q?.influenced)sys.influenced++
+  }
+  if(!q)return
+  sys.looks++;sys.blocked+=+q.blocked;sys.detours+=+(Math.abs(q.offset)>1e-6);sys.changes+=+q.changed;sys.reranked+=+q.reranked
   c.imagine.journey={at:p.t,blocked:q.blocked,offset:q.offset,left:q.left??null,clear:q.clear??null}
  }
  return {sense,body,imagine,choose,enable,plan,finish}

@@ -1,0 +1,710 @@
+[
+ {
+  "seed": "narrows-0",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 4142
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 20,
+   "contacts": 417,
+   "ticks": 6052
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 528,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 20,
+   "contacts": 408,
+   "ticks": 6052
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 60,
+   "clean": 56,
+   "contacts": 52,
+   "ticks": 4332
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 44,
+   "arrivals": 43,
+   "clean": 30,
+   "contacts": 182,
+   "ticks": 6142
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 356,
+   "ticks": 5786
+  }
+ },
+ {
+  "seed": "narrows-1",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 60,
+   "contacts": 52,
+   "ticks": 5010
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 532,
+   "ticks": 6321
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 598,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 546,
+   "ticks": 6323
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 60,
+   "arrivals": 52,
+   "clean": 52,
+   "contacts": 196,
+   "ticks": 5440
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 38,
+   "arrivals": 27,
+   "clean": 25,
+   "contacts": 247,
+   "ticks": 6524
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 396,
+   "ticks": 6173
+  }
+ },
+ {
+  "seed": "narrows-2",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 4514
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 20,
+   "contacts": 405,
+   "ticks": 6049
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 488,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 20,
+   "contacts": 459,
+   "ticks": 6078
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 60,
+   "arrivals": 60,
+   "clean": 60,
+   "contacts": 24,
+   "ticks": 4546
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 42,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 179,
+   "ticks": 6181
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 30,
+   "contacts": 373,
+   "ticks": 6030
+  }
+ },
+ {
+  "seed": "narrows-3",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 4468
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 20,
+   "contacts": 364,
+   "ticks": 6078
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 480,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 20,
+   "contacts": 386,
+   "ticks": 6060
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 56,
+   "arrivals": 56,
+   "clean": 56,
+   "contacts": 102,
+   "ticks": 4638
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 42,
+   "arrivals": 39,
+   "clean": 33,
+   "contacts": 186,
+   "ticks": 6005
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 357,
+   "ticks": 6081
+  }
+ },
+ {
+  "seed": "narrows-4",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 3344
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 16,
+   "contacts": 418,
+   "ticks": 5700
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 570,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 436,
+   "ticks": 5670
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 60,
+   "arrivals": 60,
+   "clean": 52,
+   "contacts": 72,
+   "ticks": 3632
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 43,
+   "clean": 32,
+   "contacts": 157,
+   "ticks": 5413
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 251,
+   "ticks": 5424
+  }
+ },
+ {
+  "seed": "narrows-5",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 8,
+   "ticks": 3932
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 355,
+   "ticks": 5813
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 558,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 16,
+   "contacts": 382,
+   "ticks": 5937
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 60,
+   "clean": 48,
+   "contacts": 136,
+   "ticks": 3992
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 38,
+   "arrivals": 32,
+   "clean": 27,
+   "contacts": 226,
+   "ticks": 6070
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 31,
+   "clean": 26,
+   "contacts": 365,
+   "ticks": 5897
+  }
+ },
+ {
+  "seed": "narrows-6",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 3746
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 22,
+   "contacts": 427,
+   "ticks": 5672
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 778,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 404,
+   "ticks": 5626
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 56,
+   "arrivals": 56,
+   "clean": 52,
+   "contacts": 56,
+   "ticks": 4248
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 40,
+   "arrivals": 37,
+   "clean": 31,
+   "contacts": 231,
+   "ticks": 5782
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 248,
+   "ticks": 5596
+  }
+ },
+ {
+  "seed": "narrows-7",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 8,
+   "ticks": 3824
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 422,
+   "ticks": 5888
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 506,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 16,
+   "contacts": 449,
+   "ticks": 5886
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 12,
+   "ticks": 3842
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 40,
+   "arrivals": 38,
+   "clean": 33,
+   "contacts": 217,
+   "ticks": 5846
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 30,
+   "contacts": 337,
+   "ticks": 5746
+  }
+ },
+ {
+  "seed": "narrows-8",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 4044
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 8,
+   "contacts": 640,
+   "ticks": 6098
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 546,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 30,
+   "clean": 6,
+   "contacts": 647,
+   "ticks": 6190
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 60,
+   "arrivals": 60,
+   "clean": 52,
+   "contacts": 38,
+   "ticks": 4298
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 35,
+   "clean": 34,
+   "contacts": 235,
+   "ticks": 5928
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 27,
+   "contacts": 420,
+   "ticks": 5837
+  }
+ },
+ {
+  "seed": "narrows-9",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 4302
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 317,
+   "ticks": 5912
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 542,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 26,
+   "contacts": 389,
+   "ticks": 5926
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 4282
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 38,
+   "arrivals": 29,
+   "clean": 27,
+   "contacts": 265,
+   "ticks": 6211
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 319,
+   "ticks": 5883
+  }
+ },
+ {
+  "seed": "narrows-10",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "ticks": 3706
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 20,
+   "contacts": 649,
+   "ticks": 5812
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 518,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 20,
+   "contacts": 655,
+   "ticks": 5804
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 40,
+   "ticks": 3780
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 43,
+   "arrivals": 42,
+   "clean": 37,
+   "contacts": 140,
+   "ticks": 5409
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 263,
+   "ticks": 5568
+  }
+ },
+ {
+  "seed": "narrows-11",
+  "solid": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 60,
+   "clean": 56,
+   "contacts": 92,
+   "ticks": 4564
+  },
+  "solidForget": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 12,
+   "contacts": 498,
+   "ticks": 6182
+  },
+  "solidSwap": {
+   "entered": 64,
+   "correct": 0,
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 586,
+   "ticks": 7360
+  },
+  "solidNow": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 28,
+   "clean": 12,
+   "contacts": 560,
+   "ticks": 6210
+  },
+  "chart": {
+   "entered": 64,
+   "correct": 64,
+   "arrivals": 52,
+   "clean": 48,
+   "contacts": 276,
+   "ticks": 4884
+  },
+  "chartGap": {
+   "entered": 64,
+   "correct": 42,
+   "arrivals": 37,
+   "clean": 31,
+   "contacts": 200,
+   "ticks": 6146
+  },
+  "gap": {
+   "entered": 64,
+   "correct": 32,
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 391,
+   "ticks": 5937
+  }
+ }
+]

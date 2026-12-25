@@ -2,8 +2,8 @@
 const {seeds}=require('./grazing-seas.cjs')
 const E=require('./expanse-check.cjs'),{audit}=require('./nest-study.cjs'),T=require('./passage')
 const {paired}=require('./silver-report.cjs'),fs=require('node:fs'),assert=require('node:assert/strict')
-function run(seed,mode,travel){
- const w=E.start('long',true,seed,true,mode)
+function run(seed,mode,travel,terrain=true){
+ const w=E.start('long',true,seed,terrain,mode)
  require('./pursuit').enable(w,'blend')
  require('./optic').enable(w,'split')
  require('./ledges').enableBank(w)

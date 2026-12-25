@@ -14,7 +14,7 @@ const Imagination=(()=>{
  const next=x=>(Math.imul(x,1664525)+1013904223)>>>0
  const blank=()=>[0,0,0]
  function reset(m){
-  delete m.journey
+  delete m.journey;delete m.reefMap
   m.weights=Array(540).fill(0)
   m.queue=[];m.active=m.last=null;m.samples=blank();m.tries=blank()
  }
@@ -169,7 +169,7 @@ const Imagination=(()=>{
  // Called once after movement and captures, for living animals only.
  function finish(p,c,a){
   const m=c.imagine,sys=p.imagination
-  if(a.journey)travel.finish(p,c,a)
+  if(a.journey||a.surface||m.reefMap)travel.finish(p,c,a)
   m.previous=a.breath
   m.hazard=+a.integration.sky.hazard
   if(!p.memory||!p.forecast||!p.reinforce){

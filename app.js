@@ -65,7 +65,7 @@ function configureColumn(mode,fresh=false){
     if(sampling)Tasting.enable(strait,reef||mode==='v34'?'learn':key)
     if(reef){
      Waters.enable(strait,Waters.names[key]?key:'local')
-     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall',fresh&&mode==='combined'&&$('land70').checked)
+     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall',fresh&&mode==='combined'&&$('land70').checked&&($('spurs76').checked?'fork':true))
     }
    }
    if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
@@ -570,6 +570,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70','feel70'])$(id).addEventListener('change',options38)
 function options38(){
+ $('forkOption76').hidden=!$('land70').checked
  $('filmConfig71').hidden=$('webRule54').value==='draw'||!$('land70').checked||!$('feel70').checked||$('physics64').value==='off'
  $('filmHelp71').hidden=!$('filmConfig71').hidden
  $('feelOption70').hidden=$('physics64').value==='off'
@@ -603,6 +604,7 @@ $('reset').onclick=()=>{
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('size65').value=strait?.basins.length===3?'3':'5'
  $('graze71').value=p.film?.mode??'off'
+ $('spurs76').checked=!!strait?.basins.some(b=>b.ledges?.relief?.forks)
  $('land70').checked=p.pain?!!p.ledges?.relief:true
  $('feel70').checked=p.pain?!!p.hydro?.touch:true
  $('trail70').checked=p.pain?!!p.navigation?.trail:true
