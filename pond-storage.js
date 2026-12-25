@@ -2,10 +2,13 @@
 
 // Large hybrid populations can exceed localStorage. Keep the older local
 // save intact while moving the active pond to a single IndexedDB record.
+const oceanQuery=new URLSearchParams(location.search)
+const OceanSeed=TankWidth===1440&&oceanQuery.get('ocean')==='1'?
+ (oceanQuery.get('seed')?.trim().slice(0,40)||'delta'):null
 const PondStorage=(()=>{
  let db,latest=0
- const wide=TankWidth!==960,key=wide?'wide70':'pond'
- const fallback=wide?'colony.wide70':'colony.pond.v21'
+ const wide=TankWidth!==960,key=OceanSeed?'ocean99:'+OceanSeed:wide?'wide70':'pond'
+ const fallback=OceanSeed?'colony.'+key:wide?'colony.wide70':'colony.pond.v21'
  async function read(){
   try{
    const stored=await new Promise((resolve,reject)=>{

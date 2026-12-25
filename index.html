@@ -2,10 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Sunlit Depths</title>
+<title>Colony · The Boundless Ocean</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=98">
 <link rel="stylesheet" href="language.css?v=93">
+<link rel="stylesheet" href="ocean.css?v=99">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +23,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>98 &nbsp; / &nbsp; Sunlit Depths</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
+<div id="question"><small>99 &nbsp; / &nbsp; The Boundless Ocean</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -391,7 +392,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 98</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 99</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -2917,7 +2918,7 @@
 <script src="pursuit.js?v=38"></script>
 <script src="relief.js?v=76"></script>
 <script src="ledges.js?v=96"></script>
-<script src="habitat.js?v=83"></script>
+<script src="habitat.js?v=99"></script>
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
@@ -2931,7 +2932,7 @@
 <script src="body.js?v=82"></script>
 <script src="curiosity.js?v=70"></script>
 <script src="shoal-water.js?v=78"></script>
-<script src="column.js?v=86"></script>
+<script src="column.js?v=99"></script>
 <script src="cognition.js?v=67"></script>
 <script src="changing.js?v=93"></script>
 <script src="neurons.js?v=16"></script>
@@ -2947,7 +2948,7 @@
 <script src="social.js?v=97"></script>
 <script src="language.js?v=91"></script>
 <script src="integrated.js?v=84"></script>
-<script src="pond-storage.js?v=97"></script>
+<script src="pond-storage.js?v=99"></script>
 <script src="flavor.js?v=84"></script>
 <script src="plumes.js?v=86"></script>
 <script src="relearning.js?v=97"></script>
@@ -3030,9 +3031,10 @@
 <script src="hydro-ui.js?v=70"></script>
 <script src="event-brain.js?v=92"></script>
 <script src="family.js?v=95"></script>
-<script src="pond.js?v=95"></script>
-<script src="passage.js?v=91"></script>
-<script src="passage-ui.js?v=70"></script>
+<script src="pond.js?v=99"></script>
+<script src="frontier.js?v=99"></script>
+<script src="passage.js?v=99"></script>
+<script src="passage-ui.js?v=99"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
 <script src="imagination-ui.js?v=41"></script>
@@ -3058,8 +3060,8 @@
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
 <script src="sunlight.js?v=98"></script>
-<script src="aquarium.js?v=98"></script>
-<script src="deck.js?v=98"></script>
+<script src="aquarium.js?v=99"></script>
+<script src="deck.js?v=99"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
@@ -3139,9 +3141,10 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
-<script src="language-ui.js?v=98"></script>
-<script src="swim-frames.js?v=97"></script>
-<script src="live-controller.js?v=98"></script>
+<script src="language-ui.js?v=99"></script>
+<script src="swim-frames.js?v=99"></script>
+<script src="live-controller.js?v=99"></script>
 <script src="live-scripts.js?v=97"></script>
-<script src="app.js?v=97"></script>
+<script src="ocean-ui.js?v=99"></script>
+<script src="app.js?v=99"></script>
 </html>

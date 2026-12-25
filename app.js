@@ -740,6 +740,9 @@ function loop(now){
      break
     }
    }
+   if(strait?.ocean&&p!==strait.basins[strait.focus]){
+    p=strait.basins[strait.focus];sync();lastUI=-Infinity
+   }
    if(strait&&selected&&!p.cells.includes(selected)){
     const next=strait.basins.findIndex(b=>b.cells.includes(selected))
     if(next>=0){focusBasin(next,selected);lastUI=-Infinity}
@@ -785,7 +788,10 @@ async function startColony(){
   return AssociationLab.start()
  }
  const saved=await PondStorage.read()
- if(saved?.basins){
+ if(OceanSeed){
+  strait=saved??Frontier.start(OceanSeed)
+  p=strait.basins[strait.focus]
+ }else if(saved?.basins){
   strait=saved
   for(const basin of strait.basins)initializeBrains(basin)
   p=strait.basins[strait.focus]
@@ -800,7 +806,7 @@ async function startColony(){
  paused=!!p.paused
  speed=p.speed||1
  for(const b of $('speeds').children)b.setAttribute('aria-pressed',parseInt(b.textContent)===speed)
- setupLanguage()
+ if(!strait?.ocean)setupLanguage()
  setupReplay()
  setupBrainLab()
  setupBiomes()
@@ -810,6 +816,7 @@ async function startColony(){
  setupAtlas(setupScope())
  deck=setupDeck()
  live97=liveController()
+ if(strait?.ocean)OceanView.start()
  if(location.hash==='#portrait'&&p.column&&p.cells.length){
   document.querySelector('[data-mode="inspect"]').click()
   $('portrait24').click()

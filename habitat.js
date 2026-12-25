@@ -77,13 +77,13 @@ const Habitat=(()=>{
  function stream(p,z){
   if(!p.anticipation||!p.currents)return {x:0,y:0}
   const m=p.basin,profile=1-z/145
-  return {x:.42*profile*(m.i?-m.flow:m.flow),y:.10*profile*m.swell}
+  return {x:.42*profile*(m.id==null&&m.i?-m.flow:m.flow),y:.10*profile*m.swell}
  }
  // Depth-dependent part of the local velocity, shared by advection and
  // the paired sensors. A uniform background cancels in their difference.
  function water(p,o,z){
   const v=stream(p,z),m=p.basin
-  if(!p.currents||!m)return v
+  if(!p.currents||!m||m.id!=null)return v
   if(m.branch)pullAt(v,m.branch,o,z)
   pullAt(v,m,o,z)
   return v

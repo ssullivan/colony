@@ -1,0 +1,29 @@
+.expedition #question>.listen21,.expedition #question>br,.expedition #gyms99,.expedition #huntTools #radio21,.expedition #profile .listen21{display:none}
+#question a{text-decoration:none;text-shadow:none}
+#chart99{width:min(94vw,840px);max-height:92dvh;padding:clamp(14px,3vw,30px);background:#092938;color:#e4fcf5;border:1px solid #bdffe944;box-shadow:0 16px 60px #001f2daa}
+#chart99::backdrop{background:#031927ac;backdrop-filter:blur(5px)}
+#chart99 :is(header,footer,nav,#follow99,.row){display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#chart99 :is(header,footer,.row){justify-content:space-between}
+#chart99 h2{font:normal clamp(26px,4vw,42px) Georgia;margin:0;color:#edfef2}
+#chart99 :is(button,input,select){border:1px solid #b2f2d649;border-radius:22px;padding:9px 13px;font:14px Arial;background:#0e3646;color:#eefdfb;cursor:pointer}
+#chart99 :is(button:hover,button[aria-pressed=true],#visit99){background:#c9f7d6;color:#062b34}
+#chart99 button:disabled{opacity:.44}
+#chart99 p,#chart99 details,#chart99 footer{font:14px/1.5 Arial;color:#add6d6;margin:12px 0}
+#chart99 footer{border-top:1px solid #c6ffe92b;padding-top:14px;margin-bottom:0}
+#chart99 a{color:#c9f7d6}
+#chart99 select{max-width:70%}
+#chart99 input{width:108px}
+#chart99 #map99{width:100%;display:block;border-radius:12px;background:linear-gradient(130deg,#105064,#031622);cursor:pointer;margin-top:14px}
+#chart99 #log99{max-height:150px;overflow:auto}
+@media(max-width:550px){
+ #chart99 :is(button,input,select){font-size:12px;padding:8px}
+ #chart99 nav{gap:3px}
+ #chart99 nav button{padding:8px 6px}
+ #chart99 p{font-size:13px}
+ #chart99 .map99{overflow:auto}
+
+}
+
+#question #gyms99{pointer-events:auto;color:white;font:14px Arial;padding:7px;display:inline-block}
+.expedition #question #gyms99{display:none}
+@media(max-width:450px){#question .listen21{padding:9px;font-size:12px}#question #gyms99{font-size:12px;padding:4px}}

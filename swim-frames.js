@@ -37,7 +37,12 @@ const SwimFrames=(()=>{
  function pair(base,old,frame,now){
   const pool={...base,...frame.state}
   const pose=new Float32Array(frame.buffer)
-  if(frame.velocity)pool.liquid={v:frame.velocity}
+  if(pool.basin?.id!=null){
+   if(!frame.state.ledges){pool.ledges=old.ledges;pool.shore95=old.shore95}
+   if(old.basin.id!==pool.basin.id)old={...pool,cells:[],web:{shoal:{fish:[]}}}
+  }
+  if(frame.dry)pool.liquid=null
+  else if(frame.velocity)pool.liquid={v:frame.velocity}
   else pool.liquid=old.liquid
   const offsets=new Float32Array(pose.length)
   const animals=[...pool.cells,...pool.web.shoal.fish]

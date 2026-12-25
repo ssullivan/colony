@@ -35,7 +35,7 @@ function liveController(){
   // Replay only completed, displayed ticks from the unchanged checkpoint.
   if(active){
    const target=frame?.pool.t??p.t
-   while(p.t<target)Passage.advance(strait)
+   while(strait.basins[0].t<target)Passage.advance(strait)
    resume(strait)
   }
  }
@@ -63,7 +63,7 @@ function liveController(){
   credit=frames=ticks=0
   try{
    if(!worker){
-    worker=new Worker('live-worker.js?v=97&width='+W)
+    worker=new Worker('live-worker.js?v=99&width='+W)
     worker.onerror=failure;worker.onmessageerror=failure;worker.onmessage=receive
    }
    p.paused=paused;p.speed=speed

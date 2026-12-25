@@ -1274,7 +1274,7 @@ function makeAquarium(canvas,mobile=false){
   gl.uniform3fv(uni(sky,'across'),worldAxis(pose.right,canvas.width/(ratio*pose.sx)))
   gl.uniform3fv(uni(sky,'below'),worldAxis(pose.down,canvas.height/(ratio*pose.sy)))
   gl.uniform1f(uni(sky,'time'),time);gl.uniform1f(uni(sky,'sun'),sun)
-  gl.uniform1f(uni(sky,'shade'),pool.basin?.i||0)
+  gl.uniform1f(uni(sky,'shade'),pool.basin?.kind===5?1:pool.basin?.i||0)
   gl.uniform1f(uni(sky,'tilt'),-pose.near[2])
   gl.drawArrays(gl.TRIANGLES,0,3)
   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
@@ -1409,7 +1409,7 @@ function simpleAquarium(canvas){
   const w=canvas.width/ratio,h=canvas.height/ratio
   g.setTransform(ratio,0,0,ratio,0,0)
   const bg=g.createLinearGradient(0,0,0,h)
-  const shade=pool.basin?.i
+  const shade=pool.basin?.kind===5?1:pool.basin?.i
   bg.addColorStop(0,shade===4?'#63b996':shade===3?'#7062a2':shade===2?'#bc995a':shade?'#336494':'#39918e');bg.addColorStop(.44,shade===4?'#155654':shade===3?'#1d2452':shade===2?'#1f4e52':shade?'#102e55':'#0b4253');bg.addColorStop(1,'#031322')
   g.fillStyle=bg;g.fillRect(0,0,w,h)
   const dot=(o,size,col)=>{

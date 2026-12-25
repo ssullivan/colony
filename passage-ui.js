@@ -5,6 +5,11 @@ const PassageView=(()=>{
  function sync(){
   $('basins25').hidden=!strait
   if(!strait)return
+  if(strait.ocean){
+   for(const id of ['west25','east25','reach37','basin65'])$(id).hidden=true
+   $('basins25').classList.add('wide')
+   return status()
+  }
   const menu=$('basin65'),outer=strait.basins.length>3
   menu.hidden=!outer
   if(outer){
@@ -21,13 +26,14 @@ const PassageView=(()=>{
  }
  function status(){
   if(!strait)return
+  if(strait.ocean)return OceanView.status(live97?.view()??p)
   if(strait.reach){$('tide25').textContent='Map ↗';return}
   const flow=strait.basins[0].basin.flow
   $('tide25').textContent=!strait.open?'Closed':Math.abs(flow)<.35?'Slack':flow>0?'Tide →':'← Tide'
  }
  function draw(pool,pose,w,h,ratio,portrait){
   const canvas=$('flow25')
-  canvas.hidden=!pool.basin||portrait
+  canvas.hidden=!pool.basin||portrait||pool.basin.id!=null
   if(canvas.hidden)return
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   const g=canvas.getContext('2d'),m=pool.basin

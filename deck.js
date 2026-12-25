@@ -59,8 +59,8 @@ function setupDeck(){
   activate($('modes').children,'mode',mode)
   activate($('cameras').children,'view',camera)
   PassageView.sync()
-  if(bank&&(bank.pool!==p||mode!=='observe'))setCamera('side')
-  $('drift98').hidden=renderer?.backend!=='WebGL'||mode!=='observe'
+  if(bank&&(bank.seed!==p.seed||!p.shore95||mode!=='observe'))setCamera('side')
+  $('drift98').hidden=!!strait?.ocean||renderer?.backend!=='WebGL'||mode!=='observe'
   $('visit95').hidden=!p.shore95
   $('bank95').hidden=!bank
   if(bank)$('bankLabel95').textContent='Bed '+(bank.index+1)+' / '+p.shore95.sites.length
@@ -155,9 +155,14 @@ function setupDeck(){
   if(!renderer){
    renderer=makeAquarium(canvas,mobile.matches)
    $('sun98').hidden=renderer.backend!=='WebGL'
-   $('drift98').hidden=renderer.backend!=='WebGL'||mode!=='observe'
+   $('drift98').hidden=!!strait?.ocean||renderer.backend!=='WebGL'||mode!=='observe'
   }
   canvas.dataset.renderer=renderer.backend
+  const pool=live97?.view()??p
+  if(strait?.ocean){
+   $('visit95').hidden=!pool.shore95
+   if(bank&&bank.id!==pool.basin.id){setCamera('side');$('bank95').hidden=true}
+  }
   if(camera==='drift'){
    const now=performance.now()
    const distance=paused||drag||pinch||document.hidden||document.querySelector('dialog[open]')?0:Math.min(100,now-glideAt)*.015
@@ -174,7 +179,6 @@ function setupDeck(){
    }
   }
   pose.light=light;pose.effects=effects
-  const pool=live97?.view()??p
   renderer.paint(pool,pose,ratio,selected)
   if(pose.drift){
    $('flow25').hidden=$('waves21').hidden=$('lock').hidden=true
@@ -379,11 +383,12 @@ function setupDeck(){
   $('liveDay').textContent='Day '+Math.floor(pool.t/100)
   $('population').textContent=pool.cells.length+(pool.web?.shoal?' + '+pool.web.shoal.fish.length+' silvers':' alive')
   $('tip').textContent=!pool.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':mobile.matches?'Drag to orbit · Two fingers to pan or zoom':'Drag to orbit  ·  Shift-drag to pan  ·  Tap water to feed'
+  if(strait?.ocean&&!pool.cells.length)$('tip').textContent='Extinct · Start a new seed in Chart'
   if(camera==='drift')$('tip').textContent='Drift  ·  Drag to steer  ·  Above to see the basin'
   const hunters=pool.predation?pool.cells.filter(c=>c.hunter).length:0
   $('huntToggle').setAttribute('aria-pressed',!!pool.predation)
   $('huntToggle').textContent=pool.predation?'Predators · '+hunters:'Predators off'
-  $('huntToggle').disabled=!pool.cells.length
+  $('huntToggle').disabled=!!strait?.ocean||!pool.cells.length
   $('followHunter').hidden=!hunters
   $('followHunter').textContent=inspecting()&&selected?.hunter?'Next hunter →':'Follow ↗'
   if(showing())return
@@ -439,7 +444,7 @@ function setupDeck(){
   const sites=p.shore95.sites
   const b=p.forest.beds[sites[index]]
   setCamera('orbit')
-  bank={pool:p,index,point:{x:b.x,y:b.y,z:(Kelp.crown(b)+Kelp.bottom(b))*.5}}
+  bank={seed:p.seed,id:p.basin.id,index,point:{x:b.x,y:b.y,z:(Kelp.crown(b)+Kelp.bottom(b))*.5}}
   pitch=.82
   zoom=depth===1?2.3:3.2
   sync();draw()

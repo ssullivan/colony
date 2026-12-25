@@ -1,11 +1,11 @@
 'use strict'
 // The worker owns all basins between init and release. One request in
 // flight bounds latency, including at high simulation speeds.
-let liquidStep, ocean,ready,db,lastSave=0
+let region,liquidStep, ocean,ready,db,lastSave=0
 function persist(){
  if(!db)return
  const tx=db.transaction('saves','readwrite')
- tx.objectStore('saves').put(ocean,TankWidth===960?'pond':'wide70')
+ tx.objectStore('saves').put(ocean,ocean.ocean?'ocean99:'+ocean.ocean.seed:TankWidth===960?'pond':'wide70')
  tx.oncomplete=()=>postMessage({saved:true})
  tx.onabort=()=>postMessage({saved:false})
 }
@@ -16,7 +16,7 @@ onmessage=({data:m})=>{
     importScripts(...m.init)
     ready=true
    }
-   ocean=m.world;liquidStep=undefined
+   ocean=m.world;region=liquidStep=undefined
    if(m.logs)SwimFrames.logs(ocean,m.logs)
    if(m.store&&!db){
     const request=indexedDB.open('colony-habitat',1)
@@ -48,6 +48,14 @@ onmessage=({data:m})=>{
   if(m.probe)postMessage({t:p.t,elapsed})
   else{
    const frame=SwimFrames.capture(p,m.buffer)
+   if(ocean.ocean){
+    frame.state.explored99=Object.keys(ocean.ocean.visited).length
+    if(region!==p.basin.id){
+     region=p.basin.id;liquidStep=undefined
+     frame.state.ledges=p.ledges;frame.state.shore95=p.shore95
+    }
+    if(!p.liquid){frame.dry=true;liquidStep=undefined}
+   }
    frame.ticks=ticks;frame.elapsed=elapsed
    frame.alive=ocean.basins.some(b=>b.cells.length)
    const transfer=[frame.buffer]

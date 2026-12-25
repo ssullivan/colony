@@ -189,9 +189,23 @@ const Column=(()=>{
  // Independent diffusion and survival per four-tick update. Older
  // water columns retain the original three identical fields.
  const diffusion=[.096,.065,.108,.045,.075,.10],persistence=[.93,.97,.83,.987,.89,.76]
+ // In a dispersed school most water carries no signal. A four-tick
+ // update reads just the six immediate neighbors. Include the whole
+ // stencil of every nonzero voxel, with no new concentration cutoff.
+ const touched=new Uint8Array(N),work=new Int32Array(N)
  function mix(p){
-  const field=p.field
-  for(let i=0;i<N;i++){
+  const field=p.field,sparse=p.basin?.id!=null
+  let n=N
+  if(sparse){
+   touched.fill(0);n=0
+   for(let i=0;i<N;i++){
+    if(!(field[i]||field[i+N]||field[i+2*N]||field[i+3*N]||field[i+4*N]||field[i+5*N]))continue
+    if(!touched[i]){touched[i]=1;work[n++]=i}
+    for(const j of sites[i].edges)if(!touched[j]){touched[j]=1;work[n++]=j}
+   }
+  }
+  for(let row=0;row<n;row++){
+   const i=sparse?work[row]:row
    const o=sites[i]
    if(o.solid)continue
    const [l,r,t,b,u,d]=o.edges
@@ -207,7 +221,9 @@ const Column=(()=>{
     scratch[i+k]=next<.00002?0:next
    }
   }
-  for(let i=0;i<field.length;i++)field[i]=scratch[i]
+  if(sparse){
+   for(let row=0;row<n;row++)for(let i=work[row];i<field.length;i+=N)field[i]=scratch[i]
+  }else for(let i=0;i<field.length;i++)field[i]=scratch[i]
  }
  function sample(o){
   const i=voxel(o)

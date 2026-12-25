@@ -291,11 +291,15 @@ function edible(c,victim){
 // equally. The third food receptor distinguishes ahead from behind.
 function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys){
  let nearest=-1, best=range*range, x=0, y=0, z=0
+ const local=objects.length,edge=sys?.fringe
+ if(edge&&(c.x<range||c.x>W-range||c.y<range||c.y>H-range)){
+  objects=left===3?objects.concat(edge.fish):forest?objects.concat(edge.fish,edge.prey):objects.concat(edge.food)
+ }
  const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
   const obj=objects[k]
   if(obj===c)continue
-  const dx=wrap(obj.x-c.x,W), dy=wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
+  const dx=sys?.ocean?obj.x-c.x:wrap(obj.x-c.x,W), dy=sys?.ocean?obj.y-c.y:wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
   if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz,sys)))continue
   if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
@@ -331,7 +335,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   }
   if(attention)cognition.attend(targets,signals,memory)
   if(contacts)for(const t of targets)contacts.push({...t,food:left===0})
-  if(attention)return best<contact?nearest:-1
+  if(attention)return best<contact&&nearest<local?nearest:-1
  }else if(contacts)contacts.push({x,y,food:left===0})
  const dist=Math.sqrt(best), strength=1-dist/range
  const cos=Math.cos(c.a), sin=Math.sin(c.a), scale=strength/Math.max(dist,.001)
@@ -339,7 +343,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
  signals[left]=(strength-side)/2
  signals[right]=(strength+side)/2
  if(left===0)signals[1]=Math.max(0,(x*cos+y*sin)*scale)
- return best<contact?nearest:-1
+ return best<contact&&nearest<local?nearest:-1
 }
 
 // Each row ends in a bias. The only motor commands come from the output layer.
@@ -574,10 +578,14 @@ function step(p,observeStroke,observer){
  if(p.reef86)livingReef.tick(p)
  if(p.orchard)orchards.tick(p)
  if(p.liquid)waterModel.tick(p)
- if(p.sea)sea.tick(p)
+ // Sparse frontier districts share a fixed refresh budget for transport.
+ // Body, memory, perception and learning still run on every stroke.
+ const cadence=p.basin?.cadence??1
+ const waterDue=cadence===1||Math.floor((p.t-p.sea.since)/8)%cadence===p.basin.slot
+ if(p.sea&&waterDue)sea.tick(p)
  if(p.silt)sediment.tick(p)
  if(p.nests)nesting.tick(p)
- if(p.plumes)plumes.tick(p)
+ if(p.plumes&&waterDue)plumes.tick(p)
  const {factor,patch}=world.climate(p)
  if(p.column)for(const f of p.food){
   if(f.pod)foodWeb.kick(p,f)
@@ -587,7 +595,7 @@ function step(p,observeStroke,observer){
   if(p.tasting)tasting.coat(p,f)
  }
  else if(p.currents)for(const f of p.food)if(f.site==null)world.drift(p,f,3)
- if(p.t%4===0)(p.column?column:world).mix(p)
+ if((p.t+(p.basin?.id??0))%4===0&&(cadence===1||Math.floor(p.t/4)%cadence===p.basin.slot))(p.column?column:world).mix(p)
  if(p.web?.shoal)foodWeb.school.step(p,foodWeb)
  if(p.hydro?.touch)hydrodynamics.touch.prepare(p)
  if(p.language)language.begin(p)
@@ -737,9 +745,10 @@ function step(p,observeStroke,observer){
   // gestating parent still has to survive until delivery.
   if(p.regime){
    const recovering=p.nursery?.spacing&&(!c.hunter||p.nursery.capacity)?p.nursery:null
-   if(!c.due&&c.age>=(recovering?recovering.ripe??270:changing.maturity)&&c.e>=(recovering?recovering.need??145:118)&&
+   if(p.broodRoom!==0&&!c.due&&c.age>=(recovering?recovering.ripe??270:changing.maturity)&&c.e>=(recovering?recovering.need??145:118)&&
       (!recovering||p.t>=(c.nextBrood??0))&&
       (!recovering?.capacity||p.cells.length+p.cells.filter(o=>o.due).length<recovering.capacity)){
+    if(p.broodRoom!=null)p.broodRoom--
     c.e-=63
     if(p.web)foodWeb.respire(p,c,8-foodWeb.tissue)
     c.due=p.t+changing.gestation

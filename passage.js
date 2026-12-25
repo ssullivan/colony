@@ -167,48 +167,7 @@ const Passage=(()=>{
    const c=src.cells[i]
    if(c.age<1||src.t-c.crossedAt<100||Math.abs(c.z-m.z)>halfDepth||
       (c.x-m.x)**2+(c.y-m.y)**2>(m.radius??radius)**2)continue
-   if(src.web){
-    const web=(typeof module==='undefined'?FoodWeb:require('./food-web'))
-    web.transfer(src,dst,web.animal(c))
-   }
-   if(src.nests)(typeof module==='undefined'?Nests:require('./nests')).leave(src,c)
-   src.cells.splice(i,1);dst.cells.push(c)
-   dst.origins[c.root]??=src.origins[c.root]
-   c.x+=exit.x-m.x
-   if(dst.ledges?.relief)(typeof module==='undefined'?Ledges:require('./ledges')).resolve(dst.ledges,c,7)
-   if(src.hunt90&&c.hunt90)(typeof module==='undefined'?Hunt:require('./hunter-learning')).interrupt(src,c,'travel')
-   const listener=c.temporal?.mind.social
-   if(listener){delete listener.orient;delete listener.mark}
-   c.track=null;c.alarm=null
-   if(c.imagine){
-    delete c.imagine.avoid;delete c.imagine.reefMap;delete c.imagine.scout
-    if(c.imagine.visibility){c.imagine.visibility.past.length=0;c.imagine.visibility.since=17}
-   }
-   if(c.graze?.recall)c.graze.recall.file=null
-   if(c.graze?.track)c.graze.track=null
-   if(c.hydro?.eye)(typeof module==='undefined'?Optic:require('./optic')).cross(c.hydro.eye)
-   if(c.shadow)c.shadow.frame=c.shadow.pending=null
-   if(src.curiosity){src.curiosity.missed+=c.curiosity.pending.length;c.curiosity.pending.length=0}
-   if(src.orchard)(typeof module==='undefined'?Orchards:require('./orchards')).migrate(c)
-   const memory=c.places
-   if(memory.cells){
-    delete memory.cells
-    for(const t of c.palate?.traces||[])delete t.cell
-   }
-   if(w.reach){
-    // Upgrade the original pair of memory banks lazily. Only the local
-    // bank is available for guiding the next swim.
-    memory.offshore??={}
-    if(memory.away){memory.offshore[1-from]=memory.away;delete memory.away}
-    memory.offshore[from]=memory.records
-    memory.records=memory.offshore[to]||[]
-    delete memory.offshore[to]
-    c.homeBasin??=c.trips%2===1?1-from:from
-   }else{
-    const here=memory.records
-    memory.records=memory.away||[];memory.away=here
-   }
-   c.crossedAt=src.t;c.trips=(c.trips||0)+1
+   migrate(src,dst,i,from,to,m,exit,!!w.reach)
    w.traffic[edge*2+Number(reverse)]++
    if(c.trips===1)w.travelers++
    if(w.reach?c.homeBasin===to:c.trips%2===0)w.returns++
@@ -218,11 +177,60 @@ const Passage=(()=>{
    if(w.events.length>12)w.events.pop()
   }
  }
+ // Migration keeps the animal itself and changes its local cues.
+ // Region keys may be permanent chart addresses rather than array slots.
+ function migrate(src,dst,i,from,to,m,exit,many){
+  const c=src.cells[i]
+  if(src.web){
+   const web=(typeof module==='undefined'?FoodWeb:require('./food-web'))
+   web.transfer(src,dst,web.animal(c))
+  }
+  if(src.nests&&src.basin.id==null)(typeof module==='undefined'?Nests:require('./nests')).leave(src,c)
+  src.cells.splice(i,1);dst.cells.push(c)
+  dst.origins[c.root]??=src.origins[c.root]
+  c.x+=exit.x-m.x
+  c.y+=exit.y-m.y
+  if(dst.ledges?.relief)(typeof module==='undefined'?Ledges:require('./ledges')).resolve(dst.ledges,c,7)
+  if(src.hunt90&&c.hunt90)(typeof module==='undefined'?Hunt:require('./hunter-learning')).interrupt(src,c,'travel')
+  const listener=c.temporal?.mind.social
+  if(listener){delete listener.orient;delete listener.mark}
+  c.track=null;c.alarm=null
+  if(c.imagine){
+   delete c.imagine.avoid;delete c.imagine.reefMap;delete c.imagine.scout
+   if(c.imagine.visibility){c.imagine.visibility.past.length=0;c.imagine.visibility.since=17}
+  }
+  if(c.graze?.recall)c.graze.recall.file=null
+  if(c.graze?.track)c.graze.track=null
+  if(c.hydro?.eye)(typeof module==='undefined'?Optic:require('./optic')).cross(c.hydro.eye)
+  if(c.shadow)c.shadow.frame=c.shadow.pending=null
+  if(src.curiosity){src.curiosity.missed+=c.curiosity.pending.length;c.curiosity.pending.length=0}
+  if(src.orchard)(typeof module==='undefined'?Orchards:require('./orchards')).migrate(c)
+  const memory=c.places
+  if(memory.cells){
+   delete memory.cells
+   for(const t of c.palate?.traces||[])delete t.cell
+  }
+  if(many){
+   // Upgrade the original pair of memory banks lazily. Only the local
+   // bank is available for guiding the next swim.
+   memory.offshore??={}
+   if(memory.away){memory.offshore[1-from]=memory.away;delete memory.away}
+   memory.offshore[from]=memory.records
+   memory.records=memory.offshore[to]||[]
+   delete memory.offshore[to]
+   c.homeBasin??=c.trips%2===1?1-from:from
+  }else{
+   const here=memory.records
+   memory.records=memory.away||[];memory.away=here
+  }
+  c.crossedAt=src.t;c.trips=(c.trips||0)+1
+ }
  function advance(w,observeStroke,observer){
+  if(w.ocean)return (typeof module==='undefined'?Frontier:require('./frontier')).advance(w,observeStroke,observer)
   for(const p of w.basins)P.step(p,observeStroke,p===w.basins[w.focus]?observer:undefined)
   exchange(w)
   if(w.lifetimes)(typeof module==='undefined'?Longevity:require('./longevity')).census(w)
  }
- return {connect,expand,extend,advance,exchange,mix,tide,period,radius,halfDepth}
+ return {connect,expand,extend,migrate,advance,exchange,mix,tide,period,radius,halfDepth}
 })()
 if(typeof module!=='undefined')module.exports=Passage

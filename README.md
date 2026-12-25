@@ -1,10 +1,35 @@
-# Colony · Sunlit Depths
+# Colony · The Boundless Ocean
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Boundless Ocean · v99
+
+[Explore the ocean](https://ssullivan.github.io/colony/?ocean=1) or select **Explore ocean** in the five-basin lab. Open **Chart → I18 · Moonrise Reach → Visit** for open water just east of Sunlit Reef. Two short kelp stands hug its western edge. There are no arches. At the start of seed `delta`, kelp concealment reached 0.095% of sampled positions there and 3.85% in the reef. That measures kelp alone. Low seabed rocks and caves still offer shelter.
+
+One expedition spans 46,080 × 11,520 × 180 units. It wraps at the far edges and holds 102.4 times the horizontal area of the five wide basins. The [generator](frontier.js) builds eight kinds of habitat from stable locations and the seed. The 36 Combined swimmers can cross an edge in either direction at any depth, carry shells and revisit old places. The chart shows food, founding families and crossings. Choose a swimmer to follow it through a crossing. Each seed has a separate local save.
+
+**Simulation boundaries.** The viewer shows one region at a time, so scenery changes as the camera follows a crossing. Swimmers can see nearby food and fish across occupied edges. Bites and attacks resolve within a region. Silvers, drifting food and most signals remain local. Adjacent occupied waters exchange nutrients, algae, debris, oxygen and food odors. Local water grids still use periodic boundaries. The five-basin lab retains the Drift camera and experiment controls.
+
+**Performance.** Active Combined brains take every stroke. At most three regions solve the detailed fluid grid. Other occupied waters use simpler currents and staggered tracer updates. Empty regions keep their ecology in the save. On return, silvers and copepods resume together, old loose food decays, algae regrow and wakes clear. Saved state grows with exploration. The expedition caps Combined swimmers and pending births at 46. These approximations can affect the ecology.
+
+On one 1,200-tick headless run of seed `delta`, the fish explored nine regions, crossed 13 times and returned home four times. Every active region passed the energy audit on every tick. The largest absolute error was below 0.000001 energy units. We have no evidence yet that the returns were deliberate.
+
+| Run | Mean ms per tick | 95th percentile | Peak occupied regions | Combined swimmers at end |
+| --- | ---: | ---: | ---: | ---: |
+| Five-basin study control | 46.1 | 95.3 | 5 | 29 |
+| Ocean | 68.9 | 126.5 | 9 | 34 |
+
+The larger sea cost more in this sample. The two environments have different terrain and populations. These are elapsed Node times on a shared machine. They cannot establish a survival advantage or a phone frame rate.
+
+- `node frontier-check.cjs --chart` checks all 512 locations, crossing and return, carried shells, signal transport, deep brains, dormancy and save replay.
+- `node ocean-study.cjs delta 1200` runs the comparison. `node ocean-diet.cjs` isolates the age-180 prey switch.
+- Serve this folder on port 8699 and run `node ocean-browser.cjs` with Playwright and Chromium for worker, chart, camera and save checks.
+
+[Ocean plan and research on hunter diets and sexual dimorphism](OCEAN-PLAN.md)
 
 ## Sunlit Depths · v98
 
