@@ -7,10 +7,12 @@ const Nests=(()=>{
  const Q=typeof module==='undefined'?Agency:require('./agency')
  const R=typeof module==='undefined'?Sequence:require('./sequence')
  const B=typeof module==='undefined'?Builder:require('./builder')
+ const A=typeof module==='undefined'?Approach:require('./approach')
+ const aimWeights=typeof module==='undefined'?AimWeights:require('./aim-weights')
  const U=typeof module==='undefined'?Nudge:require('./nudge')
  const C=typeof module==='undefined'?Credit:require('./credit')
  const initial=typeof module==='undefined'?CreditWeights:require('./credit-weights')
- const reward=mode=>['reward','fixed','myopic','explore','nudge','practised'].includes(mode)
+ const reward=mode=>['reward','fixed','myopic','explore','nudge','practised','angle'].includes(mode)
  const neural=mode=>reward(mode)||['builder','blind','threshold'].includes(mode)
  const wrap=(x,w)=>x-w*Math.round(x/w)
  const clip=x=>Math.max(-1,Math.min(1,x))
@@ -105,7 +107,8 @@ const Nests=(()=>{
    if(p.nests)continue
    const s=p.nests={mode,sites:[],objects:[],lifts:0,drops:0,placed:0,attempts:0,finished:0,skips:0,spills:0,log:[]}
    if(neural(mode)||mode==='pilot')s.kelp={searches:0,seenAgain:0,empty:0,calls:0}
-   if(mode==='nudge'||mode==='practised')s.motion={pushes:0,impacts:0,arrived:0,falls:0,observed:0,missed:0}
+   if(mode==='angle')s.approach={plans:0,pushPlans:0,strokes:0}
+   if(mode==='nudge'||mode==='practised'||s.approach)s.motion={pushes:0,impacts:0,arrived:0,falls:0,observed:0,missed:0}
    if(reward(mode))s.learning={updates:0,changed:0,press:0,wait:0}
    if(sequence)s.sequence=structuredClone(sequence)
    if(sequence||options.materials)s.materials={grips:0,placed:0}
@@ -283,7 +286,7 @@ const Nests=(()=>{
  function leave(p,c){
   if(!c.nest)return
   release(p,c,true);reset(c.nest)
-  if(c.nest.builder)c.nest.builder.focus=null
+  if(c.nest.builder){c.nest.builder.focus=null;delete c.nest.builder.path}
   if(c.nest.touch){
    c.nest.touch.watch=null
    c.nest.touch.carry=null
@@ -358,8 +361,34 @@ const Nests=(()=>{
   a.builder={focus:o&&!o.rim?{x:o.x,y:o.y,z:o.z,stone:o.stone,age:o.age}:null,
    output,seenAgain:!!result.seenAgain,empty:!!result.empty}
   if(!o)return
+  // Score the option to go around the target before reaching it. Keep
+  // the intention for a matching percept. Never retain an object handle.
+  if(s.approach&&!loaded&&!o.rim){
+   const prior=brain?.path
+   const match=focus&&focus.stone===o.stone&&Math.hypot(focus.x-o.x,focus.y-o.y,focus.z-o.z)<4
+   if(prior&&match)a.builder.path=prior
+   if(!o.age){
+    const rim=candidates.find(r=>r.rim&&Math.hypot(r.x-o.x,r.y-o.y,r.z-o.z)<=48)
+    if(rim){
+     const dx=rim.x-o.x,dy=rim.y-o.y,align=Math.atan2(dy,dx)-c.a
+     if(!a.builder.path){
+      const temp=m.touch?{bits:m.touch.bits,w:m.touch.w}:U.hatch(c.id)
+      if(!m.touch)temp.w[1]=aimWeights.push
+      const cue=U.cue(align,o.stone,Math.hypot(dx,dy))
+      a.builder.path={cue,push:U.choose(temp,cue)}
+      a.builder.nextBits=temp.bits
+     }
+     if(a.builder.path.push){
+      const speed=c.body.vx*Math.cos(c.a)+c.body.vy*Math.sin(c.a)
+      const motor=A.act(aimWeights.motor,o.angle,align,o.d,o.mouth,c.yawRate,speed,o.stone)
+      Object.assign(output,motor)
+      a.builder.aiming=true
+     }
+    }
+   }
+  }
   a.turn=output.turn;a.thrust=output.thrust;a.dive=output.dive
-  if(output.grip>=0&&!o.age){
+  if(output.grip>=0&&!o.age&&(!a.builder.aiming||o.mouth<=9)){
    if(o.rim&&loaded)a.grip={drop:true}
    if(!o.rim&&!loaded)a.grip={lift:handles[output.i]}
   }
@@ -429,8 +458,9 @@ const Nests=(()=>{
    if(s.mode==='practised')m.touch.w[1]=(typeof module==='undefined'?PushWeights:require('./push-weights')).slice()
   }
   const mind=m.touch,[dx,dy]=delta(o,site)
-  const cue=U.cue(Math.atan2(dy,dx)-c.a,!!o.stone,Math.hypot(dx,dy))
-  if(!U.choose(mind,cue)){
+  const plan=a.builder?.path
+  const cue=plan?.cue??U.cue(Math.atan2(dy,dx)-c.a,!!o.stone,Math.hypot(dx,dy))
+  if(!(plan?.push??U.choose(mind,cue))){
    if(load(p,c,a.grip.lift)){mind.carry={cue,spent:0};return true}
    return false
   }
@@ -448,6 +478,18 @@ const Nests=(()=>{
   if(a.builder){
    const brain=m.builder??=B.hatch(),k=p.nests.kelp
    brain.focus=a.builder.focus;brain.last=a.builder.output
+   if(p.nests.approach){
+    const sys=p.nests.approach
+    brain.path=a.builder.path??null
+    if(a.builder.nextBits!=null){
+     if(!m.touch){
+      m.touch=U.hatch(c.id);m.touch.w[1]=aimWeights.push.slice()
+     }
+     m.touch.bits=a.builder.nextBits
+     sys.plans++;sys.pushPlans+=+brain.path.push
+    }
+    if(a.builder.aiming)sys.strokes++
+   }
    k.calls++
    if(brain.focus?.age){brain.searches++;k.searches++}
    if(a.builder.seenAgain){brain.seenAgain++;k.seenAgain++}

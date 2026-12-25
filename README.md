@@ -1,4 +1,4 @@
-# Colony · A Little Push
+# Colony · The Approach
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Approach · v61
+
+**[Compare two swims](https://ssullivan.github.io/colony/#approach)**. Move the starting fish to the wrong side of a shell and watch the learned controller turn around it. Then try tilting the fins. **Set up a sea** offers the trained builder and an optional inherited roll control. Inspect a swimmer to see roll, pitch and yaw rate.
+
+On 1,024 isolated courses the learned approach landed 977 shells, up from 163. In 12 matched seas the new builders finished fewer shelters than the previous practised builders, 223 against 360. Adding roll gave 210, with no clear difference from the same builders swimming upright. [Read the training method and tradeoffs](THE-APPROACH.md).
 
 ## A Little Push · v60
 

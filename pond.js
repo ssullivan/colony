@@ -472,6 +472,10 @@ function move(c,action,p){
  }
  if(p?.column)column.swim(p,c,action)
  if(c.body){
+  if(c.bank&&action.sideForce){
+   c.body.vx-=.34*action.sideForce*Math.sin(c.a)
+   c.body.vy+=.34*action.sideForce*Math.cos(c.a)
+  }
   bodySense.propel(p,c,speed)
   if(p.ledges)world.ledges.commit(p,c,action,world.ledges.resolve(p.ledges,c,7)||action.bump)
   return

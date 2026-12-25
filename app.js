@@ -70,6 +70,7 @@ function configureColumn(mode,fresh=false){
     if(fresh){
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
+     if($('bank61').checked)Ledges.enableBank(strait)
      const rule=$('nestRule56').value
      if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
       rule==='agency'&&$('founder58').value!=='fresh'?Agency.pack(ShellSchool.train(56321,32,$('founder58').value==='mixed')):null,
@@ -579,6 +580,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
+ $('bank61').checked=!!p.ledges?.bank
  $('nestRule56').value=p.nests?.mode??'off'
  $('stone59').checked=!!p.nests?.materials
  $('surge57').checked=!!p.nests?.wash

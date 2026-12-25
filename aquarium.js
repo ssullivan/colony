@@ -633,6 +633,7 @@ function makeAquarium(canvas){
   const curl=recoil*(c.id%2?1:-1)*.068
   const bend=x=>x<0?Math.sin(phase+x*.12)*(.9+5.6*power)*(x/23)**2:0
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
+  const cr=Math.cos(c.roll||0),sr=Math.sin(c.roll||0)
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
   const size=Shadows.scale(c,hunter)
   const scale=Math.max(.87,Math.sqrt(pose.sx*pose.sy))
@@ -646,6 +647,10 @@ function makeAquarium(canvas){
     const angle=f*curl,r=1/curl-l
     f=r*Math.sin(angle)
     l=1/curl-r*Math.cos(angle)
+   }
+   if(c.bank){
+    const side=l*cr-h*sr
+    h=l*sr+h*cr;l=side
    }
    const k=f*cp-h*sp
    const x=k*co-l*si,y=k*si+l*co,z=h*cp+f*sp
@@ -1204,10 +1209,16 @@ function simpleAquarium(canvas){
    g.restore()
    for(const side of [-1,1]){
     const reach=finReach(c,side)
-    if(side<0&&!reach)continue
+    if(side<0&&!reach&&!c.bank)continue
+    g.save()
+    if(c.bank){
+     const bank=Math.sin(c.roll)
+     g.scale(1,.6+.4*Math.cos(c.roll)+side*.42*bank)
+     g.globalAlpha=.76+.24*side*bank
+    }
     g.beginPath();g.moveTo(2,0)
     g.quadraticCurveTo(1+8*reach,side*6,-7+16*reach,side*(7+flap*.4+4*reach))
-    g.quadraticCurveTo(-5+8*reach,side*3,-4,1);g.fillStyle=reach?'#ffebadb0':'#ffffff65';g.fill()
+    g.quadraticCurveTo(-5+8*reach,side*3,-4,1);g.fillStyle=reach?'#ffebadb0':'#ffffff65';g.fill();g.restore()
    }
    if(c.body){
     g.strokeStyle=c.body.distress>.12?'#ff815e':'#265958';g.lineWidth=.8+c.body.breath
@@ -1229,7 +1240,7 @@ function simpleAquarium(canvas){
      g.beginPath();g.arc(1.75-i*2.26,-2.1,1,0,TAU);g.fill()
     }
    }
-   g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2,1.8,0,TAU);g.fill()
+   g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2+3*Math.sin(c.roll||0),1.8,0,TAU);g.fill()
    if(c.mouth?.log[0]?.spit){
     g.fillStyle='#bceaff'
     Forage.jet(c,(x,y,z,r)=>{g.beginPath();g.arc(x,z,.56*r,0,TAU);g.fill()})

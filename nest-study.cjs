@@ -20,6 +20,7 @@ function audit(p){
 }
 function run(seed,mode,wash=false,genome=null,options={}){
  const w=N.enable(F.enable(setup(seed,'long'),{flexible:false}),mode,wash,genome,options)
+ if(options.bank)require('./ledges').enableBank(w)
  const initial=new Set(w.basins.flatMap(p=>p.cells.filter(c=>!c.hunter)))
  const error=[0,0,0],builders=new Set(),returns=new Set()
  let adults=0

@@ -107,7 +107,11 @@ const Column=(()=>{
   const temp=temperature(c)
   const stress=Math.max(0,Math.abs(temp-15)-4-7*tolerance)
   const effort=a.dive*(.55+1.35*fin)
-  const speed=effort+(.5-buoyancy)*.8+current(p,c)+(a.axial??0)
+  // Rotate fin force between depth and the lateral body axis. The
+  // full stroke still costs energy, including when the animal banks.
+  const vertical=c.bank?effort*Math.cos(c.roll):effort
+  if(c.bank)a.sideForce=-effort*Math.sin(c.roll)
+  const speed=vertical+(.5-buoyancy)*.8+current(p,c)+(a.axial??0)
   c.vz=.66*c.vz+.34*speed
   const previous=c.z
   c.z=clamp(c.z+c.vz,3,D-3)

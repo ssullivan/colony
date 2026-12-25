@@ -26,6 +26,25 @@ const Ledges=(()=>{
    Math.max(-3,Math.min(3,(parent?.rim.genes[i]??w)+(parent ? .12 : .32)*(draw()-draw()))))
   c.rim={memory:[null,null],looks:0,recalls:0,bumps:0,genes,back:0,reverse:0,doubt:[0,0]}
   c.pitch=0;c.yawRate=0
+  if(parent?.bank)hatchBank(c,parent)
+ }
+ function hatchBank(c,parent){
+  let state=Math.imul(c.id,0x1b873593)>>>0
+  const draw=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)
+  const genes=Array.from({length:7},(_,j)=>{
+   const base=parent?parent.bank.genes[j]:0
+   return Math.max(-3,Math.min(3,base+(parent ? .16 : 1.25)*(draw()-draw())))
+  })
+  c.bank={genes,rate:0}
+  c.roll=0
+ }
+ function enableBank(w){
+  for(const p of w.basins){
+   if(!p.ledges)throw Error('Banking needs the column motor')
+   for(const c of p.cells)if(!c.bank)hatchBank(c)
+   p.ledges.bank=true
+  }
+  return w
  }
  function enable(w,mode='recall'){
   for(const p of w.basins){
@@ -121,6 +140,11 @@ const Ledges=(()=>{
   const x=Math.tanh(h?.[0]??0),y=a.deep?.features?.[0]??0
   if(a.rest||a.integration?.next.asleep){a.pitch=0;a.brake=0;return}
   a.pitch=Math.tanh(g[0]*a.dive+g[1]*c.body.change+g[2]*c.pitch+g[3]+g[4]*x+g[5]*y)
+  if(c.bank){
+   const w=c.bank.genes
+   a.bank=Math.tanh(w[0]*a.turn+w[1]*a.dive+w[2]*c.yawRate+w[3]*c.roll+
+    w[4]*c.pitch+w[5]*x+w[6]*y)
+  }
   const close=a.face?.near&&a.face.offset==null
   const behind=a.targets?.[0]
   const rear=behind&&behind.dist<34&&!a.evade?Math.max(0,-behind.front):0
@@ -137,6 +161,12 @@ const Ledges=(()=>{
   const goal=(a.pitch??0)*.78
   c.pitch+=.23*(goal-c.pitch)
   c.yawRate+=.56*((.055+.38*c.g[2])*a.turn-c.yawRate)
+  if(c.bank){
+   const bank=c.bank
+   bank.rate=.62*bank.rate+.12*(1.3*(a.bank??0)-c.roll)
+   c.roll=Math.min(1.4,Math.max(-1.4,c.roll+bank.rate))
+   c.e-=.004*bank.rate**2+.001*c.roll**2
+  }
   a.axial=speed*Math.sin(c.pitch)
   c.e-=.004*(a.pitch??0)**2+.007*Math.min(0,a.thrust)**2
   return speed*Math.cos(c.pitch)
@@ -161,6 +191,6 @@ const Ledges=(()=>{
   m.memory[v.band]=old==null?pressure:old+.28*(pressure-old)
   m.looks++;sys.looks++
  }
- return {half,span,lip,top,opening,layout,enable,hatch,blocked,resolve,sense,steer,plan,motor,rotate,commit}
+ return {half,span,lip,top,opening,layout,enable,enableBank,hatch,blocked,resolve,sense,steer,plan,motor,rotate,commit}
 })()
 if(typeof module!=='undefined')module.exports=Ledges

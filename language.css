@@ -997,3 +997,12 @@
 #results60 :is(th,td){padding:5px 2px;text-align:right}
 #results60 :is(th,td):first-child{text-align:left}
 @media(max-width:380px){#results60 table{font-size:12px}}
+#approach61 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#courses61,#bankView61{width:100%;max-width:680px;margin:14px auto;display:block;border-radius:14px}
+#approach61 .slider58{grid-template-columns:80px minmax(0,1fr) 50px}
+#finish61,#force61{font:18px/1.4 Georgia;color:#b7fad9}
+#approach61 summary{color:#b9e6dc;cursor:pointer}
+@media(max-width:460px){
+ #approach61 :is(button,select){padding:9px;font-size:13px}
+ #approach61 .controls58{gap:7px}
+}

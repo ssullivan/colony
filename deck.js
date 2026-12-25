@@ -181,6 +181,7 @@ function setupDeck(){
     const q=m.credit?.last
     if(q)$('work56').textContent+=' Last values · press '+q.push.toFixed(2)+' · wait '+q.wait.toFixed(2)+'. '+m.credit.updates+' updates.'
    }else if(p.nests.mode!=='threshold')$('work56').textContent+=' '+m.builder.trials+' brace lessons.'
+   if(f&&m.builder.path&&!m.touch?.watch&&m.load==null)$('work56').textContent+=m.builder.path.push?' Lining up a push.':' Approaching to carry.'
    if(m.touch){
     const t=m.touch
     $('work56').textContent+=' '+t.lessons+' handling lessons. '+(t.watch?'Watching the piece move.':t.last?(t.last.push?'Nudge':'Carry')+(t.last.delivered?' reached the rim.':' missed.'):'')
@@ -223,7 +224,7 @@ function setupDeck(){
   }
   $('forwardValue').textContent=(a.thrust<0?'Reverse ':'')+percent(Math.abs(a.thrust))
   $('attitude35').hidden=!c.rim
-  if(c.rim)$('attitude35').textContent='Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
+  if(c.rim)$('attitude35').textContent=(c.bank?'Roll '+Math.round(c.roll*180/Math.PI)+'° · ':'')+'Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
   $('ache38').hidden=!c.pain
   if(c.pain){
    const v=c.pain.levels,k=v.indexOf(Math.max(...v))
