@@ -613,7 +613,7 @@ function options38(){
  $('webNote54').hidden=diet==='draw'
  $('starterOption93').hidden=!starterAvailable()
  $('dietInfo93').textContent=diet==='learn'&&$('prey100').value!=='legacy'?
-  'Hunters can pursue fish and copepods at any age. '+($('prey100').value!=='choice'?'Mysid shrimp feed on debris. ':'')+'Adult markings develop as the fish mature.':
+  (['adaptive','trained','shuffled'].includes($('prey100').value)?'Each fish learns when to take another look. ':'')+'Hunters can pursue fish and copepods at any age. '+($('prey100').value!=='choice'?'Mysid shrimp feed on debris. ':'')+'Adult markings develop as the fish mature.':
   diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':
   diet==='pods'?'Copepods graze on algae. Choose a Silvers setting to include forage fish too.':
   ['shoal',...Shoal.modes].includes(diet)?'Each basin starts with six silvers and 16 copepods when food permits. These are additional to the founding school.':''
@@ -799,7 +799,7 @@ async function startColony(){
  }
  const saved=await PondStorage.read()
  if(OceanSeed){
-  strait=saved??Frontier.start(OceanSeed)
+  strait=saved??Frontier.start(OceanSeed,OceanThinking)
   p=strait.basins[strait.focus]
  }else if(saved?.basins){
   strait=saved

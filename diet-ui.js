@@ -1,8 +1,27 @@
 'use strict'
 
 const DietView=(()=>{
+ const display=new WeakMap()
  const sex=c=>c.morph100.female?'Female':'Male'
  const stage=(region,c)=>LifeHistory.adult(region,c)===1?'adult':'growing'
+ const mean=(passes,n)=>n?(passes/n).toFixed(2):'—'
+ const title=(g,school)=>school==='trained'?'Trained instincts':school==='shuffled'?'Shuffled instincts':g.fixed?'Frozen gate':g.blind?'No forecast input':'Adaptive thinking'
+ function thinking(g,b){
+  const bars=g.histogram.map((n,i)=>{
+   const label=(i+1)+' ×'
+   return '<section><b>'+label+'</b><i><em style="width:'+percent(n/Math.max(1,...g.histogram))+'"></em></i><span>'+n+'</span></section>'
+  }).join('')
+  return '<article id="depth101"><strong>'+title(g,b.school)+'</strong> · '+mean(b.passes,b.looks)+' passes per view'+
+   '<p>Last view '+(g.last?g.last+'×':'—')+' · '+g.energy.toFixed(3)+' energy spent</p>'+bars+
+   '<p>Average passes · '+['Single','Clear','Close'].map((s,i)=>s+' '+mean(g.passes[i],g.views[i])).join(' · ')+'</p>'+
+   (b.school?'<p>Views with place memories '+g.recalls+' · With a heading '+g.plans+'</p>':'')+
+   '<p>First choice changed after more passes · '+g.revised+' of '+g.compared[0]+' repeated comparisons.</p>'+
+   '<details><summary>Which passes mattered?</summary><p>Stopping just before each pass would have changed the final target on these views.</p>'+
+   g.compared.map((n,i)=>'<p>Pass '+(i+2)+' · '+g.flips[i]+' of '+n+'</p>').join('')+'</details>'+
+   '<p>'+g.updates+' movement updates · '+g.meals+' gut updates</p>'+
+   '<p>On the same views, learned weights changed the stopping point '+g.learnedChanges+' times.'+
+    (g.blind?'':' Forecast inputs changed it '+g.forecastChanges+' times in '+g.forecasts+' views with forecasts.')+'</p></article>'
+ }
  function inspect(c){
   const box=$('phenotype100')
   if(!box)return
@@ -11,6 +30,7 @@ const DietView=(()=>{
   if(!m)return
   let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
   if(b){
+   if(b.gate)text+=thinking(b.gate,b)
    text+='<p>Transformer · '+b.passes+' passes over '+b.looks+' views · '+b.lessons+' delayed updates'+
     (d?' · '+b.changed+' prey rankings changed':'')+'</p>'
    const label='Learned weights · '+b.w.map(x=>x.toFixed(3)).join(', ')
@@ -24,7 +44,12 @@ const DietView=(()=>{
    })
    text+='</div><p>Higher weights draw attention. Gut feedback arrives after the catch.</p>'
   }
-  if(box.innerHTML!==text)box.innerHTML=text
+  if(display.get(box)!==text){
+   const expanded=box.querySelector('details')?.open
+   box.innerHTML=text
+   display.set(box,text)
+   if(expanded&&b?.gate)box.querySelector('details').open=true
+  }
  }
  function start(){
   const dialog=document.createElement('dialog')
@@ -34,7 +59,7 @@ const DietView=(()=>{
   $('diet100').onclick=()=>{
    const box=$('stock100')
    if(!p.life100){
-    box.innerHTML='<p>This sea keeps its original diet. <a href="?ocean=1&seed=hundred">Visit a new v100 ocean →</a></p>'
+    box.innerHTML='<p>This sea keeps its original diet. <a href="?ocean=1&amp;thinking=trained&amp;seed=delta">Visit an adaptive ocean →</a></p>'
     dialog.showModal()
     return
    }
@@ -50,13 +75,18 @@ const DietView=(()=>{
    }
    const adults=fish.filter(({pool,c})=>LifeHistory.adult(pool,c)===1)
    const females=adults.filter(({c})=>c.morph100.female).length
-   const depth=p.life100.depth
+   const depth=p.life100.depth,first=fish[0]?.c.loop100,gate=first?.gate
+   const link='?ocean=1&amp;thinking=trained&amp;seed='+encodeURIComponent(OceanSeed||'delta')
+   const description=gate?title(gate,first.school)+' · Each fish takes one to four passes. A close contest can prompt a second look. '+
+    (first.school?'Place memories and a fading heading enter the loop. ':'')+
+    (gate.fixed?'The stopping neuron keeps its inherited weights.':gate.blind?'The stopping neuron learns without forecast inputs.':'Each fish learns when the extra energy pays off using movement and delayed gut feedback.'):
+    (depth?'Each fish compares its body and up to four visible targets in '+(depth===1?'one pass.':'two passes through the same transformer.')+' Digestion trains its private weights.':'Transformer off.')
    box.innerHTML='<p>'+regions.length+' active regions · '+hunters.length+' hunters · '+(fish.length-hunters.length)+' grazers</p>'+
     '<div class="catch100">'+['Copepods','Mysids','Silvers'].map((label,i)=>
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
     '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
-    (depth?'Each fish compares its body and up to four visible targets in '+(depth===1?'one pass.':'two passes through the same transformer.')+' Digestion trains its private weights.':'Transformer off.')+'</p>'+
+    description+'</p>'+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
    box.querySelectorAll('canvas').forEach((canvas,i)=>{
     const g=canvas.getContext('2d')

@@ -5,9 +5,13 @@
 const oceanQuery=new URLSearchParams(location.search)
 const OceanSeed=TankWidth===1440&&oceanQuery.get('ocean')==='1'?
  (oceanQuery.get('seed')?.trim().slice(0,40)||'delta'):null
+// Controls on the same seed must not overwrite or resume one another.
+const OceanThinking=['trained','shuffled','adaptive','fixedGate','blindGate','once','swarm'].includes(oceanQuery.get('thinking'))?
+ oceanQuery.get('thinking'):'loop'
 const PondStorage=(()=>{
  let db,latest=0
- const wide=TankWidth!==960,key=OceanSeed?'ocean99:'+OceanSeed:wide?'wide70':'pond'
+ const wide=TankWidth!==960,oceanKey=OceanThinking==='loop'?'ocean99:':'thinking:'+OceanThinking+':'
+ const key=OceanSeed?oceanKey+OceanSeed:wide?'wide70':'pond'
  const fallback=OceanSeed?'colony.'+key:wide?'colony.wide70':'colony.pond.v21'
  async function read(){
   try{

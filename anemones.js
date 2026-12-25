@@ -200,6 +200,7 @@ const Anemones=(()=>{
    let lesson=null
    if(p.memory&&p.forecast&&p.reinforce&&!p.frozen&&!a.integration.next.asleep&&p.pain.mode==='local'){
     const delta=before.map((v,j)=>Math.max(0,c.pain.levels[j]-v))
+    if(c.loop100?.school&&delta.some(v=>v>0))a.feltSting=true
     if(sys.mode==='adaptive'&&Math.max(...before)<.55)V.learn(m.context,o.kind,c.age+1,Math.max(...delta))
     const fast=R.modes[sys.mode]&&Math.max(...before)<.55
     const base=fast?recall(m.context,r.x).risk:0

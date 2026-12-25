@@ -14,7 +14,7 @@ const OceanView=(()=>{
  function start(){
   document.body.classList.add('expedition')
   const q=$('question')
-  q.querySelector('h1').innerHTML='Can hunters<br><em>adapt?</em>'
+  q.querySelector('h1').innerHTML=p.life100?.depth===4?'One look<br><em>or four?</em>':'Can hunters<br><em>adapt?</em>'
   $('sail99').href='./';$('sail99').textContent='Five-basin lab ↗'
   $('radio21').hidden=true
   const trigger=$('modes').lastElementChild
@@ -29,9 +29,12 @@ const OceanView=(()=>{
    '<p id="count99"></p><nav aria-label="Chart layer"></nav><div class="map99"><canvas width="1280" height="610" id="map99" aria-label="Explored ocean. Choose a place below to inspect it."></canvas></div>'+
    '<p id="key99"></p><div class="row"><select id="place99" aria-label="Explored water"></select><button id="visit99">Visit →</button></div>'+
    '<p id="stats99"></p><div id="follow99"></div><details><summary>Recent crossings</summary><ol id="log99"></ol></details>'+
-   '<footer><form method="get"><input type="hidden" name="ocean" value="1"><label>Ocean seed <input id="seed99" name="seed" maxlength="40" required></label> <button>Open seed</button></form><a href="./">Five-basin lab ↗</a></footer>'
+   '<footer><form method="get"><input type="hidden" name="ocean" value="1"><label>Ocean seed <input id="seed99" name="seed" maxlength="40" required></label> '+
+   '<select id="thinking101" name="thinking" aria-label="Transformer passes"><option value="loop">Two passes</option><option value="once">One pass</option><option value="trained">Adaptive · trained</option><option value="shuffled">Adaptive · shuffled</option><option value="adaptive">Adaptive · random</option><option value="fixedGate">Frozen gate</option><option value="blindGate">Gate without forecasts</option><option value="swarm">No transformer</option></select> '+
+   '<button>Open seed</button></form><a href="./">Five-basin lab ↗</a></footer>'
   document.body.append(dialog)
   $('seed99').value=OceanSeed
+  $('thinking101').value=OceanThinking
   for(const [i,label] of layers.entries()){
    const button=document.createElement('button')
    button.textContent=label

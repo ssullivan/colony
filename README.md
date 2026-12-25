@@ -1,10 +1,99 @@
-# Colony · The Flexible Hunter
+# Colony · The Second Look
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random neural weights. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Second Look · v101
+
+[Try adaptive thinking](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=trained). Choose **Diet**, follow a hunter or grazer, then scroll to **Trained instincts** in its profile. Watch the bars count how often it stops after one, two, three or four passes. The averages separate a single target, a clear favorite and a close choice.
+
+**Opt in.** Two passes remain the default. In the ocean chart, choose a thinking mode and open the seed. Each combination has its own local save. In the five-basin lab choose **Restart → Hunter diet → Adaptive · trained** for a new Combined sea with learning silvers. Restart replaces that lab's local population.
+
+### How a fish chooses
+
+- **Look.** Without visible food or prey, the transformer does no work. Otherwise the same block processes body sensations and up to four visible targets. After each pass a small neural gate can stop or run the block again. Four passes is the hard limit. The fish pays for each pass it actually runs.
+- **Consult the world model.** The gate can use the latest eight-stroke forecast made before this decision. It sees predicted strain and recent errors in predicting its own sensations. The world model cannot see the true destination or future food value. Repeated passes refine the same sensory input. They do not simulate extra strokes.
+- **Learn.** Nine inputs describe the score margin, a change of favorite, score movement, hunger, breathing effort, pass number and the two forecast signals. A seeded draw samples the gate’s probability of continuing. A policy gradient adjusts private weights from estimated movement toward the target, less the energy cost of additional passes, relative to recent returns for that kind of view. Delayed gut reactions also train a fading trace of recent stopping decisions. The random-start experiment passes on a mutated starting policy. Trained and shuffled fish start from a common policy. All start with zero learned adjustments.
+- **Check what changed.** The inspector repeats the decision at each visited pass with the same draw while separately removing the learned gate weights or the two forecast inputs. A different stop or continue decision counts once per view. This tests the stopping mechanism. A changed stopping time can still lead to the same meal.
+
+The starting policy already favors another look when scores are close. A fish thinking longer in that situation is weak evidence of learning on its own. The [random-start adaptive gate](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=adaptive) uses the original visual and body tokens. The [frozen gate](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=fixedGate) keeps those priors and leaves other learning intact. [No forecast input](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=blindGate) disconnects the world model from the gate alone.
+
+### Trained newborns
+
+The **Adaptive · trained** experiment adds three possible [place-cell tokens](place-cells.js) and a four-number recurrent state for the last intended direction and its remaining strength. The fish can recall a meal, a painful anemone encounter and a route where it pushed without progress. Each memory points in the fish’s own frame. Recency is a fading neural weight with a half-life of about 173 navigation updates. The heading rotates with sensed turns and fades when the target disappears. Neither the place tokens nor the heading can become a target by themselves. The existing navigation system still handles travel without visible food. Route learning and optic flow must be enabled for place tokens. The open ocean has no anemones, so use the five-basin lab with anemones for stings.
+
+[Training](train-instinct.py) used CPU PyTorch on 230,400 generated views with one to four potential targets and zero to four context tokens. The teaching rule favors taste, proximity, bearings near recent good meals and continuity of heading. It penalizes bearings near painful or blocked places. That rule is an authored curriculum. These are Colony weights trained separately from Compass and the fish exam. No exam seeds, sealed seas or recorded school swims entered training.
+
+Each newborn in this mode gets its own copy of the same [384 trained matrix weights and eight output weights](birth-weights.js). The stopping prior also starts alike. Other brain systems and body traits still vary. The learned readout, stopping adjustments, heading state and experiences start empty. [Shuffled instincts](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=shuffled) apply one fixed permutation to the 384 matrix values while preserving the trained output head, inputs and initial stopping policy.
+
+On 4,096 held-out two-target choices with two context tokens, the following percentages picked the higher-scoring target using the transformer head alone. Each column forces the indicated number of passes.
+
+| Held-out synthetic choices | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: |
+| Trained | 89.5% | 92.6% | 93.0% | 93.2% |
+| Trained, context removed | 65.8% | 65.6% | 65.6% | 65.7% |
+| Shuffled matrices | 56.1% | 56.7% | 58.2% | 58.4% |
+
+Removing context hides the tokens while keeping the same questions and labels. The curriculum explicitly rewards context, so this is a test of what the transformer learned from that curriculum. A live swimmer also has inherited preferences, learned weights, other steering systems and the option to stop early.
+
+Run `python3 train-instinct.py` with CPU PyTorch (tested with 2.5.1) to regenerate the weights and [scores](instinct-test.json). Run `node instinct-check.cjs` to check numerical agreement on the exported PyTorch probe, newborn isolation, a real sting, recency, dead-end and meal tokens, heading decay and target changes.
+
+### Can experience reverse the starting preference?
+
+In a [controlled test](depth-reversal.json), two copies of each of the 36 founders faced identical alternating single-target and close two-target views. One copy received a synthetic reward for stopping immediately on single targets and continuing on close choices. The other received the opposite reward. After 1,024 trials, each fish faced 512 probes of each kind without further updates.
+
+| Chance of taking another pass | Single target | Close choice |
+| --- | ---: | ---: |
+| Initial or frozen | 13.3% | 77.6% |
+| Reward another look at close choices | 2.1% | 96.9% |
+| Reverse the reward | 62.2% | 24.3% |
+
+All 36 pairs reversed their preference. This artificial reward is confined to the test. In the ocean the fish have to swim and feed.
+
+### Does it help in the sea?
+
+| Brain | Hunter passes per view | Founding hunters alive | Founding grazers alive |
+| --- | ---: | ---: | ---: |
+| One fixed pass | 1.00 | 22/36 | 83/180 |
+| Two fixed passes | 2.00 | 24/36 | 82/180 |
+| Random block, frozen gate | 1.30 | 23/36 | 84/180 |
+| Random block, gate without forecasts | 1.28 | 22/36 | 86/180 |
+| Random block, adaptive | 1.27 | 22/36 | 89/180 |
+| Shuffled block with context | 1.26 | 24/36 | 82/180 |
+| Trained block with context | 1.31 | 23/36 | 78/180 |
+
+With the random block and adaptive gate, the forecast inputs changed the stopping point on 199 of 6,463 hunter views with a forecast. Learned gate weights changed it on 380 of 9,554 views. In a fresh replay the two-pass control reproduced every recorded v100 result on seed `delta`.
+
+The trained hunters averaged **1.10** passes with one target, **1.19** with a clear favorite and **1.83** on close choices. Of 10,750 hunter views, 9,023 included a place token and 7,494 included the previous heading. A pass with context can cost more than a pass with only food and body tokens.
+
+**How often did extra passes change the target?** Count views that reached that pass with at least two candidates. Compare the leading target immediately before the pass with the final target. The same view can count toward several pass totals. This measures a change in ranking, even if another system later takes over steering.
+
+- Trained hunters · before pass 2 **19/2010** · before pass 3 **3/626** · before pass 4 **2/185**
+- Shuffled hunters · before pass 2 **70/1738** · before pass 3 **22/462** · before pass 4 **3/89**
+- Trained grazers · before pass 2 **122/10451** · before pass 3 **35/2267** · before pass 4 **7/432**
+
+The trained block clearly learned the synthetic curriculum. In the ocean, extra passes changed the trained hunters’ first choice in only 19 of 2,010 repeated comparisons (0.95%). The trained group had one more surviving hunter than the shuffled group in one seed, one fewer in two seeds and the same number in three. We have no evidence of a survival advantage. The trained and shuffled groups share the same context inputs and starting gate. Comparing either with the random block also changes the available inputs and gate initialization.
+
+All 30 new runs stayed within 0.000001 energy units on every active region audit. These are six practice seeds, with six founding hunters and 30 founding grazers each. Survival counts only those founders. Pass averages pool their views within a role, including single-target views. The ocean is the independent unit. The fixed-depth rows come from the [v100 runs](century-results.json). The three random-start gate modes use the same starting budgets, seeds and food web. The gate controls leave the rest of the brain active. Small count differences over 1,500 ticks cannot establish long-term fitness.
+
+[Study results by seed](depth-results.json) · [Loop and gate](loop-brain.js) · [Reward reversal and tests](depth-check.cjs)
+
+Run `node depth-check.cjs --cohort` to regenerate the controlled test. With Playwright and Chromium available, serve the folder on port 8699 and run `node depth-browser.cjs` to check inspection, worker handoff, the chart and save isolation. Reproduce the ocean comparisons with Bash.
+
+```bash
+out=$(mktemp -d)
+for mode in adaptive fixedGate blindGate trained shuffled
+do
+  for seed in delta brine-{1..5}
+  do
+    node depth-study.cjs "$mode" "$seed" > "$out/$mode-$seed.json"
+  done
+done
+node depth-report.cjs "$out"
+```
 
 ## The Flexible Hunter · v100
 

@@ -1,0 +1,3118 @@
+{
+  "seeds": [
+    "delta",
+    "brine-1",
+    "brine-2",
+    "brine-3",
+    "brine-4",
+    "brine-5"
+  ],
+  "ticks": 1500,
+  "sourceFixedDepth": "century-results.json",
+  "buckets": [
+    "single",
+    "clear",
+    "close"
+  ],
+  "totals": {
+    "once": {
+      "alive900": 29,
+      "alive": 22,
+      "young": 15,
+      "grazerFounders": 83,
+      "looks": 9821,
+      "passes": 9821,
+      "absorbed": 7344.24,
+      "changed": 80,
+      "meanDepth": 1,
+      "survivorsBySea": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        5
+      ]
+    },
+    "loop": {
+      "alive900": 30,
+      "alive": 24,
+      "young": 13,
+      "grazerFounders": 82,
+      "looks": 9085,
+      "passes": 18170,
+      "absorbed": 8625.22,
+      "changed": 47,
+      "meanDepth": 2,
+      "survivorsBySea": [
+        2,
+        4,
+        4,
+        4,
+        4,
+        6
+      ]
+    },
+    "fixedGate": {
+      "alive900": 29,
+      "alive": 23,
+      "young": 20,
+      "grazerFounders": 84,
+      "looks": 9553,
+      "passes": 12438,
+      "absorbed": 8403.61,
+      "changed": 52,
+      "meanDepth": 1.302,
+      "survivorsBySea": [
+        1,
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "hunters": {
+        "histogram": [
+          7346,
+          1663,
+          410,
+          134
+        ],
+        "views": [
+          4178,
+          3341,
+          2034
+        ],
+        "passes": [
+          4660,
+          3995,
+          3783
+        ],
+        "means": [
+          1.1154,
+          1.1957,
+          1.8599
+        ],
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 6440,
+        "forecastChanges": 231,
+        "energy": 8.2254
+      },
+      "grazers": {
+        "histogram": [
+          53194,
+          11141,
+          2165,
+          580
+        ],
+        "views": [
+          24679,
+          32700,
+          9701
+        ],
+        "passes": [
+          27687,
+          39410,
+          17194
+        ],
+        "means": [
+          1.1219,
+          1.2052,
+          1.7724
+        ],
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 48829,
+        "forecastChanges": 1299,
+        "energy": 60.0206
+      }
+    },
+    "blindGate": {
+      "alive900": 29,
+      "alive": 22,
+      "young": 14,
+      "grazerFounders": 86,
+      "looks": 9049,
+      "passes": 11595,
+      "absorbed": 7821.31,
+      "changed": 56,
+      "meanDepth": 1.2814,
+      "survivorsBySea": [
+        2,
+        4,
+        4,
+        4,
+        3,
+        5
+      ],
+      "hunters": {
+        "histogram": [
+          7063,
+          1537,
+          338,
+          111
+        ],
+        "views": [
+          4164,
+          3003,
+          1882
+        ],
+        "passes": [
+          4610,
+          3559,
+          3426
+        ],
+        "means": [
+          1.1071,
+          1.1851,
+          1.8204
+        ],
+        "updates": 6141,
+        "meals": 221,
+        "learnedChanges": 231,
+        "forecasts": 0,
+        "forecastChanges": 0,
+        "energy": 7.3952
+      },
+      "grazers": {
+        "histogram": [
+          53153,
+          11228,
+          2207,
+          558
+        ],
+        "views": [
+          23168,
+          32548,
+          11430
+        ],
+        "passes": [
+          25859,
+          38646,
+          19957
+        ],
+        "means": [
+          1.1162,
+          1.1874,
+          1.746
+        ],
+        "updates": 43710,
+        "meals": 2139,
+        "learnedChanges": 1824,
+        "forecasts": 0,
+        "forecastChanges": 0,
+        "energy": 61.1218
+      }
+    },
+    "adaptive": {
+      "alive900": 29,
+      "alive": 22,
+      "young": 16,
+      "grazerFounders": 89,
+      "looks": 9554,
+      "passes": 12147,
+      "absorbed": 8298.14,
+      "changed": 67,
+      "meanDepth": 1.2714,
+      "survivorsBySea": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        5
+      ],
+      "hunters": {
+        "histogram": [
+          7527,
+          1565,
+          358,
+          104
+        ],
+        "views": [
+          4054,
+          3319,
+          2181
+        ],
+        "passes": [
+          4432,
+          3890,
+          3825
+        ],
+        "means": [
+          1.0932,
+          1.172,
+          1.7538
+        ],
+        "updates": 6430,
+        "meals": 233,
+        "learnedChanges": 380,
+        "forecasts": 6463,
+        "forecastChanges": 199,
+        "energy": 8.1092
+      },
+      "grazers": {
+        "histogram": [
+          54058,
+          10805,
+          2135,
+          574
+        ],
+        "views": [
+          24344,
+          33156,
+          10072
+        ],
+        "passes": [
+          27318,
+          39428,
+          17623
+        ],
+        "means": [
+          1.1222,
+          1.1892,
+          1.7497
+        ],
+        "updates": 45245,
+        "meals": 2098,
+        "learnedChanges": 2143,
+        "forecasts": 49356,
+        "forecastChanges": 1276,
+        "energy": 59.8894
+      }
+    },
+    "trained": {
+      "alive900": 29,
+      "alive": 23,
+      "young": 22,
+      "grazerFounders": 78,
+      "looks": 10750,
+      "passes": 14046,
+      "absorbed": 8637.59,
+      "changed": 57,
+      "meanDepth": 1.3066,
+      "survivorsBySea": [
+        1,
+        5,
+        4,
+        4,
+        4,
+        5
+      ],
+      "hunters": {
+        "histogram": [
+          8281,
+          1828,
+          455,
+          186
+        ],
+        "views": [
+          4566,
+          3593,
+          2591
+        ],
+        "passes": [
+          5041,
+          4265,
+          4740
+        ],
+        "means": [
+          1.104,
+          1.187,
+          1.8294
+        ],
+        "updates": 7102,
+        "meals": 250,
+        "learnedChanges": 528,
+        "forecasts": 7247,
+        "forecastChanges": 272,
+        "energy": 14.7706,
+        "compared": [
+          2010,
+          626,
+          185
+        ],
+        "flips": [
+          19,
+          3,
+          2
+        ],
+        "revised": 19,
+        "recalls": 9023,
+        "plans": 7494
+      },
+      "grazers": {
+        "histogram": [
+          51544,
+          10836,
+          1976,
+          439
+        ],
+        "views": [
+          23534,
+          31787,
+          9474
+        ],
+        "passes": [
+          26489,
+          37944,
+          16467
+        ],
+        "means": [
+          1.1256,
+          1.1937,
+          1.7381
+        ],
+        "updates": 44600,
+        "meals": 2029,
+        "learnedChanges": 2358,
+        "forecasts": 47317,
+        "forecastChanges": 1267,
+        "energy": 90.57,
+        "compared": [
+          10451,
+          2267,
+          432
+        ],
+        "flips": [
+          122,
+          35,
+          7
+        ],
+        "revised": 122,
+        "recalls": 57212,
+        "plans": 50681
+      }
+    },
+    "shuffled": {
+      "alive900": 29,
+      "alive": 24,
+      "young": 16,
+      "grazerFounders": 82,
+      "looks": 10566,
+      "passes": 13360,
+      "absorbed": 8205.31,
+      "changed": 108,
+      "meanDepth": 1.2644,
+      "survivorsBySea": [
+        2,
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      "hunters": {
+        "histogram": [
+          8342,
+          1744,
+          390,
+          90
+        ],
+        "views": [
+          4859,
+          3565,
+          2142
+        ],
+        "passes": [
+          5364,
+          4176,
+          3820
+        ],
+        "means": [
+          1.1039,
+          1.1714,
+          1.7834
+        ],
+        "updates": 7000,
+        "meals": 236,
+        "learnedChanges": 387,
+        "forecasts": 7059,
+        "forecastChanges": 244,
+        "energy": 13.6938,
+        "compared": [
+          1738,
+          462,
+          89
+        ],
+        "flips": [
+          70,
+          22,
+          3
+        ],
+        "revised": 70,
+        "recalls": 8747,
+        "plans": 7628
+      },
+      "grazers": {
+        "histogram": [
+          52912,
+          10517,
+          2006,
+          495
+        ],
+        "views": [
+          24288,
+          32612,
+          9030
+        ],
+        "passes": [
+          27201,
+          38711,
+          16032
+        ],
+        "means": [
+          1.1199,
+          1.187,
+          1.7754
+        ],
+        "updates": 44009,
+        "meals": 2073,
+        "learnedChanges": 2161,
+        "forecasts": 48139,
+        "forecastChanges": 1305,
+        "energy": 91.5764,
+        "compared": [
+          10262,
+          2351,
+          488
+        ],
+        "flips": [
+          358,
+          129,
+          18
+        ],
+        "revised": 358,
+        "recalls": 58825,
+        "plans": 51017
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": "delta",
+      "mode": "fixedGate",
+      "ticks": 1500,
+      "start": 2527679.645598403,
+      "opening": 466.6231753039174,
+      "absorbed": 410.58,
+      "harm": 0,
+      "hunterTicks": 6191,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 1,
+      "young": 2,
+      "grazers": {
+        "histogram": [
+          13512,
+          2997,
+          560,
+          130
+        ],
+        "views": [
+          5315,
+          9223,
+          2661
+        ],
+        "passes": [
+          5974,
+          11103,
+          4629
+        ],
+        "energy": 16.0248,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 12463,
+        "forecastChanges": 324
+      },
+      "grazerFounders": 17,
+      "fish": 0,
+      "pods": 1,
+      "mysids": 16,
+      "silvers": 53,
+      "shrimpLeft": 202,
+      "copepodsLeft": 55,
+      "digestionStarts": 13,
+      "opportunities": 253,
+      "updates": 12,
+      "looks": 439,
+      "passes": 572,
+      "lessons": 12,
+      "changed": 0,
+      "error": 6.218906491994858e-7,
+      "hunters": {
+        "histogram": [
+          330,
+          85,
+          24,
+          0
+        ],
+        "views": [
+          113,
+          241,
+          85
+        ],
+        "passes": [
+          126,
+          309,
+          137
+        ],
+        "energy": 0.4648,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 264,
+        "forecastChanges": 9
+      }
+    },
+    {
+      "seed": "brine-1",
+      "mode": "fixedGate",
+      "ticks": 1500,
+      "start": 2528646.633308701,
+      "opening": 410.2116166083142,
+      "absorbed": 1380.27,
+      "harm": 0,
+      "hunterTicks": 8469,
+      "alive600": 6,
+      "alive900": 6,
+      "alive": 4,
+      "young": 3,
+      "grazers": {
+        "histogram": [
+          8155,
+          1778,
+          397,
+          109
+        ],
+        "views": [
+          3545,
+          5217,
+          1677
+        ],
+        "passes": [
+          3981,
+          6354,
+          3003
+        ],
+        "energy": 9.6148,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 7374,
+        "forecastChanges": 224
+      },
+      "grazerFounders": 17,
+      "fish": 5,
+      "pods": 0,
+      "mysids": 33,
+      "silvers": 77,
+      "shrimpLeft": 272,
+      "copepodsLeft": 262,
+      "digestionStarts": 35,
+      "opportunities": 1074,
+      "updates": 35,
+      "looks": 1492,
+      "passes": 1892,
+      "lessons": 35,
+      "changed": 11,
+      "error": 3.2782554626464844e-7,
+      "hunters": {
+        "histogram": [
+          1182,
+          237,
+          56,
+          17
+        ],
+        "views": [
+          543,
+          687,
+          262
+        ],
+        "passes": [
+          594,
+          800,
+          498
+        ],
+        "energy": 1.303,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 1033,
+        "forecastChanges": 39
+      }
+    },
+    {
+      "seed": "brine-2",
+      "mode": "fixedGate",
+      "ticks": 1500,
+      "start": 2528773.477212253,
+      "opening": 436.694236880634,
+      "absorbed": 1067.13,
+      "harm": 0,
+      "hunterTicks": 7510,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 4,
+      "young": 2,
+      "grazers": {
+        "histogram": [
+          5520,
+          1077,
+          260,
+          86
+        ],
+        "views": [
+          2833,
+          2902,
+          1208
+        ],
+        "passes": [
+          3151,
+          3452,
+          2195
+        ],
+        "energy": 6.2518,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 4864,
+        "forecastChanges": 142
+      },
+      "grazerFounders": 12,
+      "fish": 0,
+      "pods": 6,
+      "mysids": 28,
+      "silvers": 82,
+      "shrimpLeft": 253,
+      "copepodsLeft": 169,
+      "digestionStarts": 31,
+      "opportunities": 933,
+      "updates": 31,
+      "looks": 1312,
+      "passes": 1575,
+      "lessons": 31,
+      "changed": 5,
+      "error": 3.163004294037819e-7,
+      "hunters": {
+        "histogram": [
+          1099,
+          172,
+          32,
+          9
+        ],
+        "views": [
+          824,
+          329,
+          159
+        ],
+        "passes": [
+          900,
+          393,
+          282
+        ],
+        "energy": 0.861,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 842,
+        "forecastChanges": 25
+      }
+    },
+    {
+      "seed": "brine-3",
+      "mode": "fixedGate",
+      "ticks": 1500,
+      "start": 2526210.50536336,
+      "opening": 437.6589945629239,
+      "absorbed": 2494.67,
+      "harm": 0,
+      "hunterTicks": 8106,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 6,
+      "grazers": {
+        "histogram": [
+          9057,
+          1854,
+          303,
+          93
+        ],
+        "views": [
+          4578,
+          5267,
+          1462
+        ],
+        "passes": [
+          5116,
+          6332,
+          2598
+        ],
+        "energy": 9.8308,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 8861,
+        "forecastChanges": 226
+      },
+      "grazerFounders": 12,
+      "fish": 3,
+      "pods": 29,
+      "mysids": 49,
+      "silvers": 60,
+      "shrimpLeft": 132,
+      "copepodsLeft": 126,
+      "digestionStarts": 74,
+      "opportunities": 1362,
+      "updates": 72,
+      "looks": 2198,
+      "passes": 3101,
+      "lessons": 72,
+      "changed": 16,
+      "error": 2.796296030282974e-7,
+      "hunters": {
+        "histogram": [
+          1544,
+          466,
+          127,
+          61
+        ],
+        "views": [
+          793,
+          729,
+          676
+        ],
+        "passes": [
+          904,
+          887,
+          1310
+        ],
+        "energy": 2.2466,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 1630,
+        "forecastChanges": 63
+      }
+    },
+    {
+      "seed": "brine-4",
+      "mode": "fixedGate",
+      "ticks": 1500,
+      "start": 2530606.5707021425,
+      "opening": 481.5070720310323,
+      "absorbed": 1579.83,
+      "harm": 0,
+      "hunterTicks": 7958,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 3,
+      "grazers": {
+        "histogram": [
+          7118,
+          1390,
+          264,
+          63
+        ],
+        "views": [
+          3865,
+          3838,
+          1132
+        ],
+        "passes": [
+          4358,
+          4570,
+          2014
+        ],
+        "energy": 7.2512,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 6630,
+        "forecastChanges": 151
+      },
+      "grazerFounders": 13,
+      "fish": 0,
+      "pods": 13,
+      "mysids": 46,
+      "silvers": 80,
+      "shrimpLeft": 258,
+      "copepodsLeft": 134,
+      "digestionStarts": 47,
+      "opportunities": 1269,
+      "updates": 47,
+      "looks": 1795,
+      "passes": 2253,
+      "lessons": 47,
+      "changed": 13,
+      "error": 2.842862159013748e-7,
+      "hunters": {
+        "histogram": [
+          1429,
+          286,
+          68,
+          12
+        ],
+        "views": [
+          635,
+          761,
+          399
+        ],
+        "passes": [
+          691,
+          894,
+          668
+        ],
+        "energy": 1.5212,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 1230,
+        "forecastChanges": 49
+      }
+    },
+    {
+      "seed": "brine-5",
+      "mode": "fixedGate",
+      "ticks": 1500,
+      "start": 2527634.374051651,
+      "opening": 468.61636737780645,
+      "absorbed": 1471.13,
+      "harm": 0,
+      "hunterTicks": 8335,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 4,
+      "grazerFounders": 13,
+      "fish": 1,
+      "pods": 18,
+      "mysids": 30,
+      "silvers": 64,
+      "shrimpLeft": 214,
+      "copepodsLeft": 189,
+      "digestionStarts": 43,
+      "opportunities": 1402,
+      "updates": 43,
+      "looks": 2317,
+      "passes": 3045,
+      "lessons": 43,
+      "changed": 7,
+      "error": 1.9045546650886536e-7,
+      "hunters": {
+        "histogram": [
+          1762,
+          417,
+          103,
+          35
+        ],
+        "views": [
+          1270,
+          594,
+          453
+        ],
+        "passes": [
+          1445,
+          712,
+          888
+        ],
+        "energy": 1.8288,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 1441,
+        "forecastChanges": 46
+      },
+      "grazers": {
+        "histogram": [
+          9832,
+          2045,
+          381,
+          99
+        ],
+        "views": [
+          4543,
+          6253,
+          1561
+        ],
+        "passes": [
+          5107,
+          7599,
+          2755
+        ],
+        "energy": 11.0472,
+        "updates": 0,
+        "meals": 0,
+        "learnedChanges": 0,
+        "forecasts": 8637,
+        "forecastChanges": 232
+      }
+    },
+    {
+      "seed": "delta",
+      "mode": "blindGate",
+      "ticks": 1500,
+      "start": 2527679.645598403,
+      "opening": 466.6231753039174,
+      "absorbed": 480.1,
+      "harm": 0,
+      "hunterTicks": 6533,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 2,
+      "young": 2,
+      "grazers": {
+        "histogram": [
+          13235,
+          2935,
+          585,
+          133
+        ],
+        "views": [
+          4723,
+          9096,
+          3069
+        ],
+        "passes": [
+          5272,
+          10827,
+          5293
+        ],
+        "energy": 16.0964,
+        "updates": 10449,
+        "meals": 487,
+        "learnedChanges": 555,
+        "forecasts": 0,
+        "forecastChanges": 0
+      },
+      "grazerFounders": 19,
+      "fish": 1,
+      "pods": 1,
+      "mysids": 16,
+      "silvers": 48,
+      "shrimpLeft": 215,
+      "copepodsLeft": 89,
+      "digestionStarts": 14,
+      "opportunities": 334,
+      "updates": 13,
+      "looks": 637,
+      "passes": 797,
+      "lessons": 13,
+      "changed": 0,
+      "error": 2.2782478481531143e-7,
+      "hunters": {
+        "histogram": [
+          505,
+          106,
+          24,
+          2
+        ],
+        "views": [
+          232,
+          282,
+          123
+        ],
+        "passes": [
+          253,
+          343,
+          201
+        ],
+        "energy": 0.6076,
+        "updates": 377,
+        "meals": 13,
+        "learnedChanges": 25,
+        "forecasts": 0,
+        "forecastChanges": 0
+      }
+    },
+    {
+      "seed": "brine-1",
+      "mode": "blindGate",
+      "ticks": 1500,
+      "start": 2528646.633308701,
+      "opening": 410.2116166083142,
+      "absorbed": 1237.43,
+      "harm": 0,
+      "hunterTicks": 8456,
+      "alive600": 6,
+      "alive900": 6,
+      "alive": 4,
+      "young": 2,
+      "grazers": {
+        "histogram": [
+          8372,
+          1780,
+          359,
+          96
+        ],
+        "views": [
+          3541,
+          5110,
+          1956
+        ],
+        "passes": [
+          3947,
+          6080,
+          3366
+        ],
+        "energy": 9.8748,
+        "updates": 6869,
+        "meals": 333,
+        "learnedChanges": 279,
+        "forecasts": 0,
+        "forecastChanges": 0
+      },
+      "grazerFounders": 14,
+      "fish": 6,
+      "pods": 0,
+      "mysids": 26,
+      "silvers": 81,
+      "shrimpLeft": 284,
+      "copepodsLeft": 195,
+      "digestionStarts": 31,
+      "opportunities": 831,
+      "updates": 31,
+      "looks": 1156,
+      "passes": 1420,
+      "lessons": 31,
+      "changed": 3,
+      "error": 1.7276033759117126e-7,
+      "hunters": {
+        "histogram": [
+          943,
+          172,
+          31,
+          10
+        ],
+        "views": [
+          488,
+          498,
+          170
+        ],
+        "passes": [
+          537,
+          577,
+          306
+        ],
+        "energy": 0.947,
+        "updates": 922,
+        "meals": 31,
+        "learnedChanges": 34,
+        "forecasts": 0,
+        "forecastChanges": 0
+      }
+    },
+    {
+      "seed": "brine-2",
+      "mode": "blindGate",
+      "ticks": 1500,
+      "start": 2528773.477212253,
+      "opening": 436.694236880634,
+      "absorbed": 927.54,
+      "harm": 0,
+      "hunterTicks": 7490,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 4,
+      "young": 2,
+      "grazers": {
+        "histogram": [
+          5641,
+          1071,
+          227,
+          65
+        ],
+        "views": [
+          3123,
+          2830,
+          1051
+        ],
+        "passes": [
+          3464,
+          3333,
+          1927
+        ],
+        "energy": 5.95,
+        "updates": 4876,
+        "meals": 260,
+        "learnedChanges": 164,
+        "forecasts": 0,
+        "forecastChanges": 0
+      },
+      "grazerFounders": 11,
+      "fish": 0,
+      "pods": 7,
+      "mysids": 24,
+      "silvers": 68,
+      "shrimpLeft": 254,
+      "copepodsLeft": 226,
+      "digestionStarts": 28,
+      "opportunities": 942,
+      "updates": 28,
+      "looks": 1324,
+      "passes": 1692,
+      "lessons": 28,
+      "changed": 4,
+      "error": 2.5937333703041077e-7,
+      "hunters": {
+        "histogram": [
+          1049,
+          203,
+          51,
+          21
+        ],
+        "views": [
+          794,
+          263,
+          267
+        ],
+        "passes": [
+          865,
+          317,
+          510
+        ],
+        "energy": 0.9302,
+        "updates": 864,
+        "meals": 28,
+        "learnedChanges": 25,
+        "forecasts": 0,
+        "forecastChanges": 0
+      }
+    },
+    {
+      "seed": "brine-3",
+      "mode": "blindGate",
+      "ticks": 1500,
+      "start": 2526210.50536336,
+      "opening": 437.6589945629239,
+      "absorbed": 1848.54,
+      "harm": 0,
+      "hunterTicks": 7837,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 4,
+      "grazers": {
+        "histogram": [
+          8762,
+          1919,
+          318,
+          94
+        ],
+        "views": [
+          4321,
+          4976,
+          1796
+        ],
+        "passes": [
+          4873,
+          5964,
+          3093
+        ],
+        "energy": 9.7108,
+        "updates": 7575,
+        "meals": 386,
+        "learnedChanges": 286,
+        "forecasts": 0,
+        "forecastChanges": 0
+      },
+      "grazerFounders": 13,
+      "fish": 0,
+      "pods": 17,
+      "mysids": 40,
+      "silvers": 59,
+      "shrimpLeft": 140,
+      "copepodsLeft": 170,
+      "digestionStarts": 55,
+      "opportunities": 1092,
+      "updates": 54,
+      "looks": 1670,
+      "passes": 2087,
+      "lessons": 54,
+      "changed": 25,
+      "error": 2.742744982242584e-7,
+      "hunters": {
+        "histogram": [
+          1332,
+          277,
+          43,
+          18
+        ],
+        "views": [
+          736,
+          629,
+          305
+        ],
+        "passes": [
+          819,
+          733,
+          535
+        ],
+        "energy": 1.3532,
+        "updates": 1165,
+        "meals": 54,
+        "learnedChanges": 38,
+        "forecasts": 0,
+        "forecastChanges": 0
+      }
+    },
+    {
+      "seed": "brine-4",
+      "mode": "blindGate",
+      "ticks": 1500,
+      "start": 2530606.5707021425,
+      "opening": 481.5070720310323,
+      "absorbed": 1271.4,
+      "harm": 0,
+      "hunterTicks": 7718,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 3,
+      "young": 2,
+      "grazerFounders": 14,
+      "fish": 0,
+      "pods": 2,
+      "mysids": 49,
+      "silvers": 80,
+      "shrimpLeft": 249,
+      "copepodsLeft": 141,
+      "digestionStarts": 37,
+      "opportunities": 1118,
+      "updates": 35,
+      "looks": 1693,
+      "passes": 2169,
+      "lessons": 35,
+      "changed": 11,
+      "error": 3.8370490074157715e-7,
+      "hunters": {
+        "histogram": [
+          1295,
+          331,
+          56,
+          11
+        ],
+        "views": [
+          597,
+          719,
+          377
+        ],
+        "passes": [
+          661,
+          871,
+          637
+        ],
+        "energy": 1.3842,
+        "updates": 1090,
+        "meals": 35,
+        "learnedChanges": 32,
+        "forecasts": 0,
+        "forecastChanges": 0
+      },
+      "grazers": {
+        "histogram": [
+          7963,
+          1633,
+          338,
+          71
+        ],
+        "views": [
+          3752,
+          4667,
+          1586
+        ],
+        "passes": [
+          4176,
+          5536,
+          2815
+        ],
+        "energy": 8.7656,
+        "updates": 6870,
+        "meals": 318,
+        "learnedChanges": 204,
+        "forecasts": 0,
+        "forecastChanges": 0
+      }
+    },
+    {
+      "seed": "brine-5",
+      "mode": "blindGate",
+      "ticks": 1500,
+      "start": 2527634.374051651,
+      "opening": 468.61636737780645,
+      "absorbed": 2056.3,
+      "harm": 0,
+      "hunterTicks": 8335,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 2,
+      "grazerFounders": 15,
+      "fish": 1,
+      "pods": 29,
+      "mysids": 33,
+      "silvers": 58,
+      "shrimpLeft": 168,
+      "copepodsLeft": 169,
+      "digestionStarts": 62,
+      "opportunities": 1639,
+      "updates": 60,
+      "looks": 2569,
+      "passes": 3430,
+      "lessons": 60,
+      "changed": 13,
+      "error": 1.4936085790395737e-7,
+      "hunters": {
+        "histogram": [
+          1939,
+          448,
+          133,
+          49
+        ],
+        "views": [
+          1317,
+          612,
+          640
+        ],
+        "passes": [
+          1475,
+          718,
+          1237
+        ],
+        "energy": 2.173,
+        "updates": 1723,
+        "meals": 60,
+        "learnedChanges": 77,
+        "forecasts": 0,
+        "forecastChanges": 0
+      },
+      "grazers": {
+        "histogram": [
+          9180,
+          1890,
+          380,
+          99
+        ],
+        "views": [
+          3708,
+          5869,
+          1972
+        ],
+        "passes": [
+          4127,
+          6906,
+          3463
+        ],
+        "energy": 10.7242,
+        "updates": 7071,
+        "meals": 355,
+        "learnedChanges": 336,
+        "forecasts": 0,
+        "forecastChanges": 0
+      }
+    },
+    {
+      "seed": "delta",
+      "mode": "adaptive",
+      "ticks": 1500,
+      "start": 2527679.645598403,
+      "opening": 466.6231753039174,
+      "absorbed": 426.5,
+      "harm": 0,
+      "hunterTicks": 6163,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 1,
+      "young": 1,
+      "grazers": {
+        "histogram": [
+          13585,
+          2800,
+          600,
+          177
+        ],
+        "views": [
+          5304,
+          9060,
+          2798
+        ],
+        "passes": [
+          6025,
+          10769,
+          4899
+        ],
+        "energy": 15.8814,
+        "updates": 11469,
+        "meals": 501,
+        "learnedChanges": 633,
+        "forecasts": 12492,
+        "forecastChanges": 313
+      },
+      "grazerFounders": 22,
+      "fish": 0,
+      "pods": 1,
+      "mysids": 12,
+      "silvers": 31,
+      "shrimpLeft": 108,
+      "copepodsLeft": 78,
+      "digestionStarts": 13,
+      "opportunities": 379,
+      "updates": 12,
+      "looks": 599,
+      "passes": 840,
+      "lessons": 12,
+      "changed": 18,
+      "error": 1.9278377294540405e-7,
+      "hunters": {
+        "histogram": [
+          417,
+          132,
+          41,
+          9
+        ],
+        "views": [
+          103,
+          227,
+          269
+        ],
+        "passes": [
+          114,
+          284,
+          442
+        ],
+        "energy": 0.7206,
+        "updates": 345,
+        "meals": 12,
+        "learnedChanges": 37,
+        "forecasts": 440,
+        "forecastChanges": 10
+      }
+    },
+    {
+      "seed": "brine-1",
+      "mode": "adaptive",
+      "ticks": 1500,
+      "start": 2528646.633308701,
+      "opening": 410.2116166083142,
+      "absorbed": 1227.79,
+      "harm": 0,
+      "hunterTicks": 8467,
+      "alive600": 6,
+      "alive900": 6,
+      "alive": 4,
+      "young": 3,
+      "grazers": {
+        "histogram": [
+          7892,
+          1537,
+          304,
+          66
+        ],
+        "views": [
+          3294,
+          4955,
+          1550
+        ],
+        "passes": [
+          3649,
+          5844,
+          2649
+        ],
+        "energy": 8.7522,
+        "updates": 6534,
+        "meals": 346,
+        "learnedChanges": 248,
+        "forecasts": 7002,
+        "forecastChanges": 178
+      },
+      "grazerFounders": 14,
+      "fish": 4,
+      "pods": 4,
+      "mysids": 29,
+      "silvers": 66,
+      "shrimpLeft": 247,
+      "copepodsLeft": 239,
+      "digestionStarts": 33,
+      "opportunities": 1185,
+      "updates": 33,
+      "looks": 1726,
+      "passes": 2097,
+      "lessons": 33,
+      "changed": 10,
+      "error": 3.8137659430503845e-7,
+      "hunters": {
+        "histogram": [
+          1431,
+          234,
+          46,
+          15
+        ],
+        "views": [
+          796,
+          669,
+          261
+        ],
+        "passes": [
+          857,
+          765,
+          475
+        ],
+        "energy": 1.321,
+        "updates": 1180,
+        "meals": 33,
+        "learnedChanges": 50,
+        "forecasts": 1096,
+        "forecastChanges": 24
+      }
+    },
+    {
+      "seed": "brine-2",
+      "mode": "adaptive",
+      "ticks": 1500,
+      "start": 2528773.477212253,
+      "opening": 436.694236880634,
+      "absorbed": 1288.77,
+      "harm": 0,
+      "hunterTicks": 7510,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 4,
+      "young": 3,
+      "grazers": {
+        "histogram": [
+          5742,
+          1026,
+          222,
+          65
+        ],
+        "views": [
+          3031,
+          3020,
+          1004
+        ],
+        "passes": [
+          3340,
+          3571,
+          1809
+        ],
+        "energy": 6.0372,
+        "updates": 4910,
+        "meals": 231,
+        "learnedChanges": 176,
+        "forecasts": 4951,
+        "forecastChanges": 109
+      },
+      "grazerFounders": 10,
+      "fish": 1,
+      "pods": 23,
+      "mysids": 23,
+      "silvers": 74,
+      "shrimpLeft": 232,
+      "copepodsLeft": 186,
+      "digestionStarts": 37,
+      "opportunities": 1182,
+      "updates": 37,
+      "looks": 1689,
+      "passes": 2151,
+      "lessons": 37,
+      "changed": 9,
+      "error": 3.132736310362816e-7,
+      "hunters": {
+        "histogram": [
+          1344,
+          250,
+          73,
+          22
+        ],
+        "views": [
+          974,
+          347,
+          368
+        ],
+        "passes": [
+          1044,
+          420,
+          687
+        ],
+        "energy": 1.3642,
+        "updates": 1130,
+        "meals": 37,
+        "learnedChanges": 51,
+        "forecasts": 1120,
+        "forecastChanges": 34
+      }
+    },
+    {
+      "seed": "brine-3",
+      "mode": "adaptive",
+      "ticks": 1500,
+      "start": 2526210.50536336,
+      "opening": 437.6589945629239,
+      "absorbed": 1828.79,
+      "harm": 0,
+      "hunterTicks": 7857,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 4,
+      "grazers": {
+        "histogram": [
+          9351,
+          2028,
+          390,
+          117
+        ],
+        "views": [
+          4472,
+          5475,
+          1939
+        ],
+        "passes": [
+          5064,
+          6557,
+          3424
+        ],
+        "energy": 10.5738,
+        "updates": 8470,
+        "meals": 404,
+        "learnedChanges": 345,
+        "forecasts": 9290,
+        "forecastChanges": 255
+      },
+      "grazerFounders": 15,
+      "fish": 0,
+      "pods": 14,
+      "mysids": 45,
+      "silvers": 70,
+      "shrimpLeft": 168,
+      "copepodsLeft": 169,
+      "digestionStarts": 55,
+      "opportunities": 985,
+      "updates": 53,
+      "looks": 1688,
+      "passes": 2094,
+      "lessons": 53,
+      "changed": 7,
+      "error": 4.196772351861e-7,
+      "hunters": {
+        "histogram": [
+          1354,
+          277,
+          42,
+          15
+        ],
+        "views": [
+          750,
+          656,
+          282
+        ],
+        "passes": [
+          844,
+          772,
+          478
+        ],
+        "energy": 1.3444,
+        "updates": 1190,
+        "meals": 53,
+        "learnedChanges": 73,
+        "forecasts": 1186,
+        "forecastChanges": 36
+      }
+    },
+    {
+      "seed": "brine-4",
+      "mode": "adaptive",
+      "ticks": 1500,
+      "start": 2530606.5707021425,
+      "opening": 481.5070720310323,
+      "absorbed": 1528.19,
+      "harm": 0,
+      "hunterTicks": 7959,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 2,
+      "grazers": {
+        "histogram": [
+          7803,
+          1585,
+          315,
+          91
+        ],
+        "views": [
+          4071,
+          4422,
+          1301
+        ],
+        "passes": [
+          4586,
+          5343,
+          2353
+        ],
+        "energy": 8.3214,
+        "updates": 6717,
+        "meals": 299,
+        "learnedChanges": 371,
+        "forecasts": 7355,
+        "forecastChanges": 202
+      },
+      "grazerFounders": 13,
+      "fish": 0,
+      "pods": 8,
+      "mysids": 56,
+      "silvers": 80,
+      "shrimpLeft": 244,
+      "copepodsLeft": 205,
+      "digestionStarts": 46,
+      "opportunities": 1166,
+      "updates": 43,
+      "looks": 1728,
+      "passes": 2141,
+      "lessons": 43,
+      "changed": 17,
+      "error": 2.591405063867569e-7,
+      "hunters": {
+        "histogram": [
+          1386,
+          280,
+          53,
+          9
+        ],
+        "views": [
+          551,
+          832,
+          345
+        ],
+        "passes": [
+          607,
+          973,
+          561
+        ],
+        "energy": 1.4416,
+        "updates": 1117,
+        "meals": 39,
+        "learnedChanges": 31,
+        "forecasts": 1154,
+        "forecastChanges": 49
+      }
+    },
+    {
+      "seed": "brine-5",
+      "mode": "adaptive",
+      "ticks": 1500,
+      "start": 2527634.374051651,
+      "opening": 468.61636737780645,
+      "absorbed": 1998.1,
+      "harm": 0,
+      "hunterTicks": 8335,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 3,
+      "grazerFounders": 15,
+      "fish": 2,
+      "pods": 24,
+      "mysids": 35,
+      "silvers": 56,
+      "shrimpLeft": 173,
+      "copepodsLeft": 167,
+      "digestionStarts": 59,
+      "opportunities": 1374,
+      "updates": 59,
+      "looks": 2124,
+      "passes": 2824,
+      "lessons": 59,
+      "changed": 6,
+      "error": 1.9546132534742355e-7,
+      "hunters": {
+        "histogram": [
+          1595,
+          392,
+          103,
+          34
+        ],
+        "views": [
+          880,
+          588,
+          656
+        ],
+        "passes": [
+          966,
+          676,
+          1182
+        ],
+        "energy": 1.9174,
+        "updates": 1468,
+        "meals": 59,
+        "learnedChanges": 138,
+        "forecasts": 1467,
+        "forecastChanges": 46
+      },
+      "grazers": {
+        "histogram": [
+          9685,
+          1829,
+          304,
+          58
+        ],
+        "views": [
+          4172,
+          6224,
+          1480
+        ],
+        "passes": [
+          4654,
+          7344,
+          2489
+        ],
+        "energy": 10.3234,
+        "updates": 7145,
+        "meals": 317,
+        "learnedChanges": 370,
+        "forecasts": 8266,
+        "forecastChanges": 219
+      }
+    },
+    {
+      "seed": "delta",
+      "mode": "trained",
+      "ticks": 1500,
+      "start": 2527679.645598403,
+      "opening": 466.6231753039174,
+      "absorbed": 360.02,
+      "harm": 0,
+      "hunterTicks": 6196,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 1,
+      "young": 2,
+      "grazerFounders": 18,
+      "fish": 0,
+      "pods": 1,
+      "mysids": 16,
+      "silvers": 37,
+      "shrimpLeft": 146,
+      "copepodsLeft": 128,
+      "digestionStarts": 11,
+      "opportunities": 307,
+      "updates": 10,
+      "looks": 473,
+      "passes": 625,
+      "lessons": 10,
+      "changed": 7,
+      "error": 2.3131724447011948e-7,
+      "hunters": {
+        "histogram": [
+          355,
+          89,
+          24,
+          5
+        ],
+        "views": [
+          104,
+          200,
+          169
+        ],
+        "passes": [
+          116,
+          242,
+          267
+        ],
+        "energy": 0.7572,
+        "updates": 246,
+        "meals": 10,
+        "learnedChanges": 9,
+        "forecasts": 348,
+        "forecastChanges": 23,
+        "compared": [
+          107,
+          28,
+          5
+        ],
+        "flips": [
+          1,
+          0,
+          0
+        ],
+        "revised": 1,
+        "recalls": 400,
+        "plans": 276
+      },
+      "grazers": {
+        "histogram": [
+          13138,
+          2622,
+          408,
+          71
+        ],
+        "views": [
+          5105,
+          9170,
+          1964
+        ],
+        "passes": [
+          5758,
+          10772,
+          3360
+        ],
+        "energy": 22.8166,
+        "updates": 10960,
+        "meals": 488,
+        "learnedChanges": 552,
+        "forecasts": 11562,
+        "forecastChanges": 283,
+        "compared": [
+          2477,
+          450,
+          71
+        ],
+        "flips": [
+          20,
+          9,
+          2
+        ],
+        "revised": 20,
+        "recalls": 15045,
+        "plans": 12369
+      }
+    },
+    {
+      "seed": "brine-1",
+      "mode": "trained",
+      "ticks": 1500,
+      "start": 2528646.633308701,
+      "opening": 410.2116166083142,
+      "absorbed": 2048.34,
+      "harm": 0,
+      "hunterTicks": 8968,
+      "alive600": 6,
+      "alive900": 6,
+      "alive": 5,
+      "young": 4,
+      "grazerFounders": 12,
+      "fish": 5,
+      "pods": 24,
+      "mysids": 41,
+      "silvers": 69,
+      "shrimpLeft": 259,
+      "copepodsLeft": 225,
+      "digestionStarts": 62,
+      "opportunities": 1409,
+      "updates": 60,
+      "looks": 2546,
+      "passes": 3763,
+      "lessons": 60,
+      "changed": 23,
+      "error": 2.2514723241329193e-7,
+      "hunters": {
+        "histogram": [
+          1750,
+          504,
+          163,
+          129
+        ],
+        "views": [
+          715,
+          1019,
+          812
+        ],
+        "passes": [
+          805,
+          1262,
+          1696
+        ],
+        "energy": 4.3278,
+        "updates": 1658,
+        "meals": 60,
+        "learnedChanges": 212,
+        "forecasts": 1594,
+        "forecastChanges": 53,
+        "compared": [
+          708,
+          290,
+          129
+        ],
+        "flips": [
+          6,
+          2,
+          2
+        ],
+        "revised": 6,
+        "recalls": 1962,
+        "plans": 1734
+      },
+      "grazers": {
+        "histogram": [
+          8104,
+          1873,
+          352,
+          94
+        ],
+        "views": [
+          3722,
+          4770,
+          1931
+        ],
+        "passes": [
+          4137,
+          5765,
+          3380
+        ],
+        "energy": 14.8308,
+        "updates": 6982,
+        "meals": 314,
+        "learnedChanges": 397,
+        "forecasts": 7684,
+        "forecastChanges": 206,
+        "compared": [
+          1920,
+          431,
+          93
+        ],
+        "flips": [
+          25,
+          6,
+          1
+        ],
+        "revised": 25,
+        "recalls": 8859,
+        "plans": 7989
+      }
+    },
+    {
+      "seed": "brine-2",
+      "mode": "trained",
+      "ticks": 1500,
+      "start": 2528773.477212253,
+      "opening": 436.694236880634,
+      "absorbed": 1722.43,
+      "harm": 0,
+      "hunterTicks": 7499,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 4,
+      "young": 4,
+      "grazerFounders": 9,
+      "fish": 1,
+      "pods": 30,
+      "mysids": 33,
+      "silvers": 67,
+      "shrimpLeft": 272,
+      "copepodsLeft": 258,
+      "digestionStarts": 54,
+      "opportunities": 1523,
+      "updates": 52,
+      "looks": 2243,
+      "passes": 2814,
+      "lessons": 52,
+      "changed": 4,
+      "error": 1.9755680114030838e-7,
+      "hunters": {
+        "histogram": [
+          1789,
+          350,
+          91,
+          13
+        ],
+        "views": [
+          1132,
+          584,
+          527
+        ],
+        "passes": [
+          1221,
+          690,
+          903
+        ],
+        "energy": 2.9156,
+        "updates": 1480,
+        "meals": 49,
+        "learnedChanges": 100,
+        "forecasts": 1601,
+        "forecastChanges": 47,
+        "compared": [
+          371,
+          99,
+          12
+        ],
+        "flips": [
+          4,
+          1,
+          0
+        ],
+        "revised": 4,
+        "recalls": 1833,
+        "plans": 1649
+      },
+      "grazers": {
+        "histogram": [
+          5589,
+          994,
+          194,
+          55
+        ],
+        "views": [
+          2676,
+          3078,
+          1078
+        ],
+        "passes": [
+          2954,
+          3577,
+          1848
+        ],
+        "energy": 9.4272,
+        "updates": 4899,
+        "meals": 244,
+        "learnedChanges": 234,
+        "forecasts": 4964,
+        "forecastChanges": 133,
+        "compared": [
+          979,
+          236,
+          54
+        ],
+        "flips": [
+          5,
+          2,
+          2
+        ],
+        "revised": 5,
+        "recalls": 5730,
+        "plans": 5346
+      }
+    },
+    {
+      "seed": "brine-3",
+      "mode": "trained",
+      "ticks": 1500,
+      "start": 2526210.50536336,
+      "opening": 437.6589945629239,
+      "absorbed": 1464.75,
+      "harm": 0,
+      "hunterTicks": 7838,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 6,
+      "grazerFounders": 13,
+      "fish": 1,
+      "pods": 7,
+      "mysids": 42,
+      "silvers": 64,
+      "shrimpLeft": 159,
+      "copepodsLeft": 194,
+      "digestionStarts": 43,
+      "opportunities": 954,
+      "updates": 43,
+      "looks": 1442,
+      "passes": 1694,
+      "lessons": 43,
+      "changed": 8,
+      "error": 2.9674265533685684e-7,
+      "hunters": {
+        "histogram": [
+          1216,
+          204,
+          18,
+          4
+        ],
+        "views": [
+          758,
+          547,
+          137
+        ],
+        "passes": [
+          845,
+          630,
+          219
+        ],
+        "energy": 1.566,
+        "updates": 1042,
+        "meals": 43,
+        "learnedChanges": 58,
+        "forecasts": 1002,
+        "forecastChanges": 28,
+        "compared": [
+          139,
+          22,
+          4
+        ],
+        "flips": [
+          1,
+          0,
+          0
+        ],
+        "revised": 1,
+        "recalls": 1230,
+        "plans": 1121
+      },
+      "grazers": {
+        "histogram": [
+          9514,
+          1952,
+          317,
+          69
+        ],
+        "views": [
+          4900,
+          5374,
+          1578
+        ],
+        "passes": [
+          5514,
+          6410,
+          2721
+        ],
+        "energy": 16.2884,
+        "updates": 8687,
+        "meals": 376,
+        "learnedChanges": 387,
+        "forecasts": 9225,
+        "forecastChanges": 221,
+        "compared": [
+          1754,
+          357,
+          68
+        ],
+        "flips": [
+          14,
+          2,
+          0
+        ],
+        "revised": 14,
+        "recalls": 10813,
+        "plans": 9831
+      }
+    },
+    {
+      "seed": "brine-4",
+      "mode": "trained",
+      "ticks": 1500,
+      "start": 2530606.5707021425,
+      "opening": 481.5070720310323,
+      "absorbed": 1575.36,
+      "harm": 0,
+      "hunterTicks": 7958,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 2,
+      "grazerFounders": 12,
+      "fish": 0,
+      "pods": 8,
+      "mysids": 51,
+      "silvers": 76,
+      "shrimpLeft": 247,
+      "copepodsLeft": 213,
+      "digestionStarts": 48,
+      "opportunities": 1130,
+      "updates": 47,
+      "looks": 1722,
+      "passes": 2165,
+      "lessons": 47,
+      "changed": 11,
+      "error": 2.775341272354126e-7,
+      "hunters": {
+        "histogram": [
+          1354,
+          303,
+          55,
+          10
+        ],
+        "views": [
+          580,
+          699,
+          443
+        ],
+        "passes": [
+          638,
+          813,
+          714
+        ],
+        "energy": 2.3602,
+        "updates": 1214,
+        "meals": 45,
+        "learnedChanges": 65,
+        "forecasts": 1179,
+        "forecastChanges": 71,
+        "compared": [
+          313,
+          62,
+          10
+        ],
+        "flips": [
+          4,
+          0,
+          0
+        ],
+        "revised": 4,
+        "recalls": 1637,
+        "plans": 1221
+      },
+      "grazers": {
+        "histogram": [
+          5833,
+          1326,
+          316,
+          72
+        ],
+        "views": [
+          2843,
+          3480,
+          1224
+        ],
+        "passes": [
+          3270,
+          4266,
+          2185
+        ],
+        "energy": 10.7948,
+        "updates": 5483,
+        "meals": 256,
+        "learnedChanges": 306,
+        "forecasts": 5530,
+        "forecastChanges": 151,
+        "compared": [
+          1323,
+          356,
+          68
+        ],
+        "flips": [
+          17,
+          6,
+          0
+        ],
+        "revised": 17,
+        "recalls": 6327,
+        "plans": 6070
+      }
+    },
+    {
+      "seed": "brine-5",
+      "mode": "trained",
+      "ticks": 1500,
+      "start": 2527634.374051651,
+      "opening": 468.61636737780645,
+      "absorbed": 1466.69,
+      "harm": 0,
+      "hunterTicks": 8334,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 4,
+      "grazerFounders": 14,
+      "fish": 3,
+      "pods": 23,
+      "mysids": 34,
+      "silvers": 50,
+      "shrimpLeft": 146,
+      "copepodsLeft": 149,
+      "digestionStarts": 43,
+      "opportunities": 1576,
+      "updates": 43,
+      "looks": 2324,
+      "passes": 2985,
+      "lessons": 43,
+      "changed": 4,
+      "error": 1.932494342327118e-7,
+      "hunters": {
+        "histogram": [
+          1817,
+          378,
+          104,
+          25
+        ],
+        "views": [
+          1277,
+          544,
+          503
+        ],
+        "passes": [
+          1416,
+          628,
+          941
+        ],
+        "energy": 2.8438,
+        "updates": 1462,
+        "meals": 43,
+        "learnedChanges": 84,
+        "forecasts": 1523,
+        "forecastChanges": 50,
+        "compared": [
+          372,
+          125,
+          25
+        ],
+        "flips": [
+          3,
+          0,
+          0
+        ],
+        "revised": 3,
+        "recalls": 1961,
+        "plans": 1493
+      },
+      "grazers": {
+        "histogram": [
+          9366,
+          2069,
+          389,
+          78
+        ],
+        "views": [
+          4288,
+          5915,
+          1699
+        ],
+        "passes": [
+          4856,
+          7154,
+          2973
+        ],
+        "energy": 16.4122,
+        "updates": 7589,
+        "meals": 351,
+        "learnedChanges": 482,
+        "forecasts": 8352,
+        "forecastChanges": 273,
+        "compared": [
+          1998,
+          437,
+          78
+        ],
+        "flips": [
+          41,
+          10,
+          2
+        ],
+        "revised": 41,
+        "recalls": 10438,
+        "plans": 9076
+      }
+    },
+    {
+      "seed": "delta",
+      "mode": "shuffled",
+      "ticks": 1500,
+      "start": 2527679.645598403,
+      "opening": 466.6231753039174,
+      "absorbed": 1164.86,
+      "harm": 0,
+      "hunterTicks": 6566,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 2,
+      "young": 2,
+      "grazerFounders": 18,
+      "fish": 0,
+      "pods": 45,
+      "mysids": 12,
+      "silvers": 41,
+      "shrimpLeft": 205,
+      "copepodsLeft": 207,
+      "digestionStarts": 37,
+      "opportunities": 441,
+      "updates": 35,
+      "looks": 1128,
+      "passes": 1762,
+      "lessons": 35,
+      "changed": 21,
+      "error": 2.6938505470752716e-7,
+      "hunters": {
+        "histogram": [
+          662,
+          322,
+          120,
+          24
+        ],
+        "views": [
+          158,
+          319,
+          651
+        ],
+        "passes": [
+          178,
+          409,
+          1175
+        ],
+        "energy": 2.3888,
+        "updates": 744,
+        "meals": 35,
+        "learnedChanges": 84,
+        "forecasts": 752,
+        "forecastChanges": 20,
+        "compared": [
+          448,
+          142,
+          24
+        ],
+        "flips": [
+          14,
+          2,
+          1
+        ],
+        "revised": 14,
+        "recalls": 1055,
+        "plans": 756
+      },
+      "grazers": {
+        "histogram": [
+          13430,
+          2585,
+          453,
+          90
+        ],
+        "views": [
+          5342,
+          8999,
+          2217
+        ],
+        "passes": [
+          5927,
+          10628,
+          3764
+        ],
+        "energy": 23.4446,
+        "updates": 10403,
+        "meals": 450,
+        "learnedChanges": 603,
+        "forecasts": 11848,
+        "forecastChanges": 280,
+        "compared": [
+          2565,
+          521,
+          90
+        ],
+        "flips": [
+          73,
+          21,
+          4
+        ],
+        "revised": 73,
+        "recalls": 15352,
+        "plans": 12688
+      }
+    },
+    {
+      "seed": "brine-1",
+      "mode": "shuffled",
+      "ticks": 1500,
+      "start": 2528646.633308701,
+      "opening": 410.2116166083142,
+      "absorbed": 820.06,
+      "harm": 0,
+      "hunterTicks": 8417,
+      "alive600": 6,
+      "alive900": 6,
+      "alive": 4,
+      "young": 1,
+      "grazerFounders": 16,
+      "fish": 3,
+      "pods": 0,
+      "mysids": 19,
+      "silvers": 66,
+      "shrimpLeft": 264,
+      "copepodsLeft": 256,
+      "digestionStarts": 22,
+      "opportunities": 1115,
+      "updates": 22,
+      "looks": 1557,
+      "passes": 1876,
+      "lessons": 22,
+      "changed": 27,
+      "error": 3.468012437224388e-7,
+      "hunters": {
+        "histogram": [
+          1282,
+          238,
+          30,
+          7
+        ],
+        "views": [
+          800,
+          570,
+          187
+        ],
+        "passes": [
+          885,
+          662,
+          329
+        ],
+        "energy": 1.7258,
+        "updates": 913,
+        "meals": 22,
+        "learnedChanges": 26,
+        "forecasts": 964,
+        "forecastChanges": 25,
+        "compared": [
+          194,
+          33,
+          7
+        ],
+        "flips": [
+          9,
+          5,
+          0
+        ],
+        "revised": 9,
+        "recalls": 770,
+        "plans": 1067
+      },
+      "grazers": {
+        "histogram": [
+          8593,
+          1673,
+          326,
+          81
+        ],
+        "views": [
+          3800,
+          5300,
+          1573
+        ],
+        "passes": [
+          4191,
+          6290,
+          2760
+        ],
+        "energy": 14.6882,
+        "updates": 6935,
+        "meals": 359,
+        "learnedChanges": 373,
+        "forecasts": 7602,
+        "forecastChanges": 200,
+        "compared": [
+          1707,
+          390,
+          80
+        ],
+        "flips": [
+          69,
+          22,
+          3
+        ],
+        "revised": 69,
+        "recalls": 9073,
+        "plans": 8051
+      }
+    },
+    {
+      "seed": "brine-2",
+      "mode": "shuffled",
+      "ticks": 1500,
+      "start": 2528773.477212253,
+      "opening": 436.694236880634,
+      "absorbed": 1161.4,
+      "harm": 0,
+      "hunterTicks": 7505,
+      "alive600": 6,
+      "alive900": 4,
+      "alive": 4,
+      "young": 3,
+      "grazerFounders": 8,
+      "fish": 5,
+      "pods": 7,
+      "mysids": 27,
+      "silvers": 76,
+      "shrimpLeft": 273,
+      "copepodsLeft": 229,
+      "digestionStarts": 35,
+      "opportunities": 1383,
+      "updates": 35,
+      "looks": 1945,
+      "passes": 2237,
+      "lessons": 35,
+      "changed": 5,
+      "error": 2.126907929778099e-7,
+      "hunters": {
+        "histogram": [
+          1688,
+          227,
+          25,
+          5
+        ],
+        "views": [
+          1143,
+          675,
+          127
+        ],
+        "passes": [
+          1250,
+          778,
+          209
+        ],
+        "energy": 2.136,
+        "updates": 1308,
+        "meals": 35,
+        "learnedChanges": 82,
+        "forecasts": 1294,
+        "forecastChanges": 31,
+        "compared": [
+          158,
+          23,
+          4
+        ],
+        "flips": [
+          5,
+          1,
+          0
+        ],
+        "revised": 5,
+        "recalls": 1685,
+        "plans": 1504
+      },
+      "grazers": {
+        "histogram": [
+          5518,
+          1008,
+          201,
+          49
+        ],
+        "views": [
+          2990,
+          2938,
+          848
+        ],
+        "passes": [
+          3346,
+          3443,
+          1544
+        ],
+        "energy": 8.808,
+        "updates": 4474,
+        "meals": 264,
+        "learnedChanges": 191,
+        "forecasts": 4804,
+        "forecastChanges": 117,
+        "compared": [
+          931,
+          222,
+          48
+        ],
+        "flips": [
+          23,
+          13,
+          0
+        ],
+        "revised": 23,
+        "recalls": 5763,
+        "plans": 4942
+      }
+    },
+    {
+      "seed": "brine-3",
+      "mode": "shuffled",
+      "ticks": 1500,
+      "start": 2526210.50536336,
+      "opening": 437.6589945629239,
+      "absorbed": 1906.88,
+      "harm": 0,
+      "hunterTicks": 8106,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 5,
+      "grazerFounders": 14,
+      "fish": 1,
+      "pods": 19,
+      "mysids": 45,
+      "silvers": 58,
+      "shrimpLeft": 148,
+      "copepodsLeft": 159,
+      "digestionStarts": 58,
+      "opportunities": 1089,
+      "updates": 57,
+      "looks": 1827,
+      "passes": 2379,
+      "lessons": 57,
+      "changed": 14,
+      "error": 2.9709190130233765e-7,
+      "hunters": {
+        "histogram": [
+          1402,
+          322,
+          79,
+          24
+        ],
+        "views": [
+          802,
+          566,
+          459
+        ],
+        "passes": [
+          899,
+          652,
+          828
+        ],
+        "energy": 2.544,
+        "updates": 1141,
+        "meals": 57,
+        "learnedChanges": 91,
+        "forecasts": 1286,
+        "forecastChanges": 72,
+        "compared": [
+          328,
+          103,
+          24
+        ],
+        "flips": [
+          11,
+          4,
+          1
+        ],
+        "revised": 11,
+        "recalls": 1650,
+        "plans": 1379
+      },
+      "grazers": {
+        "histogram": [
+          8364,
+          1838,
+          349,
+          106
+        ],
+        "views": [
+          4430,
+          4656,
+          1571
+        ],
+        "passes": [
+          5023,
+          5614,
+          2874
+        ],
+        "energy": 14.7656,
+        "updates": 7809,
+        "meals": 375,
+        "learnedChanges": 313,
+        "forecasts": 8503,
+        "forecastChanges": 248,
+        "compared": [
+          1725,
+          433,
+          103
+        ],
+        "flips": [
+          59,
+          33,
+          6
+        ],
+        "revised": 59,
+        "recalls": 9538,
+        "plans": 8962
+      }
+    },
+    {
+      "seed": "brine-4",
+      "mode": "shuffled",
+      "ticks": 1500,
+      "start": 2530606.5707021425,
+      "opening": 481.5070720310323,
+      "absorbed": 1679.25,
+      "harm": 0,
+      "hunterTicks": 7958,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 4,
+      "young": 2,
+      "grazerFounders": 12,
+      "fish": 1,
+      "pods": 3,
+      "mysids": 62,
+      "silvers": 81,
+      "shrimpLeft": 263,
+      "copepodsLeft": 175,
+      "digestionStarts": 48,
+      "opportunities": 1268,
+      "updates": 46,
+      "looks": 2055,
+      "passes": 2530,
+      "lessons": 46,
+      "changed": 34,
+      "error": 2.855667844414711e-7,
+      "hunters": {
+        "histogram": [
+          1671,
+          309,
+          59,
+          16
+        ],
+        "views": [
+          930,
+          791,
+          334
+        ],
+        "passes": [
+          1024,
+          930,
+          576
+        ],
+        "energy": 2.4412,
+        "updates": 1386,
+        "meals": 45,
+        "learnedChanges": 41,
+        "forecasts": 1289,
+        "forecastChanges": 45,
+        "compared": [
+          293,
+          72,
+          16
+        ],
+        "flips": [
+          21,
+          7,
+          1
+        ],
+        "revised": 21,
+        "recalls": 1854,
+        "plans": 1395
+      },
+      "grazers": {
+        "histogram": [
+          7459,
+          1498,
+          304,
+          88
+        ],
+        "views": [
+          3193,
+          4793,
+          1363
+        ],
+        "passes": [
+          3603,
+          5634,
+          2482
+        ],
+        "energy": 13.4234,
+        "updates": 6559,
+        "meals": 267,
+        "learnedChanges": 321,
+        "forecasts": 6993,
+        "forecastChanges": 176,
+        "compared": [
+          1503,
+          370,
+          87
+        ],
+        "flips": [
+          51,
+          16,
+          2
+        ],
+        "revised": 51,
+        "recalls": 8316,
+        "plans": 7496
+      }
+    },
+    {
+      "seed": "brine-5",
+      "mode": "shuffled",
+      "ticks": 1500,
+      "start": 2527634.374051651,
+      "opening": 468.61636737780645,
+      "absorbed": 1472.86,
+      "harm": 0,
+      "hunterTicks": 8335,
+      "alive600": 6,
+      "alive900": 5,
+      "alive": 5,
+      "young": 3,
+      "grazerFounders": 14,
+      "fish": 6,
+      "pods": 17,
+      "mysids": 33,
+      "silvers": 56,
+      "shrimpLeft": 140,
+      "copepodsLeft": 121,
+      "digestionStarts": 42,
+      "opportunities": 1364,
+      "updates": 42,
+      "looks": 2054,
+      "passes": 2576,
+      "lessons": 42,
+      "changed": 7,
+      "error": 1.5762634575366974e-7,
+      "hunters": {
+        "histogram": [
+          1637,
+          326,
+          77,
+          14
+        ],
+        "views": [
+          1026,
+          644,
+          384
+        ],
+        "passes": [
+          1128,
+          745,
+          703
+        ],
+        "energy": 2.458,
+        "updates": 1508,
+        "meals": 42,
+        "learnedChanges": 63,
+        "forecasts": 1474,
+        "forecastChanges": 51,
+        "compared": [
+          317,
+          89,
+          14
+        ],
+        "flips": [
+          10,
+          3,
+          0
+        ],
+        "revised": 10,
+        "recalls": 1733,
+        "plans": 1527
+      },
+      "grazers": {
+        "histogram": [
+          9548,
+          1915,
+          373,
+          81
+        ],
+        "views": [
+          4533,
+          5926,
+          1458
+        ],
+        "passes": [
+          5111,
+          7102,
+          2608
+        ],
+        "energy": 16.4466,
+        "updates": 7829,
+        "meals": 358,
+        "learnedChanges": 360,
+        "forecasts": 8389,
+        "forecastChanges": 284,
+        "compared": [
+          1831,
+          415,
+          80
+        ],
+        "flips": [
+          83,
+          24,
+          3
+        ],
+        "revised": 83,
+        "recalls": 10783,
+        "plans": 8878
+      }
+    }
+  ]
+}

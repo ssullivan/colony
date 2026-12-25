@@ -25,15 +25,16 @@ const LifeHistory=(()=>{
    preference:inherit('preference',[.12,.33,.16,.02]),
    flash:0,near:0,displays:0}
   if(c.hunter)predator(c)
-  if(p.life100.depth)loop.hatch(c,parent,rand)
+  if(p.life100.depth)loop.hatch(c,parent,rand,p.life100.mode)
  }
  function predator(c){
   c.diet100={w:[0,0,0,0],meals:[0,0,0,0],seen:0,updates:0}
  }
+ const depths={choice:0,mysids:0,swarm:0,once:1,loop:2,trained:loop.limit,shuffled:loop.limit,adaptive:loop.limit,fixedGate:loop.limit,blindGate:loop.limit}
  function enable(p,mode){
   if(p.life100||!p.web?.shoal||!p.hunt90||!p.digestion||!p.integrated)return
-  if(!['choice','mysids','swarm','once','loop'].includes(mode))return
-  p.life100={mode,depth:mode==='loop'?2:mode==='once'?1:0,seed:p.sea.state^0x1ae536c7,since:p.t,seen:0,encounters:0}
+  if(!Object.hasOwn(depths,mode))return
+  p.life100={mode,depth:depths[mode],seed:p.sea.state^0x1ae536c7,since:p.t,seen:0,encounters:0}
   for(const c of p.cells)hatch(p,c)
   if(mode!=='choice')(browser?FoodWeb:require('./food-web')).seedMysids(p)
  }
@@ -103,6 +104,7 @@ const LifeHistory=(()=>{
  // Pair a sensation with an eligibility trace, never the hidden gut packet.
  function learn(c,r,share,signal){
   loop.learn(c.loop100,r.loopCode,signal,share)
+  if(r.thinking)loop.feedback(c.loop100.gate,r.thinking,signal,share)
   if(r.prey100==null||!c.diet100)return
   const m=c.diet100,k=r.prey100
   m.w[k]+=.38*share*(signal-m.w[k])

@@ -52,3 +52,11 @@
 #phenotype100 .weights100{display:flex;gap:3px;margin:4px 0 10px}
 .weights100 i{height:6px;flex:1;background:#4078791a;border-radius:4px;overflow:hidden}
 .weights100 em{display:block;height:100%}
+#depth101{background:#e5eee5;border-radius:10px;margin:10px 0;padding:12px;font:13px/1.45 Arial;font-variant-numeric:tabular-nums}
+#depth101 section{display:grid;grid-template-columns:28px 1fr 48px;gap:5px;align-items:center;border:none;padding:2px 0}
+#depth101 section span{text-align:right}
+#depth101 section i,#depth101 section em{display:block;height:8px;border-radius:5px;background:#1b705918}
+#depth101 section i{width:100%}
+#depth101 section em{background:#167666}
+#depth101 section:nth-of-type(n+3) em{background:#b56026}
+#chart99 footer form{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

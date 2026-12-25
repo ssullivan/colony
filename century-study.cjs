@@ -3,8 +3,8 @@
 process.env.COLONY_WIDTH='1440'
 const F=require('./frontier'),T=require('./passage'),web=require('./food-web'),assert=require('node:assert/strict')
 const modes=['legacy','choice','mysids','swarm','once','loop'],seeds=['delta','brine-1','brine-2','brine-3','brine-4','brine-5']
-function run(mode,seed,ticks=1500){
- assert(modes.includes(mode))
+function run(mode,seed,ticks=1500,summarize){
+ assert(modes.includes(mode)||['adaptive','fixedGate','blindGate','trained','shuffled'].includes(mode))
  const w=F.start(seed,mode)
  const fish=()=>w.basins.flatMap(p=>p.cells)
  const founders=fish(),hunters=founders.filter(c=>c.hunter)
@@ -48,6 +48,7 @@ function run(mode,seed,ticks=1500){
   for(const f of p.food)if(f.pod)row[f.pod.mysid?'shrimpLeft':'copepodsLeft']++
  }
  row.absorbed=+row.absorbed.toFixed(2)
+ if(summarize)summarize(row,founders)
  return row
 }
 if(require.main===module)console.log(JSON.stringify(run(process.argv[2],process.argv[3],Number(process.argv[4])||1500)))

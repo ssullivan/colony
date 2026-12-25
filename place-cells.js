@@ -36,6 +36,7 @@ const PlaceCells=(()=>{
    i=w.use.indexOf(Math.min(...w.use))
    for(const row of w.link)delete row[i]
   }
+  if(w.events)for(const channel of w.events)channel[i]=0
   w.input[i]=s;w.link[i]={}
   w.use[i]=1;w.food[i]=w.air[i]=w.taste[i]=w.avoid[i]=0
   return i
@@ -196,12 +197,38 @@ const PlaceCells=(()=>{
   const near=a.face?.near||Math.max(...a.inputs.slice(6,9))>.69
   const i=step(m,{front,side,turn,pressure:a.pressure,near,effort:a.thrust,dive:a.dive,change:c.body.change,ate,air})
   if(!ate&&a.emptyCell!=null)m.w.food[a.emptyCell]*=.93
+  if(c.loop100?.school){
+   // Three fading synapses per place cell. They encode recency without
+   // retaining event logs, site identifiers or world coordinates.
+   const channels=m.w.events??=[[],[],[]]
+   for(const channel of channels)for(let j=0;j<channel.length;j++)channel[j]=(channel[j]||0)*.996
+   if(ate)channels[0][i]=1
+   if(a.feltSting)channels[1][i]=1
+   if(m.engaged===1)channels[2][i]=1
+  }
   if(ate||air)p.navigation.stored++
   if(ate&&p.navigation.outcomes&&a.swallowed){
    const trace=c.palate.traces.at(-1)
    if(trace)trace.cell=i
   }
   b.travel+=Math.hypot(front,side)
+ }
+ // Read the strongest recent association of each kind in the fish's
+ // own frame. The age signal halves after about 173 navigation updates.
+ function tokens(m,pressure){
+  if(!m?.w.events)return []
+  const result=[],s=encode(m.x,m.y,depth(pressure))
+  const u=Math.cos(m.yaw),v=Math.sin(m.yaw)
+  for(const [kind,channel] of m.w.events.entries()){
+   let i=-1,best=.1
+   for(let j=0;j<channel.length;j++)if(channel[j]>best){best=channel[j];i=j}
+   if(i<0)continue
+   const [x,y,z]=offset(s,m.w.input[i]),dist=Math.hypot(x,y,z)
+   if(dist<3||dist>250)continue
+   const valence=kind===0?clip(.85+m.w.taste[i]):kind===1?-1:-.8
+   result.push([0,1-dist/250,(y*u-x*v)/dist,(x*u+y*v)/dist,z/dist,valence,best,[1,-1,-.5][kind]])
+  }
+  return result
  }
  function inspect(m,pressure,empty){
   if(!m||m.active<0)return
@@ -228,6 +255,6 @@ const PlaceCells=(()=>{
   }
   return best
  }
- return {hatch,encode,offset,winner,recruit,join,close,spread,cue,plan,step,learn,inspect,recall}
+ return {tokens,hatch,encode,offset,winner,recruit,join,close,spread,cue,plan,step,learn,inspect,recall}
 })()
 if(typeof module!=='undefined')module.exports=PlaceCells

@@ -291,7 +291,7 @@ function edible(c,victim){
 }
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys,depth){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys,depth,thought){
  let nearest=-1, best=range*range, x=0, y=0, z=0
  const local=objects.length,edge=sys?.fringe,mixed=forest?.life100&&c.diet100
  if(edge&&(c.x<range||c.x>W-range||c.y<range||c.y>H-range)){
@@ -342,7 +342,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   if(mixed)lifeHistory.rank(forest,c,targets)
   if(attention&&left===0&&c.loop100){
    const first=targets[0]
-   lifeHistory.loop.compare(c,targets,depth,memory)
+   lifeHistory.loop.compare(c,targets,depth,memory,thought,signals[5])
    if(mixed)targets.sort((a,b)=>b.priority-a.priority)
    if(first!==targets[0])targets[0].reordered100=true
    if(best<contact&&nearest<local)targets.find(t=>t.d===best).mouth100=true
@@ -392,6 +392,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
+ const thought=c.loop100?.gate?{forecast:p.forecast}:null
  const view=p.navigation?kelp.glimpse(p,c,range):null
  let meal=-1,victim=null,route
  const fan=p.fly&&p.memory?fanout.begin(p,c):null
@@ -401,14 +402,14 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
   if(mixed)for(const f of p.food)if(f.pod)prey.push(f)
   const filter=mixed?(h,v)=>v.pod||edible(h,v)&&!(p.nests&&nesting.cover(p,v)):
    p.nests?(h,v)=>edible(h,v)&&!nesting.cover(p,v):edible
-  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,filter,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges,p.life100?.depth)
+  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,filter,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges,p.life100?.depth,thought)
   if(index>=0&&!c.digest&&!full){
    if(mixed&&prey[index].pod)meal=p.food.indexOf(prey[index])
    else victim=prey[index]
   }
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,fry?plankton:null,targets,p.attention,memory,
-   p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges,p.life100?.depth)
+   p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges,p.life100?.depth,thought)
   if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
    if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
@@ -465,6 +466,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
  if(c.loop100){
+  if(thought?.passes)action.thought=thought
   action.reordered100=!!targets[0]?.reordered100
   action.loopCode=targets.find(t=>t.mouth100)?.loopCode
  }
@@ -745,6 +747,8 @@ function step(p,observeStroke,observer){
   if(asleep){c.pending=null;c.track=null}
   else if(p.frozen)cognition.advanceTrack(c,action,action.motionCue?.dx??wrap(c.x-x,W),action.motionCue?.dy??wrap(c.y-y,H))
   else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
+  if(action.thought)lifeHistory.loop.progress(c,action)
+  if(c.loop100?.school)lifeHistory.loop.carry(p,c,action)
   if(p.signals){
    deposits.push(c,action.emit)
    c.e-=.006*action.emit.reduce((sum,v)=>sum+v,0)

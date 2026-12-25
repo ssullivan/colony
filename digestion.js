@@ -151,6 +151,11 @@ const Digestion=(()=>{
   if(p.memory&&p.reinforce&&!p.frozen){
    remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
    if(a.loopCode)c.palate.traces.at(-1).loopCode=a.loopCode
+   if(a.thought?.train){
+    const g=c.loop100.gate
+    c.palate.traces.at(-1).thinking=g.trace.slice()
+    g.trace.fill(0)
+   }
    if(a.prey100!=null)c.palate.traces.at(-1).prey100=a.prey100
    if(a.sample!=null)c.palate.traces.at(-1).sample=a.sample
    if(a.odor!=null)c.palate.traces.at(-1).odor=a.odor

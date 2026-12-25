@@ -17,11 +17,14 @@ const Cognition=(()=>{
  // Cross-attention over up to four contacts. Direction is in the body frame.
  // Hunger and recurrent activity modulate the query. Keys encode proximity,
  // heading and side. The weighted values feed the original three receptors.
+ function priority(t,hunger,memory){
+  return (15+3*hunger)*t.strength+(2+(memory?.[0]||0))*t.front+
+   (memory?.[1]||0)*t.side+4*(t.taste||0)+1.6*(t.want||0)
+ }
  function attend(candidates,inputs,memory){
-  const q=[15+3*inputs[5],2+(memory?.[0]||0),memory?.[1]||0]
   let total=0
   for(const item of candidates){
-   item.weight=Math.exp(q[0]*item.strength+q[1]*item.front+q[2]*item.side+4*(item.taste||0)+1.6*(item.want||0)+4*(item.loopBias||0))
+   item.weight=Math.exp(priority(item,inputs[5],memory)+4*(item.loopBias||0))
    total+=item.weight
   }
   for(const item of candidates){
@@ -143,6 +146,6 @@ const Cognition=(()=>{
   exp.values[key]+=step*(reward-exp.values[key])
   exp.updates++
  }
- return {attend,plan,learn,experience,forecast,advanceTrack}
+ return {priority,attend,plan,learn,experience,forecast,advanceTrack}
 })()
 if(typeof module!=='undefined')module.exports=Cognition
