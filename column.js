@@ -3,6 +3,7 @@
 // Positive z points down. Depth is in simulated metres, time in pond ticks.
 const Column=(()=>{
  const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
+ const shoals=typeof module==='undefined'?(typeof ShoalWater==='undefined'?null:ShoalWater):require('./shoal-water')
  const nociception=typeof module==='undefined'?(typeof Pain==='undefined'?null:Pain):require('./pain')
  const sea=typeof module==='undefined'?(typeof Sea==='undefined'?null:Sea):require('./sea')
  const curiosityModel=typeof module==='undefined'?(typeof Curiosity==='undefined'?null:Curiosity):require('./curiosity')
@@ -35,7 +36,7 @@ const Column=(()=>{
   const front=Math.sin(2*Math.PI*(o.x/lakeWidth+o.y/720)-p.t*.009)
   return base+2.4*day*Math.exp(-o.z/42)+1.6*front*Math.exp(-o.z/110)
  }
- function light(p,o){return (p.ledges?.relief?reef.ledges.relief.shade(p.ledges.relief,o):1)*p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)}
+ function light(p,o){return (p.ledges?.relief?reef.ledges.relief.shade(p.ledges.relief,o):1)*p.weather.light*Math.exp(-o.z/75)*(p.sea?p.sea.transmission[sea.index(o)]:1)*(p.shallows?shoals.light(p.shallows,p.t,o):1)}
  function current(p,o){
   if(!p.currents)return 0
   let flow=.23*Math.sin(o.x/90+p.t/113)*Math.cos(o.y/110)-.85*vent(o)
@@ -92,6 +93,9 @@ const Column=(()=>{
   if(f.z>=120&&!reef.clear(f,3))f.z=119
   if(p.currents)reef.drift(p,f,3)
  }
+ function reach(contrast,base,dark,opacity){
+  return Math.max(12,Math.max(16,base*(.23+.2*dark+.92*contrast))*Math.exp(-opacity))
+ }
  function sight(p,c,base,bonus=0){
   const dark=c.diving[5],sun=light(p,c)
   const contrast=c.hydro?.skin?.contrast
@@ -100,7 +104,7 @@ const Column=(()=>{
   if(!p.sea)return range
   const i=sea.index(c)
   const canopy=p.forest?kelp.density(p,c):0
-  return Math.max(contrast==null?18:12,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy-(p.sea.silt?.[i]||0)))
+  return Math.max(contrast==null?18:12,range*Math.exp(-.85*p.sea.algae[i]-.45*p.sea.debris[i]-.52*canopy-(p.sea.silt?.[i]||0)-(p.shallows?shoals.opacity(p.shallows,p.t,c):0)))
  }
  function command(p,c,a){
   const target=a.choice?.target||a.targets?.[0]
@@ -242,6 +246,6 @@ const Column=(()=>{
   const i=sample(c)
   for(let k=0;k<3;k++)inputs[9+k]=p.field[i+k*N]
  }
- return {D,N,levels,names,vents,band,sites,voxel,sample,temperature,current,light,init,hatch,place,drift,sight,command,swim,metabolism,steer,mix,emit,sense,deposit,withoutPeers}
+ return {D,N,levels,names,vents,band,sites,voxel,sample,temperature,current,light,init,hatch,place,drift,reach,sight,command,swim,metabolism,steer,mix,emit,sense,deposit,withoutPeers}
 })()
 if(typeof module!=='undefined')module.exports=Column

@@ -1,0 +1,818 @@
+[
+ {
+  "seed": "sandbar-0",
+  "epochs": [
+   {
+    "school": {
+     "scored": 7452,
+     "clearings": 81,
+     "trendError": 4145741,
+     "levelError": 3192953
+    },
+    "novice": {
+     "scored": 7452,
+     "clearings": 81,
+     "trendError": 6939416,
+     "levelError": 5558677
+    },
+    "slow": {
+     "scored": 7452,
+     "clearings": 81,
+     "trendError": 1536164,
+     "levelError": 1320269
+    }
+   },
+   {
+    "school": {
+     "scored": 14403,
+     "clearings": 217,
+     "trendError": 5342734,
+     "levelError": 3303937
+    },
+    "novice": {
+     "scored": 14403,
+     "clearings": 217,
+     "trendError": 5358667,
+     "levelError": 4109510
+    },
+    "slow": {
+     "scored": 14403,
+     "clearings": 217,
+     "trendError": 3040331,
+     "levelError": 2752397
+    }
+   }
+  ],
+  "route_looks": 517,
+  "route_blocked": 0,
+  "route_detours": 0,
+  "route_changes": 136,
+  "route_reranked": 0,
+  "route_recalled": 27,
+  "route_influenced": 0,
+  "route_passive": 8006,
+  "route_blockedRecall": 0,
+  "route_blockedChanges": 0,
+  "route_starts": 0,
+  "route_skips": 0,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 22074,
+  "route_clearings": 298,
+  "route_trendError": 9823807,
+  "route_levelError": 6749695,
+  "route_bumps": 1804,
+  "route_meals": 2757
+ },
+ {
+  "seed": "sandbar-1",
+  "epochs": [
+   {
+    "school": {
+     "scored": 5590,
+     "clearings": 259,
+     "trendError": 5460424,
+     "levelError": 3909608
+    },
+    "novice": {
+     "scored": 5590,
+     "clearings": 259,
+     "trendError": 6236155,
+     "levelError": 5143252
+    },
+    "slow": {
+     "scored": 5590,
+     "clearings": 259,
+     "trendError": 2869823,
+     "levelError": 2624383
+    }
+   },
+   {
+    "school": {
+     "scored": 12596,
+     "clearings": 336,
+     "trendError": 6788905,
+     "levelError": 4595818
+    },
+    "novice": {
+     "scored": 12596,
+     "clearings": 336,
+     "trendError": 6376474,
+     "levelError": 5266277
+    },
+    "slow": {
+     "scored": 12596,
+     "clearings": 336,
+     "trendError": 4389348,
+     "levelError": 4218931
+    }
+   }
+  ],
+  "route_looks": 349,
+  "route_blocked": 37,
+  "route_detours": 37,
+  "route_changes": 156,
+  "route_reranked": 0,
+  "route_recalled": 93,
+  "route_influenced": 0,
+  "route_passive": 8029,
+  "route_blockedRecall": 28,
+  "route_blockedChanges": 0,
+  "route_starts": 0,
+  "route_skips": 2,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 18596,
+  "route_clearings": 595,
+  "route_trendError": 12682628,
+  "route_levelError": 8860197,
+  "route_bumps": 1114,
+  "route_meals": 2935
+ },
+ {
+  "seed": "sandbar-2",
+  "epochs": [
+   {
+    "school": {
+     "scored": 6334,
+     "clearings": 176,
+     "trendError": 4303948,
+     "levelError": 3727049
+    },
+    "novice": {
+     "scored": 6334,
+     "clearings": 176,
+     "trendError": 6760213,
+     "levelError": 5360954
+    },
+    "slow": {
+     "scored": 6334,
+     "clearings": 176,
+     "trendError": 2235053,
+     "levelError": 2036756
+    }
+   },
+   {
+    "school": {
+     "scored": 13708,
+     "clearings": 236,
+     "trendError": 6073069,
+     "levelError": 3822748
+    },
+    "novice": {
+     "scored": 13708,
+     "clearings": 236,
+     "trendError": 5322286,
+     "levelError": 4365283
+    },
+    "slow": {
+     "scored": 13708,
+     "clearings": 236,
+     "trendError": 3396416,
+     "levelError": 3155751
+    }
+   }
+  ],
+  "route_looks": 496,
+  "route_blocked": 0,
+  "route_detours": 0,
+  "route_changes": 184,
+  "route_reranked": 0,
+  "route_recalled": 16,
+  "route_influenced": 0,
+  "route_passive": 8221,
+  "route_blockedRecall": 0,
+  "route_blockedChanges": 0,
+  "route_starts": 0,
+  "route_skips": 0,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 20328,
+  "route_clearings": 438,
+  "route_trendError": 10862305,
+  "route_levelError": 7958957,
+  "route_bumps": 629,
+  "route_meals": 2862
+ },
+ {
+  "seed": "sandbar-3",
+  "epochs": [
+   {
+    "school": {
+     "scored": 6341,
+     "clearings": 145,
+     "trendError": 3492703,
+     "levelError": 3246853
+    },
+    "novice": {
+     "scored": 6341,
+     "clearings": 145,
+     "trendError": 6145499,
+     "levelError": 4872661
+    },
+    "slow": {
+     "scored": 6341,
+     "clearings": 145,
+     "trendError": 1507254,
+     "levelError": 1430671
+    }
+   },
+   {
+    "school": {
+     "scored": 14578,
+     "clearings": 261,
+     "trendError": 5976898,
+     "levelError": 3876685
+    },
+    "novice": {
+     "scored": 14578,
+     "clearings": 261,
+     "trendError": 5760510,
+     "levelError": 4634075
+    },
+    "slow": {
+     "scored": 14578,
+     "clearings": 261,
+     "trendError": 3257227,
+     "levelError": 3064290
+    }
+   }
+  ],
+  "route_looks": 371,
+  "route_blocked": 5,
+  "route_detours": 4,
+  "route_changes": 165,
+  "route_reranked": 0,
+  "route_recalled": 48,
+  "route_influenced": 0,
+  "route_passive": 7909,
+  "route_blockedRecall": 3,
+  "route_blockedChanges": 0,
+  "route_starts": 1,
+  "route_skips": 0,
+  "route_spent": 1,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 1,
+  "route_students": 93,
+  "route_scored": 21234,
+  "route_clearings": 406,
+  "route_trendError": 9774873,
+  "route_levelError": 7369354,
+  "route_bumps": 1558,
+  "route_meals": 3094
+ },
+ {
+  "seed": "sandbar-4",
+  "epochs": [
+   {
+    "school": {
+     "scored": 7603,
+     "clearings": 254,
+     "trendError": 4866919,
+     "levelError": 3949380
+    },
+    "novice": {
+     "scored": 7603,
+     "clearings": 254,
+     "trendError": 7280979,
+     "levelError": 6028103
+    },
+    "slow": {
+     "scored": 7603,
+     "clearings": 254,
+     "trendError": 2525102,
+     "levelError": 2456489
+    }
+   },
+   {
+    "school": {
+     "scored": 14930,
+     "clearings": 271,
+     "trendError": 4993213,
+     "levelError": 3622718
+    },
+    "novice": {
+     "scored": 14930,
+     "clearings": 271,
+     "trendError": 5433205,
+     "levelError": 4576690
+    },
+    "slow": {
+     "scored": 14930,
+     "clearings": 271,
+     "trendError": 2918826,
+     "levelError": 2817004
+    }
+   }
+  ],
+  "route_looks": 336,
+  "route_blocked": 14,
+  "route_detours": 14,
+  "route_changes": 145,
+  "route_reranked": 0,
+  "route_recalled": 25,
+  "route_influenced": 2,
+  "route_passive": 7831,
+  "route_blockedRecall": 8,
+  "route_blockedChanges": 2,
+  "route_starts": 0,
+  "route_skips": 0,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 23087,
+  "route_clearings": 541,
+  "route_trendError": 10480296,
+  "route_levelError": 8032285,
+  "route_bumps": 1052,
+  "route_meals": 2467
+ },
+ {
+  "seed": "sandbar-5",
+  "epochs": [
+   {
+    "school": {
+     "scored": 5945,
+     "clearings": 183,
+     "trendError": 4148651,
+     "levelError": 3516038
+    },
+    "novice": {
+     "scored": 5945,
+     "clearings": 183,
+     "trendError": 6625615,
+     "levelError": 5288551
+    },
+    "slow": {
+     "scored": 5945,
+     "clearings": 183,
+     "trendError": 2051426,
+     "levelError": 1909018
+    }
+   },
+   {
+    "school": {
+     "scored": 13484,
+     "clearings": 326,
+     "trendError": 6982763,
+     "levelError": 4580082
+    },
+    "novice": {
+     "scored": 13484,
+     "clearings": 326,
+     "trendError": 6426854,
+     "levelError": 5268474
+    },
+    "slow": {
+     "scored": 13484,
+     "clearings": 326,
+     "trendError": 4043496,
+     "levelError": 3788062
+    }
+   }
+  ],
+  "route_looks": 452,
+  "route_blocked": 2,
+  "route_detours": 2,
+  "route_changes": 170,
+  "route_reranked": 0,
+  "route_recalled": 40,
+  "route_influenced": 0,
+  "route_passive": 7882,
+  "route_blockedRecall": 2,
+  "route_blockedChanges": 0,
+  "route_starts": 0,
+  "route_skips": 1,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 19850,
+  "route_clearings": 509,
+  "route_trendError": 11639050,
+  "route_levelError": 8465786,
+  "route_bumps": 1440,
+  "route_meals": 3917
+ },
+ {
+  "seed": "sandbar-6",
+  "epochs": [
+   {
+    "school": {
+     "scored": 5668,
+     "clearings": 145,
+     "trendError": 3543537,
+     "levelError": 2743087
+    },
+    "novice": {
+     "scored": 5668,
+     "clearings": 145,
+     "trendError": 5713067,
+     "levelError": 4358836
+    },
+    "slow": {
+     "scored": 5668,
+     "clearings": 145,
+     "trendError": 1822960,
+     "levelError": 1565037
+    }
+   },
+   {
+    "school": {
+     "scored": 12596,
+     "clearings": 309,
+     "trendError": 6311032,
+     "levelError": 4264535
+    },
+    "novice": {
+     "scored": 12596,
+     "clearings": 309,
+     "trendError": 5791274,
+     "levelError": 4854151
+    },
+    "slow": {
+     "scored": 12596,
+     "clearings": 309,
+     "trendError": 3468795,
+     "levelError": 3430624
+    }
+   }
+  ],
+  "route_looks": 418,
+  "route_blocked": 84,
+  "route_detours": 81,
+  "route_changes": 215,
+  "route_reranked": 0,
+  "route_recalled": 107,
+  "route_influenced": 7,
+  "route_passive": 8160,
+  "route_blockedRecall": 71,
+  "route_blockedChanges": 7,
+  "route_starts": 0,
+  "route_skips": 4,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 18724,
+  "route_clearings": 475,
+  "route_trendError": 10517832,
+  "route_levelError": 7524372,
+  "route_bumps": 1286,
+  "route_meals": 2569
+ },
+ {
+  "seed": "sandbar-7",
+  "epochs": [
+   {
+    "school": {
+     "scored": 7505,
+     "clearings": 207,
+     "trendError": 4841710,
+     "levelError": 3758197
+    },
+    "novice": {
+     "scored": 7505,
+     "clearings": 207,
+     "trendError": 7779347,
+     "levelError": 6101507
+    },
+    "slow": {
+     "scored": 7505,
+     "clearings": 207,
+     "trendError": 2650270,
+     "levelError": 2275920
+    }
+   },
+   {
+    "school": {
+     "scored": 16141,
+     "clearings": 273,
+     "trendError": 6466385,
+     "levelError": 3915854
+    },
+    "novice": {
+     "scored": 16141,
+     "clearings": 273,
+     "trendError": 6233450,
+     "levelError": 4837358
+    },
+    "slow": {
+     "scored": 16141,
+     "clearings": 273,
+     "trendError": 3427844,
+     "levelError": 3092364
+    }
+   }
+  ],
+  "route_looks": 435,
+  "route_blocked": 81,
+  "route_detours": 81,
+  "route_changes": 190,
+  "route_reranked": 0,
+  "route_recalled": 91,
+  "route_influenced": 6,
+  "route_passive": 8479,
+  "route_blockedRecall": 48,
+  "route_blockedChanges": 6,
+  "route_starts": 0,
+  "route_skips": 3,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 24308,
+  "route_clearings": 480,
+  "route_trendError": 12198784,
+  "route_levelError": 8401764,
+  "route_bumps": 1251,
+  "route_meals": 3229
+ },
+ {
+  "seed": "sandbar-8",
+  "epochs": [
+   {
+    "school": {
+     "scored": 6098,
+     "clearings": 168,
+     "trendError": 4357985,
+     "levelError": 3503180
+    },
+    "novice": {
+     "scored": 6098,
+     "clearings": 168,
+     "trendError": 6549211,
+     "levelError": 5548176
+    },
+    "slow": {
+     "scored": 6098,
+     "clearings": 168,
+     "trendError": 1989602,
+     "levelError": 1935236
+    }
+   },
+   {
+    "school": {
+     "scored": 14965,
+     "clearings": 337,
+     "trendError": 6553679,
+     "levelError": 4447817
+    },
+    "novice": {
+     "scored": 14965,
+     "clearings": 337,
+     "trendError": 6196995,
+     "levelError": 5046090
+    },
+    "slow": {
+     "scored": 14965,
+     "clearings": 337,
+     "trendError": 3657072,
+     "levelError": 3606457
+    }
+   }
+  ],
+  "route_looks": 596,
+  "route_blocked": 47,
+  "route_detours": 44,
+  "route_changes": 198,
+  "route_reranked": 0,
+  "route_recalled": 124,
+  "route_influenced": 7,
+  "route_passive": 8403,
+  "route_blockedRecall": 46,
+  "route_blockedChanges": 7,
+  "route_starts": 0,
+  "route_skips": 1,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 21306,
+  "route_clearings": 510,
+  "route_trendError": 11223273,
+  "route_levelError": 8206391,
+  "route_bumps": 1252,
+  "route_meals": 2513
+ },
+ {
+  "seed": "sandbar-9",
+  "epochs": [
+   {
+    "school": {
+     "scored": 6298,
+     "clearings": 186,
+     "trendError": 4420610,
+     "levelError": 3728129
+    },
+    "novice": {
+     "scored": 6298,
+     "clearings": 186,
+     "trendError": 6900367,
+     "levelError": 5644450
+    },
+    "slow": {
+     "scored": 6298,
+     "clearings": 186,
+     "trendError": 2362824,
+     "levelError": 2128052
+    }
+   },
+   {
+    "school": {
+     "scored": 14897,
+     "clearings": 366,
+     "trendError": 7493864,
+     "levelError": 4675699
+    },
+    "novice": {
+     "scored": 14897,
+     "clearings": 366,
+     "trendError": 6608763,
+     "levelError": 5072036
+    },
+    "slow": {
+     "scored": 14897,
+     "clearings": 366,
+     "trendError": 4069936,
+     "levelError": 3693684
+    }
+   }
+  ],
+  "route_looks": 290,
+  "route_blocked": 24,
+  "route_detours": 23,
+  "route_changes": 116,
+  "route_reranked": 0,
+  "route_recalled": 35,
+  "route_influenced": 4,
+  "route_passive": 8132,
+  "route_blockedRecall": 16,
+  "route_blockedChanges": 4,
+  "route_starts": 1,
+  "route_skips": 0,
+  "route_spent": 1,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 1,
+  "route_students": 93,
+  "route_scored": 21507,
+  "route_clearings": 552,
+  "route_trendError": 12272739,
+  "route_levelError": 8697937,
+  "route_bumps": 1581,
+  "route_meals": 2945
+ },
+ {
+  "seed": "sandbar-10",
+  "epochs": [
+   {
+    "school": {
+     "scored": 6617,
+     "clearings": 152,
+     "trendError": 4685552,
+     "levelError": 3558145
+    },
+    "novice": {
+     "scored": 6617,
+     "clearings": 152,
+     "trendError": 6866170,
+     "levelError": 5342855
+    },
+    "slow": {
+     "scored": 6617,
+     "clearings": 152,
+     "trendError": 2121978,
+     "levelError": 1975517
+    }
+   },
+   {
+    "school": {
+     "scored": 15160,
+     "clearings": 260,
+     "trendError": 6273311,
+     "levelError": 3917489
+    },
+    "novice": {
+     "scored": 15160,
+     "clearings": 260,
+     "trendError": 6085228,
+     "levelError": 4786070
+    },
+    "slow": {
+     "scored": 15160,
+     "clearings": 260,
+     "trendError": 3750422,
+     "levelError": 3314319
+    }
+   }
+  ],
+  "route_looks": 446,
+  "route_blocked": 35,
+  "route_detours": 26,
+  "route_changes": 125,
+  "route_reranked": 0,
+  "route_recalled": 47,
+  "route_influenced": 1,
+  "route_passive": 8293,
+  "route_blockedRecall": 30,
+  "route_blockedChanges": 1,
+  "route_starts": 0,
+  "route_skips": 0,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 22152,
+  "route_clearings": 420,
+  "route_trendError": 11424282,
+  "route_levelError": 7833208,
+  "route_bumps": 1822,
+  "route_meals": 2758
+ },
+ {
+  "seed": "sandbar-11",
+  "epochs": [
+   {
+    "school": {
+     "scored": 6118,
+     "clearings": 167,
+     "trendError": 4729538,
+     "levelError": 3623168
+    },
+    "novice": {
+     "scored": 6118,
+     "clearings": 167,
+     "trendError": 6660760,
+     "levelError": 5431099
+    },
+    "slow": {
+     "scored": 6118,
+     "clearings": 167,
+     "trendError": 1990902,
+     "levelError": 1926078
+    }
+   },
+   {
+    "school": {
+     "scored": 14445,
+     "clearings": 313,
+     "trendError": 6986252,
+     "levelError": 4483077
+    },
+    "novice": {
+     "scored": 14445,
+     "clearings": 313,
+     "trendError": 6652450,
+     "levelError": 5290292
+    },
+    "slow": {
+     "scored": 14445,
+     "clearings": 313,
+     "trendError": 4151630,
+     "levelError": 3801833
+    }
+   }
+  ],
+  "route_looks": 328,
+  "route_blocked": 16,
+  "route_detours": 16,
+  "route_changes": 164,
+  "route_reranked": 0,
+  "route_recalled": 41,
+  "route_influenced": 0,
+  "route_passive": 8172,
+  "route_blockedRecall": 8,
+  "route_blockedChanges": 0,
+  "route_starts": 0,
+  "route_skips": 2,
+  "route_spent": 0,
+  "route_completed": 0,
+  "route_improved": 0,
+  "route_interrupted": 0,
+  "route_students": 93,
+  "route_scored": 21394,
+  "route_clearings": 480,
+  "route_trendError": 12505338,
+  "route_levelError": 8744282,
+  "route_bumps": 1482,
+  "route_meals": 2960
+ }
+]

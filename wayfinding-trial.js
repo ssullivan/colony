@@ -26,7 +26,7 @@ const WayfindingTrial=(()=>{
   c.hydro.trim=c.z;c.body.pressure=B.pressure(c.z);c.body.hunger=.62
   c.experience=C.experience()
   Object.assign(c.experience.motion,config.practice??practice(pool,original))
-  I.hatch(p,c);W.enable({basins:[p]},mode);P.hatch(c)
+  I.hatch(p,c);W.enable({basins:[p]},mode,course?.classroom);P.hatch(c)
   P.remember(c.places,0,'meal',c.body.pressure,[],1)
   // A single good memory to start. From here on, update it only with
   // rounded body motion. Do not correct it against the true finish.
@@ -52,7 +52,7 @@ const WayfindingTrial=(()=>{
    if(!first&&a.journey?.offset)first=Math.sign(a.journey.offset)
    D.reflex(a,D.sense(p,c));L.motor(c,a)
    if(record)frames.push({x:c.x,y:c.y,z:c.z,a:c.a,q:a.journey,route,bumps:c.rim.bumps})
-   if(course&&record)Object.assign(frames.at(-1),{pressure:c.body.pressure,motion:W.body(c),range:a.range,look:a.look,turn:a.turn,thrust:a.thrust})
+   if(course&&record)Object.assign(frames.at(-1),{pressure:c.body.pressure,motion:W.body(c),range:a.range,visibility:a.visibility,look:a.look,turn:a.turn,thrust:a.thrust})
    const speed=(1.25+3*c.g[0])*a.thrust
    L.rotate(c,a,speed);c.a+=c.yawRate
    H.move(p,c,a,speed,R.water(p.ledges.relief,c,flow,true))

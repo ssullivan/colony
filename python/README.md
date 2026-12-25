@@ -180,3 +180,31 @@ command, memory = scout.step(memory, goal, state, sight, model[:, 1], plan, elig
 ```
 
 Use the rounded yaw rate and a boolean eligibility vector. Supply finite placeholder inputs for inactive swimmers. Call once per stroke, marking interrupted routes ineligible so cooldown and interruption handling stay current. Apply the returned command only on eligible routes, preserving safety overrides. The caller supplies observations, including passing views, and advances the surface map after movement as in v76. Reset both memories on migration. Use `mode="roam"` for passive mapping, `mode="inspect"` for fixed inspections or the default `"scout"` to learn. Use `frozen=True` to disable estimate updates. Run `python python/check_scout.py` to check 450 commands and 18 final estimates against JavaScript.
+
+## Tide school · v78
+
+Use the shared [visibility schedules](../visibility-v78.json) with [these replay conventions](../VISIBILITY.md). Practice a batch of students with independent counts. During testing each call returns an updated state without modifying the graduate. Give each alternative a fresh state.
+
+```python
+import json
+from pathlib import Path
+import torch
+from colony_physics import tide_school
+
+data = json.loads(Path("visibility-v78.json").read_text())
+courses = [data["training"], data["slowTraining"]]
+lessons = torch.tensor([[r["sight"] for r in c] for c in courses], dtype=torch.float64)
+graduate = tide_school.train(lessons)
+for name in ("clearing", "clouding"):
+    state = graduate
+    water = data["test"][0][name]
+    for radius in water["warmup"] + water["sight"]:
+        sight = lessons.new_full((len(courses),), radius)
+        forecast, pooled, state = tide_school.step(state, sight)
+```
+
+The two forecasts use the visibility trend and the current level alone, respectively. To use the first with v77, supply `memory._replace(value=forecast)` to `scout.step` with `frozen=True` so only the student updates the estimate. Pass an awake/eligible boolean vector to `tide_school.step` to interrupt a forecast stream. Supply finite inputs on inactive rows and ignore their predictions. Clear recent history on migration. A new fish uses `tide_school.initial(sight)`.
+
+For spatial water, `opacity, transmission = tide_school.optics(x, y, z, tick, fields, width=1440)` accepts one row per bank with x, y, phase, period, speed and strength. Multiply the existing transmission by this factor before updating the light receptors and add opacity to the silt argument of `water.sight`. This field is separate from the standardized replay.
+
+Run `python python/check_tide_school.py` from the repository root to compare 5,712 pairs of estimates and 256 water samples with JavaScript.

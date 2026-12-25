@@ -242,6 +242,16 @@ function reefBlooms(pool,light,emit,petal){
 // Animate loose grains around the same drifting center used by vision.
 // A fan beats harder through the eight ticks after a sweep begins.
 function grains(pool,light,emit){
+ // Sand suspended in the same moving bands that dim the eye. Sample
+ // each bank in a fixed order to avoid flicker and simulation draws.
+ if(pool.shallows)for(const b of pool.shallows){
+  for(let i=0;i<(light?48:108);i++){
+   const x=b.x+((i*73+pool.t*b.speed)%260+260)%260-130
+   const y=b.y+(i*91)%212-106,z=28+(i*47)%147
+   const o={x,y,z},strength=ShoalWater.opacity(pool.shallows,pool.t,o)
+   if(strength>.08)emit(o,[.82,.71,.48],39+25*strength,Math.min(.24,.14*strength))
+  }
+ }
  if(!pool.silt)return
  for(const o of pool.silt.clouds){
   const t=o.age/Silt.lifetime,r=6+30*Math.sqrt(t)

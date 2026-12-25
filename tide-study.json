@@ -1,0 +1,1526 @@
+[
+ {
+  "seed": "tide-transfer-0",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2274,
+    "spent": 320
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2274,
+    "spent": 320
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 24,
+    "arrivals": 23,
+    "clean": 19,
+    "contacts": 150,
+    "ticks": 2613,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2274,
+    "spent": 320
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2274,
+    "spent": 320
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 24,
+    "arrivals": 23,
+    "clean": 19,
+    "contacts": 150,
+    "ticks": 2613,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 198,
+    "ticks": 2837,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 157,
+    "ticks": 3081,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 198,
+    "ticks": 2837,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 147,
+    "ticks": 3081,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 147,
+    "ticks": 3081,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 198,
+    "ticks": 2837,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-1",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2215,
+    "spent": 320
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2215,
+    "spent": 320
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 26,
+    "arrivals": 24,
+    "clean": 20,
+    "contacts": 139,
+    "ticks": 2520,
+    "spent": 14
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2215,
+    "spent": 320
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2215,
+    "spent": 320
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 26,
+    "arrivals": 26,
+    "clean": 20,
+    "contacts": 135,
+    "ticks": 2520,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 175,
+    "ticks": 2813,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 195,
+    "ticks": 3060,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 175,
+    "ticks": 2813,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 172,
+    "ticks": 3060,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 172,
+    "ticks": 3060,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 175,
+    "ticks": 2813,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-2",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2426,
+    "spent": 384
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2426,
+    "spent": 384
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 20,
+    "arrivals": 18,
+    "clean": 16,
+    "contacts": 142,
+    "ticks": 2868,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2426,
+    "spent": 384
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 28,
+    "clean": 28,
+    "contacts": 0,
+    "ticks": 2426,
+    "spent": 384
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 20,
+    "arrivals": 18,
+    "clean": 16,
+    "contacts": 142,
+    "ticks": 2868,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 10,
+    "contacts": 187,
+    "ticks": 2951,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 10,
+    "contacts": 151,
+    "ticks": 3131,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 10,
+    "contacts": 187,
+    "ticks": 2951,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 10,
+    "contacts": 128,
+    "ticks": 3131,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 10,
+    "contacts": 128,
+    "ticks": 3131,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 10,
+    "contacts": 187,
+    "ticks": 2951,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-3",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2438,
+    "spent": 352
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2438,
+    "spent": 352
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 28,
+    "arrivals": 28,
+    "clean": 20,
+    "contacts": 98,
+    "ticks": 2483,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2438,
+    "spent": 352
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2438,
+    "spent": 352
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 28,
+    "arrivals": 28,
+    "clean": 20,
+    "contacts": 98,
+    "ticks": 2483,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 12,
+    "contacts": 254,
+    "ticks": 2948,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 14,
+    "contacts": 212,
+    "ticks": 3209,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 12,
+    "contacts": 254,
+    "ticks": 2948,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 198,
+    "ticks": 3214,
+    "spent": 794
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 14,
+    "contacts": 198,
+    "ticks": 3214,
+    "spent": 794
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 12,
+    "contacts": 254,
+    "ticks": 2948,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-4",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2029,
+    "spent": 320
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2029,
+    "spent": 320
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 24,
+    "arrivals": 24,
+    "clean": 14,
+    "contacts": 134,
+    "ticks": 2334,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2029,
+    "spent": 320
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2029,
+    "spent": 320
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 24,
+    "arrivals": 24,
+    "clean": 14,
+    "contacts": 134,
+    "ticks": 2334,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 165,
+    "ticks": 2717,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 15,
+    "contacts": 185,
+    "ticks": 2947,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 165,
+    "ticks": 2717,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 15,
+    "contacts": 151,
+    "ticks": 2947,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 15,
+    "contacts": 151,
+    "ticks": 2947,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 165,
+    "ticks": 2717,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-5",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2382,
+    "spent": 256
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2382,
+    "spent": 256
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 26,
+    "arrivals": 24,
+    "clean": 19,
+    "contacts": 121,
+    "ticks": 2673,
+    "spent": 154
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2382,
+    "spent": 256
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2382,
+    "spent": 256
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 26,
+    "arrivals": 26,
+    "clean": 19,
+    "contacts": 125,
+    "ticks": 2619,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 10,
+    "contacts": 201,
+    "ticks": 2932,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 17,
+    "arrivals": 15,
+    "clean": 12,
+    "contacts": 204,
+    "ticks": 3175,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 10,
+    "contacts": 201,
+    "ticks": 2932,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 17,
+    "arrivals": 15,
+    "clean": 12,
+    "contacts": 176,
+    "ticks": 3176,
+    "spent": 754
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 17,
+    "arrivals": 15,
+    "clean": 12,
+    "contacts": 176,
+    "ticks": 3176,
+    "spent": 754
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 10,
+    "contacts": 201,
+    "ticks": 2932,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-6",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2232,
+    "spent": 352
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2232,
+    "spent": 352
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 23,
+    "arrivals": 21,
+    "clean": 18,
+    "contacts": 130,
+    "ticks": 2663,
+    "spent": 32
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2232,
+    "spent": 352
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2232,
+    "spent": 352
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 23,
+    "arrivals": 23,
+    "clean": 18,
+    "contacts": 130,
+    "ticks": 2651,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 185,
+    "ticks": 2849,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 149,
+    "ticks": 3031,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 185,
+    "ticks": 2849,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 123,
+    "ticks": 3031,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 123,
+    "ticks": 3031,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 12,
+    "contacts": 185,
+    "ticks": 2849,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-7",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2561,
+    "spent": 320
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2561,
+    "spent": 320
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 27,
+    "arrivals": 27,
+    "clean": 22,
+    "contacts": 97,
+    "ticks": 2616,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2561,
+    "spent": 320
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2561,
+    "spent": 320
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 27,
+    "arrivals": 27,
+    "clean": 22,
+    "contacts": 97,
+    "ticks": 2616,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 13,
+    "clean": 9,
+    "contacts": 319,
+    "ticks": 3112,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 181,
+    "ticks": 3222,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 13,
+    "clean": 9,
+    "contacts": 319,
+    "ticks": 3112,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 153,
+    "ticks": 3222,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 153,
+    "ticks": 3222,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 13,
+    "clean": 9,
+    "contacts": 319,
+    "ticks": 3112,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-8",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2153,
+    "spent": 256
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2153,
+    "spent": 256
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 25,
+    "arrivals": 25,
+    "clean": 21,
+    "contacts": 120,
+    "ticks": 2389,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2153,
+    "spent": 256
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 31,
+    "contacts": 1,
+    "ticks": 2153,
+    "spent": 256
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 25,
+    "arrivals": 25,
+    "clean": 21,
+    "contacts": 120,
+    "ticks": 2389,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 204,
+    "ticks": 2828,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 13,
+    "contacts": 248,
+    "ticks": 3091,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 204,
+    "ticks": 2828,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 13,
+    "contacts": 201,
+    "ticks": 3091,
+    "spent": 771
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 15,
+    "clean": 13,
+    "contacts": 201,
+    "ticks": 3091,
+    "spent": 771
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 14,
+    "contacts": 204,
+    "ticks": 2828,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-9",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2856,
+    "spent": 288
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2856,
+    "spent": 288
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 26,
+    "contacts": 8,
+    "ticks": 2636,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2856,
+    "spent": 288
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2856,
+    "spent": 288
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 26,
+    "contacts": 8,
+    "ticks": 2636,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 10,
+    "contacts": 248,
+    "ticks": 3248,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 182,
+    "ticks": 3377,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 10,
+    "contacts": 248,
+    "ticks": 3248,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 158,
+    "ticks": 3377,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 158,
+    "ticks": 3377,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 10,
+    "contacts": 248,
+    "ticks": 3248,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-10",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2126,
+    "spent": 256
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2126,
+    "spent": 256
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 28,
+    "arrivals": 28,
+    "clean": 16,
+    "contacts": 64,
+    "ticks": 2284,
+    "spent": 64
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2126,
+    "spent": 256
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 32,
+    "clean": 32,
+    "contacts": 0,
+    "ticks": 2126,
+    "spent": 256
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 28,
+    "arrivals": 28,
+    "clean": 16,
+    "contacts": 62,
+    "ticks": 2284,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 9,
+    "contacts": 292,
+    "ticks": 2981,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 187,
+    "ticks": 3048,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 9,
+    "contacts": 292,
+    "ticks": 2981,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 167,
+    "ticks": 3048,
+    "spent": 768
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 13,
+    "contacts": 167,
+    "ticks": 3048,
+    "spent": 768
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 14,
+    "clean": 9,
+    "contacts": 292,
+    "ticks": 2981,
+    "spent": 0
+   }
+  }
+ },
+ {
+  "seed": "tide-transfer-11",
+  "clearing": {
+   "school": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 24,
+    "clean": 24,
+    "contacts": 0,
+    "ticks": 2744,
+    "spent": 352
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 24,
+    "clean": 24,
+    "contacts": 0,
+    "ticks": 2744,
+    "spent": 352
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 26,
+    "arrivals": 26,
+    "clean": 21,
+    "contacts": 59,
+    "ticks": 2843,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 24,
+    "clean": 24,
+    "contacts": 0,
+    "ticks": 2744,
+    "spent": 352
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 32,
+    "arrivals": 24,
+    "clean": 24,
+    "contacts": 0,
+    "ticks": 2744,
+    "spent": 352
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 26,
+    "arrivals": 26,
+    "clean": 21,
+    "contacts": 59,
+    "ticks": 2843,
+    "spent": 0
+   }
+  },
+  "clouding": {
+   "school": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 128,
+    "ticks": 3056,
+    "spent": 0
+   },
+   "novice": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 12,
+    "clean": 10,
+    "contacts": 186,
+    "ticks": 3293,
+    "spent": 512
+   },
+   "slowSchool": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 128,
+    "ticks": 3056,
+    "spent": 0
+   },
+   "level": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 12,
+    "clean": 10,
+    "contacts": 152,
+    "ticks": 3293,
+    "spent": 769
+   },
+   "inspect": {
+    "blocked": 32,
+    "waits": 32,
+    "correct": 16,
+    "arrivals": 12,
+    "clean": 10,
+    "contacts": 152,
+    "ticks": 3293,
+    "spent": 769
+   },
+   "roam": {
+    "blocked": 32,
+    "waits": 0,
+    "correct": 16,
+    "arrivals": 16,
+    "clean": 16,
+    "contacts": 128,
+    "ticks": 3056,
+    "spent": 0
+   }
+  }
+ }
+]

@@ -1,4 +1,4 @@
-# Colony · A Second Look
+# Colony · Tide School
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Tide School · v78
+
+[Compare a graduate and a beginner](https://ssullivan.github.io/colony/#tide-school). Each graduate spends 336 strokes learning whether the water will clear. Try opposite histories ending at the same visibility, then release graduates into five basins with moving bands of sediment.
+
+School changed when fish waited. In worsening visibility graduates saved 6.2 strokes on average but had fewer contact-free arrivals. In 12 live seas, graduates made better forecasts than beginners early on. A constant prediction of murky water beat both overall. This experiment remains optional. [Methods and controls](TIDE-SCHOOL.md) · [Shared schedules and seeds](visibility-v78.json) · [Compass replay instructions](VISIBILITY.md) · [PyTorch](python/README.md)
 
 ## A Second Look · v77
 

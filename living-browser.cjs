@@ -37,7 +37,7 @@ async function check(browser,canvas){
   await page.click('#visits70 button:nth-child('+i+')')
   assert.equal(await page.evaluate(()=>strait.focus),i-1)
   if(process.env.SHOTS&&!canvas)await page.screenshot({path:'/tmp/basin70-'+i+'.png'})
-  await page.click('#question .lookLink77')
+  await page.click('#question .schoolLink78')
   await page.selectOption('#labSelect34','living70')
  }
  await page.evaluate(()=>{
@@ -50,7 +50,7 @@ async function check(browser,canvas){
  assert(await page.evaluate(()=>strait.basins.every(b=>b.hydro.touch&&b.navigation.trail&&b.ledges.relief&&b.cells.every(c=>c.hydro.touch.signal.length===14))))
  await page.click('#living70 .width70')
  await page.waitForFunction(()=>typeof strait!=='undefined'&&W===960&&!!strait)
- await page.click('#question .lookLink77')
+ await page.click('#question .schoolLink78')
  await page.selectOption('#labSelect34','living70')
  await page.click('#living70 .width70')
  await page.waitForFunction(()=>typeof strait!=='undefined'&&W===1440&&!!strait)

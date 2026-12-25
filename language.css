@@ -1152,25 +1152,30 @@
  #languageLab #detour75 :is(button,select){padding:8px 10px;font-size:13px}
 }
 
-:is(#water76,#water77){margin:12px auto;background:#06232e;border-radius:16px;overflow:hidden;width:min(100%,640px)}
-:is(#chart76,#chart77){width:100%;display:block}
-:is(#readouts76,#readouts77){display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
-#languageLab :is(#readouts76,#readouts77) button{white-space:pre-line;border:1px solid transparent;border-radius:10px;font:14px/1.55 Arial;padding:6px;background:#05202b;color:#83f9d1}
-#languageLab :is(#readouts76,#readouts77) :is(#other76,#other77){color:#ffbd8d}
-#languageLab :is(#readouts76,#readouts77) button:is(:hover,[aria-pressed=true]){background:#103b45;border-color:currentColor}
-:is(#fork76,#fork77) input{accent-color:#97f4c6}
-:is(#frame76,#frame77){flex:1;min-width:56px}
-:is(#clock76,#clock77){font:14px monospace}
-:is(#fork76,#fork77) .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-:is(#fork76,#fork77) details .controls58{margin:12px 0}
-:is(#jumps76,#jumps77){display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-#languageLab :is(#decision76,#decision77){color:#e3fff4}
-:is(#legend76,#legend77){font:14px Arial}
-:is(#legend76,#legend77) span{color:#ffdc84}
-:is(#legend76,#legend77) span+span{color:#d2c1ff}
-#languageLab :is(#fork76,#fork77) button.primary:hover{background:#edfff1;color:#084037}
+:is(#water76,#water77,#water78){margin:12px auto;background:#06232e;border-radius:16px;overflow:hidden;width:min(100%,640px)}
+:is(#chart76,#chart77,#chart78){width:100%;display:block}
+:is(#readouts76,#readouts77,#readouts78){display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+#languageLab :is(#readouts76,#readouts77,#readouts78) button{white-space:pre-line;border:1px solid transparent;border-radius:10px;font:14px/1.55 Arial;padding:6px;background:#05202b;color:#83f9d1}
+#languageLab :is(#readouts76,#readouts77,#readouts78) :is(#other76,#other77,#other78){color:#ffbd8d}
+#languageLab :is(#readouts76,#readouts77,#readouts78) button:is(:hover,[aria-pressed=true]){background:#103b45;border-color:currentColor}
+:is(#fork76,#fork77,#fork78) input{accent-color:#97f4c6}
+:is(#frame76,#frame77,#frame78){flex:1;min-width:56px}
+:is(#clock76,#clock77,#clock78){font:14px monospace}
+:is(#fork76,#fork77,#fork78) .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:is(#fork76,#fork77,#fork78) details .controls58{margin:12px 0}
+:is(#jumps76,#jumps77,#jumps78){display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#languageLab :is(#decision76,#decision77,#decision78){color:#e3fff4}
+:is(#legend76,#legend77,#legend78){font:14px Arial}
+:is(#legend76,#legend77,#legend78) span{color:#ffdc84}
+:is(#legend76,#legend77,#legend78) span+span{color:#d2c1ff}
+#languageLab :is(#fork76,#fork77,#fork78) button.primary:hover{background:#edfff1;color:#084037}
 @media(max-width:540px){
- #languageLab :is(#fork76,#fork77) :is(button,select){padding:8px 10px;font-size:13px}
- #languageLab :is(#jumps76,#jumps77) button{padding:7px;font-size:12px}
- #languageLab :is(#readouts76,#readouts77) button{font-size:12px}
+ #languageLab :is(#fork76,#fork77,#fork78) :is(button,select){padding:8px 10px;font-size:13px}
+ #languageLab :is(#jumps76,#jumps77,#jumps78) button{padding:7px;font-size:12px}
+ #languageLab :is(#readouts76,#readouts77,#readouts78) button{font-size:12px}
 }
+
+#lesson78{margin-top:12px;padding:10px 14px;border-radius:12px;background:#092633;color:#bddee2;font-size:13px;line-height:1.5}
+#odds78{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:bold;font-variant-numeric:tabular-nums}
+#odds78 span:first-child{color:#83f9d1}
+#odds78 span+span{color:#ffbd8d}

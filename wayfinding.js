@@ -5,7 +5,9 @@ const Wayfinding=(()=>{
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const map=typeof module==='undefined'?(typeof ReefMap==='undefined'?null:ReefMap):require('./reef-map')
  const scout=typeof module==='undefined'?(typeof Scout==='undefined'?null:Scout):require('./scout')
- const roaming=mode=>scout?.enabled(mode)
+ const sky=typeof module==='undefined'?(typeof Visibility==='undefined'?null:Visibility):require('./visibility')
+ const student=mode=>sky?.enabled(mode)
+ const roaming=mode=>scout?.enabled(mode)||student(mode)
  const charted=mode=>roaming(mode)||mode==='chart'||mode==='chartGap'||mode==='solid'
  const offsets=[0,-.35,.35,-.7,.7,-1.05,1.05,-1.4,1.4,-1.75,1.75]
  const clip=(x,l,h)=>Math.max(l,Math.min(h,x))
@@ -99,19 +101,27 @@ const Wayfinding=(()=>{
    blocked:direct.clear<9.8,clear:selected.clear,left:selected.left,
    ...(record?{options,selected,view}:{})}
  }
- function enable(w,mode){
+ function enable(w,mode,classroom=false){
   if(!roaming(mode)&&!['plan','short','mirror','direct','watch','gap','chart','chartGap','chartNow','solid','solidNow'].includes(mode))throw Error('Unknown route forecast')
   for(const p of w.basins){
    if(!p.imagination||!p.ledges||!p.navigation)throw Error('Needs imagination, ledges and place memory')
+   delete p.shallows
    p.imagination.travel={mode,looks:0,blocked:0,detours:0,changes:0,reranked:0}
    if(charted(mode))Object.assign(p.imagination.travel,{recalled:0,influenced:0})
    if(roaming(mode))Object.assign(p.imagination.travel,{passive:0,blockedRecall:0,blockedChanges:0,
     starts:0,skips:0,spent:0,completed:0,improved:0,interrupted:0})
-   for(const c of p.cells)if(c.imagine){delete c.imagine.reefMap;delete c.imagine.scout}
+   if(student(mode))Object.assign(p.imagination.travel,{students:0,scored:0,clearings:0,trendError:0,levelError:0})
+   for(const c of p.cells)if(c.imagine){delete c.imagine.reefMap;delete c.imagine.scout;delete c.imagine.visibility}
+  }
+  if(student(mode)&&!classroom){
+   const school=typeof module==='undefined'?TideSchool:require('./tide-school')
+   school.enroll(w,mode)
   }
   return w
  }
  function observe(p,c,a){
+  if(student(p.imagination.travel.mode)&&p.routes&&!c.hunter&&Number.isFinite(a.range))
+   a.visibility=sky.predict(c.imagine.visibility,a.range)
   if(!roaming(p.imagination.travel.mode)||!p.routes||c.hunter||!(a.range>=16)||(c.age+c.id)%5)return
   a.scan=sense(p,c,a.range)
   a.surface=map.merge(c.imagine.reefMap,a.scan,a.range,c.body.pressure)
@@ -142,7 +152,11 @@ const Wayfinding=(()=>{
   if(record)q.view??=view
   a.journey=q
   if(sys.mode==='watch'||p.imagination.mode==='watch')return
-  if(active)a.look=scout.decide(c.imagine.scout,goal,a.surface,a.range,q,motion.yaw,sys.mode)
+  if(active){
+   const estimate=a.visibility&&(sys.mode==='level'?a.visibility.pooled:a.visibility.forecast)
+   const memory=estimate==null?c.imagine.scout:{...c.imagine.scout,value:estimate}
+   a.look=scout.decide(memory,goal,a.surface,a.range,q,motion.yaw,student(sys.mode)?'scout':sys.mode)
+  }
   a.turn=a.look?.turn??q.turn;a.thrust=a.look?.thrust??q.thrust
   delete a.policy;delete a.choice
  }
@@ -150,7 +164,7 @@ const Wayfinding=(()=>{
   const sys=p.imagination.travel,q=a.journey
   if(!sys)return
   if(!charted(sys.mode)||!p.memory||!p.routes||!p.forecast||!p.reinforce){
-   delete c.imagine.reefMap;delete c.imagine.scout
+   delete c.imagine.reefMap;delete c.imagine.scout;delete c.imagine.visibility
   }else{
    const old=a.surface??c.imagine.reefMap
    if(old?.length){
@@ -163,7 +177,8 @@ const Wayfinding=(()=>{
     if(!q&&a.scan)sys.passive++
     if(q?.blocked&&q.recalled)sys.blockedRecall++
     if(q?.blocked&&q.influenced)sys.blockedChanges++
-    scout.commit(c.imagine,q&&a.look,sys,p.frozen)
+    if(student(sys.mode))sky.commit(c.imagine,a.visibility,sys,p.frozen)
+    scout.commit(c.imagine,q&&a.look,sys,p.frozen||student(sys.mode))
    }
    if(q?.recalled)sys.recalled++
    if(q?.influenced)sys.influenced++

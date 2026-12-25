@@ -72,12 +72,12 @@ function configureColumn(mode,fresh=false){
    if(garden)Orchards.enable(strait,wide||mode==='v36'?'return':mode.slice(0,-2))
    if(mode==='combined'){
     if(fresh){
-     if($('travel75').value!=='off')Wayfinding.enable(strait,$('travel75').value)
      if($('sites66').value==='learn')for(const b of strait.basins)b.navigation.outcomes=true
      Nursery.seed(strait,$('life38').value)
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
      if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water',$('feel70').checked)
+     if($('travel75').value!=='off')Wayfinding.enable(strait,$('travel75').value)
      if(p.hydro&&$('eyes67').value!=='off')Optic.enable(strait,$('eyes67').value)
      if(p.hydro?.optic&&$('trail70').checked)for(const b of strait.basins)b.navigation.trail=true
      if($('bank61').checked)Ledges.enableBank(strait)

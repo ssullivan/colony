@@ -1,0 +1,68 @@
+'use strict'
+const assert=require('node:assert/strict')
+const S=require('./tide-school'),V=require('./visibility'),F=require('./tide-class'),W=require('./wayfinding')
+const Water=require('./shoal-water'),C=require('./column'),G=require('./grazing-trial'),I=require('./imagination')
+const data=require('./visibility-v78.json')
+assert.deepEqual(S.schedule(),data)
+const stats={scored:0,clearings:0,trendError:0,levelError:0}
+const tick=(m,r,frozen=false)=>V.commit(m,V.predict(m.visibility,r),stats,frozen)
+// A clear view on stroke 16 counts. At 17 it is too late for stroke 0.
+for(const late of [false,true]){
+ const m={}
+ for(let i=0;i<16;i++)tick(m,40)
+ assert.equal(m.visibility.total[2],0)
+ tick(m,late?40:64)
+ assert.equal(m.visibility.total[2],1)
+ assert.equal(m.visibility.yes[2],late?0:1)
+ const learned=m.visibility.total.slice()
+ tick(m,64,true)
+ assert.deepEqual(m.visibility.total,learned)
+ V.commit(m,null,stats,false)
+ assert(!m.visibility.past.length)
+ for(let i=0;i<16;i++)tick(m,40)
+ assert.deepEqual(m.visibility.total,learned)
+}
+const trained=S.train(data.training)
+assert.deepEqual(trained,S.lesson(96,.5))
+assert(trained.total.every(t=>t<=8)&&!trained.past.length)
+const pool=G.pool(data.test[0].seed),c=pool.cells[0],saved=JSON.stringify(pool)
+const swim=(water,mode='school',side=-1,d=data)=>F.swim(pool,c,mode,d,{water,side,record:true})
+const up=swim('clearing'),down=swim('clouding')
+assert.equal(up.forecast,.9);assert.equal(down.forecast,.1)
+assert(up.waiting&&!down.waiting)
+assert.deepEqual(up.frames[0].q.view,down.frames[0].q.view)
+assert.deepEqual(up.frames[0],swim('clearing','school',1).frames[0])
+for(const water of ['clearing','clouding']){
+ assert.equal(swim(water,'novice').forecast,.5)
+ assert.equal(swim(water,'level').forecast,swim('clearing','level').forecast)
+ const altered=structuredClone(data)
+ altered.test[0][water].sight.fill(12,6)
+ assert.deepEqual(swim(water).frames.slice(0,6),swim(water,'school',-1,altered).frames.slice(0,6))
+}
+assert.equal(JSON.stringify(pool),saved)
+const o={x:12,y:35,z:76},fields=[Water.patch(12,35,0,72)]
+assert(Water.opacity(fields,0,o)>Water.opacity(fields,36,o))
+assert(Water.light(fields,0,o)<Water.light(fields,36,o))
+assert.equal(Water.light(fields,0,{...o,z:0}),1)
+assert.equal(Water.opacity(fields,0,{...o,x:o.x+require('./tank-width')}),Water.opacity(fields,0,o))
+const w=require('./expanse-check.cjs').start('long',true,'tide-control','fork','tracks')
+const p=w.basins[0],[a,b]=p.cells.filter(c=>!c.hunter),original=p.state
+W.enable(w,'school')
+assert.equal(p.state,original)
+assert.equal(w.basins.reduce((n,v)=>n+v.imagination.travel.students,0),93)
+assert.deepEqual(a.imagine.visibility,S.lesson(32+128*a.g[1],a.diving[5]))
+assert.notEqual(a.imagine.visibility.total,b.imagine.visibility.total)
+assert(p.cells.filter(c=>c.hunter).every(c=>!c.imagine.visibility))
+assert(!a.imagine.reefMap&&!a.imagine.visibility.past.length)
+const clone=structuredClone(a)
+I.hatch(p,clone,a)
+assert(!clone.imagine.visibility)
+p.shallows=fields
+const stationary={...a,...o}
+assert(C.sight(p,stationary,140)<C.sight({...p,shallows:null},stationary,140))
+assert(C.light(p,stationary)<C.light({...p,shallows:null},stationary))
+W.enable(w,'novice')
+assert(!a.imagine.visibility&&p.shallows.length)
+W.enable(w,'scout')
+assert(!p.shallows)
+console.log('Transfer, censoring, near/far optics, causal replay and private learning passed')
