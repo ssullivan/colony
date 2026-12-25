@@ -21,3 +21,30 @@ for (const {seed, clearing, clouding} of data.test) {
 ```
 
 The two loops above use host-provided observation and movement functions. The arrays are the entire optical schedule of a stationary reference eye. This isolates the time course of visibility. In a free Colony sea, local water, eye traits, depth and motion additionally affect sight. Matching schedules alone does not match different bodies, tasks, visual sensors or steering interfaces.
+
+## Python handoff for Compass
+
+Use [shared_water.py](python/shared_water.py) with the original JSON. The helper needs only Python's standard library. From Colony's root, run `python python/shared_water.py visibility-v78.json` to check the file digest, observation order, early stopping and time limit. The first sight of at least 64 units falls at zero-based indices 7–10 in clearing water and 30–44 in clouding water.
+
+With Colony's `python` directory on your import path, adapt the following to the exam's student and environment. Only the environment should have access to the schedule.
+
+```python
+from shared_water import load, lessons, swims
+
+water = load("visibility-v78.json")
+for seed, radii in lessons(water):
+    student.reset_recent_history()
+    for radius in radii:
+        student.observe_at_rest(radius)
+student.reset_recent_history()
+graduate = student.save()
+for seed, condition, replay in swims(water):
+    for heading in (-0.12, 0.12):
+        for blocked_side in (-1, 1):
+            fish = restore(graduate)
+            tank = make_fork(seed, heading, blocked_side, fish)
+            arrived, ticks = replay(fish.observe_at_rest, tank.step_with_visibility)
+            record(seed, condition, heading, blocked_side, arrived, ticks)
+```
+
+The example uses host-provided student, tank and scoring functions. The movement callback applies the radius before sensing and moving, and returns true only on arrival. Colony crosses both headings and both blocked sides with eight fish per seed for 32 swims per water condition per seed. See [the scoring loop](tide-study.cjs) and [the fork setup](tide-class.js) for the exact comparison.
