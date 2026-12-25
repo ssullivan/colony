@@ -176,7 +176,15 @@ function setupDeck(){
   if(m?.builder){
    const f=m.builder.focus
    $('work56').textContent+=' '+(f?.age?'Searching for a '+(f.stone?'pebble':'shell')+' last seen '+f.age+' strokes ago. ':'')+
-    m.builder.seenAgain+' reacquired · '+m.builder.trials+' brace lessons.'
+    m.builder.seenAgain+' reacquired.'
+   if(p.nests.learning){
+    const q=m.credit?.last
+    if(q)$('work56').textContent+=' Last values · press '+q.push.toFixed(2)+' · wait '+q.wait.toFixed(2)+'. '+m.credit.updates+' updates.'
+   }else if(p.nests.mode!=='threshold')$('work56').textContent+=' '+m.builder.trials+' brace lessons.'
+   if(m.touch){
+    const t=m.touch
+    $('work56').textContent+=' '+t.lessons+' handling lessons. '+(t.watch?'Watching the piece move.':t.last?(t.last.push?'Nudge':'Carry')+(t.last.delivered?' reached the rim.':' missed.'):'')
+   }
   }
   if(m?.cause){
    const q=m.cause

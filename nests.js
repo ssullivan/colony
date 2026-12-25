@@ -7,6 +7,11 @@ const Nests=(()=>{
  const Q=typeof module==='undefined'?Agency:require('./agency')
  const R=typeof module==='undefined'?Sequence:require('./sequence')
  const B=typeof module==='undefined'?Builder:require('./builder')
+ const U=typeof module==='undefined'?Nudge:require('./nudge')
+ const C=typeof module==='undefined'?Credit:require('./credit')
+ const initial=typeof module==='undefined'?CreditWeights:require('./credit-weights')
+ const reward=mode=>['reward','fixed','myopic','explore','nudge','practised'].includes(mode)
+ const neural=mode=>reward(mode)||['builder','blind','threshold'].includes(mode)
  const wrap=(x,w)=>x-w*Math.round(x/w)
  const clip=x=>Math.max(-1,Math.min(1,x))
  const delta=(a,b)=>[wrap(b.x-a.x,960),wrap(b.y-a.y,720),b.z-a.z]
@@ -94,12 +99,14 @@ const Nests=(()=>{
  }
  function enable(w,mode='pulse',wash=false,genome=null,options={}){
   if(genome)Q.unpack(genome)
-  if(!['pulse','timer','blank','map','glance','agency','sequence','instant','builder','blind','pilot'].includes(mode))throw Error('Unknown nest memory')
-  const sequence=['sequence','instant','builder','blind','pilot'].includes(mode)?R.train():null
+  if(!neural(mode)&&!['pulse','timer','blank','map','glance','agency','sequence','instant','pilot'].includes(mode))throw Error('Unknown nest memory')
+  const sequence=neural(mode)||['sequence','instant','pilot'].includes(mode)?R.train():null
   for(const p of w.basins){
    if(p.nests)continue
    const s=p.nests={mode,sites:[],objects:[],lifts:0,drops:0,placed:0,attempts:0,finished:0,skips:0,spills:0,log:[]}
-   if(['builder','blind','pilot'].includes(mode))s.kelp={searches:0,seenAgain:0,empty:0,calls:0}
+   if(neural(mode)||mode==='pilot')s.kelp={searches:0,seenAgain:0,empty:0,calls:0}
+   if(mode==='nudge'||mode==='practised')s.motion={pushes:0,impacts:0,arrived:0,falls:0,observed:0,missed:0}
+   if(reward(mode))s.learning={updates:0,changed:0,press:0,wait:0}
    if(sequence)s.sequence=structuredClone(sequence)
    if(sequence||options.materials)s.materials={grips:0,placed:0}
    if(mode==='map'||mode==='glance')s.observations={looks:0,recalls:0,changed:0,lost:0,found:0}
@@ -153,7 +160,7 @@ const Nests=(()=>{
  }
  function load(p,c,index){
   const o=p.nests.objects[index],m=c.nest
-  if(!o||o.held!=null||o.roll||o.bed!=null||m.load!=null||distance(lip(p,c),o)>9||!visible(p,c,o,24))return false
+  if(!o||o.held!=null||o.roll||o.slide||o.bed!=null||m.load!=null||distance(lip(p,c),o)>9||!visible(p,c,o,24))return false
   o.held=c.id;o.settled=false;o.vz=0
   m.load=index;m.held=0
   Object.assign(o,lip(p,c))
@@ -222,7 +229,8 @@ const Nests=(()=>{
   // knows how many shells are supporting it, including a neighbour's work.
   const view=s.observations||s.sequence?glimpse(p,c,b,range):null
   o.bed=i;o.settled=true;o.z=b.z;b.loose=p.t+450
-  if(m.site!==i){reset(m);m.site=i}
+  const same=m.site===i
+  if(!same){reset(m);m.site=i}
   m.placed++;s.placed++
   if(o.stone)s.materials.placed++
   if(s.policy)return agency(p,c,b,i,range)
@@ -233,15 +241,31 @@ const Nests=(()=>{
    // Reuse the same learned brace threshold as the delivery baseline.
    signal=1-.72**amount
   }else if(view)signal=review(s,m,view,pixel(b,o))
-  const attempt=m.builder?B.hold(m.builder,m.quantity)>=.5:brace(m,signal)
+  const learned=m.builder&&s.mode!=='threshold'
+  const alpha=s.mode==='fixed'?0:C.rate
+  let attempt
+  if(s.learning){
+   const q=m.credit??=C.hatch(initial)
+   if(s.mode==='explore')q.curiosity??=C.curiosity(c.id)
+   const before=q.updates
+   attempt=C.decide(q,m.quantity,p.t,same&&s.mode!=='myopic',initial,alpha)
+   s.learning.updates+=q.updates-before
+   s.learning.changed+=+q.last.changed
+   s.learning[attempt?'press':'wait']++
+  }else attempt=learned?B.hold(m.builder,m.quantity)>=.5:brace(m,signal)
   if(!attempt){
+   if(s.learning)C.observe(m.credit,false,alpha)
    m.skips++;s.skips++;m.last='Collect again'
    log(p,c,'added a shell and kept building')
    return signal
   }
   const secure=s.objects.filter(x=>x.bed===i).length>=b.need
-  if(m.builder){
-   B.learn(m.builder,m.quantity,secure)
+  if(learned||s.learning){
+   if(s.learning){
+    const before=m.credit.updates
+    C.observe(m.credit,secure,alpha)
+    s.learning.updates+=m.credit.updates-before
+   }else B.learn(m.builder,m.quantity,secure)
    m.attempts++;m.success+=+secure
   }else feedback(m,signal,secure)
   if(s.mode==='blank')m.inhibit=0
@@ -260,6 +284,10 @@ const Nests=(()=>{
   if(!c.nest)return
   release(p,c,true);reset(c.nest)
   if(c.nest.builder)c.nest.builder.focus=null
+  if(c.nest.touch){
+   c.nest.touch.watch=null
+   c.nest.touch.carry=null
+  }
  }
  function tick(p){
   const s=p.nests
@@ -277,8 +305,9 @@ const Nests=(()=>{
    // Retain the old v56 reset rule only in legacy, still-water modes.
    if(!s.observations&&!s.wash&&!s.policy&&!s.sequence)for(const c of p.cells)if(c.nest.site===i)reset(c.nest)
   }
+  if(s.motion)U.advance(s,p.t,radius)
   for(const o of s.objects){
-   if(o.held!=null||o.settled)continue
+   if(o.held!=null||o.settled||o.slide)continue
    if(o.roll){
     const r=o.roll
     o.x+=(r.x-o.x)/r.steps;o.y+=(r.y-o.y)/r.steps
@@ -318,7 +347,7 @@ const Nests=(()=>{
    observe(b,true,false,null)
    if(expected&&distance(b,expected)<=48&&visible(p,c,expected,range)&&!shaded(p,c,b,expected))obscured=false
    for(const [j,o] of s.objects.entries()){
-    if(o.bed!=null||o.held!=null||o.roll||distance(o,b)>48||!visible(p,c,o,range)||shaded(p,c,b,o))continue
+    if(o.bed!=null||o.held!=null||o.roll||o.slide||distance(o,b)>48||!visible(p,c,o,range)||shaded(p,c,b,o))continue
     observe(o,false,!!o.stone,j)
    }
   }
@@ -344,9 +373,9 @@ const Nests=(()=>{
    if(loaded)a.grip={spill:true}
    return
   }
-  if(!loaded&&(m.wait||a.meal>=0||c.body.hunger>.62))return
+  if(!loaded&&(m.wait||a.meal>=0||c.body.hunger>.62||m.touch?.watch))return
   const range=Math.min(95,a.range)
-  if(s.mode==='builder'||s.mode==='blind')return builderPlan(p,c,a,range)
+  if(neural(s.mode))return builderPlan(p,c,a,range)
   let target,best=range,which
   // Only resolved, unoccluded sites and material can guide the approach.
   for(const [i,b] of s.sites.entries()){
@@ -370,6 +399,49 @@ const Nests=(()=>{
   a.dive=clip(z*.27-c.vz*.35)
   if(distance(lip(p,c),target)<(loaded?radius:9))a.grip=loaded?{drop:true}:{lift:which}
  }
+ function observePush(p,c,range){
+  const s=p.nests,m=c.nest.touch,f=m.watch
+  const seen=[]
+  for(const o of s.objects){
+   if(o.held!=null||!visible(p,c,o,Math.min(range,60)))continue
+   const [x,y,z]=delta(c,o)
+   if(Math.abs(x-f.x)>10||Math.abs(y-f.y)>10)continue
+   const site=s.sites.find(b=>distance(b,o)<=U.edge)
+   if(!site||!visible(p,c,site,range))continue
+   const inside=distance(site,o)<=radius
+   if(!inside&&shaded(p,c,site,o))continue
+   seen.push({x,y,z,stone:!!o.stone,inside})
+  }
+  const before=m.lessons
+  U.track(m,seen)
+  if(!m.watch){
+   if(before<m.lessons)s.motion.observed++
+   else s.motion.missed++
+  }
+ }
+ function manipulate(p,c,a){
+  const s=p.nests,m=c.nest,o=s.objects[a.grip.lift]
+  const site=o&&s.sites.find(b=>b.until<=p.t&&distance(b,o)<=U.edge&&visible(p,c,b,a.range))
+  if(!site||o.slide||o.roll||!o.settled||o.bed!=null||o.held!=null||m.load!=null||
+    distance(lip(p,c),o)>9||!visible(p,c,o,Math.min(a.range,24))||shaded(p,c,site,o))return false
+  if(!m.touch){
+   m.touch=U.hatch(c.id)
+   if(s.mode==='practised')m.touch.w[1]=(typeof module==='undefined'?PushWeights:require('./push-weights')).slice()
+  }
+  const mind=m.touch,[dx,dy]=delta(o,site)
+  const cue=U.cue(Math.atan2(dy,dx)-c.a,!!o.stone,Math.hypot(dx,dy))
+  if(!U.choose(mind,cue)){
+   if(load(p,c,a.grip.lift)){mind.carry={cue,spent:0};return true}
+   return false
+  }
+  const [x,y,z]=delta(c,o)
+  U.strike(o,c.a,a.thrust)
+  mind.watch={cue,x,y,z,stone:!!o.stone,vx:0,vy:0,age:0}
+  s.motion.pushes++;c.e-=U.cost
+  m.last=o.stone?'Nudged a pebble':'Nudged a shell'
+  log(p,c,o.stone?'nudged a pebble':'nudged a shell')
+  return true
+ }
  function commit(p,c,a){
   const m=c.nest
   if(m.wait)m.wait--
@@ -381,27 +453,43 @@ const Nests=(()=>{
    if(a.builder.seenAgain){brain.seenAgain++;k.seenAgain++}
    if(a.builder.empty){brain.empty++;k.empty++}
   }else if(m.builder)m.builder.focus=null
-  if(m.builder?.focus)m.origin=[c.x,c.y,c.z]
+  if(m.touch?.watch)observePush(p,c,a.range)
+  let pushed=false
   if(a.grip?.spill)release(p,c,true)
   else if(a.grip?.drop)a.placement=release(p,c,false,a.range)
-  else if(a.grip?.lift!=null)load(p,c,a.grip.lift)
+  else if(a.grip?.lift!=null){
+   if(p.nests.motion){
+    if(!m.touch?.watch)pushed=manipulate(p,c,a)&&m.load==null
+   }else load(p,c,a.grip.lift)
+  }
+  if(m.touch?.carry&&m.load==null){
+   const {cue,spent}=m.touch.carry
+   U.learn(m.touch,cue,false,a.placement!=null,spent)
+   m.touch.carry=null
+  }
+  if(m.builder?.focus||m.touch?.watch)m.origin=[c.x,c.y,c.z]
   if(a.builder&&a.grip){
-   const ok=a.grip.drop?a.placement!=null:m.load!=null
+   const ok=a.grip.drop?a.placement!=null:pushed||m.load!=null
    m.builder.calibration=Math.max(-.2,Math.min(.2,m.builder.calibration+(ok?.003:-.04)))
    if(ok)m.builder.focus=null
   }
   if(m.load!=null){
    const stone=p.nests.objects[m.load].stone
-   m.held++;c.e-=stone?.019:.014
+   const cost=stone?.019:.014
+   if(m.touch?.carry)m.touch.carry.spent+=cost
+   m.held++;c.e-=cost
    a.stride=(a.stride??1)*(stone?.71:.78)
   }else m.held=0
  }
  function follow(p,c){
   const m=c.nest
   if(m.origin){
-   const [x,y,z]=m.origin,f=m.builder.focus
+   const [x,y,z]=m.origin,f=m.builder?.focus
    if(f){
     f.x-=wrap(c.x-x,960);f.y-=wrap(c.y-y,720);f.z-=c.z-z
+   }
+   if(m.touch?.watch){
+    m.touch.watch.x-=wrap(c.x-x,960);m.touch.watch.y-=wrap(c.y-y,720);m.touch.watch.z-=c.z-z
    }
    delete m.origin
   }

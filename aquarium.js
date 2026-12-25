@@ -609,7 +609,7 @@ function makeAquarium(canvas){
    }
   }
   for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
-   const a=2.4*j,u=Math.cos(a),v=Math.sin(a)
+   const a=2.4*j+(o.spin||0),u=Math.cos(a),v=Math.sin(a)
    const size=o.size??1
    valve((x,y,z)=>[o.x+size*(x*u-y*v),o.y+size*(x*v+y*u),o.z*3+size*z],o.bed!=null,o.stone)
    vertex(pts,[o.x,o.y,o.z*3-1.5],o.bed==null?(o.stone?[.68,.83,1]:[1,.83,.51]):[.72,1,.88],3.8)
@@ -1157,7 +1157,7 @@ function simpleAquarium(canvas){
     }
     for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
      const pt=pose.project(o)
-     NestView.shell(g,pt.x,pt.y,j*2.4,Math.max(2,3.3*pose.sx*(o.size??1)),o.bed!=null?'#c2f9de':'#ffcf90',o.stone)
+     NestView.shell(g,pt.x,pt.y,j*2.4+(o.spin||0),Math.max(2,3.3*pose.sx*(o.size??1)),o.bed!=null?'#c2f9de':'#ffcf90',o.stone)
     }
    }
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project)

@@ -1,4 +1,4 @@
-# Colony · Behind the Kelp
+# Colony · A Little Push
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## A Little Push · v60
+
+**[Nudge a shell](https://ssullivan.github.io/colony/#nudge)**. Change the angle, try a pebble and put a second piece in the way. Choose **Set up a sea** to give each builder its own learned choice between nudging and carrying. Fish can push pieces into a nest, knock them over the edge, or send another piece sliding.
+
+In 12 paired seas, builders with push practice finished 360 shelters. Beginners finished 252. Fish restricted to carrying still finished 404. The new reinforcement learner also lets a fish weigh pressing a rim against waiting for its next visit. [Read the results, controls and limitations](A-LITTLE-PUSH.md).
 
 ## Behind the Kelp · v59
 

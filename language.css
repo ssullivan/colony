@@ -977,3 +977,23 @@
  #sequence59 :is(button,select){padding:9px;font-size:13px}
  #sequence59 .controls58{justify-content:flex-start}
 }
+#nudge60 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tray60{width:100%;max-width:680px;margin:14px auto;display:block;border-radius:14px}
+#result60,#comparison60{font:18px/1.4 Georgia;color:#b7fad9}
+#copies60 b{color:#e6f7ee;font:15px/1.4 Arial}
+#copies60>div>div{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 16px}
+#copies60 span{background:#23505a;color:#e8fcf3;padding:9px 0;border-radius:7px;text-align:center}
+#copies60 .press60{background:#ffcd8c;color:#222c2a}
+#copies60 .after60{opacity:.5}
+#nudge60 .slider58{grid-template-columns:90px minmax(0,1fr) 50px}
+#nudge60 select{max-width:100%}
+@media(max-width:570px){
+ #nudge60 :is(button,select){padding:9px;font-size:13px}
+ #nudge60 .controls58{gap:7px}
+}
+#results60{margin:0 0 20px}
+#results60 summary{color:#b9e6dc;cursor:pointer}
+#results60 table{width:100%;font:14px/1.4 Arial}
+#results60 :is(th,td){padding:5px 2px;text-align:right}
+#results60 :is(th,td):first-child{text-align:left}
+@media(max-width:380px){#results60 table{font-size:12px}}

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Behind the Kelp</title>
+<title>Colony · A Little Push</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=37">
-<link rel="stylesheet" href="language.css?v=59">
+<link rel="stylesheet" href="language.css?v=60">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>59 &nbsp; / &nbsp; Behind the Kelp</small><h1>How many<br><em>are left?</em></h1><button class="listen21 sequenceLink">Try the test →</button> <button class="listen21 schoolLink">Shell school ↗</button></div>
+<div id="question"><small>60 &nbsp; / &nbsp; A Little Push</small><h1>What can a<br><em>nudge do?</em></h1><button class="listen21 nudgeLink">Try a nudge →</button> <button class="listen21 sequenceLink">Brain map ↗</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -387,11 +387,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 59</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 60</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Cause <em>and Quantity</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="nudge60">A little push</button>
 <button data-page="sequence59">Behind the kelp</button>
 <button data-page="school58">Shell school</button>
 <button data-page="nest56">Nests</button>
@@ -429,6 +430,55 @@
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
 </div>
+<div id="nudge60" hidden>
+<div class="row"><h3>A little push</h3><button id="spawn60" class="primary">Set up a sea →</button></div>
+<p>Can one nudge send a piece into the woven rim? Try the same push with a heavier pebble, then put a shell in its path.</p>
+<div class="box58">
+<div class="controls58">
+<select id="piece60" aria-label="Piece in front of the fish"><option value="shell">Light shell</option><option value="stone">Heavy pebble</option></select>
+<label><input type="checkbox" id="second60"> Second piece</label>
+</div>
+<canvas width="760" height="436" id="tray60" role="img" aria-label="Top view of a fish facing a shell beside a woven nest"></canvas>
+<div class="controls58"><button id="push60" class="primary">Nudge →</button><button id="still60">No contact</button><button id="reset60">Reset</button></div>
+<div class="slider58"><label for="aim60">Direction</label><input id="aim60" type="range" min="-100" max="100" value="0" step="5"><output id="degrees60" for="aim60"></output></div>
+<div class="slider58"><label for="effort60">Swim effort</label><input id="effort60" type="range" min="0" max="100" step="5" value="100"><output id="power60" for="effort60"></output></div>
+<p id="result60" aria-live="polite"></p>
+<label><input type="checkbox" id="trained60" checked> Start with push practice</label>
+<p id="odds60"></p>
+<details><summary>What does a fish learn?</summary>
+<p>With practice, a fish starts with estimates learned from 4,096 isolated pushes. The choice uses material, alignment and distance. It cannot yet anticipate a collision or choose the force separately. Its current swimming effort changes the impulse.</p>
+<p>This shelf lets you choose the stroke. The same physics runs in a new sea. A nudge gives a short impulse even at low swim effort. Drag slows each piece. A collision can transfer momentum. Pieces that miss the rim can slide off the shelf.</p>
+<p>In the sea, the fish can carry instead. It learns from the effort it spends and what it sees or feels reach the rim. If it loses sight of a moving piece it gets no lesson from that attempt. A similar shell can fool it.</p>
+</details>
+</div>
+<details id="results60"><summary>Did nudging help in the sea?</summary>
+<p>We ran 12 matched seas. Beginners often knocked material over the edge. Practised fish were more selective. They still used the old pickup approach, which can put the fish on the wrong side of a shell for a push.</p>
+<table><thead><tr><th>Builder</th><th>Pushes</th><th>Fell off</th><th>Nests</th></tr></thead><tbody>
+<tr><td>Beginner</td><td>836</td><td>361</td><td>252</td></tr>
+<tr><td>Practised</td><td>161</td><td>56</td><td>360</td></tr>
+<tr><td>Carry only</td><td>0</td><td>0</td><td>404</td></tr>
+</tbody></table>
+<p>Practice improved the decision about when to push. A builder still needs to learn how to swim around an object before making contact.</p></details>
+<div id="live60" class="box58" hidden><h3>In your sea</h3><p id="water60"></p><p id="lesson60"></p><button id="find60">Follow this builder →</button></div>
+<h3>Press now or wait?</h3>
+<p>Two fish start with the same training. One practises where two pieces can hold a nest. The other needs four. After practice, each fish passes just its learned weights to a fresh copy for the same test.</p>
+<div class="box58">
+<div class="controls58">
+<select id="course60" aria-label="How to practise"><option value="reward">Learn from returns</option><option value="guided">Try one early press</option><option value="explore">Explore independently</option><option value="myopic">Immediate feedback</option><option value="fixed">Freeze starting weights</option></select>
+<button id="again60">New pair ↻</button>
+</div>
+<div class="slider58"><label for="rounds60">Nests each</label><input id="rounds60" type="range" min="0" max="12" value="4"><output id="roundCount60" for="rounds60"></output></div>
+<div class="slider58"><label for="delay60">Ticks apart</label><input id="delay60" type="range" min="10" max="100" step="5" value="40"><output id="gap60" for="delay60"></output></div>
+<div id="copies60"></div>
+<p id="comparison60" aria-live="polite"></p>
+<label><input type="checkbox" id="erase60"> Erase learned weights before the test</label>
+<details><summary>How to read the test</summary>
+<p>The first bright mark is where the copy would press. Faint marks show the remaining pieces after the first press. The copies get no feedback in the test. A fish that always waits for three can finish easy nests without discovering that two would work.</p>
+<p>Practice uses the same quantity model and action values as the sea. It supplies separated pieces at regular intervals. The guided trial asks for one press on the second piece of the first nest. Its result stays hidden until after the choice.</p>
+</details>
+</div>
+<div class="row"><button id="brain60">See the brain →</button><a href="https://github.com/ssullivan/colony/blob/main/A-LITTLE-PUSH.md">Experiments and results ↗</a></div>
+</div>
 <div id="sequence59" hidden>
 <div class="row"><h3>Behind the kelp</h3><button id="spawn59" class="primary">Set up builders →</button></div>
 <p>A fish sees a pebble once. Kelp sweeps across it. Will the fish keep looking? Try taking the pebble while it’s hidden.</p>
@@ -459,7 +509,7 @@
 </div>
 <div class="source59">Movement, feeding and signalling</div>
 <div id="addon59"><b>Optional builder</b><p>One remembered object + visible candidates<br>9 inputs and a bias → 24 hidden units → 5 outputs</p>
-<p>Target score · Turn · Thrust · Dive · Grip</p><p>Quantity estimate → learned brace decision</p></div>
+<p>Target score · Turn · Thrust · Dive · Grip</p><p>Quantity estimate → brace decision<br>Optional action values for nudge, carry, press and wait</p></div>
 </div>
 <p>These are the starting networks. The motor pathways blend their outputs. Learned forecasts, social cues and reflexes can change the result. When building, the new controller can take over movement. Danger, hunger and breathing still have priority.</p>
 <div class="row"><h3>How many are left?</h3><button id="school59">Shell school →</button></div>
@@ -2116,7 +2166,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
 <label class="startOption" id="founderOption58" hidden>Shell vision <select id="founder58"><option value="fresh">Fresh eyes</option><option value="school">Shell lessons</option><option value="mixed">Mixed lessons</option></select></label>
 <label class="startOption" id="adaptOption58" hidden><input id="adapt58" type="checkbox"> Adapt to recent outcomes</label>
 <label class="startOption" id="shiftOption58" hidden><input id="shift58" type="checkbox"> Change rim behavior every 360 ticks</label>
@@ -2199,7 +2249,14 @@
 <script src="sequence-trial.js?v=59"></script>
 <script src="builder-weights.js?v=59"></script>
 <script src="builder.js?v=59"></script>
-<script src="nests.js?v=59"></script>
+<script src="credit-weights.js?v=60"></script>
+<script src="credit.js?v=60"></script>
+<script src="brace-lab.js?v=60"></script>
+<script src="push-weights.js?v=60"></script>
+<script src="nudge.js?v=60"></script>
+<script src="nests.js?v=60"></script>
+<script src="nudge-trial.js?v=60"></script>
+<script src="nudge-ui.js?v=60"></script>
 <script src="permanence.js?v=59"></script>
 <script src="sequence-ui.js?v=59"></script>
 <script src="nest-practice.js?v=57"></script>
@@ -2233,8 +2290,8 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=59"></script>
-<script src="deck.js?v=59"></script>
+<script src="aquarium.js?v=60"></script>
+<script src="deck.js?v=60"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2272,6 +2329,6 @@
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=59"></script>
+<script src="language-ui.js?v=60"></script>
 <script src="app.js?v=59"></script>
 </html>
