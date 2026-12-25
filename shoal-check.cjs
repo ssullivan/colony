@@ -46,14 +46,14 @@ for(const p of w.basins){
 }
 {
  // One physical target, two mouths. A juvenile cannot catch it,
- // a protected silver cannot be attacked and the loser gets no packet.
+ // a newborn silver is fair prey for an adult and the loser gets no packet.
  const p=structuredClone(w.basins[0]),s=p.web.shoal
  const [h,k]=p.cells.filter(c=>c.hunter),f=s.fish[0]
  p.cells=[h,k];s.fish=[f];p.food=[];p.supply=0
  for(const c of [h,k,f])Object.assign(c,{age:180,x:92,y:110,z:30,a:0})
  h.age=179;assert.equal(Pond.decide(p,h).victim,null)
- h.age=180;f.age=179;assert.equal(Pond.decide(p,h).victim,null)
- f.age=180;assert.equal(Pond.decide(p,h).victim,f)
+ h.age=180;f.age=179;assert.equal(Pond.decide(p,h).victim,f)
+ f.age=0;assert.equal(Pond.decide(p,h).victim,f)
  p.web.opening=F.audit(p).stock
  Pond.step(p);check(p)
  assert.equal(s.eaten,1)
@@ -84,7 +84,7 @@ const next=JSON.parse(JSON.stringify(w))
 for(let i=0;i<15;i++){P.advance(w);P.advance(next)}
 assert.equal(JSON.stringify(w)===JSON.stringify(next),true)
 assert(w.basins.every(p=>p.web.shoal.lessons>0))
-console.log('Six cells, delayed teaching, muted predictions, inheritance, reach, protection, single capture, ledger and replay passed')
+console.log('Six cells, delayed teaching, muted predictions, inheritance, reach, newborn prey, single capture, ledger and replay passed')
 {
  // Verify the 12-tick horizon and charge each outcome to the gap at
  // decision time, even if another hunter is visible when it matures.

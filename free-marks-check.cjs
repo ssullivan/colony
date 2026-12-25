@@ -4,7 +4,7 @@ const M=require('./free-marks'),N=require('./nests'),P=require('./pond'),T=requi
 const w=setup('delta'),[p]=w.basins,cells=w.basins.flatMap(q=>q.cells)
 assert.equal(cells.length,36)
 assert.equal(cells.filter(c=>c.hunter).length,6)
-assert(w.basins.every(b=>b.nursery.guard===320&&b.nursery.capacity===b.cells.length+2))
+assert(w.basins.every(b=>b.nursery.capacity===b.cells.length+2))
 const [c,d]=p.cells.filter(c=>!c.hunter)
 const body={integration:{sky:{hazard:false},next:{asleep:false}},range:85,meal:-1}
 const b=p.nests.sites[0]

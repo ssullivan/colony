@@ -3,8 +3,8 @@
 // Select a smaller founding school after generating all traits, chemistry
 // and habitats. This keeps the same individuals comparable across copies.
 const Nursery=(()=>{
- const names={coast:'Small school · Extended lives',standard:'Standard',long:'Long lives',small:'Smaller schools',shelter:'Longer protection',
-  spacing:'Recovery between broods',haven:'Small schools + protection + recovery'}
+ const names={coast:'Small school · Extended lives',standard:'Standard',long:'Long lives',small:'Smaller schools',
+  spacing:'Recovery between broods',haven:'Small schools + recovery'}
  function sample(p,smallSea=true,coast=false){
   const keep=new Set()
   let h=(p.state^0xff213f79)>>>0
@@ -29,10 +29,10 @@ const Nursery=(()=>{
   for(const p of w.basins){
    const coast=mode==='coast',fewer=coast||mode==='small'||mode==='haven'
    p.nursery=coast?
-    {mode,guard:320,spacing:true,ripe:600,need:180,gap:750,bodyCost:.32,elder:8000,lifespan:12000}:
+    {mode,spacing:true,ripe:600,need:180,gap:750,bodyCost:.32,elder:8000,lifespan:12000}:
     mode==='long'?
-    {mode,guard:180,spacing:true,ripe:400,need:170,gap:500,bodyCost:.6}:
-    {mode,guard:mode==='shelter'||mode==='haven'?100:35,spacing:mode==='spacing'||mode==='haven'}
+    {mode,spacing:true,ripe:400,need:170,gap:500,bodyCost:.6}:
+    {mode,spacing:mode==='spacing'||mode==='haven'}
    if(fewer){
     const keep=sample(p,original,coast)
     for(const c of p.cells)if(!keep.has(c))delete p.origins[c.root]

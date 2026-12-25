@@ -7,7 +7,7 @@ const long=setup('fry-check','long'),original=setup('fry-check','standard')
 assert.deepEqual(seeds,L.seeds)
 const strip=w=>JSON.stringify(w,(k,v)=>k==='nursery'?undefined:v)
 assert(strip(long)===strip(original),'the intervention changed the starting animals or food')
-assert(long.basins.every(b=>b.nursery.guard===180&&b.cells.length===36))
+assert(long.basins.every(b=>b.cells.length===36))
 assert.throws(()=>Nursery.seed(long,'standard'))
 function pair(w){
  const p=w.basins[0]
@@ -21,11 +21,11 @@ function pair(w){
 for(const [w,age] of [[long,180],[original,35]]){
  const {p,h,g}=pair(w)
  g.age=age-1
- assert(!P.decide(p,h).victim)
+ assert.equal(P.decide(p,h).victim,g)
  g.age=age
  assert.equal(P.decide(p,h).victim,g)
  g.age=179;g.x=h.x=710;h.y=g.y=500
- assert(!P.decide(p,h).victim,'nursery lagoon guard changed')
+ assert.equal(P.decide(p,h).victim,g,'age protection in nursery lagoon')
  g.age=180
  assert.equal(P.decide(p,h).victim,g)
  g.x=h.x=236;g.y=h.y=216;g.z=h.z=150

@@ -38,7 +38,7 @@ async function check(browser){
  await page.check('#hold')
  await page.evaluate(()=>$('newpond').requestSubmit())
  assert(await page.evaluate(()=>{
-  if(populationSize()!==63||!strait.basins.every(b=>b.pain.mode==='local'&&b.pursuit.mode==='aim'&&b.nursery.guard===100))return false
+  if(populationSize()!==63||!strait.basins.every(b=>b.pain.mode==='local'&&b.pursuit.mode==='aim'&&b.nursery.spacing))return false
   for(let j=0;j<5;j++)Passage.advance(strait)
   save()
   return true
@@ -57,7 +57,7 @@ async function check(browser){
   if(p.pain||currentSystem()!=='v37')return false
   const history=()=>JSON.stringify(strait.basins.map(b=>b.cells.map(c=>[c.id,c.age,c.gut,c.mouth,c.temporal])))
   const old=history()
-  document.querySelector('.webLink').click()
+  document.querySelector('#question .lifeLink').click()
   document.querySelector('[data-page=body38]').click()
   $('add38').click()
   return history()===old&&currentSystem()==='combined'&&strait.basins.every(b=>b.pain)

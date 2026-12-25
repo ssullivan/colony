@@ -12,7 +12,7 @@ The observer records ownership only to count encounters. There is no reward for 
 
 ## Smaller, longer-lived schools
 
-Extended lives starts with 36 fish across three or five basins. With predators enabled, six are hunters. Grazers have protection to age 320. Both roles enter old age at 8,000 ticks and reach their limit at 12,000. Body expense falls from 60% to 32% of the original setting. Neural, breathing and carrying expenses still apply.
+Extended lives starts with 36 fish across three or five basins. With predators enabled, six are hunters. The v93 study protected grazers to age 320. [v94](ENERGY.md) removed age protection in new and restored worlds. Both roles enter old age at 8,000 ticks and reach their limit at 12,000. Body expense falls from 60% to 32% of the original setting. Neural, breathing and carrying expenses still apply.
 
 Both roles must reach age 600 and 180 energy to conceive. Gestation takes 75 ticks. The next conception must wait at least 750 ticks after delivery. Conception pauses when residents plus expected births reach the basin’s starting count plus two. Migration and births already in progress continue.
 

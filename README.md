@@ -1,4 +1,4 @@
-# Colony · Shell marks
+# Colony · The Family Brain
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -19,9 +19,19 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## The Family Brain · v94
+
+[Watch families](https://ssullivan.github.io/colony/#lifespan) and inspect a grazer’s steering scores. Newborn grazers and their parents imprint on one another. Three neural outputs compete with ordinary swimming. They can follow a parent, seek kelp or charge a hunter. A charge takes energy and must connect. The initial weights are hand-set. Offspring inherit mutations and learn privately.
+
+**Silvers and grazers can be caught from birth, including in reloaded seas.** Existing fish get no retroactive family imprint. Original draw remains the default. For a school of 30 silvers and 80 copepods alongside the 36 founders, choose **Food supply → Silvers + copepods · Six cells** when starting a new sea. Starting replaces the saved sea.
+
+In six paired seas, the family brain interrupted one hunt. We measured 73 grazer offspring reaching 180 ticks with it and 70 without. More trials are needed to establish a survival effect. Hunters still lost energy much faster than they absorbed it.
+
+[Energy audit and neural controls](ENERGY.md) · [Results by sea](energy-results.json)
+
 ## Shell marks · v93
 
-[Read shell beds](https://ssullivan.github.io/colony/#listening) or [see what ends a life](https://ssullivan.github.io/colony/#lifespan). New Combined seas start with 30 grazers and six hunters. Existing worlds retain their settings. To try the new defaults, choose **Set up 36 fish and loose shells** under Lifetimes. Starting a new sea replaces the saved one.
+[Read shell beds](https://ssullivan.github.io/colony/#listening) or [see what ends a life](https://ssullivan.github.io/colony/#lifespan). New Combined seas start with 30 grazers and six hunters. Existing worlds retain their settings except for the v94 change to age protection. To try the new defaults, choose **Set up 36 fish and loose shells** under Lifetimes. Starting a new sea replaces the saved one.
 
 A grazer can pick up any visible loose shell and choose a new spot using its own learned weights. There are no prescribed shapes. In one 1,500-tick sea, fish released 71 shells and encountered another swimmer’s work in 125 observation windows. Shared meaning remains unproven. [How placement, learning and mortality work](SHELL-MARKS.md) · [Three runs on the same seed](coast-results.json)
 
@@ -283,7 +293,7 @@ Across 12 seas per diet, the energy accounts balanced and the founding grazers�
 
 [Compare lifetimes](https://ssullivan.github.io/colony/#lifespan) in 24 new paired seas. Drag the day slider, switch from founding grazers to the whole population, or follow the same grazer under both sets of rules. In a new Combined sea you can also track how many of your founders are alive and how many of their offspring reach adulthood.
 
-**Long lives is the new default for fresh Combined seas.** Both roles spend 40% less on ordinary metabolism. Grazers are protected from capture until age 180 and breed later and less often. Existing saves keep their rules. To replay the previous setting, choose **Life history → 108 · Original** in setup.
+**Long lives was the default in this study.** Both roles spent 40% less on ordinary metabolism. Grazers were protected from capture until age 180 and bred later and less often. Age protection ended in v94. To replay the previous setting, choose **Life history → 108 · Original** in setup.
 
 The mean of the founding grazer medians rose from **655 to 1,045 ticks**. Grazer numbers averaged 1.8% higher from day 12 through day 30. Hunters survived to the last census in all 24 Long lives seas. The final grazer census alone was up 20.9%, just outside the target band. Founders averaged 18.3 meals instead of 10.7, but fewer of their offspring reached adulthood by day 30. The study leaves the value of memory open.
 
@@ -397,7 +407,7 @@ Use **Contact prediction** under **In the live pond** to enable a mixture or an 
 
 **[Open a body map](https://ssullivan.github.io/colony/#body)**. Select a swimmer and tap its left or right flank. Compare the next turn with the new signals muted. Snout, tail, back, belly, gills and gut have their own channels too. Probing a copy leaves the live pond untouched. A new Combined world uses the body map. Existing v37 worlds can opt in with **Add body signals**.
 
-In **Change the live sea**, try letting a grazer pursue a single visible food. In a separate 24-seed study this gained energy and increased harmful bites. The default keeps combined steering. Try **Choose a new school size** to start with 63 founders, longer protection and recovery between broods. The smaller population lived longer in a pilot, with fewer hunters remaining. These tests measure simulated behavior and do not establish sentience.
+In **Change the live sea**, try letting a grazer pursue a single visible food. In a separate 24-seed study this gained energy and increased harmful bites. The default keeps combined steering. Try **Choose a new school size** to start with 63 founders and recovery between broods. The smaller population lived longer in a pilot, with fewer hunters remaining. These tests measure simulated behavior and do not establish sentience.
 
 [Read the experiments, controls and limitations](THE-FEELING-BODY.md) · [Plan for learning during a lifetime](LEARNING-LIFETIME-PLAN.md)
 
@@ -1377,7 +1387,7 @@ New ponds start with six regions. In an existing pond, **Enable v14** keeps the 
 | Salt marsh | Different local mapping between weather and food |
 | Deep trench | Vision reduced to 56% of normal |
 | Tidal channel | Extra horizontal current reverses every 160 ticks |
-| Nursery lagoon | Protection from predation until maturity at 180 ticks |
+| Nursery lagoon | Historical protection until age 180, removed in v94 |
 
 ### Learning the weather
 
@@ -1572,7 +1582,7 @@ Enable **Predators** under Habitat to start a food web experiment. This is off b
 
 - Hunters sense edible prey through the three food inputs. Both roles use their two peer inputs to sense other hunters. A hunter swims 24% faster than its usual speed until it makes a capture.
 - A hunter within ten units can eat a grazer, gaining 85% of its remaining energy up to 58 units. Digestion reduces speed to 72% of normal and blocks another capture for 65 ticks. Two hunters cannot both claim the same prey.
-- Grazers have 35 ticks of protection after birth. Direct parents and children cannot eat each other. The two cave interiors are refuges where captures are impossible.
+- The original 35 ticks of protection after birth ended in v94. Direct parents and children cannot eat each other. The two cave interiors are refuges where captures are impossible.
 - Children inherit their parent's role with a 2.5% chance of switching. This allows a role to reappear after it disappears. Turning predation off makes all survivors graze. Turning it back on restores inherited roles, without undoing earlier captures.
 
 Run `node ecology.cjs` to check these rules and simulate five ponds. With adaptive control off and predators enabled from the start, both roles were present on 128 to 147 of the 150 daily observations per seed. These runs demonstrate coexistence for a limited period. They do not guarantee long-term stability.

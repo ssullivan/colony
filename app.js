@@ -88,6 +88,8 @@ function configureColumn(mode,fresh=false){
      if(!['off','free'].includes(rule))Nests.enable(strait,rule,$('surge57').checked,
       rule==='agency'&&$('founder58').value!=='fresh'?Agency.pack(ShellSchool.train(56321,32,$('founder58').value==='mixed')):null,
       {materials:$('stone59').checked&&['pulse','map','glance'].includes(rule),adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
+     if(starterAvailable()&&$('starter93').checked)
+      for(const b of strait.basins)b.nursery.planktonUntil=320
      const diet=$('webRule54').value
      const shoal=['shoal',...Shoal.modes].includes(diet)?diet:false
      if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
@@ -409,12 +411,15 @@ function inspect(c,action){
  $('identity').textContent=(hunter?(c.arms?arms.names[c.arms.style]+' #':'Hunter #'):'Swimmer #')+c.id
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
-  'Grazer · '+(sheltered(c)?'Sheltered':(c.age<(p.nursery?.guard??35)||(p.regions&&regions.zone(c)===5&&c.age<changing.maturity))?'Juvenile protection':'Exposed')
+  'Grazer · '+(sheltered(c)?'Sheltered':'Exposed')
+ const kin=action.family
+ $('kin94').hidden=!kin
+ if(kin)$('kin94').textContent=Family.names[kin.best]+' · Neural scores for following, cover and challenge '+kin.logits.map(s=>s.toFixed(2)).join(' / ')
  showKnowledge(c,action)
  if(p.race&&p.predation&&hunter){
   $('role').textContent=(c.captures||0)+' captures · '+(c.originalHunter?'Original hunter line':'Switched line')
-  if(p.web?.nursery){
-   const left=changing.maturity-c.age
+  if(p.web?.nursery||p.nursery?.planktonUntil){
+   const left=(p.nursery?.planktonUntil??changing.maturity)-c.age
    $('role').textContent=(c.planktonMeals??0)+' plankton meal'+(c.planktonMeals===1?'':'s')+' · '+
     (left>0?'Hunts fish in '+left+(left===1?' tick':' ticks'):(c.captures||0)+(c.captures===1?' capture':' captures'))
   }
@@ -578,6 +583,9 @@ $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70','feel70'])$(id).addEventListener('change',options38)
+function starterAvailable(){
+ return $('life38').value==='coast'&&['draw','fry','pods','shoal',...Shoal.modes].includes($('webRule54').value)
+}
 function options38(){
  $('fieldOption79').disabled=$('fieldLearn79').disabled=$('physics64').value!=='water'
  if($('fieldOption79').disabled&&$('travel75').value.startsWith('field'))$('travel75').value='off'
@@ -593,7 +601,13 @@ function options38(){
  $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
  $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
  $('surgeOption57').hidden=['off','free'].includes($('nestRule56').value)
- $('webNote54').hidden=$('webRule54').value==='draw'
+ const diet=$('webRule54').value
+ $('webNote54').hidden=diet==='draw'
+ $('starterOption93').hidden=!starterAvailable()
+ $('dietInfo93').textContent=diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':
+  diet==='pods'?'Copepods graze on algae. Choose a Silvers setting to include forage fish too.':
+  ['shoal',...Shoal.modes].includes(diet)?'Includes algae, copepods and silvers. The founding school count excludes these smaller animals.':''
+ $('dietInfo93').hidden=!$('dietInfo93').textContent
  $('terms93').hidden=$('life38').value!=='coast'
  $('terms53').hidden=$('life38').value!=='long'
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
@@ -614,7 +628,7 @@ $('reset').onclick=()=>{
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
- $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
+ $('life38').value=p.nursery?.mode==='shelter'?'standard':p.nursery?.mode??$('life38').querySelector('option:default').value
  $('travel75').value=p.release?.mode??p.impact?.mode??p.imagination?.travel?.mode??'off'
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('events92').value=p.events92?.mode??'off'
@@ -635,6 +649,7 @@ $('reset').onclick=()=>{
  $('adapt58').checked=!!p.nests?.policy?.adaptive
  $('shift58').checked=p.nests?.policy?.shiftStart!=null
  $('founder58').value=p.nests?.policy?.mixed?'mixed':p.nests?.policy?.founder?'school':'fresh'
+ $('starter93').checked=!!p.nursery?.planktonUntil
  $('webRule54').value=!p.web?'draw':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'

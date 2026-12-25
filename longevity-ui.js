@@ -102,6 +102,12 @@ const LongevityView=(()=>{
  }
  async function show(){
   const m=strait?.lifetimes
+  $('family94').hidden=!p.nursery
+  if(p.nursery){
+   const count=k=>strait.basins.reduce((n,b)=>n+(b.familyStats?.[k]??0),0)
+   $('actions94').textContent='Across all basins · '+count('follow')+' strokes following a parent · '+count('cover')+' toward kelp · '+count('charge')+' challenging a hunter.'
+   $('learning94').textContent=count('contact')+' hunters driven back · '+count('updates')+' updates to private weights. Counts show intentions before reflexes. The same hunter can be driven back more than once.'
+  }
   $('losses93').hidden=!p.nursery
   if(p.nursery){
    for(const key of ['energy','hunted','age']){

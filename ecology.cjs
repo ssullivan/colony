@@ -35,8 +35,8 @@ assert(sheltered(safe.cells[1]))
 step(safe)
 assert.equal(safe.hunts,0)
 for(const c of safe.cells)Object.assign(c,{x:60,y:620,age:6})
-step(safe)
-assert.equal(safe.hunts,0)
+assert(decide(safe,safe.cells[0]).victim)
+safe.cells[2].x=420
 safe.cells[1].parent=safe.cells[0].id
 safe.cells[1].age=140
 step(safe)
@@ -53,7 +53,7 @@ assert.deepEqual(safe.cells.map(c=>c.hunter),roles)
 const restored=JSON.parse(JSON.stringify(safe))
 for(let i=0;i<100;i++){step(safe);step(restored)}
 assert.deepEqual(restored,safe)
-console.log('Capture, cooldown, refuge, juvenile and family protection, toggle and restore passed')
+console.log('Capture, cooldown, refuge, newborn prey and kin avoidance, toggle and restore passed')
 
 for(const seed of ['delta','sand','reed','fern','lake']){
  const p=pond(seed)

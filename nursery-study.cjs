@@ -10,7 +10,9 @@ if(require.main===module){
  if(process.argv[2])console.log(JSON.stringify(S.run(process.argv[2],process.argv[3],900,setup)))
  else{
   const exec=require('node:util').promisify(require('node:child_process').execFile)
-  const jobs=seeds.flatMap(seed=>modes.map(mode=>[seed,mode]))
+  // Keep the historical labels for body-report. Live seas no longer
+  // offer the age-immunity treatment.
+  const jobs=seeds.flatMap(seed=>modes.filter(mode=>mode!=='shelter').map(mode=>[seed,mode]))
   const rows=[],fs=require('node:fs'),dir=process.env.NURSERY_CACHE
   if(dir)fs.mkdirSync(dir,{recursive:true})
   let next=0

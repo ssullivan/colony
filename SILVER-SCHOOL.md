@@ -8,7 +8,7 @@ Can a small fish learn when to interrupt a chase?
 
 ## A third kind of fish
 
-Silvers live in their home basin. They eat copepods, which graze on algae. Hunters can eat silvers once the same age and shelter rules that protect grazers allow a capture. The original grazer and hunter census stays separate so adding a school cannot inflate their survival or reproductive scores.
+Silvers live in their home basin. They eat copepods, which graze on algae. The original study used age protection. Since [v94](ENERGY.md), hunters can catch silvers and grazers from birth. Physical shelter still matters. The original grazer and hunter census stays separate so adding a school cannot inflate their survival or reproductive scores.
 
 Six free food particles per basin supply the founding fish at their original locations and energy. The 18-fish basin limit includes young. A silver can see a hunter within 74 units, a copepod within 90 and neighbours or kelp within 95. Ledges can block sight. All schoolmates choose a direction before any of them move. They align, leave room between bodies, head for copepods, drift toward kelp and flee visible hunters. Escape takes priority in every treatment.
 

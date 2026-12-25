@@ -16,6 +16,7 @@ const regions=typeof module==='undefined'?Regions:require('./regions.js')
 const changing=typeof module==='undefined'?Changing:require('./changing.js')
 const neurons=typeof module==='undefined'?Neurons:require('./neurons.js')
 const language=typeof module==='undefined'?(typeof Language==='undefined'?null:Language):require('./language')
+const familyBrain=typeof module==='undefined'?(typeof Family==='undefined'?null:Family):require('./family')
 const marks=typeof module==='undefined'?(typeof FreeMarks==='undefined'?null:FreeMarks):require('./free-marks')
 const nesting=typeof module==='undefined'?(typeof Nests==='undefined'?null:Nests):require('./nests')
 const foodWeb=typeof module==='undefined'?(typeof FoodWeb==='undefined'?null:FoodWeb):require('./food-web')
@@ -281,12 +282,11 @@ function setPredation(p,enabled){
 function sheltered(c){
  return !(c.z<120)&&world.caves.some(cave=>(c.x-cave.x)**2+(c.y-cave.y)**2<65**2)
 }
-function nurseryPrey(c,victim,guard=35){return victim.age>=guard&&edible(c,victim)&&(regions.zone(victim)!==5||victim.age>=changing.maturity)}
+// Prey age and region never confer immunity. Check the same physical
+// cover and kinship rules at first sight and after movement.
 function edible(c,victim){
- return !victim.hunter&&victim.age>=35&&victim.id!==c.parent&&
-        victim.parent!==c.id&&!sheltered(victim)
+ return !victim.hunter&&victim.id!==c.parent&&victim.parent!==c.id&&!sheltered(victim)
 }
-
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
 function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys){
@@ -365,7 +365,9 @@ function peerSight(p,c,range,inputs,contacts,danger,race){
 }
 function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen){
  const hunting=p.predation&&c.hunter
- const fry=hunting&&p.web?.nursery&&c.age<changing.maturity
+ // The starter-diet trial uses the same plankton filter and gut as the
+ // food web without changing food production.
+ const fry=hunting&&c.age<(p.nursery?.planktonUntil??(p.web?.nursery?changing.maturity:0))
  const race=p.predation&&p.race
  const range=p.column?column.sight(p,c,32+128*c.g[1],race&&hunting?38:0):changing.range(p,c)
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
@@ -377,8 +379,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting&&!fry){
   const prey=p.web?.shoal?p.cells.concat(p.web.shoal.fish):p.cells
-  const eligible=p.nursery?(h,v)=>nurseryPrey(h,v,p.nursery.guard):p.regions?nurseryPrey:edible
-  const filter=p.nests?(h,v)=>eligible(h,v)&&!nesting.cover(p,v):eligible
+  const filter=p.nests?(h,v)=>edible(h,v)&&!nesting.cover(p,v):edible
   const index=observe(c,prey,range,inputs,0,2,contacts,p.field,filter,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
   if(index>=0&&!c.digest&&!full)victim=prey[index]
  }else if(!full){
@@ -491,6 +492,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  }
  if(p.events92)eventCircuit.guide(p,c,action)
  if(p.nests?.free)marks.plan(p,c,action,danger?.[0])
+ if(race&&p.social&&p.forest&&p.nursery&&p.care!==false)familyBrain.plan(p,c,action,danger?.[0])
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
@@ -646,9 +648,11 @@ function step(p,observeStroke,observer){
   if(p.tasting)tasting.contact(p,c,action)
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
-   if(p.web&&p.predation&&c.hunter){
-    if(p.web.nursery){p.web.plankton++;c.planktonMeals=(c.planktonMeals??0)+1}
-    else p.web.incidental++
+   if(p.predation&&c.hunter){
+    if(p.web?.nursery||p.nursery?.planktonUntil){
+     if(p.web)p.web.plankton++
+     c.planktonMeals=(c.planktonMeals??0)+1
+    }else if(p.web)p.web.incidental++
    }
    let gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
    if(f.pod){
@@ -804,19 +808,25 @@ function step(p,observeStroke,observer){
     if(!c.hunter)p.race.recruits++
    }
   }
+  if(p.social&&p.forest&&p.nursery&&p.care!==false&&p.memory&&!child.hunter&&!c.hunter)
+   familyBrain.birth(child,c)
   if(child.deep)neurons.record(p,child,sheltered(child))
  }
  if(p.silt)sediment.release(p)
  // Only direct sightings propagate, exactly one tick later.
  for(const [c,alarm] of alerts)c.alarm=alarm??null
+ if(p.race&&p.predation&&socialActions&&p.nursery&&p.care!==false)familyBrain.resolve(p,socialActions,nociception)
  // Resolve captures after movement and births so removing prey cannot
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
  for(const [hunter,prey] of attacks){
   const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
   const huntAction=p.hunt90&&socialActions.get(hunter)
   if(huntAction&&i<0)huntAction.contested90=true
-  if(i<0||!p.cells.includes(hunter)||sheltered(prey)||p.nests&&nesting.cover(p,prey))continue
-  if(p.race&&!nurseryPrey(hunter,prey,p.nursery?.guard))continue
+  if(i<0||!p.cells.includes(hunter)||!edible(hunter,prey)||p.nests&&nesting.cover(p,prey))continue
+  if(socialActions?.get(hunter)?.repelled){
+   if(huntAction)huntAction.catch90='defended'
+   continue
+  }
   if(p.reef86&&hunter.canopy86)p.reef86.strikes++
   if(p.race&&!prey.silver&&arms.defend(p,hunter,prey)){
    if(huntAction)huntAction.catch90='defended'
@@ -859,6 +869,7 @@ function step(p,observeStroke,observer){
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)
+  if(action&&p.nursery&&p.care!==false)familyBrain.finish(p,c,action)
   if(action&&p.nests?.free)marks.finish(p,c,action)
   if(action&&p.fly?.association)associations.observe(p,c,action)
   if(action&&observeStroke)observeStroke(p,c,action)

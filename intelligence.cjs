@@ -66,7 +66,7 @@ const baby=old.cells.find(c=>!c.hunter)
 old.cells=[hunter,baby]
 Object.assign(hunter,{x:863,y:605})
 Object.assign(baby,{x:865,y:605,age:179})
-assert(!decide(old,hunter).victim)
+assert.equal(decide(old,hunter).victim,baby)
 baby.age=180
 assert.equal(decide(old,hunter).victim,baby)
 const pair=obs.create('delta','same')

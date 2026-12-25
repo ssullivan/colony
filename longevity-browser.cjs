@@ -79,7 +79,7 @@ async function check(browser,canvas){
  await page.click('#prior53')
  await click('start53')
  await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
- assert(await page.evaluate(()=>strait.basins.every(p=>p.nursery.guard===180&&p.nursery.gap===500&&p.nursery.bodyCost===.6)))
+ assert(await page.evaluate(()=>strait.basins.every(p=>p.nursery.gap===500&&p.nursery.bodyCost===.6)))
  const role=await page.evaluate(()=>{
   const c=p.cells.find(c=>!c.hunter)
   const age=c.age
@@ -88,7 +88,7 @@ async function check(browser,canvas){
   c.age=age
   return [$('role').textContent,$('life').textContent]
  })
- assert.match(role[0],/Juvenile protection/)
+ assert.match(role[0],/Sheltered|Exposed/)
  assert.match(role[1],/300 ticks/)
  await page.evaluate(()=>{
   for(let t=0;t<10;t++)Passage.advance(strait)
@@ -114,10 +114,10 @@ async function check(browser,canvas){
  await page.reload();await page.waitForSelector('#start53')
  assert(legacy===await snapshot())
  assert(!await page.isVisible('#school53'))
- assert(await page.evaluate(()=>strait.basins.every(p=>p.nursery.guard===35&&!p.nursery.spacing)))
+ assert(await page.evaluate(()=>strait.basins.every(p=>!p.nursery.spacing)))
  assert.equal(await page.getAttribute('#ocean','data-renderer'),canvas?'Canvas':'WebGL')
  assert.deepEqual(errors,[])
- console.log(canvas?'Canvas':'WebGL','lifetimes, setup, guard, school, save, older worlds and layout passed',url)
+ console.log(canvas?'Canvas':'WebGL','lifetimes, setup, exposure, school, save, older worlds and layout passed',url)
  await page.close()
 }
 ;(async()=>{
