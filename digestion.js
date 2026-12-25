@@ -222,6 +222,6 @@ const Digestion=(()=>{
    sys.matched+=credit.find(r=>r.age===arrivals[0])?.share??0
   }
  }
- return {history,capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,familiar,estimate,assign,feel,swallow,tick}
+ return {displayLog:reactions,history,capacity,absorption,lifetime,names,policies,empty,hatch,enable,project,remember,advance,familiar,estimate,assign,feel,swallow,tick}
 })()
 if(typeof module!=='undefined')module.exports=Digestion

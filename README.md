@@ -1,10 +1,10 @@
-# Colony · Living Water
+# Colony · The Moving Sea
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
-**On a phone**, open **? → Aquarium detail**. Automatic picks Light for narrow windows and small touch screens. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+**On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
 
 <details>
 <summary>Mobile rendering checks · v30.1</summary>
@@ -18,6 +18,25 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Moving Sea · v97
+
+In **Observe**, drag to orbit while the fish think. With the default Combined ecosystem on the hosted page, one Web Worker advances all five basins. The display blends consecutive poses by animal ID, including turns and crossings of the tank boundary. The renderer reuses two transform buffers. Only completed strokes count toward feeding, learning, reproduction and saved time.
+
+Open **? → Aquarium detail** for the last two-second sample of draws and simulation ticks per second. The background option applies to a visible tab. Inspect, feeding, editing and basin changes wait for the current stroke and transfer the complete world back, which can briefly pause the view. Local files, unavailable storage, the 120-frame timing trial and unsupported experiment configurations use the original local stepping loop. The background option can be switched off.
+
+WebGL now casts soft projected shadows onto sand, reuses shell meshes, animates cached kelp in the vertex shader and skips offscreen stands. Light shades the water background at one third the linear resolution. Full and Light can be pinned. The shadows approximate sunlight on the bed and do not follow the contours of arches.
+
+| Headless Chromium, mobile viewport | v95 median / p95 | v97 median / p95 |
+| --- | ---: | ---: |
+| Geometry uploaded per draw, bytes | 712,812 / 712,812 | 159,536 / 159,536 |
+| Main-thread drawing commands, ms | 5.4 / 9.6 | 2.8 / 8.5 |
+| Next animation callback after drawing, ms | 166.6 / 200 | 150 / 183.3 |
+| Simulation tick on the main thread, ms | 37.6 / 98.3 | 37.9 / 109 |
+
+One paired run on a shared host with software graphics. The geometry reduction was 78%. The browser still missed frames. The test uses each version's default side view at tick 60, seed `delta`, 390 × 844, device scale 2. It times 50 local strokes and 30 draws with an idle callback between draws. The callback interval includes graphics and scheduling. This does not measure a physical phone or live worker throughput.
+
+With Playwright and Chromium installed, run `node aquarium-bench.cjs` or pass an extracted version directory. Serve this folder with `python3 -m http.server 8697 --bind 127.0.0.1`. Run `node live-parity.cjs` for the full simulation comparison and `node live-browser.cjs` for camera, storage and interaction checks. Worker and local worlds had identical JSON at seven checkpoints through tick 1,500, including inherited and learned weights. The comparison uses the same initial world and no user edits.
 
 ## Living Water · v96
 

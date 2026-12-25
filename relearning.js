@@ -90,6 +90,6 @@ const Relearning=(()=>{
   m.count++
   logs.set(m,[{kind:i,age:r.age,signal,share,weight,slow,fast,chosen},...history(m).slice(0,7)])
  }
- return {history,modes,conditions,limit,condition,enable,hatch,clear,predict,learn}
+ return {displayLog:logs,history,modes,conditions,limit,condition,enable,hatch,clear,predict,learn}
 })()
 if(typeof module!=='undefined')module.exports=Relearning

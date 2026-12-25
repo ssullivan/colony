@@ -241,6 +241,6 @@ const Dreaming=(()=>{
   for(const c of p.cells){c.mind.cal=C.create();c.mind.plan=plan}
   return p
  }
- return {units,reset,encode,generate,strip:m=>displays.get(m),meanTraits:S.mean,calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
+ return {displayLog:displays,units,reset,encode,generate,strip:m=>displays.get(m),meanTraits:S.mean,calibrate,tide,advance,weather,inherit,span,update,features,predict,names,variants,windowTicks,minSamples,imagine}
 })()
 if(typeof module!=='undefined')module.exports=Dreaming

@@ -1,11 +1,12 @@
 'use strict'
 const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
 const names=['Speed','Sight','Agility']
-let strait=null
+let live97,strait=null
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
 const voiceLab=new URLSearchParams(location.search).get('lab')==='voices'
 const associationLab=new URLSearchParams(location.search).get('lab')==='associations'
 function save(){
+ if(live97?.active)return live97.save()
  if(!p||associationLab||voiceLab)return
  p.paused=paused;p.speed=speed
  PondStorage.write(strait||p,$('status'))
@@ -716,6 +717,7 @@ function populationSize(){
 function loop(now){
  const dt=Math.min(200,now-previous)
  previous=now
+ if(live97.step(now,dt)){requestAnimationFrame(loop);return}
  if(!paused&&inhabited()&&!document.hidden&&!document.querySelector('dialog[open]')){
   remainder+=dt*speed
   if(remainder>=50){
@@ -807,6 +809,7 @@ async function startColony(){
  setupReversal()
  setupAtlas(setupScope())
  deck=setupDeck()
+ live97=liveController()
  if(location.hash==='#portrait'&&p.column&&p.cells.length){
   document.querySelector('[data-mode="inspect"]').click()
   $('portrait24').click()

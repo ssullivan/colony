@@ -116,6 +116,6 @@ const Fanout=(()=>{
   lessons.set(f,{kind:k,code,risk,share,bad,age:c.age,lag:trace.age})
   M.learn(f.model,code,k,bad,share)
  }
- return {feedback:f=>lessons.get(f),names,labels,enable,hatch,clear,begin,timing,inputs,read,project,taste,commit,archive,learn,adjusted}
+ return {displayLog:lessons,feedback:f=>lessons.get(f),names,labels,enable,hatch,clear,begin,timing,inputs,read,project,taste,commit,archive,learn,adjusted}
 })()
 if(typeof module!=='undefined')module.exports=Fanout

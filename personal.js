@@ -193,6 +193,6 @@ const Personal=(()=>{
   m.samples+=share
   logs.set(m,[{kind:r.kind,lag:r.age,share,prior,value,error,signal},...meals(m).slice(0,4)])
  }
- return {meals,modes,moves,labels,delay,enable,hatch,scene,feel,predict,propose,cost,settle,commit,lost,meal,digest}
+ return {displayLog:logs,meals,modes,moves,labels,delay,enable,hatch,scene,feel,predict,propose,cost,settle,commit,lost,meal,digest}
 })()
 if(typeof module!=='undefined')module.exports=Personal

@@ -43,5 +43,5 @@ const PondStorage=(()=>{
    tx.oncomplete=success;tx.onabort=failed
   }catch{failed()}
  }
- return {read,write}
+ return {read,write,available:()=>!!db}
 })()

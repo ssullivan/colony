@@ -129,9 +129,10 @@ function setupDeck(){
   if(!showing())return
   const width=viewport.clientWidth,height=viewport.clientHeight
   if(!width||!height)return
-  const light=!portrait&&(detail.value==='light'||(detail.value==='auto'&&mobile.matches))
+  const adaptive=detail.value==='auto'&&live97?.quality
+  const light=!portrait&&(detail.value==='light'||(detail.value==='auto'&&mobile.matches)||!!adaptive)
   $('viewer').classList.toggle('light',light)
-  const ratio=Math.min(window.devicePixelRatio||1,light?1.125:1.6,1920/width)
+  const ratio=Math.min(window.devicePixelRatio||1,light?(adaptive===2 ? .8 : 1.125):1.6,1920/width)
   const w=Math.round(width*ratio),h=Math.round(height*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   if(!renderer)renderer=makeAquarium(canvas)
@@ -146,8 +147,9 @@ function setupDeck(){
    }
   }
   pose.light=light
-  renderer.paint(p,pose,ratio,selected)
-  PassageView.draw(p,pose,w,h,ratio,portrait)
+  const pool=live97?.view()??p
+  renderer.paint(pool,pose,ratio,selected)
+  PassageView.draw(pool,pose,w,h,ratio,portrait)
   if(portrait&&selected){
    $('waves21').hidden=true
    $('lock').hidden=true
@@ -156,7 +158,7 @@ function setupDeck(){
     (selected.body?' · Gill effort '+Math.round(100*selected.body.breath)+'%':'')
    return
   }
-  LanguageView.draw(p,pose,w,h,ratio,selected)
+  LanguageView.draw(pool,pose,w,h,ratio,selected)
   $('lock').hidden=!selected
   if(selected){
    const {x,y}=pose.project(selected)
@@ -338,17 +340,18 @@ function setupDeck(){
   }
  }
  function updateDeck(){
-  if(!p.column)return
-  if(!p.cells.length&&inspecting())switchTo('observe')
-  $('modes').children[1].disabled=!p.cells.length
+  const pool=live97?.view()??p
+  if(!pool.column)return
+  if(!pool.cells.length&&inspecting())switchTo('observe')
+  $('modes').children[1].disabled=!pool.cells.length
   PassageView.status()
-  $('liveDay').textContent='Day '+Math.floor(p.t/100)
-  $('population').textContent=p.cells.length+(p.web?.shoal?' + '+p.web.shoal.fish.length+' silvers':' alive')
-  $('tip').textContent=!p.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':mobile.matches?'Drag to orbit · Two fingers to pan or zoom':'Drag to orbit  ·  Shift-drag to pan  ·  Tap water to feed'
-  const hunters=p.predation?p.cells.filter(c=>c.hunter).length:0
-  $('huntToggle').setAttribute('aria-pressed',!!p.predation)
-  $('huntToggle').textContent=p.predation?'Predators · '+hunters:'Predators off'
-  $('huntToggle').disabled=!p.cells.length
+  $('liveDay').textContent='Day '+Math.floor(pool.t/100)
+  $('population').textContent=pool.cells.length+(pool.web?.shoal?' + '+pool.web.shoal.fish.length+' silvers':' alive')
+  $('tip').textContent=!pool.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':mobile.matches?'Drag to orbit · Two fingers to pan or zoom':'Drag to orbit  ·  Shift-drag to pan  ·  Tap water to feed'
+  const hunters=pool.predation?pool.cells.filter(c=>c.hunter).length:0
+  $('huntToggle').setAttribute('aria-pressed',!!pool.predation)
+  $('huntToggle').textContent=pool.predation?'Predators · '+hunters:'Predators off'
+  $('huntToggle').disabled=!pool.cells.length
   $('followHunter').hidden=!hunters
   $('followHunter').textContent=inspecting()&&selected?.hunter?'Next hunter →':'Follow ↗'
   if(showing())return
@@ -467,15 +470,23 @@ function setupDeck(){
   pointers.delete(e.pointerId);pinch=null
   if(!drag||!e.isPrimary)return
   drag=null
-  if(shift||portrait||!p.cells.length)return
+  const pool=live97?.view()??p
+  if(shift||portrait||!pool.cells.length)return
   const bounds=canvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top
   let best=24,target
-  for(const c of p.cells){
+  for(const c of pool.cells){
    const pt=pose.project(c),dist=Math.hypot(x-pt.x,y-pt.y)
    if(dist<best){best=dist;target=c}
   }
-  if(target){selected=target;navigate('inspect');return}
   const pos=pose.unproject(x,y)
+  live97.after(()=>interact(target?.id,pos))
+ }
+ function interact(id,pos){
+  if(id!=null){
+   const animal=p.cells.find(c=>c.id===id)
+   if(animal){selected=animal;navigate('inspect')}
+   return
+  }
   for(let i=0;i<8;i++){
    const f={x:(pos.x+W+40*random(p)-20)%W,y:(pos.y+H+40*random(p)-20)%H,z:pos.z,hand:true,kind:0,expires:p.t+300}
    world.relocate(f,3)

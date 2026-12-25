@@ -134,6 +134,6 @@ const Social=(()=>{
     hazard:a.integration.sky.hazard,poor:0})
   }
  }
- return {last:s=>results.get(s),empty,windowTicks,minimum,fee,enable,hatch,traits,predict,observe,steer,finish}
+ return {displayLog:results,last:s=>results.get(s),empty,windowTicks,minimum,fee,enable,hatch,traits,predict,observe,steer,finish}
 })()
 if(typeof module!=='undefined')module.exports=Social

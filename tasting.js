@@ -131,6 +131,6 @@ const Tasting=(()=>{
   p.tasting.credit+=share
   view(m).lesson={b:r.sample,kind:r.kind,age:c.age,lag:r.age,share,signal}
  }
- return {last:c=>observations.get(c.mouth)?.log[0],view,evidence,fee,names,enable,hatch,coat,ordinary,approach,estimate,decide,contact,learn}
+ return {displayLog:observations,last:c=>observations.get(c.mouth)?.log[0],view,evidence,fee,names,enable,hatch,coat,ordinary,approach,estimate,decide,contact,learn}
 })()
 if(typeof module!=='undefined')module.exports=Tasting

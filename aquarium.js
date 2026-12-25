@@ -24,10 +24,16 @@ function cameraPose(w,h,yaw,pitch,zoom,focus,depth=3){
 }
 
 // Rooted 3D fronds. The same centre lines drive both renderers.
-function fronds(pool,visit){
+function visibleBed(b,pose,w,h){
+ const {x,y}=pose.project({x:b.x,y:b.y,z:(Kelp.bottom(b)+Kelp.crown(b))*.5})
+ const margin=(b.radius+88+pose.depth*100)*pose.sx
+ return x>=-margin&&y>=-margin&&x<w+margin&&y<h+margin
+}
+function fronds(pool,visit,visible,rest=false){
  if(!pool.forest)return
  const phase=pool.t*.029
  for(const bed of pool.forest.beds){
+  if(visible&&!visible(bed))continue
   const base=Kelp.bottom(bed),h=base-Kelp.crown(bed)
   // Sample at two heights per stand. Lower fronds can be sheltered
   // even when the canopy reaches into fast water above the rock.
@@ -40,11 +46,11 @@ function fronds(pool,visit){
    const height=(root-base+h)*(1-.43*j/11)
    const current=!lower&&pool.anticipation?Habitat.water(pool,{x,y},root-height):{x:0,y:0}
    const curve=t=>{
-    const sway=7*Math.sin(phase+x*.012+t*3)+4*Math.sin(phase*.61+y*.02+t*6)
+    const sway=rest?0:7*Math.sin(phase+x*.012+t*3)+4*Math.sin(phase*.61+y*.02+t*6)
     const fan=bed.bank?5:bed.kind===1?24:9
     const q=Math.max(0,2*t*height/(root-base+h)-1)
     const bend=axis=>lower?25*Math.tanh(1.4*(lower[axis]+q*(upper[axis]-lower[axis]))):42*current[axis]
-    return [x+t*(sway+fan*Math.cos(a)+t*bend('x')),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)+t*bend('y')),(root-t*height)*3]
+    return [x+t*(sway+fan*Math.cos(a)+t*bend('x')),y+t*(fan*Math.sin(a)+(rest?0:5*Math.cos(phase+t*5))+t*bend('y')),(root-t*height)*3]
    }
    visit(bed,curve,a,j)
   }
@@ -74,11 +80,11 @@ function reefBlades(pool,o,near,visit){
 const driftClouds=new WeakMap()
 function waterSpecks(pool,light,draw){
  if(!pool.liquid||!pool.currents)return
- let cloud=driftClouds.get(pool)
+ let cloud=driftClouds.get(pool.ledges||pool)
  const seed=i=>({x:W*((i*.61803399)%1),y:720*((i*.41421356)%1),z:180*((i*.73205081)%1)})
  if(!cloud||pool.t-cloud.t>16||pool.t<cloud.t){
   cloud={t:pool.t,points:Array.from({length:192},(_,i)=>seed(i+1))}
-  driftClouds.set(pool,cloud)
+  driftClouds.set(pool.ledges||pool,cloud)
  }
  const dt=pool.t-cloud.t
  for(let i=0;i<cloud.points.length;i++){
@@ -442,12 +448,41 @@ function makeAquarium(canvas){
   col*=1.-.85*dot(uv-.5,uv-.5);
   gl_FragColor=vec4(col,1.);
  }`)
+ // On small screens shade the diffuse water backdrop at one third
+ // resolution. The reef, animals and controls keep their own resolution.
+ const backdrop=gl.createTexture(),target=gl.createFramebuffer()
+ gl.bindTexture(gl.TEXTURE_2D,backdrop)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+ let skyW,skyH
+ const composite=program(`
+ attribute vec2 position;
+ varying vec2 uv;
+ void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`,`
+ precision mediump float;
+ varying vec2 uv;
+ uniform sampler2D water;
+ void main(){gl_FragColor=texture2D(water,uv);}`)
+ function beginBackdrop(){
+  const w=Math.ceil(canvas.width/3),h=Math.ceil(canvas.height/3)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+  if(skyW!==w||skyH!==h){
+   skyW=w;skyH=h
+   gl.bindTexture(gl.TEXTURE_2D,backdrop)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,backdrop,0)
+  }
+  gl.viewport(0,0,w,h)
+ }
  const geo=program(`
  precision highp float;
  attribute vec3 pos,rgb;
  attribute float radius;
  attribute vec2 uv;
  uniform vec3 origin,right,down,nearby;
+ uniform vec2 lowerFlow,upperFlow;
+ uniform float shrink;
  uniform float time,scale,light,kind,depth;
  varying vec3 tint;
  varying vec2 surface;
@@ -455,13 +490,21 @@ function makeAquarium(canvas){
  void main(){
    vec3 world=vec3(pos.xy,pos.z/3.);
    vec3 p=vec3(pos.xy,world.z*depth)-origin;
+   if(kind<-.1&&kind>-.4){
+    float t=radius;
+    vec2 flow=mix(lowerFlow,upperFlow,max(0.,2.*t-1.));
+    float phase=time*1.611;
+    p.x+=t*(7.*sin(phase+pos.x*.012+t*3.)+4.*sin(phase*.61+pos.y*.02+t*6.)+t*flow.x);
+    p.y+=t*(5.*cos(phase+t*5.)+t*flow.y);
+    p.z+=t*shrink*depth;
+   }
    if(kind>2.5){p.x+=4.*sin(pos.y+time);p.z+=6.*sin(pos.x+time*.4);}
    float z=dot(p,nearby);
    gl_Position=vec4(dot(p,right),.014-dot(p,down),-z/1550.,1.);
    gl_PointSize=max(1.,abs(radius)*scale);
    fog=clamp(.20-z*.00053+world.z*.00042,.03,.7);
    variant=radius;
-   surface=kind< -1.5?pos.xy:uv;
+   surface=kind< -2.5?rgb.xy:(kind< -1.5?pos.xy:uv);
    float water=clamp(world.z/180.,0.,1.);
    vec3 pigment=rgb*mix(vec3(1.14,1.09,1.),vec3(.48,.72,.84),water);
    if(kind==0.){
@@ -479,6 +522,10 @@ function makeAquarium(canvas){
  varying vec2 surface;
  varying float fog,variant;
  void main(){
+   if(kind< -2.5){
+    float falloff=1.-smoothstep(.07,1.,dot(surface,surface));
+    gl_FragColor=vec4(.006,.041,.061,falloff*variant);return;
+   }
    if(kind< -1.5){
     // World-space sand ripples, a winding channel and moving refracted light.
     vec2 v=surface*.022;
@@ -537,8 +584,15 @@ function makeAquarium(canvas){
   return buffer
  }
  const quad=upload([-1,-1,3,-1,-1,3])
- const uni=(obj,key)=>gl.getUniformLocation(obj,key)
- const loc=(obj,key)=>gl.getAttribLocation(obj,key)
+ const locations=new Map()
+ function lookUp(obj,key,find){
+  if(!locations.has(obj))locations.set(obj,new Map())
+  const cache=locations.get(obj)
+  if(!cache.has(key))cache.set(key,find.call(gl,obj,key))
+  return cache.get(key)
+ }
+ const uni=(obj,key)=>lookUp(obj,key,gl.getUniformLocation)
+ const loc=(obj,key)=>lookUp(obj,key,gl.getAttribLocation)
  function attribute(obj,key,n,stride,offset){
   const i=loc(obj,key)
   gl.enableVertexAttribArray(i)
@@ -668,14 +722,14 @@ function makeAquarium(canvas){
  const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  // A ridged valve, hinged at the narrow end. Held shells use the same
  // body transform as the mouth, including the phone scale correction.
- function valve(point,placed,stone=false){
+ function valve(point,placed,stone=false,dest=moving){
   if(stone){
    const tint=placed?[.58,.94,.84]:[.5,.73,.89],top=point(.45,-.3,-1.85),base=point(-.5,0,1.55)
    const rim=i=>point(3.6*Math.cos(i*TAU/8),2.85*Math.sin(i*TAU/8),.25*Math.cos(i*3))
    for(let j=0;j<8;j++){
     const a=rim(j),b=rim(j+1)
-    tri(moving,top,a,b,tint,.95+.19*Math.cos(j+1))
-    tri(moving,base,b,a,tint,.58)
+    tri(dest,top,a,b,tint,.95+.19*Math.cos(j+1))
+    tri(dest,base,b,a,tint,.58)
    }
    return
   }
@@ -684,12 +738,13 @@ function makeAquarium(canvas){
   let prev=point(-1,-3.25,0)
   for(let j=1;j<=10;j++){
    const a=j*Math.PI/10,next=point(-1+4.3*Math.sin(a),-3.25*Math.cos(a),j%2?-.65:0)
-   tri(moving,top,prev,next,tint,j%2?1.16:.83)
-   tri(moving,hinge,next,prev,tint,.66)
-   if(j===1||j===10)tri(moving,top,hinge,j===1?prev:next,tint,.9)
+   tri(dest,top,prev,next,tint,j%2?1.16:.83)
+   tri(dest,hinge,next,prev,tint,.66)
+   if(j===1||j===10)tri(dest,top,hinge,j===1?prev:next,tint,.9)
    prev=next
   }
  }
+ let shellBuffer,shellKey,shellSize
  function shelves(pool){
   if(!pool.nests.free)for(const b of pool.nests.sites){
    if(pool.nests.kelp){
@@ -709,12 +764,19 @@ function makeAquarium(canvas){
     if(active&&j%3===0)vertex(glows,u,[.12,.48,.27],24)
    }
   }
+  const key=pool.nests.objects.map(o=>o.held!=null?'held':[o.x,o.y,o.z,o.size,o.spin,!!o.stone,o.bed!=null||o.author!=null].join(',')).join('|')
+  const vertices=key===shellKey?null:[]
   for(const [j,o] of pool.nests.objects.entries())if(o.held==null){
    const a=2.4*j+(o.spin||0),u=Math.cos(a),v=Math.sin(a)
    const size=o.size??1
-   valve((x,y,z)=>[o.x+size*(x*u-y*v),o.y+size*(x*v+y*u),o.z*3+size*z],o.bed!=null||o.author!=null,o.stone)
+   if(vertices)valve((x,y,z)=>[o.x+size*(x*u-y*v),o.y+size*(x*v+y*u),o.z*3+size*z],o.bed!=null||o.author!=null,o.stone,vertices)
    vertex(pts,[o.x,o.y,o.z*3-1.5],o.bed==null?(o.stone?[.68,.83,1]:[1,.83,.51]):[.72,1,.88],3.8)
   }
+  if(vertices){
+   if(shellBuffer)gl.deleteBuffer(shellBuffer)
+   shellBuffer=upload(vertices);shellSize=vertices.length;shellKey=key
+  }
+  if(shellSize)batch(shellBuffer,shellSize,0)
  }
  function fish(c,p,chosen,pose){
   const hunter=p.predation&&c.hunter,g=p.predation&&c.arms
@@ -802,7 +864,7 @@ function makeAquarium(canvas){
   }
   // The body section follows a rounded head, a tapered lateral line
   // and a narrow caudal peduncle. Inherited traits vary its proportions.
-  if(Tasting.last(c)?.spit)Forage.jet(c,(x,y,z,r)=>vertex(pts,pt(x,y,z),[.63,.92,1],r))
+  if((c.lastReaction??Tasting.last(c))?.spit)Forage.jet(c,(x,y,z,r)=>vertex(pts,pt(x,y,z),[.63,.92,1],r))
   const feeding=p.relearning?Forage.gape(c):0
   const gape=detail?mouthOpening(c,feeding):feeding,full=p.relearning?c.gut.full:0
   const girth=style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
@@ -980,13 +1042,83 @@ function makeAquarium(canvas){
   gl.bufferData(gl.ARRAY_BUFFER,data.view(),gl.STREAM_DRAW)
   batch(dynamic,data.length,type)
  }
+ // One rest mesh per stand. Only the current and growth uniforms change.
+ // Radius carries the fraction of the way up a blade for this material.
+ const stands=[]
+ function canopy(pool,pose,ratio){
+  const beds=pool.forest?.beds||[],light=pose.light
+  while(stands.length>beds.length){const old=stands.pop();if(old)gl.deleteBuffer(old.buffer)}
+  for(const [i,b] of beds.entries()){
+   if(!visibleBed(b,pose,canvas.width/ratio,canvas.height/ratio))continue
+   const key=[light,b.x,b.y,b.top,b.radius,b.kind,b.bank?.a,b.bank?.b,b.bank?.h].join(',')
+   let stand=stands[i]
+   if(stand?.key!==key){
+    if(stand)gl.deleteBuffer(stand.buffer)
+    const vertices=[],rest={...b,mass:1}
+    const color=b.bank?[.38,.85,.46]:Kelp.colors[b.kind],steps=light?5:10
+    fronds({t:0,forest:{beds:[rest]}},(_,curve,angle,j)=>{
+     let root=curve(0)
+     for(let k=1;k<=steps;k++){
+      const t=k/steps,tip=curve(t),a=angle+k*2.52,shade=.23+.53*t
+      const first=vertices.length
+      stalk(vertices,root,tip,1.75-t,mul(color,shade*.74))
+      const breadth=b.bank?2:b.kind===1?6:b.kind===0?3:2
+      const span=(b.bank?6:b.kind===1?15:9)*(1-.45*t)
+      const end=[tip[0]+span*Math.cos(a),tip[1]+span*Math.sin(a),tip[2]-5]
+      const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
+      tri(vertices,root,ridge,end,color,shade)
+      tri(vertices,root,tip,end,color,shade*.63)
+      for(let v=first;v<vertices.length;v+=7){
+       const height=vertices[v+2]===root[2]?k-1:k
+       vertices[v+6]=height/steps*(1-.43*j/11)
+      }
+      root=tip
+     }
+    },null,true)
+    stand=stands[i]={key,buffer:upload(vertices),size:vertices.length}
+   }
+   const base=Kelp.bottom(b),top=Kelp.crown(b)
+   const current=(key,z)=>{
+    const flow=pool.hydro?Hydro.water(pool,{x:b.x,y:b.y,z}):pool.anticipation?Habitat.water(pool,b,z):{x:0,y:0}
+    gl.uniform2f(uni(geo,key),25*Math.tanh(1.4*flow.x),25*Math.tanh(1.4*flow.y))
+   }
+   current('lowerFlow',(base+top)*.5);current('upperFlow',top)
+   gl.uniform1f(uni(geo,'shrink'),top-b.top)
+   batch(stand.buffer,stand.size,-.25)
+  }
+ }
+ // Soft footprints lie just above the sand. A higher swimmer casts a
+ // broader, fainter shadow downstream of the angled light.
+ const shadeMesh=new Stream()
+ function shadows(pool,pose){
+  shadeMesh.length=0
+  const gain=Math.min(1,-pose.near[2]*3)*(.35+.65*pool.weather.light)
+  function ellipse(x,y,a,b,angle,opacity){
+   const u=Math.cos(angle),v=Math.sin(angle)
+   function corner(i,j){
+    shadeMesh.push(x+i*a*u-j*b*v,y+i*a*v+j*b*u,538,i,j,0,gain*opacity)
+   }
+   corner(-1,-1);corner(1,-1);corner(1,1)
+   corner(-1,-1);corner(1,1);corner(-1,1)
+  }
+  for(const [x,y,r] of world.rocks)ellipse(x+7,y+4,1.65*r,1.43*r,0,.67)
+  for(const [x,y,z,a,b] of pool.ledges?.relief?.forms||[]){
+   if(z===180)ellipse(x+9,y+5,1.54*a,1.43*b,0,.71)
+  }
+  for(const c of pool.cells){
+   const height=180-c.z,size=Shadows.scale(c,pool.predation&&c.hunter)*Math.max(1,.87/pose.sx)
+   ellipse(c.x+.18*height,c.y+.09*height,20*size+.08*height,6*size+.08*height,c.a,.68/(1+height*.026))
+  }
+  gl.depthMask(false);draw(shadeMesh,-3);gl.depthMask(true)
+ }
  let wallSource,wallBuffer,wallSize
  function paint(pool,pose,ratio,selected){
   gl.viewport(0,0,canvas.width,canvas.height)
-  const time=pool.t*.018,sun=pool.weather.light
+  const time=(pool.displayTime??pool.t)*.018,sun=pool.weather.light
   const light=pose.light
   gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)
   gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT)
+  if(light)beginBackdrop()
   gl.useProgram(sky)
   gl.bindBuffer(gl.ARRAY_BUFFER,quad)
   attribute(sky,'position',2,0,0)
@@ -998,6 +1130,13 @@ function makeAquarium(canvas){
   gl.uniform1f(uni(sky,'shade'),pool.basin?.i||0)
   gl.uniform1f(uni(sky,'tilt'),-pose.near[2])
   gl.drawArrays(gl.TRIANGLES,0,3)
+  if(light){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+   gl.viewport(0,0,canvas.width,canvas.height)
+   gl.useProgram(composite)
+   attribute(composite,'position',2,0,0)
+   gl.drawArrays(gl.TRIANGLES,0,3)
+  }
   gl.useProgram(geo)
   const {right,down,near,origin,sx,sy}=pose
   const scale=ratio*Math.max(.75,Math.sqrt(sx*sy))
@@ -1013,6 +1152,7 @@ function makeAquarium(canvas){
    if(near[2]<-.002){
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
     batch(seabed,bed.length,-2)
+    shadows(pool,pose)
     gl.disable(gl.BLEND)
    }
    batch(scene,fixed.length,0)
@@ -1036,25 +1176,7 @@ function makeAquarium(canvas){
      vertex(pts,tip,[.82,1,.38],2.6)
     })
    }
-   fronds(pool,(bed,curve,angle,j)=>{
-    const color=bed.bank?[.38,.85,.46]:Kelp.colors[bed.kind]
-    let root=curve(0)
-    const steps=light?6:10
-    for(let k=1;k<=steps;k++){
-     const t=k/steps,tip=curve(t),a=angle+k*2.52+time*.15
-     const shade=.23+.53*t
-     stalk(moving,root,tip,1.75-t,mul(color,shade*.74))
-     const breadth=bed.bank?2:bed.kind===1?6:bed.kind===0?3:2
-     const span=(bed.bank?6:bed.kind===1?15:9)*(1-.45*t)
-     const end=[tip[0]+span*Math.cos(a),tip[1]+span*Math.sin(a),tip[2]-5]
-     const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
-     tri(moving,root,ridge,end,color,shade)
-     tri(moving,root,tip,end,color,shade*.63)
-     if(!bed.bank&&bed.kind===2&&t>.6)vertex(pts,end,mul(color,1.18),3.8)
-     root=tip
-    }
-    if(j<3)vertex(glows,root,mul(color,.15),49)
-   })
+   canopy(pool,pose,ratio)
    gardenFans(pool,(a,b,w)=>stalk(moving,a,b,w,[.88,.39,.24]))
    rosettes(pool,(a,b,color)=>stalk(moving,a,b,1.1,mul(color,.49)),
     (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
@@ -1090,7 +1212,9 @@ function makeAquarium(canvas){
    }
    // Keep individual food particles, no full-volume glow pass.
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish){
-    Forage.silver(c,pool.t,(a,b,d,tint,s)=>tri(moving,a,b,d,tint,s),pose.depth)
+    const {x,y}=pose.project(c)
+    if(x< -18||y< -18||x>canvas.width/ratio+18||y>canvas.height/ratio+18)continue
+    Forage.silver(c,pool.t,(a,b,d,tint,s)=>tri(moving,a,b,d,tint,s),pose.depth,sx<1)
     vertex(glows,[c.x,c.y,c.z*3],[.12,.26,.32],24)
    }
    for(const f of pool.food){
@@ -1195,7 +1319,7 @@ function simpleAquarium(canvas){
      root=tip
     }
     g.restore()
-   })
+   },b=>visibleBed(b,pose,w,h))
    gardenFans(pool,(a,b,width)=>{
     const project=([x,y,z])=>pose.project({x,y,z:z/3}),u=project(a),v=project(b)
     g.save();g.strokeStyle='#d27455';g.lineWidth=width
@@ -1328,7 +1452,7 @@ function simpleAquarium(canvas){
     }
    }
    g.fillStyle='#0a3240';g.beginPath();g.arc(5,-2+3*Math.sin(c.roll||0),1.8,0,TAU);g.fill()
-   if(Tasting.last(c)?.spit){
+   if((c.lastReaction??Tasting.last(c))?.spit){
     g.fillStyle='#bceaff'
     Forage.jet(c,(x,y,z,r)=>{g.beginPath();g.arc(x,z,.56*r,0,TAU);g.fill()})
     g.fillStyle='#0a3240'

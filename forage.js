@@ -125,7 +125,7 @@ const Forage=(()=>{
   }
   g.restore()
  }
- const reaction=c=>(typeof module==='undefined'?Tasting:require('./tasting')).last(c)
+ const reaction=c=>c.lastReaction??(typeof module==='undefined'?Tasting:require('./tasting')).last(c)
  const phase=(p,f)=>f.pod?tau*((p.t+f.pod.phase)%23)/23:.016*p.t+f.expires*.79+f.x*.014
  // A short fan of water leaving the lips. Draw from the recorded
  // reaction age, independently of frame rate or simulation randomness.
@@ -148,7 +148,7 @@ const Forage=(()=>{
  }
  // A tapered silver flank and a forked yellow tail. Tail motion builds
  // towards the caudal fin. Canvas and WebGL share the same triangles.
- function silver(c,t,face,depth=3){
+ function silver(c,t,face,depth=3,distant=false){
   const u=Math.cos(c.a),v=Math.sin(c.a),wave=.47*t+c.id
   const size=.68+.32*Math.min(1,c.age/180),pitch=.25*c.vz
   const point=(x,y,z)=>{
@@ -156,6 +156,16 @@ const Forage=(()=>{
    return [c.x+size*(u*x-v*y),c.y+size*(v*x+u*y),3*c.z+size*(z+pitch*x)*3/depth]
   }
   const back=[.12,.43,.57],stripe=[.52,.87,.95],silver=[.88,.98,1],gold=[1,.75,.28]
+  if(distant){
+   const head=point(6,0,0),tail=point(-6,0,0)
+   const rim=[point(1,0,-2),point(1,1.5,0),point(1,0,2),point(1,-1.5,0)]
+   for(let i=0;i<4;i++){
+    const a=rim[i],b=rim[(i+1)%4],tint=i===0||i===3?stripe:silver
+    face(head,a,b,tint,1);face(tail,b,a,tint,.89)
+   }
+   face(tail,point(-9,0,2.5),point(-9,0,-2.5),gold,1)
+   return
+  }
   const bands=[back,stripe,silver,silver,stripe,back]
   let prior
   for(const [x,r] of [[-6,.38],[-2.5,1.55],[1.8,2.13],[4.8,1.42],[6,.18]]){

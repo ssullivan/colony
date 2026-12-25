@@ -233,7 +233,7 @@ const Hunt=(()=>{
    m.eye={expected,speed:rotate(h.speed||[0,0,0],yaw)}
   }else m.eye=null
  }
- return {names,modes,burst,patience,enable,hatch,sight,plan,finish,interrupt,values,aimFeatures,blank,
+ return {displayLog:recent,names,modes,burst,patience,enable,hatch,sight,plan,finish,interrupt,values,aimFeatures,blank,
   events:p=>recent.get(p)||[]}
 })()
 if(typeof module!=='undefined')module.exports=Hunt
