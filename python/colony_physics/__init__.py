@@ -1,4 +1,4 @@
-"""Batched Colony v71 locomotion. Position units and time are pond units and ticks."""
+"""Batched Colony v72 locomotion. Position units and time are pond units and ticks."""
 from .motion import State, initial, integrate, pressure, step
 
 __all__ = ["State", "initial", "integrate", "pressure", "step"]

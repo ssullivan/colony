@@ -1,4 +1,4 @@
-# Colony · The Gentle Grazer
+# Colony · Before First Contact
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Before First Contact · v72
+
+[Try two copies of a swimmer](https://ssullivan.github.io/colony/#practice). Can it learn its own strength before it ever touches a reef? Give it up to 40 strokes in open water, then erase or swap its memory. Compare the water pressure it predicted with what it felt.
+
+Fish with their own swimming memory gathered **383 of 384 meals** in a 72-tick lane, compared with 331 after erasure. Across 12 free-swimming worlds they collected 228 reef meals versus 203 when only swimming memory was cleared. That difference and the survival effect were uncertain. **Learn while swimming** is optional in Combined food-web seas. [Methods and controls](PRACTICE.md) · [PyTorch](python/README.md)
 
 ## The Gentle Grazer · v71
 

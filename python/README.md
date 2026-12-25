@@ -104,3 +104,20 @@ With relief enabled, the second result from `step(..., return_impact=True)` uses
 The `grazing` module implements the batched motor calibration and two environment helpers for a single-patch lane. Start with `memory = grazing.initial(s.x)`. During close approach, `grazing.command(memory)` gives the head-on drive. After the stroke update with `grazing.update(memory, applied_thrust, raw[..., 0], snout_pain_change, eligible=mask)`. The mask should allow learning only on awake grazing approaches with a fresh contact, previous snout signal below 0.08 and local learning enabled. Keep the effort trace moving on other strokes. Keep the learned gain between swims and clear it for new offspring.
 
 Run `python python/check_grazing.py` to replay 32 approaches. The test takes post-controller motor commands from the JS lane and independently computes motion, touch, first-impact pain, food collection, scattering and calibration. The isolated helper assumes clean initial skin and a single reef face. The full food web, eligibility decisions, visual search and competing swimmers remain the environment’s responsibility.
+
+## v72 · Learning before first contact
+
+Use one row per fish. Start each newborn with fresh memory. The example assumes an unobstructed, awake swimmer in an empty lane. In a live world, also exclude grazing, rest, sleep, carrying and touch above 0.08 from the clear mask. Pass the signed thrust after motor limits and the filtered forward sensation after the stroke. The fit has no access to motor traits.
+
+```python
+from colony_physics import practice
+
+memory = practice.initial(fish.x)
+for t in range(40):
+    fish = step(fish, motors)
+    clear = (fish.side.abs() < .4) & (fish.down.abs() < .4)
+    memory = practice.stroke(memory, motors[..., 1], fish.forward, clear)
+request = practice.command(memory)
+```
+
+The request applies near a reef. Use it to seed the v71 contact predictor with gain `0.255 / request` until its first valid contact lesson. Keep the effort trace running. At the first lesson switch to the updated contact gain and stop fitting the swimming response. Freeze the entire state for evaluation. Run `python python/check_practice.py` to compare 40 strokes for each of eight fish against the browser equations. The check uses the actual motor and pitch commands and integrates water motion independently.

@@ -10,12 +10,15 @@ function run(seed,mode){
  require('./optic').enable(w,'split')
  require('./ledges').enableBank(w)
  for(const p of w.basins)p.navigation.outcomes=p.navigation.trail=true
- G.enable(w,mode==='slow'?'slow':'learn')
+ G.enable(w,mode==='erase'?'learn':mode==='reset'?'practice':mode)
  const founders=E.check(w).filter(c=>!c.hunter)
  const r={seed,mode,bites:0,scattered:0,lessons:0,students:0,repeat:0,reused:0,attempts:0,alive:0,hits:0}
- const reused=new Set()
+ const reused=new Set(),foundersSet=new Set(founders)
+ if(mode==='practice')Object.assign(r,{calibrated:0,early:0,first:0})
  for(let tick=0;tick<600;tick++){
   for(const p of w.basins)for(const c of p.cells){
+   if(mode==='practice'&&foundersSet.has(c)&&!c.graze.approaches)c.graze.before=c.graze.cruise?.updates||0
+   if(mode==='reset')delete c.graze.cruise
    if(mode==='erase')c.graze.gain=G.prior
    if(c.graze.lessons&&c.graze.approaches&&c.graze.last.age<c.age-8){
     c.graze.earlier??=c.graze.approaches
@@ -32,6 +35,11 @@ function run(seed,mode){
  }
  const alive=new Set(E.check(w))
  for(const c of founders){
+  if(mode==='practice'){
+   r.calibrated+=+(c.graze.cruise?.updates>=12)
+   r.first+=+(c.graze.approaches>0)
+   r.early+=+(c.graze.approaches>0&&c.graze.before>=12)
+  }
   r.students+=+(c.graze.lessons>0)
   r.repeat+=+(c.graze.lessons>1)
   r.attempts+=c.graze.approaches
@@ -40,7 +48,8 @@ function run(seed,mode){
  }
  return r
 }
-if(process.argv[2]==='--one'){
+if(require.main!==module)module.exports={run,seeds}
+else if(process.argv[2]==='--one'){
  const i=+process.argv[3]
  console.log(JSON.stringify(run(seeds[Math.floor(i/3)],modes[i%3])))
 }else{
