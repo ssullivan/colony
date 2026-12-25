@@ -646,6 +646,13 @@ function step(p,observeStroke,observer){
   if(p.pursuit)pursuit.commit(p,c,action)
   if(p.nests)nesting.commit(p,c,action)
   if(p.tasting)tasting.contact(p,c,action)
+  if(p.shore95&&!c.hunter&&c.age<180){
+   p.shore95.fryTicks++
+   if(kelp.atShore(p,c)){
+    p.shore95.covered++
+    if(action.meal>=0)p.shore95.meals++
+   }
+  }
   if(action.meal>=0){
    const [f]=p.food.splice(action.meal,1)
    if(p.predation&&c.hunter){
@@ -836,6 +843,7 @@ function step(p,observeStroke,observer){
   if(p.reef86&&hunter.canopy86)p.reef86.kills++
   if(p.race)p.race.kills[hunter.arms.style]++
   if(!prey.silver){
+   if(p.shore95&&prey.age<180&&kelp.atShore(p,prey))p.shore95.caught++
    if(p.nursery)(p.nursery.deaths??={energy:0,age:0,hunted:0}).hunted++
    if(p.nests)nesting.leave(p,prey)
    p.cells.splice(i,1)

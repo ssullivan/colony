@@ -77,6 +77,7 @@ function configureColumn(mode,fresh=false){
      if($('sites66').value==='learn')for(const b of strait.basins)b.navigation.outcomes=true
      Nursery.seed(strait,$('life38').value)
      if(!associationLab)AssociationMemory.enable(strait)
+     if(!associationLab&&!voiceLab&&$('land70').checked&&$('shores95').checked)Kelp.shores(strait)
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
      if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water',$('feel70').checked)
@@ -90,7 +91,7 @@ function configureColumn(mode,fresh=false){
       {materials:$('stone59').checked&&['pulse','map','glance'].includes(rule),adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
      if(starterAvailable()&&$('starter93').checked)
       for(const b of strait.basins)b.nursery.planktonUntil=320
-     const diet=$('webRule54').value
+     const diet=associationLab||voiceLab?'draw':$('webRule54').value
      const shoal=['shoal',...Shoal.modes].includes(diet)?diet:false
      if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
       flexible:diet==='cycle',larger:diet==='larger'})
@@ -591,7 +592,7 @@ function options38(){
  if($('fieldOption79').disabled&&$('travel75').value.startsWith('field'))$('travel75').value='off'
  $('skinOption81').disabled=$('skinFixed81').disabled=$('impactOption80').disabled=$('fieldOption79').disabled||!$('feel70').checked||$('eyes67').value==='off'
  if($('impactOption80').disabled&&['impact','skin','skinFixed'].includes($('travel75').value))$('travel75').value='off'
- $('forkOption76').hidden=!$('land70').checked
+ $('shoreOption95').hidden=$('forkOption76').hidden=!$('land70').checked
  $('filmConfig71').hidden=$('webRule54').value==='draw'||!$('land70').checked||!$('feel70').checked||$('physics64').value==='off'
  $('filmHelp71').hidden=!$('filmConfig71').hidden
  $('feelOption70').hidden=$('physics64').value==='off'
@@ -606,7 +607,7 @@ function options38(){
  $('starterOption93').hidden=!starterAvailable()
  $('dietInfo93').textContent=diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':
   diet==='pods'?'Copepods graze on algae. Choose a Silvers setting to include forage fish too.':
-  ['shoal',...Shoal.modes].includes(diet)?'Includes algae, copepods and silvers. The founding school count excludes these smaller animals.':''
+  ['shoal',...Shoal.modes].includes(diet)?'Each basin starts with six silvers and 16 copepods when food permits. These are additional to the founding school.':''
  $('dietInfo93').hidden=!$('dietInfo93').textContent
  $('terms93').hidden=$('life38').value!=='coast'
  $('terms53').hidden=$('life38').value!=='long'
@@ -635,6 +636,7 @@ $('reset').onclick=()=>{
  $('size65').value=strait?.basins.length===3?'3':'5'
  $('graze71').value=p.film?.mode??'off'
  $('spurs76').checked=!!strait?.basins.some(b=>b.ledges?.relief?.forks)
+ $('shores95').checked=!!p.shore95||!p.web
  $('land70').checked=p.pain?!!p.ledges?.relief:true
  $('feel70').checked=p.pain?!!p.hydro?.touch:true
  $('trail70').checked=p.pain?!!p.navigation?.trail:true
@@ -650,7 +652,7 @@ $('reset').onclick=()=>{
  $('shift58').checked=p.nests?.policy?.shiftStart!=null
  $('founder58').value=p.nests?.policy?.mixed?'mixed':p.nests?.policy?.founder?'school':'fresh'
  $('starter93').checked=!!p.nursery?.planktonUntil
- $('webRule54').value=!p.web?'draw':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
+ $('webRule54').value=!p.web?'learn':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
  $('sense46').value=p.lateral?.mode??'off'

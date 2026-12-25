@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Family Brain</title>
+<title>Colony · The Nursery Shores</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=65">
+<link rel="stylesheet" href="column.css?v=95">
 <link rel="stylesheet" href="language.css?v=93">
 <div id="pilot" hidden>
 <div class="mast">
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>94 &nbsp; / &nbsp; The family brain</small><h1>Can fish guard<br><em>their young?</em></h1><a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
+<div id="question"><small>95 &nbsp; / &nbsp; The Nursery Shores</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -41,6 +41,7 @@
 </div>
 <div class="glass" id="magnify"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="home" aria-label="Reset camera">↺</button></div>
 </div>
+<div id="bank95" class="glass" hidden><span id="bankLabel95"></span><button id="next95">Next bed →</button><button id="leave95">Back ×</button></div>
 <div id="tip">Select a swimmer &nbsp; · &nbsp; Drag to orbit &nbsp; · &nbsp; Tap water to feed</div>
 <button id="guideOcean" aria-label="Field guide" title="Field guide">?</button>
 </div>
@@ -388,7 +389,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 94</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 95</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -1304,6 +1305,11 @@
 </div>
 <div id="life53" hidden>
 <section id="family94" hidden>
+<h3>The nursery shores</h3>
+<p id="web95"></p><p id="cover95"></p>
+<p>Vegetation shortens sight lines and slows movement. Hunters can enter and strike. The counts include grazers under 180 ticks old, including founders. Time in cover counts every stroke in dense shore plants. A meal counts when swallowed.</p>
+<button id="new95">Set up the new 3D ecosystem →</button>
+<p>Review the settings first. Starting a sea replaces your saved one.</p>
 <h3>Family behaviour in your sea</h3>
 <p id="actions94"></p><p id="learning94"></p>
 <p>Newborn grazers and their parents imprint on one another at birth. Following a parent, swimming toward kelp and charging a hunter compete with the usual stroke. Inspect a swimmer to see its scores. A charge costs energy and only interrupts a hunter on close contact.</p>
@@ -2270,7 +2276,7 @@
 <details id="field29"><summary>Sample the live water</summary>
 <p>Pick a point on the map or use the arrow keys. The cross marks your sample. The ring marks the swimmer’s horizontal position. Colors show a blend of three bloom compounds and a blue background odor.</p>
 <div id="slice29"><canvas id="map29" width="640" height="480" tabindex="0" aria-label="Odor map. Arrow keys move the water sampler."></canvas>
-<div><label>Sample depth <output id="meters29"></output><input id="z29" type="range" min="1" max="179" step="1"></label><div id="readings29"></div><button id="here29">At swimmer</button> <button id="overlay29">Show in pond</button></div></div>
+<div><label>Sample depth <output id="meters29"></output><input id="z29" type="range" min="1" max="179" step="1"></label><div id="readings29"></div><button id="here29">At swimmer</button> <button id="overlay29">Show in Experiment</button></div></div>
 <p id="nose29"></p><div id="meals29"></div></details>
 <details><summary>How the comparison works</summary>
 <p>The copies use learned digestion timing and inherit this swimmer’s sensory tuning and digestive traits. They start with empty taste memories. Each eats two pairs per bloom in the sunlit basin. After training, separate copies settle in the previous bloom’s water at the destination in Shaded Sound. They receive no further meals.</p>
@@ -2729,7 +2735,7 @@
 <h2>Field guide</h2>
 <div class="row"><label for="reefDetail">Aquarium detail</label>
 <select id="reefDetail"><option value="auto">Automatic</option><option value="light">Light</option><option value="full">Full</option></select></div>
-<p>Automatic uses Light on phones and small touch screens. Light reduces the resolution, kelp detail and glow effects. Close-ups stay sharp. Every swimmer still uses its full brain. At high speeds the pond runs as fast as your device allows.</p>
+<p>Automatic uses Light on phones and small touch screens. Light reduces the resolution, kelp detail and glow effects. Close-ups stay sharp. Every swimmer still uses its full brain. The 3D aquarium leaves chemical trails invisible. Use Experiment → Signal overlay to see them. At high speeds the pond runs as fast as your device allows.</p>
 <details id="timing32"><summary>How fast is this device?</summary>
 <p>Measure the next 120 frames that advance the pond. Close the guide, let the pond run, then reopen this section. For a fair comparison keep the same speed and view.</p>
 <button id="measure32">Start measuring</button>
@@ -2842,6 +2848,7 @@
 <p class="fine">Experimental · More compute per fish. Extended lives starts with 36 founders. <a href="gyms.html#memory">Watch four attention heads ↗</a></p>
 <label class="startOption">Sea size <select id="size65"><option value="5" selected>Five connected basins</option><option value="3">Three · Original</option></select></label>
 <label class="startOption"><input type="checkbox" id="land70" checked> Distinct reefs, shadows and currents</label>
+<label class="startOption" id="shoreOption95"><input type="checkbox" id="shores95" checked> Nursery shores · Plant shallow banks and root clearings</label>
 <label class="startOption" id="forkOption76"><input type="checkbox" id="spurs76"> Split reefs · Blind channels</label>
 <label class="startOption" id="feelOption70"><input type="checkbox" id="feel70" checked> Surface touch and body contact</label>
 <label class="startOption" id="trailOption70"><input type="checkbox" id="trail70" checked> Learn routes in neural weights</label>
@@ -2873,7 +2880,7 @@
 <label class="startOption" id="shiftOption58" hidden><input id="shift58" type="checkbox"> Change rim behavior every 360 ticks</label>
 <label class="startOption" id="stoneOption59" hidden><input id="stone59" type="checkbox"> Mix shells and heavier pebbles</label>
 <label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
-<label class="startOption">Food supply <select id="webRule54"><option value="draw" selected>Original draw · No forage animals</option><option value="learn">Silvers + copepods · Six cells</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
+<label class="startOption">Food supply <select id="webRule54"><option value="learn" selected>Silvers + copepods · Six cells</option><option value="draw">Original draw · No forage animals</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
 <p id="dietInfo93"></p>
 <label class="startOption" id="starterOption93" hidden><input type="checkbox" id="starter93"> Trial · Let young hunters eat plankton until age 320</label>
 <label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="recall">Remember the patch</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
@@ -2898,7 +2905,7 @@
 <script src="cortex.js?v=23"></script>
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
-<script src="kelp.js?v=70"></script>
+<script src="kelp.js?v=95"></script>
 <script src="place-cells.js?v=83"></script>
 <script src="places.js?v=83"></script>
 <script src="regions.js?v=70"></script>
@@ -3006,8 +3013,8 @@
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
 <script src="event-brain.js?v=92"></script>
-<script src="family.js?v=94"></script>
-<script src="pond.js?v=94"></script>
+<script src="family.js?v=95"></script>
+<script src="pond.js?v=95"></script>
 <script src="passage.js?v=91"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -3017,7 +3024,7 @@
 <script src="plume-trial.js?v=31"></script>
 <script src="relearning-trial.js?v=84"></script>
 <script src="relearning-ui.js?v=84"></script>
-<script src="plume-ui.js?v=84"></script>
+<script src="plume-ui.js?v=95"></script>
 <script src="digestion-ui.js?v=84"></script>
 <script src="undertow-ui.js?v=31"></script>
 <script src="neural.js?v=21"></script>
@@ -3034,8 +3041,8 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
-<script src="aquarium.js?v=93"></script>
-<script src="deck.js?v=67"></script>
+<script src="aquarium.js?v=95"></script>
+<script src="deck.js?v=95"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
@@ -3072,7 +3079,7 @@
 <script src="safety-trial.js?v=52"></script>
 <script src="safety-ui.js?v=70"></script>
 <script src="longevity.js?v=53"></script>
-<script src="longevity-ui.js?v=94"></script>
+<script src="longevity-ui.js?v=95"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=65"></script>
 <script src="return-data.js?v=66"></script>
@@ -3115,6 +3122,6 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
-<script src="language-ui.js?v=94"></script>
-<script src="app.js?v=94"></script>
+<script src="language-ui.js?v=95"></script>
+<script src="app.js?v=95"></script>
 </html>

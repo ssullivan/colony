@@ -4,9 +4,9 @@
 // The CPU uses the same basis for hit tests and back-projection as the GPU.
 function cameraPose(w,h,yaw,pitch,zoom,focus){
  const u=Math.cos(yaw),v=Math.sin(yaw),s=Math.sin(pitch),c=Math.cos(pitch)
- const width=W*Math.abs(u)+720*Math.abs(v)
- const height=540*c+(720*Math.abs(u)+W*Math.abs(v))*s
- const sx=w*.9/width*zoom,sy=h*.745/height*zoom
+ // One isotropic scale per viewport. Refitting the bounding box every
+ // time the camera turns made rigid reefs stretch with the yaw angle.
+ const sx=Math.min(h*.745/540,.92*Math.sqrt(w*h/(W*860)))*zoom,sy=sx
  const origin=focus?[focus.x,focus.y,focus.z*3]:[W/2,360,270]
  const right=[u,v,0],down=[-v*s,u*s,c],near=[-v*c,u*c,-s]
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -27,22 +27,23 @@ function fronds(pool,visit){
  if(!pool.forest)return
  const phase=pool.t*.029
  for(const bed of pool.forest.beds){
-  const h=180-Kelp.crown(bed)
+  const base=Kelp.bottom(bed),h=base-Kelp.crown(bed)
   // Sample at two heights per stand. Lower fronds can be sheltered
   // even when the canopy reaches into fast water above the rock.
-  const sample=t=>Hydro.water(pool,{x:bed.x,y:bed.y,z:180-t*h})
+  const sample=t=>Hydro.water(pool,{x:bed.x,y:bed.y,z:base-t*h})
   const lower=pool.hydro?sample(.5):null,upper=pool.hydro?sample(1):null
   for(let j=0;j<11;j++){
    const a=j*2.4+bed.x,r=bed.radius*.79*Math.sqrt(j/11)
    const x=bed.x+r*Math.cos(a),y=bed.y+r*Math.sin(a)
-   const height=h*(1-.43*j/11)
-   const current=!lower&&pool.anticipation?Habitat.water(pool,{x,y},180-height):{x:0,y:0}
+   const root=Kelp.bottom(bed,x-bed.x,y-bed.y)
+   const height=(root-base+h)*(1-.43*j/11)
+   const current=!lower&&pool.anticipation?Habitat.water(pool,{x,y},root-height):{x:0,y:0}
    const curve=t=>{
     const sway=7*Math.sin(phase+x*.012+t*3)+4*Math.sin(phase*.61+y*.02+t*6)
-    const fan=bed.kind===1?24:9
-    const q=Math.max(0,2*t*height/h-1)
+    const fan=bed.bank?5:bed.kind===1?24:9
+    const q=Math.max(0,2*t*height/(root-base+h)-1)
     const bend=axis=>lower?25*Math.tanh(1.4*(lower[axis]+q*(upper[axis]-lower[axis]))):42*current[axis]
-    return [x+t*(sway+fan*Math.cos(a)+t*bend('x')),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)+t*bend('y')),540-t*height*3]
+    return [x+t*(sway+fan*Math.cos(a)+t*bend('x')),y+t*(fan*Math.sin(a)+5*Math.cos(phase+t*5)+t*bend('y')),(root-t*height)*3]
    }
    visit(bed,curve,a,j)
   }
@@ -66,34 +67,7 @@ function reefBlades(pool,o,near,visit){
  }
 }
 
-// Older water columns store three chemical fields. Language adds three.
-function aquariumScents(pool,emit){
- if(pool.overlay==='off')return
- if(pool.plumes&&pool.overlay==='bloom'){
-  for(let i=0;i<Sea.N;i++){
-   const o=Sea.cells[i]
-   if(o.solid)continue
-   const values=pool.plumes.field.map(v=>v[i])
-   const t=pool.t*.012,s=i*2.39996
-   // Stagger samples within their own voxels so front and back layers
-   // do not stack into a bright lattice in the side view.
-   emit(o.x+27*Math.sin(s+t*.44),o.y+27*Math.sin(s*1.8+t*.25),
-    o.z+14*Math.cos(s*.61+t*.18),Plumes.tint(values),.115+.36*Math.max(...values),176)
-  }
-  return
- }
- const colors=[[.1,.69,1],[1,.22,.56],[1,.55,.11],[1,.59,.53],[.6,.87,1],[.96,.87,.47]]
- for(let k=0;k<pool.field.length/column.N;k++){
-  if(pool.overlay!=null&&pool.overlay!=='all'&&+pool.overlay!==k)continue
-  for(let i=0;i<column.N;i++){
-   const f=pool.field[i+k*column.N]
-   if(f<.018)continue
-   const site=column.sites[i],jitter=i*5249%83-41
-   emit(site.x+jitter*.27,site.y,site.z+jitter*.197,colors[k],f)
-  }
- }
-}
-
+// Chemical fields are visible only in the experiment view.
 // Neutral specks trace the local 3D field. Keep this decorative state out
 // of saves and random streams. Re-seed after gaps in viewing a basin.
 const driftClouds=new WeakMap()
@@ -122,13 +96,6 @@ function waterSpecks(pool,light,draw){
  cloud.t=pool.t
 }
 
-// Stagger haze samples across depth, keeping their positions stable in motion.
-function hazeSample(i){
- return ((i+(i>>4)+2*(i>>8))&3)===0
-}
-
-// Rising suspended specks trace the two nutrient springs. Deterministic
-// phase offsets keep them attached to the water when the camera turns.
 function springMist(pool,light,emit){
  if(!pool.basin?.springs)return
  for(const s of pool.basin.springs){
@@ -143,7 +110,7 @@ function springMist(pool,light,emit){
 }
 
 // Garden fans attach at the lower lip. Depth is tripled in scene space.
-function gardenFans(pool,branch,glow){
+function gardenFans(pool,branch){
  if(!pool.orchard)return
  for(const b of pool.orchard.beds){
   const root=[b.x-29*b.side,b.y,3*(b.z+18)]
@@ -155,7 +122,6 @@ function gardenFans(pool,branch,glow){
    branch(fork,elbow,2)
    branch(elbow,tip,1.4)
   }
-  if(b.scent>.01)glow(b)
  }
 }
 
@@ -754,11 +720,8 @@ function makeAquarium(canvas){
   const a=c.a,co=Math.cos(a),si=Math.sin(a)
   const cr=Math.cos(c.roll||0),sr=Math.sin(c.roll||0)
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
-  const size=Shadows.scale(c,hunter)
-  const scale=Math.max(.87,Math.sqrt(pose.sx*pose.sy))
-  // Keep small animals in proportion on narrow displays, while the water
-  // column fits the viewport. Only local vertex offsets are corrected.
-  const kx=scale/pose.sx-1,ky=scale/pose.sy-1
+  // Enlarge distant fish uniformly, including the axis toward the camera.
+  const size=Shadows.scale(c,hunter)*Math.max(1,.87/pose.sx)
   const R=pose.right,B=pose.down
   function pt(f,l,h){
    l+=bend(f)*(1-.85*recoil)
@@ -773,8 +736,7 @@ function makeAquarium(canvas){
    }
    const k=f*cp-h*sp
    const x=k*co-l*si,y=k*si+l*co,z=h*cp+f*sp
-   const a=kx*(x*R[0]+y*R[1]),b=ky*(x*B[0]+y*B[1]+z*B[2])
-   return [c.x+size*(x+a*R[0]+b*B[0]),c.y+size*(y+a*R[1]+b*B[1]),c.z*3+size*(z+b*B[2])]
+   return [c.x+size*x,c.y+size*y,c.z*3+size*z]
   }
   if(c.nest?.load!=null){
    const size=p.nests.objects[c.nest.load].size??1
@@ -1054,26 +1016,25 @@ function makeAquarium(canvas){
     })
    }
    fronds(pool,(bed,curve,angle,j)=>{
-    const color=Kelp.colors[bed.kind]
+    const color=bed.bank?[.38,.85,.46]:Kelp.colors[bed.kind]
     let root=curve(0)
     const steps=light?6:10
     for(let k=1;k<=steps;k++){
      const t=k/steps,tip=curve(t),a=angle+k*2.52+time*.15
      const shade=.23+.53*t
      stalk(moving,root,tip,1.75-t,mul(color,shade*.74))
-     const breadth=bed.kind===1?6:bed.kind===0?3:2
-     const span=(bed.kind===1?15:9)*(1-.45*t)
+     const breadth=bed.bank?2:bed.kind===1?6:bed.kind===0?3:2
+     const span=(bed.bank?6:bed.kind===1?15:9)*(1-.45*t)
      const end=[tip[0]+span*Math.cos(a),tip[1]+span*Math.sin(a),tip[2]-5]
      const ridge=[tip[0]-breadth*Math.sin(a),tip[1]+breadth*Math.cos(a),tip[2]+5]
      tri(moving,root,ridge,end,color,shade)
      tri(moving,root,tip,end,color,shade*.63)
-     if(bed.kind===2&&t>.6)vertex(pts,end,mul(color,1.18),3.8)
+     if(!bed.bank&&bed.kind===2&&t>.6)vertex(pts,end,mul(color,1.18),3.8)
      root=tip
     }
     if(j<3)vertex(glows,root,mul(color,.15),49)
    })
-   gardenFans(pool,(a,b,w)=>stalk(moving,a,b,w,[.88,.39,.24]),
-    b=>vertex(glows,[b.x,b.y,b.z*3],[.67*b.scent,.35*b.scent,.08*b.scent],84))
+   gardenFans(pool,(a,b,w)=>stalk(moving,a,b,w,[.88,.39,.24]))
    rosettes(pool,(a,b,color)=>stalk(moving,a,b,1.1,mul(color,.49)),
     (o,color,r)=>vertex(pts,o,mul(color,.58+.42*r),2.2+1.5*r))
    thicketArms(pool,light,(a,b,w)=>stalk(moving,a,b,w,[.13,.43,.43]))
@@ -1085,7 +1046,7 @@ function makeAquarium(canvas){
     vertex(pts,point,tint,r)
     if(r>4)vertex(glows,point,mul(tint,.39),31)
    })
-   grains(pool,light,(o,col,r,gain)=>vertex(glows,[o.x,o.y,o.z*3],mul(col,gain),r))
+   if(!light)grains(pool,light,(o,col,r,gain)=>vertex(glows,[o.x,o.y,o.z*3],mul(col,gain),r))
    // Recently moved deposits and hollows appear just above the sand.
    if(pool.silt)for(let i=0;i<Silt.n;i++){
     const amount=pool.silt.sand[i]-1
@@ -1106,23 +1067,7 @@ function makeAquarium(canvas){
     if(x < -margin||y < -margin||x>canvas.width/ratio+margin||y>canvas.height/ratio+margin)continue
     fish(c,pool,false,pose)
    }
-   if(pool.sea)for(let i=0;i<Sea.N;i++){
-    const a=pool.sea.algae[i],w=pool.sea.debris[i]
-    if(a+w<.035)continue
-    const {x,y,z}=Sea.cells[i],q=i*2.39996
-    const xyz=[x+21*Math.sin(q+time*.26),y+21*Math.cos(q*.7+time*.23),z*3+32*Math.sin(q*.3)]
-    // These broad additive halos overlap across many depth slices.
-    // Use a stable staggered quarter sample on phones. Keep all the
-    // sharp particles and every signal. Never subsample the simulation.
-    if(!light||hazeSample(i)){
-     const gain=light?4:1
-     vertex(glows,xyz,[gain*(.034*a+.027*w),gain*(.082*a+.019*w),gain*(.019*a+.008*w)],128)
-    }
-    if(a>.12){
-     const rgb=pool.plumes?mul(Plumes.tint(pool.plumes.field.map(v=>v[i])),a*1.6):[a*.7,a,a*.42]
-     vertex(glows,[xyz[0]+12,xyz[1],xyz[2]+6*Math.sin(time+q)],rgb,4.2)
-    }
-   }
+   // Keep individual food particles, no full-volume glow pass.
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish){
     Forage.silver(c,pool.t,(a,b,d,tint,s)=>tri(moving,a,b,d,tint,s))
     vertex(glows,[c.x,c.y,c.z*3],[.12,.26,.32],24)
@@ -1135,8 +1080,8 @@ function makeAquarium(canvas){
      const pos=pose.project(f)
      if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
      Forage.visit(f.kind,pose.sx>2.35,Forage.phase(pool,f),...xyz,(a,b,c,tint,s)=>tri(moving,a,b,c,tint,s),f.pod)
-    }else vertex(pts,xyz,col,f.bud!=null?6.5:4.3)
-    vertex(glows,xyz,mul(col,.48),f.bud!=null?29:22)
+    }else vertex(pts,xyz,col,f.bud!=null?5:f.pod?3.3:2.6)
+    if(pose.sx>1.35)vertex(glows,xyz,mul(col,.24),f.bud!=null?18:11)
    }
    for(const [x,y] of column.vents){
     vertex(glows,[x,y,492],[1,.32,.09],112)
@@ -1145,7 +1090,6 @@ function makeAquarium(canvas){
      vertex(glows,[x+10*Math.sin(q*.15+j),y+j,527-q],[.85,.26,.095],12)
     }
    }
-   aquariumScents(pool,(x,y,z,color,f,size=95)=>vertex(glows,[x,y,z*3],mul(color,f*.15),size))
    draw(skin,-1);draw(moving,0)
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
    draw(pts,1);batch(tips,flora.length,1)
@@ -1195,15 +1139,6 @@ function simpleAquarium(canvas){
     g.lineWidth=r*pose.sx*1.85;g.lineCap='round';g.strokeStyle='#102d39'
     g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()
    }
-   if(pool.sea)for(let i=0;i<Sea.N;i++){
-    const a=pool.sea.algae[i]
-    if(a<.05||(pose.light&&!hazeSample(i)))continue
-    const {x,y}=pose.project(Sea.cells[i])
-    const r=65*Math.max(.7,pose.sx)
-    const haze=g.createRadialGradient(x,y,0,x,y,r)
-    haze.addColorStop(0,'rgba(163,221,89,'+a*(pose.light?.34:.085)+')');haze.addColorStop(1,'rgba(163,221,89,0)')
-    g.fillStyle=haze;g.fillRect(x-r,y-r,2*r,2*r)
-   }
    if(pool.ledges)for(const wall of [...pool.ledges.walls,pool.ledges.relief].filter(Boolean)){
     const point=([x,y,z])=>pose.project({x,y,z:z/3})
     const faces=(wall.forms?reliefMesh(wall):reefMesh(wall)).map(([a,b,c,color,l])=>[point(a),point(b),point(c),color,l])
@@ -1227,7 +1162,7 @@ function simpleAquarium(canvas){
    }
    fronds(pool,(bed,curve,angle)=>{
     const project=([x,y,z])=>pose.project({x,y,z:z/3})
-    const color=['#90c151','#d89b49','#57cec1'][bed.kind]
+    const color=bed.bank?'#7ac887':['#90c151','#d89b49','#57cec1'][bed.kind]
     g.save();g.lineWidth=1.6;g.strokeStyle=color;g.globalAlpha=.5
     let root=project(curve(0))
     const steps=pose.light?6:10
@@ -1235,7 +1170,7 @@ function simpleAquarium(canvas){
      const t=k/steps,point=curve(t),tip=project(point),side=Math.cos(angle+k*2.52)
      g.beginPath();g.moveTo(root.x,root.y);g.lineTo(tip.x,tip.y)
      g.lineTo(tip.x+side*pose.sx*(bed.kind===1?15:9),tip.y-4);g.stroke()
-     if(t>.6&&bed.kind===2)dot({x:point[0],y:point[1],z:point[2]/3},2,color)
+     if(!bed.bank&&t>.6&&bed.kind===2)dot({x:point[0],y:point[1],z:point[2]/3},2,color)
      root=tip
     }
     g.restore()
@@ -1244,7 +1179,7 @@ function simpleAquarium(canvas){
     const project=([x,y,z])=>pose.project({x,y,z:z/3}),u=project(a),v=project(b)
     g.save();g.strokeStyle='#d27455';g.lineWidth=width
     g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.stroke();g.restore()
-   },b=>dot(b,27,'rgba(255,178,76,'+.22*b.scent+')'))
+   })
    const groundPoint=([x,y,z])=>({x,y,z:z/3})
    rosettes(pool,(a,b,color)=>{
     const u=pose.project(groundPoint(a)),v=pose.project(groundPoint(b))
@@ -1266,20 +1201,12 @@ function simpleAquarium(canvas){
      g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.lineTo(w.x,w.y);g.fill()
     })
    springMist(pool,pose.light,(o,gain,r)=>dot(o,r/2,'rgba(255,202,94,'+gain+')'))
-   grains(pool,pose.light,(o,col,r,gain)=>{
+   if(!pose.light)grains(pool,pose.light,(o,col,r,gain)=>{
     const pt=pose.project(o),radius=r*.5*Math.max(.7,pose.sx)
     const tint=col.map(v=>Math.round(v*255)).join(',')
     const haze=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,radius)
     haze.addColorStop(0,'rgba('+tint+','+gain+')');haze.addColorStop(1,'rgba('+tint+',0)')
     g.fillStyle=haze;g.fillRect(pt.x-radius,pt.y-radius,2*radius,2*radius)
-   })
-   aquariumScents(pool,(x,y,z,color,f,size=64)=>{
-    const pt=pose.project({x,y,z}),r=size*.5*Math.max(.7,pose.sx)
-    const haze=g.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,r)
-    const rgb=color.map(v=>Math.round(v*255)).join(',')
-    haze.addColorStop(0,'rgba('+rgb+','+Math.min(.4,f*.16)+')')
-    haze.addColorStop(1,'rgba('+rgb+',0)')
-    g.fillStyle=haze;g.fillRect(pt.x-r,pt.y-r,2*r,2*r)
    })
    if(pool.nests){
     if(!pool.nests.free)for(const b of pool.nests.sites){
@@ -1309,7 +1236,7 @@ function simpleAquarium(canvas){
     const pos=pose.project(f)
     if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)
      Forage.paint(g,f.kind,pos.x,pos.y,pose.sx,Forage.phase(pool,f),false,f.pod)
-   }else dot(f,f.bud!=null?3.6:2.4,f.pod?'#6be8ff':f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+   }else dot(f,f.bud!=null?2.4:f.pod?1.7:1.35,f.pod?'#6be8ff':f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue

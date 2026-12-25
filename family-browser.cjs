@@ -9,7 +9,7 @@ async function check(browser){
  await page.goto(base)
  await page.click('#question .lifeLink')
  await page.waitForSelector('#family94')
- assert(await page.evaluate(()=>!p.web&&p.nursery.mode==='coast'&&populationSize()===36))
+ assert(await page.evaluate(()=>p.web?.shoal?.mode==="learn"&&p.shore95&&p.nursery.mode==='coast'&&populationSize()===36))
  await page.click('#start93')
  await page.selectOption('#webRule54','learn')
  assert(await page.isVisible('#starterOption93'))

@@ -16,7 +16,7 @@ const sum=(fish,key)=>fish.reduce((n,c)=>n+c[key],0)
 function gut(c){
  return c.gut.packets.reduce((n,q)=>n+q.value*(1-q.steps/D.absorption),0)
 }
-function run(seed,ticks=1500,marks=true,rate=1,starter=false,web=false,care=true){
+function run(seed,ticks=1500,marks=true,rate=1,starter=false,web=false,care=true,shores=false){
  assert(Number.isInteger(ticks)&&ticks>0&&[1,.5].includes(rate))
  const w=setup(seed,'coast',marks),school=()=>w.basins.flatMap(p=>p.cells)
  const active=new Map(),fish=[],restore=[]
@@ -29,6 +29,7 @@ function run(seed,ticks=1500,marks=true,rate=1,starter=false,web=false,care=true
   for(const p of w.basins)p.cost=rate
  }
  if(!care)for(const p of w.basins)p.care=false
+ if(shores)require('./kelp').shores(w)
  if(web)require('./food-web').enable(w,{shoal:'learn'})
  if(starter)for(const p of w.basins)p.nursery.planktonUntil=320
  let worst=0
@@ -145,11 +146,12 @@ function run(seed,ticks=1500,marks=true,rate=1,starter=false,web=false,care=true
  const family={}
  for(const k of ['follow','cover','charge','contact','updates'])
   family[k]=w.basins.reduce((sum,p)=>sum+(p.familyStats?.[k]??0),0)
- return {seed,ticks,marks,rate,starter,worst,chain,care,family,fish}
+ const banks=shores?w.basins.map(p=>p.shore95):undefined
+ return {seed,ticks,marks,rate,starter,worst,chain,care,family,banks,fish}
 }
 module.exports={seeds,categories,fields,empty,add,run}
 if(require.main===module){
  const [seed='delta',duration='1500',arm='family']=process.argv.slice(2)
- assert(['base','off','half','starter','bridge','wild','family'].includes(arm))
- console.log(JSON.stringify(run(seed,+duration,arm!=='off',arm==='half'?.5:1,arm==='starter'||arm==='bridge',['bridge','wild','family'].includes(arm),arm!=='wild')))
+ assert(['base','off','half','starter','bridge','wild','family','shores'].includes(arm))
+ console.log(JSON.stringify(run(seed,+duration,arm!=='off',arm==='half'?.5:1,arm==='starter'||arm==='bridge',['bridge','wild','family','shores'].includes(arm),arm!=='wild',arm==='shores')))
 }

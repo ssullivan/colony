@@ -178,3 +178,13 @@ body:not([data-view=experiment]){overflow:hidden;background:#03141e}
  #basins25.wide{max-width:92vw}
  #basins25.wide button,#basins25.wide #tide25{font-size:clamp(10px,2.85vw,12px);padding:7px 1.7vw;white-space:nowrap}
 }
+
+/* Nursery camera */
+#bank95{position:absolute;left:50%;transform:translateX(-50%);bottom:122px;white-space:nowrap;font:13px Arial,sans-serif;color:#e2ffed;padding-left:15px;gap:7px}
+#bank95 button{color:#fff;border:0;font-size:13px;padding:10px 12px}
+#bank95 button:hover{background:#fff2}
+#question #visit95{background:#cdf3cf;color:#0b312c}
+#question #visit95:hover{background:#fff}
+#question #visit95:not([hidden]) + a{background:#062631c4;color:#ecfffa}
+@media(max-width:700px){#bank95{bottom:166px}#question #visit95,#question #visit95 + a{font-size:13px;padding:12px}}
+@media(max-height:540px){#bank95{bottom:74px}}

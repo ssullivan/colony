@@ -151,7 +151,7 @@ const PlumeView=(()=>{
   for(const c of p.cells.slice().sort((a,b)=>b.palate.odor.input.length-a.palate.odor.input.length||Number(a.hunter)-Number(b.hunter)))
    el.add(new Option('#'+c.id+' · '+(p.predation&&c.hunter?'Hunter':'Grazer')+' · '+c.palate.odor.input.length+' scent neurons',c.id))
   if(selected&&p.cells.includes(selected))el.value=selected.id
-  $('overlay29').textContent=p.overlay==='bloom'?'Hide in pond':'Show in pond'
+  $('overlay29').textContent=p.overlay==='bloom'?'Hide in Experiment':'Show in Experiment'
   select()
  }
  function study(){
@@ -184,7 +184,7 @@ const PlumeView=(()=>{
   $('here29').onclick=resetPoint
   $('overlay29').onclick=()=>{
    p.overlay=p.overlay==='bloom'?'all':'bloom'
-   $('languageLab').close();sync();render();save()
+   $('languageLab').close();deck.navigate('experiment');sync();render();save()
   }
   $('map29').onclick=e=>{
    const r=$('map29').getBoundingClientRect()

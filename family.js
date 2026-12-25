@@ -58,7 +58,8 @@ const Family=(()=>{
    if(f&&danger)nearby=Math.max(nearby,f*clip(1-Math.hypot(q.x-danger.x,q.y-danger.y,q.z-danger.z)/80))
   }
   for(const b of p.forest.beds){
-   const q=view(p,c,{x:b.x,y:b.y,z:Math.max(c.z,K.crown(b)+12)},a.range)
+   const z=Math.max(c.z,K.crown(b)+12)
+   const q=view(p,c,{x:b.x,y:b.y,z:b.bank?Math.min(z,K.bottom(b)-9):z},a.range)
    if(q&&(!cover||q.dist<cover.dist))cover=q
   }
   const youth=clip(1-c.age/180),risk=danger?clip(1-danger.dist/90):0

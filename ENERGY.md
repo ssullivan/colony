@@ -30,7 +30,7 @@ Each row starts the same 180 founding grazers and 36 founding hunters across six
 
 The first six trials used the old protection to age 320. The seventh retained it only for grazers. Only the last two compare the family controller with the same capture rules. Halving fees changed the cost of the deep network and temporal architecture in the experiment. It left the actual computation, clock, replay and learning charges alone. Live seas keep their normal fees.
 
-Original draw remains the default. To try the full web choose **Food supply → Silvers + copepods · Six cells** when starting a new Combined sea. Starting over replaces your save. Each sea adds 30 silvers and 80 copepods. Young hunters in this web eat plankton until 180. The optional 320-tick diet changes when hunters switch prey. It grants no immunity.
+Original draw was the default in v94. Nursery Shores uses the full web by default. To try the full web choose **Food supply → Silvers + copepods · Six cells** when starting a new Combined sea. Starting over replaces your save. Each sea adds 30 silvers and 80 copepods. Young hunters in this web eat plankton until 180. The optional 320-tick diet changes when hunters switch prey. It grants no immunity.
 
 Across the six family runs silvers ate 438 copepods, grazers ate 109 and young hunters ate six. The six seas ended with 183 silvers and 2,350 copepods. All four silver captures occurred in one sea. The amount of available food alone says little about the opportunities a hunter can exploit.
 

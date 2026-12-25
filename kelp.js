@@ -17,16 +17,53 @@ const Kelp=(()=>{
    radius:54+7*(i%3),mass:.77+.12*Math.sin(i*3+1)}))}
   return p
  }
- const crown=b=>180-(180-b.top)*(.55+.45*b.mass)
- function density(p,o){
-  if(!p.forest||o.z<30)return 0
-  let cover=0
-  for(const b of p.forest.beds){
-   const dx=wrap(b.x-o.x,lakeWidth),dy=wrap(b.y-o.y,720)
-   const r=1-(dx*dx+dy*dy)/(b.radius*b.radius)
-   if(r>0)cover=Math.max(cover,r*b.mass*Math.min(1,(o.z-crown(b)+8)/22))
+ // Transplant living stands, retaining their biomass and bud reserves.
+ // A bank stores its ellipsoid so rendering and concealment end at the
+ // same bottom. In the hanging-root basin the shoots grow up from sand.
+ function shores(w){
+  for(const p of w.basins){
+   const terrain=p.ledges?.relief
+   if(!terrain||!p.forest||p.shore95||p.t)continue
+   const root=p.basin.i===1
+   const banks=root?[[121,200,180,80,80,0],[299,512,180,80,80,0]]:
+    terrain.forms.filter(([x,y,z,a,b,h])=>z===180&&h>=110&&h<=151&&a>=30&&b>=30)
+   const sites=[],beds=p.forest.beds
+   const order=beds.map((b,i)=>i).sort((i,j)=>beds[j].mass-beds[i].mass)
+   for(const [x,y,z,a,b,h] of banks){
+    if(sites.length>=4)break
+    const i=order[sites.length],bed=beds[i]
+    if(!bed||reef.ledges.resolve(p.ledges,{x,y,z:24},7))continue
+    const radius=Math.min(bed.radius,.96*Math.min(a,b))
+    Object.assign(bed,{x,y,top:8,radius,bank:{a,b,h}})
+    sites.push(i)
+   }
+   if(sites.length)p.shore95={sites,fryTicks:0,covered:0,meals:0,caught:0}
   }
+  return w
+ }
+ function bottom(b,x=0,y=0){
+  const r=b.bank
+  return r?180-r.h*Math.sqrt(Math.max(0,1-(x/r.a)**2-(y/r.b)**2)):180
+ }
+ function crown(b){
+  const base=b.bank?180-b.bank.h:180
+  return base-(base-b.top)*(.55+.45*b.mass)
+ }
+ function shade(b,o){
+  const dx=wrap(b.x-o.x,lakeWidth),dy=wrap(b.y-o.y,720)
+  const r=1-(dx*dx+dy*dy)/(b.radius*b.radius)
+  if(r<=0||o.z>bottom(b,dx,dy))return 0
+  return r*b.mass*Math.max(0,Math.min(1,(o.z-crown(b)+8)/22))
+ }
+ function density(p,o){
+  if(!p.forest||o.z<30&&!p.shore95)return 0
+  let cover=0
+  for(const b of p.forest.beds)if(o.z>=30||b.bank)cover=Math.max(cover,shade(b,o))
   return cover
+ }
+ // Observation only. Counters never feed back into steering or capture.
+ function atShore(p,c){
+  return p.shore95.sites.some(i=>shade(p.forest.beds[i],c)>=.12)
  }
  // Each attached bud costs part of the bed's nutrient uptake. Old buds
  // fall back into the local detritus pool on the next exchange.
@@ -70,7 +107,7 @@ const Kelp=(()=>{
    const top=crown(b)
    const web=p.web&&(typeof module==='undefined'?FoodWeb:require('./food-web'))
    let gain=0,loss=0,n=0
-   for(let z=15;z<180;z+=30){
+   for(let z=15;z<bottom(b);z+=30){
     if(z<top-12)continue
     const i=sea.index({x:b.x,y:b.y,z})
     if(sea.cells[i].z<z)continue
@@ -108,6 +145,6 @@ const Kelp=(()=>{
   }
   return view.sort((a,b)=>a.front*a.front+a.side*a.side-b.front*b.front-b.side*b.side)
  }
- return {kinds,colors,enable,garden,crown,density,cycle,glimpse}
+ return {kinds,colors,enable,garden,shores,atShore,bottom,crown,density,cycle,glimpse}
 })()
 if(typeof module!=='undefined')module.exports=Kelp

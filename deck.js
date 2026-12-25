@@ -3,7 +3,7 @@
 function setupDeck(){
  const main=document.querySelector('main'),viewport=$('viewport'),canvas=$('ocean')
  let mode='experiment',camera='side',yaw=0,pitch=0,zoom=1,pose,renderer,drag,shift=false
- let portrait=false,dragFrame
+ let portrait=false,dragFrame,bank=null,rulerHeight
  const detail=$('reefDetail')
  const mobile=matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 700px), (pointer: coarse) and (max-width: 1024px)')
  try{
@@ -31,6 +31,10 @@ function setupDeck(){
   activate($('modes').children,'mode',mode)
   activate($('cameras').children,'view',camera)
   PassageView.sync()
+  if(bank&&(bank.pool!==p||mode!=='observe'))setCamera('side')
+  $('visit95').hidden=!p.shore95
+  $('bank95').hidden=!bank
+  if(bank)$('bankLabel95').textContent='Bed '+(bank.index+1)+' / '+p.shore95.sites.length
   $('portrait24').setAttribute('aria-pressed',portrait)
   $('portrait24').textContent=portrait?'Show habitat':'Close-up'
   $('portraitInfo24').hidden=!portrait
@@ -63,10 +67,13 @@ function setupDeck(){
   sync();window.scrollTo(0,0)
  }
  function setCamera(type){
+  bank=null;rulerHeight=null
   camera=type
   pitch=type==='orbit' ? .47:type==='top'?Math.PI/2:0
   yaw=type==='orbit'?-.58:p.ledges&&type==='side'&&!portrait ? .58:0
-  zoom=1
+  // Above is also the whole-basin overview on narrow screens.
+  const w=viewport.clientWidth,h=viewport.clientHeight
+  zoom=type==='top'&&w&&h?Math.min(w*.93/W,h*.74/720)/cameraPose(w,h,0,0,1).sx:1
  }
  // Keep a moving subject in profile as it turns. A constant, square
  // projection avoids apparent size changes when heading changes.
@@ -111,7 +118,14 @@ function setupDeck(){
   if(!renderer)renderer=makeAquarium(canvas)
   canvas.dataset.renderer=renderer.backend
   pose=portrait&&selected?portraitPose(width,height,selected):
-   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:null)
+   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:bank?.point)
+  if(!$('depthRuler').hidden&&rulerHeight!==height+'-'+width){
+   rulerHeight=height+'-'+width
+   for(const [i,label] of [...$('depthRuler').children].entries()){
+    const y=pose.project({x:W/2,y:360,z:column.levels[i]}).y
+    if(label.style.top!==y+'px')label.style.top=y+'px'
+   }
+  }
   pose.light=light
   renderer.paint(p,pose,ratio,selected)
   PassageView.draw(p,pose,w,h,ratio,portrait)
@@ -310,7 +324,7 @@ function setupDeck(){
   $('modes').children[1].disabled=!p.cells.length
   PassageView.status()
   $('liveDay').textContent='Day '+Math.floor(p.t/100)
-  $('population').textContent=p.cells.length+' alive'
+  $('population').textContent=p.cells.length+(p.web?.shoal?' + '+p.web.shoal.fish.length+' silvers':' alive')
   $('tip').textContent=!p.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':'Select a swimmer  ·  Drag to orbit  ·  Tap water to feed'
   const hunters=p.predation?p.cells.filter(c=>c.hunter).length:0
   $('huntToggle').setAttribute('aria-pressed',!!p.predation)
@@ -342,7 +356,7 @@ function setupDeck(){
   if(p.cells.length)g.lineTo(930,mean(c=>c.z)*1.2)
   g.stroke()
  }
- $('depthRuler').innerHTML=column.names.map((name,i)=>'<div style="top:'+(12.05+column.levels[i]/180*74.5)+'%"><b>'+column.levels[i]+' m</b><span>'+name+'</span></div>').join('')
+ $('depthRuler').innerHTML=column.names.map((name,i)=>'<div><b>'+column.levels[i]+' m</b><span>'+name+'</span></div>').join('')
  for(const button of $('modes').children)button.onclick=()=>navigate(button.dataset.mode)
  for(const button of $('cameras').children)button.onclick=()=>{setCamera(button.dataset.view);sync();draw()}
  for(const button of document.querySelectorAll('[data-speed]'))button.onclick=()=>{
@@ -366,6 +380,19 @@ function setupDeck(){
   $('obsControl').dispatchEvent(new Event('input'))
   $('openObservatory').click()
  }
+ function watchBed(index){
+  if(!p.shore95)return
+  const sites=p.shore95.sites
+  const b=p.forest.beds[sites[index]]
+  setCamera('orbit')
+  bank={pool:p,index,point:{x:b.x,y:b.y,z:(Kelp.crown(b)+Kelp.bottom(b))*.5}}
+  pitch=.82
+  zoom=3.2
+  sync();draw()
+ }
+ $('visit95').onclick=()=>watchBed(0)
+ $('next95').onclick=()=>watchBed((bank.index+1)%p.shore95.sites.length)
+ $('leave95').onclick=()=>{setCamera('side');sync();draw()}
  function magnify(factor){zoom=Math.max(.7,Math.min(3.2,zoom*factor));sync();draw()}
  $('less').onclick=()=>magnify(.8)
  $('more').onclick=()=>magnify(1.25)

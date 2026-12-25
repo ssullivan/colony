@@ -1,8 +1,8 @@
-# Colony · The Family Brain
+# Colony · The Nursery Shores
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 36 founders spread across five connected basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 36 founders compete for food across five connected basins alongside silvers and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic picks Light for narrow windows and small touch screens. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
 
@@ -19,11 +19,19 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
 
+## The Nursery Shores · v95
+
+[Open the aquarium](https://ssullivan.github.io/colony/) and choose **Visit nursery** to orbit a planted bank. Try **Next bed** or change basins. The 3D view leaves chemical signals invisible. Fish still use them. Choose **Experiment → Signal overlay** to see the fields.
+
+New Combined seas start with the full food web and planted shores. Existing saves keep their ecosystem. To start fresh, open [Families](https://ssullivan.github.io/colony/#lifespan) and choose **Set up the new 3D ecosystem**. Starting over replaces the saved sea.
+
+[How the nursery works and six paired trials](NURSERY-SHORES.md) · [Next steps for realism and neural reflexes](AQUARIUM-AND-REFLEXES.md)
+
 ## The Family Brain · v94
 
 [Watch families](https://ssullivan.github.io/colony/#lifespan) and inspect a grazer’s steering scores. Newborn grazers and their parents imprint on one another. Three neural outputs compete with ordinary swimming. They can follow a parent, seek kelp or charge a hunter. A charge takes energy and must connect. The initial weights are hand-set. Offspring inherit mutations and learn privately.
 
-**Silvers and grazers can be caught from birth, including in reloaded seas.** Existing fish get no retroactive family imprint. Original draw remains the default. For a school of 30 silvers and 80 copepods alongside the 36 founders, choose **Food supply → Silvers + copepods · Six cells** when starting a new sea. Starting replaces the saved sea.
+**Silvers and grazers can be caught from birth, including in reloaded seas.** Existing fish get no retroactive family imprint. Original draw was the default in v94. For a school of 30 silvers and 80 copepods alongside the 36 founders, choose **Food supply → Silvers + copepods · Six cells** when starting a new sea. Starting replaces the saved sea.
 
 In six paired seas, the family brain interrupted one hunt. We measured 73 grazer offspring reaching 180 ticks with it and 70 without. More trials are needed to establish a survival effect. Hunters still lost energy much faster than they absorbed it.
 
