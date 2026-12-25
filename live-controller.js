@@ -63,7 +63,7 @@ function liveController(){
   credit=frames=ticks=0
   try{
    if(!worker){
-    worker=new Worker('live-worker.js?v=99&width='+W)
+    worker=new Worker('live-worker.js?v=100&width='+W)
     worker.onerror=failure;worker.onmessageerror=failure;worker.onmessage=receive
    }
    p.paused=paused;p.speed=speed

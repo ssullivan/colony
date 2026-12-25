@@ -1,10 +1,59 @@
-# Colony · The Boundless Ocean
+# Colony · The Flexible Hunter
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 36 founders compete for food across five connected basins alongside silvers and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Flexible Hunter · v100
+
+[Visit a new ocean](https://ssullivan.github.io/colony/?ocean=1&seed=hundred) and choose **Diet → Hunter**. Follow its prey counts, learned preferences and eight transformer weights. Old saves keep their original rules. New Combined seas with learning silvers use the two-pass brain by default. In the five-basin lab, **Hunter diet** in the new sea form also offers one pass, zero passes, smaller shrimp populations, no shrimp or the v99 diet.
+
+**Why the hunters struggled.** In v99 a copepod eight units ahead was edible in all five regions at age 179 and in none at age 180. Hunters had to switch to fish, even when the only meal in sight was a crustacean. Some early plankton meals were harmful. In v100, hunters can pursue copepods, mysids, silvers and grazers at any age. A successful crustacean catch supplies a limited portion of its tissue, with the same delayed gut feedback as fish. An unsuccessful attack still costs effort. No age grants immunity.
+
+**Where the food comes from.** Up to 32 orange mysids per region replace loose food at its existing energy value. Mysids feed on debris, respire, reproduce up to a local cap of 72, visit kelp edges and swim between depth bands. Cyan copepods graze on algae. Silvers compete with hunters for copepods. Each region has a fixed food capacity. Discovering different regions can still expose different resources.
+
+**What the brain does.** The [looped transformer](loop-brain.js) takes one body token and one to four visible food tokens. No visible targets means no pass. Each pass reuses two attention heads, an eight-channel feed-forward network and residual connections. Body inputs include hunger, breathing, pressure, distress and two recurrent traces. Target inputs include relative direction, apparent closeness, taste estimates and, for hunters, prey class. The model sees no hidden energy or future positions. Its scores change visual attention before steering and can change which prey a hunter tracks. It costs 0.0002 energy units per token per pass. The GRU, SSM and existing avoidance and hunting systems still participate.
+
+Each fish inherits 392 mutable transformer parameters. The eight extra readout weights start at zero and learn from delayed digestive sensations using short-lived traces of the food at the mouth. Hunters also learn four prey preferences. No learned weights pass to offspring or neighbors. In the inspector, green bars are positive weights, orange negative. A changed prey ranking means the transformer displaced the original first choice on that same view. It does not establish a different catch.
+
+**Adult appearance.** Hunters and grazers develop [overlapping traits](life-history.js) in the 120 ticks before maturity. Males tend to have more golden fins. Females tend to have fuller abdomens and female hunters tend to look larger. These differences are visual. Sex does not directly set speed, appetite, collision size or attack strength. Nearby peers sense shape and contrast. A display neuron controls fin flashes that cost energy and can expose a grazer. An observer counts potential encounters without sending sex labels to the brain. Silvers remain unchanged. Either sex can brood alone because isolated hunters may never meet another adult.
+
+### Six matched practice oceans
+
+Six founding hunters and 30 founding grazers per seed. All counts below sum over six seeds. The first two survival columns track the original hunters. The last two columns count all living swimmers of each role at tick 1,500, including descendants and role switches.
+
+| Configuration | Founders at 900 | Founders at 1,500 | All hunters | All grazers |
+| --- | ---: | ---: | ---: | ---: |
+| v99 | 5 | 0 | 0 | 169 |
+| Lifelong choice | 18 | 7 | 9 | 150 |
+| Plus up to 12 mysids per region | 23 | 14 | 19 | 154 |
+| Up to 32 mysids, no transformer | 29 | 22 | 38 | 135 |
+| Same, one pass | 29 | 22 | 37 | 142 |
+| Same, two passes | 30 | 24 | 37 | 137 |
+
+**The strongest result is access to crustaceans.** All six two-pass oceans retained founding hunters. Across all generations, those hunters caught 190 mysids, 83 copepods and only 10 fish. Founders changed their first-ranked prey on 47 of 9,085 views with prey and received 251 transformer readout updates. Many views contain just one target. A ranking change is only possible with two or more.
+
+The larger mysid population was an exploratory follow-up on the same seeds. The first change from v99 also introduces tissue digestion for hunted crustaceans, new steering and adult displays. The final three rows isolate the effect of adding transformer passes including their energy charges. With six independent oceans, these results cannot establish that extra passes improve survival. Grazer numbers also fell. The runs stop well short of a full extended lifespan. Check longer-term coexistence on fresh seeds before concluding that the food web is stable.
+
+[Per-seed results and totals](century-results.json) · [Simulation](century-study.cjs) · [Aggregation](century-report.cjs)
+
+The opening organic budget and initial hunter reserves match within each seed. Every active region passed its energy audit every tick with error below 0.00001. In the data, `alive` counts surviving founding hunters and `young` counts other living hunters. `absorbed` sums net energy released from the founders’ stomachs, before metabolic expenditure. `fish`, `pods` and `mysids` count catches by all hunters across active and resting waters. Transformer counters cover founding hunters only. Counters for unavailable systems are zero.
+
+Run `node century-check.cjs` for focused tests. Serve the folder on port 8699 and run `node century-browser.cjs` with Playwright and Chromium for the viewer. To reproduce all 36 headless runs in Bash, use a fresh output directory.
+
+```bash
+out=$(mktemp -d)
+for mode in legacy choice mysids swarm once loop
+do
+  for seed in delta brine-{1..5}
+  do
+    node century-study.cjs "$mode" "$seed" > "$out/$mode-$seed.json"
+  done
+done
+node century-report.cjs "$out"
+```
 
 ## The Boundless Ocean · v99
 

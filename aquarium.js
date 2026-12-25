@@ -919,7 +919,9 @@ function makeAquarium(canvas,mobile=false){
   const cr=Math.cos(c.roll||0),sr=Math.sin(c.roll||0)
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
   // Enlarge distant fish uniformly, including the axis toward the camera.
-  const size=Shadows.scale(c,hunter)*Math.max(1,.87/pose.sx)
+  const look=c.look100??(c.morph100&&LifeHistory.appearance(p,c))
+  const size=Shadows.scale(c,hunter)*Math.max(1,.87/pose.sx)*(look?.scale??1)
+  const gold=[1,.78,.23],accent=look?color.map((x,i)=>x+(gold[i]-x)*look.tint):color
   const R=pose.right,B=pose.down,stretch=3/pose.depth
   function pt(f,l,h){
    l+=bend(f)*(1-.85*recoil)
@@ -1015,7 +1017,7 @@ function makeAquarium(canvas,mobile=false){
    for(let j=0;j<segments;j++){
     const ang=j*TAU/segments,v=Math.sin(ang),side=Math.cos(ang)
     // Stomach expansion is localized behind the pectoral fins.
-    const bellyLift=v>0?full*v*Math.max(0,1-((x+2)/6)**2):0
+    const bellyLift=v>0?(full+4*(look?.belly||0))*v*Math.max(0,1-((x+2)/6)**2):0
     const drop=v>0&&x>7?gape*v*(x-7)*.31:0
     const xyz=pt(x,side*width*r*(1+.06*bellyLift),v*girth*r+1.35*bellyLift+drop)
     const mix=Math.min(1,Math.max(0,(v-.12)*1.46))
@@ -1035,15 +1037,15 @@ function makeAquarium(canvas,mobile=false){
   function fin(base,outline,shade){
    for(let j=1;j<outline.length;j++){
     const edge=outline[j-1],next=outline[j]
-    tri(moving,base,edge,next,color,shade*(j%2?1:.86))
+    tri(moving,base,edge,next,accent,shade*(j%2?1:.86))
     if(detail){
-     ray(edge,next,.09,mul(belly,.89))
+     ray(edge,next,.09+(look?.tint||0)*.17,look?.tint>.28?gold:mul(belly,.89))
      if(j>1)ray(base,edge,.049,mul(belly,.95))
     }
    }
   }
   const finType=!hunter&&p.anemones?.fins?c.anemone.fin.tail:null
-  const tail=5.7+c.g[0]*3.4
+  const tail=(5.7+c.g[0]*3.4)*(1+.3*(look?.flash||0))
   const swing=power*.65*Math.sin(phase-2.1)
   for(const sign of [-1,1]){
    const ridge=pt(-13.3,0,sign*1.2),fork=pt(finType===0?-17:-19,swing,0)
@@ -1226,7 +1228,7 @@ function makeAquarium(canvas,mobile=false){
    corner(-1,-1);corner(1,1);corner(-1,1)
   }
   for(const c of pool.cells){
-   const height=180-c.z,size=Shadows.scale(c,pool.predation&&c.hunter)*Math.max(1,.87/pose.sx)
+   const height=180-c.z,size=Shadows.scale(c,pool.predation&&c.hunter)*Math.max(1,.87/pose.sx)*(c.look100?.scale??(c.morph100?LifeHistory.appearance(pool,c).scale:1))
    ellipse(c.x+.18*height,c.y+.09*height,20*size+.08*height,6*size+.08*height,c.a,.68/(1+height*.026))
   }
   gl.depthMask(false);draw(shadeMesh,-3);gl.depthMask(true)
@@ -1357,14 +1359,14 @@ function makeAquarium(canvas,mobile=false){
     vertex(glows,[c.x,c.y,c.z*3],[.12,.26,.32],24)
    }
    for(const f of pool.food){
-    const col=f.pod?[.38,.91,1]:f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
+    const col=f.pod?.mysid?[1,.54,.33]:f.pod?[.38,.91,1]:f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
     const xyz=[f.x,f.y,f.z*3]
     if(f.sifted!=null)vertex(glows,xyz,[.86,.46,.06],43)
-    if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
+    if(pool.relearning&&(f.pod||f.payload!=null)&&pose.sx>1.35){
      const pos=pose.project(f)
      if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
      Forage.visit(f.kind,pose.sx>2.35,Forage.phase(pool,f),...xyz,(a,b,c,tint,s)=>tri(moving,a,b,c,tint,s),f.pod)
-    }else vertex(pts,xyz,col,f.bud!=null?5:f.pod?3.3:2.6)
+    }else vertex(pts,xyz,col,f.bud!=null?5:f.pod?.mysid?5:f.pod?3.3:2.6)
     if(pose.sx>1.35)vertex(glows,xyz,mul(col,.24),f.bud!=null?18:11)
    }
    for(const [x,y] of column.vents){
@@ -1516,11 +1518,11 @@ function simpleAquarium(canvas){
     }
    }
    if(pool.web?.shoal)for(const c of pool.web.shoal.fish)Forage.drawSilver(g,c,pool.t,pose.project,pose.depth)
-   for(const f of pool.food)if(pool.relearning&&f.payload!=null&&pose.sx>1.35){
+   for(const f of pool.food)if(pool.relearning&&(f.pod||f.payload!=null)&&pose.sx>1.35){
     const pos=pose.project(f)
     if(pos.x>=-25&&pos.x<w+25&&pos.y>=-25&&pos.y<h+25)
      Forage.paint(g,f.kind,pos.x,pos.y,pose.sx,Forage.phase(pool,f),false,f.pod)
-   }else dot(f,f.bud!=null?2.4:f.pod?1.7:1.35,f.pod?'#6be8ff':f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
+   }else dot(f,f.bud!=null?2.4:f.pod?.mysid?2.4:f.pod?1.7:1.35,f.pod?.mysid?'#ff9863':f.pod?'#6be8ff':f.orchard!=null?'#ffdb76':f.bud!=null?'#52ffbf':['#d9ff8e','#ffbc5f','#ff9ed2'][f.kind])
   }
   for(const c of pool.cells){
    if(pose.portrait&&c!==selected)continue
@@ -1530,6 +1532,8 @@ function simpleAquarium(canvas){
    g.save();g.translate(x,y);g.rotate(Math.atan2(tip.y-y,tip.x-x))
    g.scale(Math.max(.7,pose.sx),Math.max(.7,pose.sx))
    g.fillStyle=color;g.shadowColor=color;g.shadowBlur=c===selected?24:8
+   const look=c.look100??(c.morph100&&LifeHistory.appearance(pool,c))
+   if(look)g.scale(look.scale,look.scale)
    if(pool.shadows){const size=Shadows.scale(c,hunter);g.scale(size,size)}
    if(hunter){
     if(!pool.shadows)g.scale(1.75,1.75)
@@ -1542,10 +1546,11 @@ function simpleAquarium(canvas){
      g.beginPath();g.moveTo(-6,0);g.lineTo(-6,-13);g.lineTo(5,0);g.fill()
     }
    }
-   g.beginPath();g.ellipse(0,0,10,6,0,0,TAU);g.fill()
+   g.beginPath();g.ellipse(0,0,10,6+3*(look?.belly||0),0,0,TAU);g.fill()
    const flap=c.imagine?.active?.arm===3?7*Math.sin(pool.t*1.12):Math.sin(c.stroke??pool.t*.3+c.id)*(1+4*(c.effort??.55))
    const recoil=bodyBend(c,pool)
    g.save()
+   if(look)g.scale(1,1+.3*look.flash)
    if(recoil){g.translate(-6,0);g.rotate((c.id%2?1:-1)*recoil*1.08);g.translate(6,0)}
    g.beginPath();g.moveTo(-6,0)
    const finType=!hunter&&pool.anemones?.fins?c.anemone.fin.tail:null
@@ -1556,6 +1561,7 @@ function simpleAquarium(canvas){
     g.lineTo(-20,-6+flap);g.lineTo(finType===0?-13:-16,flap);g.lineTo(-20,6+flap)
    }
    g.fill()
+   if(look){g.fillStyle='rgba(255,200,59,'+look.tint+')';g.fill()}
    g.restore()
    for(const side of [-1,1]){
     const reach=finReach(c,side)

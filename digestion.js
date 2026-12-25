@@ -150,6 +150,8 @@ const Digestion=(()=>{
   g.packets.push({value,remaining,age:0,steps:0})
   if(p.memory&&p.reinforce&&!p.frozen){
    remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
+   if(a.loopCode)c.palate.traces.at(-1).loopCode=a.loopCode
+   if(a.prey100!=null)c.palate.traces.at(-1).prey100=a.prey100
    if(a.sample!=null)c.palate.traces.at(-1).sample=a.sample
    if(a.odor!=null)c.palate.traces.at(-1).odor=a.odor
    if(p.context&&p.plumes&&plumes.paired(p)&&kind<3){
@@ -192,6 +194,7 @@ const Digestion=(()=>{
    if(++packet.steps===absorption)g.packets.splice(i,1)
   }
   c.e+=release;sys.absorbed+=release
+  if(c.hunter&&(p.life100||p.basin?.id!=null))c.intake100=(c.intake100||0)+release
   g.full=g.packets.length/capacity
   if(!arrivals.length)return
   sys.meals+=arrivals.length
@@ -206,7 +209,8 @@ const Digestion=(()=>{
   const rule=sys.mode==='trace'?p.relearning?.rule??sys.mode:sys.mode
   const places=p.navigation?.outcomes&&p.routes&&c.places?
    (typeof module==='undefined'?Places:require('./places')):null
-  const credit=feel(m,signal,rule,p.relearning,p.fly||places?(r,share)=>{
+  const credit=feel(m,signal,rule,p.relearning,p.fly||places||p.life100?(r,share)=>{
+   if(p.life100&&(c.diet100||c.loop100))(typeof module==='undefined'?LifeHistory:require('./life-history')).learn(c,r,share,signal)
    if(places)places.digest(c.places,r,share,signal)
    if(!p.fly)return
    if(p.personal)personalModel.digest(c,r,share,signal)

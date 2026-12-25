@@ -120,6 +120,8 @@ function configureColumn(mode,fresh=false){
     if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
     if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
     if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
+    if(fresh&&p.web?.shoal?.mode==='learn'&&!p.nursery?.planktonUntil)
+     for(const b of strait.basins)LifeHistory.enable(b,$('prey100').value)
     if(fresh&&p.hydro&&$('dynamic82').checked)Liquid.enable(strait)
     if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
    }
@@ -420,7 +422,10 @@ function inspect(c,action){
  showKnowledge(c,action)
  if(p.race&&p.predation&&hunter){
   $('role').textContent=(c.captures||0)+' captures · '+(c.originalHunter?'Original hunter line':'Switched line')
-  if(p.web?.nursery||p.nursery?.planktonUntil){
+  if(c.diet100){
+   const [pods,shrimp,silvers,grazers]=c.diet100.meals
+   $('role').textContent=(pods+shrimp)+' crustaceans · '+(silvers+grazers)+' fish · '+c.diet100.updates+' diet updates'
+  }else if(p.web?.nursery||p.nursery?.planktonUntil){
    const left=(p.nursery?.planktonUntil??changing.maturity)-c.age
    $('role').textContent=(c.planktonMeals??0)+' plankton meal'+(c.planktonMeals===1?'':'s')+' · '+
     (left>0?'Hunts fish in '+left+(left===1?' tick':' ticks'):(c.captures||0)+(c.captures===1?' capture':' captures'))
@@ -586,7 +591,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70','feel70'])$(id).addEventListener('change',options38)
 function starterAvailable(){
- return $('life38').value==='coast'&&['draw','fry','pods','shoal',...Shoal.modes].includes($('webRule54').value)
+ return ($('webRule54').value!=='learn'||$('prey100').value==='legacy')&&$('life38').value==='coast'&&['draw','fry','pods','shoal',...Shoal.modes].includes($('webRule54').value)
 }
 function options38(){
  $('fieldOption79').disabled=$('fieldLearn79').disabled=$('physics64').value!=='water'
@@ -604,9 +609,12 @@ function options38(){
  $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
  $('surgeOption57').hidden=['off','free'].includes($('nestRule56').value)
  const diet=$('webRule54').value
+ $('dietOption100').hidden=diet!=='learn'
  $('webNote54').hidden=diet==='draw'
  $('starterOption93').hidden=!starterAvailable()
- $('dietInfo93').textContent=diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':
+ $('dietInfo93').textContent=diet==='learn'&&$('prey100').value!=='legacy'?
+  'Hunters can pursue fish and copepods at any age. '+($('prey100').value!=='choice'?'Mysid shrimp feed on debris. ':'')+'Adult markings develop as the fish mature.':
+  diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':
   diet==='pods'?'Copepods graze on algae. Choose a Silvers setting to include forage fish too.':
   ['shoal',...Shoal.modes].includes(diet)?'Each basin starts with six silvers and 16 copepods when food permits. These are additional to the founding school.':''
  $('dietInfo93').hidden=!$('dietInfo93').textContent
@@ -625,6 +633,7 @@ $('eyes67').addEventListener('change',options38)
 $('physics64').addEventListener('change',options38)
 $('nestRule56').addEventListener('change',options38)
 $('webRule54').addEventListener('change',options38)
+$('prey100').onchange=options38
 $('reset').onclick=()=>{
  $('newseed').value=strait?.basins[0].seed??p.seed
  $('regime').value=p.regime||'intelligence'
@@ -653,6 +662,7 @@ $('reset').onclick=()=>{
  $('shift58').checked=p.nests?.policy?.shiftStart!=null
  $('founder58').value=p.nests?.policy?.mixed?'mixed':p.nests?.policy?.founder?'school':'fresh'
  $('starter93').checked=!!p.nursery?.planktonUntil
+ $('prey100').value=p.life100?.mode??(p.nursery?.planktonUntil?'legacy':'loop')
  $('webRule54').value=!p.web?'learn':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
  $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
@@ -817,6 +827,7 @@ async function startColony(){
  deck=setupDeck()
  live97=liveController()
  if(strait?.ocean)OceanView.start()
+ DietView.start()
  if(location.hash==='#portrait'&&p.column&&p.cells.length){
   document.querySelector('[data-mode="inspect"]').click()
   $('portrait24').click()

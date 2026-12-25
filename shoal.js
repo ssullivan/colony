@@ -113,7 +113,7 @@ const Shoal=(()=>{
  }
  function steer(p,c){
   const threat=p.predation&&nearest(p,c,p.cells,74,o=>o.hunter)
-  const meal=!c.rest&&nearest(p,c,p.food,90,o=>o.pod)
+  const meal=!c.rest&&nearest(p,c,p.food,90,o=>o.pod&&!o.pod.mysid)
   let x=0,y=0,z=0,count=0
   for(const n of p.web.shoal.fish){
    if(c===n)continue

@@ -1,0 +1,79 @@
+'use strict'
+
+const DietView=(()=>{
+ const sex=c=>c.morph100.female?'Female':'Male'
+ const stage=(region,c)=>LifeHistory.adult(region,c)===1?'adult':'growing'
+ function inspect(c){
+  const box=$('phenotype100')
+  if(!box)return
+  const m=c.morph100,b=c.loop100,d=c.diet100
+  box.hidden=!m
+  if(!m)return
+  let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
+  if(b){
+   text+='<p>Transformer · '+b.passes+' passes over '+b.looks+' views · '+b.lessons+' delayed updates'+
+    (d?' · '+b.changed+' prey rankings changed':'')+'</p>'
+   const label='Learned weights · '+b.w.map(x=>x.toFixed(3)).join(', ')
+   text+='<div class="weights100" role="img" aria-label="'+label+'" title="'+label+'">'+b.w.map(x=>
+    '<i><em style="width:'+percent(Math.abs(x))+';background:'+(x<0?'#c46845':'#138573')+'"></em></i>').join('')+'</div>'
+  }
+  if(d){
+   text+='<div><b>Prey</b><b>Meals</b><b>Weight</b>'
+   LifeHistory.preyNames.forEach((name,i)=>{
+    text+='<span>'+name+'</span><span>'+d.meals[i]+'</span><span>'+(d.w[i]>0?'+':'')+d.w[i].toFixed(2)+'</span>'
+   })
+   text+='</div><p>Higher weights draw attention. Gut feedback arrives after the catch.</p>'
+  }
+  if(box.innerHTML!==text)box.innerHTML=text
+ }
+ function start(){
+  const dialog=document.createElement('dialog')
+  dialog.id='menu100';dialog.setAttribute('aria-labelledby','title100')
+  dialog.innerHTML='<header><h2 id="title100">Hunter diet</h2><form method="dialog"><button>Close ×</button></form></header><div id="stock100"></div>'
+  document.body.append(dialog)
+  $('diet100').onclick=()=>{
+   const box=$('stock100')
+   if(!p.life100){
+    box.innerHTML='<p>This sea keeps its original diet. <a href="?ocean=1&seed=hundred">Visit a new v100 ocean →</a></p>'
+    dialog.showModal()
+    return
+   }
+   const regions=strait.basins,fish=regions.flatMap(pool=>pool.cells.map(c=>({pool,c})))
+   const hunters=fish.filter(({c})=>c.hunter)
+   const n=[0,0,0],eaten=[0,0,0]
+   for(const pool of regions){
+    for(const f of pool.food)if(f.pod)n[+!!f.pod.mysid]++
+    n[2]+=pool.web.shoal.fish.length
+    eaten[0]+=pool.web.pods.hunter
+    eaten[1]+=pool.web.mysids?.hunter||0
+    eaten[2]+=pool.web.shoal.eaten
+   }
+   const adults=fish.filter(({pool,c})=>LifeHistory.adult(pool,c)===1)
+   const females=adults.filter(({c})=>c.morph100.female).length
+   const depth=p.life100.depth
+   box.innerHTML='<p>'+regions.length+' active regions · '+hunters.length+' hunters · '+(fish.length-hunters.length)+' grazers</p>'+
+    '<div class="catch100">'+['Copepods','Mysids','Silvers'].map((label,i)=>
+     '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
+    '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
+    '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
+    (depth?'Each fish compares its body and up to four visible targets in '+(depth===1?'one pass.':'two passes through the same transformer.')+' Digestion trains its private weights.':'Transformer off.')+'</p>'+
+    '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
+   box.querySelectorAll('canvas').forEach((canvas,i)=>{
+    const g=canvas.getContext('2d')
+    if(i<2)Forage.paint(g,0,90,37,6,.4,true,{energy:45,heading:.2,mysid:i===1})
+    else Forage.drawSilver(g,{x:0,y:0,z:0,vz:0,a:.2,age:190,id:3},0,o=>({x:102+9*o.x,y:39+27*o.z,d:o.y}))
+   })
+   const picks=$('choices100')
+   const grazers=fish.filter(({c})=>!c.hunter)
+   const examples=[grazers[0],grazers.find(o=>o.c.morph100.female!==grazers[0].c.morph100.female)||grazers[1]]
+   for(const {pool,c} of hunters.concat(examples.filter(Boolean))){
+    const button=document.createElement('button')
+    button.textContent=(c.hunter?'Hunter':'Grazer')+' #'+c.id+' · '+sex(c)+' ↗'
+    button.onclick=()=>{dialog.close();focusBasin(regions.indexOf(pool),c);deck.navigate('inspect');save()}
+    picks.append(button)
+   }
+   dialog.showModal()
+  }
+ }
+ return {start,inspect}
+})()

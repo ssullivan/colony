@@ -5,6 +5,7 @@ const waterModel=typeof module==='undefined'?Liquid:require('./liquid')
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const eventCircuit=typeof module==='undefined'?EventBrain:require('./event-brain')
 const responses=typeof module==='undefined'?Communication:require('./communication')
+const lifeHistory=typeof module==='undefined'?(typeof LifeHistory==='undefined'?null:LifeHistory):require('./life-history')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
@@ -272,6 +273,7 @@ function setPredation(p,enabled){
  }
  if(p.hunt90)for(const c of p.cells)if(c.hunter){
   if(!c.hunt90)hunterLearning.hatch(c)
+  if(p.life100&&!c.diet100)lifeHistory.predator(c)
   if(!enabled)hunterLearning.interrupt(p,c,'interrupted')
  }
  if(!enabled&&p.race)for(const c of p.cells)delete c.alarm
@@ -289,11 +291,11 @@ function edible(c,victim){
 }
 // Body-relative receptors. A contact directly behind excites both side receptors
 // equally. The third food receptor distinguishes ahead from behind.
-function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys){
+function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targets,attention,memory,diet,race,forest,fan,sys,depth){
  let nearest=-1, best=range*range, x=0, y=0, z=0
- const local=objects.length,edge=sys?.fringe
+ const local=objects.length,edge=sys?.fringe,mixed=forest?.life100&&c.diet100
  if(edge&&(c.x<range||c.x>W-range||c.y<range||c.y>H-range)){
-  objects=left===3?objects.concat(edge.fish):forest?objects.concat(edge.fish,edge.prey):objects.concat(edge.food)
+  objects=left===3?objects.concat(edge.fish):forest?objects.concat(edge.fish,edge.prey,mixed?edge.food.filter(f=>f.pod):[]):objects.concat(edge.food)
  }
  const contact=c.z==null?100:16**2
  for(let k=0;k<objects.length;k++){
@@ -301,8 +303,11 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
   if(obj===c)continue
   const dx=sys?.ocean?obj.x-c.x:wrap(obj.x-c.x,W), dy=sys?.ocean?obj.y-c.y:wrap(obj.y-c.y,H), dz=c.z==null?0:obj.z-c.z, d=dx*dx+dy*dy+dz*dz
   const limit=attention?(targets.length===4?targets[3].d:range*range):best
-  if(d>=limit||(filter&&!filter(c,obj))||(race&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz,sys)))continue
-  if(forest&&d>=contact&&d>range*range*(1-.55*kelp.density(forest,obj))**2)continue
+  if(d>=limit||(filter&&!filter(c,obj))||(race&&!obj.pod&&!arms.visible(c,obj,d,range))||(terrain&&world.blocked(c,dx,dy,dx*dx+dy*dy,dz,sys)))continue
+  if(forest&&d>=contact){
+   const flash=obj.morph100?.flash||0
+   if(d>range*range*(1-.55*kelp.density(forest,obj)+.12*flash)**2)continue
+  }
   let taste=diet?.digestion?digestion.estimate(diet,c,obj.mineral?3:obj.kind):diet?.regions?regions.estimate(diet,c,obj.kind):diet?changing.taste(c,obj,diet.t):0
   if(fan&&diet?.digestion&&!obj.mineral&&obj.bud==null)taste=fanout.taste(diet,c,fan,obj.kind,taste)
   if(fan&&diet?.tasting&&diet.context&&tasting.ordinary(obj)){
@@ -317,6 +322,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
    let j=targets.length
    while(j>0&&targets[j-1].d>d)j--
    const target={x:dx,y:dy,z:dz,d,taste}
+   if(mixed)target.prey100=lifeHistory.kind(obj)
    if(diet?.pleasure?.mode==='full'&&diet.memory&&tasting.ordinary(obj))
     target.want=pleasureCentre.want(c.pleasure,c.body.hunger,obj.kind)
    targets.splice(j,0,target)
@@ -332,6 +338,14 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
    t.strength=1-t.dist/range
    t.side=(t.y*cos-t.x*sin)/Math.max(t.dist,.001)
    t.front=(t.x*cos+t.y*sin)/Math.max(t.dist,.001)
+  }
+  if(mixed)lifeHistory.rank(forest,c,targets)
+  if(attention&&left===0&&c.loop100){
+   const first=targets[0]
+   lifeHistory.loop.compare(c,targets,depth,memory)
+   if(mixed)targets.sort((a,b)=>b.priority-a.priority)
+   if(first!==targets[0])targets[0].reordered100=true
+   if(best<contact&&nearest<local)targets.find(t=>t.d===best).mouth100=true
   }
   if(attention)cognition.attend(targets,signals,memory)
   if(contacts)for(const t of targets)contacts.push({...t,food:left===0})
@@ -371,7 +385,8 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const hunting=p.predation&&c.hunter
  // The starter-diet trial uses the same plankton filter and gut as the
  // food web without changing food production.
- const fry=hunting&&c.age<(p.nursery?.planktonUntil??(p.web?.nursery?changing.maturity:0))
+ const mixed=hunting&&p.life100&&c.diet100
+ const fry=hunting&&!mixed&&c.age<(p.nursery?.planktonUntil??(p.web?.nursery?changing.maturity:0))
  const race=p.predation&&p.race
  const range=p.column?column.sight(p,c,32+128*c.g[1],race&&hunting?38:0):changing.range(p,c)
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
@@ -383,12 +398,17 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const full=c.gut&&c.gut.packets.length>=digestion.capacity
  if(hunting&&!fry){
   const prey=p.web?.shoal?p.cells.concat(p.web.shoal.fish):p.cells
-  const filter=p.nests?(h,v)=>edible(h,v)&&!nesting.cover(p,v):edible
-  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,filter,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges)
-  if(index>=0&&!c.digest&&!full)victim=prey[index]
+  if(mixed)for(const f of p.food)if(f.pod)prey.push(f)
+  const filter=mixed?(h,v)=>v.pod||edible(h,v)&&!(p.nests&&nesting.cover(p,v)):
+   p.nests?(h,v)=>edible(h,v)&&!nesting.cover(p,v):edible
+  const index=observe(c,prey,range,inputs,0,2,contacts,p.field,filter,targets,p.attention,memory,null,race,p.forest?p:null,null,p.ledges,p.life100?.depth)
+  if(index>=0&&!c.digest&&!full){
+   if(mixed&&prey[index].pod)meal=p.food.indexOf(prey[index])
+   else victim=prey[index]
+  }
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,fry?plankton:null,targets,p.attention,memory,
-   p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges)
+   p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges,p.life100?.depth)
   if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
    if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
@@ -436,6 +456,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  if(p.digestion)digestion.project(c,nerves)
  if(p.plumes&&p.plumes.mode!=='quiet')plumes.project(c,nerves)
  const shear=p.anticipation?undertow.project(p,c,nerves):null
+ const scene100=p.life100&&lifeHistory.scene(p,c,range,nerves)
  const deep=c.deep?cortex.forward(c.deep,inputs,memory?c.gated:null,c.lesion,nerves):null
  // A residual pathway retains ancestral movement and signal policies.
  if(deep)for(let i=0;i<raw.length;i++)raw[i]=.4*raw[i]+.6*deep.outputs[i]
@@ -443,6 +464,11 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  // Negative outputs mean silence. Secretion costs energy.
  const emit=p.signals?[Math.max(0,a),Math.max(0,b),Math.max(0,d)]:[0,0,0]
  const action={deep,inputs,hidden,turn,thrust:(1+drive)/2,meal,emit,victim,targets}
+ if(c.loop100){
+  action.reordered100=!!targets[0]?.reordered100
+  action.loopCode=targets.find(t=>t.mouth100)?.loopCode
+ }
+ if(scene100)action.scene100=scene100
  if(hunting&&p.hunt90){
   action.ready90=!fry&&!full&&!c.digest
   if(prey90)action.sight90=hunterLearning.sight(prey90)
@@ -652,6 +678,7 @@ function step(p,observeStroke,observer){
   if(c.digest)c.digest--
   if(action.withdraw)c.pain.withdrawals++
   if(p.pursuit)pursuit.commit(p,c,action)
+  if(p.life100)lifeHistory.commit(p,c,action)
   if(p.nests)nesting.commit(p,c,action)
   if(p.tasting)tasting.contact(p,c,action)
   if(p.shore95&&!c.hunter&&c.age<180){
@@ -669,9 +696,16 @@ function step(p,observeStroke,observer){
      c.planktonMeals=(c.planktonMeals??0)+1
     }else if(p.web)p.web.incidental++
    }
-   let gain=f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
+   const preyMeal=f.pod&&p.life100&&p.predation&&c.hunter
+   let gain=preyMeal?Math.min(f.pod.mysid?47:34,.76*f.pod.energy):
+    f.bud!=null?26:f.mineral?32:changing.eat(p,c,f)
    if(f.pod){
-    p.web.pods[p.predation&&c.hunter?'hunter':'grazer']++
+    const stock=f.pod.mysid?p.web.mysids:p.web.pods
+    stock[p.predation&&c.hunter?'hunter':'grazer']++
+    if(preyMeal){
+     action.catch90='landed'
+     action.prey100=lifeHistory.kind(f);c.diet100.meals[action.prey100]++
+    }
     gain=Math.min(gain,f.pod.energy)
    }
    if(f.bed86!=null)livingReef.harvest(p,f)
@@ -686,7 +720,7 @@ function step(p,observeStroke,observer){
    }
    if(f.mineral&&p.assay)p.assay.intake+=gain
    if(p.digestion){
-    digestion.swallow(p,c,action,f.mineral?3:f.kind,gain)
+    digestion.swallow(p,c,action,preyMeal?4:f.mineral?3:f.kind,gain)
     if(p.web)c.gut.packets.at(-1).organic=foodWeb.price(f)
    }
    else{
@@ -824,6 +858,7 @@ function step(p,observeStroke,observer){
     if(!c.hunter)p.race.recruits++
    }
   }
+  if(p.life100)lifeHistory.hatch(p,child,c)
   if(p.social&&p.forest&&p.nursery&&p.care!==false&&p.memory&&!child.hunter&&!c.hunter)
    familyBrain.birth(child,c)
   if(child.deep)neurons.record(p,child,sheltered(child))
@@ -864,6 +899,10 @@ function step(p,observeStroke,observer){
   const gain=prey.silver?foodWeb.school.take(p,prey,foodWeb):p.web?foodWeb.portion(prey,p.web.larger):p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
   if(p.web&&!prey.silver)foodWeb.carcass(p,prey,gain)
   if(p.digestion){
+   if(p.life100){
+    huntAction.prey100=lifeHistory.kind(prey)
+    hunter.diet100.meals[huntAction.prey100]++
+   }
    digestion.swallow(p,hunter,socialActions.get(hunter),4,gain)
    if(p.web)hunter.gut.packets.at(-1).organic=gain
   }

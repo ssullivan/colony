@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Boundless Ocean</title>
+<title>Colony · The Flexible Hunter</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=98">
 <link rel="stylesheet" href="language.css?v=93">
-<link rel="stylesheet" href="ocean.css?v=99">
+<link rel="stylesheet" href="ocean.css?v=100">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -23,10 +23,10 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>99 &nbsp; / &nbsp; The Boundless Ocean</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
+<div id="question"><small>100 &nbsp; / &nbsp; The Flexible Hunter</small><h1>What keeps a<br><em>hunter alive?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
-<button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
+<button id="followHunter" hidden>Follow ↗</button><button id="diet100">Diet</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
 <div id="basins25" class="glass" hidden>
 <select id="basin65" hidden aria-label="Visit a basin"></select>
 <button id="west25" aria-pressed="true">Sunlit Reef</button>
@@ -392,7 +392,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 99</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 100</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -2789,6 +2789,7 @@
 <p><strong>Chemicals.</strong> In Experiment choose one of six chemicals in v21 and v22 or one of three in older ponds. Choose an overlay to see one trail. Pause, inspect a swimmer and add a pulse nearby to test the response. The pulse stays in the water and fades as time passes. Off hides the colors. Uncheck Signaling to stop both sensing and emission while existing trails fade.</p>
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
+<p><strong>Diet and learning.</strong> New Combined seas let hunters chase cyan copepods, orange mysids, silvers and grazers throughout life. Select Diet to follow a fish. A transformer reviews up to four visible targets twice. The eight bars show learned weights, with green for positive and orange for negative. Gut feedback updates them after a delay. Choose Hunter diet when starting a new sea to compare zero, one and two passes.</p>
 <p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately. With Plankton first and Copepods, hunters compete with grazers for loose plankton during their first 180 ticks. They can taste it, spit it out or get sick from a bad meal. They switch to hunting fish at maturity. In the Copepods setting, look for cyan specks. Zoom in to see their antennae and paired swimming legs.</p>
 <p><strong>Selection.</strong> Extended lives spreads 36 founders across five or three habitats. Long lives starts with 108. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
@@ -2898,11 +2899,12 @@
 <label class="startOption" id="stoneOption59" hidden><input id="stone59" type="checkbox"> Mix shells and heavier pebbles</label>
 <label class="startOption" id="surgeOption57" hidden><input id="surge57" type="checkbox"> Surges loosen unbraced shells</label>
 <label class="startOption">Food supply <select id="webRule54"><option value="learn" selected>Silvers + copepods · Six cells</option><option value="draw">Original draw · No forage animals</option><option value="elapsed">Silvers · Time since sighting</option><option value="rate">Silvers · Recent rate</option><option value="pooled">Silvers · Lifetime rate</option><option value="shoal">Silvers · Reflexes</option><option value="mute">Silvers · Forecast muted</option><option value="pods">Web · Copepods</option><option value="fry">Web · Plankton first</option><option value="cycle">Web · Mixed diet</option><option value="hunt">Web · Prey only</option><option value="larger">Web · Larger meals</option></select></label>
+<label class="startOption" id="dietOption100">Hunter diet <select id="prey100"><option value="loop">Shrimp shoals · 2 passes</option><option value="once">Shrimp shoals · 1 pass</option><option value="swarm">Shrimp shoals · no transformer</option><option value="mysids">Small mysid shoals</option><option value="choice">Lifelong choice</option><option value="legacy">v99 · Plankton first</option></select></label>
 <p id="dietInfo93"></p>
 <label class="startOption" id="starterOption93" hidden><input type="checkbox" id="starter93"> Trial · Let young hunters eat plankton until age 320</label>
 <label class="startOption" id="filmConfig71" hidden>Reef grazing <select id="graze71"><option value="off">Off</option><option value="recall">Remember the patch</option><option value="closing">Watch the reef</option><option value="practice">Learn while swimming</option><option value="learn">Learn from touch</option><option value="slow">Fixed gentle stroke</option><option value="direct">Direct approach</option></select></label>
 <p id="filmHelp71">Reef grazing needs a food web, distinct reefs, water physics and surface touch.</p>
-<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With Plankton first, Copepods or Silvers, young hunters normally switch from plankton to fish at age 180. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
+<p id="webNote54" hidden>Food draws on local algae. Waste, remains and uneaten food sink and replenish nutrients. Hand feeding spends algae too. With the v99 diet, young hunters switch from plankton to fish at age 180. The Copepods setting replaces some starting plankton with living prey. The Silvers settings also add small schooling fish. Forecast muted lets silvers learn while keeping their predictions out of steering. With a mixed diet, hungry hunters can also taste food that reaches their mouths. With larger meals, a hunter takes 80% of prey energy up to 85 units.</p>
 <label class="startOption">Ordinary food <select id="ground39"><option value="living" selected>Living Reef</option><option value="off">Original drift</option><option value="patch">Learning grounds</option><option value="quiet">Grounds without scent</option></select></label>
 <label class="startOption">Body <select id="pain38"><option value="local">Eight local signals</option><option value="pooled">Pooled touch</option><option value="silent">New signals muted</option></select></label>
 <label class="startOption">Steering <select id="steer38"><option value="blend">Combined steering</option><option value="aim">Visual pursuit</option><option value="random">Scrambled pursuit</option></select></label>
@@ -2933,11 +2935,11 @@
 <script src="curiosity.js?v=70"></script>
 <script src="shoal-water.js?v=78"></script>
 <script src="column.js?v=99"></script>
-<script src="cognition.js?v=67"></script>
+<script src="cognition.js?v=100"></script>
 <script src="changing.js?v=93"></script>
 <script src="neurons.js?v=16"></script>
-<script src="hunter-learning.js?v=97"></script>
-<script src="arms.js?v=90"></script>
+<script src="hunter-learning.js?v=100"></script>
+<script src="arms.js?v=100"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
 <script src="skepticism.js?v=20.1"></script>
@@ -2952,7 +2954,7 @@
 <script src="flavor.js?v=84"></script>
 <script src="plumes.js?v=86"></script>
 <script src="relearning.js?v=97"></script>
-<script src="forage.js?v=97"></script>
+<script src="forage.js?v=100"></script>
 <script src="mushroom.js?v=51"></script>
 <script src="fanout.js?v=97"></script>
 <script src="experiments/shared-sparse/projection.js?v=85"></script>
@@ -2963,7 +2965,7 @@
 <script src="personal.js?v=97"></script>
 <script src="pleasure.js?v=63"></script>
 <script src="pleasure-ui.js?v=63"></script>
-<script src="digestion.js?v=97"></script>
+<script src="digestion.js?v=100"></script>
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=82"></script>
 <script src="foresight.js?v=32"></script>
@@ -3018,8 +3020,8 @@
 <script src="sequence-ui.js?v=59"></script>
 <script src="nest-practice.js?v=57"></script>
 <script src="nest-ui.js?v=93"></script>
-<script src="shoal.js?v=82"></script>
-<script src="food-web.js?v=82"></script>
+<script src="shoal.js?v=100"></script>
+<script src="food-web.js?v=100"></script>
 <script src="optic.js?v=82"></script>
 <script src="touch.js?v=70"></script>
 <script src="practice.js?v=72"></script>
@@ -3031,8 +3033,10 @@
 <script src="hydro-ui.js?v=70"></script>
 <script src="event-brain.js?v=92"></script>
 <script src="family.js?v=95"></script>
-<script src="pond.js?v=99"></script>
-<script src="frontier.js?v=99"></script>
+<script src="loop-brain.js?v=100"></script>
+<script src="life-history.js?v=100"></script>
+<script src="pond.js?v=100"></script>
+<script src="frontier.js?v=100"></script>
 <script src="passage.js?v=99"></script>
 <script src="passage-ui.js?v=99"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -3060,8 +3064,8 @@
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
 <script src="sunlight.js?v=98"></script>
-<script src="aquarium.js?v=99"></script>
-<script src="deck.js?v=99"></script>
+<script src="aquarium.js?v=100"></script>
+<script src="deck.js?v=100"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
@@ -3098,9 +3102,9 @@
 <script src="safety-trial.js?v=52"></script>
 <script src="safety-ui.js?v=70"></script>
 <script src="longevity.js?v=53"></script>
-<script src="longevity-ui.js?v=95"></script>
+<script src="longevity-ui.js?v=100"></script>
 <script src="web-report.js?v=54"></script>
-<script src="web-ui.js?v=65"></script>
+<script src="web-ui.js?v=100"></script>
 <script src="return-data.js?v=66"></script>
 <script src="optic-lane.js?v=70"></script>
 <script src="body-current.js?v=70"></script>
@@ -3141,10 +3145,11 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
-<script src="language-ui.js?v=99"></script>
-<script src="swim-frames.js?v=99"></script>
-<script src="live-controller.js?v=99"></script>
+<script src="language-ui.js?v=100"></script>
+<script src="swim-frames.js?v=100"></script>
+<script src="live-controller.js?v=100"></script>
 <script src="live-scripts.js?v=97"></script>
-<script src="ocean-ui.js?v=99"></script>
-<script src="app.js?v=99"></script>
+<script src="ocean-ui.js?v=100"></script>
+<script src="diet-ui.js?v=100"></script>
+<script src="app.js?v=100"></script>
 </html>

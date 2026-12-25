@@ -8,7 +8,7 @@ const Forage=(()=>{
  function build(kind,detail){
   const points=[],faces=[]
   const vertex=(x,y,z)=>points.push([x,y,z])-1
-  const color=kind===3?[.35,.84,.96]:palette[kind],light=color.map(x=>.6+.4*x)
+  const color=kind===4?[1,.47,.26]:kind===3?[.35,.84,.96]:palette[kind],light=color.map(x=>.6+.4*x)
   function spindle(cx,cy,cz,length,width,profile,n,tint){
    let previous
    for(const [x,r,shade] of profile){
@@ -27,7 +27,7 @@ const Forage=(()=>{
   }
   const ball=detail?[[-1,0],[-.8,.6,1.08],[-.36,.93,1],[.24,.98,.94],[.78,.63,1],[1,0,1.15]]:
    [[-1,0],[0,1,1],[1,0,1.1]]
-  if(kind===3){
+  if(kind===3||kind===4){
    // Copepod. A single eye, segmented abdomen, paired swimming legs,
    // long antennules and two tail rami. Joint motion follows the kick.
    const joint=(a,b,r,tint)=>{
@@ -39,6 +39,17 @@ const Forage=(()=>{
      faces.push([left,top,right,tint,1],[left,right,bottom,tint,.89])
     }
    }
+   if(kind===4){
+    // Twin stalked eyes, arched abdomen, swimming fans and long feelers.
+    spindle(1.6,0,0,3.7,1.67,ball,detail?9:5,color)
+    for(let i=0;i<5;i++)spindle(-1.6-1.04*i,0,.115*i*i,1.12,1.36-.14*i,ball,detail?7:4,i%2?color:light)
+    for(const s of [-1,1]){
+     spindle(4.1,s*.96,-.83,.58,.59,ball,5,[.07,.2,.24])
+     joint([4,0,-.3],[9.6,s*3.3,-1.8],.16,light)
+     joint([-5.7,0,1.7],[-8.6,s*1.8,2.7],.84,color)
+     for(let j=0;j<4;j++)joint([2-j,s*.55,.9],[-.5-j,s*1.35,3.2],.26,light)
+    }
+   }else{
    spindle(.4,0,0,3.1,1.48,[[-1,0],[-.8,.54,.76],[-.38,.9,.88],[.3,1,1.04],[.8,.73,1],[1,0,1.2]],detail?10:5,color)
    spindle(2.5,0,-.88,.57,.53,ball,detail?8:4,[.92,.28,.13])
    for(let i=0;i<3;i++)spindle(-2.24-.84*i,0,.12*i,.76,.84-.18*i,ball,detail?8:4,i%2?color:light)
@@ -51,6 +62,7 @@ const Forage=(()=>{
      joint(a,b,.24,color)
      joint(b,tip,.18,light)
     }
+   }
    }
   }else if(kind===1){
    // A ribbed golden shell tapers towards two glassy tips.
@@ -91,9 +103,9 @@ const Forage=(()=>{
   }
   return {points,mesh}
  }
- const forms=[false,true].map(detail=>[0,1,2,3].map(k=>build(k,detail)))
+ const forms=[false,true].map(detail=>[0,1,2,3,4].map(k=>build(k,detail)))
  function visit(k,detail,phase,x,y,z,face,pod){
-  const {points,mesh}=forms[+detail][pod?3:k]
+  const {points,mesh}=forms[+detail][pod?.mysid?4:pod?3:k]
   const angle=pod?pod.heading:phase
   const u=Math.cos(angle),v=Math.sin(angle),a=pod?-.14+.08*Math.sin(phase):.45*Math.sin(phase*1.24)+.19
   const s=Math.sin(a),c=Math.cos(a)

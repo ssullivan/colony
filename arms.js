@@ -65,7 +65,7 @@ const Arms=(()=>{
  }
  function visible(c,o,d,range){
   if(d<=16**2)return true
-  if(!o.hunter)return d<(range*(1-.48*o.arms.pattern))**2
+  if(!o.hunter)return d<(range*(1-.48*o.arms.pattern+.18*(o.morph100?.flash||0)))**2
   if(c.hunter)return true
   if(lit(o)||o.arms.style===1&&(o.canopy86||cover(o)))return d<(38-18*o.arms.power)**2
   return true
@@ -89,7 +89,13 @@ const Arms=(()=>{
   if(c.digest){a.behavior=c.recovering>p.t?'Recovering':'Digesting';a.rest=true;return}
   if(p.hunt90&&hunterLearning.plan(p,c,a,!!c.canopy86||cover(c),steer))return
   const target=p.hunt90&&p.hunt90.mode!=='off'&&a.route?null:a.targets[0]
-  if(target&&(style===0||target.dist<55)){
+  if(p.life100&&target?.prey100<2){
+   // Close enough for a burst, the learned tactics above have priority.
+   // Further out, the chosen small silhouette drives the approach fins.
+   a.behavior=target.prey100?'Tracking mysid':'Tracking copepod'
+   steer(c,a,target.x,target.y,target.z,.88,.93)
+   a.cost+=.009
+  }else if(target&&(style===0||target.dist<55)){
    a.behavior=style?'Striking':'Pursuing'
    steer(c,a,target.x,target.y,target.z,.38+.45*power,1)
    a.stride=1+power*(style ? .85:.48)

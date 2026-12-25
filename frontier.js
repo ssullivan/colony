@@ -102,7 +102,7 @@ const Frontier=(()=>{
   p.sea.since=p.plumes.since=id%8
   return p
  }
- function install(w){
+ function install(w,mode){
   const A=browser?AssociationMemory:require('./experiments/live-sparse/memory')
   const H=browser?Hydro:require('./hydro')
   A.enable(w);(browser?Pleasure:require('./pleasure')).enable(w,'full')
@@ -112,12 +112,13 @@ const Frontier=(()=>{
   const layers=browser?[Pain,Hunt,Pursuit,LivingReef,FreeMarks,Personal]:
    ['pain','hunter-learning','pursuit','living-reef','free-marks','personal'].map(name=>require('./'+name))
   for(const [i,mod] of layers.entries())mod.enable(w,i===2?'blend':undefined)
+  if(mode&&mode!=='legacy')for(const p of w.basins)(browser?LifeHistory:require('./life-history')).enable(p,mode)
  }
- function start(seed='delta'){
+ function start(seed='delta',mode='loop'){
   const w={open:true,since:0,focus:0,reach:{since:0},events:[],traffic:[],travelers:0,hunters:0,returns:0,
-   ocean:{seed,visited:{},rest:{},paths:{},moves:0,generation:0},basins:initial.map((id,i)=>make(seed,id,i<3?22:21))}
+   ocean:{seed,mode,visited:{},rest:{},paths:{},moves:0,generation:0},basins:initial.map((id,i)=>make(seed,id,i<3?22:21))}
   const N=browser?Nursery:require('./nursery'),life=browser?Longevity:require('./longevity')
-  N.seed(w,'coast');life.begin(w);install(w)
+  N.seed(w,'coast');life.begin(w);install(w,mode)
   for(const p of w.basins){
    const m=p.basin
    w.ocean.visited[m.id]={at:0,visits:1}
@@ -150,7 +151,7 @@ const Frontier=(()=>{
   }
   const p=make(o.seed,id)
   p.nursery={mode:'coast',spacing:true,ripe:600,need:180,gap:750,bodyCost:.32,elder:8000,lifespan:12000,capacity:9}
-  install({basins:[p]})
+  install({basins:[p]},o.mode)
   // Local deadlines begin on discovery, while weather uses the shared day.
   for(const r of p.regions){r.at+=t;r.since=t}
   for(const f of p.food){
@@ -219,10 +220,10 @@ const Frontier=(()=>{
       if(u< -200||u>width+200||v< -200||v>920)continue
       if(list===edge.food){
        const {z,kind,site,bud,sifted,hand,mineral,ground}=o
-       list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground})
+       list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground,pod:o.pod&&{mysid:o.pod.mysid}})
       }else{
        const {z,id,parent,hunter,arms,canopy86,surfacing,digest,body}=o
-       list.push({x:u,y:v,z,id,parent,hunter,arms,canopy86,surfacing,digest,
+       list.push({x:u,y:v,z,id,parent,hunter,silver:o.silver,arms,canopy86,surfacing,digest,
         body:body&&{pressure:body.pressure,distress:body.distress}})
       }
      }

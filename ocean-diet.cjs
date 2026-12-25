@@ -2,7 +2,7 @@
 // Isolated decision, with no clock advancement or intervention in a live sea.
 process.env.COLONY_WIDTH='1440'
 const F=require('./frontier'),P=require('./pond')
-const w=F.start('delta')
+const w=F.start('delta','legacy')
 for(const age of [179,180,700]){
  let chosen=0,offered=0
  for(const source of w.basins){

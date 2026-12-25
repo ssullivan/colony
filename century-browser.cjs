@@ -1,0 +1,45 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const base=process.argv[2]||'http://127.0.0.1:8699/'
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
+ try{
+  const errors=[]
+  const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+  page.setDefaultTimeout(35000)
+  page.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)})
+  page.on('console',m=>{if(m.text().includes('reverting')){errors.push(m.text());console.error(m.text())}})
+  const running=()=>page.waitForFunction(()=>typeof live97!=='undefined'&&live97?.view()?.t>p.t+1)
+  await page.goto(base)
+  await running()
+  await page.click('#diet100')
+  await page.waitForSelector('#menu100[open]')
+  const stock=await page.innerText('#stock100')
+  console.log(stock.slice(0,200))
+  assert(stock.includes('two passes')&&!/NaN|undefined/.test(stock))
+  assert(await page.evaluate(()=>!live97.active&&$('menu100').scrollWidth<=$('menu100').clientWidth))
+  await page.screenshot({path:'/tmp/century.png'})
+  await page.click('#choices100 button')
+  await page.waitForSelector('#phenotype100')
+  assert(await page.evaluate(()=>deck.inspecting()&&selected.hunter&&selected.loop100&&$('phenotype100').textContent.includes('Mysid')))
+  await page.goto(base+'?ocean=1&seed=hundred')
+  await running()
+  await page.setViewportSize({width:1230,height:820})
+  await page.click('#diet100')
+  await page.waitForSelector('#choices100')
+  assert(await page.evaluate(()=>strait.basins.every(b=>b.life100.depth===2&&b.web.mysids.founders>0&&b.cells.every(c=>c.loop100))))
+  await page.click('#choices100 button:last-child')
+  await page.waitForSelector('#phenotype100')
+  assert(await page.evaluate(()=>!selected.hunter&&$('phenotype100').textContent.includes('Transformer')))
+  await page.evaluate(()=>{
+   if(!paused)$('toggleTime').click()
+   selected.age=800
+   render();update()
+  })
+  await page.waitForFunction(()=>$('phenotype100').textContent.includes('adult'))
+  await page.screenshot({path:'/tmp/century-adult.png'})
+  assert(await page.evaluate(()=>!$('ocean').getContext('webgl')?.getError()))
+  assert.deepEqual(errors,[])
+  console.log('Default brain, worker handoff, prey counts, mobile diet, hunter, grazer and adult inspection passed')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

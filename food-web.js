@@ -54,7 +54,7 @@ const FoodWeb=(()=>{
   p.web.heat+=n
  }
  function expire(p,f){
-  if(f.pod)p.web.pods.deaths++
+  if(f.pod)(f.pod.mysid?p.web.mysids:p.web.pods).deaths++
   debris(p,f,price(f),'expired')
  }
  function portion(prey,larger=false){
@@ -113,9 +113,38 @@ const FoodWeb=(()=>{
    f.expires=400+8*n
   }
  }
+ // Mysids replace paid, loose particles. Keep their mass and location.
+ function seedMysids(p){
+  const s=p.web.mysids={peakGen:0,founders:0,births:0,deaths:0,hunter:0,grazer:0,grazed:0}
+  for(const f of p.food){
+   if(s.founders>=(p.life100.mode!=='mysids'?32:12))break
+   if(f.pod||f.bud!=null||f.site!=null||f.mineral||f.sifted!=null||f.hand||f.bed86!=null)continue
+   const n=++s.founders
+   f.pod={mysid:true,energy:price(f),gen:0,born:p.t,next:p.t+128,heading:n*2.4,phase:n%23}
+   f.kind=0;f.expires=p.t+760+8*n
+  }
+ }
  function kick(p,f){
   const a=f.pod
   const t=(p.t+a.phase)%23
+  if(a.mysid){
+   // Short excursions from the nearest kelp fringe. In exposed water
+   // they drift and swim between depth bands instead.
+   if(!t){
+    let nearest=200,bed
+    for(const b of p.forest.beds){
+     const d=Math.hypot(b.x-f.x,b.y-f.y)
+     if(d<nearest){bed=b;nearest=d}
+    }
+    a.heading=bed?Math.atan2(bed.y-f.y,bed.x-f.x)+(nearest<bed.radius?2.1:.5):
+     a.heading+1.35*Math.sin(.057*p.t+a.phase)
+   }
+   const step=t<4?1.8:.33
+   H.drift({currents:false},f,3,step*Math.cos(a.heading),step*Math.sin(a.heading))
+   const z=f.z+.09+.38*Math.tanh((88+43*Math.sin(p.t*.017+a.phase)-f.z)/22)
+   if(z>3&&z<177&&H.clear({x:f.x,y:f.y,z},3))f.z=z
+   return
+  }
   if(!t)a.heading=(a.heading+1.7+.7*Math.sin(p.t*.13+a.phase))%(2*Math.PI)
   if(t<5){
    const step=1.25*(1-t/5)
@@ -123,26 +152,30 @@ const FoodWeb=(()=>{
   }
  }
  function graze(p){
-  const s=p.web.pods,algae=p.sea.algae
+  const algae=p.sea.algae
+  let shrimp=0
   let room=280-(p.grounds?.pending||0)
-  for(const f of p.food)if(f.bud==null)room--
+  for(const f of p.food)if(f.bud==null){room--;if(f.pod?.mysid)shrimp++}
   for(let j=p.food.length-1;j>=0;j--){
    const f=p.food[j],a=f.pod
    if(!a)continue
-   const i=S.index(f),bite=Math.min(algae[i]*unit,3*algae[i]/(.08+algae[i]),(72-a.energy)/.8)
-   algae[i]-=bite/unit;s.grazed+=bite
+   const s=a.mysid?p.web.mysids:p.web.pods
+   const pool=a.mysid?p.sea.debris:algae
+   const i=S.index(f),bite=Math.min(pool[i]*unit,3*pool[i]/(.08+pool[i]),(72-a.energy)/.8)
+   pool[i]-=bite/unit;s.grazed+=bite
    a.energy+=.8*bite
    debris(p,f,.2*bite,'waste')
-   const burn=Math.min(.46,a.energy)
+   const burn=Math.min(a.mysid ? .59:.46,a.energy)
    respire(p,f,burn);a.energy-=burn
    if(a.energy<=0){
     s.deaths++;p.food.splice(j,1);room++;continue
    }
-   if(room<=0||a.energy<60||p.t<a.next)continue
-   a.energy-=26;a.next=p.t+96
+   if(room<=0||a.energy<60||p.t<a.next||a.mysid&&shrimp>=(p.life100.mode!=='mysids'?72:32))continue
+   a.energy-=26;a.next=p.t+(a.mysid?128:96)
    respire(p,f,2)
    const pod={energy:24,gen:a.gen+1,born:p.t,next:p.t+96,heading:a.heading+Math.PI,phase:(a.phase+11)%23}
-   p.food.push({x:f.x,y:f.y,z:f.z,kind:0,payload:f.payload,film:f.film,expires:p.t+480,pod})
+   if(a.mysid){pod.mysid=true;pod.next=p.t+128;shrimp++}
+   p.food.push({x:f.x,y:f.y,z:f.z,kind:0,payload:f.payload,film:f.film,expires:p.t+(a.mysid?800:480),pod})
    s.births++;s.peakGen=Math.max(s.peakGen,pod.gen);room--
   }
  }
@@ -227,7 +260,7 @@ const FoodWeb=(()=>{
   if(p.food.length>=300||!pay(p,f,price(f)))return false
   p.food.push(f);return true
  }
- return {unit,tissue,kelpSize,school,enable,pay,price,animal,inventory,audit,transfer,expire,carcass,portion,
+ return {unit,tissue,kelpSize,school,enable,seedMysids,pay,price,animal,inventory,audit,transfer,expire,carcass,portion,
   respire,debris,digest,spend,cycle,bloom,hand,kick,graze}
 })()
 if(typeof module!=='undefined')module.exports=FoodWeb

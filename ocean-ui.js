@@ -14,7 +14,7 @@ const OceanView=(()=>{
  function start(){
   document.body.classList.add('expedition')
   const q=$('question')
-  q.querySelector('h1').innerHTML='Who swims<br><em>into the blue?</em>'
+  q.querySelector('h1').innerHTML='Can hunters<br><em>adapt?</em>'
   $('sail99').href='./';$('sail99').textContent='Five-basin lab ↗'
   $('radio21').hidden=true
   const trigger=$('modes').lastElementChild
@@ -77,7 +77,7 @@ const OceanView=(()=>{
    }
    const objects=layer===3?b.food:layer===1||layer===2?b.cells:[]
    for(const a of objects)dot(u+scale*(a.x/720-1),v+scale*(a.y/720-.5),layer===3?2.4:5,
-    layer===3?'#ffe698':layer===1?a.hunter?'#ff917e':'#d1ffff':'hsl('+((parseInt(String(a.root).split('-').pop())*137)%360)+' 90% 72%)')
+    layer===3?a.pod?.mysid?'#ff8e73':a.pod?'#6ce9ff':'#ffe698':layer===1?a.hunter?'#ff917e':'#d1ffff':'hsl('+((parseInt(String(a.root).split('-').pop())*137)%360)+' 90% 72%)')
   }
   if(layer===4)for(const [pair,n] of Object.entries(o.paths)){
    const [a,b]=pair.split('-').map(Number)
@@ -99,7 +99,7 @@ const OceanView=(()=>{
    const hit=all.find(b=>Math.abs((e.clientX-r.left)*1280/r.width-X(b.basin.id))<scale&&Math.abs((e.clientY-r.top)*610/r.height-Y(b.basin.id))<scale/2)
    if(hit){chosen=hit.basin.id;draw()}
   }
-  $('key99').textContent=['Reef contours and green kelp beds. Select a place to see who lives there.','Pale dots are grazers. Coral dots are hunters.','Each founding line has a color. Follow a swimmer below.','Gold dots show food particles, including copepods.','Wider paths mark frequent crossings. The log gives the direction.'][layer]
+  $('key99').textContent=['Reef contours and green kelp beds. Select a place to see who lives there.','Pale dots are grazers. Coral dots are hunters.','Each founding line has a color. Follow a swimmer below.','Cyan dots are copepods, coral dots are mysids and gold dots are other food.','Wider paths mark frequent crossings. The log gives the direction.'][layer]
   $('place99').replaceChildren(...all.map(b=>new Option(title(b.basin),b.basin.id)))
   $('place99').value=String(chosen)
   const pool=all.find(b=>b.basin.id===chosen),m=pool.basin
@@ -109,7 +109,7 @@ const OceanView=(()=>{
   }
   $('visit99').disabled=!pool.cells.length
   $('visit99').onclick=()=>visit(null)
-  $('stats99').textContent=Frontier.kinds[m.kind]+'  ·  '+pool.forest.beds.length+' kelp beds  ·  '+pool.food.length+' food  ·  '+pool.web.shoal.fish.length+' silvers  ·  '+(pool.cells.length?count(pool.cells.length,'swimmer'):'Resting since tick '+pool.t+' · last known stock')
+  $('stats99').textContent=Frontier.kinds[m.kind]+'  ·  '+pool.forest.beds.length+' kelp beds  ·  '+pool.food.length+' food  ·  '+(pool.web.mysids?pool.food.filter(f=>f.pod?.mysid).length+' mysids  ·  ' :'')+pool.web.shoal.fish.length+' silvers  ·  '+(pool.cells.length?count(pool.cells.length,'swimmer'):'Resting since tick '+pool.t+' · last known stock')
   $('follow99').replaceChildren(...pool.cells.map(a=>{
    const b=document.createElement('button')
    b.textContent='Follow '+(a.hunter?'hunter':'grazer')+' #'+a.id

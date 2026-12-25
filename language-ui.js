@@ -7,7 +7,7 @@ const LanguageView=(()=>{
  const numbers=x=>x.toLocaleString('en-US')
  function model(c){
   const t=c?.temporal
-  return (c?.deep?'Deep':'Classic')+(t?' + '+Temporal.names[t.g.type]:'')
+  return (c?.deep?'Deep':'Classic')+(t?' + '+Temporal.names[t.g.type]:'')+(c?.loop100?' + Transformer ×'+p.life100.depth:'')
  }
  function details(c){
   const t=c.temporal,m=t?.mind
@@ -152,7 +152,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='99 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='100 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l

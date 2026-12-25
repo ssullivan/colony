@@ -3,7 +3,7 @@ process.env.COLONY_WIDTH='1440'
 const F=require('./frontier'),T=require('./passage'),web=require('./food-web')
 const seed=process.argv[2]||'delta',ticks=Number(process.argv[3]||1200)
 function run(ocean){
- const w=ocean?F.start(seed):require('./coast-study.cjs').setup(seed)
+ const w=ocean?F.start(seed,'legacy'):require('./coast-study.cjs').setup(seed)
  if(!ocean){
   web.enable(w,{shoal:'learn'})
   require('./kelp').shores(w)

@@ -92,7 +92,7 @@ const Hunt=(()=>{
   const x=choiceFeatures(c,a,target,speed,cover)
   const value=values(m,x)
   const h=a.hunt90={target,speed,cover,x,value}
-  if(a.victim)return false
+  if(a.victim||p.life100&&a.meal>=0)return false
   // A committed lunge gets four strokes, then one new look at the
   // target. Reassess on the following stroke after the weights settle.
   if(old?.kind>0&&(!speed||old.steps>=burst))return false
@@ -183,7 +183,7 @@ const Hunt=(()=>{
   if(h.target){n.seen++;if(!m.eye)n.encounters++}
   // A contact is resolved after defense, removal and digestion. Skipped
   // contacts receive no success or motor signal.
-  if(a.victim){
+  if(a.victim||a.prey100!=null){
    if(old?.kind>0&&h.speed&&a.catch90){
     const outcome=a.catch90
     n[outcome]++

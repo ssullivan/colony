@@ -88,7 +88,7 @@ const WebView=(()=>{
   const panel=$('pods55')
   panel.hidden=archived()&&$('diet54').value!=='fry'
   if(panel.hidden)return
-  const animals=live?b.food.filter(f=>f.pod):[]
+  const animals=live?b.food.filter(f=>f.pod&&!f.pod.mysid):[]
   const animal=animals[0]
   const s=live||demo?.basins[idx]
   const pod=animal?.pod??{energy:45,heading:.42,phase:0}
@@ -98,7 +98,7 @@ const WebView=(()=>{
   $('phase55').textContent=live?(animal?'Generation '+pod.gen:'No survivors'):'Separate 15-day trial'
   $('counts55').textContent=s?(live?'Your sea':demo.seed+' · Day 15')+' · '+basins[idx]+'. '+
    s.founders+' founders, '+whole(s.births)+' births, '+whole(live?animals.length:s.n)+' alive. Grazers ate '+
-   whole(s.grazer)+', young hunters ate '+whole(s.hunter)+(s.silver!=null?' and silvers ate '+whole(s.silver):'')+'. '+whole(s.deaths)+' died uneaten.'+
+   whole(s.grazer)+', hunters ate '+whole(s.hunter)+(s.silver!=null?' and silvers ate '+whole(s.silver):'')+'. '+whole(s.deaths)+' died uneaten.'+
    (live?'':' This separate trial starts with some plankton replaced by copepods. The ledger below follows the selected diet.') :
    'Start with up to 16 copepods in each basin. They replace some of the starting plankton.'
   $('growth55').hidden=!s
@@ -167,7 +167,7 @@ const WebView=(()=>{
   for(const [i,id] of ['producer54','food54','fishEnergy54','remains54'].entries())$(id).textContent=values?whole(values[i]):'—'
   $('books54').hidden=!book
   $('dietPanel54').hidden=live
-  const name=live?(p.web?.shoal?'Silvers':p.web?.pods?'Copepods':p.web?.nursery?'Plankton first':p.web?.larger?'Larger meals':p.web?.flexible?'Mixed diet':'Prey only'):rows[+$('source54').value].seed
+  const name=live?(p.web?.mysids?'Silvers and mysids':p.web?.shoal?'Silvers':p.web?.pods?'Copepods':p.web?.nursery?'Plankton first':p.web?.larger?'Larger meals':p.web?.flexible?'Mixed diet':'Prey only'):rows[+$('source54').value].seed
   $('origin54').textContent=book?name+' · '+basins[idx]+' · Day '+(live?Math.floor(b.t/100):100)+
    '. Numbers show stored energy. The dotted arrow carries minerals.':
    'Your school uses the earlier food rules. Start a new living sea for live accounts, or select an archived sea above.'

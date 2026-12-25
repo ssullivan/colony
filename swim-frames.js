@@ -17,14 +17,14 @@ const SwimFrames=(()=>{
   const cells=p.cells.map(c=>{
    put(c)
    const {id,age,hunter,g,family,arms,flare,alarm,effort,bank,body,gut}=c
-   return {id,age,hunter,g,family,arms,flare,alarm,effort,bank:!!bank,due:!!c.due,
+   return {look100:c.morph100?LifeHistory.appearance(p,c):undefined,id,age,hunter,g,family,arms,flare,alarm,effort,bank:!!bank,due:!!c.due,
     body:{breath:body.breath,phase:body.phase,distress:body.distress,pressure:body.pressure},
     gut:{full:gut.full,packets:gut.packets.length?[{age:gut.packets.at(-1).age}]:[]},
     lastReaction:Tasting.last(c),nest:{load:c.nest?.load},imagine:{active:{arm:c.imagine?.active?.arm}}}
   })
   const fish=silver.map(c=>{put(c);return {id:c.id,age:c.age}})
   const food=p.food.map(({x,y,z,kind,pod,expires,payload,orchard,bud,mineral,sifted})=>
-   ({x,y,z,kind,pod:pod?{phase:pod.phase,heading:pod.heading,energy:pod.energy}:null,expires,payload,orchard,bud,mineral,sifted}))
+   ({x,y,z,kind,pod:pod?{mysid:pod.mysid,phase:pod.phase,heading:pod.heading,energy:pod.energy}:null,expires,payload,orchard,bud,mineral,sifted}))
   // Only transfer the small current grid when its four-tick solve advances.
   const state={t:p.t,weather:p.weather,cells,food,forest:p.forest,basin:p.basin,grounds:p.grounds,
    orchard:{beds:p.orchard.beds},reef86:p.reef86,silt:{sand:p.silt.sand,clouds:p.silt.clouds},

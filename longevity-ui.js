@@ -109,7 +109,7 @@ const LongevityView=(()=>{
    const shore=k=>sum(b=>b.shore95?.[k]??0)
    const beds=sum(b=>b.shore95?.sites.length??0)
    $('web95').textContent='All basins · '+sum(b=>b.cells.length)+' grazers and hunters · '+
-    sum(b=>b.web?.shoal?.fish.length??0)+' silvers · '+sum(b=>b.food.filter(f=>f.pod).length)+' copepods'
+    sum(b=>b.web?.shoal?.fish.length??0)+' silvers · '+sum(b=>b.food.filter(f=>f.pod&&!f.pod.mysid).length)+' copepods'+(p.web?.mysids?' · '+sum(b=>b.food.filter(f=>f.pod?.mysid).length)+' mysids':'')
    $('cover95').textContent=beds?beds+' planted beds · '+shore('covered')+' of '+shore('fryTicks')+
     ' young grazer strokes in cover · '+shore('meals')+' meals there · '+shore('caught')+' young grazers caught there':
     'This sea has no planted nursery shores. Start a new sea to add them.'

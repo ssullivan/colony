@@ -27,3 +27,28 @@
 #question #gyms99{pointer-events:auto;color:white;font:14px Arial;padding:7px;display:inline-block}
 .expedition #question #gyms99{display:none}
 @media(max-width:450px){#question .listen21{padding:9px;font-size:12px}#question #gyms99{font-size:12px;padding:4px}}
+#menu100{width:min(94vw,580px);max-height:90dvh;padding:clamp(16px,4vw,30px);border:1px solid #b9f3e342;border-radius:20px;background:linear-gradient(155deg,#103f4c,#061f30 65%);color:#eefdf4;box-shadow:0 20px 100px #00152388}
+#menu100::backdrop{background:#031723c2;backdrop-filter:blur(4px)}
+#menu100 header,#choices100{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#menu100 header{justify-content:space-between}
+#menu100 h2,#menu100 h3{font:normal 32px Georgia;color:#f1fff9;margin:0}
+#menu100 h3{font-size:21px;margin:18px 0 10px}
+#menu100 p{color:#b4d8df;font:14px/1.48 Arial;margin:12px 0}
+#menu100 button{font:13px Arial;border-radius:30px;color:#e8fff3;background:#97fff00c;border:1px solid #c8ffef50;padding:9px 12px}
+#menu100 button:hover{background:#d3fbe8;color:#053d46}
+#menu100 a{color:#ffcc97}
+.catch100{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font:14px Arial}
+.catch100 section{border:none;background:#9de4ff0c;border-radius:14px;padding:6px 0 13px}
+.catch100 canvas{width:100%;max-width:124px;display:block;margin:auto}
+.catch100 b{display:block;font:28px Georgia;color:#e6ffea}
+.catch100 small{display:block;color:#ffc599;font:12px Arial;margin-top:6px}
+#phenotype100{border-block:1px solid #42786c42;padding:12px 0;margin:12px 0;font:14px/1.5 Arial;color:#184942}
+#phenotype100 div{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2px;font-variant-numeric:tabular-nums}
+#phenotype100 div:not(.weights100) :not(:nth-child(3n+1)){text-align:right}
+#phenotype100 p{margin:7px 0}
+@media(max-width:380px){#huntTools button,#huntTools #radio21{font-size:11px;padding:7px 6px}}
+#choices100{display:grid;grid-template-columns:1fr 1fr}
+#menu100 #choices100 button{padding:10px 2px;font-size:clamp(11px,3.2vw,14px);font-variant-numeric:tabular-nums}
+#phenotype100 .weights100{display:flex;gap:3px;margin:4px 0 10px}
+.weights100 i{height:6px;flex:1;background:#4078791a;border-radius:4px;overflow:hidden}
+.weights100 em{display:block;height:100%}
