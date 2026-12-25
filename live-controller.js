@@ -111,7 +111,7 @@ function liveController(){
    worker.postMessage({ticks:Math.floor(credit/50),buffer:spare,store:true},spare?[spare]:[])
    spare=null
   }
-  if(frame&&dirty){
+  if(frame&&(dirty||deck.drifting())){
    dirty=frame.sample(now)>0
    deck.draw();frames++
    // Only sustained pressure from consecutive draws can lower Auto.

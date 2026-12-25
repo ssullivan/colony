@@ -23,8 +23,32 @@ function cameraPose(w,h,yaw,pitch,zoom,focus,depth=3){
  return {depth,origin,right,down,near,sx,sy,project,unproject}
 }
 
+// A moving perspective camera on the same torus as the swimmers.
+// Project only the nearest image. The fog limit is inside a half-period.
+function driftPose(w,h,yaw,pitch,zoom,eye){
+ const pose=cameraPose(w,h,yaw,pitch,1,eye,1)
+ const f=.66*Math.max(w,h)*zoom,{right,down,near}=pose
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+ pose.sx=pose.sy=f/154
+ pose.drift=true
+ pose.project=o=>{
+  const d=[wrap(o.x-eye.x,W),wrap(o.y-eye.y,H),o.z-eye.z]
+  const distance=-dot(d,near)
+  if(distance<2||Math.hypot(...d)>306)return {x:-1e5,y:-1e5,d:-distance}
+  return {x:w*.5+f*dot(d,right)/distance,y:h*.493+f*dot(d,down)/distance,d:-distance}
+ }
+ // Open-water taps land on the plane through the middle of the view.
+ pose.unproject=(x,y)=>{
+  const a=(x-w*.5)/f,b=(y-h*.493)/f
+  const ray=i=>154*(right[i]*a+down[i]*b-near[i])
+  return {x:(eye.x+ray(0)+W)%W,y:(eye.y+ray(1)+H)%H,z:Math.max(3,Math.min(177,eye.z+ray(2)))}
+ }
+ return pose
+}
+
 // Rooted 3D fronds. The same centre lines drive both renderers.
 function visibleBed(b,pose,w,h){
+ if(pose.drift)return Math.hypot(wrap(b.x-pose.origin[0],W),wrap(b.y-pose.origin[1],H))<394+b.radius
  const {x,y}=pose.project({x:b.x,y:b.y,z:(Kelp.bottom(b)+Kelp.crown(b))*.5})
  const margin=(b.radius+88+pose.depth*100)*pose.sx
  return x>=-margin&&y>=-margin&&x<w+margin&&y<h+margin
@@ -388,8 +412,8 @@ function reefMesh(wall){
  return faces
 }
 
-function makeAquarium(canvas){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'})
+function makeAquarium(canvas,mobile=false){
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:!mobile,powerPreference:'low-power'})
  if(!gl)return simpleAquarium(canvas)
  function program(v,f){
   const obj=gl.createProgram()
@@ -409,25 +433,33 @@ function makeAquarium(canvas){
  void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`,`
  precision highp float;
  varying vec2 uv;
- uniform float time,sun,tilt,shade;
+ uniform float time,sun,tilt,shade,cruise;
  uniform vec3 centre,across,below;
+ ${Sunlight.shafts}
  float wave(vec2 p){
    return sin(p.x*13.+sin(p.y*17.+time)*2.+time)+sin(p.x*32.-p.y*19.+time*.6)+.7*sin(p.x*55.+p.y*41.-time);
  }
  void main(){
   vec3 at=centre+across*(uv.x-.5)+below*(.507-uv.y);
   float x=(at.x+.53*at.y)*.0011,y=mix(at.z/180.,.51,tilt);
+  if(cruise>.5){
+   x=uv.x*.82+.12*across.y;
+   y=.04+(.63-uv.y)*.92+tilt*.52;
+   at=vec3((x+y*.52)*860.,410.+x*91.,y*180.);
+  }
   float surfaceLight=smoothstep(-1.25,0.,y);
   y=clamp(y,.01,1.);
   float d=y;
-  float r=x+.0013*at.z+time*.008;
+  float r=x+.0013*at.z+cruise*y*.16+time*.008;
   float glint=wave(vec2(x*1.8,1./(.045+abs(y-.053))*.064));
   float top=exp(-abs(y-.058)*18.)*(1.-tilt);
-  float ray=pow(.5+.5*sin(r*34.+sin(r*12.+time*.3)*2.5+time*.12),3.);
-  ray+=.4*pow(.5+.5*sin(87.*r-time*.15),5.)+.26*pow(.5+.5*sin(174.*r+time*.2),4.);
+  float ray=effects.y*scatter(at,time)*(1.-tilt*.76)*(1.-cruise*.51);
   float window=exp(-pow(abs(r-.63)*2.6,2.));
   vec3 col=mix(vec3(.012,.04,.091),vec3(.018,.36,.396),pow(max(0.,1.-d),1.85));
-  col+=vec3(.10,.33,.29)*window*exp(-d*2.)*(.72+ray*.67);
+  col+=vec3(.10,.33,.29)*window*exp(-d*2.)*(.82+.14*sin(r*11.+time*.2));
+  float streak=(.5+.5*sin(39.*r+2.4*sin(15.*r+time*.3)+time*.23));
+  streak=streak*streak*streak+.22*pow(.5+.5*sin(141.*r-time*.3),5.);
+  col+=vec3(.38,.69,.54)*(ray+effects.y*.46*streak*window*exp(-d*2.)*(1.-tilt))*(.32+.68*sun);
   col+=vec3(.25,.41,.32)*top*(.65+.23*glint+.4*window);
   col+=vec3(.33,.42,.29)*top*pow(max(0.,glint*.36),4.);
   if(shade>3.5){
@@ -440,16 +472,20 @@ function makeAquarium(canvas){
   }else col=mix(col,vec3(col.r*.84+col.g*.08,col.g*.68,col.b*1.14),shade);
   col*=.5+.5*sun;
   col=mix(vec3(.006,.067,.106),col,.32+.68*surfaceLight);
-  for(int i=0;i<3;i++){
+  for(int i=0;i<2;i++){
    float j=float(i);
-   float floorY=.72+j*.081+.048*wave(vec2(x*.95+j*.44,1.7*j))+.007*wave(vec2(x*5.,2.*j));
+   float floorY=.72+j*.081+.048*wave(vec2(x*.95+j*.44,1.7*j));
    col=mix(col,vec3(.012,.12-j*.04,.16-j*.044),smoothstep(floorY-.08,floorY+.08,y)*.56*(1.-tilt));
+  }
+  if(cruise>.5){
+   float ridge=.62+.09*wave(vec2(x*.94,1.4))+.026*wave(vec2(x*2.4,.35));
+   col=mix(col,vec3(.014,.175,.205),.42*smoothstep(ridge-.016,ridge+.04,y));
   }
   col*=1.-.85*dot(uv-.5,uv-.5);
   gl_FragColor=vec4(col,1.);
  }`)
- // On small screens shade the diffuse water backdrop at one third
- // resolution. The reef, animals and controls keep their own resolution.
+ // Shade the diffuse water at half resolution or one third in Light.
+ // Reef detail and the fish stay at the main canvas resolution.
  const backdrop=gl.createTexture(),target=gl.createFramebuffer()
  gl.bindTexture(gl.TEXTURE_2D,backdrop)
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
@@ -464,8 +500,8 @@ function makeAquarium(canvas){
  varying vec2 uv;
  uniform sampler2D water;
  void main(){gl_FragColor=texture2D(water,uv);}`)
- function beginBackdrop(){
-  const w=Math.ceil(canvas.width/3),h=Math.ceil(canvas.height/3)
+ function beginBackdrop(divisor){
+  const w=Math.ceil(canvas.width/divisor),h=Math.ceil(canvas.height/divisor)
   gl.bindFramebuffer(gl.FRAMEBUFFER,target)
   if(skyW!==w||skyH!==h){
    skyW=w;skyH=h
@@ -484,7 +520,9 @@ function makeAquarium(canvas){
  uniform vec2 lowerFlow,upperFlow;
  uniform float shrink;
  uniform float time,scale,light,kind,depth;
- varying vec3 tint;
+ uniform float cruise;
+ varying vec3 tint,place;
+ varying float mist;
  varying vec2 surface;
  varying float fog,variant;
  void main(){
@@ -499,67 +537,83 @@ function makeAquarium(canvas){
     p.z+=t*shrink*depth;
    }
    if(kind>2.5){p.x+=4.*sin(pos.y+time);p.z+=6.*sin(pos.x+time*.4);}
+   place=vec3(p.xy+origin.xy,(p.z+origin.z)/depth);
+   if(cruise>.5){
+    vec2 span=vec2(${W}.,720.);
+    p.xy-=span*floor(p.xy/span+.5);
+   }
    float z=dot(p,nearby);
    gl_Position=vec4(dot(p,right),.014-dot(p,down),-z/1550.,1.);
    gl_PointSize=max(1.,abs(radius)*scale);
+   mist=0.;
+   if(cruise>.5){
+    float d=-z;
+    gl_Position=vec4(dot(p,right),.014*d/154.-dot(p,down),(1.0128*d-4.0256)/154.,d/154.);
+    // Both sides of the wrap seam lie outside the visible neighbourhood.
+    if(max(abs(p.x),abs(p.y))>286.)gl_Position.z=gl_Position.w+1.;
+    gl_PointSize*=clamp(154./max(1.,d),.4,3.);
+    mist=smoothstep(133.,305.,length(p));
+   }
    fog=clamp(.20-z*.00053+world.z*.00042,.03,.7);
    variant=radius;
    surface=kind< -2.5?rgb.xy:(kind< -1.5?pos.xy:uv);
    float water=clamp(world.z/180.,0.,1.);
    vec3 pigment=rgb*mix(vec3(1.14,1.09,1.),vec3(.48,.72,.84),water);
-   if(kind==0.){
-    // Bands of refracted sunlight move across world-space surfaces.
-    vec2 uvw=world.xy+vec2(.31,-.23)*world.z;
-    float caustic=sin(dot(uvw,vec2(.087,.031))+time)+cos(dot(uvw,vec2(.026,.113))-time*.72);
-    pigment*=.96+.48*light*(1.-water)*pow(max(0.,1.-abs(caustic)),4.);
-   }
    tint=(kind<1.5?mix(pigment,vec3(.018,.205,.225),fog):rgb*(1.-fog))*(.78+.22*light);
  }`,`
  precision highp float;
  uniform float kind,time,scale,light;
  uniform vec3 nearby;
- varying vec3 tint;
+ uniform sampler2D distanceWater;
+ uniform vec2 screenSize;
+ ${Sunlight.lighting}
+ uniform float cruise;
+ varying vec3 tint,place;
+ varying float mist;
  varying vec2 surface;
  varying float fog,variant;
  void main(){
+   if(mist>=1.)discard;
    if(kind< -2.5){
     float falloff=1.-smoothstep(.07,1.,dot(surface,surface));
-    gl_FragColor=vec4(.006,.041,.061,falloff*variant);return;
+    gl_FragColor=vec4(.006,.041,.061,falloff*variant*(1.-mist));return;
    }
    if(kind< -1.5){
     // World-space sand ripples, a winding channel and moving refracted light.
     vec2 v=surface*.022;
     float channel=abs(v.y-8.+sin(v.x*.59)*1.8+sin(v.x*.92));
     float shoal=smoothstep(.2,3.,channel);
-    float ripples=sin(v.y*14.+sin(v.x*2.2+v.y)*2.7+sin(v.x*.8+v.y*3.));
-    float slow=time*.4;
-    float a=sin(2.9*v.x+2.1*v.y+slow+1.9*sin(1.5*v.y-slow));
-    float b=cos(3.6*v.y-2.3*v.x-slow+2.*sin(v.x+slow));
-    float ray=pow(max(0.,1.-abs(a+b)*.85),5.);
-    float sand=.90+.11*ripples+.08*sin(v.x+v.y*.5)+.35*ray*light;
-    vec3 bed=tint*sand*mix(.43,1.,shoal);
+    float ripples=texture2D(swells,surface/247.).a;
+    float sand=.88+.24*ripples+.07*sin(v.x+v.y*.5);
+    vec3 bed=illuminate(tint*sand*mix(.51,1.,shoal),place,time,light,fog,0.);
     vec2 outer=abs(surface-vec2(${W/2}.,360.))-vec2(${W/2}.,360.);
     float ext=1.-smoothstep(20.,259.,max(outer.x,outer.y));
-    float fade=smoothstep(0.,.27,-nearby.z)*ext;
-    gl_FragColor=vec4(mix(bed,vec3(.02,.155,.185),fog*.8),fade);return;
+    float fade=cruise>.5?1.:smoothstep(0.,.27,-nearby.z)*ext;
+    vec3 colour=mix(bed,vec3(.02,.155,.185),fog*.8);
+    if(cruise>.5)colour=mix(colour,texture2D(distanceWater,gl_FragCoord.xy/screenSize).rgb,mist);
+    gl_FragColor=vec4(colour,fade);return;
    }
-   if(kind< -.5){
-    // Body coordinates follow the spine so marks stay attached during turns.
-    float x=surface.x,y=surface.y;
-    float detail=smoothstep(.92,3.,scale);
-    float flank=1.-smoothstep(3.,6.,x);
-    float band=sin(x*(1.18+.18*variant)+y*1.7);
-    float stripe=smoothstep(.35,.92,band)*(1.-smoothstep(-.52,.45,y));
-    vec2 cell=vec2(x*1.26+y*.6,y*7.8);
-    cell.x+=.5*mod(floor(cell.y),2.);
-    vec2 d=fract(cell)-.5;
-    float fleck=(1.-smoothstep(.08,.205,dot(d,d)))*d.x;
-    float line=1.-smoothstep(.015,.1,abs(y+.13-.045*sin(x*.55)));
-    vec3 col=tint*(1.-flank*(.25*stripe+.35*detail*fleck));
-    col+=flank*(.10+.10*detail)*line*vec3(.72,.96,1.);
+   if(kind<.5){
+    vec3 col=tint;
+    if(kind< -.5){
+     // Body coordinates follow the spine so marks stay attached during turns.
+     float x=surface.x,y=surface.y;
+     float detail=smoothstep(.92,3.,scale);
+     float flank=1.-smoothstep(3.,6.,x);
+     float band=sin(x*(1.18+.18*variant)+y*1.7);
+     float stripe=smoothstep(.35,.92,band)*(1.-smoothstep(-.52,.45,y));
+     vec2 cell=vec2(x*1.26+y*.6,y*7.8);
+     cell.x+=.5*mod(floor(cell.y),2.);
+     vec2 d=fract(cell)-.5;
+     float fleck=(1.-smoothstep(.08,.205,dot(d,d)))*d.x;
+     float line=1.-smoothstep(.015,.1,abs(y+.13-.045*sin(x*.55)));
+     col=tint*(1.-flank*(.25*stripe+.35*detail*fleck));
+     col+=flank*(.10+.10*detail)*line*vec3(.72,.96,1.);
+    }
+    col=illuminate(col,place,time,light,fog,kind<-.5?1.:0.);
+    if(cruise>.5)col=mix(col,texture2D(distanceWater,gl_FragCoord.xy/screenSize).rgb,mist);
     gl_FragColor=vec4(col,1.);return;
    }
-   if(kind<.5){gl_FragColor=vec4(tint,1.);return;}
    vec2 delta=(gl_PointCoord-.5)*2.;
    float r=dot(delta,delta);
    if(r>1.)discard;
@@ -569,13 +623,13 @@ function makeAquarium(canvas){
      vec3 eye=mix(vec3(.008,.025,.045),tint*(.82+.4*delta.y),smoothstep(.26,.39,r)*(1.-smoothstep(.72,.96,r)));
      float glint=1.-smoothstep(.01,.078,dot(delta+vec2(.28,.33),delta+vec2(.28,.33)));
      glint+=.58*(1.-smoothstep(.002,.021,dot(delta-vec2(.34,.08),delta-vec2(.34,.08))));
-     gl_FragColor=vec4(mix(eye,vec3(.97,1.,1.),glint),1.-smoothstep(.78,1.,r));return;
+     gl_FragColor=vec4(mix(eye,vec3(.97,1.,1.),glint),(1.-smoothstep(.78,1.,r))*(1.-mist));return;
     }
-    gl_FragColor=vec4(tint,1.-smoothstep(.66,1.,r));return;
+    gl_FragColor=vec4(tint,(1.-smoothstep(.66,1.,r))*(1.-mist));return;
    }
    float a=exp(-5.*r);
    if(kind>2.5)a*=.53;
-   gl_FragColor=vec4(tint,a);
+   gl_FragColor=vec4(tint,a*(1.-mist));
  }`)
  function upload(data){
   const buffer=gl.createBuffer()
@@ -673,11 +727,13 @@ function makeAquarium(canvas){
   if(rnd()<.72)fan(x,y,557-elevation,12+16*rnd(),rnd()-.5,3,rnd()<.32?[.98,.48,.36]:[.12,.62,.56])
  }
  for(let i=0;i<175;i++){
+  const before=fixed.length
   const x=rnd()*W,y=rnd()*720
   stone(x,y,568,8+34*rnd(),34+36*rnd(),7)
   if(i%3===0){
    const col=rnd()<.5?[.075,.42,.39]:[.1,.31,.37]
    for(let j=0;j<6;j++){
+    const stem=fixed.length
     let root=[x+rnd()*25,y,547]
     const h=45+75*rnd()
     for(let k=0;k<7;k++){
@@ -685,16 +741,21 @@ function makeAquarium(canvas){
      stalk(fixed,root,tip,3.3-k*.35,mul(col,.48+k*.08))
      root=tip
     }
+    if(mobile&&j%2)fixed.length=stem
    }
   }
+  if(mobile&&i%3!==0&&i%2)fixed.length=before
  }
+ const coastEnd=fixed.length
  // Low distant shelves extend the archipelago past the swimming area.
  // Keep their detail subdued so rock silhouettes never hide a resident.
  for(let j=0;j<96;j++){
+  const start=fixed.length
   const a=j*2.39996
   const x=W/2+(W/2+210+rnd()*110)*Math.cos(a)
   const y=360+(568+rnd()*100)*Math.sin(a)
   stone(x,y,607,40+38*rnd(),45+27*rnd(),7)
+  if(mobile&&j%2)fixed.length=start
  }
  for(let i=0;i<3000;i++){
   const a=.32+.72*rnd()
@@ -702,7 +763,7 @@ function makeAquarium(canvas){
  }
  // Keep the bottom below the deepest swimming level. A broad shelf
  // extends past all four edges so the camera never sees a tank seam.
- const bed=[]
+ const bed=[],localBed=[]
  function sand(x,y){
   const depth=548+4*Math.sin(x*.024+y*.009)+3*Math.cos(y*.042)+1.5*Math.sin(x*.14+y*.08)
   const lit=.8+.16*Math.sin(y*.053+x*.009)+.08*Math.cos(x*.045)
@@ -713,11 +774,70 @@ function makeAquarium(canvas){
   const row=[]
   for(let i=-9;i<=W/30+9;i++)row.push(sand(i*30,j*30))
   if(rim)for(let i=1;i<row.length;i++){
-   for(const [xyz,rgb] of [rim[i-1],rim[i],row[i],rim[i-1],row[i],row[i-1]])vertex(bed,xyz,rgb)
+   for(const [xyz,rgb] of [rim[i-1],rim[i],row[i],rim[i-1],row[i],row[i-1]]){
+    vertex(bed,xyz,rgb)
+    if(i>9&&i<=W/30+9&&j>0&&j<=24){
+     const [x,y]=xyz
+     const [pt,col]=sand(x%W,y%H)
+     vertex(localBed,[x,y,pt[2]],col)
+    }
+   }
   }
   rim=row
  }
- const seabed=upload(bed)
+ const seabed=upload(bed),loopBed=upload(localBed)
+ // Sort static triangles into bounded patches once. Skip a patch
+ // entirely if the camera cannot see its projected bounds.
+ function patches(data){
+  const groups=new Map()
+  for(let i=0;i<data.length;i+=21){
+   const id=i>=coastEnd?'rim':Math.floor(data[i]/210)+32*Math.floor(data[i+1]/180)
+   if(!groups.has(id))groups.set(id,{vertices:[],x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity,z0:Infinity,z1:-Infinity})
+   const group=groups.get(id)
+   for(let k=i;k<i+21;k+=7){
+    const x=data[k],y=data[k+1],z=data[k+2]/3
+    group.x0=Math.min(group.x0,x);group.x1=Math.max(group.x1,x)
+    group.y0=Math.min(group.y0,y);group.y1=Math.max(group.y1,y)
+    group.z0=Math.min(group.z0,z);group.z1=Math.max(group.z1,z)
+    for(let j=k;j<k+7;j++)group.vertices.push(data[j])
+   }
+  }
+  let at=0
+  const regions=[]
+  for(const [key,b] of groups){
+   const start=at/7
+   for(const v of b.vertices)data[at++]=v
+   regions.push({rim:key==='rim',start,end:at/7,x:(b.x0+b.x1)*.5,y:(b.y0+b.y1)*.5,z:(b.z0+b.z1)*.5,
+    dx:(b.x1-b.x0)*.5,dy:(b.y1-b.y0)*.5,dz:(b.z1-b.z0)*.5})
+  }
+  return regions
+ }
+ const regions=patches(fixed)
+ function landscape(pose,width,height){
+  const {origin,right,down,sx,depth}=pose
+  const visible=b=>{
+   if(pose.drift){
+    if(b.rim)return false
+    const x=Math.max(0,Math.abs(wrap(b.x-origin[0],W))-b.dx)
+    const y=Math.max(0,Math.abs(wrap(b.y-origin[1],H))-b.dy)
+    return x*x+y*y<310*310
+   }
+   const {x,y}=pose.project(b)
+   const radius=v=>sx*(Math.abs(v[0])*b.dx+Math.abs(v[1])*b.dy+Math.abs(v[2])*b.dz*depth)
+   return Math.abs(x-width*.5)<width*.5+radius(right)&&Math.abs(y-height*.5)<height*.5+radius(down)
+  }
+  bindBatch(scene,0)
+  let start=-1,end=0
+  for(const b of regions){
+   if(!visible(b))continue
+   if(b.start!==end||start<0){
+    if(start>=0)gl.drawArrays(gl.TRIANGLES,start,end-start)
+    start=b.start
+   }
+   end=b.end
+  }
+  if(start>=0)gl.drawArrays(gl.TRIANGLES,start,end-start)
+ }
  const scene=upload(fixed),specks=upload(dust),tips=upload(flora),dynamic=gl.createBuffer()
  const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  // A ridged valve, hinged at the narrow end. Held shells use the same
@@ -1022,12 +1142,16 @@ function makeAquarium(canvas){
   fin(pt(-5,0,3),[pt(-4,0,5),pt(-9,0,6.6),pt(-8.5,0,4.8),pt(-11,0,2)],.94)
   if(c.due)vertex(glows,pt(-3,0,1),[1,.52,.12],38)
  }
- function batch(buffer,n,type){
+ function bindBatch(buffer,type){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
   const stride=type===-1?9:7
   attribute(geo,'pos',3,stride*4,0);attribute(geo,'rgb',3,stride*4,12);attribute(geo,'radius',1,stride*4,24)
   if(type===-1)attribute(geo,'uv',2,stride*4,28)
   gl.uniform1f(uni(geo,'kind'),type)
+  return stride
+ }
+ function batch(buffer,n,type){
+  const stride=bindBatch(buffer,type)
   if(type===-1){
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer)
    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices.view(),gl.STREAM_DRAW)
@@ -1101,28 +1225,51 @@ function makeAquarium(canvas){
    corner(-1,-1);corner(1,-1);corner(1,1)
    corner(-1,-1);corner(1,1);corner(-1,1)
   }
-  for(const [x,y,r] of world.rocks)ellipse(x+7,y+4,1.65*r,1.43*r,0,.67)
-  for(const [x,y,z,a,b] of pool.ledges?.relief?.forms||[]){
-   if(z===180)ellipse(x+9,y+5,1.54*a,1.43*b,0,.71)
-  }
   for(const c of pool.cells){
    const height=180-c.z,size=Shadows.scale(c,pool.predation&&c.hunter)*Math.max(1,.87/pose.sx)
    ellipse(c.x+.18*height,c.y+.09*height,20*size+.08*height,6*size+.08*height,c.a,.68/(1+height*.026))
   }
   gl.depthMask(false);draw(shadeMesh,-3);gl.depthMask(true)
  }
- let wallSource,wallBuffer,wallSize
+ const sunMap=Sunlight.create(gl,program,quad,attribute,uni)
+ let wallSource,wallBuffer,wallSize,terrainKey
+ function terrain(pool,light){
+  const walls=pool.ledges?.walls
+  if(wallSource!==walls){
+   wallSource=walls
+   const key=JSON.stringify([walls,pool.ledges?.relief])
+   if(terrainKey!==key){
+    terrainKey=key
+    if(wallBuffer)gl.deleteBuffer(wallBuffer)
+    const faces=[]
+    for(const wall of walls||[])for(const face of reefMesh(wall))tri(faces,...face)
+    if(pool.ledges?.relief)for(const face of reliefMesh(pool.ledges.relief))tri(faces,...face)
+    wallBuffer=upload(faces);wallSize=faces.length
+   }
+  }
+  sunMap.update(terrainKey,light,bind=>{
+   bind(scene);gl.drawArrays(gl.TRIANGLES,0,fixed.length/7)
+   if(wallSize){bind(wallBuffer);gl.drawArrays(gl.TRIANGLES,0,wallSize/7)}
+   bind(seabed);gl.drawArrays(gl.TRIANGLES,0,bed.length/7)
+  })
+ }
  function paint(pool,pose,ratio,selected){
+  const effects=pose.portrait?[0,1,1,0]:pose.effects||[1,1,1,1]
+  terrain(pool,pose.light)
   gl.viewport(0,0,canvas.width,canvas.height)
   const time=(pool.displayTime??pool.t)*.018,sun=pool.weather.light
   const light=pose.light
   gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)
   gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT)
-  if(light)beginBackdrop()
+  beginBackdrop(light?3:2)
   gl.useProgram(sky)
+  sunMap.bind(sky,effects)
+  gl.uniform1f(uni(sky,'cruise'),+!!pose.drift)
   gl.bindBuffer(gl.ARRAY_BUFFER,quad)
   attribute(sky,'position',2,0,0)
   const worldAxis=(v,k)=>[v[0]*k,v[1]*k,v[2]*k/pose.depth]
+  gl.uniform3fv(uni(sky,'toward'),worldAxis(pose.near,1))
+  gl.uniform1f(uni(sky,'samples'),light?3:5)
   gl.uniform3fv(uni(sky,'centre'),worldAxis(pose.origin,1))
   gl.uniform3fv(uni(sky,'across'),worldAxis(pose.right,canvas.width/(ratio*pose.sx)))
   gl.uniform3fv(uni(sky,'below'),worldAxis(pose.down,canvas.height/(ratio*pose.sy)))
@@ -1130,14 +1277,15 @@ function makeAquarium(canvas){
   gl.uniform1f(uni(sky,'shade'),pool.basin?.i||0)
   gl.uniform1f(uni(sky,'tilt'),-pose.near[2])
   gl.drawArrays(gl.TRIANGLES,0,3)
-  if(light){
-   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
-   gl.viewport(0,0,canvas.width,canvas.height)
-   gl.useProgram(composite)
-   attribute(composite,'position',2,0,0)
-   gl.drawArrays(gl.TRIANGLES,0,3)
-  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+  gl.viewport(0,0,canvas.width,canvas.height)
+  gl.useProgram(composite)
+  attribute(composite,'position',2,0,0)
+  gl.drawArrays(gl.TRIANGLES,0,3)
   gl.useProgram(geo)
+  sunMap.bind(geo,effects)
+  gl.uniform1f(uni(geo,'cruise'),+!!pose.drift)
+  gl.uniform2f(uni(geo,'screenSize'),canvas.width,canvas.height)
   const {right,down,near,origin,sx,sy}=pose
   const scale=ratio*Math.max(.75,Math.sqrt(sx*sy))
   gl.uniform3fv(uni(geo,'right'),mul(right,2*ratio*sx/canvas.width))
@@ -1149,26 +1297,17 @@ function makeAquarium(canvas){
   gl.uniform1f(uni(geo,'light'),sun)
   gl.enable(gl.DEPTH_TEST)
   if(!pose.portrait){
+   landscape(pose,canvas.width/ratio,canvas.height/ratio)
+   if(wallSize)batch(wallBuffer,wallSize,0)
    if(near[2]<-.002){
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
-    batch(seabed,bed.length,-2)
+    if(pose.drift)batch(loopBed,localBed.length,-2)
+    else batch(seabed,bed.length,-2)
     shadows(pool,pose)
     gl.disable(gl.BLEND)
    }
-   batch(scene,fixed.length,0)
    skin.length=moving.length=pts.length=glows.length=0
    waterSpecks(pool,light,o=>vertex(pts,[o.x,o.y,3*o.z],[.31,.67,.68],3.6))
-   if(pool.ledges){
-    if(wallSource!==pool.ledges.walls){
-     if(wallBuffer)gl.deleteBuffer(wallBuffer)
-     const faces=[]
-     wallSource=pool.ledges.walls
-     for(const wall of wallSource)for(const face of reefMesh(wall))tri(faces,...face)
-     if(pool.ledges.relief)for(const face of reliefMesh(pool.ledges.relief))tri(faces,...face)
-     wallBuffer=upload(faces);wallSize=faces.length
-    }
-    batch(wallBuffer,wallSize,0)
-   }
    if(pool.film&&pool.film.mode!=='off')for(const o of pool.film.beds){
     if(!Grazing.ripe(pool,o))continue
     reefBlades(pool,o,null,(a,b,tip)=>{
@@ -1239,13 +1378,13 @@ function makeAquarium(canvas){
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
    draw(pts,1);batch(tips,flora.length,1)
    gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
-   batch(specks,dust.length,3)
+   batch(specks,light?dust.length/3:dust.length,3)
    draw(glows,2)
    gl.depthMask(true)
   }else{
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
    gl.uniform1f(uni(geo,'scale'),ratio*.62)
-   batch(specks,dust.length,3)
+   batch(specks,light?dust.length/3:dust.length,3)
    gl.uniform1f(uni(geo,'scale'),scale)
   }
   // Keep a tracked animal visible when a foreground reef crosses the camera.

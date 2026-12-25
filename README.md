@@ -1,10 +1,37 @@
-# Colony · The Moving Sea
+# Colony · Sunlit Depths
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers and copepods. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## Sunlit Depths · v98
+
+In **Observe**, choose **Drift** and drag to steer. Nearby kelp passes faster than the reef behind it. The perspective camera keeps moving across the same wraparound boundaries the fish use. The route can continue indefinitely. Each basin still has its original size, residents and food supply. Drift uses true depth, fades distant scenery into the water and hides the signal and passage overlays. Select **Above** to find your bearings.
+
+Choose **? → Underwater lighting** to switch each effect on or off. The settings stay on this device. The [GPU lighting code](sunlight.js) runs entirely in the viewer. Fish keep the same sensors, learning rules and energy costs.
+
+- **Shadows** use a directional depth map of the reef, rocks and bottom. Swimmers can pass into shade. Moving fish still cast soft footprints on the sand.
+- **Light shafts** sample the illuminated water along the view ray at reduced resolution. **Caustics** form as two moving wave patterns overlap across sand, fins, leaves and rock.
+- **Ambient occlusion** uses a second, overhead depth map to estimate how much nearby rock blocks ambient light from eight directions. Under overhangs it approximates shelter.
+
+The GPU reuses both maps across camera movements and simulation ticks. Light uses 512 × 256 maps and three shaft samples. Full uses 1024 × 512 and five samples. Mobile WebGL skips multisampling and some decorative geometry. Light caps the aquarium at one render pixel per CSS pixel before adaptive reductions. The Canvas fallback retains Side, Orbit and Above.
+
+<details>
+<summary>v98 rendering measurements and checks</summary>
+
+| Camera motion | Median frame interval | 95th percentile |
+| --- | ---: | ---: |
+| v97 Orbit | 150.0 ms | 183.5 ms |
+| v98 Orbit | 116.6 ms | 150.1 ms |
+| v98 Drift | 66.7 ms | 83.5 ms |
+
+One paired run in headless Chromium with software WebGL on a shared host. The phone viewport was 390 × 844 at device scale 2. Automatic chose a 439 × 950 canvas in v97 and 390 × 844 in v98. Orbit's median interval fell by 22%. This measures the complete preset change, including reduced resolution. Both versions missed frames on this host. Physical phone performance remains unmeasured.
+
+Run `node camera-bench.cjs` with Playwright and Chromium, optionally passing a checkout directory. The driver pauses the same seed at tick 60, then times 48 animation intervals over one rotation after four warmup moves. Drift stays in place during the drag. The simulation is paused to isolate graphics. Run `node sunlight-browser.cjs` to verify all four effects change pixels, the maps stay cached while rotating, all five basins render, the perspective projection wraps, the world stays unchanged and the controls fit widths from 320 to 1440 pixels. `node aquarium.cjs` and `node shores-browser.cjs` cover WebGL and Canvas.
+
+</details>
 
 <details>
 <summary>Mobile rendering checks · v30.1</summary>

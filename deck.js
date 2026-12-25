@@ -4,7 +4,7 @@ function setupDeck(){
  const main=document.querySelector('main'),viewport=$('viewport'),canvas=$('ocean')
  let mode='experiment',camera='side',yaw=0,pitch=0,zoom=1,pose,renderer,drag,shift=false
  let portrait=false,dragFrame,bank=null,rulerHeight
- let centre=null,depth=1
+ let centre=null,depth=1,glideAt=0
  const clamp=(n,max)=>Math.min(max,Math.max(0,n))
  const depthMenu=$('depth96')
  try{if(localStorage.getItem('colony.depth')==='3')depth=3}catch{}
@@ -21,6 +21,17 @@ function setupDeck(){
  }
  $('quiet96').onclick=()=>unclutter(!document.body.classList.contains('quiet96'))
  document.addEventListener('keydown',e=>{if(e.key==='Escape')unclutter(false)})
+ const effects=new Float32Array([1,1,1,1])
+ for(const [i,key] of ['shadow98','shafts98','caustics98','ao98'].entries()){
+  const control=$(key)
+  try{control.checked=localStorage.getItem('colony.'+key)!=='off'}catch{}
+  effects[i]=+control.checked
+  control.onchange=()=>{
+   effects[i]=+control.checked
+   try{localStorage.setItem('colony.'+key,control.checked?'on':'off')}catch{}
+   draw()
+  }
+ }
  const detail=$('reefDetail')
  const mobile=matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 700px), (pointer: coarse) and (max-width: 1024px)')
  try{
@@ -49,6 +60,7 @@ function setupDeck(){
   activate($('cameras').children,'view',camera)
   PassageView.sync()
   if(bank&&(bank.pool!==p||mode!=='observe'))setCamera('side')
+  $('drift98').hidden=renderer?.backend!=='WebGL'||mode!=='observe'
   $('visit95').hidden=!p.shore95
   $('bank95').hidden=!bank
   if(bank)$('bankLabel95').textContent='Bed '+(bank.index+1)+' / '+p.shore95.sites.length
@@ -73,6 +85,7 @@ function setupDeck(){
   if(!p.column)next='experiment'
   if(next==='inspect'&&!p.cells.length)return
   if(next!=='inspect'&&portrait){portrait=false;setCamera('side')}
+  if(camera==='drift'&&next!=='observe')setCamera('side')
   mode=next
   if(next==='inspect'){
    selected=focusSwimmer()
@@ -89,6 +102,10 @@ function setupDeck(){
   camera=type
   pitch=type==='orbit' ? .47:type==='top'?Math.PI/2:0
   yaw=type==='orbit'?-.58:p.ledges&&type==='side'&&!portrait ? .58:0
+  if(type==='drift'){
+   centre={x:W*.5,y:410,z:-9}
+   yaw=.095;pitch=.54;glideAt=performance.now()
+  }
   // Above is also the whole-basin overview on narrow screens.
   const w=viewport.clientWidth,h=viewport.clientHeight
   zoom=type==='top'&&w&&h?Math.min(w*.93/W,h*.74/720)/cameraPose(w,h,0,0,1,null,depth).sx:1
@@ -132,12 +149,22 @@ function setupDeck(){
   const adaptive=detail.value==='auto'&&live97?.quality
   const light=!portrait&&(detail.value==='light'||(detail.value==='auto'&&mobile.matches)||!!adaptive)
   $('viewer').classList.toggle('light',light)
-  const ratio=Math.min(window.devicePixelRatio||1,light?(adaptive===2 ? .8 : 1.125):1.6,1920/width)
+  const ratio=Math.min(window.devicePixelRatio||1,light?(adaptive===2 ? .76 : 1):1.6,1920/width)
   const w=Math.round(width*ratio),h=Math.round(height*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  if(!renderer)renderer=makeAquarium(canvas)
+  if(!renderer){
+   renderer=makeAquarium(canvas,mobile.matches)
+   $('sun98').hidden=renderer.backend!=='WebGL'
+   $('drift98').hidden=renderer.backend!=='WebGL'||mode!=='observe'
+  }
   canvas.dataset.renderer=renderer.backend
-  pose=portrait&&selected?portraitPose(width,height,selected):
+  if(camera==='drift'){
+   const now=performance.now()
+   const distance=paused||drag||pinch||document.hidden||document.querySelector('dialog[open]')?0:Math.min(100,now-glideAt)*.015
+   glideAt=now
+   centre={x:(centre.x+distance*Math.sin(yaw)+W)%W,y:(centre.y-distance*Math.cos(yaw)+H)%H,z:-9}
+   pose=driftPose(width,height,yaw,pitch,zoom,centre)
+  }else pose=portrait&&selected?portraitPose(width,height,selected):
    cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:centre??bank?.point,depth)
   if(!$('depthRuler').hidden&&rulerHeight!==height+'-'+width){
    rulerHeight=height+'-'+width
@@ -146,9 +173,13 @@ function setupDeck(){
     if(label.style.top!==y+'px')label.style.top=y+'px'
    }
   }
-  pose.light=light
+  pose.light=light;pose.effects=effects
   const pool=live97?.view()??p
   renderer.paint(pool,pose,ratio,selected)
+  if(pose.drift){
+   $('flow25').hidden=$('waves21').hidden=$('lock').hidden=true
+   return
+  }
   PassageView.draw(pool,pose,w,h,ratio,portrait)
   if(portrait&&selected){
    $('waves21').hidden=true
@@ -348,6 +379,7 @@ function setupDeck(){
   $('liveDay').textContent='Day '+Math.floor(pool.t/100)
   $('population').textContent=pool.cells.length+(pool.web?.shoal?' + '+pool.web.shoal.fish.length+' silvers':' alive')
   $('tip').textContent=!pool.cells.length?(inhabited()?'Empty basin · Life continues across the passage':'Extinct · Open Experiment to restart'):inspecting()?'Following swimmer #'+selected.id+' · Drag to orbit':mobile.matches?'Drag to orbit · Two fingers to pan or zoom':'Drag to orbit  ·  Shift-drag to pan  ·  Tap water to feed'
+  if(camera==='drift')$('tip').textContent='Drift  ·  Drag to steer  ·  Above to see the basin'
   const hunters=pool.predation?pool.cells.filter(c=>c.hunter).length:0
   $('huntToggle').setAttribute('aria-pressed',!!pool.predation)
   $('huntToggle').textContent=pool.predation?'Predators · '+hunters:'Predators off'
@@ -380,7 +412,7 @@ function setupDeck(){
  }
  $('depthRuler').innerHTML=column.names.map((name,i)=>'<div><b>'+column.levels[i]+' m</b><span>'+name+'</span></div>').join('')
  for(const button of $('modes').children)button.onclick=()=>navigate(button.dataset.mode)
- for(const button of $('cameras').children)button.onclick=()=>{setCamera(button.dataset.view);sync();draw()}
+ for(const button of $('cameras').children)button.onclick=()=>{setCamera(button.dataset.view);sync();updateDeck();draw()}
  for(const button of document.querySelectorAll('[data-speed]'))button.onclick=()=>{
   Array.from($('speeds').children).find(b=>parseInt(b.textContent)===+button.dataset.speed).click()
  }
@@ -426,6 +458,12 @@ function setupDeck(){
   if(inspecting()||!start.pose)return
   const {origin,right,down,sx}=start.pose
   const move=i=>origin[i]-(x*right[i]+y*down[i])/sx
+  if(start.pose.drift){
+   centre={x:((move(0)%W)+W)%W,y:((move(1)%H)+H)%H,z:-9}
+   shift=true
+   if(!dragFrame)dragFrame=requestAnimationFrame(draw)
+   return
+  }
   centre={x:clamp(move(0),W),y:clamp(move(1),720),z:clamp(move(2)/depth,180)}
   shift=true;camera='orbit'
   if(!dragFrame)dragFrame=requestAnimationFrame(()=>{sync();draw()})
@@ -458,9 +496,9 @@ function setupDeck(){
   if(Math.hypot(dx,dy)<5&&!shift)return
   const first=!shift
   if(drag.pan){pan(drag,dx,dy);return}
-  shift=true;camera='orbit'
+  shift=true;if(camera!=='drift')camera='orbit'
   yaw=drag.yaw+dx*.007
-  pitch=Math.max(0,Math.min(Math.PI/2,drag.pitch-dy*.006))
+  pitch=Math.max(camera==='drift' ? .14 : 0,Math.min(Math.PI/2,drag.pitch-dy*.006))
   if(first)sync()
   // A tick drawing the latest camera also satisfies this request.
   if(!dragFrame)dragFrame=requestAnimationFrame(draw)
@@ -499,5 +537,5 @@ function setupDeck(){
  }
  new ResizeObserver(()=>draw()).observe(viewport)
  reset()
- return {sync,showing,inspecting,draw,reset,navigate,details,update:updateDeck}
+ return {sync,showing,inspecting,drifting:()=>camera==='drift',draw,reset,navigate,details,update:updateDeck}
 }

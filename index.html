@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Moving Sea</title>
+<title>Colony · Sunlit Depths</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=96">
+<link rel="stylesheet" href="column.css?v=98">
 <link rel="stylesheet" href="language.css?v=93">
 <div id="pilot" hidden>
 <div class="mast">
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>97 &nbsp; / &nbsp; The Moving Sea</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
+<div id="question"><small>98 &nbsp; / &nbsp; Sunlit Depths</small><h1>Where do fry<br><em>find shelter?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" href="gyms.html">Watch the gyms →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -38,6 +38,7 @@
 <button data-view="side"><svg viewBox="0 0 22 22"><rect x="2" y="5" width="18" height="12" rx="2"/><path d="M2 10 Q6 7 11 10 T20 10"/></svg>Side</button>
 <button data-view="orbit"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="6"/><ellipse cx="11" cy="11" rx="11" ry="3.4" transform="rotate(-30 11 11)"/></svg>Orbit</button>
 <button data-view="top"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="3"/></svg>Above</button>
+<button id="drift98" data-view="drift" hidden>Drift</button>
 </div>
 <div class="glass" id="magnify"><button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button><button id="home" aria-label="Reset camera">↺</button></div>
 </div>
@@ -390,7 +391,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 97</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 98</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -2735,9 +2736,18 @@
 <form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <h2>Field guide</h2>
 <div class="row"><label for="depth96">Water depth</label><select id="depth96"><option value="1">True scale</option><option value="3">Exaggerated · 3×</option></select></div>
+<p><strong>Drift</strong> glides over the reef. Drag to steer. The far edge leads back to the same basin, just as it does for fish. Drift uses true depth and hides signal and passage overlays. Choose Above for a map.</p>
 <p>Drag to orbit. Shift-drag or right-drag to pan. On a touch screen, use two fingers to pan and pinch to zoom. Above shows the entire basin. Choose Side to reset the camera. Hide controls for an uninterrupted view.</p>
 <div class="row"><label for="reefDetail">Aquarium detail</label>
 <select id="reefDetail"><option value="auto">Automatic</option><option value="light">Light</option><option value="full">Full</option></select></div>
+<details id="sun98"><summary>Underwater lighting</summary>
+<p>Compare the same reef with each effect on or off. Try Orbit over an arch, then visit a nursery to see the leaves catch the light.</p>
+<div class="row"><label for="shadow98">Reef shadows</label><input type="checkbox" id="shadow98" checked></div>
+<div class="row"><label for="shafts98">Light shafts</label><input type="checkbox" id="shafts98" checked></div>
+<div class="row"><label for="caustics98">Caustics · moving sunlight</label><input type="checkbox" id="caustics98" checked></div>
+<div class="row"><label for="ao98">Ambient occlusion · crevices</label><input type="checkbox" id="ao98" checked></div>
+<p>These settings affect only WebGL. The fish sense the same water and light.</p>
+</details>
 <div class="row"><label for="engine97">Run Observe in the background</label><input type="checkbox" id="engine97" checked></div>
 <p id="perf97"></p>
 <p>In a new Combined sea, the camera can move between strokes. Inspect, edits and experiments wait for the complete sea. The 120-frame test below runs locally with background stepping suspended.</p>
@@ -3047,8 +3057,9 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
-<script src="aquarium.js?v=97"></script>
-<script src="deck.js?v=97"></script>
+<script src="sunlight.js?v=98"></script>
+<script src="aquarium.js?v=98"></script>
+<script src="deck.js?v=98"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
@@ -3128,9 +3139,9 @@
 <script src="hunter-learning-ui.js?v=91"></script>
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
-<script src="language-ui.js?v=97"></script>
+<script src="language-ui.js?v=98"></script>
 <script src="swim-frames.js?v=97"></script>
-<script src="live-controller.js?v=97"></script>
+<script src="live-controller.js?v=98"></script>
 <script src="live-scripts.js?v=97"></script>
 <script src="app.js?v=97"></script>
 </html>

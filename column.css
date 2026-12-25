@@ -202,3 +202,13 @@ body:not([data-view=observe]) #quiet96,.quiet96 #pilot,.quiet96 #viewport>:not(#
  #tip{font-size:10px}
 }
 @media(max-height:540px){#quiet96{bottom:72px}}
+
+/* Four camera choices still fit alongside the time controls on phones. */
+@media(max-width:420px){
+ #viewTools button{padding-inline:7px}
+ #viewTools #toggleTime{margin-right:0}
+}
+@media(max-width:370px){
+ #viewTools button{padding-inline:5px;font-size:11px}
+ #viewTools{gap:3px}
+}
