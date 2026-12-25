@@ -177,6 +177,8 @@ const Passage=(()=>{
    c.x+=exit.x-m.x
    if(dst.ledges?.relief)(typeof module==='undefined'?Ledges:require('./ledges')).resolve(dst.ledges,c,7)
    if(src.hunt90&&c.hunt90)(typeof module==='undefined'?Hunt:require('./hunter-learning')).interrupt(src,c,'travel')
+   const listener=c.temporal?.mind.social
+   if(listener){delete listener.orient;delete listener.mark}
    c.track=null;c.alarm=null
    if(c.imagine){
     delete c.imagine.avoid;delete c.imagine.reefMap;delete c.imagine.scout

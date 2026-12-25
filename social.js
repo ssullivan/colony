@@ -5,7 +5,7 @@
 const Social=(()=>{
  const expectations=typeof module==='undefined'?(typeof Expectations==='undefined'?null:Expectations):require('./expectations')
  const results=new WeakMap()
- const windowTicks=24,minimum=.04,fee=.0018
+ const minimum=.04,fee=.0018
  const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x))
  function hatch(p,c,parent){
   const t=c.temporal,old=parent?.temporal.g.social
@@ -29,20 +29,13 @@ const Social=(()=>{
   const [rate,retention,attention]=c.temporal.g.social
   return {rate:.16+.54*rate,half:180+1020*retention,attention:.3+.7*attention}
  }
- // Four sparse projections of the stable pulse signature. Each group
- // activates one of 32 inputs. Different senders can overlap and interfere.
- const outputs=5,width=128
+ const calls=typeof module==='undefined'?Communication:require('./communication')
+ const {code,fade,width,windowTicks}=calls
+ const outputs=5
  function empty(){
   return {w:{voice:Array(outputs*width).fill(0),channel:Array(outputs*6).fill(0),at:0},
    pending:null,completed:0,repeat:0}
  }
- function code(id){
-  let x=Math.imul(id^0x736ef12d,0x9e3779b1)>>>0
-  x=Math.imul(x^(x>>>16),0x85ebca6b)
-  x^=x>>>13
-  return [x&31,32+(x>>>5&31),64+(x>>>10&31),96+(x>>>15&31)]
- }
- const fade=(w,now,g)=>2**(-Math.max(0,now-w.at)/g.half)
  function read(weights,inputs,scale){
   const out=[0,0,0,0,0]
   for(const j of inputs)for(let k=0;k<outputs;k++)out[k]+=weights[j*outputs+k]*scale/inputs.length
@@ -78,6 +71,7 @@ const Social=(()=>{
   const k=(e.kind==='sound'?0:3)+e.band
   const estimate=predict(c,e.id,k,p.t,p.social.mode==='individual')
   const info={id:e.id,k,level,bearing,...estimate}
+  if(calls.listening(p,c))info.meaning=calls.meaning(p,c,e.id,k,traits(c))
   if(p.outcomes){
    const s=c.temporal.mind.social,genes=traits(c)
    Object.assign(info,expectations.predict(s.w,estimate.channel,estimate.caller,context))
@@ -86,6 +80,7 @@ const Social=(()=>{
     expectations.weigh(info,hunger,c.body,genes.attention,skill)
    }
   }
+  if(p.social.words==='nudge'&&info.meaning!=null)info.attention=info.bias=info.meaning
   return info
  }
  function steer(a,contact){
@@ -99,9 +94,11 @@ const Social=(()=>{
  function finish(p,c,a){
   const sys=p.social,s=c.temporal.mind.social
   if(!p.memory){
-   if(s.completed||s.pending)c.temporal.mind.social=empty()
+   if(s.completed||s.pending||s.w.words||s.mark||s.orient)c.temporal.mind.social=empty()
    return
   }
+  calls.commit(s,c,a)
+  if(a.mark||s.mark)calls.consolidate(p,c,a,traits(c))
   if(!p.signals||p.language.deaf){
    s.pending=null
    return
@@ -119,6 +116,7 @@ const Social=(()=>{
     const reward=clamp(r.food/32-.8*Math.min(1,r.danger/6),-1,1)
     const genes=traits(c)
     learn(s.w,r,p.t,genes,reward)
+    if(calls.listening(p,c))calls.learnWord(s.w,r,p.t,genes)
     if(p.outcomes)expectations.finish(p,s.w,r,genes,windowTicks)
     s.completed++;sys.completed++
     if(r.known){s.repeat++;sys.repeat++}

@@ -11,7 +11,7 @@ function crossing(){
  for(const c of fish)for(const side of [1,-1]){
   const trained={}
   for(const k of ['learn','fixed','success','shuffled']){
-   const trial=R.teach(c,side,3,k)
+   const trial=R.teach(c,side,3,k==='learn'?'absolute':k)
    trained[k]=trial.w
    if(k==='learn')for(const e of trial.events)lessons[e.outcome]=(lessons[e.outcome]||0)+1
   }
@@ -20,8 +20,8 @@ function crossing(){
   // Fixed positive bias for leading, with zero aim correction.
   trained.lead=H.blank()
   trained.lead.value[2][0]=1
-  trained.one=R.teach(c,side,1).w
-  trained.six=R.teach(c,side,6).w
+  trained.one=R.teach(c,side,1,'absolute').w
+  trained.six=R.teach(c,side,6,'absolute').w
   trained.aim={aim:trained.learn.aim,value:trained.fixed.value}
   trained.value={value:trained.learn.value,aim:trained.fixed.aim}
   for(const distance of [26,29,32,35,38,41])for(const current of [.4,-.4])

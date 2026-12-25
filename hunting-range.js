@@ -60,13 +60,13 @@ const HuntingRange=(()=>{
   }
   return {events,w}
  }
- function twins(c,side,speed,n,part='both'){
-  const {events,w}=teach(c,side,n)
+ function twins(c,side,speed,n,part='both',mode='learn'){
+  const {events,w}=teach(c,side,n,mode)
   const blank=H.blank()
   const course={distance:31,cross:speed,approach:-1,current:.35}
   const probe=weights=>run(c,weights,course,'fixed',291)
   return {events,course,frozen:probe(blank),learned:probe(w),
-   transfer:probe({value:part==='aim'?blank.value:w.value,aim:part==='value'?blank.aim:w.aim})}
+   transfer:probe({...(part==='aim'?blank:w),aim:part==='value'?blank.aim:w.aim})}
  }
  return {run,teach,twins}
 })()

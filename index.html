@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Learning Hunter</title>
+<title>Colony · The Listening Brain</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=90">
+<link rel="stylesheet" href="language.css?v=91">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>90 &nbsp; / &nbsp; The Learning Hunter</small><h1>What does<br><em>a miss teach?</em></h1><button class="listen21 huntLink90">Train a twin →</button> <button class="listen21 reefLink86">Explore the reef →</button></div>
+<div id="question"><small>91 &nbsp; / &nbsp; The Listening Brain</small><h1>Can fish read<br><em>shells?</em></h1><button class="listen21 listenLink91">Try a lesson →</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 90</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 91</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="listen91">The Listening Brain</button>
 <button data-page="hunt90">The Learning Hunter</button>
 <button data-page="reef86">The Living Reef</button>
 <button data-page="synapses84">A mind of its own</button>
@@ -2436,6 +2437,23 @@
 <p>Closed pairs finished with 448 survivors. Open pairs finished ahead on 5 of 12 seeds. Opening the gate changes both water exchange and migration, so this comparison can’t isolate either effect. A return trip can happen by drift alone.</p>
 <a href="passage-results.json">See all 24 runs ↗</a></details>
 </div>
+<div id="listen91" hidden>
+<div class="row"><h3>Can a call become a mark?</h3><select id="reader91" aria-label="Grazer to copy"></select></div>
+<p id="empty91">Start a Combined sea with Combined steering and living grazers to try this lesson.</p>
+<div id="experiment91">
+<p>Two callers use the same signal. One predicts a meal, the other danger. A copy of your fish learns both, then hears each caller beside a different arrangement. Now the callers are gone and hearing is muted.</p>
+<div id="controls91">
+<label>Shared signal<select id="channel91"><option value="0">Low sound</option><option value="1" selected>Mid sound</option><option value="2">High sound</option><option value="3">Blue light</option><option value="4">Green light</option><option value="5">Violet light</option></select></label>
+<label>Meal caller<select id="mapping91"><option value="forward">By the row</option><option value="reverse">By the triangle</option></select></label>
+<label>Test<select id="control91"><option value="learn">Silent marks</option><option value="unpaired">Never paired</option><option value="erased">Erase marks</option><option value="missing">Lift one shell</option></select></label>
+<label>Rotate marks<select id="angle91"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option></select></label>
+</div>
+<div id="plates91" aria-live="polite"></div>
+<p>Arrows show the first steering goal. The carrier followed a script. The reader starts with fresh social weights and receives no meal or danger while seeing the shells. Some readers need more evidence. Your sea stays unchanged.</p>
+<div class="row"><h3>Inside the live brain</h3><select id="caller91" aria-label="Voice to probe"></select></div>
+<p id="actual91"></p><div id="weights91"></div>
+<p><a href="?lab=voices">Open the Signal Observatory →</a></p>
+</div></div>
 <div id="hunt90" hidden>
 <div class="row"><h3>What does a miss teach?</h3><select id="hunter90" aria-label="Hunter to copy"></select></div>
 <p>One copy practises chasing receding prey. A second starts fresh. Give a third copy some of the learned weights, then compare their turns on a new crossing. Your fish stays untouched.</p>
@@ -2445,6 +2463,7 @@
 <label>Test crossing<select id="speed90"><option value="-4">Fast left</option><option value="-2">Slow left</option><option value="2">Slow right</option><option value="4" selected>Fast right</option></select></label>
 <label>Third copy gets<select id="part90"><option value="aim">Aim only</option><option value="value">Tactics only</option><option value="both">Both</option></select></label>
 </div>
+<label>Judge each burst <select id="baseline91"><option value="learn">Against recent hunts</option><option value="absolute">Against zero · v90</option></select></label>
 <p id="training90"></p>
 <div id="swim90" aria-live="polite"></div>
 <p id="result90"></p>
@@ -2864,7 +2883,7 @@
 <script src="cognition.js?v=67"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
-<script src="hunter-learning.js?v=90"></script>
+<script src="hunter-learning.js?v=91"></script>
 <script src="arms.js?v=90"></script>
 <script src="metaclock.js?v=18"></script>
 <script src="calibration.js?v=19.1"></script>
@@ -2872,8 +2891,9 @@
 <script src="dreaming.js?v=84"></script>
 <script src="temporal.js?v=84"></script>
 <script src="expectations.js?v=84"></script>
-<script src="social.js?v=84"></script>
-<script src="language.js?v=89"></script>
+<script src="communication.js?v=91"></script>
+<script src="social.js?v=91"></script>
+<script src="language.js?v=91"></script>
 <script src="integrated.js?v=84"></script>
 <script src="pond-storage.js?v=70"></script>
 <script src="flavor.js?v=84"></script>
@@ -2955,8 +2975,8 @@
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=90"></script>
-<script src="passage.js?v=90"></script>
+<script src="pond.js?v=91"></script>
+<script src="passage.js?v=91"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -3059,8 +3079,10 @@
 <script src="synapse-trial.js?v=84"></script>
 <script src="synapse-ui.js?v=84"></script>
 <script src="living-reef-ui.js?v=89"></script>
-<script src="hunting-range.js?v=90"></script>
-<script src="hunter-learning-ui.js?v=90"></script>
-<script src="language-ui.js?v=90"></script>
+<script src="hunting-range.js?v=91"></script>
+<script src="hunter-learning-ui.js?v=91"></script>
+<script src="shell-reading.js?v=91"></script>
+<script src="communication-ui.js?v=91"></script>
+<script src="language-ui.js?v=91"></script>
 <script src="app.js?v=90"></script>
 </html>

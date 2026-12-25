@@ -10,7 +10,9 @@ function run(seed,mode){
  const w=R.enable(setup(seed)),p=w.basins[0]
  require('./experiments/live-sparse/memory').enable(w,2048)
  const start=require('node:crypto').createHash('sha256').update(JSON.stringify(p)).digest('hex')
- H.enable(w,mode)
+ // Reproduce v90 without the later communication and baseline interventions.
+ p.social.words='off'
+ H.enable(w,mode==='learn'?'absolute':mode)
  const founders=new Set(p.cells.filter(c=>c.hunter).map(c=>c.id))
  const prey=new Set(p.cells.filter(c=>!c.hunter).map(c=>c.id))
  let hunterTicks=0,energy=0,adult=0,defenses=0
@@ -42,4 +44,4 @@ if(require.main===module){
  assert(seeds[i]&&H.modes.includes(mode))
  console.log(JSON.stringify(run(seeds[i],mode)))
 }
-module.exports={run,seeds,ticks,modes:H.modes}
+module.exports={run,seeds,ticks,modes:H.modes.filter(k=>k!=='absolute')}

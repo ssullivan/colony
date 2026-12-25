@@ -5,7 +5,7 @@
 const Hunt=(()=>{
  const names=['Wait','Pursue','Lead']
  const burst=4,patience=12
- const modes=['learn','fixed','success','shuffled','off']
+ const modes=['learn','fixed','success','shuffled','off','absolute']
  const recent=new WeakMap()
  const clamp=(x,r=1)=>Math.max(-r,Math.min(r,x))
  const dot=(a,b)=>a.reduce((v,w,i)=>v+w*b[i],0)
@@ -148,7 +148,16 @@ const Hunt=(()=>{
    // error signs independently of the swimmer's motion.
    const shuffle=mode==='shuffled',r=coin(c,p.t+7843)
    const row=m.w.value[shuffle?(e.kind+1+Math.floor(2*r))%3:e.kind]
-   update(row,e.x,reward-dot(row,e.x),.34)
+   // A private bias neuron estimates recent returns from committed bursts.
+   // Score against its previous prediction before it sees this outcome.
+   // Empty cover has a different timescale and keeps its own absolute score.
+   let target=reward
+   if(e.kind>0&&mode==='learn'){
+    const baseline=m.w.baseline??0
+    target=clamp(reward-baseline)
+    m.w.baseline=baseline+.5*(reward-baseline)
+   }
+   update(row,e.x,target-dot(row,e.x),.34)
    p.hunt90.counts.trained++;m.updates++
    if(error){
     for(let j=0;j<2;j++)update(m.w.aim[j],e.aim,clamp(error[j]/10)*(shuffle&&coin(c,p.t+920+j)<.5?-1:1),.32)

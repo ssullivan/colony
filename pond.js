@@ -3,6 +3,7 @@
 const W=typeof module==='undefined'?TankWidth:require('./tank-width'), H=720, TAU=2*Math.PI
 const waterModel=typeof module==='undefined'?Liquid:require('./liquid')
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
+const responses=typeof module==='undefined'?Communication:require('./communication')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
@@ -479,6 +480,13 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  if(p.nests)nesting.plan(p,c,action,danger?.[0])
  if(action.journey&&action.builder?.output)delete action.journey
  if(p.navigation?.trail)places.cells.plan(p,c,action,pursuit.motor)
+ if(p.social&&p.pursuit){
+  if(p.nests&&p.memory&&responses.listening(p,c)&&!action.integration.next.asleep){
+   const shelf=action.builder?.tracks??nesting.scan(p,c,Math.min(95,range))
+   if(shelf)responses.readMark(p,c,action,shelf.state,socialBrain.traits(c))
+  }
+  responses.orient(p,c,action,pursuit.motor)
+ }
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)

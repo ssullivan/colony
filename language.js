@@ -78,7 +78,13 @@ const Language=(()=>{
     if(listener&&level>=social.minimum){
      const info=social.observe(p,c,e,level,(dy*Math.cos(c.a)-dx*Math.sin(c.a))/distance,inputs[5],listener.context)
      gain+=.8*info.attention
-     if(!listener.contact||level>listener.contact.level)listener.contact=info
+     if(!listener.contact||level>listener.contact.level){
+      if(info.meaning!=null){
+       const q=v=>Math.round(32*v/distance)/32
+       info.direction=[q(dx*Math.cos(c.a)+dy*Math.sin(c.a)),q(dy*Math.cos(c.a)-dx*Math.sin(c.a)),q(dz)]
+      }
+      listener.contact=info
+     }
     }
     if(attended)attended[j+e.band]+=level*gain
     const f=level*gain/distance

@@ -26,7 +26,7 @@ const HuntView=(()=>{
  }
  function renderTrial(){
   const c=fish[+$('hunter90').value],part=$('part90').value
-  const r=HuntingRange.twins(c,+$('side90').value,+$('speed90').value,+$('lessons90').value,part)
+  const r=HuntingRange.twins(c,+$('side90').value,+$('speed90').value,+$('lessons90').value,part,$('baseline91').value)
   $('training90').textContent='Practice · '+r.events.map(e=>Hunt.names[e.kind]+' / '+e.outcome).join('   ·   ')
   $('swim90').innerHTML=display(r.frozen,'Untrained')+display(r.learned,'Practised')+
    display(r.transfer,{both:'Both',value:'Tactics',aim:'Aim'}[part])
@@ -73,7 +73,7 @@ const HuntView=(()=>{
   renderTrial()
  }
  function start(){
-  for(const id of ['hunter90','side90','speed90','lessons90','part90'])$(id).onchange=renderTrial
+  for(const id of ['hunter90','side90','speed90','lessons90','part90','baseline91'])$(id).onchange=renderTrial
   $('freeze90').onclick=()=>{
    Hunt.enable(strait,p.hunt90.mode==='fixed'?'learn':'fixed')
    save();renderTrial()
