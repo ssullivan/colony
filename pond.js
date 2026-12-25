@@ -28,6 +28,7 @@ const plumes=typeof module==='undefined'?(typeof Plumes==='undefined'?null:Plume
 const relearning=typeof module==='undefined'?(typeof Relearning==='undefined'?null:Relearning):require('./relearning')
 const sediment=typeof module==='undefined'?(typeof Silt==='undefined'?null:Silt):require('./silt')
 const fanout=typeof module==='undefined'?(typeof Fanout==='undefined'?null:Fanout):require('./fanout')
+const associations=typeof module==='undefined'?(typeof AssociationMemory==='undefined'?null:AssociationMemory):require('./experiments/live-sparse/memory')
 const tasting=typeof module==='undefined'?(typeof Tasting==='undefined'?null:Tasting):require('./tasting')
 const hydrodynamics=typeof module==='undefined'?(typeof Hydro==='undefined'?null:Hydro):require('./hydro')
 const pleasureCentre=typeof module==='undefined'?(typeof Pleasure==='undefined'?null:Pleasure):require('./pleasure')
@@ -412,6 +413,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.hydro)hydrodynamics.project(c,nerves)
  if(hurt)nociception.project(c,hurt,nerves)
  if(fan)fanout.project(c,fan,nerves)
+ if(p.fly?.association)associations.connect(p,c,nerves)
  const nectar=p.orchard&&!hunting?orchards.sense(p,c):null
  if(nectar)orchards.project(nectar,nerves)
  if(p.digestion)digestion.project(c,nerves)
@@ -532,7 +534,7 @@ function seasonParticle(p,food){
  if(p.grounds)grounds.intercept(p,food)
 }
 
-function step(p){
+function step(p,observeStroke){
  if(!p.cells.length&&!p.basin)return
  p.t++
  if(p.anemones)seasonModel.tick(p)
@@ -814,6 +816,8 @@ function step(p){
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
   if(action)socialBrain.finish(p,c,action)
+  if(action&&p.fly?.association)associations.observe(p,c,action)
+  if(action&&observeStroke)observeStroke(p,c,action)
   if(action&&p.judgment)judgment.finish(p,c,action)
   if(action&&p.imagination)imagination.finish(p,c,action)
   if(action&&p.navigation)places.update(p,c,action,action.heading)

@@ -51,13 +51,13 @@ function record(seed,n=ticks,w=sea(seed,'tap')){
  }
  Social.finish=(p,c,a)=>{
   if(!logs.has(c))return finish(p,c,a)
-  const m=c.temporal.mind.social,prev=m.pending,before=m.last
+  const m=c.temporal.mind.social,prev=m.pending,before=Social.last(m)
   finish(p,c,a)
-  if(m.last!==before){
-   const r=m.last,item=pending.get(prev)
+  if(Social.last(m)!==before){
+   const r=Social.last(m),item=pending.get(prev)
    assert(item&&!item.y)
-   assert.equal(p.t-r.start,Social.windowTicks)
-   item.y=[+(r.food>0),+(r.danger>0),(r.reward+1)/2];item.end=p.t
+   assert.equal(p.t-prev.start,Social.windowTicks)
+   item.y=[+(r.food>0),+(prev.danger>0),(r.reward+1)/2];item.end=p.t
   }
   if(m.pending&&m.pending!==prev){
    const f=logs.get(c).frames.at(-1),r=m.pending

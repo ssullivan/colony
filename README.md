@@ -1,4 +1,4 @@
-# Colony · A Mind of Its Own
+# Colony · Seven Forecasts
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Seven Forecasts · v85
+
+[Inspect the 2,048-cell circuit](https://ssullivan.github.io/colony/#sparse) in a Combined sea or [compare both sizes](https://ssullivan.github.io/colony/?lab=associations) without touching your saved pond. Each grazer uses one pattern to forecast danger, collisions, skin discomfort, meals and what follows a call. It learns how much to trust each forecast. Silence the input in a copy to see how the next movement changes.
+
+In 12 matched seas, the 512-cell network changed 1,921 of 10,841 sampled commands. The 2,048-cell network changed 1,950. The larger layer had little advantage in prediction error, and a single learned adjustment beat both on several tasks. Combined uses 2,048 cells with 104 winners. The original 512-cell taste circuit retains its weights. The smaller forecast network remains available in the comparison lab. [Read the comparison and reproduce it](experiments/live-sparse/README.md).
 
 ## A Mind of Its Own · v84
 

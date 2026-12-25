@@ -56,10 +56,92 @@ const FanoutView=(()=>{
    for(const value of [Digestion.names[k],+n.toFixed(2),pct(original.risk[k]),pct(sample.risk[k])])row.insertCell().textContent=value
   }
  }
+ let previewSea,previewFish,previewJob=0
+ function pattern(){
+  const m=(previewFish||c).fly.association,k=+$('readout85').value
+  const q=k<4?m?.body:m?.call
+  const canvas=$('layer85'),g=canvas.getContext('2d')
+  const row=m.brains[0].rows[k],code=new Set(q?.blocks[0])
+  g.clearRect(0,0,canvas.width,canvas.height)
+  for(let i=0;i<row.length;i++){
+   const x=8+16*(i%64),y=8+16*(i>>6),on=code.has(i)
+   g.fillStyle=row[i]>0?'#8ff9cc':row[i]<0?'#ffab82':'#92b6c8'
+   g.globalAlpha=on?1:Math.min(.8,.18+Math.abs(row[i])*1.5)
+   g.beginPath();g.arc(x,y,on?6:3,0,Math.PI*2);g.fill()
+  }
+  g.globalAlpha=1
+  const label=code.size+' active · '+row.filter(Boolean).length+' trained weights'
+  canvas.setAttribute('aria-label',AssociationMemory.labels[k]+' · '+label)
+  $('key85').textContent=label+'. Bright cells are active. Mint raises the forecast, peach lowers it.'+
+   (q?'':k<4?' Waiting for an awake stroke.':' Waiting for a call or flash.')
+ }
+ function forecasts(){
+  const A=AssociationMemory,fish=previewFish||c,sea=previewSea||p,m=fish.fly.association
+  $('circuit85').hidden=!p.fly.association
+  if(!p.fly.association)return
+  const muted=!!p.fly.muteAssociation
+  $('pause85').textContent=muted?'Reconnect across sea':'Pause input across sea'
+  $('preview85').hidden=!!fish.hunter
+  $('preview85').disabled=false
+  $('preview85').textContent=previewFish?'Back to swimmer':'Preview 40 strokes'
+  const signal=A.signal({...sea,fly:{...sea.fly,muteAssociation:false}},fish)
+  $('signal85').textContent=fish.hunter?'Hunters keep their hunting brain. Choose a grazer.':
+   (previewFish?'Preview · 40 strokes in a copy of this basin. ':'')+
+   (muted?'Input paused. Signals show what the network would send.':'Connected to the Combined brain.')+
+   (m?.body?'':' Waiting for an awake stroke.')
+  $('pattern85').hidden=$('outputs85').hidden=$('silence85').hidden=!m||!!fish.hunter
+  $('effect85').textContent=''
+  if(!m||fish.hunter)return
+  pattern()
+  const body=$('outputs85').tBodies[0]
+  body.replaceChildren()
+  A.labels.forEach((label,k)=>{
+   const row=body.insertRow()
+   const active=signal&&(k<4?m.body:m.call)
+   for(const v of [label,m.count[k],pct(A.trust(m,k)),active?signed(signal[k]):'–'])row.insertCell().textContent=v
+  })
+  $('silence85').setAttribute('aria-pressed','false')
+  $('silence85').textContent='Silence in a copy'
+ }
+ function previewForecast(){
+  if(previewFish){show();return}
+  const id=c.id,job=++previewJob,q=structuredClone(p)
+  let ticks=0
+  $('preview85').disabled=true
+  function advance(){
+   if(job!==previewJob||!$('languageLab').open||$('fly33').hidden)return
+   for(let i=0;i<4;i++){step(q);ticks++}
+   $('signal85').textContent='Swimming in a copy · '+ticks+' / 40'
+   if(ticks<40){requestAnimationFrame(advance);return}
+   previewFish=q.cells.find(f=>f.id===id)
+   if(!previewFish){
+    forecasts()
+    $('signal85').textContent='This grazer died during the preview. Try another swimmer.'
+    return
+   }
+   previewSea=q
+   forecasts()
+  }
+  requestAnimationFrame(advance)
+ }
+ function compare(){
+  const button=$('silence85'),mute=button.getAttribute('aria-pressed')!=='true'
+  button.setAttribute('aria-pressed',mute)
+  button.textContent=mute?'Restore in copy':'Silence in a copy'
+  const sea=previewSea||p
+  const command=muteAssociation=>{
+   const a=decide({...sea,fly:{...sea.fly,muteAssociation}},previewFish||c)
+   return [a.turn,a.thrust,a.dive].map(v=>v.toFixed(4)).join(' / ')
+  }
+  $('effect85').textContent='Turn / thrust / dive · connected '+command(false)+(mute?' · silenced '+command(true):'')+
+   '. The live swimmer stays unchanged.'
+ }
  function show(){
+  previewJob++;previewSea=previewFish=null
   if($('current33').hidden)return
   c=p.cells.find(o=>o.id===+$('fish33').value)
   if(!c)return
+  forecasts()
   original=preview(0)
   const f=c.fly,lesson=F.feedback(f),s=f.stats
   $('why33').textContent=F.names[p.fly.mode]+'. '+(original.active?'The current view activates this pattern.':
@@ -93,6 +175,16 @@ const FanoutView=(()=>{
   if(!$('fly33').hidden)show()
  }
  function start(refreshAll){
+  AssociationMemory.labels.forEach((label,k)=>$('readout85').add(new Option(label,k)))
+  $('readout85').onchange=pattern
+  $('preview85').onclick=previewForecast
+  $('languageLab').addEventListener('close',()=>{previewJob++;previewSea=previewFish=null})
+  $('silence85').onclick=compare
+  $('pause85').onclick=()=>{
+   const muted=!p.fly.muteAssociation
+   for(const b of strait.basins)b.fly.muteAssociation=muted
+   show();save()
+  }
   $('silence33').onclick=()=>{
    const b=$('silence33')
    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')

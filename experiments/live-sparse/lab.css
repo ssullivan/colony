@@ -1,0 +1,38 @@
+body:has(#memoryLab){background:#f4f5ed;color:#173f3d}
+#memoryLab{width:min(1160px,93%);margin:0 auto;padding:22px 0 40px}
+#memoryLab .mastLab{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #becfc3;padding:0 0 16px}
+#memoryLab a{color:inherit;font-weight:bold;text-decoration:none}
+#memoryLab h1{font:normal clamp(32px,5vw,56px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:26px 0 0}
+#memoryLab p{line-height:1.45;max-width:72ch;margin:10px 0 16px}
+#memoryLab form,#memoryLab label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#memoryLab form{gap:10px 22px;padding:6px 0 24px}
+#memoryLab label{font:14px Arial;letter-spacing:0}
+#memoryLab select{font:14px Arial;background:#fffdf6;padding:10px 26px 10px 12px;border-radius:8px;color:#163f38;border:1px solid #c0cbbf;max-width:100%}
+#memoryLab .labGrid{display:grid;grid-template-columns:1.12fr 1fr;gap:4%}
+#memoryLab .labGrid>div{min-width:0}
+#memoryLab .row{flex-wrap:wrap;margin:12px 0 18px}
+#labWater{aspect-ratio:1.65}
+#memoryLab .tag{font-size:11px}
+#labTimes{font:600 14px monospace;white-space:pre-wrap}
+#memoryLab table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#memoryLab td,#memoryLab th{text-align:right;border-bottom:1px solid #d6dfd6;padding:9px 4px;font-weight:400}
+#memoryLab th:first-child{text-align:left}
+#memoryLab th.phase{font:12px monospace;text-transform:uppercase;letter-spacing:1px;background:#e3e9dd;color:#325c54}
+#memoryLab .lowest{color:#096353;font-weight:bold;background:#d6efc6}
+#labCells{margin:18px 0;background:#0b3035;padding:18px;border-radius:16px;color:#f4f5ed}
+#labCells summary{cursor:pointer;font:22px Georgia}
+#labCells p{color:#bcd9cc}
+#labPattern{font:14px/1.7 monospace}
+#labPattern canvas{max-width:650px;margin-top:10px}
+@media(max-width:930px){#memoryLab .labGrid{grid-template-columns:1fr;gap:18px}#memoryLab{max-width:650px}}
+@media(max-width:520px){#memoryLab table{font-size:12px}#memoryLab td,#memoryLab th{padding:9px 2px}#memoryLab form{gap:8px}#memoryLab label{display:grid;gap:4px}#memoryLab select{padding:10px 6px}#labTimes{font-size:12px}}
+
+#memoryLab .tag{color:#e4fff7}
+#memoryLab .labControls:not([hidden]){display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0}
+#labCells label{margin-top:16px}
+#labCells table{margin-top:16px}
+#labCells :is(td,th){border-color:#305256}
+#labCells td:last-child{color:#bcf699}
+#labHelp summary{cursor:pointer;font:21px Georgia}
+#labPattern canvas{margin-bottom:12px}
+@media(max-width:420px){#memoryLab .labControls label{display:grid;gap:4px}#memoryLab .row{gap:5px}#memoryLab .row>*{font-size:12px}}

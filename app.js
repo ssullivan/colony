@@ -3,8 +3,9 @@ const $=id=>document.getElementById(id),ctx=$('water').getContext('2d')
 const names=['Speed','Sight','Agility']
 let strait=null
 let p,selected,compared,paused=false,speed=1,previous=0,remainder=0,lastUI=0,lastSave=0
+const associationLab=new URLSearchParams(location.search).get('lab')==='associations'
 function save(){
- if(!p)return
+ if(!p||associationLab)return
  p.paused=paused;p.speed=speed
  PondStorage.write(strait||p,$('status'))
 }
@@ -74,6 +75,7 @@ function configureColumn(mode,fresh=false){
     if(fresh){
      if($('sites66').value==='learn')for(const b of strait.basins)b.navigation.outcomes=true
      Nursery.seed(strait,$('life38').value)
+     if(!associationLab)AssociationMemory.enable(strait)
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
      if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water',$('feel70').checked)
@@ -732,11 +734,21 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',save)
 async function startColony(){
+ if(associationLab){
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src='experiments/live-sparse/lab.js?v=85'
+   script.onload=resolve;script.onerror=reject
+   document.head.append(script)
+  })
+  return AssociationLab.start()
+ }
  const saved=await PondStorage.read()
  if(saved?.basins){
   strait=saved
   for(const basin of strait.basins)initializeBrains(basin)
   p=strait.basins[strait.focus]
+  if(p.pain&&p.orchard&&p.fly)AssociationMemory.enable(strait)
  }else if(saved)p=initializeBrains(saved)
  else{
   p=pond('delta',true,'deep','column',true,true,null,schoolSize('combined'))

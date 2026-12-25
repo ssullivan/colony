@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · A Mind of Its Own</title>
+<title>Colony · Seven Forecasts</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=84">
+<link rel="stylesheet" href="language.css?v=85">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>84 &nbsp; / &nbsp; A Mind of Its Own</small><h1>Where does a<br><em>lesson live?</em></h1><button class="listen21 synapseLink">Swap memories →</button> <button class="listen21 waterLink82">Stir the sea →</button></div>
+<div id="question"><small>85 &nbsp; / &nbsp; Seven Forecasts</small><h1>What can a<br><em>fish predict?</em></h1><button class="listen21 flyLink">See its forecasts →</button> <button class="listen21 waterLink82">Stir the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,7 +388,7 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 84</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 85</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
@@ -1975,6 +1975,8 @@
 <a href="https://github.com/ssullivan/colony/blob/main/FIRST-TASTE.md">Methods and uncertainty ↗</a> · <a href="tasting-results.json">Feeding study data ↗</a> · <a href="oracle.html">How much is perfect information worth? ↗</a></div>
 </div>
 <div id="fly33" hidden>
+<h3>One pattern, seven forecasts</h3>
+<p>Can a grazer learn to anticipate a collision or a meal? <a href="?lab=associations">Compare 512 and 2,048 cells ↗</a> in a separate school. Both networks watch the same fish. Your pond stays untouched.</p>
 <details id="shared50"><summary>Can 2,048 cells learn more than 512?</summary>
 <p>Seven forecasts share one pattern of active cells. Each grazer learns its own corrections from delayed outcomes. The pilot replays six seas without changing how the fish swim. At 5% activity, neither width beat the existing forecasts on more than one of seven tasks.</p>
 <p id="loading50">Open the hosted site to explore the study. <a href="https://ssullivan.github.io/colony/#shared">View online ↗</a></p>
@@ -2004,7 +2006,24 @@
 </details>
 <div id="older33"><p id="msg33"></p><button id="add33" class="primary">Add the sparse layer</button></div>
 <div id="current33" hidden>
-<div class="row"><h3>26 active cells out of 512</h3><select id="fish33" aria-label="Swimmer to inspect"></select></div>
+<div class="row"><label for="fish33">Inspect a swimmer</label><select id="fish33" aria-label="Swimmer to inspect"></select></div>
+<div id="circuit85" hidden>
+<div class="row"><small>104 active · 2,048 cells</small><button id="preview85">Preview 40 strokes</button></div>
+<p id="signal85" aria-live="polite"></p>
+<div id="pattern85" hidden>
+<label>Color by forecast <select id="readout85"></select></label>
+<canvas id="layer85" width="1024" height="512" role="img" aria-label="Sparse network activity"></canvas>
+<p id="key85"></p>
+</div>
+<table id="outputs85"><thead><tr><th>Prediction</th><th>Lessons</th><th>Trust</th><th>Signal</th></tr></thead><tbody></tbody></table>
+<p id="effect85" aria-live="polite"></p>
+<button id="silence85" aria-pressed="false">Silence in a copy</button> <button id="pause85"></button>
+<details><summary>How does a forecast reach the brain?</summary>
+<p>Every eight awake strokes a grazer predicts danger, collision, skin discomfort and food. A call or flash starts three predictions for the following 24 strokes. An interrupted trial teaches nothing.</p>
+<p>The signal is the change from the fish’s own average, scaled by how well previous corrections worked. Positive means higher than expected. A dash means no active forecast. The signals feed the grazer’s existing brain alongside its senses. You can pause this input across the sea while the weights keep learning.</p>
+</details>
+</div>
+<h3>Food memory · 26 active cells out of 512</h3>
 <p id="why33"></p>
 <canvas width="1280" height="640" id="cells33" aria-label="Expanded layer with 26 active cells highlighted. Select a winner below to inspect its inputs."></canvas>
 <div id="cellKey33"><span>Active now</span><span>Last lesson</span><span>Both</span></div>
@@ -2822,6 +2841,8 @@
 <script src="forage.js?v=84"></script>
 <script src="mushroom.js?v=51"></script>
 <script src="fanout.js?v=84"></script>
+<script src="experiments/shared-sparse/projection.js?v=85"></script>
+<script src="experiments/live-sparse/memory.js?v=85"></script>
 <script src="waters.js?v=84"></script>
 <script src="tasting.js?v=84"></script>
 <script src="silt.js?v=70"></script>
@@ -2893,8 +2914,8 @@
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=83"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=84"></script>
-<script src="passage.js?v=80"></script>
+<script src="pond.js?v=85"></script>
+<script src="passage.js?v=85"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -2936,7 +2957,7 @@
 <script src="ledge-ui.js?v=36"></script>
 <script src="tasting-ui.js?v=84"></script>
 <script src="shared-view.js?v=50"></script>
-<script src="fanout-ui.js?v=84"></script>
+<script src="fanout-ui.js?v=85"></script>
 <script src="personal-ui.js?v=84"></script>
 <script src="reef-learning-ui.js?v=69"></script>
 <script src="tide-trial.js?v=45"></script>
@@ -2996,6 +3017,6 @@
 <script src="liquid-ui.js?v=82"></script>
 <script src="synapse-trial.js?v=84"></script>
 <script src="synapse-ui.js?v=84"></script>
-<script src="language-ui.js?v=84"></script>
-<script src="app.js?v=82"></script>
+<script src="language-ui.js?v=85"></script>
+<script src="app.js?v=85"></script>
 </html>

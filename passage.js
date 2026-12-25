@@ -215,8 +215,8 @@ const Passage=(()=>{
    if(w.events.length>12)w.events.pop()
   }
  }
- function advance(w){
-  for(const p of w.basins)P.step(p)
+ function advance(w,observeStroke){
+  for(const p of w.basins)P.step(p,observeStroke)
   exchange(w)
   if(w.lifetimes)(typeof module==='undefined'?Longevity:require('./longevity')).census(w)
  }
