@@ -1,10 +1,44 @@
-# Colony · The Planning Mind
+# Colony · The Patient Hunter
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random neural weights. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Patient Hunter · v104
+
+[Open a fresh ocean](https://ssullivan.github.io/colony/?ocean=1&seed=patient-104) · [Inspect the six-sea pilot](patient-results.json)
+
+Open **Diet** and choose a hunter by type and basin. **Next hunter** cycles through the active waters. Each profile tracks bursts, misses, defended strikes, all catches (including opportunistic meals), energy absorbed and operating costs before reproduction. When a hunter seems to overlap a silver, check the **3D distance** and depth gap. A catch requires a distance under 16 units. Cover, a full gut or recovery can still prevent it.
+
+New default Combined seas and browser oceans start with two pursuers, two ambushers and two anglers. Pursuers chase, ambushers wait in cover and anglers can advertise with light. Only the founding mix is balanced. Existing saves retain their hunting rules. For a fresh headless run use `Patient.enable(Frontier.start('delta','loop'))` with the modules from `patient.js` and `frontier.js`.
+
+Each angler has four private rows of 12 weights. It can wait in darkness, pulse its lure, relocate or pursue visible prey. Each choice lasts up to 24 strokes. The fish learns from effort, empty searches, encounters and delayed digestion. The available moves, initial preferences and light rhythm are programmed. The weights change how the fish chooses among them. All three types keep the close-range strike learner. Each silver can learn to distrust light followed by a nearby hunter within 12 strokes. A stationary angler is harder for a silver to recognize until it comes close.
+
+### Did the anglers eat?
+
+We matched the starting styles, founders and energy in six seeds per condition for 900 strokes. The food supply and capture radius stayed the same. The fixed condition disables the new learning in anglers and silvers together. Existing learning continues in all three conditions.
+
+| Hunting rules | Anglers alive | Anglers with no meals | Angler meals | All founding hunters alive |
+| --- | ---: | ---: | ---: | ---: |
+| v103 with balanced founders | 8/12 | 4/12 | 51 | 29/36 |
+| New choices, fixed weights | 8/12 | 4/12 | 37 | 29/36 |
+| New choices, learning | 10/12 | 1/12 | 62 | 31/36 |
+
+Learning anglers ate 51 mysids, nine copepods and two grazers. **No angler caught a silver in any condition.** Silvers chose a lure over other options on only four strokes in the learning runs. A controlled light test showed that a silver can reverse its turn after repeated danger. The open seas yielded just one light lesson. Six matched seas give an early survival signal and little evidence about lure effectiveness.
+
+Run `node patient-check.cjs` for the controlled tests. To reproduce the pilot, run the following from the repository root.
+
+```sh
+mkdir -p runs104
+for mode in balanced fixed learn; do
+  for seed in delta brine-1 brine-2 brine-3 brine-4 brine-5; do
+    node patient-study.cjs "$mode" "$seed" > "runs104/$mode-$seed.json"
+  done
+done
+node patient-report.cjs runs104
+```
 
 ## The Planning Mind · v103
 

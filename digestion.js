@@ -157,6 +157,7 @@ const Digestion=(()=>{
     g.trace.fill(0)
    }
    if(a.prey100!=null)c.palate.traces.at(-1).prey100=a.prey100
+   if(c.patient&&a.prey100!=null)(typeof module==='undefined'?Patient:require('./patient')).trace(c,c.palate.traces.at(-1))
    if(a.sample!=null)c.palate.traces.at(-1).sample=a.sample
    if(a.odor!=null)c.palate.traces.at(-1).odor=a.odor
    if(p.context&&p.plumes&&plumes.paired(p)&&kind<3){
@@ -216,6 +217,7 @@ const Digestion=(()=>{
    (typeof module==='undefined'?Places:require('./places')):null
   const credit=feel(m,signal,rule,p.relearning,p.fly||places||p.life100?(r,share)=>{
    if(p.life100&&(c.diet100||c.loop100))(typeof module==='undefined'?LifeHistory:require('./life-history')).learn(c,r,share,signal)
+   if(c.patient&&r.search104)(typeof module==='undefined'?Patient:require('./patient')).digest(p,c,r,share,signal)
    if(places)places.digest(c.places,r,share,signal)
    if(!p.fly)return
    if(p.personal)personalModel.digest(c,r,share,signal)

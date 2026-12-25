@@ -1,0 +1,2516 @@
+{
+ "ticks": 900,
+ "prey": [
+  "copepod",
+  "mysid",
+  "silver",
+  "grazer"
+ ],
+ "starts": [
+  "wait",
+  "pulse",
+  "relocate",
+  "pursue"
+ ],
+ "totals": {
+  "balanced": {
+   "survived": 29,
+   "young": 12,
+   "grazers": 102,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "Ambusher": {
+    "alive": 11,
+    "meals": [
+     13,
+     54,
+     0,
+     1
+    ],
+    "unfed": 1,
+    "absorbed": 2269.484
+   },
+   "Angler": {
+    "alive": 8,
+    "meals": [
+     4,
+     45,
+     0,
+     2
+    ],
+    "unfed": 4,
+    "absorbed": 1625.352
+   },
+   "Pursuer": {
+    "alive": 10,
+    "meals": [
+     8,
+     39,
+     1,
+     2
+    ],
+    "unfed": 1,
+    "absorbed": 1540.434
+   }
+  },
+  "fixed": {
+   "survived": 29,
+   "young": 9,
+   "grazers": 98,
+   "silvers": {
+    "drawn": 4,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "Ambusher": {
+    "alive": 11,
+    "meals": [
+     9,
+     37,
+     0,
+     1
+    ],
+    "unfed": 1,
+    "absorbed": 1650.207,
+    "burn": 1092.615,
+    "bursts": 159,
+    "misses": 111,
+    "blocked": 0,
+    "catches": 47
+   },
+   "Angler": {
+    "alive": 8,
+    "meals": [
+     6,
+     29,
+     0,
+     2
+    ],
+    "unfed": 4,
+    "absorbed": 1251.28,
+    "burn": 991.092,
+    "bursts": 80,
+    "misses": 52,
+    "blocked": 1,
+    "catches": 37,
+    "empty": 115,
+    "approaches": 29,
+    "updates": 0,
+    "gut": 0,
+    "lit": 1655,
+    "starts": [
+     7,
+     183,
+     7,
+     46
+    ]
+   },
+   "Pursuer": {
+    "alive": 10,
+    "meals": [
+     9,
+     34,
+     1,
+     2
+    ],
+    "unfed": 1,
+    "absorbed": 1389.546,
+    "burn": 1035.184,
+    "bursts": 99,
+    "misses": 55,
+    "blocked": 1,
+    "catches": 46
+   }
+  },
+  "learn": {
+   "survived": 31,
+   "young": 11,
+   "grazers": 99,
+   "silvers": {
+    "drawn": 4,
+    "avoided": 0,
+    "lessons": 1
+   },
+   "Ambusher": {
+    "alive": 11,
+    "meals": [
+     13,
+     36,
+     0,
+     1
+    ],
+    "unfed": 1,
+    "absorbed": 1718.591,
+    "burn": 1092.849,
+    "bursts": 148,
+    "misses": 102,
+    "blocked": 0,
+    "catches": 50
+   },
+   "Angler": {
+    "alive": 10,
+    "meals": [
+     9,
+     51,
+     0,
+     2
+    ],
+    "unfed": 1,
+    "absorbed": 2211.974,
+    "burn": 1013.59,
+    "bursts": 89,
+    "misses": 53,
+    "blocked": 0,
+    "catches": 62,
+    "empty": 107,
+    "approaches": 33,
+    "updates": 167,
+    "gut": 27,
+    "lit": 817,
+    "starts": [
+     46,
+     81,
+     46,
+     44
+    ]
+   },
+   "Pursuer": {
+    "alive": 10,
+    "meals": [
+     9,
+     31,
+     1,
+     2
+    ],
+    "unfed": 2,
+    "absorbed": 1368.915,
+    "burn": 1033.795,
+    "bursts": 95,
+    "misses": 57,
+    "blocked": 1,
+    "catches": 43
+   }
+  }
+ },
+ "runs": [
+  {
+   "mode": "balanced",
+   "seed": "delta",
+   "ticks": 900,
+   "opening": 2527679.645598403,
+   "error": 6.391201168298721e-8,
+   "grazerFounders": 23,
+   "hunterYoung": 1,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 36.432,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 362.313,
+     "meals": [
+      0,
+      11,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 151.13,
+     "meals": [
+      5,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": false,
+     "age": 669,
+     "absorbed": 0,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 38929,
+     "style": "Angler",
+     "alive": false,
+     "age": 742,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "balanced",
+   "seed": "brine-1",
+   "ticks": 900,
+   "opening": 2528646.633308701,
+   "error": 1.3899989426136017e-7,
+   "grazerFounders": 18,
+   "hunterYoung": 1,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34817,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 125.564,
+     "meals": [
+      0,
+      2,
+      0,
+      1
+     ]
+    },
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 58.583,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 210.402,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 30721,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 264.063,
+     "meals": [
+      0,
+      12,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34697,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 58,
+     "meals": [
+      0,
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "id": 38921,
+     "style": "Angler",
+     "alive": false,
+     "age": 602,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "balanced",
+   "seed": "brine-2",
+   "ticks": 900,
+   "opening": 2528773.477212253,
+   "error": 8.638016879558563e-8,
+   "grazerFounders": 12,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 373.539,
+     "meals": [
+      1,
+      9,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": false,
+     "age": 610,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "alive": false,
+     "age": 880,
+     "absorbed": 39.16,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 105.628,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34705,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 107.068,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 38921,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 283.449,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "balanced",
+   "seed": "brine-3",
+   "ticks": 900,
+   "opening": 2526210.50536336,
+   "error": 1.6903504729270935e-7,
+   "grazerFounders": 16,
+   "hunterYoung": 3,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": false,
+     "age": 605,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 469.979,
+     "meals": [
+      1,
+      12,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 264.245,
+     "meals": [
+      1,
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 30737,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 40.275,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 34.728,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 38921,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 162.766,
+     "meals": [
+      3,
+      2,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "balanced",
+   "seed": "brine-4",
+   "ticks": 900,
+   "opening": 2530606.5707021425,
+   "error": 1.3527460396289825e-7,
+   "grazerFounders": 16,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34817,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 125.408,
+     "meals": [
+      0,
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 243.924,
+     "meals": [
+      0,
+      12,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 158.374,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 30737,
+     "style": "Angler",
+     "alive": false,
+     "age": 724,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34689,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 35.742,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 38921,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 508.4,
+     "meals": [
+      0,
+      13,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "balanced",
+   "seed": "brine-5",
+   "ticks": 900,
+   "opening": 2527634.374051651,
+   "error": 8.335337042808533e-8,
+   "grazerFounders": 17,
+   "hunterYoung": 3,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 279.237,
+     "meals": [
+      5,
+      3,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 285.793,
+     "meals": [
+      1,
+      7,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34961,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 58,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 123.514,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ]
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 320.33,
+     "meals": [
+      0,
+      7,
+      1,
+      1
+     ]
+    },
+    {
+     "id": 38929,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 149.224,
+     "meals": [
+      5,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "delta",
+   "ticks": 900,
+   "opening": 2527679.645598403,
+   "error": 7.636845111846924e-8,
+   "grazerFounders": 21,
+   "hunterYoung": 1,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 36.432,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 98.631,
+     "bursts": 2,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 300.595,
+     "meals": [
+      0,
+      10,
+      0,
+      0
+     ],
+     "burn": 95.442,
+     "bursts": 25,
+     "misses": 14,
+     "blocked": 0,
+     "catches": 10,
+     "starts": [
+      0,
+      32,
+      2,
+      7
+     ],
+     "empty": 10,
+     "approaches": 3,
+     "updates": 0,
+     "gut": 0,
+     "lit": 193
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 76.174,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 150.671,
+     "meals": [
+      5,
+      0,
+      0,
+      0
+     ],
+     "burn": 90.236,
+     "bursts": 11,
+     "misses": 7,
+     "blocked": 0,
+     "catches": 5
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": false,
+     "age": 676,
+     "absorbed": 0,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "burn": 63.625,
+     "bursts": 4,
+     "misses": 2,
+     "blocked": 0,
+     "catches": 2
+    },
+    {
+     "id": 38929,
+     "style": "Angler",
+     "alive": false,
+     "age": 754,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 74.174,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0,
+     "starts": [
+      0,
+      17,
+      1,
+      0
+     ],
+     "empty": 10,
+     "approaches": 0,
+     "updates": 0,
+     "gut": 0,
+     "lit": 169
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-1",
+   "ticks": 900,
+   "opening": 2528646.633308701,
+   "error": 1.103617250919342e-7,
+   "grazerFounders": 18,
+   "hunterYoung": 1,
+   "silvers": {
+    "drawn": 4,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34817,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 125.564,
+     "meals": [
+      0,
+      2,
+      0,
+      1
+     ],
+     "burn": 108.884,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 3
+    },
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 55.349,
+     "meals": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "burn": 96.385,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 2
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 210.399,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "burn": 87.526,
+     "bursts": 17,
+     "misses": 16,
+     "blocked": 0,
+     "catches": 5
+    },
+    {
+     "id": 30721,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 136.963,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "burn": 86.519,
+     "bursts": 5,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 8
+    },
+    {
+     "id": 34697,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 106.902,
+     "meals": [
+      0,
+      0,
+      0,
+      2
+     ],
+     "burn": 86.778,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 2,
+     "starts": [
+      0,
+      4,
+      0,
+      9
+     ],
+     "empty": 8,
+     "approaches": 3,
+     "updates": 0,
+     "gut": 0,
+     "lit": 36
+    },
+    {
+     "id": 38921,
+     "style": "Angler",
+     "alive": false,
+     "age": 629,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 55.438,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0,
+     "starts": [
+      1,
+      9,
+      0,
+      1
+     ],
+     "empty": 3,
+     "approaches": 0,
+     "updates": 0,
+     "gut": 0,
+     "lit": 92
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-2",
+   "ticks": 900,
+   "opening": 2528773.477212253,
+   "error": 7.962808012962341e-8,
+   "grazerFounders": 12,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 373.539,
+     "meals": [
+      1,
+      9,
+      0,
+      0
+     ],
+     "burn": 95.79,
+     "bursts": 44,
+     "misses": 34,
+     "blocked": 0,
+     "catches": 10
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": false,
+     "age": 641,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 64.167,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0,
+     "starts": [
+      1,
+      13,
+      1,
+      0
+     ],
+     "empty": 13,
+     "approaches": 0,
+     "updates": 0,
+     "gut": 0,
+     "lit": 143
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "alive": false,
+     "age": 880,
+     "absorbed": 39.16,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 107.868,
+     "bursts": 3,
+     "misses": 2,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 105.628,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "burn": 97.812,
+     "bursts": 8,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 4
+    },
+    {
+     "id": 34705,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 106.725,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "burn": 91.207,
+     "bursts": 7,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 3,
+     "starts": [
+      0,
+      0,
+      1,
+      4
+     ],
+     "empty": 2,
+     "approaches": 3,
+     "updates": 0,
+     "gut": 0,
+     "lit": 0
+    },
+    {
+     "id": 38921,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 283.452,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "burn": 91.18,
+     "bursts": 16,
+     "misses": 7,
+     "blocked": 0,
+     "catches": 8
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-3",
+   "ticks": 900,
+   "opening": 2526210.50536336,
+   "error": 2.0838342607021332e-7,
+   "grazerFounders": 14,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": false,
+     "age": 609,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 60.091,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 134.903,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "burn": 81.278,
+     "bursts": 11,
+     "misses": 8,
+     "blocked": 0,
+     "catches": 4,
+     "starts": [
+      0,
+      2,
+      0,
+      6
+     ],
+     "empty": 4,
+     "approaches": 4,
+     "updates": 0,
+     "gut": 0,
+     "lit": 20
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 239.205,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "burn": 90.829,
+     "bursts": 18,
+     "misses": 14,
+     "blocked": 0,
+     "catches": 6
+    },
+    {
+     "id": 30737,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 41.072,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 85.731,
+     "bursts": 2,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1,
+     "starts": [
+      0,
+      28,
+      0,
+      1
+     ],
+     "empty": 8,
+     "approaches": 1,
+     "updates": 0,
+     "gut": 0,
+     "lit": 250
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 34.728,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 68.144,
+     "bursts": 2,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 38921,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 196.816,
+     "meals": [
+      4,
+      2,
+      0,
+      0
+     ],
+     "burn": 74.054,
+     "bursts": 9,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 6
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-4",
+   "ticks": 900,
+   "opening": 2530606.5707021425,
+   "error": 1.6111880540847778e-7,
+   "grazerFounders": 16,
+   "hunterYoung": 0,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34817,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 67.56,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "burn": 90.891,
+     "bursts": 10,
+     "misses": 6,
+     "blocked": 0,
+     "catches": 2
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 140.901,
+     "meals": [
+      0,
+      4,
+      0,
+      0
+     ],
+     "burn": 87.044,
+     "bursts": 10,
+     "misses": 6,
+     "blocked": 0,
+     "catches": 4,
+     "starts": [
+      1,
+      24,
+      0,
+      6
+     ],
+     "empty": 19,
+     "approaches": 6,
+     "updates": 0,
+     "gut": 0,
+     "lit": 243
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 35.568,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 83.597,
+     "bursts": 1,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 30737,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 63.733,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "burn": 101.015,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 2,
+     "starts": [
+      0,
+      16,
+      2,
+      6
+     ],
+     "empty": 19,
+     "approaches": 2,
+     "updates": 0,
+     "gut": 0,
+     "lit": 186
+    },
+    {
+     "id": 34689,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 35.749,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 67.714,
+     "bursts": 4,
+     "misses": 2,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 38921,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 110.969,
+     "meals": [
+      0,
+      4,
+      0,
+      0
+     ],
+     "burn": 112.929,
+     "bursts": 28,
+     "misses": 12,
+     "blocked": 0,
+     "catches": 4
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-5",
+   "ticks": 900,
+   "opening": 2527634.374051651,
+   "error": 7.35744833946228e-8,
+   "grazerFounders": 17,
+   "hunterYoung": 3,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 161.371,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "burn": 83.752,
+     "bursts": 16,
+     "misses": 12,
+     "blocked": 0,
+     "catches": 4
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 356.449,
+     "meals": [
+      3,
+      8,
+      0,
+      0
+     ],
+     "burn": 85.416,
+     "bursts": 17,
+     "misses": 12,
+     "blocked": 1,
+     "catches": 11,
+     "starts": [
+      4,
+      22,
+      0,
+      6
+     ],
+     "empty": 7,
+     "approaches": 7,
+     "updates": 0,
+     "gut": 0,
+     "lit": 142
+    },
+    {
+     "id": 34961,
+     "style": "Angler",
+     "alive": false,
+     "age": 816,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 83.402,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0,
+     "starts": [
+      0,
+      16,
+      0,
+      0
+     ],
+     "empty": 12,
+     "approaches": 0,
+     "updates": 0,
+     "gut": 0,
+     "lit": 181
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 171.076,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "burn": 95.037,
+     "bursts": 10,
+     "misses": 6,
+     "blocked": 0,
+     "catches": 5
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 320.33,
+     "meals": [
+      0,
+      7,
+      1,
+      1
+     ],
+     "burn": 116.214,
+     "bursts": 27,
+     "misses": 20,
+     "blocked": 0,
+     "catches": 9
+    },
+    {
+     "id": 38929,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 149.224,
+     "meals": [
+      5,
+      0,
+      0,
+      0
+     ],
+     "burn": 83.917,
+     "bursts": 15,
+     "misses": 7,
+     "blocked": 1,
+     "catches": 5
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "delta",
+   "ticks": 900,
+   "opening": 2527679.645598403,
+   "error": 1.1012889444828033e-7,
+   "grazerFounders": 22,
+   "hunterYoung": 1,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 36.432,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 100.196,
+     "bursts": 2,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 253.606,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "burn": 94.572,
+     "bursts": 8,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 6,
+     "starts": [
+      5,
+      12,
+      18,
+      3
+     ],
+     "empty": 15,
+     "approaches": 3,
+     "updates": 22,
+     "gut": 4,
+     "lit": 126
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 76.148,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 205.058,
+     "meals": [
+      9,
+      0,
+      0,
+      0
+     ],
+     "burn": 91.202,
+     "bursts": 12,
+     "misses": 2,
+     "blocked": 0,
+     "catches": 9
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": false,
+     "age": 689,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 63.625,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 0
+    },
+    {
+     "id": 38929,
+     "style": "Angler",
+     "alive": false,
+     "age": 741,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 74.174,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0,
+     "starts": [
+      4,
+      8,
+      3,
+      0
+     ],
+     "empty": 12,
+     "approaches": 0,
+     "updates": 12,
+     "gut": 0,
+     "lit": 92
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-1",
+   "ticks": 900,
+   "opening": 2528646.633308701,
+   "error": 1.2130476534366608e-7,
+   "grazerFounders": 17,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 4,
+    "avoided": 0,
+    "lessons": 1
+   },
+   "rows": [
+    {
+     "id": 34817,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 125.564,
+     "meals": [
+      0,
+      2,
+      0,
+      1
+     ],
+     "burn": 108.884,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 3
+    },
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 55.349,
+     "meals": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "burn": 96.385,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 2
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 210.399,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "burn": 87.385,
+     "bursts": 17,
+     "misses": 16,
+     "blocked": 0,
+     "catches": 5
+    },
+    {
+     "id": 30721,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 136.892,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "burn": 86.226,
+     "bursts": 7,
+     "misses": 4,
+     "blocked": 0,
+     "catches": 8
+    },
+    {
+     "id": 34697,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 106.207,
+     "meals": [
+      0,
+      0,
+      0,
+      2
+     ],
+     "burn": 85.416,
+     "bursts": 5,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 2,
+     "starts": [
+      1,
+      3,
+      0,
+      8
+     ],
+     "empty": 8,
+     "approaches": 2,
+     "updates": 11,
+     "gut": 1,
+     "lit": 24
+    },
+    {
+     "id": 38921,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 517.493,
+     "meals": [
+      0,
+      14,
+      0,
+      0
+     ],
+     "burn": 79.475,
+     "bursts": 18,
+     "misses": 11,
+     "blocked": 0,
+     "catches": 14,
+     "starts": [
+      4,
+      6,
+      0,
+      3
+     ],
+     "empty": 4,
+     "approaches": 2,
+     "updates": 7,
+     "gut": 1,
+     "lit": 61
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-2",
+   "ticks": 900,
+   "opening": 2528773.477212253,
+   "error": 7.729977369308472e-8,
+   "grazerFounders": 13,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 373.825,
+     "meals": [
+      1,
+      9,
+      0,
+      0
+     ],
+     "burn": 95.245,
+     "bursts": 46,
+     "misses": 36,
+     "blocked": 0,
+     "catches": 10
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": false,
+     "age": 649,
+     "absorbed": 0,
+     "meals": [
+      2,
+      0,
+      0,
+      0
+     ],
+     "burn": 64.167,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 2,
+     "starts": [
+      4,
+      8,
+      2,
+      0
+     ],
+     "empty": 12,
+     "approaches": 0,
+     "updates": 12,
+     "gut": 0,
+     "lit": 92
+    },
+    {
+     "id": 34945,
+     "style": "Pursuer",
+     "alive": false,
+     "age": 880,
+     "absorbed": 39.16,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 107.868,
+     "bursts": 3,
+     "misses": 2,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 105.628,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "burn": 98.265,
+     "bursts": 8,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 4
+    },
+    {
+     "id": 34705,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 106.725,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "burn": 91.288,
+     "bursts": 7,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 3,
+     "starts": [
+      0,
+      0,
+      1,
+      4
+     ],
+     "empty": 2,
+     "approaches": 3,
+     "updates": 7,
+     "gut": 2,
+     "lit": 0
+    },
+    {
+     "id": 38921,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 283.452,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "burn": 91.179,
+     "bursts": 16,
+     "misses": 7,
+     "blocked": 0,
+     "catches": 8
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-3",
+   "ticks": 900,
+   "opening": 2526210.50536336,
+   "error": 2.062879502773285e-7,
+   "grazerFounders": 14,
+   "hunterYoung": 2,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": false,
+     "age": 609,
+     "absorbed": 0,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "burn": 60.091,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 0
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 134.904,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "burn": 81.134,
+     "bursts": 11,
+     "misses": 8,
+     "blocked": 0,
+     "catches": 4,
+     "starts": [
+      1,
+      1,
+      0,
+      6
+     ],
+     "empty": 4,
+     "approaches": 4,
+     "updates": 10,
+     "gut": 2,
+     "lit": 12
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 239.205,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "burn": 90.829,
+     "bursts": 18,
+     "misses": 14,
+     "blocked": 0,
+     "catches": 6
+    },
+    {
+     "id": 30737,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 35.647,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 86.506,
+     "bursts": 1,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1,
+     "starts": [
+      2,
+      9,
+      3,
+      1
+     ],
+     "empty": 6,
+     "approaches": 1,
+     "updates": 8,
+     "gut": 1,
+     "lit": 91
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 34.728,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 68.144,
+     "bursts": 2,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 38921,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 196.816,
+     "meals": [
+      4,
+      2,
+      0,
+      0
+     ],
+     "burn": 74.054,
+     "bursts": 9,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 6
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-4",
+   "ticks": 900,
+   "opening": 2530606.5707021425,
+   "error": 1.882435753941536e-7,
+   "grazerFounders": 15,
+   "hunterYoung": 1,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34817,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 47,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 89.684,
+     "bursts": 4,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 552.46,
+     "meals": [
+      0,
+      16,
+      0,
+      0
+     ],
+     "burn": 96.285,
+     "bursts": 13,
+     "misses": 5,
+     "blocked": 0,
+     "catches": 16,
+     "starts": [
+      7,
+      8,
+      3,
+      5
+     ],
+     "empty": 12,
+     "approaches": 5,
+     "updates": 20,
+     "gut": 3,
+     "lit": 80
+    },
+    {
+     "id": 34953,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 35.568,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 82.853,
+     "bursts": 1,
+     "misses": 1,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 30737,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 150.033,
+     "meals": [
+      2,
+      3,
+      0,
+      0
+     ],
+     "burn": 95.884,
+     "bursts": 5,
+     "misses": 3,
+     "blocked": 0,
+     "catches": 5,
+     "starts": [
+      4,
+      5,
+      11,
+      7
+     ],
+     "empty": 13,
+     "approaches": 5,
+     "updates": 23,
+     "gut": 5,
+     "lit": 53
+    },
+    {
+     "id": 34689,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 35.749,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 67.713,
+     "bursts": 4,
+     "misses": 2,
+     "blocked": 0,
+     "catches": 1
+    },
+    {
+     "id": 38921,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 110.969,
+     "meals": [
+      0,
+      3,
+      0,
+      0
+     ],
+     "burn": 112.32,
+     "bursts": 15,
+     "misses": 6,
+     "blocked": 0,
+     "catches": 3
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-5",
+   "ticks": 900,
+   "opening": 2527634.374051651,
+   "error": 8.12578946352005e-8,
+   "grazerFounders": 18,
+   "hunterYoung": 3,
+   "silvers": {
+    "drawn": 0,
+    "avoided": 0,
+    "lessons": 0
+   },
+   "rows": [
+    {
+     "id": 34825,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 161.371,
+     "meals": [
+      1,
+      3,
+      0,
+      0
+     ],
+     "burn": 83.456,
+     "bursts": 16,
+     "misses": 12,
+     "blocked": 0,
+     "catches": 4
+    },
+    {
+     "id": 34833,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 312.177,
+     "meals": [
+      2,
+      6,
+      0,
+      0
+     ],
+     "burn": 78.91,
+     "bursts": 21,
+     "misses": 14,
+     "blocked": 0,
+     "catches": 8,
+     "starts": [
+      10,
+      9,
+      0,
+      7
+     ],
+     "empty": 4,
+     "approaches": 8,
+     "updates": 20,
+     "gut": 8,
+     "lit": 54
+    },
+    {
+     "id": 34961,
+     "style": "Angler",
+     "alive": true,
+     "age": 900,
+     "absorbed": 42.722,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "burn": 85.779,
+     "bursts": 0,
+     "misses": 0,
+     "blocked": 0,
+     "catches": 1,
+     "starts": [
+      4,
+      12,
+      5,
+      0
+     ],
+     "empty": 15,
+     "approaches": 0,
+     "updates": 15,
+     "gut": 0,
+     "lit": 132
+    },
+    {
+     "id": 30729,
+     "style": "Ambusher",
+     "alive": true,
+     "age": 900,
+     "absorbed": 184.787,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "burn": 94.622,
+     "bursts": 9,
+     "misses": 6,
+     "blocked": 0,
+     "catches": 5
+    },
+    {
+     "id": 34697,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 320.33,
+     "meals": [
+      0,
+      7,
+      1,
+      1
+     ],
+     "burn": 116.353,
+     "bursts": 27,
+     "misses": 20,
+     "blocked": 0,
+     "catches": 9
+    },
+    {
+     "id": 38929,
+     "style": "Pursuer",
+     "alive": true,
+     "age": 900,
+     "absorbed": 149.224,
+     "meals": [
+      5,
+      0,
+      0,
+      0
+     ],
+     "burn": 83.917,
+     "bursts": 15,
+     "misses": 7,
+     "blocked": 1,
+     "catches": 5
+    }
+   ]
+  }
+ ]
+}

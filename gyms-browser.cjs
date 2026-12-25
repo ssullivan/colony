@@ -43,7 +43,10 @@ async function check(b,phone){
  await page.waitForSelector('#question a[href="gyms.html"]')
  assert(await page.evaluate(()=>!p.events92))
  await page.evaluate(()=>{
-  paused=true
+  if(!paused)$('toggleTime').click()
+ })
+ await page.waitForFunction(()=>paused&&!live97.active)
+ await page.evaluate(()=>{
   $('reset').click()
   $('hold').checked=true
   $('life38').value='small'

@@ -61,7 +61,7 @@ const Arms=(()=>{
  function rested(c){return c.body?c.body.distress<.34:c.air>.28}
  function offset(c,z){return c.body?180*(body.pressure(z)-c.body.pressure):z-c.z}
  function lit(c){
-  return c.hunter&&c.arms?.style===2&&deep(c)&&rested(c)&&!c.surfacing&&!c.digest
+  return c.hunter&&c.arms?.style===2&&(!c.patient||c.patient.glow)&&deep(c)&&rested(c)&&!c.surfacing&&!c.digest
  }
  function visible(c,o,d,range){
   if(d<=16**2)return true
@@ -87,7 +87,7 @@ const Arms=(()=>{
    return
   }
   if(c.digest){a.behavior=c.recovering>p.t?'Recovering':'Digesting';a.rest=true;return}
-  if(p.hunt90&&hunterLearning.plan(p,c,a,!!c.canopy86||cover(c),steer))return
+  if(p.hunt90&&hunterLearning.plan(p,c,a,!!c.canopy86||cover(c),steer,deep(c)))return
   const target=p.hunt90&&p.hunt90.mode!=='off'&&a.route?null:a.targets[0]
   if(p.life100&&target?.prey100<2){
    // Close enough for a burst, the learned tactics above have priority.
@@ -120,10 +120,10 @@ const Arms=(()=>{
     else a.behavior='Searching'
    }
   }else if(style===2&&rested(c)){
-   a.behavior=lit(c)?'Luring':'Descending'
+   a.behavior=c.patient?'Descending':lit(c)?'Luring':'Descending'
    a.dive+=.82*(Math.tanh(offset(c,119)/14)-a.dive)
    a.thrust*=.28
-   if(lit(c)){a.cost+=.018;a.rest=true}
+   if(!c.patient&&lit(c)){a.cost+=.018;a.rest=true}
   }else a.behavior='Searching'
  }
  function graze(p,c,a,danger){

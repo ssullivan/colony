@@ -323,10 +323,15 @@ function setupDeck(){
   if(e.target.id==='social'&&e.target.open&&selected)details(selected,decide(p,selected))
  },true)
  function follow(style){
-  const hunters=p.cells.filter(c=>c.hunter&&(style==null||c.arms.style===style))
-  if(!p.predation||!hunters.length)return
-  selected=hunters[(hunters.indexOf(selected)+1)%hunters.length]
+  const basins=style==null&&strait?strait.basins:[p]
+  const hunters=basins.flatMap(b=>b.predation?b.cells.filter(c=>c.hunter&&(style==null||c.arms.style===style)):[])
+  if(!hunters.length)return
+  const index=hunters.indexOf(selected)
+  const next=index<0?hunters.find(c=>p.cells.includes(c))||hunters[0]:hunters[(index+1)%hunters.length]
+  if(!p.cells.includes(next))focusBasin(basins.findIndex(b=>b.cells.includes(next)),next)
+  else selected=next
   navigate('inspect')
+  save()
  }
  $('huntToggle').onclick=()=>$('predation').click()
  $('followHunter').onclick=()=>follow()
@@ -390,7 +395,7 @@ function setupDeck(){
   $('huntToggle').setAttribute('aria-pressed',!!pool.predation)
   $('huntToggle').textContent=pool.predation?'Predators · '+hunters:'Predators off'
   $('huntToggle').disabled=!!strait?.ocean||!pool.cells.length
-  $('followHunter').hidden=!hunters
+  $('followHunter').hidden=!hunters&&!strait?.basins.some(b=>b.predation&&b.cells.some(c=>c.hunter))
   $('followHunter').textContent=inspecting()&&selected?.hunter?'Next hunter →':'Follow ↗'
   if(showing())return
   raceChart()

@@ -152,6 +152,7 @@ const Frontier=(()=>{
   const p=make(o.seed,id)
   p.nursery={mode:'coast',spacing:true,ripe:600,need:180,gap:750,bodyCost:.32,elder:8000,lifespan:12000,capacity:9}
   install({basins:[p]},o.mode)
+  if(o.patient)(browser?Patient:require('./patient')).initialize(p,o.patient)
   // Local deadlines begin on discovery, while weather uses the shared day.
   for(const r of p.regions){r.at+=t;r.since=t}
   for(const f of p.food){
@@ -223,7 +224,7 @@ const Frontier=(()=>{
        list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground,pod:o.pod&&{mysid:o.pod.mysid}})
       }else{
        const {z,id,parent,hunter,arms,canopy86,surfacing,digest,body}=o
-       list.push({x:u,y:v,z,id,parent,hunter,silver:o.silver,arms,canopy86,surfacing,digest,
+       list.push({x:u,y:v,z,id,parent,hunter,patient:o.patient&&{glow:o.patient.glow},silver:o.silver,arms,canopy86,surfacing,digest,
         body:body&&{pressure:body.pressure,distress:body.distress}})
       }
      }

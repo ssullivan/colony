@@ -57,6 +57,26 @@ const DietView=(()=>{
    choice+'<p>'+d.revised+' changes of mind in '+g.compared[0]+' repeated choices · '+d.changed+' departures from ordinary steering</p>'+
    comparison+'<p>'+d.lessons+' lessons · '+d.stored+' surprise memories · '+n(d.energy+g.energy)+' energy spent</p></article>'
  }
+ function hunting(c){
+  const m=c.patient,style=c.arms.style
+  const lights=Arms.lit(c)
+  const absorbed=c.intake100||0,net=absorbed-m.burn
+  const gap=o=>Math.hypot(o.x-c.x,o.y-c.y,o.z-c.z)
+  const prey=p.web.shoal.fish.reduce((b,o)=>!b||gap(o)<gap(b)?o:b,null)
+  const state=c.digest?'Recovering · '+c.digest+' ticks':c.gut.packets.length>=Digestion.capacity?'Gut full':
+   !prey?'No local silvers':gap(prey)<16?'In reach before cover checks':'Outside 16-unit reach'
+  const energy=(name,v,color)=>'<section><span>'+name+'</span><i><em style="width:'+percent(v/Math.max(1,absorbed,m.burn))+';background:'+color+'"></em></i><b>'+v.toFixed(1)+'</b></section>'
+  const lamp=style===2?'<p><b class="'+(lights?'lit104':'')+'">'+(lights?'● Light on':'○ Light off')+'</b> · '+m.lit+' lit strokes · '+m.updates+' search updates</p>'+
+   '<p>'+Patient.actions.map((label,i)=>label+' '+m.counts[i]).join(' · ')+'</p>'+
+   '<p>'+m.empty+' empty searches · '+m.approaches+' encounters · '+m.lessons+' gut credits</p>':''
+  const log=m.history.map(e=>'<li>'+e.age+' · '+e.name+'</li>').join('')
+  return '<article id="hunts104"><strong>'+Arms.names[style]+' · '+(m.last||'Starting')+'</strong>'+lamp+
+   '<p>'+m.bursts+' bursts · '+m.misses+' misses or lost tracks · '+m.blocked+' repelled · '+m.catches+' catches including opportunistic meals</p>'+
+   energy('Absorbed',absorbed,'#157a6a')+energy('Spent',m.burn,'#a95529')+
+   '<p>Balance '+(net>0?'+':'')+net.toFixed(1)+' · excludes reproduction</p>'+
+   '<p><b>Nearest silver</b> '+(prey?gap(prey).toFixed(1)+' away in 3D · '+Math.abs(prey.z-c.z).toFixed(1)+' depth gap<br>':'')+state+'</p>'+
+   '<ol aria-label="Recent hunting events by age">'+log+'</ol></article>'
+ }
  function inspect(c){
   const box=$('phenotype100')
   if(!box)return
@@ -64,6 +84,7 @@ const DietView=(()=>{
   box.hidden=!m
   if(!m)return
   let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
+  if(c.patient&&p.predation)text+=hunting(c)
   if(b){
    if(c.deliberation?.planning)text+=routes(c.deliberation.planning)
    if(c.deliberation)text+=deliberating(c.deliberation,b.gate)
@@ -102,6 +123,8 @@ const DietView=(()=>{
    }
    const regions=strait.basins,fish=regions.flatMap(pool=>pool.cells.map(c=>({pool,c})))
    const hunters=fish.filter(({c})=>c.hunter)
+   const styles=Arms.names.map((name,i)=>name+'s '+hunters.filter(({c})=>c.arms.style===i).length)
+   const summary=p.patient?'<p id="school104">'+styles.join(' · ')+'</p><p>Pursuers chase prey. Ambushers wait in cover. Anglers can pulse a light or move on. Follow a hunter to see its catches and energy use.</p>':'<p>This save keeps its original hunting rules. <a href="?ocean=1&amp;seed=patient-104">Explore the new hunters ↗</a></p>'
    const n=[0,0,0],eaten=[0,0,0]
    for(const pool of regions){
     for(const f of pool.food)if(f.pod)n[+!!f.pod.mysid]++
@@ -127,7 +150,7 @@ const DietView=(()=>{
     '<div class="catch100">'+['Copepods','Mysids','Silvers'].map((label,i)=>
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
-    '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
+    summary+'<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
     description+'</p><p><a href="planning.html">Watch the detour trials ↗</a></p>'+
     (planning?'':'<p><a href="'+experiment.replace('thinking=deliberate','thinking=planning')+'">Try the planning mind ↗</a></p>')+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
@@ -141,7 +164,11 @@ const DietView=(()=>{
    const examples=[grazers[0],grazers.find(o=>o.c.morph100.female!==grazers[0].c.morph100.female)||grazers[1]]
    for(const {pool,c} of hunters.concat(examples.filter(Boolean))){
     const button=document.createElement('button')
-    button.textContent=(c.hunter?'Hunter':'Grazer')+' #'+c.id+' · '+sex(c)+' ↗'
+    button.textContent=(c.hunter?Arms.names[c.arms.style]:'Grazer')+' #'+c.id+' ↗'
+    const detail=document.createElement('small')
+    detail.textContent=sex(c)+' · '+pool.basin.name
+    button.append(detail)
+    if(c.hunter)button.dataset.style=c.arms.style
     button.onclick=()=>{dialog.close();focusBasin(regions.indexOf(pool),c);deck.navigate('inspect');save()}
     picks.append(button)
    }

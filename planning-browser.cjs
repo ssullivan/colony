@@ -36,6 +36,7 @@ const base=process.argv[2]||'http://127.0.0.1:8699/'
   await page.waitForFunction(()=>!live97.active&&paused&&$('status').textContent==='Saved on this device')
   assert(await page.evaluate(()=>{
    const c=structuredClone(selected)
+   if(c.patient)c.patient.glow=true
    c.arms.style=2;c.hunter=true;c.body.pressure=1;c.body.distress=0
    return [[0,false],[65,false],[0,true]].every(([digest,surfacing])=>{
     Object.assign(c,{digest,surfacing})

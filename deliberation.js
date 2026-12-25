@@ -130,7 +130,7 @@ const Deliberation=(()=>{
  }
  function eligible(c,a){
   return !a.integration.next.asleep&&!a.evade&&!a.integration.sky.hazard&&!a.withdraw&&!a.surfacing&&
-   !a.alarm&&!a.relay&&!a.startled&&!a.warning?.acting&&!a.impact&&!a.release&&!a.contact?.ascent&&c.body.distress<.35&&c.body.breath<.55&&
+   !a.patient104&&!a.alarm&&!a.relay&&!a.startled&&!a.warning?.acting&&!a.impact&&!a.release&&!a.contact?.ascent&&c.body.distress<.35&&c.body.breath<.55&&
    !a.rim&&!a.detour&&!a.journey&&!a.grip&&!a.builder&&!a.family?.challenge&&!a.shadow?.dodge&&
    a.maneuver==null&&!a.victim&&a.meal<0&&!a.rest&&!c.digest&&!a.polyp&&
    !a.grazing&&c.nest?.load==null&&!a.layout?.steer&&!(a.hurt?.severity>.35)

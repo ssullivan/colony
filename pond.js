@@ -7,6 +7,7 @@ const eventCircuit=typeof module==='undefined'?EventBrain:require('./event-brain
 const responses=typeof module==='undefined'?Communication:require('./communication')
 const deliberation=typeof module==='undefined'?(typeof Deliberation==='undefined'?null:Deliberation):require('./deliberation')
 const lifeHistory=typeof module==='undefined'?(typeof LifeHistory==='undefined'?null:LifeHistory):require('./life-history')
+const patientHunter=typeof module==='undefined'?Patient:require('./patient')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
@@ -274,6 +275,7 @@ function setPredation(p,enabled){
  }
  if(p.hunt90)for(const c of p.cells)if(c.hunter){
   if(!c.hunt90)hunterLearning.hatch(c)
+  if(p.patient&&!c.patient)patientHunter.hatch(c)
   if(p.life100&&!c.diet100)lifeHistory.predator(c)
   if(!enabled)hunterLearning.interrupt(p,c,'interrupted')
  }
@@ -774,6 +776,7 @@ function step(p,observeStroke,observer){
    if(c.body)action.discomfort=Math.max(c.body.distress,c.gut?.nausea??0,action.hurt?.severity??0)
    if(!p.frozen&&!asleep)learning.set(c,action)
   }
+  if(c.patient&&p.predation)c.patient.burn+=Math.max(0,energy+c.intakeWeb-c.e+c.toxin+Math.min(0,c.e))
   if(p.web)foodWeb.spend(p,c,energy)
   if(c.e<=0||c.age>=(p.regime?p.nursery?.lifespan??changing.lifespan:1300)){
    if(p.nursery)(p.nursery.deaths??={energy:0,age:0,hunted:0})[c.e<=0?'energy':'age']++
@@ -864,6 +867,7 @@ function step(p,observeStroke,observer){
    if(p.predation&&random(p)<.025&&!p.race?.fixedRoles)child.hunter=!c.hunter
    if(p.race&&child.hunter){
     if(p.hunt90)hunterLearning.hatch(child)
+    if(p.patient)patientHunter.hatch(child)
     if(c.originalHunter)child.originalHunter=true
     if(!c.hunter)p.race.recruits++
    }
@@ -929,7 +933,10 @@ function step(p,observeStroke,observer){
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
  }
- if(p.hunt90&&p.predation)for(const [c,a] of socialActions)if(c.hunter)hunterLearning.finish(p,c,a)
+ if(p.hunt90&&p.predation)for(const [c,a] of socialActions)if(c.hunter){
+  if(c.patient)patientHunter.finish(p,c,a)
+  hunterLearning.finish(p,c,a)
+ }
  if(p.lateral)lateralLine.finish(p,socialActions)
  if(p.anemones&&p.social)seasonModel.finish(p,socialActions,polyps)
  if(p.social)for(const c of p.cells){

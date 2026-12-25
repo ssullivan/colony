@@ -112,7 +112,11 @@ const Shoal=(()=>{
   return best
  }
  function steer(p,c){
-  const threat=p.predation&&nearest(p,c,p.cells,74,o=>o.hunter)
+  const search=p.patient&&p.predation&&(typeof module==='undefined'?Patient:require('./patient'))
+  const sensed=search&&search.perceive(p,c,see,(typeof module==='undefined'?Arms:require('./arms')).lit)
+  const threat=sensed?sensed.threat:p.predation&&nearest(p,c,p.cells,74,o=>o.hunter)
+  const light=sensed?.light
+  const distrust=search?search.caution(p,c,light,!!threat):0
   const meal=!c.rest&&nearest(p,c,p.food,90,o=>o.pod&&!o.pod.mysid)
   let x=0,y=0,z=0,count=0
   for(const n of p.web.shoal.fish){
@@ -129,11 +133,13 @@ const Shoal=(()=>{
   const s=p.web.shoal
   const cover=!threat&&(!meal||c.mind)?K.glimpse(p,c,95)[0]:null
   const caution=c.mind?predict(c.mind,s,[threat?1:0,meal?1-meal.r/90:0,Math.min(1,count/4),cover?1:0]):0
-  const target=threat||meal
+  const investigate=light&&!threat&&!c.rest&&(!meal||light.r<meal.r)
+  const target=threat||(investigate?light:meal)
+  if(investigate)p.patient[distrust>.5?'avoided':'drawn']++
   if(target){
-   const weight=(threat?-5:3.5*(1-.94*caution))/Math.max(1,target.r)
+   const weight=(threat?-5:3.5*(1-.94*caution)*(investigate?1-2*distrust:1))/Math.max(1,target.r)
    x+=target.x*weight;y+=target.y*weight;z+=target.z*weight
-   if(meal&&caution){
+   if(meal&&!investigate&&caution){
     s.hesitations++
     if(cover){
      const angle=c.a+Math.atan2(cover.side,cover.front)
@@ -146,7 +152,7 @@ const Shoal=(()=>{
   }
   const delta=Math.atan2(y,x)-c.a
   return {a:c.a+clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),.39),
-   vz:.68*c.vz+.32*clamp(z,1.35),speed:threat?3.1:meal?2.25-1.4*caution:1.42,
+   vz:.68*c.vz+.32*clamp(z,1.35),speed:threat?3.1:investigate||meal?2.25-1.4*caution:1.42,
    bite:!threat&&meal&&meal.r<10?meal.o:null,grouped:count>0}
  }
  function step(p,web){

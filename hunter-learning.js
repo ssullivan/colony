@@ -3,6 +3,7 @@
 // The only lasting learned information in a hunter is its private readout
 // weights. A sighting and one active eligibility trace expire at resolution.
 const Hunt=(()=>{
+ const search=typeof module==='undefined'?Patient:require('./patient')
  const names=['Wait','Pursue','Lead']
  const burst=4,patience=12
  const modes=['learn','fixed','success','shuffled','off','absolute']
@@ -37,6 +38,7 @@ const Hunt=(()=>{
  function interrupt(p,c,reason){
   const m=c.hunt90
   if(!m)return
+  if(c.patient)search.stop(c)
   if(m.pending){
    p.hunt90.counts[m.pending.kind===0?'abort':reason]++
    record(p,c,m.pending,reason)
@@ -83,7 +85,7 @@ const Hunt=(()=>{
  const available=(p,c)=>!!(p.hunt90&&p.hunt90.mode!=='off'&&p.memory&&c.hunt90)
  // Called by Arms after breathing and digestion have first refusal. Pure
  // even when a camera, a decoder or the brain inspector repeats a decision.
- function plan(p,c,a,cover,steer){
+ function plan(p,c,a,cover,steer,deep){
   if(!available(p,c)||!a.ready90||a.integration.next.asleep||a.surfacing||c.body.distress>.4)return false
   const m=c.hunt90,old=m.pending
   const target=a.sight90,other=a.second90
@@ -97,6 +99,7 @@ const Hunt=(()=>{
   // target. Reassess on the following stroke after the weights settle.
   if(old?.kind>0&&(!speed||old.steps>=burst))return false
   if(old?.kind===0&&(target||!cover||old.steps>=patience))return false
+  if(c.patient&&!old&&d>42&&search.plan(c,a,h,steer,deep,coin(c,p.t+104)))return true
   if(!target){
    if(!cover||c.arms.style!==1)return false
    if(!old&&value[0]<-.18&&coin(c,p.t)>.1){
@@ -164,6 +167,7 @@ const Hunt=(()=>{
     p.hunt90.counts.aims++;m.aims++
    }
   }
+  if(c.patient&&e.kind>0)search.strike(c,outcome)
   record(p,c,e,outcome,reward,error)
   m.pending=null
  }
@@ -214,7 +218,7 @@ const Hunt=(()=>{
   if(h.kind!=null&&!old){
    m.pending={kind:h.kind,cover:h.cover,visible:!!h.target,x:h.x,aim:h.aim??null,steps:0,cost:0}
    if(h.kind===0)n.waits++
-   else{n.launched++;if(h.kind===2)n.leads++;if(h.cover)n.fromCover++}
+   else{if(c.patient)c.patient.bursts++;n.launched++;if(h.kind===2)n.leads++;if(h.cover)n.fromCover++}
   }
   const e=m.pending
   if(e){
