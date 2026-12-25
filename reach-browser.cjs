@@ -11,6 +11,11 @@ async function check(browser,canvas){
   HTMLCanvasElement.prototype.getContext=function(key,...args){return key==='webgl'?null:get.call(this,key,...args)}
  })
  await page.goto(url+'#reach')
+ await page.waitForSelector('#spawn65')
+ await page.click('#spawn65')
+ await page.selectOption('#size65','3')
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+ await page.click('#tide25')
  await page.waitForSelector('#charts25 button:nth-child(3)')
  assert.deepEqual(await page.evaluate(()=>strait.basins.map(b=>b.cells.length)),[36,36,36])
  await page.click('#gate25')

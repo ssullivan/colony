@@ -1,8 +1,8 @@
-# Colony · Moving Water
+# Colony · The Outer Sea
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 108 founders spread across three connected basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 108 founders spread across five connected basins compete for food. Each starts with a random neural network. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic picks Light for narrow windows and small touch screens. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
 
@@ -18,6 +18,16 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Outer Sea · v65
+
+[Explore the five basins](https://ssullivan.github.io/colony/#outer). Follow the tide beyond Amber Reach into **Violet Narrows**, where dim light and dense kelp limit visibility. **Jade Banks** opens into brighter water with a central upwelling. Pick any basin on the map or use the aquarium selector. The map shows currents, crossings and returning travelers.
+
+A new Combined sea has 67% more water. Each basin is still 960 × 720 × 180. The original three have 22 founders each and the two outer basins have 21 each, including three hunters per basin with predators on. The smaller school still has 63 founders. Fish can carry their own learned preferences between basins and recover local place memories on return. Water and dissolved tracers mix across each open passage.
+
+Existing saves keep their size. Choose **Set up five basins** on the map to start a new sea, or choose **Three · Original** under **Sea size** to use the previous layout. The additional basins have their own food supplies and run every tick. Total food capacity and simulation cost can increase. Earlier experiments use their original layouts.
+
+Run `node expanse-check.cjs` to check a round trip through all four passages, founder counts, live migration and energy accounts. Run `node expanse-browser.cjs` with Playwright and Chromium to test both renderers and save restoration.
 
 ## Moving Water · v64
 

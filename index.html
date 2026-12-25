@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Moving Water</title>
+<title>Colony · The Outer Sea</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=37">
+<link rel="stylesheet" href="column.css?v=65">
 <link rel="stylesheet" href="language.css?v=64">
 <div id="pilot" hidden>
 <div class="mast">
@@ -22,11 +22,12 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>64 &nbsp; / &nbsp; Moving Water</small><h1>How deep<br><em>can I see?</em></h1><button class="listen21 waterLink">Dive deeper →</button> <button class="listen21 joyLink">Test a preference ↗</button></div>
+<div id="question"><small>65 &nbsp; / &nbsp; The Outer Sea</small><h1>How far<br><em>will they swim?</em></h1><button class="listen21 tideLink">Explore the sea →</button> <button class="listen21 waterLink">Dive deeper →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
 <div id="basins25" class="glass" hidden>
+<select id="basin65" hidden aria-label="Visit a basin"></select>
 <button id="west25" aria-pressed="true">Sunlit Reef</button>
 <button id="tide25" class="listen21 tideLink" aria-label="Tidal passage and migrations"></button>
 <button id="east25" aria-pressed="false">Shaded Sound</button>
@@ -387,8 +388,8 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 64</small><button id="exit21">Back to pond ×</button></div>
-<h2 id="languageTitle">Cause <em>and Quantity</em></h2>
+<div class="row"><small id="version21">Colony · 65</small><button id="exit21">Back to pond ×</button></div>
+<h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
@@ -1155,7 +1156,7 @@
 <p>A harmless pulse strengthens inhibition. A simultaneous rise in skin pain weakens it, and the normal withdrawal takes priority. Try a harmless snap again after pairing it with a sting.</p>
 <p>The lab isolates this reflex with 12 ticks between pulses and resets discomfort after each test. It copies your selected grazer or starts near a threshold of 0.56. This leaves the living sea untouched.</p></details>
 <div id="live46"><h3>In the live sea</h3>
-<p>Sense nearby tail strokes in all three basins. Anemones also make a brief snap as they close. Add them in Recognition or Restart.</p>
+<p>Sense nearby tail strokes in every basin. Anemones also make a brief snap as they close. Add them in Recognition or Restart.</p>
 <div class="row"><select id="mode46" aria-label="Live ripple sense"></select><button id="apply46" class="primary">Enable in all basins</button></div>
 <p id="current46"></p>
 <div id="observed46" hidden><div id="memory46"></div><p id="record46"></p></div>
@@ -1361,7 +1362,7 @@
 <h3>Live sea</h3>
 <p id="count41"></p>
 <label class="row">Steering <select id="mode41"></select></label>
-<p>Forecast only keeps the existing steering. Use forecasts lets the model choose an alternative at eligible decisions. Shuffled alternatives changes the move at the same kind of opportunity. This control affects all three basins.</p>
+<p>Forecast only keeps the existing steering. Use forecasts lets the model choose an alternative at eligible decisions. Shuffled alternatives changes the move at the same kind of opportunity. This control affects every basin.</p>
 <div class="row"><button id="branches41">Try different moves →</button><button id="memory41">Twin test →</button></div>
 </div>
 </div>
@@ -1387,7 +1388,7 @@
 <h3>In the live pond</h3>
 <p id="state40"></p><p id="liveRisk40"></p>
 <label class="row">Contact prediction <select id="mode40"></select></label>
-<p>Changes all three basins. Learning needs the local body map, memory, forecasts and reinforcement. The twin test always uses fresh associations in isolated copies.</p>
+<p>Changes every basin. Learning needs the local body map, memory, forecasts and reinforcement. The twin test always uses fresh associations in isolated copies.</p>
 </div>
 <div class="row"><button id="map40">Open body map →</button><button id="grounds40">Learning grounds →</button></div>
 </div>
@@ -1967,12 +1968,14 @@
 <p>Alive and crossings come from separate 30-day runs with the same initial conditions and energy costs. All models keep learning. Only the forecast passed to the brain changes. Every 20 ticks a separate probe changed the input for one decision. We counted a change of at least 0.01 in turn, thrust or dive.</p>
 <a href="undertow-results.json">View all 36 runs ↗</a></details></div></div>
 <div id="tides25" hidden>
+<div class="controls58"><h3>The Outer Sea</h3><button class="primary" id="spawn65">Set up five basins →</button></div>
+<p id="guide65"></p>
 <div id="start25"><p id="old25"></p><button id="add25" class="primary">Connect to Shaded Sound</button></div>
 <div id="living25" hidden>
 <div class="row"><h3 id="heading25"></h3><button id="gate25"></button></div>
 <div id="springs37" hidden>
 <p id="currents37"></p>
-<p>Amber Reach expands the sea by 50%. Swim through Shaded Sound’s eastern passage to find a crescent of fan kelp and two golden currents. They carry swimmers upward through nutrient-rich water.</p>
+<p id="amber37">Amber Reach expands the two-basin sea by 50%. Swim through Shaded Sound’s eastern passage to find a crescent of fan kelp and two golden currents. They carry swimmers upward through nutrient-rich water.</p>
 </div>
 <div id="expand37" hidden><p>Open a third basin with fan kelp, two upwellings and a second tidal passage. The new basin starts empty. Your fish can settle it on their own. <span id="newGardens37">This also adds tidal gardens to the arches in both existing basins.</span></p><button id="add37" class="primary">Open Amber Reach</button></div>
 <div id="charts25"></div>
@@ -1982,6 +1985,7 @@
 <div id="events25"></div>
 <details><summary>How the passage works</summary>
 <p>The western passage reverses every 2½ days. The eastern passage to Amber Reach reverses every 1.9 days. A bright ring draws swimmers in at one end and pushes them away at the other. Swimmers can cross between 24 and 96 m once the current reaches 35% of its peak. Each crossing starts a one-day wait before the next.</p>
+<p>Beyond Amber Reach the tide reverses every three days into Violet Narrows and every 1.6 days into Jade Banks.</p>
 <p>The basins exchange oxygen, nutrients, algae and debris. Closing the passage stops that exchange, the local tidal current and migration. Each ecosystem keeps running. Predators switch on or off together. Food supply and other experiments apply to the basin you’re viewing. Three paths simulates the whole sea. Other isolated lab previews use one basin.</p>
 <p>Travelers keep their brain, pregnancies and social memories. They keep estimating the direction of old meals as they swim. Crossing switches which memories they can recall. The brain never receives a map, a basin number or the time of the tide.</p>
 </details>
@@ -2200,7 +2204,7 @@
 <p><strong>Forecast.</strong> Swimmers estimate their speed, turning and local drift from movement. The white curve shows a possible 12-tick path. Swimmers estimate target velocity from consecutive sightings. They cannot see future collisions or currents.</p>
 <p><strong>Reward.</strong> The classic controller scores the inherited command and five alternatives by their progress toward a target. A deep controller also learns from energy changes and future returns. It remembers results for eight directions. The network diagram shows inherited commands. The bars show the final action. Experience stays with the swimmer until death, even if a switch is temporarily off.</p>
 <p><strong>Brain lab.</strong> Test copies of the inspected swimmer or one from the deepest generation. A crosscurrent pushes the copies down past three fixed targets. Orbit tests a slower body against a circling target. Toggle Track motion to compare aiming at the present and predicted locations. Every copy gets the same body and conditions.</p>
-<p><strong>Predators.</strong> A new Combined sea starts with five hunters in each of three basins. Toggle Predators in the aquarium or under Habitat. Follow cycles through living hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
+<p><strong>Predators.</strong> A new five-basin sea with 108 founders starts with three hunters per basin. Toggle Predators in the aquarium or under Habitat. Follow cycles through living hunters. They sense prey through their food channels and steer with their own brains. Both roles sense nearby hunters through their peer channels.</p>
 <p><strong>The arms race.</strong> In 3D, coral pursuers chase in open water, amber ambushers hide by reefs and pink anglers lure grazers with a cyan light below 104 m. Hunters inherit a style and attack power. Stronger strikes cost energy. Young can mutate to another hunting style.</p>
 <p>Camouflage shortens a hunter’s sight range. Spines can repel a bite but slow the swimmer. Both consume energy. Schooling blends nearby headings with attraction and separation, reduces attraction to lures and lets swimmers follow a neighbor’s escape direction. Blue flashes mark a direct alarm, gold flashes a blocked strike. These reflexes modify the brain’s steering. Experiment charts the living groups and counts role switches into hunting.</p>
 <p>Hunters swim faster until they catch a grazer. After a capture they slow down and cannot eat for 65 ticks. Grazers have 35 ticks of protection under the original rules, 100 with longer protection and 180 with Long lives. The pale rings inside caves mark safe zones. Outside a refuge, grazers using Forecast or Reward prioritize distance from a visible hunter within 72 units. Their escape commands have separate reward estimates. Children have a 2.5% chance of switching roles unless you lock roles under The arms race. Traits and hunting styles can still mutate. The map shows up to 100 recent captures. Brighter dots are newer. Turning predators off lets all swimmers graze again. It cannot restore those already eaten.</p>
@@ -2213,7 +2217,7 @@
 <p><strong>Inspect a brain.</strong> Select a swimmer. Green and blue lines show sensed food and a neighbor. Three whiskers turn gold near rock. Turn changes heading. Thrust sets forward effort from zero to full power. Currents still move a drifting swimmer. A separate controller drives ascent and descent. The other three outputs emit chemicals. The diagram shows the response to the current scene. Deep controllers blend 60% deep output with 40% classic output before planning. Darker lines carry stronger signals. The comparison below the motor bars removes only the current chemical input, keeping memory fixed.</p>
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
 <p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately. With Plankton first and Copepods, hunters compete with grazers for loose plankton during their first 180 ticks. They can taste it, spit it out or get sick from a bad meal. They switch to hunting fish at maturity. In the Copepods setting, look for cyan specks. Zoom in to see their antennae and paired swimming legs.</p>
-<p><strong>Selection.</strong> New three-basin seas start with 36 founders per basin. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
+<p><strong>Selection.</strong> The five-basin sea spreads 108 founders across five habitats. Three-basin seas start with 36 founders per basin. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
 <p>Older ponds keep their residents, inherited weights and history. To try adaptive control on an existing pond, turn on Attention, Forecast and Reward under the water.</p>
@@ -2283,6 +2287,7 @@
 <option value="hybrid">Hybrid only</option><option value="pond">Original pond</option>
 <option value="competition">Six memories + language</option><option value="competition22">Six memories + social brain</option></select></label>
 <div id="settings38">
+<label class="startOption">Sea size <select id="size65"><option value="5" selected>Five connected basins</option><option value="3">Three · Original</option></select></label>
 <label class="startOption">Life history <select id="life38"><option value="standard">108 · Original</option><option value="long" selected>108 · Long lives</option><option value="small">63 · Smaller schools</option><option value="shelter">108 · Longer protection</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Protection + recovery</option></select></label>
 <p id="terms53" hidden>Grazers are protected to age 180. They need 170 energy and 400 ticks of age to breed, then wait 500 ticks after delivery. Body costs are 40% lower for both roles.</p>
 <label class="startOption">Silhouettes <select id="shadows51"><option value="off">Off</option></select></label>
@@ -2318,7 +2323,7 @@
 </form>
 </dialog>
 <script src="pain.js?v=64"></script>
-<script src="nursery.js?v=53"></script>
+<script src="nursery.js?v=65"></script>
 <script src="pursuit.js?v=38"></script>
 <script src="ledges.js?v=61"></script>
 <script src="habitat.js?v=64"></script>
@@ -2409,8 +2414,8 @@
 <script src="hydro.js?v=64"></script>
 <script src="hydro-ui.js?v=64"></script>
 <script src="pond.js?v=64"></script>
-<script src="passage.js?v=56"></script>
-<script src="passage-ui.js?v=38"></script>
+<script src="passage.js?v=65"></script>
+<script src="passage-ui.js?v=65"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
 <script src="imagination-ui.js?v=41"></script>
@@ -2435,7 +2440,7 @@
 <script src="observatory.js?v=16"></script>
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
-<script src="aquarium.js?v=61"></script>
+<script src="aquarium.js?v=65"></script>
 <script src="deck.js?v=64"></script>
 <script src="places-ui.js?v=31"></script>
 <script src="sea-ui.js?v=23"></script>
@@ -2451,7 +2456,7 @@
 <script src="shared-view.js?v=50"></script>
 <script src="fanout-ui.js?v=34"></script>
 <script src="personal-ui.js?v=41"></script>
-<script src="reef-learning-ui.js?v=44"></script>
+<script src="reef-learning-ui.js?v=65"></script>
 <script src="tide-trial.js?v=45"></script>
 <script src="tide-ui.js?v=44"></script>
 <script src="markings-trial.js?v=45"></script>
@@ -2473,7 +2478,7 @@
 <script src="longevity.js?v=53"></script>
 <script src="longevity-ui.js?v=54"></script>
 <script src="web-report.js?v=54"></script>
-<script src="web-ui.js?v=56"></script>
-<script src="language-ui.js?v=64"></script>
-<script src="app.js?v=64"></script>
+<script src="web-ui.js?v=65"></script>
+<script src="language-ui.js?v=65"></script>
+<script src="app.js?v=65"></script>
 </html>

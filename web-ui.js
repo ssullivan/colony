@@ -2,7 +2,7 @@
 const WebView=(()=>{
  const $=id=>document.getElementById(id),F=FoodWeb,R=WebReport
  const whole=v=>Math.round(v).toLocaleString('en-US')
- const basins=['Sunlit Reef','Shaded Sound','Amber Reach']
+ const basins=['Sunlit Reef','Shaded Sound','Amber Reach','Violet Narrows','Jade Banks']
  let rows,trials,draws,study,loading=false
  const archived=()=>$('source54').value!=='live'
  // Compare the same founding body in the two runs. Censor both at
@@ -153,7 +153,14 @@ const WebView=(()=>{
    ' Green shows positive activity, amber negative.'
  }
  function ledger(){
-  const idx=+$('basin54').value,live=!archived(),b=strait?.basins[idx]
+  const menu=$('basin54'),live=!archived()
+  const size=live&&strait?strait.basins.length:3
+  const idx=+menu.value<size?+menu.value:0
+  if(menu.length!==size){
+   menu.replaceChildren(...basins.slice(0,size).map((name,i)=>new Option(name,i)))
+   menu.value=String(idx)
+  }
+  const b=strait?.basins[idx]
   pods(b,idx);silvers(b,idx)
   const book=live?(b?.web?{...b.web,...F.audit(b)}:null):rows[+$('source54').value].basins[idx]
   const a=book?.pools,values=a?[a.algae+a.plants,a.food,a.fish,a.debris+a.buried]:null
@@ -229,6 +236,7 @@ const WebView=(()=>{
   select()
  }
  async function show(){
+  if(strait)$('basin54').replaceChildren(...strait.basins.map(({basin},i)=>new Option(basin.name,i)))
   $('basin54').value=String(strait?.focus??0)
   $('source54').value=p.web||!rows?'live':'0'
   $('diet54').value=!p.web||p.web.nursery?'fry':p.web.larger?'larger':p.web?.flexible===false?'hunt':'cycle'

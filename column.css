@@ -171,7 +171,9 @@ body:not([data-view=experiment]){overflow:hidden;background:#03141e}
 #reefDetail{background:transparent;border:1px solid #a4bdb3;border-radius:9px;padding:8px;color:inherit;font:inherit}
 #viewer.light .glass,body:has(#viewer.light:not([hidden])) #modes{backdrop-filter:none;background:#062333df}
 #basins25.wide #tide25{order:4;width:auto}
-#basins25 #reach37[hidden]{display:none}
+#basins25 [hidden]{display:none}
+#basin65{border:0;border-radius:20px;padding:7px 12px;color:#12343b;background:#cdf4d6;font:14px Arial;max-width:64vw}
+@media(max-width:540px){#basin65{font-size:13px;padding:7px 8px}}
 @media(max-width:540px){
  #basins25.wide{max-width:92vw}
  #basins25.wide button,#basins25.wide #tide25{font-size:clamp(10px,2.85vw,12px);padding:7px 1.7vw;white-space:nowrap}

@@ -17,6 +17,9 @@ function focusBasin(i,animal=null){
  selected=animal;compared=null
  sync()
 }
+function schoolSize(mode){
+ return mode==='combined'&&$('size65').value==='5'?22:36
+}
 function configureColumn(mode,fresh=false){
  if(!p.column)return
  const wide=mode==='combined'||mode==='v37'
@@ -43,8 +46,9 @@ function configureColumn(mode,fresh=false){
   Body.enable(p)
   Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
   if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
-  if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25',wide&&fresh?36:54)
-  if(wide)Passage.expand(strait,fresh?36:0)
+  if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25',wide&&fresh?schoolSize(mode):54)
+  if(wide)Passage.expand(strait,fresh?schoolSize(mode):0)
+  if(fresh&&mode==='combined'&&$('size65').value==='5')Passage.extend(strait)
   if(anticipating)Undertow.enable(strait,reviewing||mode==='v26'?'predict':mode.slice(0,-2))
   if(reviewing)Judgment.enable(strait,digesting||mode==='v27'?'utility':mode.slice(0,-2))
   if(digesting){
@@ -582,6 +586,7 @@ $('reset').onclick=()=>{
  $('systemOption').hidden=$('startHunt').hidden=!p.column
  $('system21').value=currentSystem()
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
+ $('size65').value=strait?.basins.length===3?'3':'5'
  $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')
  $('bank61').checked=!!p.ledges?.bank
@@ -619,7 +624,7 @@ $('newpond').onsubmit=e=>{
  const regime=$('regime').value||null
  timing=null
  strait=null
- p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&['combined','v37'].includes($('system21').value)?36:54)
+ p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&['combined','v37'].includes($('system21').value)?schoolSize($('system21').value):54)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
  configureColumn($('system21').value,true)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
@@ -705,7 +710,7 @@ async function startColony(){
   p=strait.basins[strait.focus]
  }else if(saved)p=initializeBrains(saved)
  else{
-  p=pond('delta',true,'deep','column',true,true,null,36)
+  p=pond('delta',true,'deep','column',true,true,null,schoolSize('combined'))
   setPredation(p,true)
   configureColumn('combined',true)
  }

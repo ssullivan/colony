@@ -337,7 +337,11 @@ function makeAquarium(canvas){
   col+=vec3(.10,.33,.29)*window*exp(-d*2.)*(.72+ray*.67);
   col+=vec3(.25,.41,.32)*top*(.65+.23*glint+.4*window);
   col+=vec3(.33,.42,.29)*top*pow(max(0.,glint*.36),4.);
-  if(shade>1.5){
+  if(shade>3.5){
+   col=vec3(col.r*.94+col.g*.16,col.g*1.18,col.b*.84);
+  }else if(shade>2.5){
+   col=vec3(col.r*.44+col.b*.35,col.g*.52,col.b*.95);
+  }else if(shade>1.5){
    col=mix(col,vec3(col.g*1.52,col.g*1.10,col.b*.54),.78*(1.-d));
    col+=vec3(.042,.052,.009)*window;
   }else col=mix(col,vec3(col.r*.84+col.g*.08,col.g*.68,col.b*1.14),shade);
@@ -1054,7 +1058,7 @@ function simpleAquarium(canvas){
   g.setTransform(ratio,0,0,ratio,0,0)
   const bg=g.createLinearGradient(0,0,0,h)
   const shade=pool.basin?.i
-  bg.addColorStop(0,shade===2?'#bc995a':shade?'#336494':'#39918e');bg.addColorStop(.44,shade===2?'#1f4e52':shade?'#102e55':'#0b4253');bg.addColorStop(1,'#031322')
+  bg.addColorStop(0,shade===4?'#63b996':shade===3?'#7062a2':shade===2?'#bc995a':shade?'#336494':'#39918e');bg.addColorStop(.44,shade===4?'#155654':shade===3?'#1d2452':shade===2?'#1f4e52':shade?'#102e55':'#0b4253');bg.addColorStop(1,'#031322')
   g.fillStyle=bg;g.fillRect(0,0,w,h)
   const dot=(o,size,col)=>{
    const {x,y}=pose.project(o)

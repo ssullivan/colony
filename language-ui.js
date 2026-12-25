@@ -143,7 +143,7 @@ const LanguageView=(()=>{
  }
  function refresh(){
   const l=p.language,m=p.integrated
-  $('version21').textContent='64 / Day '+Math.floor(p.t/100)+' · Paused'
+  $('version21').textContent='65 / Day '+Math.floor(p.t/100)+' · Paused'
   $('intro21').textContent=!p.column?'Choose Set up a pond to try the 3D systems.':l?'Amber rings mark calls. Colored flashes carry light. Each swimmer can also leave six chemical trails.':
    'This pond uses the three original chemical signals. You can add the new channels without replacing your swimmers.'
   $('activityBody').hidden=!l
@@ -319,7 +319,7 @@ const LanguageView=(()=>{
   $('add23').onclick=$('upgrade21').onclick
   SocialView.start()
   $('add22').onclick=$('upgrade21').onclick
-  const page={'#water':'water64','#physics':'water64','#pleasure':'joy63','#tempo':'tempo62','#approach':'approach61','#roll':'approach61','#nudge':'nudge60','#sequence':'sequence59','#school':'school58','#missing':'nest56','#nests':'nest56','#shoal':'web54','#copepods':'web54','#food-web':'web54','#lifespan':'life53','#safety':'safe52','#shadows':'shadow51','#shared':'fly33','#patience':'wait50','#inquire':'inquire49','#tails':'tails48','#look':'look47','#ripple':'ripple46','#faces':'faces45','#tide':'tide44','#turnover':'tide44','#anemones':'reef43','#curiosity':'curious42','#future':'future41','#world-model':'future41','#twins':'twins40','#grounds':'beds39','#body':'body38','#pain':'body38','#reach':'tides25','#gardens':'garden36','#arches':'rim35','#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
+  const page={'#outer':'tides25','#water':'water64','#physics':'water64','#pleasure':'joy63','#tempo':'tempo62','#approach':'approach61','#roll':'approach61','#nudge':'nudge60','#sequence':'sequence59','#school':'school58','#missing':'nest56','#nests':'nest56','#shoal':'web54','#copepods':'web54','#food-web':'web54','#lifespan':'life53','#safety':'safe52','#shadows':'shadow51','#shared':'fly33','#patience':'wait50','#inquire':'inquire49','#tails':'tails48','#look':'look47','#ripple':'ripple46','#faces':'faces45','#tide':'tide44','#turnover':'tide44','#anemones':'reef43','#curiosity':'curious42','#future':'future41','#world-model':'future41','#twins':'twins40','#grounds':'beds39','#body':'body38','#pain':'body38','#reach':'tides25','#gardens':'garden36','#arches':'rim35','#sample':'mouth34','#sparse':'fly33','#trust':'trust32','#imagine':'imagine31','#silt':'imagine31','#return':'return30','#scent':'smell29','#taste':'taste28','#prawn':'choice27','#oyster':'choice27','#choice':'choice27','#flow':'flow26','#tides':'tides25','#reef':'places24','#combined':'study21','#social':'social22','#sea':'sea23'}[location.hash]
   if(page){
    refresh();tab(page);$('languageLab').showModal()
   }

@@ -16,7 +16,7 @@ A fixed target 120 units away was visible at 10 m and outside range at 155 m. Wi
 
 Twelve matched seeds ran for 900 ticks in the three-basin world with long lives, the food web, learned preferences and time estimates. Totals across all seas follow.
 
-| Motion | Surviving founders tracked | Young reaching 180 ticks | Shelters finished |
+| Motion | Surviving grazer founders | Young reaching 180 ticks | Shelters finished |
 | --- | ---: | ---: | ---: |
 | [Original](pleasure-seas.json) | 623 | 201 | 308 |
 | [Water and flow](hydro-results.json) | 617 | 187 | 302 |

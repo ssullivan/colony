@@ -1,7 +1,7 @@
 'use strict'
 
-// Two independent pond clocks advance together. The only shared state is
-// exchanged after both populations have completed their tick.
+// Basin clocks advance together. Exchange starts once every population
+// has completed its tick.
 const Passage=(()=>{
  const P=typeof module==='undefined'?{pond,step,setPredation}:require('./pond')
  const sea=typeof module==='undefined'?Sea:require('./sea')
@@ -26,6 +26,13 @@ const Passage=(()=>{
    b.basin.branch.flow=east
    reach.basin.flow=-east
    reach.basin.swell=w.open?Math.sin((a.t-w.reach.since)*2*Math.PI/260):0
+  }
+  for(let i=3;i<w.basins.length;i++){
+   const m=w.basins[i].basin,left=w.basins[i-1].basin.branch
+   const phase=(a.t-w.reach.since)*2*Math.PI/m.period
+   left.flow=w.open?Math.sin(phase+m.offset):0
+   m.flow=-left.flow
+   m.swell=w.open?Math.cos(phase*1.5):0
   }
   return flow
  }
@@ -86,6 +93,36 @@ const Passage=(()=>{
   tide(w)
   return w
  }
+ // Called before installing the shared biology on a fresh five-basin sea.
+ function extend(w){
+  const a=w.basins[0]
+  if(a.t||!w.reach||w.basins.length!==3||a.nursery)throw Error('Extend at sea creation')
+  for(const i of [3,4]){
+   const deep=i===3,next=Math.max(...w.basins.map(b=>b.basin.nextId))
+   const gate={...mouth(i,next),radius:75,name:deep?'Violet Narrows':'Jade Banks',
+    sun:deep ? .46:.94,period:deep?600:320,offset:deep?Math.PI/4:-Math.PI/2}
+   const p=sibling(a,a.seed+(deep?'-narrows':'-banks'),gate,21)
+   w.basins[i-1].basin.branch={x:810,y:330,z:60,flow:0,radius:75}
+   w.basins.push(p)
+   w.traffic.push(0,0)
+   // A winding lane between two dense walls, then low open banks
+   // around a central upwelling. Canopies affect both drag and sight.
+   p.forest.beds.forEach((bed,j)=>{
+    const x=100+190*(j%5),y=105+490*Math.floor(j/5)
+    Object.assign(bed,deep?
+     {x:x+(j<5?0:85),y:y+(j<5?88:-88)+55*Math.sin(j*1.7),kind:2,top:50+j%3*9,radius:105}:
+     {x,y,kind:j%2,top:18+6*(j%4),radius:58+j%3*8})
+   })
+   if(!deep)gate.springs=[{x:480,y:350}]
+  }
+  const first=Math.max(...w.basins.map(b=>b.basin.nextId))
+  for(const {basin} of w.basins){
+   basin.stride=w.basins.length
+   basin.nextId=first+basin.i
+  }
+  tide(w)
+  return w
+ }
  // Equal volumes exchanged in each direction. Mixing is conservative for
  // each tracer even on the ebb. Respiration stays with the water it used.
  function mix(a,b,flow,left=a.basin,right=b.basin){
@@ -109,9 +146,9 @@ const Passage=(()=>{
  function exchange(w){
   const flow=tide(w)
   cross(w,0,flow,w.basins[0].basin,w.basins[1].basin)
-  if(w.reach){
-   const gate=w.basins[1].basin.branch
-   cross(w,1,gate.flow,gate,w.basins[2].basin)
+  for(let i=2;i<w.basins.length;i++){
+   const gate=w.basins[i-1].basin.branch
+   cross(w,i-1,gate.flow,gate,w.basins[i].basin)
   }
  }
  function cross(w,edge,flow,left,right){
@@ -165,6 +202,6 @@ const Passage=(()=>{
   exchange(w)
   if(w.lifetimes)(typeof module==='undefined'?Longevity:require('./longevity')).census(w)
  }
- return {connect,expand,advance,exchange,mix,tide,period,radius,halfDepth}
+ return {connect,expand,extend,advance,exchange,mix,tide,period,radius,halfDepth}
 })()
 if(typeof module!=='undefined')module.exports=Passage

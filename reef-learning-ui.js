@@ -112,7 +112,7 @@ const ReefLearning=(()=>{
   const sys=sting?p.anemones:p.curiosity
   $('live'+v).hidden=!ok
   $('mode'+v).value=sys?.mode??'off'
-  $('counts'+v).textContent=!sys?'Choosing a mode installs it in all three basins. Start a new sea to remove it.':
+  $('counts'+v).textContent=!sys?'Choosing a mode installs it in every basin. Start a new sea to remove it.':
    p.basin.name+' · '+(sting?sys.visits+' contacts · '+sys.stings+' stings.':sys.lessons+' forecasts checked · '+sys.turns+' curiosity turns.')
   if(sting){
    const ready=list.length&&p.pain.mode==='local'

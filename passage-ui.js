@@ -5,7 +5,14 @@ const PassageView=(()=>{
  function sync(){
   $('basins25').hidden=!strait
   if(!strait)return
-  $('reach37').hidden=!strait.reach
+  const menu=$('basin65'),outer=strait.basins.length>3
+  menu.hidden=!outer
+  if(outer){
+   if(menu.length!==strait.basins.length)menu.replaceChildren(...strait.basins.map(({basin},i)=>new Option((i+1)+' · '+basin.name,i)))
+   menu.value=String(strait.focus)
+  }
+  $('west25').hidden=$('east25').hidden=outer
+  $('reach37').hidden=outer||!strait.reach
   $('basins25').classList.toggle('wide',!!strait.reach)
   $('reach37').setAttribute('aria-pressed',strait.focus===2)
   $('west25').setAttribute('aria-pressed',strait.focus===0)
@@ -77,7 +84,7 @@ const PassageView=(()=>{
   canvas.width=960;canvas.height=720
   const g=canvas.getContext('2d')
   const bg=g.createLinearGradient(0,0,950,710)
-  bg.addColorStop(0,i===2?'#867036':i?'#245260':'#1c615e');bg.addColorStop(1,'#071d30')
+  bg.addColorStop(0,['#1c615e','#245260','#867036','#534676','#228063'][i]);bg.addColorStop(1,'#071d30')
   g.fillStyle=bg;g.fillRect(0,0,960,720)
   function dot(o,r,color,outline){
    g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2)
@@ -101,6 +108,9 @@ const PassageView=(()=>{
   return button
  }
  function refresh(){
+  $('guide65').textContent=strait?.basins.length===5?
+   'Follow the tide east from Amber Reach. Violet Narrows winds through dark kelp. Beyond it, a spring lifts swimmers into the bright shallows of Jade Banks. Pick a map to visit.' :
+   'Your current sea is unchanged. A new five-basin sea adds Violet Narrows and Jade Banks, giving the same founding school two thirds more water. Setup opens a preview of the settings.'
   $('start25').hidden=!!strait;$('living25').hidden=!strait
   if(!strait){
    $('old25').textContent=p.column?'Keep the current population and add a second basin with 54 founders. This also enables the combined brain and place memory where missing.':'Set up a water column to connect two basins.'
@@ -113,13 +123,19 @@ const PassageView=(()=>{
   $('expand37').hidden=!!w.reach||(a.orchard?a.orchard.mode!=='return':a.ledges?.mode!=='recall')
   $('newGardens37').hidden=!!a.orchard
   $('springs37').hidden=!w.reach
+  $('amber37').hidden=w.basins.length>3
   if(w.reach){
    const tide=(v,left,right)=>Math.abs(v)<.35?left+' ↔ '+right+' slack':v>0?left+' → '+right:right+' → '+left
-   $('heading25').textContent=w.open?'Two passages':'Passages closed'
-   $('gate25').textContent=w.open?'Close both':'Open both'
-   $('currents37').textContent=w.open?tide(flow,'Reef','Sound')+'  ·  '+tide(b.basin.branch.flow,'Sound','Reach'):'The three basins are isolated.'
+   const outer=w.basins.length>3
+   $('heading25').textContent=w.open?(outer?'Four passages':'Two passages'):'Passages closed'
+   $('gate25').textContent=w.open?(outer?'Close all':'Close both'):(outer?'Open all':'Open both')
+   $('currents37').textContent=w.open?w.basins.slice(1).map((pool,i)=>{
+    const left=w.basins[i].basin
+    return tide(-pool.basin.flow,left.name.split(' ').at(-1),pool.basin.name.split(' ').at(-1))
+   }).join('  ·  '):'The basins are isolated.'
    $('forecast25').textContent='Choose a basin to visit. Gold outlines mark passages and traveling fish. Amber circles mark rising water. Coral dots are hunters.'
-   $('totals25').textContent=count(w.travelers,'traveler')+' · '+w.traffic[0]+' Reef → Sound · '+w.traffic[1]+' Sound → Reef · '+w.traffic[2]+' Sound → Reach · '+w.traffic[3]+' Reach → Sound · '+count(w.returns,'homecoming')+' · '+count(w.hunters,'predator crossing')
+   $('totals25').textContent=count(w.travelers,'traveler')+' · '+w.traffic[0]+' Reef → Sound · '+w.traffic[1]+' Sound → Reef · '+w.traffic[2]+' Sound → Reach · '+w.traffic[3]+' Reach → Sound · '+
+    (outer?w.traffic[4]+' Reach → Narrows · '+w.traffic[5]+' Narrows → Reach · '+w.traffic[6]+' Narrows → Banks · '+w.traffic[7]+' Banks → Narrows · ':'')+count(w.returns,'homecoming')+' · '+count(w.hunters,'predator crossing')
   }else{
    const slack=Math.abs(flow)<.35
    $('heading25').textContent=!w.open?'Passage closed':slack?'Slack water':flow>0?'Reef → Sound':'Sound → Reef'
@@ -146,6 +162,13 @@ const PassageView=(()=>{
   }
  }
  function start(reload){
+  $('basin65').onchange=()=>visit(+$('basin65').value)
+  $('spawn65').onclick=()=>{
+   $('languageLab').close();$('reset').click()
+   $('regime').value='column';$('system21').value='combined'
+   $('regime').dispatchEvent(new Event('change'))
+   $('size65').value='5';options38();$('size65').focus()
+  }
   $('west25').onclick=()=>visit(0)
   $('east25').onclick=()=>visit(1)
   $('reach37').onclick=()=>visit(2)
