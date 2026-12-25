@@ -4,6 +4,7 @@
 // memory never receives a map, an animal position or a bed identifier.
 const Places=(()=>{
  const kelp=typeof module==='undefined'?Kelp:require('./kelp')
+ const cells=typeof module==='undefined'?PlaceCells:require('./place-cells')
  const limit=6,life=960
  const clamp=x=>Math.max(0,Math.min(1,x))
  function hatch(c){
@@ -34,47 +35,11 @@ const Places=(()=>{
   const side=fixed?r.side+gain*(match.side-r.side):r.side
   return {front,side,fixed,gain,shift:fixed?gain*Math.sqrt(best):0}
  }
- // A meal may precede a close view of an opening. Bind the pressure
- // and approach to that meal, then wait for a forward swim through it.
- // These offsets start at the swimmer, in its own rotating frame.
- function trace(r,a,at){
-  if(r.kind!=='meal'||r.trail||at-r.at>360)return
-  const face=a.face
-  const start=r.entry
-  if(start&&(at-start.at>70||a.withdraw||a.thrust<0)){
-   delete r.entry
-   return
-  }
-  if(!start){
-   if(face?.near&&face.offset!=null&&Math.abs(face.offset)<=8&&a.thrust>0&&r.front< -24)
-    r.entry={front:0,side:0,axis:{front:1,side:0},pressure:a.pressure,at}
-   return
-  }
-  const advance=-start.front*start.axis.front-start.side*start.axis.side
-  if(advance<50)return
-  if(Math.abs(a.pressure-start.pressure)<.10&&Math.hypot(start.front,start.side)<62){
-   r.trail={front:start.front,side:start.side,pressure:start.pressure,
-    exit:{front:0,side:0},at}
-  }
-  delete r.entry
- }
- // Project onto the remembered traverse. Steer first for the far end,
- // then through the opening. Once homeward of it, release the detour.
- function waypoint(r,pressure){
-  const t=r.trail
-  if(!t)return
-  const f=t.exit.front-t.front,s=t.exit.side-t.side,len=Math.hypot(f,s)
-  if(len<1)return
-  const along=-(t.front*f+t.side*s)/len
-  const home=((r.front-t.front)*f+(r.side-t.side)*s)/len
-  if(along<4||home>0)return
-  const aim=Math.min(len,Math.max(0,along-26))/len
-  const front=t.front+aim*f,side=t.side+aim*s,vertical=150*(t.pressure-pressure)
-  return {front,side,vertical,distance:Math.hypot(front,side,vertical)}
- }
  function recall(p,c,view,hunger){
   if(!p.memory||!p.routes||p.navigation.mode==='none')return
   const b=c.body
+  if(p.navigation.trail&&c.hydro?.eye)
+   return cells.recall(c.places.cells,b.pressure,hunger,clamp(b.breath*.86+b.distress))
   let best
   for(const r of c.places.records){
    const age=p.t-r.at
@@ -90,13 +55,12 @@ const Places=(()=>{
    const outcome=meal&&p.navigation.outcomes?r.outcome??0:0
    const value=need*confidence*r.quality*(1+outcome)/(1+distance/180)
    if(value>.034&&(!best||value>best.value))
-    best={...position,kind:r.kind,at:r.at,distance,vertical,confidence,value,
-     ...(p.navigation.trail&&c.hydro?.eye&&r.trail?{via:waypoint(r,b.pressure)}:{})}
+    best={...position,kind:r.kind,at:r.at,distance,vertical,confidence,value}
   }
   return best
  }
  function guide(c,route,inputs,targets,contacts){
-  const {front,side,vertical:z,distance:dist}=route.via||route
+  const {front,side,vertical:z,distance:dist}=route
   const {confidence}=route
   const strength=(.2+.42*confidence)*(1-dist/330)
   const cos=Math.cos(c.a),sin=Math.sin(c.a)
@@ -130,6 +94,11 @@ const Places=(()=>{
  // The palate assigns credit by remembered timing. Never consult the
  // physical packet, the animal's position or a food source identifier.
  function digest(m,trace,share,signal){
+  if(m.cells&&trace.cell!=null&&share>0){
+   const w=m.cells.w
+   if(w.food[trace.cell]>.14)w.taste[trace.cell]+=.75*share*(signal-w.taste[trace.cell])
+   return
+  }
   if(trace.place==null||!(share>0))return
   const match=r=>r.link===trace.place&&r.kind==='meal'
   let record=m.records.find(match)
@@ -155,13 +124,7 @@ const Places=(()=>{
    r.front-=x;r.side-=y
    r.uncertainty+=.17+.035*Math.abs(x)
    for(const anchor of r.anchors)rotate(anchor)
-   if(r.entry){
-    rotate(r.entry);rotate(r.entry.axis)
-    r.entry.front-=x;r.entry.side-=y
-   }
-   if(r.trail)for(const point of [r.trail,r.trail.exit]){
-    rotate(point);point.front-=x;point.side-=y
-   }
+
   }
  }
  // Check a remembered direction through the same pre-movement sight
@@ -169,23 +132,29 @@ const Places=(()=>{
  function inspect(p,c,a,blocked){
   const u=Math.cos(c.a),v=Math.sin(c.a)
   if(!(a.range>0))return
+  function vacant(f,s,z){
+   const d=f*f+s*s
+   if(d+z*z>=Math.min(18,a.range)**2)return false
+   const x=f*u-s*v,y=f*v+s*u
+   if(p.field&&blocked(c,x,y,d,z,p.ledges,true))return false
+   return !a.targets.some(t=>!t.route&&!t.cue&&(t.x-x)**2+(t.y-y)**2+(t.z-z)**2<18**2)
+  }
+  if(p.navigation.trail&&c.hydro?.eye){
+   a.emptyCell=cells.inspect(c.places.cells,a.pressure,vacant)
+   return
+  }
   let empty=0
   for(const [i,r] of c.places.records.entries()){
    if(r.kind!=='meal'||p.t-r.at<=55)continue
    const {front:f,side:s}=locate(r,a.view,p.navigation.mode==='landmarks')
-   const z=150*(r.pressure-a.pressure),d=f*f+s*s
-   if(d+z*z>=Math.min(18,a.range)**2)continue
-   const x=f*u-s*v,y=f*v+s*u
-   if(p.field&&blocked(c,x,y,d,z,p.ledges,true))continue
-   if(a.targets.some(t=>!t.route&&!t.cue&&(t.x-x)**2+(t.y-y)**2+(t.z-z)**2<18**2))continue
-   empty|=1<<i
+   if(vacant(f,s,150*(r.pressure-a.pressure)))empty|=1<<i
   }
   if(empty)a.emptyPlaces=empty
  }
  function update(p,c,a,heading){
   const m=c.places,b=c.body,sys=p.navigation
   if(!p.memory||!p.routes){
-   m.records.length=0;m.relief=false;delete m.away;delete m.offshore
+   m.records.length=0;m.relief=false;delete m.cells;delete m.away;delete m.offshore
    return
   }
   const awake=!c.temporal.asleep,learning=awake&&p.reinforce&&!p.frozen
@@ -194,10 +163,14 @@ const Places=(()=>{
    if(a.route.kind==='meal')sys.meals++
    else sys.relief++
   }
+  if(sys.trail&&c.hydro?.eye){
+   m.records.length=0
+   if(a.strideCue&&p.reinforce&&!p.frozen)cells.learn(p,c,a)
+   return
+  }
   for(let i=m.records.length-1;i>=0;i--){
    const r=m.records[i]
    if(p.t-r.at>life){m.records.splice(i,1);continue}
-   if(sys.trail&&learning&&c.hydro?.eye)trace(r,a,p.t)
    const fix=locate(r,a.view,awake&&sys.mode==='landmarks')
    if(fix.fixed){
     r.front=fix.front;r.side=fix.side
@@ -241,15 +214,6 @@ const Places=(()=>{
   }
   m.travel+=eye?Math.hypot(forward,lateral):Math.hypot(b.vx,b.vy)
  }
- // The brain already sees the chosen waypoint through guide(). Set the
- // pressure goal before the lip reflex and other safety overrides run.
- function follow(c,a){
-  const v=a.route?.via
-  if(!v||a.rest||a.evade||a.surfacing||a.victim||a.relay||a.alarm||a.polyp||a.orient||
-     a.integration?.sky.hazard||a.integration?.next.asleep||c.body.distress>.25||c.body.breath>.4)return
-  a.dive=Math.tanh(v.vertical/18-.55*c.body.change)
-  a.backtrack=true
- }
- return {trace,waypoint,follow,limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,inspect,update}
+ return {cells,limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,inspect,update}
 })()
 if(typeof module!=='undefined')module.exports=Places

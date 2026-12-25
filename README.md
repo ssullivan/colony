@@ -1,4 +1,4 @@
-# Colony · The Moving Sea
+# Colony · Another Way
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Another Way · v83
+
+[Restore one connection in a fish’s brain](https://ssullivan.github.io/colony/#place-cells) and see its preferred direction change. Combined swimmers now learn routes, meals and temporary closures in their own neural weights. A swimmer that keeps pushing against a barrier can back away and follow another route it has swum before. No route weights pass to newborns.
+
+Across four practice seas, arrivals went from 2 to 36 in 48 flat swims and from 0 to 18 in 48 deep swims. Restoring inhibited connections after each stroke reduced arrivals to 3 in each group. [Methods and limits](ANOTHER-WAY.md) · [Results by sea](place-practice.json) · [Newborn trial plan](COMPASS-NEWBORNS.md)
 
 ## The Moving Sea · v82
 

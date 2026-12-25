@@ -96,8 +96,10 @@ const Habitat=(()=>{
    v.x+=pull*dx;v.y+=pull*dy
   }
  }
+ // Transport may sample tens of thousands of faces in one tick.
+ const fluidModel=typeof module==='undefined'?null:require('./liquid')
  function fluid(p,o,z=o.z){
-  return (typeof module==='undefined'?Liquid:require('./liquid')).sample(p,o,z)
+  return (fluidModel||Liquid).sample(p,o,z)
  }
  function drift(p,o,pad,dx=0,dy=0,advect=true){
   if(advect&&p.liquid){

@@ -1245,3 +1245,10 @@
 #languageLab #currents82{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none;background:#061e2c}
 #languageLab #water82 button.primary:hover{background:#edfff1;color:#084037}
 @media(max-width:540px){#languageLab #water82 button{padding:8px;font-size:13px}}
+#languageLab #synapse83{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;border-radius:18px}
+#probes83{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#languageLab #probes83 button{padding:9px 13px}
+#languageLab #probes83 button[aria-pressed=true]{background:#bff3d9;color:#07373b}
+#languageLab #links83{font-size:13px;color:#8ed9ce}
+#languageLab #choice83{color:#ffe7ae}
+@media(max-width:480px){#languageLab #probes83 button{font-size:12px;padding:8px 6px}}

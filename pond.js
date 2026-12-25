@@ -1,6 +1,7 @@
 'use strict'
 
 const W=typeof module==='undefined'?TankWidth:require('./tank-width'), H=720, TAU=2*Math.PI
+const waterModel=typeof module==='undefined'?Liquid:require('./liquid')
 const world=typeof module==='undefined'?Habitat:require('./habitat.js')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
@@ -439,13 +440,13 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  else if(p.orchard)orchards.plan(p,c,action,nectar)
  if(p.anemones)polyps.plan(p,c,action)
  if(p.film)grazer.plan(p,c,action)
- if(!action.grazing&&action.route?.via)places.follow(c,action)
  if(p.ledges)world.ledges.plan(p,c,action)
  if(p.imagination)imagination.plan(p,c,action)
  if(p.curiosity)curiosityModel.plan(p,c,action)
  if(p.shadows)silhouettes.plan(p,c,action,range)
  if(p.nests)nesting.plan(p,c,action,danger?.[0])
  if(action.journey&&action.builder?.output)delete action.journey
+ if(p.navigation?.trail)places.cells.plan(p,c,action,pursuit.motor)
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
@@ -524,7 +525,7 @@ function step(p){
  if(p.regime)p.weather=changing.conditions(p)
  if(p.grounds)grounds.tick(p)
  if(p.orchard)orchards.tick(p)
- if(p.liquid)(typeof module==='undefined'?Liquid:require('./liquid')).tick(p)
+ if(p.liquid)waterModel.tick(p)
  if(p.sea)sea.tick(p)
  if(p.silt)sediment.tick(p)
  if(p.nests)nesting.tick(p)
@@ -631,7 +632,7 @@ function step(p){
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
   if(p.warning)c.warning.touch.fill(0)
   move(c,action,p)
-  if(p.liquid)(typeof module==='undefined'?Liquid:require('./liquid')).kick(p,c,action)
+  if(p.liquid)waterModel.kick(p,c,action)
   if(p.release)(typeof module==='undefined'?ReleaseTouch:require('./release-touch')).finish(p,c,action)
   if(p.nests)nesting.follow(p,c)
   if(p.anemones)polyps.contact(p,c,action)

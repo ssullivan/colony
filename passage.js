@@ -188,6 +188,10 @@ const Passage=(()=>{
    if(src.curiosity){src.curiosity.missed+=c.curiosity.pending.length;c.curiosity.pending.length=0}
    if(src.orchard)(typeof module==='undefined'?Orchards:require('./orchards')).migrate(c)
    const memory=c.places
+   if(memory.cells){
+    delete memory.cells
+    for(const t of c.palate?.traces||[])delete t.cell
+   }
    if(w.reach){
     // Upgrade the original pair of memory banks lazily. Only the local
     // bank is available for guiding the next swim.

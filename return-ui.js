@@ -84,10 +84,11 @@ const ReturnView=(()=>{
    $('inspect66').onclick=()=>tab('places24')
   }
   draw()
-  const learned=p.cells.flatMap(c=>c.places?.records??[]).filter(r=>r.credit)
+  const learned=p.cells.flatMap(c=>c.places?.cells?.w.taste??
+   (c.places?.records??[]).filter(r=>r.credit).map(r=>r.outcome))
   $('live66').textContent=!p.navigation?.outcomes?'Your current sea keeps the earlier place memory. Enable meal-site learning when setting up a new Combined sea.':
    !p.memory||!p.routes?'Memory or return guidance is switched off.':
-   (p.basin?.name??'This basin')+' · '+learned.filter(r=>r.outcome>0).length+' positive and '+learned.filter(r=>r.outcome<0).length+' negative site memories among '+p.cells.length+' swimmers.'
+   (p.basin?.name??'This basin')+' · '+learned.filter(r=>r>0).length+' positive and '+learned.filter(r=>r<0).length+' negative site memories among '+p.cells.length+' swimmers.'
  }
  return {show}
 })()

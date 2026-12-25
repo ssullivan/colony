@@ -41,7 +41,7 @@ async function check(browser,canvas){
  const credited=await page.evaluate(()=>{
   for(let t=0;t<110;t++)Passage.advance(strait)
   render();save()
-  return p.cells.some(c=>c.places.records.some(r=>r.credit))
+  return p.cells.some(c=>c.places.cells?.w.taste.some(Boolean))
  })
  assert(credited)
  await page.waitForFunction(()=>$('status').textContent==='Saved on this device')

@@ -84,6 +84,11 @@ const PlacesView=(()=>{
   action=decide(pond,animal)
   const list=$('records24'),m=animal.places,records=m.records
   list.replaceChildren()
+  if(pond.navigation.trail&&animal.hydro?.eye){
+   $('status24').textContent=(pond===p?'Live snapshot':'Copy · '+(pond.t-p.t)+' ticks ahead')+' · Neural place memory'
+   CellView.live(animal,action)
+   return
+  }
   const policy={landmarks:'Landmarks and motion',motion:'Motion alone',none:'Return guidance off'}[pond.navigation.mode]
   $('status24').textContent=(pond===p?'Live snapshot':'Copy · '+(pond.t-p.t)+' ticks ahead')+' · '+policy+
    ' · '+records.length+'/6 places · '+m.corrections+' corrections'
@@ -108,13 +113,13 @@ const PlacesView=(()=>{
  }
  function populate(){
   const el=$('animal24')
-  const rank=c=>100*c.places.records.filter(r=>r.credit).length+c.places.records.length+10*c.places.records.filter(r=>r.anchors.length).length
+  const rank=c=>c.places.cells?200*c.places.cells.w.taste.filter(Boolean).length+c.places.cells.w.input.length:100*c.places.records.filter(r=>r.credit).length+c.places.records.length+10*c.places.records.filter(r=>r.anchors.length).length
   const candidates=pond.cells.slice().sort((a,b)=>rank(b)-rank(a))
   el.replaceChildren()
   let example
   for(const c of candidates){
-   el.add(new Option('#'+c.id+' · '+(pond.predation&&c.hunter?'Hunter':'Grazer')+' · '+c.places.records.length+'/6',c.id))
-   if(!example&&rank(c)>=10){
+   el.add(new Option('#'+c.id+' · '+(pond.predation&&c.hunter?'Hunter':'Grazer')+' · '+(pond.navigation.trail&&c.hydro?.eye?(c.places.cells?.w.input.length??0)+' cells':c.places.records.length+'/6'),c.id))
+   if(!example&&!c.places.cells&&rank(c)>=10){
     const view=decide(pond,c).view
     if(c.places.records.some(r=>Places.locate(r,view,true).fixed))example=c
    }
@@ -164,6 +169,7 @@ const PlacesView=(()=>{
   }).catch(()=>{select.disabled=true})
  }
  function start(){
+  CellView.start()
   study()
   $('animal24').onchange=show
   $('drift24').oninput=plot

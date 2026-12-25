@@ -162,6 +162,19 @@ const Hydro=(()=>{
      slip:[fx*u+fy*s,fy*u-fx*s,c.vz-flow.z].map(q=>quantize(Math.tanh(q/3)))}
    }
    optic.stroke(p,c,a,hit,contact)
+   if(p.navigation?.trail){
+    // Sample the same pressure channels before temporal smoothing so
+    // turns don't rotate old water slip into a new direction.
+    const eye=m.eye,turn=a.motionCue.yaw
+    if(contact)a.strideCue={turn,front:eye.forward,side:eye.side}
+    else{
+     const [f,s,n]=pressure.map(x=>Math.atanh(clamp(quantize(x),-.97,.97)))
+     const roll=quantize(c.roll||0),pitch=quantize(c.pitch)
+     const down=1.5*n*Math.cos(roll)+s*Math.sin(roll)
+     a.strideCue={turn,front:3*f*Math.cos(pitch)-down*Math.sin(pitch)+eye.driftF,
+      side:s*Math.cos(roll)-1.5*n*Math.sin(roll)+eye.driftS}
+    }
+   }
   }
   p.hydro.ticks++;p.hydro.speed+=Math.hypot(b.vx,b.vy,c.vz);p.hydro.slip+=Math.abs(v.lateral)
  }
