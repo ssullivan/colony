@@ -1,0 +1,518 @@
+[
+ {
+  "seed": "detour-0",
+  "plan": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 42,
+   "changes": 2778,
+   "near": 64,
+   "ticks": 6122
+  },
+  "short": {
+   "arrivals": 22,
+   "clean": 22,
+   "contacts": 0,
+   "changes": 1654,
+   "near": 64,
+   "ticks": 6448
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 406,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 290,
+   "changes": 4018,
+   "near": 28,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 28,
+   "clean": 28,
+   "contacts": 0,
+   "changes": 2624,
+   "near": 64,
+   "ticks": 6386
+  }
+ },
+ {
+  "seed": "detour-1",
+  "plan": {
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 22,
+   "changes": 2606,
+   "near": 64,
+   "ticks": 5880
+  },
+  "short": {
+   "arrivals": 24,
+   "clean": 24,
+   "contacts": 0,
+   "changes": 1506,
+   "near": 64,
+   "ticks": 5854
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 418,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 324,
+   "changes": 2994,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 28,
+   "clean": 28,
+   "contacts": 0,
+   "changes": 2497,
+   "near": 64,
+   "ticks": 5825
+  }
+ },
+ {
+  "seed": "detour-2",
+  "plan": {
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 70,
+   "changes": 2596,
+   "near": 64,
+   "ticks": 5804
+  },
+  "short": {
+   "arrivals": 26,
+   "clean": 26,
+   "contacts": 42,
+   "changes": 1728,
+   "near": 64,
+   "ticks": 5974
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 460,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 362,
+   "changes": 3178,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 0,
+   "changes": 2549,
+   "near": 64,
+   "ticks": 5818
+  }
+ },
+ {
+  "seed": "detour-3",
+  "plan": {
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 22,
+   "changes": 2236,
+   "near": 64,
+   "ticks": 5738
+  },
+  "short": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 0,
+   "changes": 1322,
+   "near": 64,
+   "ticks": 5758
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 404,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 330,
+   "changes": 3714,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 0,
+   "changes": 2107,
+   "near": 64,
+   "ticks": 5714
+  }
+ },
+ {
+  "seed": "detour-4",
+  "plan": {
+   "arrivals": 32,
+   "clean": 28,
+   "contacts": 66,
+   "changes": 2642,
+   "near": 64,
+   "ticks": 6052
+  },
+  "short": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 84,
+   "changes": 1492,
+   "near": 64,
+   "ticks": 6106
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 500,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 390,
+   "changes": 2920,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 0,
+   "changes": 2441,
+   "near": 64,
+   "ticks": 6046
+  }
+ },
+ {
+  "seed": "detour-5",
+  "plan": {
+   "arrivals": 28,
+   "clean": 24,
+   "contacts": 260,
+   "changes": 2614,
+   "near": 64,
+   "ticks": 6228
+  },
+  "short": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 10,
+   "changes": 1438,
+   "near": 64,
+   "ticks": 5930
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 468,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 346,
+   "changes": 3314,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 34,
+   "clean": 34,
+   "contacts": 2,
+   "changes": 2383,
+   "near": 64,
+   "ticks": 5788
+  }
+ },
+ {
+  "seed": "detour-6",
+  "plan": {
+   "arrivals": 20,
+   "clean": 18,
+   "contacts": 44,
+   "changes": 2710,
+   "near": 64,
+   "ticks": 6678
+  },
+  "short": {
+   "arrivals": 24,
+   "clean": 22,
+   "contacts": 138,
+   "changes": 1730,
+   "near": 64,
+   "ticks": 6508
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 504,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 398,
+   "changes": 2910,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 24,
+   "clean": 24,
+   "contacts": 1,
+   "changes": 2645,
+   "near": 64,
+   "ticks": 6424
+  }
+ },
+ {
+  "seed": "detour-7",
+  "plan": {
+   "arrivals": 40,
+   "clean": 40,
+   "contacts": 6,
+   "changes": 2532,
+   "near": 64,
+   "ticks": 5092
+  },
+  "short": {
+   "arrivals": 40,
+   "clean": 40,
+   "contacts": 0,
+   "changes": 1528,
+   "near": 64,
+   "ticks": 5182
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 544,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 406,
+   "changes": 3482,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 40,
+   "clean": 40,
+   "contacts": 0,
+   "changes": 2409,
+   "near": 64,
+   "ticks": 5130
+  }
+ },
+ {
+  "seed": "detour-8",
+  "plan": {
+   "arrivals": 16,
+   "clean": 16,
+   "contacts": 8,
+   "changes": 2438,
+   "near": 64,
+   "ticks": 6628
+  },
+  "short": {
+   "arrivals": 10,
+   "clean": 10,
+   "contacts": 0,
+   "changes": 1442,
+   "near": 64,
+   "ticks": 6750
+  },
+  "direct": {
+   "arrivals": 2,
+   "clean": 0,
+   "contacts": 440,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7342
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 334,
+   "changes": 3394,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 16,
+   "clean": 16,
+   "contacts": 0,
+   "changes": 2342,
+   "near": 64,
+   "ticks": 6640
+  }
+ },
+ {
+  "seed": "detour-9",
+  "plan": {
+   "arrivals": 22,
+   "clean": 22,
+   "contacts": 322,
+   "changes": 2732,
+   "near": 64,
+   "ticks": 6010
+  },
+  "short": {
+   "arrivals": 20,
+   "clean": 20,
+   "contacts": 80,
+   "changes": 1664,
+   "near": 64,
+   "ticks": 6168
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 470,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 384,
+   "changes": 3212,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 20,
+   "clean": 20,
+   "contacts": 0,
+   "changes": 2197,
+   "near": 64,
+   "ticks": 6153
+  }
+ },
+ {
+  "seed": "detour-10",
+  "plan": {
+   "arrivals": 32,
+   "clean": 24,
+   "contacts": 206,
+   "changes": 2322,
+   "near": 64,
+   "ticks": 5626
+  },
+  "short": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 0,
+   "changes": 1316,
+   "near": 64,
+   "ticks": 5656
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 394,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 310,
+   "changes": 3546,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 32,
+   "clean": 32,
+   "contacts": 0,
+   "changes": 2109,
+   "near": 64,
+   "ticks": 5616
+  }
+ },
+ {
+  "seed": "detour-11",
+  "plan": {
+   "arrivals": 50,
+   "clean": 42,
+   "contacts": 18,
+   "changes": 2000,
+   "near": 64,
+   "ticks": 4316
+  },
+  "short": {
+   "arrivals": 48,
+   "clean": 48,
+   "contacts": 0,
+   "changes": 1234,
+   "near": 64,
+   "ticks": 4444
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 332,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 270,
+   "changes": 4050,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 50,
+   "clean": 50,
+   "contacts": 0,
+   "changes": 1828,
+   "near": 64,
+   "ticks": 4279
+  }
+ }
+]

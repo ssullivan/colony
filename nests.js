@@ -14,7 +14,9 @@ const Nests=(()=>{
  const C=typeof module==='undefined'?Credit:require('./credit')
  const initial=typeof module==='undefined'?CreditWeights:require('./credit-weights')
  const T=typeof module==='undefined'?Tempo:require('./tempo')
- const reward=mode=>T.modes.includes(mode)||['reward','fixed','myopic','explore','nudge','practised','angle'].includes(mode)
+ const M=typeof module==='undefined'?ShellMemory:require('./shell-memory')
+ const timed=mode=>mode==='tracks'||T.modes.includes(mode)
+ const reward=mode=>timed(mode)||['reward','fixed','myopic','explore','nudge','practised','angle'].includes(mode)
  const neural=mode=>reward(mode)||['builder','blind','threshold'].includes(mode)
  const wrap=(x,w)=>x-w*Math.round(x/w)
  const clip=x=>Math.max(-1,Math.min(1,x))
@@ -109,7 +111,8 @@ const Nests=(()=>{
    if(p.nests)continue
    const s=p.nests={mode,sites:[],objects:[],lifts:0,drops:0,placed:0,attempts:0,finished:0,skips:0,spills:0,log:[]}
    if(neural(mode)||mode==='pilot')s.kelp={searches:0,seenAgain:0,empty:0,calls:0}
-   if(T.modes.includes(mode))s.tempo=T.stats()
+   if(timed(mode))s.tempo=T.stats()
+   if(mode==='tracks')s.tracks={looks:0,multiple:0,returns:0,empty:0,overflow:0,hidden:0,extra:0,corrections:0}
    if(mode==='angle'||s.tempo)s.approach={plans:0,pushPlans:0,strokes:0}
    if(mode==='nudge'||mode==='practised'||s.approach)s.motion={pushes:0,impacts:0,arrived:0,falls:0,observed:0,missed:0}
    if(reward(mode))s.learning={updates:0,changed:0,press:0,wait:0}
@@ -215,7 +218,7 @@ const Nests=(()=>{
   log(p,c,(decision.press?'pressed':'waited')+(secure?' and the rim held':' and the rim slipped'))
   if(secure){
    m.success++;s.finished++;b.until=p.t+life
-   reset(m);m.wait=45
+   reset(m);delete m.shelf;m.wait=45
   }else if(decision.press)m.wait=6
   return amount
  }
@@ -234,7 +237,7 @@ const Nests=(()=>{
   const b=s.sites[i]
   // A shell pressed into the woven rim stays there. The structure alone
   // knows how many shells are supporting it, including a neighbour's work.
-  const view=s.observations||s.sequence?glimpse(p,c,b,range):null
+  const view=!s.tracks&&(s.observations||s.sequence)?glimpse(p,c,b,range):null
   o.bed=i;o.settled=true;o.z=b.z;b.loose=p.t+450
   const same=m.site===i
   if(!same){reset(m);m.site=i}
@@ -243,7 +246,19 @@ const Nests=(()=>{
   if(s.policy)return agency(p,c,b,i,range)
   const own=pulse(m,s.mode,p.t)
   let signal=own
-  if(s.sequence){
+  if(s.tracks){
+   const anchor=relative(c,c,b)
+   if(!M.same(m.shelf,anchor)||p.memory===false)m.shelf={anchor,slots:[]}
+   const seen=M.paint(m.shelf.slots.filter(o=>!o.age),true)
+   const image=M.paint(m.shelf.slots,true)
+   const visible=Q.estimate(s.sequence.eye,seen)
+   const amount=R.step(s.sequence,0,true,Q.retina(),image)
+   m.quantity=amount
+   m.recall={prior:Q.estimate(s.sequence.eye,image),visible,amount}
+   s.tracks.corrections+=+(Math.round(amount)!==Math.round(R.step(s.sequence,0,true,Q.retina(),seen)))
+   M.place(m.shelf,{...relative(c,b,o),stone:o.stone})
+   signal=1-.72**amount
+  }else if(s.sequence){
    const amount=R.revisit(s.sequence,m,view,pixel(b,o),o.stone?2:1,s.mode==='instant')
    // Reuse the same learned brace threshold as the delivery baseline.
    signal=1-.72**amount
@@ -280,7 +295,7 @@ const Nests=(()=>{
   if(secure){
    b.until=p.t+life;s.finished++
    m.last='The rim held';log(p,c,'braced a shelter')
-   reset(m);m.wait=45
+   reset(m);delete m.shelf;m.wait=45
   }else{
    m.last='The rim slipped';log(p,c,'tested a loose rim')
    m.wait=6
@@ -289,7 +304,7 @@ const Nests=(()=>{
  }
  function leave(p,c){
   if(!c.nest)return
-  release(p,c,true);reset(c.nest)
+  release(p,c,true);reset(c.nest);delete c.nest.shelf
   if(c.nest.builder){c.nest.builder.focus=null;delete c.nest.builder.path}
   if(c.nest.tempo?.active){
    c.nest.tempo.active=null
@@ -341,6 +356,35 @@ const Nests=(()=>{
  function shaded(p,c,b,o){
   return distance(c,o)>21&&B.covered(p.t,o.x-b.x,o.y-b.y)
  }
+ // Express a glimpse in the swimmer's axes, relative to a visible rim.
+ function relative(c,b,o){
+  const [x,y,z]=delta(b,o),u=Math.cos(c.a),v=Math.sin(c.a)
+  const round=x=>2*Math.round(x/2)
+  return {front:round(x*u+y*v),side:round(y*u-x*v),down:round(z)}
+ }
+ function scan(p,c,range,limit=M.capacity){
+  let b
+  for(const site of p.nests.sites){
+   if(site.until<=p.t&&visible(p,c,site,range)&&(!b||distance(c,site)<distance(c,b)))b=site
+  }
+  if(!b)return null
+  const anchor=relative(c,c,b),old=p.memory===false?null:c.nest.shelf
+  const u=Math.cos(c.a),v=Math.sin(c.a)
+  const project=o=>({x:b.x+u*o.front-v*o.side,y:b.y+v*o.front+u*o.side,z:b.z+o.down})
+  const open=(o,inside)=>visible(p,c,o,inside?Math.min(reach,range):range)&&(inside||!shaded(p,c,b,o))
+  const view=[]
+  for(const o of p.nests.objects){
+   if(o.held!=null||o.roll||o.slide||!o.settled||distance(b,o)>48)continue
+   const inside=o.bed!=null
+   if(open(o,inside))view.push({...relative(c,b,o),stone:!!o.stone,inside})
+  }
+  // Query visibility at the prediction even when the real piece is gone.
+  const clear=M.same(old,anchor)?old.slots.map(o=>open(project(o),o.inside)):[]
+  const result=M.look(old,anchor,view,clear,limit)
+  const hidden=result.state.slots.filter(o=>o.age&&!o.miss&&!o.inside)
+   .map(o=>({...project(o),stone:o.stone,age:o.age}))
+  return {...result,hidden,view,clear}
+ }
  function builderPlan(p,c,a,range){
   const m=c.nest,s=p.nests,loaded=m.load!=null
   const brain=m.builder,focus=brain?.focus,eye=lip(p,c)
@@ -363,11 +407,16 @@ const Nests=(()=>{
    }
   }
   const result=B.recall(focus,candidates,obscured,s.mode==='blind')
-  if(result.hidden)observe(expected,false,focus.stone,null,result.hidden.age)
+  const tracks=s.tracks&&scan(p,c,range)
+  if(tracks)for(const x of tracks.hidden)observe(x,false,x.stone,null,x.age)
+  if(!s.tracks&&result.hidden)observe(expected,false,focus.stone,null,result.hidden.age)
   const output=B.choose(candidates,loaded,brain?.calibration)
   const o=output&&candidates[output.i]
   a.builder={focus:o&&!o.rim?{x:o.x,y:o.y,z:o.z,stone:o.stone,age:o.age}:null,
    output,seenAgain:!!result.seenAgain,empty:!!result.empty}
+  if(tracks)a.builder.tracks={state:tracks.state,returns:tracks.returns,empty:tracks.empty,
+   overflow:tracks.overflow,multiple:tracks.hidden.length>=2,
+   extra:!!o?.age&&(!focus||focus.stone!==o.stone||Math.hypot(o.x-focus.x,o.y-focus.y,o.z-focus.z)>6)}
   if(!o)return
   // Score the option to go around the target before reaching it. Keep
   // the intention for a matching percept. Never retain an object handle.
@@ -385,7 +434,7 @@ const Nests=(()=>{
       const cue=U.cue(align,o.stone,Math.hypot(dx,dy))
       if(s.tempo){
        const x=T.encode(cue,o.mouth,o.z)
-       a.builder.decision=T.decide(m.tempo??T.hatch(),x,temp,s.mode)
+       a.builder.decision=T.decide(m.tempo??T.hatch(),x,temp,s.tracks?'tempo':s.mode)
        a.builder.path={cue,push:a.builder.decision.push}
       }else a.builder.path={cue,push:U.choose(temp,cue)}
       a.builder.nextBits=temp.bits
@@ -486,6 +535,14 @@ const Nests=(()=>{
  }
  function commit(p,c,a){
   const m=c.nest
+  if(p.memory===false)delete m.shelf
+  if(a.builder?.tracks){
+   const t=a.builder.tracks,r=p.nests.tracks
+   m.shelf={anchor:t.state.anchor,slots:t.state.slots.slice()}
+   r.looks++;r.multiple+=+t.multiple;r.extra+=+t.extra
+   r.hidden+=+!!a.builder.focus?.age
+   for(const k of ['returns','empty','overflow'])r[k]+=t[k]
+  }
   if(m.wait)m.wait--
   const clock=p.nests.tempo
   if(clock&&(m.tempo||a.builder?.decision))T.step(m.tempo??=T.hatch(),clock,a.builder)
@@ -528,6 +585,10 @@ const Nests=(()=>{
   if(a.builder&&a.grip){
    const ok=a.grip.drop?a.placement!=null:pushed||m.load!=null
    m.builder.calibration=Math.max(-.2,Math.min(.2,m.builder.calibration+(ok?.003:-.04)))
+   if(ok&&m.shelf&&a.builder.focus&&a.grip.lift!=null){
+    const f=a.builder.focus,u=Math.cos(c.a),v=Math.sin(c.a),b=m.shelf.anchor
+    M.take(m.shelf,{front:f.x*u+f.y*v-b.front,side:f.y*u-f.x*v-b.side,down:f.z-b.down,stone:f.stone})
+   }
    if(ok)m.builder.focus=null
   }
   if(m.load!=null){
@@ -540,6 +601,9 @@ const Nests=(()=>{
  }
  function follow(p,c){
   const m=c.nest
+  if(m.shelf){
+   m.shelf=p.memory===false?null:M.advance(m.shelf,c.yawRate||0,c.hydro?.eye??{forward:0,side:0,down:0})
+  }
   if(m.origin){
    const [x,y,z]=m.origin,f=m.builder?.focus
    const eye=c.hydro?.eye,u=Math.cos(c.a),v=Math.sin(c.a)
@@ -553,6 +617,6 @@ const Nests=(()=>{
   }
   if(c.nest.load!=null)Object.assign(p.nests.objects[c.nest.load],lip(p,c))
  }
- return {enable,mind,pulse,brace,feedback,reset,lip,cover,load,release,leave,tick,plan,commit,follow,life,radius,glimpse,update,pixel,reach}
+ return {scan,enable,mind,pulse,brace,feedback,reset,lip,cover,load,release,leave,tick,plan,commit,follow,life,radius,glimpse,update,pixel,reach}
 })()
 if(typeof module!=='undefined')module.exports=Nests

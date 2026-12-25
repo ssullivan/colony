@@ -1,0 +1,518 @@
+[
+ {
+  "seed": "detour-0",
+  "plan": {
+   "arrivals": 64,
+   "clean": 62,
+   "contacts": 2,
+   "changes": 2662,
+   "near": 64,
+   "ticks": 4494
+  },
+  "short": {
+   "arrivals": 56,
+   "clean": 56,
+   "contacts": 0,
+   "changes": 1698,
+   "near": 64,
+   "ticks": 4644
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 454,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 288,
+   "changes": 4396,
+   "near": 28,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2609,
+   "near": 64,
+   "ticks": 4539
+  }
+ },
+ {
+  "seed": "detour-1",
+  "plan": {
+   "arrivals": 64,
+   "clean": 52,
+   "contacts": 24,
+   "changes": 2680,
+   "near": 64,
+   "ticks": 4408
+  },
+  "short": {
+   "arrivals": 62,
+   "clean": 62,
+   "contacts": 24,
+   "changes": 1630,
+   "near": 64,
+   "ticks": 4472
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 478,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 338,
+   "changes": 3694,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2493,
+   "near": 64,
+   "ticks": 4349
+  }
+ },
+ {
+  "seed": "detour-2",
+  "plan": {
+   "arrivals": 64,
+   "clean": 60,
+   "contacts": 34,
+   "changes": 2600,
+   "near": 64,
+   "ticks": 4400
+  },
+  "short": {
+   "arrivals": 62,
+   "clean": 62,
+   "contacts": 2,
+   "changes": 1650,
+   "near": 64,
+   "ticks": 4496
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 518,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 354,
+   "changes": 3508,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2515,
+   "near": 64,
+   "ticks": 4376
+  }
+ },
+ {
+  "seed": "detour-3",
+  "plan": {
+   "arrivals": 64,
+   "clean": 48,
+   "contacts": 52,
+   "changes": 2302,
+   "near": 64,
+   "ticks": 3854
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1336,
+   "near": 64,
+   "ticks": 3760
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 448,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 322,
+   "changes": 3858,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2102,
+   "near": 64,
+   "ticks": 3699
+  }
+ },
+ {
+  "seed": "detour-4",
+  "plan": {
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 42,
+   "changes": 2682,
+   "near": 64,
+   "ticks": 4336
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1488,
+   "near": 64,
+   "ticks": 4316
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 528,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 396,
+   "changes": 3234,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2436,
+   "near": 64,
+   "ticks": 4237
+  }
+ },
+ {
+  "seed": "detour-5",
+  "plan": {
+   "arrivals": 64,
+   "clean": 52,
+   "contacts": 102,
+   "changes": 2582,
+   "near": 64,
+   "ticks": 4490
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1480,
+   "near": 64,
+   "ticks": 4240
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 464,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 334,
+   "changes": 3474,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 63,
+   "contacts": 2,
+   "changes": 2401,
+   "near": 64,
+   "ticks": 4193
+  }
+ },
+ {
+  "seed": "detour-6",
+  "plan": {
+   "arrivals": 64,
+   "clean": 58,
+   "contacts": 26,
+   "changes": 2682,
+   "near": 64,
+   "ticks": 4670
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 60,
+   "contacts": 16,
+   "changes": 1644,
+   "near": 64,
+   "ticks": 4770
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 510,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 372,
+   "changes": 3200,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2631,
+   "near": 64,
+   "ticks": 4552
+  }
+ },
+ {
+  "seed": "detour-7",
+  "plan": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2490,
+   "near": 64,
+   "ticks": 4070
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1522,
+   "near": 64,
+   "ticks": 4248
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 508,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 402,
+   "changes": 3426,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2408,
+   "near": 64,
+   "ticks": 4141
+  }
+ },
+ {
+  "seed": "detour-8",
+  "plan": {
+   "arrivals": 64,
+   "clean": 58,
+   "contacts": 14,
+   "changes": 2544,
+   "near": 64,
+   "ticks": 4122
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1482,
+   "near": 64,
+   "ticks": 4226
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 488,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 346,
+   "changes": 3646,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2383,
+   "near": 64,
+   "ticks": 4123
+  }
+ },
+ {
+  "seed": "detour-9",
+  "plan": {
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 62,
+   "changes": 2360,
+   "near": 64,
+   "ticks": 3912
+  },
+  "short": {
+   "arrivals": 62,
+   "clean": 62,
+   "contacts": 28,
+   "changes": 1536,
+   "near": 64,
+   "ticks": 3988
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 468,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 384,
+   "changes": 3472,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2204,
+   "near": 64,
+   "ticks": 3849
+  }
+ },
+ {
+  "seed": "detour-10",
+  "plan": {
+   "arrivals": 64,
+   "clean": 54,
+   "contacts": 162,
+   "changes": 2354,
+   "near": 64,
+   "ticks": 3946
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1352,
+   "near": 64,
+   "ticks": 3758
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 466,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 326,
+   "changes": 3982,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 2109,
+   "near": 64,
+   "ticks": 3700
+  }
+ },
+ {
+  "seed": "detour-11",
+  "plan": {
+   "arrivals": 64,
+   "clean": 56,
+   "contacts": 16,
+   "changes": 1998,
+   "near": 64,
+   "ticks": 3258
+  },
+  "short": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1246,
+   "near": 64,
+   "ticks": 3258
+  },
+  "direct": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 390,
+   "changes": 0,
+   "near": 0,
+   "ticks": 7360
+  },
+  "mirror": {
+   "arrivals": 0,
+   "clean": 0,
+   "contacts": 290,
+   "changes": 4854,
+   "near": 32,
+   "ticks": 7360
+  },
+  "gap": {
+   "arrivals": 64,
+   "clean": 64,
+   "contacts": 0,
+   "changes": 1835,
+   "near": 64,
+   "ticks": 3229
+  }
+ }
+]

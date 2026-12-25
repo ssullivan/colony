@@ -443,6 +443,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(p.curiosity)curiosityModel.plan(p,c,action)
  if(p.shadows)silhouettes.plan(p,c,action,range)
  if(p.nests)nesting.plan(p,c,action,danger?.[0])
+ if(action.journey&&action.builder?.output)delete action.journey
  if(hurt)nociception.reflex(action,hurt)
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)

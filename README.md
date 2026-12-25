@@ -1,4 +1,4 @@
-# Colony · Out of Sight
+# Colony · The Way Around
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## The Way Around · v75
+
+[Compare two routes](https://ssullivan.github.io/colony/#detour). A fish remembers a meal beyond a reef. Its world model projects turns through the surfaces it can see, using its own estimates of speed, turning and drift. Watch the predicted paths, flip the obstacle cues, or turn off the pressure control.
+
+The planner and a simple rule that aims for a clear opening each arrived **768 times in 768 crossings** with depth control. The simpler rule had **767 contact-free arrivals versus 676**. The single rock gives little reason to plan ahead. Both route planning and [eight-piece shell memory](https://ssullivan.github.io/colony/#under-kelp) are optional in Combined seas. [Methods and free swims](WAYFINDING.md) · [PyTorch](python/README.md)
 
 ## Out of Sight · v74
 

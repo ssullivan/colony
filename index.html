@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Out of Sight</title>
+<title>Colony · The Way Around</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=74">
+<link rel="stylesheet" href="language.css?v=75">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>74 &nbsp; / &nbsp; Out of Sight</small><h1>Can a fish remember<br>what it <em>can’t see?</em></h1><button class="listen21 recallLink74">Test its memory →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>75 &nbsp; / &nbsp; The Way Around</small><h1>Can a fish plan<br>a <em>detour?</em></h1><button class="listen21 detourLink75">Compare paths →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 74</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 75</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="detour75">The way around</button>
 <button data-page="return74">Out of sight</button>
 <button data-page="land71">Reading the current</button>
 <button data-page="living70">Living reefs</button>
@@ -441,6 +442,43 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="detour75" hidden>
+<div class="controls58"><h3>The way around</h3><button id="setup75" class="primary">Set up a planning sea →</button></div>
+<p>Two copies of one fish remember a meal on the far side of a reef. The green fish compares paths up to 40 strokes ahead. Watch both try to get back.</p>
+<div class="controls58">
+<label>Compare <select id="twin75"><option value="direct">Swim straight</option><option value="short">8 strokes</option><option value="mirror">Mirrored rocks</option><option value="gap">Clear bearing</option></select></label>
+<label>Fish <select id="fish75"></select></label>
+<label>Reef <select id="reef75"><option value="1">Lower</option><option value="-1">Upper</option><option value="0">No rock</option></select></label>
+</div>
+<div id="pool75">
+<canvas id="map75" width="1000" height="542" aria-label="Overhead swim with actual tracks, possible paths, and visible points on the rock"></canvas>
+<div><span id="own75"></span><span id="other75"></span></div>
+</div>
+<div class="controls58"><button id="play75">Replay</button><input type="range" id="frame75" min="0" aria-label="Stroke in route test"><output id="time75"></output></div>
+<p id="pick75"></p>
+<p class="fine">Solid trails show actual swims. The dashed line is the green fish’s choice. Faint curves show other forecasts. Gold dots mark what it sees at its depth. The ring marks the old meal, visible to you throughout.</p>
+<details><summary>Change the crossing</summary><div class="controls58">
+<label>Rock width <select id="size75"><option>26</option><option selected>31</option><option>36</option></select></label>
+<label>Flow <select id="flow75"><option value="0">Still</option><option value="-.23">Head current</option><option value=".23">Tail current</option></select></label>
+<label><input type="checkbox" id="trim75" checked> Hold pressure</label>
+<label>Start <select id="angle75"><option value="0">Straight</option><option value="-.16">Left</option><option value=".16">Right</option></select></label>
+</div><p>Both get one accurate memory and a warm-up swim. Hold pressure uses the same fins in both fish to seek the remembered depth. Switch it off to let them drift vertically. Then they estimate the remaining distance from their own motion. Success means coming within 18 units of the old meal in 115 strokes. Clear bearing aims at the nearest open direction without predicting motion. Each replay uses copies and leaves your sea paused.</p></details>
+<h3>Do they use it in the sea?</h3><p id="live75"></p>
+<p>In 12 free-swimming seas the planner changed 305 of 5,014 route commands. Predicted bodily sensations never changed the winning route. Both groups retained 845 of 1,116 founding grazers.</p>
+<p id="results75">With pressure control, both the 40-stroke planner and Clear bearing reached the meal in all 768 crossings. Clear bearing had 767 contact-free arrivals, the planner 676. Without pressure control, the planner reached the meal 364 times. A single rock rewards obstacle avoidance. A longer forecast has yet to beat the simpler rule.</p>
+<details id="shell75"><summary>Another memory test · Shells under kelp</summary>
+<p>As kelp sweeps over a shelf, each piece comes into view several times. Can the fish avoid counting it twice? Try removing one while it’s hidden.</p>
+<div class="controls58">
+<label>Pieces <select id="n75"></select></label>
+<label>Memory <select id="limit75"><option>8</option><option>4</option><option>1</option></select></label>
+<label><input id="gone75" type="checkbox"> Take one</label>
+</div>
+<canvas id="shelf75" width="520" height="520" aria-label="Visible pieces in cream, remembered pieces in dotted rings under kelp"></canvas>
+<div class="controls58"><input type="range" id="kelp75" min="0" max="98" value="60" aria-label="Time under kelp"><output id="age75"></output></div>
+<p id="count75"></p><p>Solid shapes are visible. Rings are predictions. The quantity readout learns from silhouettes. Position matching and its eight slots are built in. Choose <b>Under kelp</b> in Nest building to let the neural builder use this memory.</p>
+</details>
+<p><a href="https://github.com/ssullivan/colony/blob/main/WAYFINDING.md">Methods and results ↗</a> · <a href="route-study.json">Crossings ↗</a> · <a href="route-drift.json">Depth drift ↗</a> · <a href="route-seas.json">Free swims ↗</a></p>
 </div>
 <div id="return74" hidden>
 <div class="controls58"><h3>Out of sight</h3><button class="primary" id="setup74">Set up a memory reef →</button></div>
@@ -2491,12 +2529,13 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
+<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="split" selected>Separate body and current</option><option value="learn">Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
 <label class="startOption">Pleasure center <select id="pleasure63"><option value="full" selected>Sensation and learned preferences</option><option value="feel">Sensation alone</option><option value="off">Off</option></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
-<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
+<label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tracks">Under kelp · Remember eight pieces</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
 <label class="startOption" id="founderOption58" hidden>Shell vision <select id="founder58"><option value="fresh">Fresh eyes</option><option value="school">Shell lessons</option><option value="mixed">Mixed lessons</option></select></label>
 <label class="startOption" id="adaptOption58" hidden><input id="adapt58" type="checkbox"> Adapt to recent outcomes</label>
 <label class="startOption" id="shiftOption58" hidden><input id="shift58" type="checkbox"> Change rim behavior every 360 ticks</label>
@@ -2562,7 +2601,8 @@
 <script src="judgment.js?v=31"></script>
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
-<script src="imagination.js?v=41"></script>
+<script src="wayfinding.js?v=75"></script>
+<script src="imagination.js?v=75"></script>
 <script src="orchards.js?v=67"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
@@ -2597,8 +2637,9 @@
 <script src="approach-ui.js?v=61"></script>
 <script src="tempo.js?v=62"></script>
 <script src="tempo-lab.js?v=62"></script>
-<script src="tempo-ui.js?v=62"></script>
-<script src="nests.js?v=70"></script>
+<script src="tempo-ui.js?v=75"></script>
+<script src="shell-memory.js?v=75"></script>
+<script src="nests.js?v=75"></script>
 <script src="nudge-trial.js?v=60"></script>
 <script src="nudge-ui.js?v=60"></script>
 <script src="permanence.js?v=59"></script>
@@ -2615,7 +2656,7 @@
 <script src="grazing.js?v=74"></script>
 <script src="hydro.js?v=74"></script>
 <script src="hydro-ui.js?v=70"></script>
-<script src="pond.js?v=71"></script>
+<script src="pond.js?v=75"></script>
 <script src="passage.js?v=74"></script>
 <script src="passage-ui.js?v=70"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -2694,6 +2735,9 @@
 <script src="recall-ui.js?v=74"></script>
 <script src="grazing-ui.js?v=74"></script>
 <script src="living-ui.js?v=70"></script>
-<script src="language-ui.js?v=74"></script>
-<script src="app.js?v=71"></script>
+<script src="wayfinding-trial.js?v=75"></script>
+<script src="shell-trial.js?v=75"></script>
+<script src="wayfinding-ui.js?v=75"></script>
+<script src="language-ui.js?v=75"></script>
+<script src="app.js?v=75"></script>
 </html>

@@ -1,7 +1,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 const P=require('./pond'),T=require('./passage'),F=require('./food-web'),N=require('./nursery')
-function start(mode='long',hunters=true,seed='beyond',living=false){
+function start(mode='long',hunters=true,seed='beyond',living=false,nest='tempo'){
  const a=P.pond(seed,true,'deep','column',true,true,null,22)
  if(hunters)P.setPredation(a,true)
  for(const name of ['language','integrated','social','sea','body','expectations','places'])require('./'+name).enable(a)
@@ -10,7 +10,7 @@ function start(mode='long',hunters=true,seed='beyond',living=false){
  N.seed(w,mode)
  require('./pleasure').enable(w)
  require('./hydro').enable(w,true,living)
- require('./nests').enable(w,'tempo',true)
+ require('./nests').enable(w,nest,true)
  F.enable(w,{nursery:true,pods:true})
  require('./pain').enable(w,'local')
  return w

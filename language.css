@@ -1135,3 +1135,19 @@
  #languageLab #return74 :is(button,select){padding:8px 10px;font-size:13px}
  #languageLab #jumps74 button{padding:7px;font-size:12px}
 }
+
+#pool75{margin:12px 0;background:#06232e;border-radius:18px;overflow:hidden}
+#pool75 div{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;font:14px/1.4 Arial}
+#pool75 canvas{display:block;width:100%}
+#own75,#languageLab #pick75{color:#9bf4d3}
+#other75{color:#ffbc88;text-align:right}
+#detour75 input[type=range]{accent-color:#94efc3;min-width:60px;flex:1}
+#detour75 output{font:14px monospace}
+#detour75 .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#detour75 details .controls58{margin:12px 0}
+#languageLab #detour75 button.primary:hover{background:#edfff1;color:#084037}
+#shelf75{display:block;width:min(100%,345px);margin:auto;border-radius:16px}
+@media(max-width:540px){
+ #pool75 div{font-size:12px;padding:8px}
+ #languageLab #detour75 :is(button,select){padding:8px 10px;font-size:13px}
+}

@@ -1,0 +1,80 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const url=process.argv[2]||require('node:url').pathToFileURL(__dirname+'/index.html').href
+async function check(browser,canvas){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ const errors=[]
+ page.setDefaultTimeout(60000)
+ page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+ if(canvas)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(name,...args){return name==='webgl'?null:get.call(this,name,...args)}
+ })
+ await page.goto(url+'#detour')
+ await page.waitForSelector('#own75')
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(strait))
+ const initial=await snapshot()
+ for(const width of [320,1120,390]){
+  await page.setViewportSize({width,height:844})
+  assert(await page.evaluate(()=>$('languageLab').scrollWidth<=$('languageLab').clientWidth+1))
+ }
+ if(process.env.SHOTS&&!canvas)await page.screenshot({path:'/tmp/route75.png'})
+ const scrub=async (id,t)=>page.evaluate(([id,t])=>{$(id).value=t;$(id).dispatchEvent(new Event('input'))},[id,t])
+ await scrub('frame75',115)
+ assert.match(await page.innerText('#own75'),/Arrived in 73/)
+ assert.match(await page.innerText('#other75'),/Timed out/)
+ for(const mode of ['short','mirror','direct','gap']){
+  await page.selectOption('#twin75',mode)
+  assert(!/NaN|undefined/.test(await page.innerText('#pick75')))
+ }
+ await page.selectOption('#reef75','-1')
+ assert.match(await page.innerText('#pick75'),/right/)
+ await page.selectOption('#reef75','0')
+ assert.match(await page.innerText('#pick75'),/toward/)
+ await page.locator('#detour75 details summary').first().click()
+ await page.uncheck('#trim75')
+ await page.selectOption('#size75','36')
+ await page.selectOption('#angle75','-.16')
+ await page.selectOption('#flow75','.23')
+ await page.selectOption('#fish75','4')
+ await page.click('#play75')
+ await page.waitForFunction(()=>+$('frame75').value>1)
+ await page.click('#play75')
+ await page.click('#shell75 summary')
+ await page.check('#gone75')
+ assert.match(await page.innerText('#count75'),/memory 7.0 .*Actual 6/)
+ await scrub('kelp75',98)
+ assert.match(await page.innerText('#count75'),/memory 6.0/)
+ await page.selectOption('#n75','10')
+ await page.selectOption('#limit75','4')
+ assert.match(await page.innerText('#count75'),/memory 4.0/)
+ assert.equal(initial===await snapshot(),true)
+ await page.click('#setup75')
+ assert.equal(await page.inputValue('#travel75'),'plan')
+ assert.equal(await page.inputValue('#nestRule56'),'tracks')
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.imagination.travel.mode==='plan'&&b.nests.tracks)))
+ await page.evaluate(()=>{
+  for(let i=0;i<55;i++)Passage.advance(strait)
+  render();save()
+ })
+ await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+ assert(await page.evaluate(()=>strait.basins.some(b=>b.cells.some(c=>c.nest.shelf?.slots.length))))
+ const saved=await snapshot()
+ await page.reload();await page.waitForSelector('#own75')
+ assert.equal(saved===await snapshot(),true)
+ assert.match(await page.innerText('#live75'),/predicted obstacles/)
+ await page.selectOption('#labSelect34','return74')
+ await page.waitForSelector('#own74')
+ await page.selectOption('#labSelect34','detour75')
+ assert.equal(saved===await snapshot(),true)
+ assert(await page.evaluate(()=>strait.basins.every(b=>Math.abs(FoodWeb.audit(b).error)<.00001)))
+ assert.equal(await page.getAttribute('#ocean','data-renderer'),canvas?'Canvas':'WebGL')
+ assert.deepEqual(errors,[])
+ console.log(canvas?'Canvas':'WebGL','route, hidden removal, controls, replay, live inspection and save passed',url)
+ await page.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{await check(b,false);await check(b,true)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,127 @@
+'use strict'
+// The only part of the planner that can see the tank is the range sensor.
+// Sample the first solid at eye depth in 25 directions, in four-unit bins.
+const Wayfinding=(()=>{
+ const H=typeof module==='undefined'?Habitat:require('./habitat')
+ const offsets=[0,-.35,.35,-.7,.7,-1.05,1.05,-1.4,1.4,-1.75,1.75]
+ const clip=(x,l,h)=>Math.max(l,Math.min(h,x))
+ const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
+ function sense(p,c,range){
+  const points=[],limit=Math.floor(Math.min(80,range)/4)
+  for(let j=-12;j<=12;j++){
+   const a=j*Math.PI/20,x=Math.cos(c.a+a),y=Math.sin(c.a+a)
+   const blocked=r=>H.blocked(c,r*x,r*y,r*r,0,p.ledges)
+   if(!blocked(4*limit))continue
+   let lo=0,hi=limit
+   while(hi-lo>1){
+    const mid=(lo+hi)>>1
+    if(blocked(mid*4))hi=mid
+    else lo=mid
+   }
+   points.push({front:(4*hi-2)*Math.cos(a),side:(4*hi-2)*Math.sin(a)})
+  }
+  return points
+ }
+ function body(c){
+  const m=c.experience.motion,u=Math.cos(c.a),v=Math.sin(c.a),eye=c.hydro?.eye
+  return {turn:clip(m.turn,.06,.45),yaw:Math.round(c.yawRate*128)/128,
+   speed:clip(eye?.samples>=4?eye.response:m.speed,.65,4.5),
+   driftF:eye?.body?eye.driftF:m.u*u+m.v*v,driftS:eye?.body?eye.driftS:m.v*u-m.u*v}
+ }
+ // Simulate a turn followed by a return towards the remembered place.
+ // Use only fitted motion, the target vector and observed surface samples.
+ function imagine(model,goal,points,offset,horizon,record=false){
+  let f=0,s=0,a=0,yaw=model.yaw,clear=10000,turn,thrust
+  const path=record?[]:null
+  const bearing=Math.atan2(goal.side,goal.front)
+  for(let t=0;t<horizon;t++){
+   const target=t<Math.min(24,horizon)?bearing+offset:Math.atan2(goal.side-s,goal.front-f)
+   const err=angle(target-a)
+   const steer=clip(3.4*(err-.95*yaw),-1,1)
+   const drive=clip(Math.cos(err),.16,.86)
+   if(!t){turn=steer;thrust=drive}
+   yaw+=.56*(model.turn*steer-yaw)
+   a+=yaw
+   f+=model.speed*drive*Math.cos(a)+model.driftF
+   s+=model.speed*drive*Math.sin(a)+model.driftS
+   for(const pt of points)clear=Math.min(clear,(pt.front-f)**2+(pt.side-s)**2)
+   if(record)path.push([f,s])
+   if(Math.hypot(goal.front-f,goal.side-s)<9)break
+  }
+  clear=Math.sqrt(clear)
+  const left=Math.hypot(goal.front-f,goal.side-s)
+  const cost=left+2*Math.abs(offset)+6*Math.max(0,9.8-clear)
+  return {turn,thrust,offset,front:f,side:s,clear,left,cost,...(record?{path}:{})}
+ }
+ // Detached comparison. Take the first unobstructed bearing in order
+ // of angular distance from the goal. No motion forecast or lookahead.
+ function gap(model,goal,points){
+  const bearing=Math.atan2(goal.side,goal.front)
+  const range=Math.hypot(goal.front,goal.side)
+  let offset=0,blocked=false
+  for(const d of offsets){
+   const u=Math.cos(bearing+d),v=Math.sin(bearing+d)
+   if(!points.some(p=>{
+    const ahead=p.front*u+p.side*v
+    return ahead>0&&ahead<range&&Math.abs(p.side*u-p.front*v)<9.8
+   })){offset=d;break}
+   blocked=true
+  }
+  const err=angle(bearing+offset)
+  const command=x=>[clip(3.4*(x-.95*model.yaw),-1,1),clip(Math.cos(x),.16,.86)]
+  const [turn,thrust]=command(err),[straight,drive]=command(bearing)
+  return {turn,thrust,offset,blocked,reranked:false,changed:Math.abs(turn-straight)+Math.abs(thrust-drive)>.001}
+ }
+ function choose(model,goal,points,mode,record=false,burden=null){
+  if(mode==='gap')return gap(model,goal,points)
+  const view=mode==='mirror'?points.map(q=>({...q,side:-q.side})):points
+  const horizon=mode==='short'?8:40
+  const direct=imagine(model,goal,view,0,horizon,record)
+  let best=direct,raw=direct
+  if(burden&&direct.clear<9.8)direct.feel=burden(direct.thrust)
+  const options=[direct]
+  if((mode!=='direct'&&direct.clear<9.8)||record)for(const offset of offsets.slice(1)){
+   const trial=imagine(model,goal,view,offset,horizon,record)
+   if(record)options.push(trial)
+   if(direct.clear<9.8){
+    if(trial.cost<raw.cost)raw=trial
+    if(burden)trial.feel=burden(trial.thrust)
+    if(trial.cost+30*(trial.feel??0)<best.cost+30*(best.feel??0))best=trial
+   }
+  }
+  const selected=mode==='direct'?direct:best
+  return {reranked:best!==raw,turn:selected.turn,thrust:selected.thrust,offset:selected.offset,
+   changed:Math.abs(selected.turn-direct.turn)+Math.abs(selected.thrust-direct.thrust)>.001,
+   blocked:direct.clear<9.8,clear:selected.clear,left:selected.left,
+   ...(record?{options,selected,view}:{})}
+ }
+ function enable(w,mode){
+  if(!['plan','short','mirror','direct','watch','gap'].includes(mode))throw Error('Unknown route forecast')
+  for(const p of w.basins){
+   if(!p.imagination||!p.ledges||!p.navigation)throw Error('Needs imagination, ledges and place memory')
+   p.imagination.travel={mode,looks:0,blocked:0,detours:0,changes:0,reranked:0}
+  }
+  return w
+ }
+ function plan(p,c,a,record,burden){
+  const sys=p.imagination.travel,r=a.route
+  if(!sys||!p.routes||!p.memory||!p.forecast||!r||r.kind!=='meal'||r.via||c.hunter||
+    a.grazing||a.patch||a.rim||a.withdraw||a.alarm||a.contact?.ascent||a.hurt?.severity>.3||
+    a.maneuver!=null||a.meal>=0||c.body.breath>.21||Math.abs(r.vertical)>36||
+    !(c.experience?.motion.steps>=6)||!(a.range>=16))return
+  const goal={front:r.front,side:r.side}
+  const q=choose(body(c),goal,sense(p,c,a.range),sys.mode,record,burden)
+  a.journey=q
+  if(sys.mode==='watch'||p.imagination.mode==='watch')return
+  a.turn=q.turn;a.thrust=q.thrust
+  delete a.policy;delete a.choice
+ }
+ function finish(p,c,a){
+  const sys=p.imagination.travel,q=a.journey
+  if(!sys||!q)return
+  sys.looks++;sys.blocked+=+q.blocked;sys.detours+=+(q.offset!==0);sys.changes+=+q.changed;sys.reranked+=+q.reranked
+  c.imagine.journey={at:p.t,blocked:q.blocked,offset:q.offset,left:q.left??null,clear:q.clear??null}
+ }
+ return {sense,body,imagine,choose,enable,plan,finish}
+})()
+if(typeof module!=='undefined')module.exports=Wayfinding

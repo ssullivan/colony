@@ -153,3 +153,11 @@ memory = reef.advance(memory, flow, fish.yaw, fish.pitch, fish.roll)
 ```
 
 Pass the rounded view as range, bearing and vertical offset. Use finite zeros for an absent target. The boolean attending mask must exclude competing choices and escapes. The visible mask denotes an actual observation. Supply the visual range capped at 88. The orienting command has three channels for turn, thrust and dive. Apply the usual actuator limits and safety checks. Clear active positions with the reset mask on interruptions such as crossing into another basin. A frozen evaluation uses `learn=False` while continuing to update the position. Run `python python/check_reef_memory.py` for a stroke-by-stroke comparison of 32 turns with JavaScript.
+
+## Route choices · v75
+
+Use `from colony_physics import wayfinding` to compare a policy against the same route planner as the browser. `wayfinding.choose(model, goal, points, valid, mode="plan", burden=None)` takes batches of five motion estimates (turn gain, current yaw rate, speed gain, forward drift, rightward drift), a remembered two-dimensional goal and up to 25 perceived surface points. The goal and points are forward/right offsets. Mask finite padding with a boolean `valid` tensor. Supply observations from the exam. Passing all obstacle positions would give the planner hidden information.
+
+The returned command contains turn and thrust. Inspect `endpoints`, `remaining`, `clearance`, `cost` and `selected` for the eleven alternatives. Optional `burden` gives a predicted sensation cost per alternative. Use zeros for the untrained crossing test. Modes include `short`, `direct`, `mirror` and `watch`. In watch mode, log the chosen command and keep your controller's stroke. For the reactive control use `wayfinding.gap(model, goal, points, valid)` instead. The training loop owns the senses, place memory, safety overrides and learning.
+
+Run `python python/check_wayfinding.py` to compare batched calculations with JS at sampled points in eight physical swims.

@@ -28,7 +28,7 @@ const TempoView=(()=>{
   $('log62').textContent=m.lessons+' timing lessons. Last '+(t.push?'push':'carry')+' · '+t.ticks+' ticks · '+
    ({unseen:'lost sight after contact',delivered:'reached rim',missed:'missed rim',interrupted:'interrupted before contact'})[t.outcome]+'.'
   const odds=[bar('Current brain',q.probability)]
-  if(p.nests.mode==='tempo')odds.push(bar('Time erased',q.untimed),bar('Interruptions erased',q.timeonly))
+  if(p.nests.mode==='tempo'||p.nests.tracks)odds.push(bar('Time erased',q.untimed),bar('Interruptions erased',q.timeonly))
   odds.push(bar('Both erased',q.base))
   $('odds62').innerHTML=odds.join('')
   $('explain62').textContent='On the same test shell, this fish predicts '+Math.round(q.rows[1].ticks)+' ticks to push and '+Math.round(q.rows[0].ticks)+' to carry. These probes leave its memories intact.'

@@ -3,6 +3,7 @@
 // Direct forecasts of future sensations under a short motor intervention.
 // No simulated branch, world coordinate or survival label enters the learner.
 const Imagination=(()=>{
+ const travel=typeof module==='undefined'?(typeof Wayfinding==='undefined'?null:Wayfinding):require('./wayfinding')
  const personalModel=typeof module==='undefined'?(typeof Personal==='undefined'?null:Personal):require('./personal')
  const reliability=typeof module==='undefined'?Foresight:require('./foresight')
  const silt=typeof module==='undefined'?Silt:require('./silt')
@@ -13,6 +14,7 @@ const Imagination=(()=>{
  const next=x=>(Math.imul(x,1664525)+1013904223)>>>0
  const blank=()=>[0,0,0]
  function reset(m){
+  delete m.journey
   m.weights=Array(540).fill(0)
   m.queue=[];m.active=m.last=null;m.samples=blank();m.tries=blank()
  }
@@ -110,7 +112,7 @@ const Imagination=(()=>{
   const b=c.body.breath
   return b>=.08&&b-c.imagine.previous>=.004
  }
- function plan(p,c,a){
+ function plan(p,c,a,record=false){
   if(!p.memory||!p.forecast||!p.reinforce)return
   if(p.foresight)a.felt=feel(c,a)
   const m=c.imagine,stop=reason(c,a)
@@ -122,7 +124,15 @@ const Imagination=(()=>{
   if(p.silt&&p.silt.mode!=='locked'&&!(p.predation&&c.hunter))a.grit=silt.sense(p,c)
   if(arm==null){
    const onset=rising(c)
-   if(!onset&&((c.body.breath<.22&&!a.grit)||p.t-(m.last?.start??-100)<16))return
+   if(!onset&&((c.body.breath<.22&&!a.grit)||p.t-(m.last?.start??-100)<16)){
+    // The existing Continue head can price effort for each proposed
+    // thrust. It has no direction input and cannot distinguish equal drives.
+    if(p.imagination.travel)travel.plan(p,c,a,record,thrust=>{
+     const now=feel(c,a),x=input(c,{...a,thrust},now)
+     return cost(m,forecast(m,x,now,0),p.imagination.mode)
+    })
+    return
+   }
    const q=preview(c,a,p.imagination.mode,p.silt?.mode,p.foresight?.mode)
    if(p.personal)personalModel.propose(p,c,a,q)
    // A one-shot override is set only by the observer in detached copies.
@@ -159,6 +169,7 @@ const Imagination=(()=>{
  // Called once after movement and captures, for living animals only.
  function finish(p,c,a){
   const m=c.imagine,sys=p.imagination
+  if(a.journey)travel.finish(p,c,a)
   m.previous=a.breath
   m.hazard=+a.integration.sky.hazard
   if(!p.memory||!p.forecast||!p.reinforce){
