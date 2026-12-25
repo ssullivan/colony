@@ -444,6 +444,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118)){
  if(vibration)lateralLine.reflex(p,c,action,vibration)
  if(warning)warningSense.steer(c,action)
  if(p.ledges)world.ledges.motor(c,action)
+ if(p.hydro?.optic)hydrodynamics.optic.plan(p,c,action)
  if(race||p.imagination){
   if(action.path){
    action.path=[]
@@ -626,7 +627,7 @@ function step(p){
   if(p.orchard)orchards.track(p,c,x)
   if(p.anticipation)undertow.commit(p,c,action)
   if(asleep){c.pending=null;c.track=null}
-  else if(p.frozen)cognition.advanceTrack(c,action,wrap(c.x-x,W),wrap(c.y-y,H))
+  else if(p.frozen)cognition.advanceTrack(c,action,action.motionCue?.dx??wrap(c.x-x,W),action.motionCue?.dy??wrap(c.y-y,H))
   else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
   if(p.signals){
    deposits.push(c,action.emit)

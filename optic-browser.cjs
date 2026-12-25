@@ -1,0 +1,73 @@
+'use strict'
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const url=process.argv[2]||require('node:url').pathToFileURL(__dirname+'/index.html').href
+async function check(browser,canvas){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ page.setDefaultTimeout(90000)
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ if(canvas)await page.addInitScript(()=>{
+  const get=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(name,...args){return name==='webgl'?null:get.call(this,name,...args)}
+ })
+ await page.goto(url+'#optic')
+ await page.waitForSelector('#setup67')
+ const snapshot=()=>page.evaluate(()=>JSON.stringify(strait))
+ const before=await snapshot()
+ assert(await page.evaluate(()=>strait.basins.every(b=>b.hydro.optic)))
+ for(const width of [320,1120,390]){
+  await page.setViewportSize({width,height:844})
+  assert(await page.evaluate(()=>$('languageLab').scrollWidth<=$('languageLab').clientWidth+1))
+ }
+ if(process.env.SHOTS&&!canvas)await page.screenshot({path:'/tmp/optic67.png'})
+ const result=()=>page.innerText('#reading67')
+ assert.match(await result(),/Normal fins restored/)
+ await page.click('#jumps67 button[value="234"]')
+ assert.match(await result(),/Weaker/)
+ const learned=await result()
+ await page.selectOption('#control67','dark')
+ assert.equal(await result(),learned)
+ await page.selectOption('#control67','replay')
+ assert.notEqual(await result(),learned)
+ await page.selectOption('#gain67','1.35')
+ assert.match(await result(),/Stronger/)
+ await page.selectOption('#body67','11')
+ await page.focus('#stroke67');await page.keyboard.press('Home')
+ assert.match(await page.innerText('#estimate67'),/Waiting/)
+ await page.keyboard.press('End')
+ assert.match(await page.innerText('#estimate67'),/Last visual/)
+ assert(before===await snapshot())
+ await page.click('#setup67')
+ assert.equal(await page.inputValue('#eyes67'),'learn')
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+ const credited=await page.evaluate(()=>{
+  for(let t=0;t<95;t++)Passage.advance(strait)
+  render();save()
+  return p.cells.some(c=>c.hydro.eye.samples>=4)
+ })
+ assert(credited)
+ await page.waitForFunction(()=>$('status').textContent==='Saved on this device')
+ const saved=await snapshot()
+ await page.reload()
+ await page.waitForSelector('#setup67')
+ assert.equal(await snapshot()===saved,true)
+ assert.match(await page.innerText('#live67'),/Kelp comparisons/)
+ await page.click('#follow67')
+ await page.waitForSelector('#lock')
+ assert.match(await page.innerText('#senses64'),/Forward thrust scale/)
+ await page.evaluate(()=>{$('reset').click()})
+ await page.selectOption('#physics64','off')
+ assert(await page.isHidden('#optics67'))
+ await page.selectOption('#physics64','water')
+ await page.selectOption('#eyes67','off')
+ await page.evaluate(()=>{$('hold').checked=true;$('newpond').requestSubmit()})
+ assert(await page.evaluate(()=>strait.basins.every(b=>!b.hydro.optic)))
+ assert.equal(await page.getAttribute('#ocean','data-renderer'),canvas?'Canvas':'WebGL')
+ assert.deepEqual(errors,[])
+ console.log(canvas?'Canvas':'WebGL','visual transfer, layout, live recalibration, reload and old rules passed',url)
+ await page.close()
+}
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{await check(b,false);await check(b,true)}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

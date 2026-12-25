@@ -2,6 +2,7 @@
 // Ground velocity persists across strokes. Forces and drag are evaluated
 // in the swimmer's rotating frame, relative to the local water velocity.
 const Hydro=(()=>{
+ const optic=typeof module==='undefined'?Optic:require('./optic')
  const H=typeof module==='undefined'?Habitat:require('./habitat')
  const K=typeof module==='undefined'?Kelp:require('./kelp')
  const C=typeof module==='undefined'?Column:require('./column')
@@ -14,6 +15,7 @@ const Hydro=(()=>{
   const old=parent?.hydro
   const wires=Array.from({length:24},(_,j)=>clamp((old?.wires[j]??0)+(old ? .07 : .32)*(draw()-draw()),-1,1))
   c.hydro={trim:c.z,flow:[0,0,0],wires}
+  if(p?.hydro?.optic)c.hydro.eye=optic.hatch()
   if(p?.hydro?.senses){
    const gains=Array.from({length:24},(_,i)=>clamp((old?.skin?.gains[i]??0)+(old ? .08 : .43)*(draw()-draw()),-1,1))
    c.hydro.skin={gains,...receptors(null,C.temperature(c,p),C.light(p,c))}
@@ -113,8 +115,9 @@ const Hydro=(()=>{
   // No current map or ground coordinates are passed into the brain.
   const pressure=[Math.tanh(v.axial/3),Math.tanh(v.lateral),Math.tanh(v.normal/1.5)]
   for(let i=0;i<3;i++)m.flow[i]+=.28*(pressure[i]-m.flow[i])
+  if(p.hydro.optic)optic.stroke(p,c,a,hit)
   p.hydro.ticks++;p.hydro.speed+=Math.hypot(b.vx,b.vy,c.vz);p.hydro.slip+=Math.abs(v.lateral)
  }
- return {hatch,enable,receptors,sense,project,water,damp,integrate,buoyancy,move}
+ return {optic,hatch,enable,receptors,sense,project,water,damp,integrate,buoyancy,move}
 })()
 if(typeof module!=='undefined')module.exports=Hydro

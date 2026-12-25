@@ -125,13 +125,15 @@ const Cognition=(()=>{
  }
  function learn(p,c,action,x,y,a,w,h){
   const exp=c.experience??=experience()
-  const dx=wrap(c.x-x,w),dy=wrap(c.y-y,h),da=wrap(c.a-a,tau)
+  const cue=action.motionCue
+  const dx=cue?.dx??wrap(c.x-x,w),dy=cue?.dy??wrap(c.y-y,h),da=cue?.yaw??wrap(c.a-a,tau)
   if(p.forecast)advanceTrack(c,action,dx,dy)
   if(p.forecast)learnMotion(exp.motion,action.turn,action.thrust,da,dx,dy,a,c.a)
   if(!p.reinforce||!action.choice)return
   const {key,target}=action.choice
   const tx=target.x-dx,ty=target.y-dy
-  const dist=p.column?Math.hypot(tx,ty,(target.z||0)-c.z+action.startDepth):Math.hypot(tx,ty)
+  const vertical=cue?(target.z||0)-cue.dz:(target.z||0)-c.z+action.startDepth
+  const dist=p.column?Math.hypot(tx,ty,vertical):Math.hypot(tx,ty)
   // A contextual bandit estimates immediate reward per action and bearing.
   // A threat reverses the reward sign and uses its own eight contexts.
   const reward=clamp((action.evade?-1:1)*(target.dist-dist)/3,1.5)

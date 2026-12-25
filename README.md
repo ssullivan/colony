@@ -1,4 +1,4 @@
-# Colony · The Taste of a Place
+# Colony · Learning to Swim
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Learning to Swim · v67
+
+[Try a change in fin response](https://ssullivan.github.io/colony/#optic). When each stroke carries a fish less far, can it learn to push harder? Follow two swimmers past the same kelp, freeze one learner or give it a different fish’s view. Restore normal fins to see the short-lived aftereffect.
+
+New Combined seas estimate travel from water moving over the body and repeated views of kelp. In a straight lane, 96 swimmers cut mean distance error from 35.8% to 7.6% after a reduction in fin response. Across 12 paired open seas the correction changed thrust on 24% of strokes without a clear survival advantage. [Experiments and limits](LEARNING-TO-SWIM.md) · [PyTorch adapter](python/)
 
 ## The Taste of a Place · v66
 

@@ -230,7 +230,7 @@ function setupDeck(){
   $('attitude35').hidden=!c.rim
   if(c.rim)$('attitude35').textContent=(c.bank?'Roll '+Math.round(c.roll*180/Math.PI)+'° · ':'')+'Pitch '+Math.round(c.pitch*180/Math.PI)+'° · Yaw rate '+(c.yawRate*180/Math.PI).toFixed(1)+'°/tick · '+c.rim.reverse+' ticks reversing'
   $('senses64').hidden=!c.hydro
-  if(c.hydro)$('senses64').textContent=HydroView.describe(p,c)
+  if(c.hydro)$('senses64').textContent=HydroView.describe(p,c)+(c.hydro.eye?' '+OpticView.describe(c):'')
   $('feeling63').hidden=!a.affect
   if(a.affect){
    const [like,want,up,down]=a.affect

@@ -389,7 +389,7 @@ const Nests=(()=>{
       a.builder.nextBits=temp.bits
      }
      if(a.builder.path.push){
-      const speed=c.body.vx*Math.cos(c.a)+c.body.vy*Math.sin(c.a)
+      const speed=c.hydro?.eye?.forward??(c.body.vx*Math.cos(c.a)+c.body.vy*Math.sin(c.a))
       const motor=A.act(aimWeights.motor,o.angle,align,o.d,o.mouth,c.yawRate,speed,o.stone)
       Object.assign(output,motor)
       a.builder.aiming=true
@@ -522,7 +522,7 @@ const Nests=(()=>{
    m.touch.carry=null
   }
   if(clock&&m.tempo)T.observe(m.tempo,clock,m.touch)
-  if(m.builder?.focus||m.touch?.watch)m.origin=[c.x,c.y,c.z]
+  if(m.builder?.focus||m.touch?.watch)m.origin=c.hydro?.eye?[]:[c.x,c.y,c.z]
   if(a.builder&&a.grip){
    const ok=a.grip.drop?a.placement!=null:pushed||m.load!=null
    m.builder.calibration=Math.max(-.2,Math.min(.2,m.builder.calibration+(ok?.003:-.04)))
@@ -540,11 +540,12 @@ const Nests=(()=>{
   const m=c.nest
   if(m.origin){
    const [x,y,z]=m.origin,f=m.builder?.focus
-   if(f){
-    f.x-=wrap(c.x-x,960);f.y-=wrap(c.y-y,720);f.z-=c.z-z
-   }
-   if(m.touch?.watch){
-    m.touch.watch.x-=wrap(c.x-x,960);m.touch.watch.y-=wrap(c.y-y,720);m.touch.watch.z-=c.z-z
+   const eye=c.hydro?.eye,u=Math.cos(c.a),v=Math.sin(c.a)
+   const dx=eye?eye.forward*u-eye.side*v:wrap(c.x-x,960)
+   const dy=eye?eye.forward*v+eye.side*u:wrap(c.y-y,720)
+   const dz=eye?.down??(c.z-z)
+   for(const record of [f,m.touch?.watch])if(record){
+    record.x-=dx;record.y-=dy;record.z-=dz
    }
    delete m.origin
   }

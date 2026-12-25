@@ -165,7 +165,8 @@ const Orchards=(()=>{
    }
   }
   const u=Math.cos(c.a),v=Math.sin(c.a),b=c.body
-  N.integrate(m,c.a-a.heading,b.vx*u+b.vy*v,b.vy*u-b.vx*v)
+  const eye=c.hydro?.eye
+  N.integrate(m,c.a-a.heading,eye?.forward??(b.vx*u+b.vy*v),eye?.side??(b.vy*u-b.vx*v))
  }
  // Observer only. Count a crossing after completely clearing the rock
  // on the opposite side. Touches and detours do not count.

@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Taste of a Place</title>
+<title>Colony · Learning to Swim</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=66">
+<link rel="stylesheet" href="language.css?v=67">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>66 &nbsp; / &nbsp; The Taste of a Place</small><h1>Which way<br><em>back?</em></h1><button class="listen21 return66Link">Swap memories →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>67 &nbsp; / &nbsp; Learning to Swim</small><h1>Can I trust<br><em>my fins?</em></h1><button class="listen21 opticLink">Try the swim →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 66</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 67</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="optic67">Learning to swim</button>
 <button data-page="return66">The taste of a place</button>
 <button data-page="water64">Moving water</button>
 <button data-page="joy63">Pleasure</button>
@@ -435,6 +436,28 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="optic67" hidden>
+<div class="controls58"><h3>When a stroke falls short</h3><button id="setup67" class="primary">Set up a sea →</button></div>
+<p>Two copies swim past the same kelp. At stroke 97 their fins change. At 241 they return to normal. Watch how far the next stroke carries each fish.</p>
+<div id="settings67" class="controls58">
+<label>Fin response <select id="gain67"><option value=".65">Weaker · 65%</option><option value="1.35">Stronger · 135%</option></select></label>
+<label>Compare <select id="control67"><option value="freeze">Learning frozen</option><option value="dark">Kelp hidden</option><option value="replay">Another fish’s view</option></select></label>
+<label>Body <select id="body67" aria-label="Trial swimmer"></select></label>
+</div>
+<canvas id="lane67" width="800" height="600" role="img" aria-label="Stroke distance and motor effort for a learning swimmer and a control across three phases"></canvas>
+<div class="slider58"><label for="stroke67">Stroke</label><input id="stroke67" type="range" min="1" max="360" value="248"><output id="step67" for="stroke67"></output></div>
+<div id="jumps67"><button value="96">Before</button><button value="234">Adapted</button><button value="248">Restored</button><button value="360">Later</button></div>
+<p id="reading67" aria-live="polite"></p>
+<div class="box58"><h3>Inside the learner</h3><p id="estimate67"></p><p id="summary67"></p></div>
+<div class="controls58"><h3>In your basin</h3><button id="follow67">Inspect fish →</button></div>
+<p id="live67"></p>
+<p>In 12 matched seas, learning changed thrust on 24% of strokes. After 900 ticks, 670 founding grazers survived with adaptation and 667 with motion estimates alone. Both groups raised 225 offspring to age 180.</p>
+<details><summary>How does it learn?</summary>
+<p>The learner compares two views of kelp 12 strokes apart, allowing for turns. It estimates how far it moves per unit of effort. A fast estimate follows recent changes. A slow estimate remembers the usual response. A mismatch changes the power of the next forward strokes.</p>
+<p>This straight lane fixes the requested thrust at 52%, with still water and a clear view. The fish gets no message when fin response changes. The graph uses actual travel divided by its mean over the last 36 baseline strokes. The dotted line marks that baseline. Effort shows the motor output sent to the body.</p>
+<p>All copies start with the same experience. At stroke 97 the control either stops learning, loses the landmarks or sees the next swimmer’s views under the opposite change. The larger sea adds turning, currents and competing goals.</p>
+<a href="https://github.com/ssullivan/colony/blob/main/LEARNING-TO-SWIM.md">Study and free swims ↗</a></details>
 </div>
 <div id="return66" hidden>
 <div class="controls58"><h3>Two meals, one choice</h3><button id="setup66" class="primary">Set up a sea →</button></div>
@@ -2325,6 +2348,7 @@
 <label class="startOption">Anticipation <select id="warn40"></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
+<label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="learn" selected>Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
 <label class="startOption">Pleasure center <select id="pleasure63"><option value="full" selected>Sensation and learned preferences</option><option value="feel">Sensation alone</option><option value="off">Off</option></select></label>
 <label class="startOption"><input type="checkbox" id="bank61"> Roll · Inherited fin control</label>
 <label class="startOption">Nest building <select id="nestRule56"><option value="off">Off</option><option value="tempo">Nudge or carry · Time and interruptions</option><option value="timeonly">Nudge or carry · Time only</option><option value="untimed">Nudge or carry · Interruptions only</option><option value="angle">Nudge or carry · Learn the approach</option><option value="practised">Nudge or carry · Practised</option><option value="nudge">Nudge or carry · Learn</option><option value="reward">Carry · Learn from returns</option><option value="fixed">Carry · Frozen values</option><option value="myopic">Carry · Immediate reward</option><option value="explore">Carry · Explore</option><option value="threshold">Carry · Threshold</option><option value="builder">Kelp · Neural builder</option><option value="blind">Kelp · Erase object memory</option><option value="pilot">Kelp · Scripted builder</option><option value="sequence">Shells &amp; pebbles · Memory</option><option value="instant">Shells &amp; pebbles · One view</option><option value="pulse">Remember deliveries</option><option value="agency">Cause and quantity</option><option value="map">Remember the rim</option><option value="glance">Current view only</option><option value="timer">Time alone</option><option value="blank">Always try</option></select></label>
@@ -2353,14 +2377,14 @@
 <script src="plasticity.js?v=23"></script>
 <script src="adaptation.js?v=16"></script>
 <script src="kelp.js?v=54"></script>
-<script src="places.js?v=66"></script>
+<script src="places.js?v=67"></script>
 <script src="regions.js?v=54"></script>
 <script src="grounds.js?v=40"></script>
 <script src="sea.js?v=54"></script>
 <script src="body.js?v=64"></script>
 <script src="curiosity.js?v=43"></script>
 <script src="column.js?v=64"></script>
-<script src="cognition.js?v=63"></script>
+<script src="cognition.js?v=67"></script>
 <script src="changing.js?v=31"></script>
 <script src="neurons.js?v=16"></script>
 <script src="arms.js?v=35"></script>
@@ -2390,7 +2414,7 @@
 <script src="undertow.js?v=31"></script>
 <script src="foresight.js?v=32"></script>
 <script src="imagination.js?v=41"></script>
-<script src="orchards.js?v=54"></script>
+<script src="orchards.js?v=67"></script>
 <script src="associations.js?v=40"></script>
 <script src="warning.js?v=40"></script>
 <script src="markings.js?v=45"></script>
@@ -2424,7 +2448,7 @@
 <script src="tempo.js?v=62"></script>
 <script src="tempo-lab.js?v=62"></script>
 <script src="tempo-ui.js?v=62"></script>
-<script src="nests.js?v=62"></script>
+<script src="nests.js?v=67"></script>
 <script src="nudge-trial.js?v=60"></script>
 <script src="nudge-ui.js?v=60"></script>
 <script src="permanence.js?v=59"></script>
@@ -2433,10 +2457,11 @@
 <script src="nest-ui.js?v=59"></script>
 <script src="shoal.js?v=56"></script>
 <script src="food-web.js?v=55.1"></script>
-<script src="hydro.js?v=64"></script>
+<script src="optic.js?v=67"></script>
+<script src="hydro.js?v=67"></script>
 <script src="hydro-ui.js?v=64"></script>
-<script src="pond.js?v=64"></script>
-<script src="passage.js?v=65"></script>
+<script src="pond.js?v=67"></script>
+<script src="passage.js?v=67"></script>
 <script src="passage-ui.js?v=65"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
@@ -2463,7 +2488,7 @@
 <script src="observatory-ui.js?v=16"></script>
 <script src="biomes.js?v=31"></script>
 <script src="aquarium.js?v=65"></script>
-<script src="deck.js?v=64"></script>
+<script src="deck.js?v=67"></script>
 <script src="places-ui.js?v=66"></script>
 <script src="sea-ui.js?v=23"></script>
 <script src="social-ui.js?v=23"></script>
@@ -2502,7 +2527,9 @@
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=65"></script>
 <script src="return-data.js?v=66"></script>
+<script src="optic-lane.js?v=67"></script>
+<script src="optic-ui.js?v=67"></script>
 <script src="return-ui.js?v=66"></script>
-<script src="language-ui.js?v=66"></script>
-<script src="app.js?v=66"></script>
+<script src="language-ui.js?v=67"></script>
+<script src="app.js?v=67"></script>
 </html>

@@ -159,7 +159,8 @@ const Places=(()=>{
   }
   const cos=Math.cos(c.a),sin=Math.sin(c.a)
   const yaw=Math.atan2(Math.sin(c.a-heading),Math.cos(c.a-heading))
-  const forward=b.vx*cos+b.vy*sin,lateral=b.vy*cos-b.vx*sin
+  const eye=c.hydro?.eye
+  const forward=eye?.forward??(b.vx*cos+b.vy*sin),lateral=eye?.side??(b.vy*cos-b.vx*sin)
   integrate(m,yaw,forward,lateral)
   // The mouths have matching orientation and offsets. Keep dead reckoning
   // on both sides, but compare landmarks only with memories on this side.
@@ -171,7 +172,7 @@ const Places=(()=>{
    while(records.length&&p.t-records.at(-1).at>life)records.pop()
    integrate({records},yaw,forward,lateral)
   }
-  m.travel+=Math.hypot(b.vx,b.vy)
+  m.travel+=eye?Math.hypot(forward,lateral):Math.hypot(b.vx,b.vy)
  }
  return {limit,life,enable,hatch,locate,recall,guide,remember,meal,digest,integrate,update}
 })()

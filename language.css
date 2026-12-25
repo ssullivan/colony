@@ -1068,3 +1068,11 @@
 #results66>div>div{border-radius:6px;background:#254c55;overflow:hidden}
 #results66 i{display:block;height:10px;background:#97f3cb}
 #results66 b{text-align:right;font-variant-numeric:tabular-nums}
+
+#lane67{display:block;width:100%;max-width:700px;border-radius:16px;margin:14px auto}
+#settings67 label{display:flex;align-items:center;gap:7px}
+#settings67 select{max-width:49vw}
+#jumps67{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+#jumps67 [aria-pressed=true],#jumps67 [aria-pressed=true]:hover{color:#093238;background:#c8f5dc}
+#optic67 .slider58{grid-template-columns:64px minmax(0,1fr) 38px}
+@media(max-width:500px){#jumps67{display:grid;grid-template-columns:1fr 1fr}}

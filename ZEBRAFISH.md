@@ -13,6 +13,8 @@ Two other useful resources are available independently.
 
 ## A test for the swimming model
 
+**Implemented in [v67](LEARNING-TO-SWIM.md).** The lane test compares matched copies, including a control that receives a different swimmer’s views. The design below motivated the experiment.
+
 [Ahrens and colleagues](https://www.nature.com/articles/nature11057) varied visual feedback during virtual swimming and saw larval zebrafish adjust motor output. Colony can ask a related question using its rotating body frame and repeated glimpses of kelp.
 
 Give two copies the same history of commands and visual motion. Change the displacement produced per stroke in one copy. Does the fish notice the mismatch, compensate and retain an aftereffect when the original response returns? Compare a frozen learner and a control that sees another fish's replay. Keep the visual evidence, the internal estimate, the chosen movement and actual displacement in separate traces.

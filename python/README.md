@@ -35,3 +35,24 @@ python python/check_exam.py /home/ssullivan/fish-exam/python
 ```
 
 The first test compares independent rollouts with the JavaScript engine and checks gradients and a parameter update. The second substitutes the adapter in memory for a short teacher and student test. It leaves the exam source and saved models alone. The compatibility run used CPU. GPU behavior remains unverified.
+
+## Optional visual calibration · v67
+
+Use `from colony_physics import optic` for the same forward thrust adaptation as the browser. Keep a separate eye per fish. Start with `eye = optic.initial(state.x)`. For each stroke, take the pre-movement landmark view, apply the correction to the request, move, then update with the command actually sent to the body.
+
+```python
+from colony_physics import optic
+
+def swim(state, eye, view, motors, local_flow):
+    thrust = optic.command(eye, motors[:, 1])
+    applied = torch.cat((motors[:, :1], thrust[:, None], motors[:, 2:]), dim=1)
+    state = step(state, applied, flow=local_flow)
+    eye = optic.advance(eye, view, state, thrust)
+    return state, eye
+```
+
+The caller supplies **visible landmarks** in a [batch, N, 3] floating point tensor, nearest first. Pass at least three slots. Each row holds a repeated shape category, forward distance and rightward distance in the fish frame. Pad missing slots with category −1. In Colony, distance rounds to steps of 4, 8, 12 or more units as range increases. Use `eye.motion` for estimated forward, rightward and downward travel. There is no position input to the visual learner.
+
+Skip the motor correction during escape, breathing emergencies and sleep. Pass the actual thrust to `advance`. Use its `learn=False` for frozen feedback or `reset=True` during sleep and obstacle contacts. Both accept per-fish masks. The estimates are updated without autograd. The thrust command still passes gradients through unsaturated movements. The existing maze adapter keeps its original input and action contract. Using visual calibration in that maze requires the caller to supply landmark observations.
+
+Run `python python/check_optic.py` from Colony's root. This compares the browser and PyTorch motor command, estimated travel, number of lessons and learned rates over 192 steps on eight synthetic sensory streams. It includes missing views, collisions, turns, reverse strokes, ambiguous matches and frozen updates.

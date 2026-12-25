@@ -77,6 +77,7 @@ function configureColumn(mode,fresh=false){
      Longevity.begin(strait)
      Pleasure.enable(strait,$('pleasure63').value)
      if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water')
+     if(p.hydro&&$('eyes67').value!=='off')Optic.enable(strait,$('eyes67').value)
      if($('bank61').checked)Ledges.enableBank(strait)
      const rule=$('nestRule56').value
      if(rule!=='off')Nests.enable(strait,rule,$('surge57').checked,
@@ -565,6 +566,7 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48'])$(id).addEventListener('change',options38)
 function options38(){
+ $('optics67').hidden=$('physics64').value==='off'
  $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
  $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
  $('surgeOption57').hidden=$('nestRule56').value==='off'
@@ -579,6 +581,7 @@ function options38(){
 $('regime').addEventListener('change',options38)
 $('system21').addEventListener('change',options38)
 $('life38').addEventListener('change',options38)
+$('physics64').addEventListener('change',options38)
 $('nestRule56').addEventListener('change',options38)
 $('webRule54').addEventListener('change',options38)
 $('reset').onclick=()=>{
@@ -589,6 +592,7 @@ $('reset').onclick=()=>{
  $('life38').value=p.nursery?.mode??$('life38').querySelector('option:default').value
  $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
  $('size65').value=strait?.basins.length===3?'3':'5'
+ $('eyes67').value=p.hydro?.optic??(p.pain?'off':'learn')
  $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')
  $('bank61').checked=!!p.ledges?.bank
