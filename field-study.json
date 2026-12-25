@@ -1,0 +1,902 @@
+[
+ {
+  "seed": "field-test-0",
+  "fixed": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 220.4274672044993,
+   "positive": 69.91262296637173,
+   "negative": 319.3348272466817,
+   "alerts": 297,
+   "detected": 117
+  },
+  "adaptive": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 229.91202497789035,
+   "positive": 70.02961318533839,
+   "negative": 321.5520106411015,
+   "alerts": 351,
+   "detected": 117
+  },
+  "reset": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 344.14886834214224,
+   "positive": 19.3173676964995,
+   "negative": 1250.6669554240796,
+   "alerts": 145,
+   "detected": 0
+  },
+  "erased": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 342.9028818434759,
+   "positive": 18.792029421609932,
+   "negative": 1201.9771430105557,
+   "alerts": 191,
+   "detected": 0
+  },
+  "current": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 268.8087208132666,
+   "positive": 7.7300714650362945,
+   "negative": 509.59559647039293,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 1139.1430196299789,
+   "positive": 109.84330000000008,
+   "negative": 2594.857199999952,
+   "alerts": 3259,
+   "detected": 181
+  },
+  "rate": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 268.56803650649056,
+   "positive": 6.184367457904788,
+   "negative": 513.0266164430769,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 22584,
+   "hits": 269,
+   "loss": 269,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-1",
+  "fixed": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 520.229088454612,
+   "positive": 199.5690151869383,
+   "negative": 384.7405278044147,
+   "alerts": 715,
+   "detected": 353
+  },
+  "adaptive": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 516.5478404952964,
+   "positive": 239.15573861716726,
+   "negative": 434.98358226305044,
+   "alerts": 897,
+   "detected": 412
+  },
+  "reset": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 745.0718717180143,
+   "positive": 42.84855521223629,
+   "negative": 1132.654558502069,
+   "alerts": 55,
+   "detected": 7
+  },
+  "erased": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 728.2144844893622,
+   "positive": 52.92733687683849,
+   "negative": 1106.947933889962,
+   "alerts": 103,
+   "detected": 16
+  },
+  "current": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 700.9037159222935,
+   "positive": 18.215650733368985,
+   "negative": 439.5659192039035,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 1427.527022340041,
+   "positive": 320.5868000000002,
+   "negative": 2679.614199999978,
+   "alerts": 3795,
+   "detected": 494
+  },
+  "rate": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 702.5412191131354,
+   "positive": 16.667904858665526,
+   "negative": 456.4477007779623,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 20579,
+   "hits": 725,
+   "loss": 725,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-2",
+  "fixed": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 278.6255528229032,
+   "positive": 111.33570339254676,
+   "negative": 287.406771335355,
+   "alerts": 425,
+   "detected": 170
+  },
+  "adaptive": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 285.8908918287562,
+   "positive": 116.19577021914867,
+   "negative": 297.32464642542294,
+   "alerts": 531,
+   "detected": 203
+  },
+  "reset": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 397.921710053232,
+   "positive": 26.85126794889671,
+   "negative": 956.8215639034736,
+   "alerts": 70,
+   "detected": 3
+  },
+  "erased": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 385.5325276885763,
+   "positive": 29.064288930451067,
+   "negative": 901.478704923549,
+   "alerts": 45,
+   "detected": 5
+  },
+  "current": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 357.76873254750217,
+   "positive": 10.285913912489567,
+   "negative": 395.6772980776922,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 899.3653248499621,
+   "positive": 176.47130000000013,
+   "negative": 1962.9504000000254,
+   "alerts": 2589,
+   "detected": 252
+  },
+  "rate": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 359.46888872744165,
+   "positive": 8.437408390524366,
+   "negative": 397.9835875977971,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 17678,
+   "hits": 367,
+   "loss": 367,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-3",
+  "fixed": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 454.3308795948503,
+   "positive": 150.67027759780333,
+   "negative": 482.7108909043748,
+   "alerts": 654,
+   "detected": 236
+  },
+  "adaptive": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 476.91049421097756,
+   "positive": 167.65085272995228,
+   "negative": 503.54541346422485,
+   "alerts": 847,
+   "detected": 283
+  },
+  "reset": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 581.6137715847788,
+   "positive": 40.94290010347068,
+   "negative": 1050.069929077531,
+   "alerts": 48,
+   "detected": 4
+  },
+  "erased": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 568.261507054875,
+   "positive": 47.33210174656113,
+   "negative": 997.0013633847475,
+   "alerts": 112,
+   "detected": 22
+  },
+  "current": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 547.4361222832173,
+   "positive": 16.433618645480284,
+   "negative": 429.07811075134504,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 1270.7350427799981,
+   "positive": 239.98480000000023,
+   "negative": 2559.510599999953,
+   "alerts": 3387,
+   "detected": 346
+  },
+  "rate": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 552.2828656039045,
+   "positive": 13.05844132375446,
+   "negative": 439.29700143372196,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 19676,
+   "hits": 568,
+   "loss": 568,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-4",
+  "fixed": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 383.2691908534146,
+   "positive": 133.54506122967808,
+   "negative": 323.39987768034655,
+   "alerts": 407,
+   "detected": 216
+  },
+  "adaptive": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 392.58458275140845,
+   "positive": 151.6938782137876,
+   "negative": 354.43259939186635,
+   "alerts": 503,
+   "detected": 234
+  },
+  "reset": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 555.1233015248904,
+   "positive": 42.1708804899325,
+   "negative": 1218.8395719431858,
+   "alerts": 71,
+   "detected": 1
+  },
+  "erased": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 550.1712218209171,
+   "positive": 52.22983360296711,
+   "negative": 1214.7012299781254,
+   "alerts": 321,
+   "detected": 38
+  },
+  "current": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 510.4783724451746,
+   "positive": 15.178116552722624,
+   "negative": 488.7378053268016,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 1141.4354637399836,
+   "positive": 222.75310000000044,
+   "negative": 2382.95149999999,
+   "alerts": 3215,
+   "detected": 350
+  },
+  "rate": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 513.0576092203693,
+   "positive": 12.092852352631754,
+   "negative": 476.9549713075366,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 21272,
+   "hits": 526,
+   "loss": 526,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-5",
+  "fixed": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 401.55125252320977,
+   "positive": 127.89619639430322,
+   "negative": 324.0574623844933,
+   "alerts": 440,
+   "detected": 198
+  },
+  "adaptive": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 416.93042999863536,
+   "positive": 146.802648855127,
+   "negative": 370.9159574345755,
+   "alerts": 669,
+   "detected": 254
+  },
+  "reset": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 546.7715824240511,
+   "positive": 34.44386953310737,
+   "negative": 1030.6139950251836,
+   "alerts": 48,
+   "detected": 0
+  },
+  "erased": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 536.2075624299448,
+   "positive": 41.47644461948135,
+   "negative": 1008.8715342875657,
+   "alerts": 121,
+   "detected": 5
+  },
+  "current": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 515.6439360380857,
+   "positive": 13.326471262534199,
+   "negative": 434.7475631150884,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 1152.9882841099788,
+   "positive": 248.59550000000016,
+   "negative": 2338.0576000000406,
+   "alerts": 3240,
+   "detected": 365
+  },
+  "rate": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 516.2156428596339,
+   "positive": 12.184813207024392,
+   "negative": 448.240194523413,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 20027,
+   "hits": 530,
+   "loss": 530,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-6",
+  "fixed": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 218.92029515152157,
+   "positive": 93.37241167060156,
+   "negative": 270.3125360650669,
+   "alerts": 319,
+   "detected": 156
+  },
+  "adaptive": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 227.68668860178704,
+   "positive": 101.59300553771602,
+   "negative": 271.93152672308537,
+   "alerts": 360,
+   "detected": 156
+  },
+  "reset": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 376.328893943468,
+   "positive": 22.16046517993307,
+   "negative": 1311.0915113292815,
+   "alerts": 123,
+   "detected": 0
+  },
+  "erased": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 361.30832984944124,
+   "positive": 25.232395418373013,
+   "negative": 1237.2241508705897,
+   "alerts": 127,
+   "detected": 9
+  },
+  "current": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 298.6342652662041,
+   "positive": 9.169889045091276,
+   "negative": 536.6825461037749,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 872.692926919953,
+   "positive": 143.29950000000008,
+   "negative": 2146.2449000000242,
+   "alerts": 2546,
+   "detected": 216
+  },
+  "rate": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 299.48937542774445,
+   "positive": 6.920054293045869,
+   "negative": 529.3726583113811,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 23327,
+   "hits": 301,
+   "loss": 301,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-7",
+  "fixed": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 404.1928011090477,
+   "positive": 151.938384453556,
+   "negative": 362.37607867851364,
+   "alerts": 619,
+   "detected": 278
+  },
+  "adaptive": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 395.99079509340294,
+   "positive": 178.254669107379,
+   "negative": 375.3488887493099,
+   "alerts": 647,
+   "detected": 285
+  },
+  "reset": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 562.9655692620764,
+   "positive": 45.610064664349444,
+   "negative": 1167.4776271844662,
+   "alerts": 34,
+   "detected": 0
+  },
+  "erased": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 552.1160961574435,
+   "positive": 56.99161755813874,
+   "negative": 1145.3875066175706,
+   "alerts": 180,
+   "detected": 17
+  },
+  "current": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 530.9054783091243,
+   "positive": 15.458480735481102,
+   "negative": 460.4248364194569,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 1341.0970920700304,
+   "positive": 267.5296999999998,
+   "negative": 2739.462399999976,
+   "alerts": 3933,
+   "detected": 428
+  },
+  "rate": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 534.9820886976231,
+   "positive": 12.621627265389426,
+   "negative": 475.6445291324405,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 21238,
+   "hits": 549,
+   "loss": 549,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-8",
+  "fixed": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 254.33381498208726,
+   "positive": 143.87120366676112,
+   "negative": 292.14109106511256,
+   "alerts": 461,
+   "detected": 239
+  },
+  "adaptive": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 260.7472392532275,
+   "positive": 150.02782388940048,
+   "negative": 310.45106247392374,
+   "alerts": 496,
+   "detected": 241
+  },
+  "reset": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 437.37906922144816,
+   "positive": 27.325304313612307,
+   "negative": 1114.0778519653213,
+   "alerts": 65,
+   "detected": 4
+  },
+  "erased": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 432.58254310932404,
+   "positive": 29.362807469459824,
+   "negative": 1085.7031304351203,
+   "alerts": 85,
+   "detected": 4
+  },
+  "current": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 387.20874904560407,
+   "positive": 11.6405824401467,
+   "negative": 486.9080542256531,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 1082.5654431399685,
+   "positive": 189.73260000000042,
+   "negative": 2399.323800000014,
+   "alerts": 3139,
+   "detected": 299
+  },
+  "rate": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 389.09849074640374,
+   "positive": 9.104124584870997,
+   "negative": 482.70252470708095,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 21392,
+   "hits": 396,
+   "loss": 396,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-9",
+  "fixed": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 182.6666736412871,
+   "positive": 61.41865573481757,
+   "negative": 397.2071083361598,
+   "alerts": 412,
+   "detected": 116
+  },
+  "adaptive": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 198.15803616757435,
+   "positive": 57.09490757280142,
+   "negative": 359.5079015001215,
+   "alerts": 372,
+   "detected": 94
+  },
+  "reset": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 319.47091199145086,
+   "positive": 15.038286626039442,
+   "negative": 1512.4271448755005,
+   "alerts": 234,
+   "detected": 0
+  },
+  "erased": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 311.2280721854812,
+   "positive": 13.591355918137886,
+   "negative": 1405.5009797392245,
+   "alerts": 236,
+   "detected": 0
+  },
+  "current": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 202.98023703788016,
+   "positive": 6.40267442531267,
+   "negative": 609.6290264851101,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 1009.4746278899188,
+   "positive": 68.88720000000002,
+   "negative": 2519.8448999999973,
+   "alerts": 2980,
+   "detected": 92
+  },
+  "rate": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 199.94682323963224,
+   "positive": 4.506081865239197,
+   "negative": 559.167975134619,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 24518,
+   "hits": 196,
+   "loss": 196,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-10",
+  "fixed": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 334.7493839130815,
+   "positive": 128.55976823237378,
+   "negative": 326.82364837082076,
+   "alerts": 439,
+   "detected": 195
+  },
+  "adaptive": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 335.07044314639313,
+   "positive": 145.8119017884537,
+   "negative": 337.8421755480659,
+   "alerts": 550,
+   "detected": 226
+  },
+  "reset": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 484.9441010747782,
+   "positive": 32.55888406420907,
+   "negative": 1138.7911202428018,
+   "alerts": 15,
+   "detected": 0
+  },
+  "erased": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 467.1998527861467,
+   "positive": 40.18042293743754,
+   "negative": 1090.7856476153447,
+   "alerts": 39,
+   "detected": 22
+  },
+  "current": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 440.81625383689675,
+   "positive": 12.454639047032034,
+   "negative": 484.08948470265943,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 964.8917166299477,
+   "positive": 200.63080000000048,
+   "negative": 2165.7297000000244,
+   "alerts": 2715,
+   "detected": 333
+  },
+  "rate": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 442.7762336857817,
+   "positive": 10.391576546367938,
+   "negative": 492.40439484551183,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 21870,
+   "hits": 452,
+   "loss": 452,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ },
+ {
+  "seed": "field-test-11",
+  "fixed": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 316.3062689796561,
+   "positive": 139.1398501325706,
+   "negative": 410.7026542527247,
+   "alerts": 583,
+   "detected": 239
+  },
+  "adaptive": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 324.9113238115054,
+   "positive": 149.90375268376286,
+   "negative": 396.0910360220228,
+   "alerts": 591,
+   "detected": 240
+  },
+  "reset": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 465.5333566136399,
+   "positive": 30.735964853988857,
+   "negative": 1227.238589262494,
+   "alerts": 46,
+   "detected": 0
+  },
+  "erased": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 448.8210982680827,
+   "positive": 34.712110889810056,
+   "negative": 1150.2155157136326,
+   "alerts": 54,
+   "detected": 12
+  },
+  "current": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 405.2167381935295,
+   "positive": 12.900158149166819,
+   "negative": 489.71654582460445,
+   "alerts": 0,
+   "detected": 0
+  },
+  "school": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 1015.7410477699486,
+   "positive": 193.48079999999973,
+   "negative": 2294.8246999999883,
+   "alerts": 3056,
+   "detected": 301
+  },
+  "rate": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 409.3511928927698,
+   "positive": 9.58691907043235,
+   "negative": 491.7146884375665,
+   "alerts": 0,
+   "detected": 0
+  },
+  "murk": {
+   "n": 21805,
+   "hits": 417,
+   "loss": 417,
+   "positive": 0,
+   "negative": 0,
+   "alerts": 0,
+   "detected": 0
+  }
+ }
+]

@@ -570,6 +570,8 @@ $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70','feel70'])$(id).addEventListener('change',options38)
 function options38(){
+ $('fieldOption79').disabled=$('fieldLearn79').disabled=$('physics64').value!=='water'
+ if($('fieldOption79').disabled&&$('travel75').value.startsWith('field'))$('travel75').value='off'
  $('forkOption76').hidden=!$('land70').checked
  $('filmConfig71').hidden=$('webRule54').value==='draw'||!$('land70').checked||!$('feel70').checked||$('physics64').value==='off'
  $('filmHelp71').hidden=!$('filmConfig71').hidden

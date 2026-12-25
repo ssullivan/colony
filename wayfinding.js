@@ -102,6 +102,7 @@ const Wayfinding=(()=>{
    ...(record?{options,selected,view}:{})}
  }
  function enable(w,mode,classroom=false){
+  if((mode==='field'||mode==='fieldFixed')&&w.basins.some(p=>!p.hydro?.senses))throw Error('Field school needs water senses')
   if(!roaming(mode)&&!['plan','short','mirror','direct','watch','gap','chart','chartGap','chartNow','solid','solidNow'].includes(mode))throw Error('Unknown route forecast')
   for(const p of w.basins){
    if(!p.imagination||!p.ledges||!p.navigation)throw Error('Needs imagination, ledges and place memory')
@@ -120,8 +121,11 @@ const Wayfinding=(()=>{
   return w
  }
  function observe(p,c,a){
-  if(student(p.imagination.travel.mode)&&p.routes&&!c.hunter&&Number.isFinite(a.range))
-   a.visibility=sky.predict(c.imagine.visibility,a.range)
+  if(student(p.imagination.travel.mode)&&p.routes&&!c.hunter&&Number.isFinite(a.range)){
+   const skin=['field','fieldFixed'].includes(p.imagination.travel.mode)&&c.hydro?.skin
+   const signals=skin&&[64*skin.light,64*skin.contrast,64*c.body.pressure]
+   a.visibility=sky.predict(c.imagine.visibility,a.range,signals)
+  }
   if(!roaming(p.imagination.travel.mode)||!p.routes||c.hunter||!(a.range>=16)||(c.age+c.id)%5)return
   a.scan=sense(p,c,a.range)
   a.surface=map.merge(c.imagine.reefMap,a.scan,a.range,c.body.pressure)
@@ -177,7 +181,7 @@ const Wayfinding=(()=>{
     if(!q&&a.scan)sys.passive++
     if(q?.blocked&&q.recalled)sys.blockedRecall++
     if(q?.blocked&&q.influenced)sys.blockedChanges++
-    if(student(sys.mode))sky.commit(c.imagine,a.visibility,sys,p.frozen)
+    if(student(sys.mode))sky.commit(c.imagine,a.visibility,sys,p.frozen||sys.mode==='fieldFixed')
     scout.commit(c.imagine,q&&a.look,sys,p.frozen||student(sys.mode))
    }
    if(q?.recalled)sys.recalled++

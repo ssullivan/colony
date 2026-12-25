@@ -1,4 +1,4 @@
-# Colony · Tide School
+# Colony · Field School
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
@@ -18,6 +18,12 @@ With Playwright and its Chromium browser installed, run `node aquarium.cjs` from
 **[The cost of guessing](https://ssullivan.github.io/colony/oracle.html)** · Compare food maps, exact nutritional value, shuffled labels and direct steering in 24 paired seas. [Read the experiment](FOOD-ORACLE.md) or [download the same bites](oracle-bites.json) for a brain comparison.
 
 **[World model plan](WORLD-MODEL-PLAN.md)** · How to test better forecasts, learn the consequences of disturbing a patch, and plan a return trip. See the [research note](WORLD-MODELS.md) for the papers and the original 24-world feasibility check.
+
+## Field School · v79
+
+[Try a forecast](https://ssullivan.github.io/colony/#field-school). A 12-cell recurrent network learned from fish swimming in 12 seas. Compare a graduate with its twin, erase memory for one stroke and reveal what happened next. The optional Field School mode uses this forecast when deciding whether to slow down near an obstacle.
+
+On 255,966 forecasts in 12 different seas, the graduate reduced mean squared error **25.1%** versus always predicting murk. Private learning caught more clearings but added false alarms. Only nine inspections were possible in live trials, so better navigation remains unproven. [Methods and results](FIELD-SCHOOL.md) · [Download observations](https://ssullivan.github.io/colony/field-v79.json.gz) · [PyTorch](python/README.md)
 
 ## Tide School · v78
 

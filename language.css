@@ -1179,3 +1179,18 @@
 #odds78{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:bold;font-variant-numeric:tabular-nums}
 #odds78 span:first-child{color:#83f9d1}
 #odds78 span+span{color:#ffbd8d}
+
+#field79 .controls58 label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+#field79 .controls58 select{max-width:100%}
+#scene79{background:linear-gradient(155deg,#0d343e,#061925);border:1px solid #48768080;color:#d4ebee;border-radius:15px;margin:12px 0 10px;padding:14px 10px 8px}
+#prob79{display:grid;grid-template-columns:1fr 1fr;text-align:center;font:14px/1.4 Arial}
+#prob79>div+div{border-left:1px solid #39565b}
+#prob79 strong{display:block;font:normal 30px/1.1 Georgia;color:#81f9d2;font-variant-numeric:tabular-nums}
+#prob79 #control79{color:#ffbf89}
+#track79{display:block;width:100%;margin:4px 0 12px}
+#cells79{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:22px 22px;gap:0 5px;margin:6px 10px;background:linear-gradient(transparent 49%,#5f8285 49% 51%,transparent 51%)}
+#cells79 span{border-radius:3px}
+#languageLab #caption79{font:13px/1.45 Arial;color:#a8c9d1;text-align:center;margin:6px}
+#stroke79{flex:1;min-width:70px;accent-color:#9aefce}
+#languageLab #field79 button.primary:hover{background:#edfff1;color:#084037}
+@media(max-width:540px){#languageLab #field79 :is(button,select){padding:8px;font-size:13px}}

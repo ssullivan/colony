@@ -56,7 +56,7 @@ const TideSchool=(()=>{
   Water.enable(w)
   for(const p of w.basins)for(const c of p.cells){
    if(c.hunter||mode==='novice')continue
-   c.imagine.visibility=lesson(32+128*c.g[1],c.diving[5],mode==='slowSchool')
+   c.imagine.visibility=mode.startsWith('field')?V.initial():lesson(32+128*c.g[1],c.diving[5],mode==='slowSchool')
    p.imagination.travel.students++
   }
  }

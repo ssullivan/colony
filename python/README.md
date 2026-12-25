@@ -208,3 +208,26 @@ The two forecasts use the visibility trend and the current level alone, respecti
 For spatial water, `opacity, transmission = tide_school.optics(x, y, z, tick, fields, width=1440)` accepts one row per bank with x, y, phase, period, speed and strength. Multiply the existing transmission by this factor before updating the light receptors and add opacity to the silt argument of `water.sight`. This field is separate from the standardized replay.
 
 Run `python python/check_tide_school.py` from the repository root to compare 5,712 pairs of estimates and 256 water samples with JavaScript.
+
+## Field School · v79
+
+The [free-swimming archive](../field-v79.json.gz) includes disjoint training and testing seas. The [protocol](../FIELD-SCHOOL.md) explains each column, missing observations, controls and how to retrain. From the repository root with the package available, use
+
+```python
+import gzip
+import json
+from pathlib import Path
+import torch
+from colony_physics import field_school
+
+params = json.loads(Path("field-weights.js").read_text().splitlines()[1].split("=", 1)[1])
+model = field_school.load(params)
+with gzip.open("field-v79.json.gz") as stream:
+    example = json.load(stream)["test"][0]["traces"][0]["rows"]
+x = torch.tensor([r[:4] for r in example], dtype=torch.float64)
+with torch.no_grad():
+    logits, hidden = model(x[None])
+    probabilities = logits.sigmoid()
+```
+
+Input shape is batch × time × 4. The four columns use the archive's integer bins. The model normalizes them internally. Pass `hidden[:, -1].unsqueeze(0)` into the next call only for the same uninterrupted sequence. Use `field_school.load(params, recurrent=False)` for the separately trained memoryless network. For the personal-learning control, apply the 13 private offsets to the logit using the current hidden vector and a bias. Call `field_school.learn` after the outcome matures, using the **original** hidden state and prediction. See `python/check_field_school.py` for the full update order and parity check.

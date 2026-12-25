@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · Tide School</title>
+<title>Colony · Field School</title>
 <link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="column.css?v=65">
-<link rel="stylesheet" href="language.css?v=78">
+<link rel="stylesheet" href="language.css?v=79">
 <div id="pilot" hidden>
 <div class="mast">
 <div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</div>
@@ -22,7 +22,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>78 &nbsp; / &nbsp; Tide School</small><h1>Can a fish learn<br>to <em>read the tide?</em></h1><button class="listen21 schoolLink78">Visit tide school →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
+<div id="question"><small>79 &nbsp; / &nbsp; Field School</small><h1>Can a fish predict<br><em>clear water?</em></h1><button class="listen21 fieldLink79">Test a forecast →</button> <button class="listen21 tideLink">Explore the sea →</button></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -388,11 +388,12 @@
 <p class="fine">Choose a row to compare paths. Each copy starts with a fresh brain state. Practice ends before the 12 tests. Misses count as 60 ticks. The pond stays paused and unchanged.</p>
 </dialog>
 <dialog id="languageLab" aria-labelledby="languageTitle">
-<div class="row"><small id="version21">Colony · 78</small><button id="exit21">Back to pond ×</button></div>
+<div class="row"><small id="version21">Colony · 79</small><button id="exit21">Back to pond ×</button></div>
 <h2 id="languageTitle">Colony <em>Observatory</em></h2>
 <p id="intro21"></p>
 <select id="labSelect34" aria-label="Observatory view"></select>
 <div class="tabs21" role="group" aria-label="Observatory views">
+<button data-page="field79">Field school</button>
 <button data-page="fork78">Tide school</button>
 <button data-page="fork77">A second look</button>
 <button data-page="fork76">The blind fork</button>
@@ -445,6 +446,31 @@
 <button data-page="sea23">Body senses</button>
 <button data-page="social22">Social memory</button>
 <button id="activityTab" data-page="activity21">Signals</button><button data-page="receiver21">Test a swimmer</button><button data-page="study21">v21 study</button>
+</div>
+<div id="field79" hidden>
+<div class="controls58"><h3>Field school</h3><button class="primary" id="setup79">Release graduates →</button></div>
+<p>A swimmer has been moving through cloudy water. Will it see at least 64 units ahead in the next 16 strokes?</p>
+<div class="controls58">
+<label>Swim <select id="case79"></select></label>
+<label>Twin <select id="twin79"><option value="erased">Erase recent memory</option><option value="current">Current view only</option><option value="adaptive">Personal learning</option><option value="murk">Always murky</option></select></label>
+</div>
+<div id="scene79">
+<div id="prob79"><div>Graduate<strong id="graduate79"></strong></div><div>Twin<strong id="control79"></strong></div></div>
+<svg id="track79" viewBox="0 0 480 188" role="img" aria-label="Recent visual range and the next sixteen strokes"></svg>
+<div id="cells79" role="img" aria-label="Twelve recurrent cell activations"></div>
+<p id="caption79">The 12 bars show the graduate’s memory cells. Teal is positive, amber negative.</p>
+</div>
+<div class="controls58"><label for="stroke79">Stroke <output id="count79"></output></label><input type="range" id="stroke79" min="16" step="1"></div>
+<div class="controls58"><button id="reveal79" class="primary" aria-pressed="false">Reveal next 16</button><button id="reset79">Original moment</button></div>
+<p id="answer79" aria-live="polite"></p>
+<details><summary>What does the fish know?</summary>
+<p>The model gets four readings each stroke. They measure sight range, light, contrast and pressure. The graduate keeps the weights learned at school and updates its memory on each stroke. These replays start with a fresh graduate at the beginning of each recorded stretch.</p>
+<p>Erase recent memory clears the recurrent state for this one prediction. Current view only uses a separately trained network. Personal learning lets the twin change its output weights after each lesson. The examples include successes and mistakes selected to explore. See the full study below for rates.</p>
+</details>
+<h3>Did practice help?</h3><p id="results79">In 12 new seas the graduate made 255,966 forecasts. Its mean squared error was 0.0158. The network with only the current view scored 0.0206, and always predicting murk scored 0.0211. Lower is better.</p>
+<p>The graduate caught 2,513 of 5,296 clearings at the 25% threshold. Personal learning caught 232 more but added 811 false alarms. This measures forecasting on recorded swims. Better navigation remains an open question.</p>
+<h3>In your sea</h3><p id="live79"></p>
+<p><a href="https://github.com/ssullivan/colony/blob/main/FIELD-SCHOOL.md">Methods ↗</a> · <a href="field-study.json">Scores ↗</a> · <a href="field-v79.json.gz" download>Recorded swims ↓</a></p>
 </div>
 <div id="fork78" hidden>
 <div class="controls58"><h3>Tide school</h3><button class="primary" id="setup78">Release graduates →</button></div>
@@ -2633,7 +2659,7 @@
 <label class="startOption">Flashing kelp <select id="choice42"><option value="off">Absent</option></select></label>
 <label class="startOption">World model <select id="choice41"><option value="watch">Forecast only</option><option value="plan">Use forecasts</option><option value="shuffle">Shuffled alternatives</option><option value="off">v40 · original</option></select></label>
 <label class="startOption">Anticipation <select id="warn40"></select></label>
-<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option value="school">Tidal water · Graduate</option><option value="novice">Tidal water · No practice</option><option value="slowSchool">Tidal water · Slow practice</option><option value="level">Tidal water · Ignore trends</option><option value="scout">Learn when to look</option><option value="inspect">Always look at uncertain forks</option><option value="roam">Map while swimming</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
+<label class="startOption">Route planning <select id="travel75"><option value="off">Off</option><option id="fieldOption79" value="fieldFixed">Field school · Graduate</option><option id="fieldLearn79" value="field">Field school · Personal learning</option><option value="school">Tidal water · Graduate</option><option value="novice">Tidal water · No practice</option><option value="slowSchool">Tidal water · Slow practice</option><option value="level">Tidal water · Ignore trends</option><option value="scout">Learn when to look</option><option value="inspect">Always look at uncertain forks</option><option value="roam">Map while swimming</option><option value="solid">Remember reef surfaces</option><option value="solidNow">Surfaces · One view</option><option value="chart">Remember points only</option><option value="chartNow">Points · One view</option><option value="chartGap">Remembered gaps</option><option value="plan">Imagine 40 strokes</option><option value="short">Imagine 8 strokes</option><option value="direct">Swim straight</option><option value="mirror">Mirror the obstacles</option><option value="gap">Clear bearing</option><option value="watch">Predict only</option></select></label>
 <label class="startOption">Meal sites <select id="sites66"><option value="learn" selected>Learn from digestion</option><option value="original">Remember presence only</option></select></label>
 <label class="startOption">Swimming <select id="physics64"><option value="water" selected>Moving water · Full senses</option><option value="motion">Moving water · Flow only</option><option value="off">Original motion</option></select></label>
 <label class="startOption" id="optics67">Visual motion <select id="eyes67"><option value="split" selected>Separate body and current</option><option value="learn">Learn stroke response</option><option value="sense">Estimate motion only</option><option value="off">Earlier navigation</option></select></label>
@@ -2708,8 +2734,10 @@
 <script src="foresight.js?v=32"></script>
 <script src="reef-map.js?v=76"></script>
 <script src="scout.js?v=77"></script>
-<script src="visibility.js?v=78"></script>
-<script src="wayfinding.js?v=78"></script>
+<script src="field-weights.js?v=79"></script>
+<script src="field-brain.js?v=79"></script>
+<script src="visibility.js?v=79"></script>
+<script src="wayfinding.js?v=79"></script>
 <script src="imagination.js?v=78"></script>
 <script src="orchards.js?v=67"></script>
 <script src="associations.js?v=40"></script>
@@ -2848,9 +2876,11 @@
 <script src="wayfinding-ui.js?v=75"></script>
 <script src="fork-trial.js?v=76"></script>
 <script src="scout-trial.js?v=77"></script>
-<script src="tide-school.js?v=78"></script>
+<script src="tide-school.js?v=79"></script>
 <script src="tide-class.js?v=78"></script>
 <script src="fork-ui.js?v=78"></script>
-<script src="language-ui.js?v=78"></script>
-<script src="app.js?v=78"></script>
+<script src="field-examples.js?v=79"></script>
+<script src="field-ui.js?v=79"></script>
+<script src="language-ui.js?v=79"></script>
+<script src="app.js?v=79"></script>
 </html>
