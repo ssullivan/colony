@@ -43,8 +43,8 @@
 .catch100 b{display:block;font:28px Georgia;color:#e6ffea}
 .catch100 small{display:block;color:#ffc599;font:12px Arial;margin-top:6px}
 #phenotype100{border-block:1px solid #42786c42;padding:12px 0;margin:12px 0;font:14px/1.5 Arial;color:#184942}
-#phenotype100 div{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2px;font-variant-numeric:tabular-nums}
-#phenotype100 div:not(.weights100) :not(:nth-child(3n+1)){text-align:right}
+#phenotype100>div{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2px;font-variant-numeric:tabular-nums}
+#phenotype100>div:not(.weights100) :not(:nth-child(3n+1)){text-align:right}
 #phenotype100 p{margin:7px 0}
 @media(max-width:380px){#huntTools button,#huntTools #radio21{font-size:11px;padding:7px 6px}}
 #choices100{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -82,3 +82,16 @@
 #hunts104 section i,#hunts104 section em{display:block;height:8px;background:#1b705918;border-radius:5px}
 #hunts104 ol{list-style:none;padding:0;margin:0}
 #hunts104 li{border-top:1px solid #18494223;padding:3px 0}
+
+/* Lure output is sampled on simulation steps, independent of frame rate. */
+#lure105{background:#0c343c;color:#e6faf4;padding:12px;border-radius:10px;margin:9px 0;overflow-wrap:anywhere}
+#lure105 header{border:0;display:flex;justify-content:space-between;align-items:center;padding:0;gap:6px;flex-wrap:wrap}
+#lure105 header span,#lure105 b{color:#95fae1}
+#lure105 small{color:#b5d4d8;letter-spacing:0;text-transform:none;font-size:12px}
+#lure105 p{color:inherit;line-height:1.45;margin:8px 0}
+#lure105 p:last-child{margin-bottom:0}
+.flashes105{height:30px;display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;align-items:end;margin:9px 0 4px}
+#lure105 .flashes105 i{min-width:0;width:100%;background:#83ffec;border-radius:2px;height:100%;box-shadow:0 0 7px #6affea33}
+#lure105 .flashes105 .half{height:50%;background:#52c8bb}
+#lure105 .flashes105 .dark,#lure105 .flashes105 .blank{height:4px;background:#43717a;box-shadow:none}
+#lure105 .flashes105 .blank{opacity:.3}

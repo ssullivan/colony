@@ -57,6 +57,21 @@ const DietView=(()=>{
    choice+'<p>'+d.revised+' changes of mind in '+g.compared[0]+' repeated choices · '+d.changed+' departures from ordinary steering</p>'+
    comparison+'<p>'+d.lessons+' lessons · '+d.stored+' surprise memories · '+n(d.energy+g.energy)+' energy spent</p></article>'
  }
+ function display105(c){
+  const m=c.patient,b=m.ambush,q=b.last
+  const bars=Array(32-b.light.length).fill(null).concat(b.light).map(v=>
+   '<i class="'+(v===null?'blank':v===1?'full':v?'half':'dark')+'"></i>').join('')
+  const name=q?Ambush.names[q.kind]:'Waiting'
+  const prey=q?.prey>=0?LifeHistory.preyNames[q.prey]+' · '+q.distance.toFixed(1)+' units':'No prey in view'
+  const choice=q?'<p>Age '+q.age+' · '+prey+'<br>'+name+(q.explore?' · exploring':'')+
+   (q.distance!=null&&q.distance<=42?' · strike score '+q.scores[7].toFixed(2)+' / threshold '+q.threshold.toFixed(2):'')+'</p>':''
+  const tally=Ambush.names.map((n,i)=>n+' '+b.starts[i]).join(' · ')
+  return '<div id="lure105"><header><b>Lure history</b><span>'+Math.round(100*m.power)+'% power</span></header>'+
+   '<div class="flashes105" aria-hidden="true">'+bars+'</div><small>Last 32 active strokes · newest on right</small>'+
+   '<p>'+m.updates+' search updates · '+b.changes+' changed choices · '+m.lessons+' gut credits</p>'+
+   '<b>Last choice</b>'+choice+'<p>'+tally+'</p>'+
+   '<p>'+b.encounters+' silver sightings · '+c.diet100.meals[2]+' caught</p></div>'
+ }
  function hunting(c){
   const m=c.patient,style=c.arms.style
   const lights=Arms.lit(c)
@@ -66,7 +81,7 @@ const DietView=(()=>{
   const state=c.digest?'Recovering · '+c.digest+' ticks':c.gut.packets.length>=Digestion.capacity?'Gut full':
    !prey?'No local silvers':gap(prey)<16?'In reach before cover checks':'Outside 16-unit reach'
   const energy=(name,v,color)=>'<section><span>'+name+'</span><i><em style="width:'+percent(v/Math.max(1,absorbed,m.burn))+';background:'+color+'"></em></i><b>'+v.toFixed(1)+'</b></section>'
-  const lamp=style===2?'<p><b class="'+(lights?'lit104':'')+'">'+(lights?'● Light on':'○ Light off')+'</b> · '+m.lit+' lit strokes · '+m.updates+' search updates</p>'+
+  const lamp=m.ambush?display105(c):style===2?'<p><b class="'+(lights?'lit104':'')+'">'+(lights?'● Light on':'○ Light off')+'</b> · '+m.lit+' lit strokes · '+m.updates+' search updates</p>'+
    '<p>'+Patient.actions.map((label,i)=>label+' '+m.counts[i]).join(' · ')+'</p>'+
    '<p>'+m.empty+' empty searches · '+m.approaches+' encounters · '+m.lessons+' gut credits</p>':''
   const log=m.history.map(e=>'<li>'+e.age+' · '+e.name+'</li>').join('')
@@ -124,7 +139,7 @@ const DietView=(()=>{
    const regions=strait.basins,fish=regions.flatMap(pool=>pool.cells.map(c=>({pool,c})))
    const hunters=fish.filter(({c})=>c.hunter)
    const styles=Arms.names.map((name,i)=>name+'s '+hunters.filter(({c})=>c.arms.style===i).length)
-   const summary=p.patient?'<p id="school104">'+styles.join(' · ')+'</p><p>Pursuers chase prey. Ambushers wait in cover. Anglers can pulse a light or move on. Follow a hunter to see its catches and energy use.</p>':'<p>This save keeps its original hunting rules. <a href="?ocean=1&amp;seed=patient-104">Explore the new hunters ↗</a></p>'
+   const summary=p.patient?.ambush?'<p id="school104">'+styles.join(' · ')+'</p><p>Pursuers chase prey. Ambushers wait in cover. Select an angler to watch its flashes and see when it chooses to strike.</p>':'<p>This save keeps its original hunting rules. <a href="?ocean=1&amp;seed=ambush-105">Explore the new hunters ↗</a></p>'
    const n=[0,0,0],eaten=[0,0,0]
    for(const pool of regions){
     for(const f of pool.food)if(f.pod)n[+!!f.pod.mysid]++

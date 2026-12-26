@@ -275,7 +275,7 @@ function setPredation(p,enabled){
  }
  if(p.hunt90)for(const c of p.cells)if(c.hunter){
   if(!c.hunt90)hunterLearning.hatch(c)
-  if(p.patient&&!c.patient)patientHunter.hatch(c)
+  if(p.patient&&!c.patient)patientHunter.hatch(c,p.patient.ambush)
   if(p.life100&&!c.diet100)lifeHistory.predator(c)
   if(!enabled)hunterLearning.interrupt(p,c,'interrupted')
  }
@@ -867,7 +867,7 @@ function step(p,observeStroke,observer){
    if(p.predation&&random(p)<.025&&!p.race?.fixedRoles)child.hunter=!c.hunter
    if(p.race&&child.hunter){
     if(p.hunt90)hunterLearning.hatch(child)
-    if(p.patient)patientHunter.hatch(child)
+    if(p.patient)patientHunter.hatch(child,p.patient.ambush,c)
     if(c.originalHunter)child.originalHunter=true
     if(!c.hunter)p.race.recruits++
    }

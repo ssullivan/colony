@@ -99,7 +99,12 @@ const Hunt=(()=>{
   // target. Reassess on the following stroke after the weights settle.
   if(old?.kind>0&&(!speed||old.steps>=burst))return false
   if(old?.kind===0&&(target||!cover||old.steps>=patience))return false
-  if(c.patient&&!old&&d>42&&search.plan(c,a,h,steer,deep,coin(c,p.t+104)))return true
+  if(c.patient&&!old){
+   const sample=coin(c,p.t+104)
+   if(c.patient.ambush){
+    if(search.brain.plan(c,a,h,steer,sample))return true
+   }else if(d>42&&search.plan(c,a,h,steer,deep,sample))return true
+  }
   if(!target){
    if(!cover||c.arms.style!==1)return false
    if(!old&&value[0]<-.18&&coin(c,p.t)>.1){

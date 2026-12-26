@@ -972,8 +972,9 @@ function makeAquarium(canvas,mobile=false){
      stem=next
     }
     if(arms.lit(c)){
-     vertex(pts,bulb,light,8+wave)
-     vertex(glows,bulb,light,pose.portrait?25:65+15*wave)
+     const power=Math.sqrt(c.patient?.power??1)
+     vertex(pts,bulb,light,(8+wave)*power)
+     vertex(glows,bulb,light,power*(pose.portrait?25:65+15*wave))
     }else vertex(pts,bulb,color,4)
    }
   }else if(g){
@@ -1540,7 +1541,7 @@ function simpleAquarium(canvas){
     if(c.arms.style===2){
      g.strokeStyle=color;g.lineWidth=1;g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(4,-20,14,-9);g.stroke()
      if(arms.lit(c)){
-      g.fillStyle='#8effff';g.beginPath();g.arc(14,-9,2.6,0,TAU);g.fill();g.fillStyle=color
+      g.fillStyle='#8effff';g.beginPath();g.arc(14,-9,2.6*Math.sqrt(c.patient?.power??1),0,TAU);g.fill();g.fillStyle=color
      }
     }else{
      g.beginPath();g.moveTo(-6,0);g.lineTo(-6,-13);g.lineTo(5,0);g.fill()

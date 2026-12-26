@@ -1,0 +1,1623 @@
+{
+ "prey": [
+  "copepod",
+  "mysid",
+  "silver",
+  "grazer"
+ ],
+ "actions": [
+  "Dark",
+  "Flash",
+  "Flicker",
+  "Steady",
+  "Rise",
+  "Descend",
+  "Pursue",
+  "Strike"
+ ],
+ "summary": {
+  "previous": {
+   "tankCaught": 33,
+   "tankTrials": 144,
+   "alive": 11,
+   "meals": [
+    10,
+    29,
+    0,
+    4
+   ],
+   "net": 319.584,
+   "drawn": 67,
+   "avoided": 9,
+   "lessons": 15,
+   "changes": 0,
+   "gut": 16,
+   "anglersEatingSilvers": 0,
+   "seasWithSilverCatch": 0
+  },
+  "fixed": {
+   "tankCaught": 95,
+   "tankTrials": 144,
+   "alive": 10,
+   "meals": [
+    8,
+    32,
+    4,
+    5
+   ],
+   "net": 666.016,
+   "drawn": 468,
+   "avoided": 8,
+   "lessons": 79,
+   "changes": 0,
+   "gut": 0,
+   "anglersEatingSilvers": 2,
+   "seasWithSilverCatch": 2
+  },
+  "learn": {
+   "tankCaught": 95,
+   "tankTrials": 144,
+   "alive": 10,
+   "meals": [
+    21,
+    34,
+    2,
+    3
+   ],
+   "net": 782.481,
+   "drawn": 139,
+   "avoided": 8,
+   "lessons": 21,
+   "changes": 108,
+   "gut": 44,
+   "anglersEatingSilvers": 2,
+   "seasWithSilverCatch": 2
+  }
+ },
+ "lamps": [
+  {
+   "lamp": "Dark",
+   "energy": 0,
+   "trials": 144,
+   "drawn": 0,
+   "close": 20
+  },
+  {
+   "lamp": "Flash",
+   "energy": 0.36,
+   "trials": 144,
+   "drawn": 144,
+   "close": 135
+  },
+  {
+   "lamp": "Flicker",
+   "energy": 0.36,
+   "trials": 144,
+   "drawn": 144,
+   "close": 136
+  },
+  {
+   "lamp": "Steady",
+   "energy": 0.36,
+   "trials": 144,
+   "drawn": 128,
+   "close": 124
+  }
+ ],
+ "tanks": [
+  {
+   "mode": "previous",
+   "seed": "delta",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 0,
+     "drawn": 0,
+     "bursts": 22,
+     "updates": 26
+    },
+    {
+     "id": 38929,
+     "caught": 0,
+     "drawn": 0,
+     "bursts": 12,
+     "updates": 23
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "brine-1",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34697,
+     "caught": 0,
+     "drawn": 1,
+     "bursts": 2,
+     "updates": 32
+    },
+    {
+     "id": 38921,
+     "caught": 0,
+     "drawn": 11,
+     "bursts": 12,
+     "updates": 29
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "brine-2",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 3,
+     "drawn": 10,
+     "bursts": 20,
+     "updates": 37
+    },
+    {
+     "id": 34705,
+     "caught": 0,
+     "drawn": 0,
+     "bursts": 8,
+     "updates": 22
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "brine-3",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 0,
+     "drawn": 1,
+     "bursts": 10,
+     "updates": 27
+    },
+    {
+     "id": 30737,
+     "caught": 11,
+     "drawn": 0,
+     "bursts": 55,
+     "updates": 16
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "brine-4",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 1,
+     "drawn": 0,
+     "bursts": 9,
+     "updates": 23
+    },
+    {
+     "id": 30737,
+     "caught": 12,
+     "drawn": 0,
+     "bursts": 24,
+     "updates": 15
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "brine-5",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 0,
+     "drawn": 0,
+     "bursts": 2,
+     "updates": 25
+    },
+    {
+     "id": 34961,
+     "caught": 6,
+     "drawn": 7,
+     "bursts": 24,
+     "updates": 32
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "delta",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 0
+    },
+    {
+     "id": 38929,
+     "caught": 0,
+     "drawn": 12,
+     "bursts": 15,
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-1",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34697,
+     "caught": 2,
+     "drawn": 12,
+     "bursts": 28,
+     "updates": 0
+    },
+    {
+     "id": 38921,
+     "caught": 9,
+     "drawn": 12,
+     "bursts": 9,
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-2",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 0
+    },
+    {
+     "id": 34705,
+     "caught": 1,
+     "drawn": 12,
+     "bursts": 38,
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-3",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 10,
+     "drawn": 12,
+     "bursts": 18,
+     "updates": 0
+    },
+    {
+     "id": 30737,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-4",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 14,
+     "updates": 0
+    },
+    {
+     "id": 30737,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "brine-5",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 1,
+     "drawn": 12,
+     "bursts": 41,
+     "updates": 0
+    },
+    {
+     "id": 34961,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 14,
+     "updates": 0
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "delta",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 30
+    },
+    {
+     "id": 38929,
+     "caught": 0,
+     "drawn": 12,
+     "bursts": 15,
+     "updates": 29
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-1",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34697,
+     "caught": 2,
+     "drawn": 12,
+     "bursts": 21,
+     "updates": 35
+    },
+    {
+     "id": 38921,
+     "caught": 9,
+     "drawn": 12,
+     "bursts": 9,
+     "updates": 29
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-2",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 32
+    },
+    {
+     "id": 34705,
+     "caught": 1,
+     "drawn": 12,
+     "bursts": 33,
+     "updates": 34
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-3",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 10,
+     "drawn": 12,
+     "bursts": 17,
+     "updates": 35
+    },
+    {
+     "id": 30737,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 30
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-4",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 14,
+     "updates": 31
+    },
+    {
+     "id": 30737,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 12,
+     "updates": 30
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "brine-5",
+   "trials": 24,
+   "rows": [
+    {
+     "id": 34833,
+     "caught": 1,
+     "drawn": 12,
+     "bursts": 24,
+     "updates": 38
+    },
+    {
+     "id": 34961,
+     "caught": 12,
+     "drawn": 12,
+     "bursts": 14,
+     "updates": 32
+    }
+   ]
+  }
+ ],
+ "oceans": [
+  {
+   "mode": "previous",
+   "seed": "estuary105-1",
+   "ticks": 900,
+   "opening": 2528560.623092537,
+   "error": 1.3853423297405243e-7,
+   "drawn": 7,
+   "avoided": 0,
+   "silverLessons": 3,
+   "silvers": 72,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      1
+     ],
+     "lit": 95,
+     "net": 37.098,
+     "bursts": 15,
+     "misses": 13,
+     "updates": 13,
+     "gut": 3
+    },
+    {
+     "id": 38921,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "lit": 28,
+     "net": 112.784,
+     "bursts": 8,
+     "misses": 4,
+     "updates": 3,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "estuary105-2",
+   "ticks": 900,
+   "opening": 2527294.13947353,
+   "error": 1.227017492055893e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 55,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "lit": 89,
+     "net": -47.011,
+     "bursts": 3,
+     "misses": 0,
+     "updates": 8,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "lit": 96,
+     "net": -52.771,
+     "bursts": 0,
+     "misses": 0,
+     "updates": 15,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "estuary105-3",
+   "ticks": 900,
+   "opening": 2530243.2713082675,
+   "error": 9.16188582777977e-8,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 90,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      7,
+      0,
+      0
+     ],
+     "lit": 124,
+     "net": 223.071,
+     "bursts": 25,
+     "misses": 13,
+     "updates": 25,
+     "gut": 4
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "lit": 164,
+     "net": -32.404,
+     "bursts": 8,
+     "misses": 6,
+     "updates": 21,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "estuary105-4",
+   "ticks": 900,
+   "opening": 2530172.0874182866,
+   "error": 1.8114224076271057e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 55,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      5,
+      3,
+      0,
+      0
+     ],
+     "lit": 28,
+     "net": 87.186,
+     "bursts": 16,
+     "misses": 12,
+     "updates": 10,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      1
+     ],
+     "lit": 56,
+     "net": 88.593,
+     "bursts": 12,
+     "misses": 7,
+     "updates": 26,
+     "gut": 5
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "estuary105-5",
+   "ticks": 900,
+   "opening": 2527883.221917902,
+   "error": 4.6566128730773926e-8,
+   "drawn": 60,
+   "avoided": 9,
+   "silverLessons": 12,
+   "silvers": 62,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "lit": 24,
+     "net": 57.631,
+     "bursts": 28,
+     "misses": 21,
+     "updates": 20,
+     "gut": 2
+    },
+    {
+     "id": 38929,
+     "alive": false,
+     "age": 604,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "lit": 121,
+     "net": -52.03,
+     "bursts": 18,
+     "misses": 18,
+     "updates": 20,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "mode": "previous",
+   "seed": "estuary105-6",
+   "ticks": 900,
+   "opening": 2527978.5145474747,
+   "error": 1.0640360414981842e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 81,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "lit": 24,
+     "net": -80.405,
+     "bursts": 0,
+     "misses": 0,
+     "updates": 7,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "lit": 213,
+     "net": -22.158,
+     "bursts": 4,
+     "misses": 2,
+     "updates": 20,
+     "gut": 2
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "estuary105-1",
+   "ticks": 900,
+   "opening": 2528560.623092537,
+   "error": 1.35740265250206e-7,
+   "drawn": 9,
+   "avoided": 8,
+   "silverLessons": 3,
+   "silvers": 71,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      1
+     ],
+     "lit": 121,
+     "net": 38.955,
+     "bursts": 15,
+     "misses": 12,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      11,
+      1,
+      0,
+      2,
+      7,
+      11,
+      6
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 38921,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      5,
+      1,
+      2
+     ],
+     "lit": 96,
+     "net": 174.691,
+     "bursts": 14,
+     "misses": 9,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      1,
+      12,
+      0,
+      1,
+      5,
+      8,
+      5,
+      8
+     ],
+     "encounters": 6
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "estuary105-2",
+   "ticks": 900,
+   "opening": 2527294.13947353,
+   "error": 9.69739630818367e-8,
+   "drawn": 459,
+   "avoided": 0,
+   "silverLessons": 76,
+   "silvers": 66,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      3,
+      0
+     ],
+     "lit": 149,
+     "net": 44.989,
+     "bursts": 10,
+     "misses": 5,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      14,
+      2,
+      0,
+      3,
+      6,
+      2,
+      7
+     ],
+     "encounters": 4
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      4,
+      0,
+      0
+     ],
+     "lit": 165,
+     "net": 37.274,
+     "bursts": 4,
+     "misses": 4,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      14,
+      0,
+      0,
+      11,
+      7,
+      4,
+      4
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "estuary105-3",
+   "ticks": 900,
+   "opening": 2530243.2713082675,
+   "error": 1.3352837413549423e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 71,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      3,
+      0,
+      0
+     ],
+     "lit": 128,
+     "net": 72.24,
+     "bursts": 12,
+     "misses": 7,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      10,
+      5,
+      0,
+      12,
+      7,
+      4,
+      6
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 34961,
+     "alive": false,
+     "age": 820,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "lit": 238,
+     "net": -78.711,
+     "bursts": 0,
+     "misses": 0,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      24,
+      0,
+      0,
+      5,
+      7,
+      0,
+      0
+     ],
+     "encounters": 3
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "estuary105-4",
+   "ticks": 900,
+   "opening": 2530172.0874182866,
+   "error": 1.6973353922367096e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 58,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "lit": 107,
+     "net": -8.011,
+     "bursts": 24,
+     "misses": 21,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      12,
+      0,
+      0,
+      16,
+      0,
+      2,
+      7
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      3,
+      3,
+      0,
+      1
+     ],
+     "lit": 108,
+     "net": 169.619,
+     "bursts": 17,
+     "misses": 11,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      12,
+      0,
+      0,
+      6,
+      5,
+      13,
+      7
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "estuary105-5",
+   "ticks": 900,
+   "opening": 2527883.221917902,
+   "error": 7.264316082000732e-8,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 86,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      3,
+      3,
+      0,
+      0
+     ],
+     "lit": 167,
+     "net": 126.013,
+     "bursts": 12,
+     "misses": 4,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      1,
+      15,
+      1,
+      0,
+      6,
+      10,
+      9,
+      8
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 38929,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      7,
+      0,
+      0
+     ],
+     "lit": 126,
+     "net": 198.797,
+     "bursts": 36,
+     "misses": 31,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      13,
+      0,
+      1,
+      7,
+      4,
+      12,
+      16
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "fixed",
+   "seed": "estuary105-6",
+   "ticks": 900,
+   "opening": 2527978.5145474747,
+   "error": 9.918585419654846e-8,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 83,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "lit": 211,
+     "net": -42.131,
+     "bursts": 1,
+     "misses": 1,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      17,
+      2,
+      0,
+      6,
+      10,
+      1,
+      1
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 30737,
+     "alive": false,
+     "age": 725,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "lit": 201,
+     "net": -67.709,
+     "bursts": 0,
+     "misses": 0,
+     "updates": 0,
+     "gut": 0,
+     "changes": 0,
+     "starts": [
+      0,
+      16,
+      1,
+      0,
+      6,
+      6,
+      0,
+      0
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "estuary105-1",
+   "ticks": 900,
+   "opening": 2528560.623092537,
+   "error": 1.41095370054245e-7,
+   "drawn": 12,
+   "avoided": 0,
+   "silverLessons": 2,
+   "silvers": 72,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      1
+     ],
+     "lit": 123,
+     "net": 37.831,
+     "bursts": 15,
+     "misses": 13,
+     "updates": 45,
+     "gut": 4,
+     "changes": 6,
+     "starts": [
+      1,
+      7,
+      4,
+      2,
+      4,
+      10,
+      10,
+      6
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 38921,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      5,
+      1,
+      0
+     ],
+     "lit": 203,
+     "net": 117.462,
+     "bursts": 12,
+     "misses": 10,
+     "updates": 52,
+     "gut": 6,
+     "changes": 10,
+     "starts": [
+      1,
+      11,
+      4,
+      4,
+      7,
+      8,
+      4,
+      6
+     ],
+     "encounters": 10
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "estuary105-2",
+   "ticks": 900,
+   "opening": 2527294.13947353,
+   "error": 7.543712854385376e-8,
+   "drawn": 107,
+   "avoided": 8,
+   "silverLessons": 16,
+   "silvers": 73,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      5,
+      4,
+      1,
+      0
+     ],
+     "lit": 242,
+     "net": 198.789,
+     "bursts": 13,
+     "misses": 6,
+     "updates": 52,
+     "gut": 6,
+     "changes": 8,
+     "starts": [
+      0,
+      22,
+      6,
+      0,
+      2,
+      5,
+      3,
+      9
+     ],
+     "encounters": 1
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      0
+     ],
+     "lit": 146,
+     "net": -37.516,
+     "bursts": 4,
+     "misses": 2,
+     "updates": 39,
+     "gut": 2,
+     "changes": 8,
+     "starts": [
+      2,
+      7,
+      3,
+      2,
+      13,
+      6,
+      3,
+      3
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "estuary105-3",
+   "ticks": 900,
+   "opening": 2530243.2713082675,
+   "error": 1.2118835002183914e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 70,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      7,
+      5,
+      0,
+      0
+     ],
+     "lit": 146,
+     "net": 296.304,
+     "bursts": 18,
+     "misses": 8,
+     "updates": 46,
+     "gut": 7,
+     "changes": 11,
+     "starts": [
+      1,
+      10,
+      3,
+      2,
+      8,
+      5,
+      4,
+      10
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 34961,
+     "alive": false,
+     "age": 813,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "lit": 202,
+     "net": -78.711,
+     "bursts": 1,
+     "misses": 1,
+     "updates": 25,
+     "gut": 0,
+     "changes": 9,
+     "starts": [
+      2,
+      8,
+      3,
+      3,
+      6,
+      9,
+      2,
+      1
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "estuary105-4",
+   "ticks": 900,
+   "opening": 2530172.0874182866,
+   "error": 1.601874828338623e-7,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 50,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      1
+     ],
+     "lit": 100,
+     "net": 18.827,
+     "bursts": 22,
+     "misses": 19,
+     "updates": 42,
+     "gut": 3,
+     "changes": 10,
+     "starts": [
+      2,
+      7,
+      4,
+      1,
+      14,
+      3,
+      3,
+      6
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 34961,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      3,
+      1,
+      0,
+      1
+     ],
+     "lit": 152,
+     "net": 96.575,
+     "bursts": 12,
+     "misses": 8,
+     "updates": 51,
+     "gut": 5,
+     "changes": 10,
+     "starts": [
+      1,
+      7,
+      5,
+      3,
+      9,
+      4,
+      8,
+      5
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "estuary105-5",
+   "ticks": 900,
+   "opening": 2527883.221917902,
+   "error": 5.51808625459671e-8,
+   "drawn": 20,
+   "avoided": 0,
+   "silverLessons": 3,
+   "silvers": 80,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "lit": 231,
+     "net": -47.406,
+     "bursts": 2,
+     "misses": 1,
+     "updates": 35,
+     "gut": 1,
+     "changes": 10,
+     "starts": [
+      1,
+      15,
+      3,
+      2,
+      4,
+      12,
+      4,
+      1
+     ],
+     "encounters": 3
+    },
+    {
+     "id": 38929,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "lit": 159,
+     "net": 237.767,
+     "bursts": 20,
+     "misses": 14,
+     "updates": 46,
+     "gut": 8,
+     "changes": 8,
+     "starts": [
+      0,
+      5,
+      3,
+      3,
+      4,
+      7,
+      8,
+      9
+     ],
+     "encounters": 0
+    }
+   ]
+  },
+  {
+   "mode": "learn",
+   "seed": "estuary105-6",
+   "ticks": 900,
+   "opening": 2527978.5145474747,
+   "error": 6.2515027821064e-8,
+   "drawn": 0,
+   "avoided": 0,
+   "silverLessons": 0,
+   "silvers": 71,
+   "rows": [
+    {
+     "id": 34833,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      1,
+      0,
+      0
+     ],
+     "lit": 167,
+     "net": 10.268,
+     "bursts": 12,
+     "misses": 5,
+     "updates": 40,
+     "gut": 2,
+     "changes": 9,
+     "starts": [
+      1,
+      7,
+      4,
+      3,
+      7,
+      9,
+      4,
+      9
+     ],
+     "encounters": 0
+    },
+    {
+     "id": 30737,
+     "alive": false,
+     "age": 717,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "lit": 177,
+     "net": -67.709,
+     "bursts": 0,
+     "misses": 0,
+     "updates": 21,
+     "gut": 0,
+     "changes": 9,
+     "starts": [
+      1,
+      7,
+      4,
+      2,
+      7,
+      7,
+      0,
+      0
+     ],
+     "encounters": 0
+    }
+   ]
+  }
+ ]
+}

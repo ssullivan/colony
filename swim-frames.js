@@ -17,7 +17,7 @@ const SwimFrames=(()=>{
   const cells=p.cells.map(c=>{
    put(c)
    const {id,age,hunter,g,family,arms,flare,alarm,effort,digest,surfacing,bank,body,gut}=c
-   return {patient:c.patient?{glow:c.patient.glow}:undefined,look100:c.morph100?LifeHistory.appearance(p,c):undefined,id,age,hunter,g,family,arms,flare,alarm,effort,digest,surfacing,bank:!!bank,due:!!c.due,
+   return {patient:c.patient?{glow:c.patient.glow,power:c.patient.power}:undefined,look100:c.morph100?LifeHistory.appearance(p,c):undefined,id,age,hunter,g,family,arms,flare,alarm,effort,digest,surfacing,bank:!!bank,due:!!c.due,
     body:{breath:body.breath,phase:body.phase,distress:body.distress,pressure:body.pressure},
     gut:{full:gut.full,packets:gut.packets.length?[{age:gut.packets.at(-1).age}]:[]},
     lastReaction:Tasting.last(c),nest:{load:c.nest?.load},imagine:{active:{arm:c.imagine?.active?.arm}}}

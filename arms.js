@@ -61,7 +61,7 @@ const Arms=(()=>{
  function rested(c){return c.body?c.body.distress<.34:c.air>.28}
  function offset(c,z){return c.body?180*(body.pressure(z)-c.body.pressure):z-c.z}
  function lit(c){
-  return c.hunter&&c.arms?.style===2&&(!c.patient||c.patient.glow)&&deep(c)&&rested(c)&&!c.surfacing&&!c.digest
+  return c.hunter&&c.arms?.style===2&&(!c.patient||c.patient.glow)&&(c.patient?.power!=null||deep(c))&&rested(c)&&!c.surfacing&&!c.digest
  }
  function visible(c,o,d,range){
   if(d<=16**2)return true
@@ -143,7 +143,7 @@ const Arms=(()=>{
    if(o===c||o.hunter&&!lit(o))continue
    const u=wrap(o.x-c.x,lakeWidth),v=wrap(o.y-c.y,720),w=o.z-c.z
    const d=u*u+v*v+w*w
-   if(d>(o.hunter?(88+72*o.arms.power)**2:80**2)||reef.blocked(c,u,v,u*u+v*v,w,p.ledges))continue
+   if(d>(o.hunter?(88+72*o.arms.power)**2*(o.patient?.power??1):80**2)||reef.blocked(c,u,v,u*u+v*v,w,p.ledges))continue
    if(o.hunter){
     if(d<best&&d>16**2){lure={u,v,w};best=d}
     continue

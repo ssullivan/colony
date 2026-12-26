@@ -3,17 +3,20 @@
 // A private contextual value readout for the search phase. The existing
 // short burst learner takes over as soon as prey comes within 42 units.
 const Patient=(()=>{
+ const brain=typeof module==='undefined'?Ambush:require('./ambush')
  const actions=['Wait','Pulse','Relocate','Pursue'],span=24
  const zeros=n=>Array(n).fill(0)
  const dot=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0)
  const clip=x=>Math.max(-1,Math.min(1,x))
- function hatch(c){
+ function hatch(c,ambush,parent){
   c.patient={w:actions.map(()=>zeros(12)),active:null,credit:null,glow:false,still:false,
    counts:zeros(4),updates:0,empty:0,approaches:0,lessons:0,
    bursts:0,misses:0,blocked:0,catches:0,burn:0,lit:0,last:null,history:[]}
+  if(ambush&&c.arms.style===2)brain.hatch(c,parent)
  }
  // Keep founding bodies, food and weather. Change only excess styles.
- function enable(w,mode='learn'){
+ function enable(w,mode='learn',ambush=null){
+  if(ambush&&!['learn','fixed'].includes(ambush))throw Error('Unknown ambush mode')
   if(!['balanced','fixed','learn'].includes(mode))throw Error('Unknown hunting mode')
   if(w.basins.some(p=>p.t||!p.life100||!p.hunt90||p.patient))throw Error('Start from a new Combined sea')
   const hunters=w.basins.flatMap(p=>p.cells.filter(c=>c.hunter))
@@ -29,16 +32,19 @@ const Patient=(()=>{
   }
   if(mode!=='balanced'){
    if(w.ocean)w.ocean.patient=mode
-   for(const p of w.basins)initialize(p,mode)
+   if(ambush&&w.ocean)w.ocean.ambush=ambush
+   for(const p of w.basins)initialize(p,mode,ambush)
   }
   return w
  }
- function initialize(p,mode){
+ function initialize(p,mode,ambush){
   p.patient={mode,drawn:0,avoided:0,lessons:0}
-  for(const c of p.cells)if(c.hunter)hatch(c)
+  if(ambush)p.patient.ambush=ambush
+  for(const c of p.cells)if(c.hunter)hatch(c,ambush)
  }
  function stop(c){
   const m=c.patient
+  if(m?.ambush)brain.clear(m)
   if(m){m.active=m.credit=null;m.glow=m.still=false}
  }
  function canLearn(p){
@@ -103,10 +109,11 @@ const Patient=(()=>{
   m.last=a.behavior||'Searching'
   if(a.catch90==='landed'){m.catches++;event(c,'Caught prey')}
   if(a.catch90==='defended'){m.blocked++;event(c,'Defended')}
-  if(!p.memory){hatch(c);return}
+  if(!p.memory){if(m.ambush)brain.erase(c);else hatch(c);return}
   if(a.dead||a.integration.next.asleep||a.surfacing||a.withdraw||p.hunt90.mode==='off'){
    stop(c);return
   }
+  if(m.ambush)return brain.finish(c,a,canLearn(p)&&p.patient.ambush==='learn',event)
   const q=a.patient104
   m.still=!!q&&q.kind<2
   m.glow=m.still&&q.glow
@@ -139,11 +146,16 @@ const Patient=(()=>{
  // Only a later gut reaction supplies a nutritional teaching signal.
  function trace(c,r){
   const m=c.patient,e=m.active||m.credit
+  if(m.ambush)return brain.trace(m,r)
   if(e)r.search104={kind:e.kind,x:e.x.slice(),strength:m.active?1:e.left/16}
  }
  function digest(p,c,r,share,signal){
   const e=r.search104
   if(!e||!canLearn(p))return
+  if(e.rows){
+   if(p.patient.ambush==='learn'&&c.patient.ambush)brain.digest(c.patient,r,share,signal)
+   return
+  }
   adjust(c.patient,e,signal,.65*share*e.strength)
   c.patient.lessons++
  }
@@ -157,7 +169,7 @@ const Patient=(()=>{
    if(q&&(!threat||q.r<threat.r))threat=q
    if(!lit(h))continue
    const bulb={x:h.x+16*Math.cos(h.a),y:h.y+16*Math.sin(h.a),z:h.z-10}
-   const v=see(p,c,bulb,90)
+   const v=see(p,c,bulb,90*Math.sqrt(h.patient?.power??1))
    if(v&&(!light||v.r<light.r))light=v
   }
   return {threat,light}
@@ -180,6 +192,6 @@ const Patient=(()=>{
   l.pending??={x,left:12}
   return Math.max(0,clip(dot(l.w,x)))
  }
- return {actions,span,hatch,enable,initialize,stop,choose,plan,strike,finish,trace,digest,perceive,caution}
+ return {brain,actions,span,hatch,enable,initialize,stop,choose,plan,strike,finish,trace,digest,perceive,caution}
 })()
 if(typeof module!=='undefined')module.exports=Patient

@@ -102,7 +102,8 @@ const LifeHistory=(()=>{
    const k=q.prey100,learned=p.memory?diet.w[k]:0
    const bias=m.preference[k]+learned+(k<2 ? .4:-.2)*youth
    q.taste=Math.tanh(bias)
-   q.priority=1.25*q.taste-2.7*(1-q.strength)+.36*q.front-.35*Math.abs(q.z)/Math.max(1,q.dist)
+   const ambush=p.memory&&c.patient?.ambush
+   q.priority=(ambush?.prey?.[k]??0)+1.25*q.taste-2.7*(1-q.strength)+.36*q.front-.35*Math.abs(q.z)/Math.max(1,q.dist)
   }
   targets.sort((a,b)=>b.priority-a.priority)
  }

@@ -1,10 +1,66 @@
-# Colony · The Patient Hunter
+# Colony · The Ambush Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random neural weights. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Ambush Mind · v105
+
+[Watch a trial ocean](https://ssullivan.github.io/colony/?ocean=1&seed=estuary105-1) · [Read the measurements](ambush-results.json)
+
+Choose **Diet → Angler #38921** in a fresh copy of this ocean. In our 900-stroke run this angler caught a silver. The inspector shows the last 32 active strokes of light, the latest choice, the release score for a close target, catches and energy. The newest bar is on the right. Full-height bars show a flash, half bars show a steady light, and low dashes show darkness. Old saves keep their original brain.
+
+### How does an angler decide?
+
+Each new angler inherits eight rows of 20 weights. Founders start with hand-set preferences and small individual variations. Offspring inherit mutated starting weights. Every fish starts with empty personal adjustments. The network scores waiting in darkness, a slow flash, a quick flicker, steady light, rising, descending, pursuit and releasing a strike. Its inputs include perceived pressure, cover, light, hunger, recent silver sightings, visible prey type and estimated closing speed. It can wait in shallow water. It learns which conditions favor waiting or moving, without a map of hidden prey.
+
+Inside 42 units the release score can hand control to the existing burst learner. Reinforcing a good display no longer raises the threshold for a strike. An early version that mixed those two effects caught 68 of 144 silvers in the controlled test. There is no fixed release distance inside that zone. A sighting earns a small reward. Closing distance, losing prey, operating effort and a later digestive reaction can change future preferences. Up to three recent decisions can receive delayed credit alongside the final action. A separate learned adjustment influences which visible prey the angler favors. The inspector counts choices changed by personal action weights on the same inputs.
+
+### Do silvers like flashing lights?
+
+We held one angler in place and varied a naïve silver's bearing, distance and heading and the phase of the lamp. Over 40 strokes each lit treatment used the same nominal 0.36 energy. Silvers already investigate visible light and can learn to distrust it. No special bonus for a flashing pattern was added.
+
+| Lure | Within 23 units in 144 starts |
+| --- | ---: |
+| Dark | 20 |
+| Steady, half power | 124 |
+| Four strokes on, four off | 135 |
+| Two strokes on, two off | 136 |
+
+Full-power flashes are visible farther away than a dim steady light. These approaches measure the effect of each whole display. They cannot establish a preference for a particular rhythm. The 23-unit mark is a measurement only. Bites still require less than 16 units.
+
+### Do they catch more fish?
+
+We used 12 founding anglers from six familiar seeds in 60-stroke tanks. Each faced one fresh silver at three horizontal distances and four headings, with no other food. We then ran six new matched seas for 900 strokes per condition. All three conditions start with the same founders and food budget. The fixed control freezes only the new action and prey adjustments. Silvers, the existing strike learner and other brain systems can still learn.
+
+| Brain | Tank catches / 144 | Ocean silver meals | Ocean meals of all kinds | Net operating energy | Anglers alive / 12 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v104 | 33 | 0 | 43 | 319.6 | 11 |
+| v105 fixed | 95 | 4 | 49 | 666.0 | 10 |
+| v105 learning | 95 | 2 | 60 | 782.5 | 10 |
+
+The starting policy explains the tank gain. Only two seas yielded any silver catch by a founding angler. Learning anglers ate more meals overall, mostly small crustaceans, and earned more total energy after operating costs. Breeding costs are excluded. These six paired seas do not establish a survival or silver-hunting advantage from lifetime learning. The 144 tank starts reuse the same 12 founders.
+
+### Reproduce the trials
+
+For a fresh headless ocean use `Patient.enable(Frontier.start('estuary105-1','loop'),'learn','learn')` with the modules from `patient.js` and `frontier.js`. The last argument selects the new controller. Omit it to replay v104.
+
+```sh
+node ambush-check.cjs
+mkdir -p runs105
+node ambush-tank.cjs lamps > runs105/lamps.json
+for mode in previous fixed learn; do
+  for seed in delta brine-1 brine-2 brine-3 brine-4 brine-5; do
+    node ambush-tank.cjs "$mode" "$seed" > "runs105/tank-$mode-$seed.json"
+  done
+  for i in 1 2 3 4 5 6; do
+    node ambush-study.cjs "$mode" "estuary105-$i" > "runs105/sea-$mode-estuary105-$i.json"
+  done
+done
+node ambush-report.cjs runs105
+```
 
 ## The Patient Hunter · v104
 
