@@ -19,7 +19,7 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   assert.equal(await lab.locator('[data-neuron]').count(),24)
   await page.screenshot({path:'/tmp/vision-lab.png'})
   for(const layer of ['raw','light','0','1','2','3','weight'])await page.selectOption('#traceLayer',layer)
-  if(root.includes('gray=8')){
+  if(new URL(root).searchParams.get('gray')!=='4'){
    for(const mode of ['coarse','loss']){
     await page.selectOption('#traceLayer',mode)
     assert(await lab.evaluate((el,mode)=>{

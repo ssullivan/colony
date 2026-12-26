@@ -1,6 +1,6 @@
 # Evolving color vision
 
-[Open the live lab](color.html) or add `?cones=1#eyes` to the local pond URL. For the open ocean use `index.html?ocean=1&cones=1#eyes`. Leave off `cones=1` for the four-bit grayscale cameras. These two settings write to separate storage keys. A preview shows what the camera would see before the first committed stroke is available.
+[Open the live lab](color.html) or add `?cones=1#eyes` to the local pond URL. For the open ocean use `index.html?ocean=1&cones=1#eyes`. Leave off `cones=1` for the eight-bit grayscale cameras. These two settings write to separate storage keys. A preview shows what the camera would see before the first committed stroke is available.
 
 ## Reading the two images
 

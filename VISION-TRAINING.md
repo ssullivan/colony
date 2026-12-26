@@ -4,9 +4,9 @@
 
 ## Recording format
 
-**Save eyes** always downloads the raw stereo pair, even while viewing a filter. The default format is `stereo-g4-256-v1`. Each headerless file contains 65,536 bytes. The left eye comes first, followed by the right. Each eye has 256 rows of 128 bytes in top-to-bottom order. The high four bits of the first byte hold the top-left pixel. The low four bits hold its neighbor to the right. Zero is black and 15 is white.
+**Save eyes** always downloads the raw stereo pair, even while viewing a filter. The default `stereo-g8-256-v1` format contains 131,072 bytes without a header. Each eye has 256 rows of 256 bytes, one byte per pixel. Zero is black and 255 is white. Both formats store the left eye first, then the right, in top-to-bottom row order.
 
-[Eight-bit monochrome](https://ssullivan.github.io/colony/?gray=8#vision-lab) uses `stereo-g8-256-v1`. It stores one byte per pixel, left eye first in row order, for 131,072 bytes per file. It uses separate saves. Add `gray=8` to a pond or ocean query or set `COLONY_GRAY=8` for Node. The alternate lab view of rounding error is for display only.
+[Four-bit monochrome](https://ssullivan.github.io/colony/?gray=4#vision-lab) uses `stereo-g4-256-v1` with separate saves. Each file contains 65,536 bytes. In each byte the high four bits hold the first pixel and the low four bits its neighbor to the right. Add `gray=4` to a pond or ocean query or set `COLONY_GRAY=4` for Node. Explicit `gray=8` opens the same save as the default. The lab’s rounding error view is for display only.
 
 ```python
 import numpy as np
@@ -20,7 +20,7 @@ def read_eyes(path):
     return q.reshape(2, 256, 256)  # unsigned levels 0 through 15
 ```
 
-Stack examples as `[batch, 2, 256, 256]`. For unit intensity, convert to float before dividing by 15 or 255 according to the format. Keep a fixed scale across eyes and across time. Record the format and encoder version in training checkpoints. Each browser fish starts with inherited weights and learns privately. No pretrained weights are bundled. The live pond and ocean use new save keys. There is no one-bit migration. The [color lab](COLOR-VISION.md) has its own format.
+Stack examples as `[batch, 2, 256, 256]`. For unit intensity, convert to float before dividing by 15 or 255 according to the format. Keep a fixed scale across eyes and across time. Record the format and encoder version in training checkpoints. Each browser fish starts with inherited weights and learns privately. No pretrained weights are bundled. The live pond and ocean resume the eight-bit lab saves by default. There is no one-bit migration. The [color lab](COLOR-VISION.md) has its own format.
 
 ## What reaches the brain
 

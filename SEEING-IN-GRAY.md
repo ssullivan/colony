@@ -64,4 +64,4 @@ do
 done
 ```
 
-The live pond starts fresh under `stereo-g4-256-v1`. The previous one-bit saves are left on the device and never loaded by this release. Color receptor experiments retain their separate saves.
+This study used `stereo-g4-256-v1`. The live pond now defaults to [eight-bit monochrome](VISION-TRAINING.md). [Four-bit mode](https://ssullivan.github.io/colony/?gray=4#eyes) still opens the earlier four-bit saves. Color receptor experiments retain their separate saves.

@@ -4,10 +4,12 @@ delete process.env.COLONY_CONES
 const assert=require('node:assert/strict')
 const E=require('./retina'),F=require('./frontier'),P=require('./pond')
 const p=F.start('gray-orientation').basins[0]
-const make=()=>new Uint8Array(32768)
+const fine=process.env.COLONY_GRAY!=='4'
+const make=()=>new Uint8Array(fine?65536:32768)
 function set(bytes,x,y,v){
  const i=y*256+x
- bytes[i>>1]|=v<<((1-i%2)*4)
+ if(fine)bytes[i]=v
+ else bytes[i>>1]|=v<<((1-i%2)*4)
 }
 // Vertical and horizontal bars are identical under the old patch statistic.
 const vertical=make(),horizontal=make()
@@ -20,9 +22,10 @@ assert.equal(E.graySums(vertical)[527],264)
 const left={left:vertical,right:make(),focus:[32,32]}
 const right={...left,left:horizontal}
 const ramp=make()
-for(let i=0;i<16;i++)set(ramp,i,0,i)
+for(let i=0;i<(fine?256:16);i++)set(ramp,i,0,i)
 set(ramp,255,255,15)
-assert.deepEqual([...ramp.slice(0,8)],[1,35,69,103,137,171,205,239])
+if(fine)assert.deepEqual([...ramp.slice(0,256)],Array.from({length:256},(_,i)=>i))
+else assert.deepEqual([...ramp.slice(0,8)],[1,35,69,103,137,171,205,239])
 assert.equal(E.graySums(ramp)[1023],15)
 assert.throws(()=>E.graySums(new Uint8Array(8192)))
 const original=E.scan

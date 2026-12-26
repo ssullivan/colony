@@ -7,7 +7,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),Module=require(
 const [seed,prefix]=process.argv.slice(2)
 assert(seed&&prefix)
 const base=prefix+'/'+seed
-// Instrument only this Node process, immediately before 4-bit quantization.
+// Instrument only this Node process, immediately before grayscale quantization.
 const file=require.resolve('../../retina'),mod=new Module(file,module)
 mod.filename=file;mod.paths=module.paths;require.cache[file]=mod
 const src=fs.readFileSync(file,'utf8'),mark='const q=Math.min(maximum,Math.max(0,Math.floor(maximum*v+.5)))'

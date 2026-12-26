@@ -1,6 +1,6 @@
 # How much does a fish see?
 
-[Open the four-bit lab](https://ssullivan.github.io/colony/#vision-lab) · [Open the eight-bit lab](https://ssullivan.github.io/colony/?gray=8#vision-lab) · [Study plan](../../VISION-COMPRESSION-PLAN.md)
+[Open the four-bit lab](https://ssullivan.github.io/colony/?gray=4#vision-lab) · [Open the eight-bit lab](https://ssullivan.github.io/colony/#vision-lab) · [Study plan](../../VISION-COMPRESSION-PLAN.md)
 
 Pick a left or right output to see how the patches add up. Teal adds to the sum and amber subtracts. Choose a patch to read its contribution. Mute a neuron, a pair, an eye or all outputs and compare the same fish’s commands. The lab pauses the sea and computes a new preview in a clone. Returning to the eyes brings back the last committed exposure. Resume when ready.
 
@@ -48,13 +48,13 @@ Each condition ran the same 24 practice seeds for 320 ticks apiece. We isolated 
 
 | Visual pathway | Swallows | Harmful | Digested | Alive / 192 |
 |---|---:|---:|---:|---:|
-| Current four-bit | 17 | 4 | 15 | 191 |
+| Four-bit baseline | 17 | 4 | 15 | 191 |
 | Sparse only | 22 | 7 | 18 | 191 |
 | Parallel | 21 | 7 | 19 | 191 |
 | Rotate the prediction targets | 24 | 7 | 20 | 191 |
 | Shuffle target pairs | 22 | 6 | 20 | 191 |
 | Freeze visual updates | 24 | 8 | 19 | 192 |
-| Current eight-bit | 18 | 4 | 16 | 192 |
+| Eight-bit default | 18 | 4 | 16 | 192 |
 
 Parallel minus current was +0.17 swallows per basin (−0.15 to +0.49). All conditions encountered very little food. Survival was near ceiling. There are too few matched digestive reactions to rank learning by meal count. No survival advantage is established.
 
@@ -70,7 +70,7 @@ The current predictor directly targets two visual pairs. Mean absolute incoming 
 
 ## Cost and reproduction
 
-[Full-ocean Node timing](timing.json) rotated order on three more seeds with 40 founders, 16 warm-up ticks and 32 measured ticks per run. The mean tick took 97.9 ms with four bits, 98.0 ms with eight and 117.5 ms with the parallel sparse path. Encoding a pair, excluding optical rendering, took 0.082, 0.086 and 0.551 ms respectively. The sparse readout alone costs 768 KiB in Float64 per fish, plus wiring and scratch space. Eight-bit pictures double raw stereo storage to 128 KiB. The parallel implementation exceeds the provisional throughput budget. The default remains four-bit with direct projection.
+[Full-ocean Node timing](timing.json) rotated order on three more seeds with 40 founders, 16 warm-up ticks and 32 measured ticks per run. The mean tick took 97.9 ms with four bits, 98.0 ms with eight and 117.5 ms with the parallel sparse path. Encoding a pair, excluding optical rendering, took 0.082, 0.086 and 0.551 ms respectively. The sparse readout alone costs 768 KiB in Float64 per fish, plus wiring and scratch space. Eight-bit pictures double raw stereo storage to 128 KiB. The parallel implementation exceeds the provisional throughput budget. The default is now eight-bit with direct projection. The study runner explicitly selects four bits for its baseline.
 
 The [eight-bit Radeon 680M run](radeon.json) used a headless Chromium window at 1416 × 808, 40 founders, a six-second warm-up and a 15-second window per mode. It averaged 59.7 orbit draws/s, 16.8 ms p95 frame interval and 8.9 simulation ticks/s during orbit. Both displayed eyes matched their raw bytes. This run does not measure phone performance or a second GPU.
 
@@ -79,9 +79,9 @@ Run from the Colony root using Node 22, Python 3.12, NumPy and CPU PyTorch. The 
 ```sh
 python3 experiments/eye/summarize.py
 node experiments/eye/check.cjs
-COLONY_GRAY=8 node experiments/eye/check.cjs
+COLONY_GRAY=4 node experiments/eye/check.cjs
 node experiments/eye/speed.cjs
 bash experiments/eye/run.sh
 ```
 
-For browser checks, serve the repository on port 8743. Run `node vision-lab-browser.cjs` and `node vision-lab-browser.cjs 'http://127.0.0.1:8743/?gray=8'` with Playwright and Chromium installed. The [format guide](../../VISION-TRAINING.md) documents both exports.
+For browser checks, serve the repository on port 8743. Run `node vision-lab-browser.cjs` and `node vision-lab-browser.cjs 'http://127.0.0.1:8743/?gray=4'` with Playwright and Chromium installed. The [format guide](../../VISION-TRAINING.md) documents both exports.

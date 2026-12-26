@@ -2,7 +2,7 @@
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-[Open the Vision Lab](https://ssullivan.github.io/colony/#vision-lab) or [try eight-bit monochrome](https://ssullivan.github.io/colony/?gray=8#vision-lab). Select a visual neuron, see which patches contributed and compare the commands of a copy with that signal muted. [Read the results from 24 paired practice seas](experiments/eye/README.md). The visual mushroom body and alternative encoders run offline. The main pond keeps its unified brain and its four-bit saves.
+[Open the Vision Lab](https://ssullivan.github.io/colony/#vision-lab) with eight-bit monochrome cameras. Each pixel records one of 256 shades. Select a visual neuron, see which patches contributed and compare the commands of a copy with that signal muted. [Read the results from 24 paired practice seas](experiments/eye/README.md). The visual mushroom body and alternative encoders run offline. The pond and ocean resume existing eight-bit saves. Open [four-bit mode](https://ssullivan.github.io/colony/?gray=4) to continue a four-bit save.
 
 [See through a fish’s eyes](https://ssullivan.github.io/colony/#eyes). Pause on a stroke and switch between the raw images, patch brightness and four detail filters. Two patterns with the same brightness can now produce different movements. [See the experiment and its limits](SEEING-IN-GRAY.md).
 
@@ -12,7 +12,7 @@ Optional vision labs use separate saves. Try [evolving color receptors](https://
 
 Explore the [brain atlas](https://ssullivan.github.io/colony/brain.html) or start with the [interactive fish](https://ssullivan.github.io/colony/brain.html#anatomy). Open `brain.html` for the offline guide.
 
-[Open the live cameras](https://ssullivan.github.io/colony/#eyes) or choose **Brains → See through a fish’s eyes** to watch both live 256 × 256 four-bit cameras. Pause, step through fish or save the raw [stereo pair](VISION-TRAINING.md). Focus readouts show the exposure distance and the target for each lens. Camera seas use separate saves.
+[Open the live cameras](https://ssullivan.github.io/colony/#eyes) or choose **Brains → See through a fish’s eyes** to watch both live 256 × 256 eight-bit cameras. Pause, step through fish or save the raw [stereo pair](VISION-TRAINING.md). Focus readouts show the exposure distance and the target for each lens. Camera seas use separate saves.
 
 [Trace a neural connection](https://ssullivan.github.io/colony/brain.html#connections/Cameras) in a recorded fish. Select an input, mute it and see the difference in one neuron. Compare all four Transformer passes or trace the [focus controls](https://ssullivan.github.io/colony/brain.html#focus).
 

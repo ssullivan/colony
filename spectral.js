@@ -52,7 +52,7 @@ const Spectral=(()=>{
   return {sensitivity,transmission}
  }
  const precision=typeof module==='undefined'?new URLSearchParams(location.search).get('gray'):process.env.COLONY_GRAY
- const grayBits=!enabled&&precision==='8'?8:4
+ const grayBits=enabled||precision==='4'?4:8
  return {enabled,grayBits,inherit,fee,weights,filter}
 })()
 if(typeof module!=='undefined')module.exports=Spectral

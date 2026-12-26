@@ -18,14 +18,14 @@ const BrainAtlas=(()=>{
  add('vision','Vision','2 × 65,536 pixels',
   'Two independently focused cameras feed one visual encoder. Select a fish in Brains to follow its grayscale images live.',
   ['retina','depth','pixels','focus'],['vision'],'retina.js camera-view.js VISION-TRAINING.md',[
-   ['From light to a decision','The cameras expose once per stroke. Each pixel records one of 16 brightness levels. The same pair of pictures drives all passes of the Transformer.'],
+   ['From light to a decision','The cameras expose once per stroke. Each pixel records one of 256 brightness levels by default. The same pair of pictures drives all passes of the Transformer.'],
    ['Where to watch','Choose Brains → See through a fish’s eyes. Pause to compare lenses. Switch between brightness and four detail filters. Use Save eyes to download the exact stereo pair.']
   ])
- add('retina','Light and optics','256 × 256 · 4 bits per pixel',
+ add('retina','Light and optics','256 × 256 · 8 bits per pixel',
   'Each eye looks outward by 30°. Its square field of view spans 120° horizontally and vertically.',
   null,null,'retina.js',[
    ['The scene','A depth buffer keeps the nearest surface at each pixel. Models of fish, particles, shells, kelp and terrain give different outlines. The sensor renderer uses simpler geometry than the aquarium display.'],
-   ['The exposure','Water and light limit visibility. Blur depends on lens setting and surface distance. Both eyes round light intensity to the same 16 shades. A black frame is possible in clear open water too.']
+   ['The exposure','Water and light limit visibility. Blur depends on lens setting and surface distance. Both eyes round light intensity to the same 256 shades by default. A black frame is possible in clear open water too.']
   ])
  add('depth','Binocular depth','60° of horizontal overlap',
   'The same shape can land at a different position in each eye. A nearer shape usually shifts farther.',

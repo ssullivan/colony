@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs')
 process.env.COLONY_WIDTH='1440'
 delete process.env.COLONY_CONES
 const F=require('../../frontier'),P=require('../../pond'),E=require('../../retina')
-const Trace=require('../../eye-trace'),S=require('./sparse.cjs'),fine=process.env.COLONY_GRAY==='8'
+const Trace=require('../../eye-trace'),S=require('./sparse.cjs'),fine=process.env.COLONY_GRAY!=='4'
 const p=F.start('eye-control').basins[0],c=p.cells[0],u=c.plasticMind.unified
 const id=c.id,ref=structuredClone(p)
 const light=new Uint8Array(fine?65536:32768).fill(255),max=fine?255:15

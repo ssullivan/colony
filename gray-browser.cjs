@@ -45,7 +45,7 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   }
   const [file]=await Promise.all([page.waitForEvent('download'),page.click('#saveEyes')])
   const raw=require('node:fs').readFileSync(await file.path())
-  const fine=new URL(root).searchParams.get('gray')==='8'
+  const fine=new URL(root).searchParams.get('gray')!=='4'
   assert.equal(raw.length,fine?131072:65536)
   assert(file.suggestedFilename().startsWith(fine?'stereo-g8-256-v1-':'stereo-g4-256-v1-'))
   assert.equal(raw.toString('base64'),await page.evaluate(()=>{
