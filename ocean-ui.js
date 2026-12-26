@@ -19,7 +19,8 @@ const OceanView=(()=>{
    OceanThinking==='noReview'?'What if I<br><em>skip feedback?</em>':p.life100?.depth===4?'One look<br><em>or four?</em>':'Can hunters<br><em>adapt?</em>'
   if(DietView.labels[OceanThinking]){
    q.querySelector('small').textContent=DietView.labels[OceanThinking]
-   q.querySelector('h1').innerHTML=OceanThinking==='bus'?'What will I<br><em>feel next?</em>':
+   q.querySelector('h1').innerHTML=OceanThinking.startsWith('world')?'What happens<br><em>after I move?</em>':
+    OceanThinking==='plastic'?'Can I learn<br><em>how to think?</em>':OceanThinking==='bus'?'What will I<br><em>feel next?</em>':
     OceanThinking.startsWith('workspace')?'What should<br><em>I remember?</em>':'Should I<br><em>think again?</em>'
   }
   else q.querySelector('small').textContent='Colony · Ocean'

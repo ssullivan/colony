@@ -52,6 +52,13 @@
 #phenotype100 .weights100{display:flex;gap:3px;margin:4px 0 10px}
 .weights100 i{height:6px;flex:1;background:#4078791a;border-radius:4px;overflow:hidden}
 .weights100 em{display:block;height:100%}
+#world113{background:#e5f1ec;border:1px solid #24746133;border-radius:12px;margin:10px 0;padding:12px;font:13px/1.45 Arial;font-variant-numeric:tabular-nums}
+#world113 table{border-collapse:collapse;width:100%;font-size:12px}
+#world113 th,#world113 td{padding:4px 2px;text-align:right;border-bottom:1px solid #24746124}
+#world113 tr>:first-child{text-align:left}
+#world113 .weights113{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+#world113 .weights113 span{background:#d2e8df;border-radius:6px;padding:4px}
+#world113 b{display:block}
 #workspace111{background:#e5f1ec;border:1px solid #24746133;border-radius:12px;margin:10px 0;padding:12px;font:13px/1.45 Arial;font-variant-numeric:tabular-nums}
 #workspace111 .passes111,#workspace111 .slots111{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}
 #workspace111 .slots111{grid-template-columns:repeat(auto-fit,minmax(34px,1fr))}

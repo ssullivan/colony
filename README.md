@@ -1,10 +1,45 @@
-# Colony · The Reflective Mind
+# Colony · The World Model
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 40 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## Learning from experience · v112–113
+
+[Try the world model](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=world) · [Try the plastic Transformer](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=plastic) · [Hold the adapters fixed](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=worldFixed)
+
+Open **Diet → Follow a swimmer** to inspect forecasts, movement, reflection depth and changes to the six Transformer projections. The heatmap shows the latest errors by sensory group. Each column refers to its own most recently completed forecast. Use **Chart** to switch models on the same seed. The new lineages have separate saves. The ordinary aquarium keeps its previous controller.
+
+### v112 · Plastic Transformer
+
+Each fish receives 32 readings covering relative vision, peers, touch, light, odors, chemical and wave signals, and its body. An inherited recurrent network combines those readings with its previous internal state and reflection. It controls turn, thrust, dive, pitch, bank, scent, sound and light. The new path bypasses the hunting, pursuit, navigation and avoidance planners. It receives no steering targets, handcrafted forecasts, recommended actions or fitness labels. The environment still defines visibility, available prey, physical contact, sleep, metabolism and reproduction.
+
+Every four strokes the fish encodes eight recurrent sensory tokens and a query containing its internal state and five motor commands. A 32-wide Transformer with four heads and a 64-wide feed-forward layer runs one to four times. Its result feeds the next motor decision. A stopping neuron learns from the change in forecast error and the cost of another pass. The model predicts its own experience eight strokes ahead.
+
+The inherited Transformer matrices acquire private rank-two updates during life. Learning reaches query, key, value, attention output and both feed-forward projections through every repeated pass. The 896 adapter parameters start with zero effective change. Each fish also learns its sensory embeddings, retention gates, action projection and forecast readouts. The base matrices, motor weights and learning rates evolve through inheritance and mutation. Offspring start with fresh adapters and memories. Motor weights change across generations. Within a lifetime the learned context changes what the motor network does.
+
+### v113 · World model
+
+Four prediction heads forecast 32 future sensory readings and eight components of the fish's own recurrent state at **1, 4, 16 and 64 strokes**. The fish stores its predictions before seeing the outcomes. Each head learns when its observation arrives. A rotating choice of horizon supplies one shared training replay per launch to bound computation. Replay uses the saved inputs, prior slots and actual pass count with current weights. Gradients stop at the previous observation. Sleep or a gap in the sensory stream cancels pending examples.
+
+The new networks contain 15,328 parameters in v112 and 19,288 in v113, including the inherited weights. The model learns from issued actions and their consequences. It does not simulate alternative actions or receive a reward for specific behavior.
+
+### Did the adapters help?
+
+In 24 seeded basins, 192 founding swimmers ran for up to 512 strokes each. A second predictor observed each swimmer's exact sensory stream, commands and recurrent targets. Its adapters stayed fixed while its other layers kept learning. The observers could neither move the swimmers nor spend their energy. The table pools 72,954 matched forecasts. Lower mean squared error is better.
+
+| Strokes ahead | Forecasts | Plastic | Fixed adapters | Repeat current state | Basins where plastic beat fixed |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 20,241 | 0.017726 | 0.017772 | 0.022409 | 24/24 |
+| 4 | 19,951 | 0.017994 | 0.018048 | 0.033459 | 23/24 |
+| 16 | 18,732 | 0.032973 | 0.033005 | 0.037807 | 20/24 |
+| 64 | 14,030 | 0.061962 | 0.062022 | 0.052002 | 23/24 |
+
+The adapter advantage was small, about 0.1–0.3%. At 64 strokes the model lost to repeating the current observation overall. For outcomes after stroke 128 it beat repetition in 21 of 24 basins, with pooled error of 0.043641 versus 0.048909. Later samples come from surviving fish in changing conditions. The comparison does not establish a survival advantage. The prediction targets differ from v111, so the error scores are not directly comparable.
+
+[Per-basin results](plastic-mind-results.json) include cumulative squared errors averaged across the 40 outputs, with counts for the first 128 strokes and the entire run. Run `node plastic-mind-check.cjs` for numerical gradient checks, learning, controls, replay, inheritance and motor isolation. Run `node plastic-mind-study.cjs 24 512` for paired basin trials. With Playwright installed and Colony served locally, run `node plastic-mind-browser.cjs http://127.0.0.1:8743/` for the worker, mobile panel and save reload tests.
 
 ## Integrated minds · v109–111
 

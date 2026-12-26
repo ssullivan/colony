@@ -41,7 +41,7 @@ const LoopBrain=(()=>{
  }
  // Pre-norm with RMSNorm, two scaled dot-product heads, residual output
  // projection and a second residual MLP. The same six matrices at every pass.
- function block(x,g,d=8,heads=2,ff=d,scratch={}){
+ function block(x,g,d=8,heads=2,ff=d,scratch={},tape=null){
   const n=x.length/d,width=d/heads
   const buffer=(name,size)=>scratch[name]?.length===size?scratch[name]:(scratch[name]=new Float64Array(size))
   const u=buffer('u',x.length)
@@ -61,6 +61,10 @@ const LoopBrain=(()=>{
    }
   }
   norm()
+  if(tape){
+   tape.first=u.slice()
+   tape.weights=new Float64Array(n*heads*n)
+  }
   const q=buffer('q',x.length),key=buffer('key',x.length),v=buffer('v',x.length)
   project(u,0,q);project(u,d*d,key);project(u,2*d*d,v)
   const scores=buffer('scores',n)
@@ -73,16 +77,19 @@ const LoopBrain=(()=>{
     max=Math.max(max,scores[j])
    }
    for(let j=0;j<n;j++)sum+=scores[j]=Math.exp(scores[j]-max)
+   if(tape)for(let j=0;j<n;j++)tape.weights[(i+h)/width*n+j]=scores[j]/sum
    for(let k=h;k<h+width;k++){
     let s=0
     for(let j=0;j<n;j++)s+=scores[j]*v[j*d+k]
     u[i+k]=s/sum
    }
   }
+  if(tape)tape.attended=u.slice()
   project(u,3*d*d,x,true)
   const hidden=ff===d?q:buffer('hidden',n*ff)
   norm();project(u,4*d*d,hidden,false,d,ff)
   for(let i=0;i<hidden.length;i++)hidden[i]=Math.tanh(hidden[i])
+  if(tape)Object.assign(tape,{q,key,v,hidden,second:u,middle:x.slice()})
   project(hidden,4*d*d+d*ff,x,true,ff,d)
  }
  // Deterministic exploration. Inspecting a fish consumes no simulation

@@ -107,6 +107,7 @@ const Language=(()=>{
   const x=a.hidden.map((h,i)=>a.deep?.features ? .5*(h+a.deep.features[i]):h)
   x.push(a.inputs[5],a.inputs[3]+a.inputs[4],a.inputs[1],1)
   function out(i){
+   if(a.neural113)return a.neural113.voice[i]
    let y=0
    for(let j=0;j<9;j++)y+=v.send[i*9+j]*x[j]
    return Math.tanh(y)

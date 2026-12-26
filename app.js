@@ -617,7 +617,8 @@ function options38(){
  $('webNote54').hidden=diet==='draw'
  $('starterOption93').hidden=!starterAvailable()
  $('dietInfo93').textContent=diet==='learn'&&$('prey100').value!=='legacy'?
-  (Object.hasOwn(SharedMind.modes,$('prey100').value)?'Fish learn to predict their own senses eight strokes ahead. ':
+  (Object.hasOwn(PlasticMind.modes,$('prey100').value)?'A neural controller moves and signals. Each fish learns to predict its own experience. ':
+   Object.hasOwn(SharedMind.modes,$('prey100').value)?'Fish learn to predict their own senses eight strokes ahead. ':
    ['planning','oneStroke','deliberate','noReview'].includes($('prey100').value)?'Fish compare strokes and learn from prediction errors. ':
    ['adaptive','trained','shuffled'].includes($('prey100').value)?'Each fish learns when to take another look. ':'')+'Hunters can pursue fish and copepods at any age. '+($('prey100').value!=='choice'?'Mysid shrimp feed on debris. ':'')+'Adult markings develop as the fish mature.':
   diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':

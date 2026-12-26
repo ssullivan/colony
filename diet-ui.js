@@ -5,12 +5,40 @@ const DietView=(()=>{
  const labels={bus:'109 · Neural bus',workspace2:'110 · 2 slots',workspace4:'110 · 4 slots',
   workspace:'110 · Global workspace',workspace16:'110 · 16 slots',
   reflect:'111 · Reflective mind',reflectOnce:'111 · One pass',reflectSilent:'111 · Silent output',
-  reflectShuffle:'111 · Shuffled output',reflectFrozen:'111 · Frozen learning'}
+  reflectShuffle:'111 · Shuffled output',reflectFrozen:'111 · Frozen learning',
+  plastic:'112 · Plastic Transformer',world:'113 · World model',worldFixed:'113 · Fixed adapters'}
  function options(select){
   const group=document.createElement('optgroup')
   group.label='Integrated minds'
   for(const [mode,label] of Object.entries(labels))group.append(new Option(label,mode))
   select.append(group)
+ }
+ function worldModel(m){
+  let html='<article id="world113"><strong>'+labels[m.mode]+'</strong>'
+  if(!m.last)return html+'<p>Waiting for a first reflection.</p></article>'
+  const scale=x=>x.toFixed(4)
+  const rms=PlasticBlock.layers.map(({right,b})=>{
+   const w=m.adapters.slice(right,right+2*b)
+   return Math.sqrt(w.reduce((s,v)=>s+v*v,0)/w.length)
+  })
+  html+='<p>'+m.updates+' reflections · '+m.samples+' outcomes · '+scale(m.energy)+' energy spent</p>'+
+   '<p>Last stroke · '+m.last.depth+' passes<br>Turn '+m.last.motor[0].toFixed(2)+' · Thrust '+m.last.motor[1].toFixed(2)+' · Dive '+m.last.motor[2].toFixed(2)+'</p>'+
+   '<table><thead><tr><th>Ahead</th><th>Seen</th><th>Model</th><th>Repeat</th></tr></thead><tbody>'+
+   m.heads.map(h=>'<tr><th>'+h.delay+' ×</th><td>'+h.n+'</td><td>'+ (h.n?scale(h.error/h.n):'—')+'</td><td>'+
+    (h.n?scale(h.hold/h.n):'—')+'</td></tr>').join('')+'</tbody></table>'+
+   '<p>Mean squared error by strokes ahead. Repeat holds the last observation. Lower is better.</p>'
+  html+='<p>Latest absolute errors · darker means larger</p>'
+  const rows=[['Vision',0,6],['Touch & light',6,10],['Odor',10,14],['Signals',14,26],['Body',26,32],['Memory',32,40]]
+  html+='<table class="heat113"><thead><tr><th>Source</th>'+m.heads.map(h=>'<th>'+h.delay+' ×</th>').join('')+
+   '</tr></thead><tbody>'+rows.map(([label,start,end])=>'<tr><th>'+label+'</th>'+m.heads.map(({last})=>{
+    if(!last)return '<td>—</td>'
+    let error=0
+    for(let i=start;i<end;i++)error+=Math.abs(last.actual[i]-last.forecast[i])/(end-start)
+    return '<td style="background:rgba(20,126,113,'+Math.min(.5,error)+')">'+error.toFixed(2)+'</td>'
+   }).join('')+'</tr>').join('')+'</tbody></table>'
+  return html+'<p>'+m.lessons+' training replays · '+(m.mode==='worldFixed'?'Adapters held fixed':'Adapter output weights (RMS)')+'</p>'+
+   '<div class="weights113">'+['Query','Key','Value','Output','FF in','FF out'].map((name,i)=>
+    '<span>'+name+'<b>'+rms[i].toExponential(1)+'</b></span>').join('')+'</div></article>'
  }
  function workspace(m){
   const r=m.last
@@ -156,7 +184,8 @@ const DietView=(()=>{
   if(!m)return
   let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
   if(c.workspace)text+=workspace(c.workspace)
-  if(c.patient&&p.predation)text+=hunting(c)
+  if(c.plasticMind)text+=worldModel(c.plasticMind)
+  else if(c.patient&&p.predation)text+=hunting(c)
   if(b){
    if(c.deliberation?.planning)text+=routes(c.deliberation.planning)
    if(c.deliberation)text+=deliberating(c.deliberation,b.gate)
@@ -167,7 +196,7 @@ const DietView=(()=>{
    text+='<div class="weights100" role="img" aria-label="'+label+'" title="'+label+'">'+b.w.map(x=>
     '<i><em style="width:'+percent(Math.abs(x))+';background:'+(x<0?'#c46845':'#138573')+'"></em></i>').join('')+'</div>'
   }
-  if(d){
+  if(d&&!c.plasticMind){
    text+='<div><b>Prey</b><b>Meals</b><b>Weight</b>'
    LifeHistory.preyNames.forEach((name,i)=>{
     text+='<span>'+name+'</span><span>'+d.meals[i]+'</span><span>'+(d.w[i]>0?'+':'')+d.w[i].toFixed(2)+'</span>'
@@ -223,8 +252,10 @@ const DietView=(()=>{
     '<div class="catch100">'+['Copepods','Mysids','Silvers'].map((label,i)=>
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
-    summary+'<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
-    description+'</p><p><a href="'+experiment.replace('thinking=deliberate','thinking=reflect')+'">Try the reflective mind ↗</a></p>'+
+    (Object.hasOwn(PlasticMind.modes,p.life100.mode)?'<p>Each swimmer controls its fins and signals through its own neural network.</p>':summary)+
+    '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
+    description+'</p><p><a href="'+experiment.replace('thinking=deliberate','thinking=world')+'">Try the world model ↗</a></p>'+
+    '<p><a href="'+experiment.replace('thinking=deliberate','thinking=reflect')+'">Try the reflective mind ↗</a></p>'+
     '<p><a href="planning.html">Watch the detour trials ↗</a></p>'+
     (planning?'':'<p><a href="'+experiment.replace('thinking=deliberate','thinking=planning')+'">Try the planning mind ↗</a></p>')+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
@@ -238,7 +269,7 @@ const DietView=(()=>{
    const examples=[grazers[0],grazers.find(o=>o.c.morph100.female!==grazers[0].c.morph100.female)||grazers[1]]
    for(const {pool,c} of hunters.concat(examples.filter(Boolean))){
     const button=document.createElement('button')
-    button.textContent=(c.hunter?Arms.names[c.arms.style]:'Grazer')+' #'+c.id+' ↗'
+    button.textContent=(c.hunter?(c.plasticMind?'Hunter':Arms.names[c.arms.style]):'Grazer')+' #'+c.id+' ↗'
     const detail=document.createElement('small')
     detail.textContent=sex(c)+' · '+pool.basin.name
     button.append(detail)

@@ -9,6 +9,7 @@ const LifeHistory=(()=>{
  const W=browser?TankWidth:require('./tank-width')
  const loop=browser?LoopBrain:require('./loop-brain')
  const shared=browser?SharedMind:require('./shared-mind')
+ const adaptive=browser?PlasticMind:require('./plastic-mind')
  const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
  const preyNames=['Copepod','Mysid','Silver','Grazer']
  const kind=o=>o.pod?(o.pod.mysid?1:0):o.silver?2:3
@@ -33,12 +34,14 @@ const LifeHistory=(()=>{
    mind.hatch(c,mode)
   }else if(p.life100.depth)loop.hatch(c,parent,rand,mode)
   if(Object.hasOwn(shared.modes,mode))shared.hatch(p,c,parent)
+  if(Object.hasOwn(adaptive.modes,mode))adaptive.hatch(p,c,parent)
  }
  function predator(c){
   c.diet100={w:[0,0,0,0],meals:[0,0,0,0],seen:0,updates:0}
  }
  const depths={planning:loop.limit,oneStroke:loop.limit,deliberate:loop.limit,noReview:loop.limit,choice:0,mysids:0,swarm:0,once:1,loop:2,trained:loop.limit,shuffled:loop.limit,adaptive:loop.limit,fixedGate:loop.limit,blindGate:loop.limit}
  for(const mode of Object.keys(shared.modes))depths[mode]=2
+ for(const mode of Object.keys(adaptive.modes))depths[mode]=0
  function enable(p,mode){
   if(p.life100||!p.web?.shoal||!p.hunt90||!p.digestion||!p.integrated)return
   if(!Object.hasOwn(depths,mode))return

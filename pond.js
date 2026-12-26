@@ -7,6 +7,7 @@ const eventCircuit=typeof module==='undefined'?EventBrain:require('./event-brain
 const responses=typeof module==='undefined'?Communication:require('./communication')
 const deliberation=typeof module==='undefined'?(typeof Deliberation==='undefined'?null:Deliberation):require('./deliberation')
 const lifeHistory=typeof module==='undefined'?(typeof LifeHistory==='undefined'?null:LifeHistory):require('./life-history')
+const learningMind=typeof module==='undefined'?(typeof PlasticMind==='undefined'?null:PlasticMind):require('./plastic-mind')
 const patientHunter=typeof module==='undefined'?Patient:require('./patient')
 const rivalBrain=typeof module==='undefined'?Rivals:require('./rivals')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
@@ -345,7 +346,7 @@ function observe(c,objects,range,signals,left,right,contacts,terrain,filter,targ
    t.side=(t.y*cos-t.x*sin)/Math.max(t.dist,.001)
    t.front=(t.x*cos+t.y*sin)/Math.max(t.dist,.001)
   }
-  if(mixed)lifeHistory.rank(forest,c,targets)
+  if(mixed&&!c.plasticMind)lifeHistory.rank(forest,c,targets)
   if(attention&&left===0&&c.loop100){
    if(!c.deliberation){
     const first=targets[0]
@@ -417,17 +418,17 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
   }
  }else if(!full){
   meal=observe(c,p.food,range,inputs,0,2,contacts,p.field,fry?plankton:null,targets,p.attention,memory,
-   p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges,p.life100?.depth,thought)
-  if(p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
+   !c.plasticMind&&p.reinforce&&p.weather?.diet?p:null,null,null,fan,p.ledges,p.life100?.depth,thought)
+  if(!c.plasticMind&&p.regions&&!p.navigation&&!inputs[0]&&!inputs[2]){
    const place=regions.destination(p,c)
    if(place)changing.cue(p,c,320,inputs,targets,contacts,place)
   }
-  if(p.weather?.flash&&!inputs[0]&&!inputs[2])changing.cue(p,c,range,inputs,targets,contacts)
+  if(!c.plasticMind&&p.weather?.flash&&!inputs[0]&&!inputs[2])changing.cue(p,c,range,inputs,targets,contacts)
  }
  // Preserve the prey-only observation before navigation adds remembered targets.
  const prey90=p.hunt90&&hunting&&!fry&&targets[0]
  const second90=prey90&&targets[1]
- if(view&&!targets.length){
+ if(!c.plasticMind&&view&&!targets.length){
   route=places.recall(p,c,view,hunger)
   if(route)places.guide(c,route,inputs,targets,contacts)
  }
@@ -497,6 +498,16 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  if(shear)action.shear=shear
  if(p.outcomes)action.poor=c.body.breath>.5
  if(p.integrated)integrated.plan(p,c,action,danger?.[0])
+ if(c.plasticMind){
+  // Take the nearest visible contact before steering, without a food
+  // value, species label, recommended action or remembered destination.
+  const t=targets[0]
+  action.retina113=t?[t.strength,t.side,t.front,t.z/Math.max(1,t.dist)]:[0,0,0,0]
+  learningMind.act(p,c,action,reception)
+  if(p.language)language.encode(p,c,action,reception)
+  if(action.integration.next.asleep)integrated.rest(action)
+  return action
+ }
  if(action.contact&&!action.integration.sky.hazard&&!action.integration.next.asleep)
   socialBrain.steer(action,action.contact)
  if(targets){
@@ -669,8 +680,9 @@ function step(p,observeStroke,observer){
   if(p.shadows)silhouettes.commit(p,c,action)
   if(p.lateral)lateralLine.commit(p,c,action)
   if(p.curiosity)curiosityModel.commit(p,c,action)
-  if(p.personal)personalModel.commit(p,c,action)
+  if(p.personal&&!c.plasticMind)personalModel.commit(p,c,action)
   const energy=c.e
+  if(c.plasticMind)learningMind.commit(p,c,action)
   if(c.workspace)(typeof module==='undefined'?SharedMind:require('./shared-mind')).commit(p,c,action)
   const asleep=p.integrated&&integrated.commit(p,c,action)
   if(p.fly)fanout.commit(p,c,action)
