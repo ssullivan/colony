@@ -3,6 +3,7 @@
 // The only lasting learned information in a hunter is its private readout
 // weights. A sighting and one active eligibility trace expire at resolution.
 const Hunt=(()=>{
+ const forecast=typeof module==='undefined'?Intercept:require('./intercept')
  const search=typeof module==='undefined'?Patient:require('./patient')
  const names=['Wait','Pursue','Lead']
  const burst=4,patience=12
@@ -38,6 +39,7 @@ const Hunt=(()=>{
  function interrupt(p,c,reason){
   const m=c.hunt90
   if(!m)return
+  forecast.clear(c)
   if(c.patient)search.stop(c)
   if(m.pending){
    p.hunt90.counts[m.pending.kind===0?'abort':reason]++
@@ -95,6 +97,7 @@ const Hunt=(()=>{
   const value=values(m,x)
   const h=a.hunt90={target,speed,cover,x,value}
   if(a.victim||p.life100&&a.meal>=0)return false
+  const projected=forecast.plan(p,c,a,h)
   // A committed lunge gets four strokes, then one new look at the
   // target. Reassess on the following stroke after the weights settle.
   if(old?.kind>0&&(!speed||old.steps>=burst))return false
@@ -117,12 +120,19 @@ const Hunt=(()=>{
    a.behavior='Watching cover';a.rest=true;a.thrust*=.09;a.dive*=.15
    return true
   }
-  if(!old&&d>42)return false
+  if(!old&&d>42){
+   if(!projected||c.arms.style!==0)return false
+   const [f,s,z]=projected.aim,u=Math.cos(c.a),v=Math.sin(c.a)
+   steer(c,a,u*f-v*s,v*f+u*s,z,.85,.96)
+   projected.used=true;a.cost+=.014
+   a.behavior=projected.h?'Cutting across':'Tracking directly'
+   return true
+  }
   let kind=old?.kind
   if(kind==null){
    const sample=coin(c,p.t)
    const wait=value[0]-(cover ? .15:.32)
-   const lead=speed?value[2]-.03:-Infinity
+   const lead=speed?value[2]-.03+(projected?clamp((projected.direct-projected.miss)/5, .55):0):-Infinity
    kind=sample<.08?(speed&&sample<.04?2:1):wait>Math.max(value[1],lead)?0:lead>value[1]?2:1
   }
   h.kind=kind
@@ -131,14 +141,15 @@ const Hunt=(()=>{
    return true
   }
   const v=speed||[0,0,0],f=aimFeatures(v)
-  const horizon=kind===2?3:0
+  const horizon=kind===2?projected?.h??3:0
+  if(projected&&kind===2)projected.used=true
   const correction=m.w.aim.map(row=>speed?clamp(dot(row,f))*10:0)
-  const [forward,side,down]=target
-  const dx=forward+horizon*v[0],dy=side+horizon*v[1]+correction[0]
+  const [forward,side,down]=target,velocity=projected?.next??v
+  const dx=forward+horizon*velocity[0],dy=side+horizon*velocity[1]+correction[0]
   const u=Math.cos(c.a),s=Math.sin(c.a)
   h.aim=f;h.correction=correction
   a.behavior=kind===2?'Leading prey':'Direct burst'
-  steer(c,a,u*dx-s*dy,s*dx+u*dy,down+horizon*v[2]+correction[1],.72+.23*c.arms.power,1)
+  steer(c,a,u*dx-s*dy,s*dx+u*dy,down+horizon*velocity[2]+correction[1],.72+.23*c.arms.power,1)
   a.stride=1+c.arms.power*(c.arms.style ? .85:.48)
   a.cost+=.032*c.arms.power
   return true
@@ -177,6 +188,7 @@ const Hunt=(()=>{
   m.pending=null
  }
  function finish(p,c,a){
+  forecast.commit(p,c,a)
   const m=c.hunt90
   if(!m)return
   if(!p.memory){if(m.pending||m.eye||m.updates){interrupt(p,c,'interrupted');hatch(c)}return}
@@ -242,7 +254,7 @@ const Hunt=(()=>{
    m.eye={expected,speed:rotate(h.speed||[0,0,0],yaw)}
   }else m.eye=null
  }
- return {displayLog:recent,names,modes,burst,patience,enable,hatch,sight,plan,finish,interrupt,values,aimFeatures,blank,
+ return {forecast,displayLog:recent,names,modes,burst,patience,enable,hatch,sight,plan,finish,interrupt,values,aimFeatures,blank,
   events:p=>recent.get(p)||[]}
 })()
 if(typeof module!=='undefined')module.exports=Hunt
