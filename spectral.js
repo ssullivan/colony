@@ -51,6 +51,8 @@ const Spectral=(()=>{
   for(let i=0;i<=512;i++)transmission[i]=adaptation*Math.exp(-absorption*(depth+i))
   return {sensitivity,transmission}
  }
- return {enabled,inherit,fee,weights,filter}
+ const precision=typeof module==='undefined'?new URLSearchParams(location.search).get('gray'):process.env.COLONY_GRAY
+ const grayBits=!enabled&&precision==='8'?8:4
+ return {enabled,grayBits,inherit,fee,weights,filter}
 })()
 if(typeof module!=='undefined')module.exports=Spectral

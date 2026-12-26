@@ -27,8 +27,9 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
      const bytes=i?f.right:f.left,sums=Retina.graySums(bytes)
      let n=0
      for(let j=0;j<size*size;j++){
-      const val=mode==='pixels'?17*(bytes[j>>1]>>((1-j%2)*4)&15):
-       mode==='mean'?Math.round(sums[j]*17/64):null
+      const fine=Spectral.grayBits===8
+      const val=mode==='pixels'?fine?bytes[j]:17*(bytes[j>>1]>>((1-j%2)*4)&15):
+       mode==='mean'?Math.round(sums[j]*(fine?1:17)/64):null
       if(val!==null){
        for(let k=0;k<3;k++)if(rgb[4*j+k]!==val)return false
       }else{
@@ -44,7 +45,9 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   }
   const [file]=await Promise.all([page.waitForEvent('download'),page.click('#saveEyes')])
   const raw=require('node:fs').readFileSync(await file.path())
-  assert.equal(raw.length,65536)
+  const fine=new URL(root).searchParams.get('gray')==='8'
+  assert.equal(raw.length,fine?131072:65536)
+  assert(file.suggestedFilename().startsWith(fine?'stereo-g8-256-v1-':'stereo-g4-256-v1-'))
   assert.equal(raw.toString('base64'),await page.evaluate(()=>{
    const f=Retina.last(selected.plasticMind)
    return btoa(String.fromCharCode(...f.left)+String.fromCharCode(...f.right))

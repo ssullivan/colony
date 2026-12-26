@@ -133,7 +133,7 @@ function liveController(){
   generation++;subscription++;watch=selected?.id;expand=false
   try{
    if(!worker){
-    worker=new Worker('live-worker.js?v=122&width='+W+(Spectral.enabled?'&cones=1':'')+
+    worker=new Worker('live-worker.js?v=123&width='+W+'&gray='+Spectral.grayBits+(Spectral.enabled?'&cones=1':'')+
      (FoodLooks.enabled?'&shapes=1':'')+(oceanQuery.get('optics')==='js'?'&optics=js':''))
     worker.onerror=failure;worker.onmessageerror=failure;worker.onmessage=receive
    }

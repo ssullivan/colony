@@ -11,25 +11,7 @@ const bits=mode==="mean"?4:Number(mode),ticks=Number(duration)
 assert([1,4,8].includes(bits)&&+stride>0&&+first>0)
 const dir=bits===1?path.resolve(old):__dirname
 const load=name=>require(path.join(dir,name))
-if(bits===8){
- const Module=require('node:module'),file=path.join(dir,'retina.js')
- const mod=new Module(file,module)
- mod.filename=file;mod.paths=module.paths;require.cache[file]=mod
- let source=fs.readFileSync(file,'utf8')
- // Change only the last quantizer, its packing and patch divisor.
- for(const [from,to] of [
-  ['grayBytes=32768','grayBytes=65536'],
-  ['Math.min(15,Math.max(0,Math.floor(15*v+.5)))','Math.min(255,Math.max(0,Math.floor(255*v+.5)))'],
-  ['bits[i>>1]|=q<<((1-(i&1))*4)','bits[i]=q'],
-  ['normalize(patches,15)','normalize(patches,255)'],
-  ['const pair=bytes[start+row*128+col]', 'const p=2*(start+row*128+col),pair=bytes[p]|bytes[p+1]'],
-  ['l=pair>>4,r=pair&15','l=bytes[p],r=bytes[p+1]']
- ]){
-  assert(source.includes(from),from)
-  source=source.replace(from,to)
- }
- mod._compile(source,file)
-}
+process.env.COLONY_GRAY=String(bits)
 const F=load('frontier'),R=load('rivals'),I=load('intercept'),P=load('patient')
 for(let i=+first;i<=24;i+=+stride){
  const seed='gray-practice-'+String(i).padStart(2,'0')

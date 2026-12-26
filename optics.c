@@ -1,9 +1,10 @@
 static inline int min(int a,int b){return a<b?a:b;}
 static inline int max(int a,int b){return a>b?a:b;}
 __attribute__((export_name("expose")))
-void expose(float *depth,float *light,short *low,short *high,double focus,double range,float *radial,unsigned short *patches,float *integral,unsigned char *bits){
+void expose(float *depth,float *light,short *low,short *high,double focus,double range,float *radial,unsigned short *patches,float *integral,unsigned char *bits,int fine){
  int x0=256,x1=-1,y0=256,y1=-1;
- for(int i=0;i<32768;i++)bits[i]=0;
+ int levels=fine?255:15;
+ for(int i=0;i<(fine?65536:32768);i++)bits[i]=0;
  for(int i=0;i<1024;i++)patches[i]=0;
  for(int y=0;y<256;y++)if(high[y]>=0){
   x0=min(x0,low[y]);x1=max(x1,high[y]);y0=min(y0,y);y1=y;
@@ -38,8 +39,9 @@ void expose(float *depth,float *light,short *low,short *high,double focus,double
     v=((double)integral[k+b]-integral[k+a]-integral[h+b]+integral[h+a])/((2*r+1)*(2*r+1));
    }
    // Even pixels occupy the high nibble. Pool the quantized signal only.
-   int q=min(15,max(0,(int)(15*v+.5)));
-   bits[i>>1]|=q<<((1-(i&1))*4);
+   int q=min(levels,max(0,(int)(levels*v+.5)));
+   if(fine)bits[i]=q;
+   else bits[i>>1]|=q<<((1-(i&1))*4);
    patches[(y>>3)*32+(x>>3)]+=q;
   }
  }

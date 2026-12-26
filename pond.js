@@ -392,11 +392,13 @@ function peerSight(p,c,range,inputs,contacts,danger,race){
 }
 // All nearby objects share one retina. Resolve what a jaw can physically
 // swallow only after the policy runs. No role-dependent visual search.
-function unifiedDecision(p,c,contacts,hunger,listen){
+function unifiedDecision(p,c,contacts,hunger,listen,mute){
  const eye=typeof module==='undefined'?Retina:require('./retina')
  const range=column.sight(p,c,32+128*c.g[1],0)
  const prepared=[],eyes=eye.scan(p,c,range,prepared)
  const {images,fields}=eye.encode(c.plasticMind.unified.visual,eyes,prepared,c.plasticMind.unified.spatial)
+ // Diagnostic replays only. Silence the feature before every routing branch.
+ if(mute)for(const j of mute)images[j]=0
  const retina113=images.slice(0,4)
  const inputs=[images[0],images[1],images[2],images[4],images[5],hunger,0,0,0,0,0,0]
  world.whiskers(c,inputs,contacts)
@@ -430,8 +432,8 @@ function unifiedDecision(p,c,contacts,hunger,listen){
  }
  return a
 }
-function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen){
- if(c.plasticMind?.unified)return unifiedDecision(p,c,contacts,hunger,listen)
+function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen,mute){
+ if(c.plasticMind?.unified)return unifiedDecision(p,c,contacts,hunger,listen,mute)
  const hunting=p.predation&&c.hunter
  // The starter-diet trial uses the same plankton filter and gut as the
  // food web without changing food production.

@@ -1,6 +1,8 @@
-# Colony · Seeing in Shades of Gray
+# Colony · The Vision Lab
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
+
+[Open the Vision Lab](https://ssullivan.github.io/colony/#vision-lab) or [try eight-bit monochrome](https://ssullivan.github.io/colony/?gray=8#vision-lab). Select a visual neuron, see which patches contributed and compare the commands of a copy with that signal muted. [Read the results from 24 paired practice seas](experiments/eye/README.md). The visual mushroom body and alternative encoders run offline. The main pond keeps its unified brain and its four-bit saves.
 
 [See through a fish’s eyes](https://ssullivan.github.io/colony/#eyes). Pause on a stroke and switch between the raw images, patch brightness and four detail filters. Two patterns with the same brightness can now produce different movements. [See the experiment and its limits](SEEING-IN-GRAY.md).
 

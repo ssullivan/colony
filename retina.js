@@ -1,6 +1,6 @@
 'use strict'
 
-// stereo-g4-256-v1. The software cameras run in the worker, inspector and
+// stereo-g4-256-v1 and stereo-g8-256-v1. The software cameras run in the worker, inspector and
 // headless lab. No scene handles, depth or material channels enter the encoder.
 const Retina=(()=>{
  const browser=typeof module==='undefined'
@@ -98,7 +98,8 @@ const Retina=(()=>{
  // A summed-area image gives a box approximation to a circle of confusion.
  // Quantize after blur on a fixed linear scale shared by both eyes.
  // The optional spectral experiment still thresholds each separate band.
- const grayBytes=32768,patches=new Uint16Array(1024)
+ const fine=spectral.grayBits===8,maximum=fine?255:15,grayBytes=fine?65536:32768
+ const patches=new Uint16Array(1024)
  function expose(focus,range,filter,last=true){
   const energy=filter?filter.light:light
   const inverse=filter?filter.depth:depth
@@ -139,8 +140,9 @@ const Retina=(()=>{
     if(filter){
      if(v>=limit[i&1023])bits[i>>3]|=128>>(i&7)
     }else{
-     const q=Math.min(15,Math.max(0,Math.floor(15*v+.5)))
-     bits[i>>1]|=q<<((1-(i&1))*4)
+     const q=Math.min(maximum,Math.max(0,Math.floor(maximum*v+.5)))
+     if(fine)bits[i]=q
+     else bits[i>>1]|=q<<((1-(i&1))*4)
      patches[(y>>3)*32+(x>>3)]+=q
     }
    }
@@ -164,7 +166,7 @@ const Retina=(()=>{
   const scratch=[new Float32Array(mem,base,65536),new Float32Array(mem,base+262144,65536),
    new Int16Array(mem,base+524288,256),new Int16Array(mem,base+524800,256)]
   fast=(focus,range,output=patches)=>{
-   wasm.expose(base,base+262144,base+524288,base+524800,focus,range,rad,tiles,sums,dst)
+   wasm.expose(base,base+262144,base+524288,base+524800,focus,range,rad,tiles,sums,dst,+fine)
    output.set(totals)
    return new Uint8Array(mem,dst,grayBytes).slice()
   }
@@ -193,7 +195,7 @@ const Retina=(()=>{
  }
  if(browser&&!spectral.enabled&&typeof WebAssembly!=='undefined'&&typeof location!=='undefined'&&
     /^https?:$/.test(location.protocol)&&new URLSearchParams(location.search).get('optics')!=='js'){
-  fetch('optics.wasm?v=122').then(r=>r.arrayBuffer()).then(bytes=>WebAssembly.compile(bytes))
+  fetch('optics.wasm?v=123').then(r=>r.arrayBuffer()).then(bytes=>WebAssembly.compile(bytes))
    .then(module=>install(module)).catch(()=>{}) // offline and restricted contexts keep JS
  }
  const ring=Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5)])
@@ -366,7 +368,7 @@ const Retina=(()=>{
   function read(i){
    const bytes=camera(p,c,axes,i?1:-1,range,focus[i],cones?.[i])
    // Consume the scratch totals before the second eye reuses them.
-   if(prepared&&!cones)prepared.push(normalize(patches,15))
+   if(prepared&&!cones)prepared.push(normalize(patches,maximum))
    return bytes
   }
   const pair={left:read(0),right:read(1),focus}
@@ -403,8 +405,12 @@ const Retina=(()=>{
  // A four-band color eye is also 32768 bytes. Always use the frame's
  // explicit cone metadata to distinguish it from a grayscale eye.
  function graySums(bytes){
-  if(bytes.length!==grayBytes)throw Error('Expected a 256 × 256 four-bit eye')
+  if(bytes.length!==grayBytes)throw Error('Wrong byte length for the selected eye format')
   const sums=new Uint16Array(1024)
+  if(fine){
+   for(let i=0;i<65536;i++)sums[(i>>11)*32+((i>>3)&31)]+=bytes[i]
+   return sums
+  }
   for(let i=0;i<grayBytes;i++)sums[(i>>10)*32+((i>>2)&31)]+=(bytes[i]>>4)+(bytes[i]&15)
   return sums
  }
@@ -424,9 +430,10 @@ const Retina=(()=>{
    const j=list[k],start=(j>>5)*1024+(j&31)*4
    let a=0,b=0,c=0,d=0,total=0
    for(let row=0;row<8;row++)for(let col=0;col<4;col++){
-    const pair=bytes[start+row*128+col]
-    if(!pair)continue
-    const i=row*8+col*2,l=pair>>4,r=pair&15
+    const p=start+row*128+col
+    const l=fine?bytes[2*p]:bytes[p]>>4,r=fine?bytes[2*p+1]:bytes[p]&15
+    if(!(l|r))continue
+    const i=row*8+col*2
     total+=l+r
     a+=l*kernels[i]+r*kernels[i+1]
     b+=l*kernels[i+64]+r*kernels[i+65]
@@ -443,7 +450,7 @@ const Retina=(()=>{
   // Cycle the same twelve spatial projections over independently evolved
   // planes. The network sees a fixed feature width and no pigment labels.
   const fields=prepared?.length===2?prepared:[eyes.left,eyes.right].map((bytes,i)=>{
-   if(!eyes.cones)return normalize(graySums(bytes),15)
+   if(!eyes.cones)return normalize(graySums(bytes),maximum)
    const n=eyes.cones[i].length
    return n===1?band(bytes):Array.from({length:n},(_,j)=>band(bytes.subarray(j*8192,(j+1)*8192)))
   })

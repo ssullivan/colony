@@ -1,0 +1,47 @@
+#visionLab{box-sizing:border-box;width:min(1040px,96vw);max-height:94dvh;padding:clamp(14px,2.8vw,32px);background:#06232d;border:1px solid #40636a;border-radius:20px;color:#dffafa;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums;overflow:auto}
+#visionLab::backdrop{background:#021419ed}
+#visionLab *{box-sizing:border-box}
+#visionLab h2{font:normal clamp(25px,3.6vw,40px) Georgia;margin:12px 0 4px;color:#f9f8e9}
+#visionLab p{font:inherit;color:#b0ced4;margin:6px 0 14px}
+#visionLab section{min-width:0}
+#visionLab b{color:#e4fff9;font-size:15px;font-weight:600}
+#visionLab button,#visionLab select{cursor:pointer;font:inherit;color:#d6f5f2;border:1px solid #476e75;border-radius:9px;background:#0c3540;padding:6px 10px}
+#visionLab button:hover,#visionLab button[aria-pressed=true],#visionLab select:hover{background:#13565c;border-color:#82f5d5;color:white}
+#visionLab button:focus-visible,#visionLab select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#visionLab form{margin:0}
+.vlBar,.vlRow,.vlEyes button span,#vlSum{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.vlBar{font-size:13px;color:#8debd4;border-bottom:1px solid #345a61;padding-bottom:12px}
+.vlGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(16px,3vw,38px);margin-top:22px}
+.vlEyes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#visionLab .vlEyes button{min-width:0;padding:5px;overflow:hidden}
+.vlEyes button span{justify-content:center;padding:6px 0 2px;font:13px monospace}
+.vlEyes canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:5px}
+#vlNodes{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0}
+#visionLab #vlNodes button{font-size:12px;padding:6px 1px;min-width:0;border-radius:5px}
+#vlNodes i{display:block;height:4px;margin-top:4px}
+#vlKey,#visionLab #vlPatch,#visionLab #vlRoute{font-size:13px}
+#vlSum{background:#0c343f;border-radius:12px;padding:14px;margin:12px 0;font-family:monospace}
+#vlSum strong{color:#a2f0d8;font-size:24px;font-weight:400}
+#visionLab table{background:transparent;font:inherit;width:100%;border-collapse:collapse}
+#visionLab th,#visionLab td{text-align:right;padding:6px 0;border:0;border-bottom:1px solid #30505a;background:transparent;color:inherit;font-weight:400}
+#visionLab th:first-child{text-align:left}
+#visionLab thead th{color:#90b9c3;font-size:12px}
+#visionLab .vlPos{color:#7eead5}
+#visionLab .vlNeg{color:#ffbd76}
+#lensViewer #traceVision{background:#cff9ec;color:#08292c}
+@media(max-width:780px){
+ .vlGrid{grid-template-columns:1fr}
+ #vlNodes{grid-template-columns:repeat(6,1fr)}
+ #visionLab{font-size:13px}
+ #visionLab #vlNodes button{padding:8px 2px}
+ #lensViewer.grayEyes nav{position:static}
+}
+#visionLab .vlOptions{padding:8px 12px;border-radius:8px;background:#113841;border:0}
+#visionLab a{color:#b9ffeb}
+#visionLab .vlGrid section{border:0;margin:0;padding:0}
+#vlNodes button i{border-radius:2px}
+#visionLab details{margin-top:12px;border-top:1px solid #32575f;padding-top:12px}
+#visionLab summary{cursor:pointer;color:#93f4dc}
+#visionLab details td span{display:block;background:linear-gradient(to right,#1d515d var(--score),#10343e var(--score));padding:5px 10px;margin-left:5px;border-radius:4px}
+#visionLab details table{table-layout:fixed}
+#visionLab details th:first-child{width:38%}

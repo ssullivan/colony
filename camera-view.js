@@ -52,10 +52,21 @@ const CameraView=(()=>{
   select.title=channels.map(c=>Math.round(c.peak)+' nm, width '+Math.round(c.width)+', low-light gain '+c.gain.toFixed(2)).join(' / ')
   return n
  }
- const tones=Uint32Array.from({length:16},(_,i)=>0xff000000+0x010101*i*17)
+ const fine=Spectral.grayBits===8
+ const tones=Uint32Array.from({length:fine?256:16},(_,i)=>0xff000000+0x010101*i*(fine?1:17))
  function grayView(bytes,image,mode,detail){
   const pixels=new Uint32Array(image.data.buffer)
   if(mode==='pixels'){
+   if(fine){
+    const seen=new Uint8Array(256)
+    let levels=0
+    for(let j=0;j<65536;j++){
+     const v=bytes[j]
+     pixels[j]=tones[v]
+     if(!seen[v]){levels++;seen[v]=1}
+    }
+    return levels+' / 256 shades'
+   }
    let mask=0
    for(let j=0;j<bytes.length;j++){
     const a=bytes[j]>>4,b=bytes[j]&15
@@ -70,7 +81,7 @@ const CameraView=(()=>{
   let n=0
   for(let j=0;j<1024;j++){
    const sum=sums[j]
-   if(mode==='mean')pixels[j]=0xff000000+0x010101*Math.round(sum*17/64)
+   if(mode==='mean')pixels[j]=0xff000000+0x010101*Math.round(sum*(fine?1:17)/64)
    else{
     const v=sum?detail[n*4+Number(mode)]:0
     const intensity=Math.tanh(90*Math.abs(v))
@@ -136,7 +147,7 @@ const CameraView=(()=>{
   dialog.id='lensViewer'
   dialog.setAttribute('aria-labelledby','throughEyes')
   dialog.innerHTML='<header><span id="eyeState"></span><span class="eyeTick"></span><form method="dialog"><button aria-label="Close camera viewer">Close ×</button></form></header>'+
-   '<h2 id="throughEyes">Through the eyes</h2><p>256 × 256 · 4 bits per pixel · Focus distance → target</p>'+
+   '<h2 id="throughEyes">Through the eyes</h2><p>256 × 256 · '+Spectral.grayBits+' bits per pixel · Focus distance → target</p>'+
    panels()+'<nav><button id="holdEyes"></button><button id="switchEyes">Next fish →</button>'+
    '<button id="saveEyes">Save eyes ↓</button><a href="brain.html#vision" target="_blank" rel="noopener">Vision guide ↗</a></nav>'+
    '<small>Both eyes use the same brightness scale. Open or dim water can leave an eye black. Save eyes always exports the raw pair. A preview precedes the first available stroke.</small>'
@@ -148,6 +159,20 @@ const CameraView=(()=>{
    dialog.querySelector('nav a').href='COLOR-VISION.md'
   }else{
    dialog.classList.add('grayEyes')
+   const trace=document.createElement('button')
+   trace.id='traceVision'
+   trace.textContent='Vision lab ↗'
+   trace.onclick=()=>{
+    trace.disabled=true
+    live97.after(()=>{
+     trace.disabled=false
+     if(!selected||!dialog.open)return
+     if(!paused)$('play').click()
+     state()
+     VisionLab.open(p,selected)
+    })
+   }
+   dialog.querySelector('nav a').before(trace)
    const tools=document.createElement('div')
    tools.className='eyeTools'
    tools.innerHTML='<select id="eyeLayer" aria-label="Visual processing stage">'+
@@ -156,6 +181,7 @@ const CameraView=(()=>{
     '</select><div id="eyeScale"><span>0</span>'+
     Array.from({length:16},(_,k)=>'<i style="background:rgb('+[k*17,k*17,k*17].join(',')+')"></i>').join('')+
     '<span>15</span></div><span id="eyeExplanation" hidden></span>'
+   if(fine)tools.querySelector('#eyeScale').innerHTML='<span>0</span><i style="width:110px;background:linear-gradient(to right,black,white)"></i><span>255</span>'
    dialog.querySelector('.retinas').before(tools)
    const selector=tools.querySelector('select')
    selector.onchange=()=>{

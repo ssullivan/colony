@@ -4,26 +4,31 @@
 
 ## Recording format
 
-**Save eyes** always downloads the raw stereo pair, even while viewing a filter. The format is `stereo-g4-256-v1`. Each headerless file contains 65,536 bytes. The left eye comes first, followed by the right. Each eye has 256 rows of 128 bytes in top-to-bottom order. The high four bits of the first byte hold the top-left pixel. The low four bits hold its neighbor to the right. Zero is black and 15 is white.
+**Save eyes** always downloads the raw stereo pair, even while viewing a filter. The default format is `stereo-g4-256-v1`. Each headerless file contains 65,536 bytes. The left eye comes first, followed by the right. Each eye has 256 rows of 128 bytes in top-to-bottom order. The high four bits of the first byte hold the top-left pixel. The low four bits hold its neighbor to the right. Zero is black and 15 is white.
+
+[Eight-bit monochrome](https://ssullivan.github.io/colony/?gray=8#vision-lab) uses `stereo-g8-256-v1`. It stores one byte per pixel, left eye first in row order, for 131,072 bytes per file. It uses separate saves. Add `gray=8` to a pond or ocean query or set `COLONY_GRAY=8` for Node. The alternate lab view of rounding error is for display only.
 
 ```python
 import numpy as np
 
 def read_eyes(path):
-    packed = np.fromfile(path, dtype=np.uint8).reshape(2, 256, 128)
+    packed = np.fromfile(path, dtype=np.uint8)
+    if packed.size == 131072:
+        return packed.reshape(2, 256, 256)
+    packed = packed.reshape(2, 256, 128)
     q = np.stack([packed >> 4, packed & 15], axis=-1)
     return q.reshape(2, 256, 256)  # unsigned levels 0 through 15
 ```
 
-Stack examples as `[batch, 2, 256, 256]`. For unit intensity, convert to float before dividing by 15. Keep a fixed scale across eyes and across time. Record the format and encoder version in training checkpoints. Each browser fish starts with inherited weights and learns privately. No pretrained weights are bundled. The live pond and ocean use new save keys. There is no one-bit migration. The [color lab](COLOR-VISION.md) has its own format.
+Stack examples as `[batch, 2, 256, 256]`. For unit intensity, convert to float before dividing by 15 or 255 according to the format. Keep a fixed scale across eyes and across time. Record the format and encoder version in training checkpoints. Each browser fish starts with inherited weights and learns privately. No pretrained weights are bundled. The live pond and ocean use new save keys. There is no one-bit migration. The [color lab](COLOR-VISION.md) has its own format.
 
 ## What reaches the brain
 
 1. [Retina](retina.js) renders two independent square perspective views, each 120° wide and aimed 30° outward. Relative to the head, adult eyes sit four world units forward and three to either side. Both offsets scale from 80% at birth to 100% at age 180. Pitch, roll and yaw rotate the rig.
-2. A depth buffer resolves occlusion among simplified fish, small prey, particles, shells, kelp, rocks, ledges, surface and bed. Light, water, range and [lens focus](FOCUS-PLAN.md) affect intensity. Both cameras clamp and round to 16 equally spaced levels. An empty field can be entirely black.
-3. Divide each eye into 32 × 32 patches of 8 × 8 pixels. For patch j, let S[j] be the sum of its 64 raw levels. Center each of the four inherited kernels by subtracting its own mean. For each eye compute
+2. A depth buffer resolves occlusion among simplified fish, small prey, particles, shells, kelp, rocks, ledges, surface and bed. Light, water, range and [lens focus](FOCUS-PLAN.md) affect intensity. Both cameras clamp and round to 16 or 256 equally spaced levels. An empty field can be entirely black.
+3. Divide each eye into 32 × 32 patches of 8 × 8 pixels. For patch j, let S[j] be the sum of its 64 raw levels. Center each of the four inherited kernels by subtracting its own mean. Let M be 15 or 255. For each eye compute
 ```text
-b[j]    = sqrt(S[j] / 15) / sqrt(256 + 0.16 × sum(S) / 15)
+b[j]    = sqrt(S[j] / M) / sqrt(256 + 0.16 × sum(S) / M)
 r[j,k]  = b[j] × dot(kernel[k], pixels[j]) / S[j]   if S[j] > 0, else 0
 y[i]    = tanh(sum_j W[i,j] × (b[j] + sum_k mix[i,k] × r[j,k]))
 ```

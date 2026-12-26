@@ -725,9 +725,10 @@ async function startColony(){
  live97=liveController()
  if(strait?.ocean)OceanView.start()
  DietView.start()
- if(location.hash==='#eyes'&&p.life100&&strait&&inhabited()){
+ if(['#eyes','#vision-lab'].includes(location.hash)&&p.life100&&strait&&inhabited()){
   $('diet100').click()
   $('watchEyes')?.click()
+  if(location.hash==='#vision-lab')$('traceVision')?.click()
  }
  if(location.hash==='#portrait'&&p.column&&p.cells.length){
   document.querySelector('[data-mode="inspect"]').click()
