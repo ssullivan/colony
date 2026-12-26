@@ -2,6 +2,7 @@
 
 // A separate stream keeps inspection and rendering out of inheritance and combat.
 const Arms=(()=>{
+ const rivals=typeof module==='undefined'?Rivals:require('./rivals')
  const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
  const livingReef=typeof module==='undefined'?LivingReef:require('./living-reef')
  const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
@@ -84,6 +85,10 @@ const Arms=(()=>{
   a.cost=.012*power
   if(style&&(c.body?(c.surfacing?c.body.breath>.28||c.body.distress>.08:!rested(c)):c.air<(c.surfacing ? .66:.28))){
    a.surfacing=true;a.dive=-.92;a.behavior='Surfacing'
+   return
+  }
+  if(p.rivals&&rivals.plan(p,c,a,a.range,reef)){
+   rivals.steer(c,a,steer)
    return
   }
   if(c.digest){a.behavior=c.recovering>p.t?'Recovering':'Digesting';a.rest=true;return}

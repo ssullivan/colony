@@ -1,10 +1,74 @@
-# Colony · The Ambush Mind
+# Colony · The Rival Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## The Rival Mind · v108
+
+[Try Rival School](https://ssullivan.github.io/colony/rivals.html) · [Start a fresh ocean](https://ssullivan.github.io/colony/?ocean=1&seed=straits108-5) · [Inspect the ocean runs](rival-oceans.json)
+
+In the linked ocean, open **Diet → Pursuer #34817**. The last rival decision shows the hunter's estimate of size and distance, its starting scores and the scores after learning. Earlier saves keep their original hunting rules. New browser oceans and default Combined seas put the first two hunters of a shared basin about 40 units apart if there is room. No food is added and neither hunter has to attack.
+
+### Can a fish learn which shape to fear?
+
+Rival School replays first decisions from a controlled experiment. At a test gap of 40 units this fish estimated a gap of 38.6. It saw the same apparent size for all three opponents. Change the separation or swap the two contact experiences to see where its choices change.
+
+| Weights in the test copy | Pursuer | Ambusher | Angler |
+| --- | --- | --- | --- |
+| Before practice | Ignore | Ignore | Ignore |
+| After a peaceful view, an angler meal and a repelled strike on a pursuer | Avoid | Ignore | Hunt |
+| Reverse which opponent provided the meal and which repelled the strike | Hunt | Ignore | Avoid |
+
+The peaceful view holds an ambusher in sight for 12 decisions. The two staged contact trials run through the actual capture and spine defenses. Only the learned rival weights transfer between copies. The example uses one body, selected conditions and nine test distances. It demonstrates a mechanism. It cannot establish how often the population learns it.
+
+**Vision.** A simulated retinal image contains a foreshortened angular span, coarse binocular disparity, posture, fin and lure outlines, markings and light. Contrast and deterministic measurement error affect resolution. Consecutive compatible views smooth the hunter's size estimate. The chooser receives neither the target's true length, age, species number, jaw capacity nor identity. It compares against a rough developmental estimate of its own scale. The observer sees the actual separation in school.
+
+**Learning.** The three actions start with hand-set preferences. Each hunter has three private rows of 24 adjustable weights over visual features, estimated size bands and context. Pursuit progress, lost tracks, approaches, injury, peaceful passes, captures and delayed digestive feedback update these preferences. Ignoring a rival leaves ordinary foraging available. Only the closest visible local rival is considered. Parents and direct offspring are excluded. Same-type predation is possible. A strike needs physical contact under 16 units, sufficient mouth capacity, room in the gut and a successful attack through existing defenses. Growth and inherited traits set physical size. Dead prey, delayed digestion, waste and carcasses use the existing energy ledger.
+
+### How often did hunters meet?
+
+Six seeds with the old scattered placement produced **zero rival encounters in 900 strokes** in both v108 conditions. There was little chance for learning. In a second trial we gave the two hunters in the first basin a shared starting area and measured the first 180 strokes in the same six seas.
+
+| Shared start | Tracked encounters | Hunt / avoid / ignore starts | Weight updates | Choices changed by learning | Rival catches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rival weights frozen | 31 | 25 / 40 / 96 | 0 | 0 | 0 |
+| Learning | 32 | 9 / 44 / 60 | 72 | 25 | 0 |
+
+Counts include both observers and reacquired tracks. A changed choice is a new action episode where the learned and initial scores selected different actions on the same input. The two seas can diverge once an action changes. These are small paired pilots, with six independent seas. They do not establish a survival advantage.
+
+**Age test.** We ran each first basin separately for 180 strokes with its normal grazers, food and currents. Starting both hunters at age zero produced 0 rival catches in six runs. Setting one hunter's age to 420 and swapping which one was older gave 6 catches in 12 runs, all by the older hunter. Starting energy was unchanged. Age also affects other body systems, so this comparison cannot isolate mouth size alone.
+
+## The Interceptor · v107
+
+The standard six hunters now include two pursuers, one ambusher, two anglers and one cyan interceptor. This streamlined hunter has a longer visual range, enhanced initial acceleration and an energy cost for using its fins. Sprinting builds fatigue. Rest restores its burst capacity. Follow it in Diet to see the cost, fatigue and predicted aim.
+
+## The Predictive Hunter · v106
+
+For ordinary prey, hunters use consecutive relative sightings and their own estimated motion to learn a short-range motion forecast. Three private rows learn corrections from prediction error. The controller compares direct aim with two- and four-stroke leads by projected distance and turning cost. The existing close-range learner still chooses whether to wait, pursue or lead. Pursuers and interceptors can also use forecasts at longer range. Rival decisions use their own short visual track.
+
+### Reproduce v106–108
+
+For a fresh headless v108 ocean call `Rivals.shared(Intercept.enable(Patient.enable(Frontier.start(seed,'loop'),'learn','learn'),108))`. Omit the shared placement for the scattered control. Select 106 or 107 without shared placement to run an earlier stage. Run the following commands from the repository root to regenerate the data.
+
+```sh
+node intercept-check.cjs
+node sprint-check.cjs
+node rival-check.cjs
+mkdir -p runs108
+for seed in straits108-1 straits108-2 straits108-3 straits108-4 straits108-5 straits108-6; do
+  for mode in v107 fixed learn; do
+    node rival-study.cjs "$mode" "$seed" > "runs108/$mode-$seed.json"
+  done
+  for mode in fixed learn; do
+    node rival-study.cjs "$mode" "$seed" paired > "runs108/paired-$mode-$seed.json"
+  done
+  node rival-pairs.cjs "$seed" > "runs108/age-$seed.json"
+done
+node rival-report.cjs runs108 > rival-results.js
+```
 
 ## The Ambush Mind · v105
 

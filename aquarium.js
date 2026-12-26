@@ -920,7 +920,7 @@ function makeAquarium(canvas,mobile=false){
   const pitch=c.pitch??Math.atan2(c.vz*1.6,1.6),cp=Math.cos(pitch),sp=Math.sin(pitch)
   // Enlarge distant fish uniformly, including the axis toward the camera.
   const look=c.look100??(c.morph100&&LifeHistory.appearance(p,c))
-  const size=Shadows.scale(c,hunter)*Math.max(1,.87/pose.sx)*(look?.scale??1)
+  const size=(hunter?(c.rivalSize??(c.rival?Rivals.size(c):1)):1)*Shadows.scale(c,hunter)*Math.max(1,.87/pose.sx)*(look?.scale??1)
   const gold=[1,.78,.23],accent=look?color.map((x,i)=>x+(gold[i]-x)*look.tint):color
   const R=pose.right,B=pose.down,stretch=3/pose.depth
   function pt(f,l,h){

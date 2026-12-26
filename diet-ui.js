@@ -72,6 +72,18 @@ const DietView=(()=>{
    '<b>Last choice</b>'+choice+'<p>'+tally+'</p>'+
    '<p>'+b.encounters+' silver sightings · '+c.diet100.meals[2]+' caught</p></div>'
  }
+ function rivalPanel(c){
+  const m=c.rival,q=m.last
+  const labels=['Hunt','Avoid','Ignore']
+  const text=q?'<p>Age '+q.age+' · '+q.choice+' · '+(q.changed?'learning changed this choice':'same choice before learning')+'</p>'+
+   '<p>Estimated gap '+q.range.toFixed(0)+' units · estimated size '+q.estimate.toFixed(2)+'× reference</p>'+
+   '<div class="scores108"><b>Action</b><b>Starting</b><b>Learned</b>'+
+   labels.map((n,i)=>'<span>'+n+'</span><span>'+q.prior[i].toFixed(2)+'</span><span>'+q.scores[i].toFixed(2)+'</span>').join('')+'</div>'+
+   (q.outcome?'<p>Last outcome · '+q.outcome+'</p>':''):'<p>No rival in view yet.</p>'
+  return '<div id="rival108"><strong>Rival decisions</strong>'+text+
+   '<p>'+m.updates+' updates · '+m.changed+' changed choices · '+m.meals+' rivals eaten · '+m.rebuffed+' repelled</p>'+
+   '<a href="rivals.html">Try the rival school ↗</a></div>'
+ }
  function hunting(c){
   const m=c.patient,style=c.arms.style
   const lights=Arms.lit(c)
@@ -89,7 +101,7 @@ const DietView=(()=>{
    (lead.last?'<p>Last aim · '+lead.last.h+' strokes ahead · predicted miss '+lead.last.miss.toFixed(1)+' units</p>':'')+
    (run?'<p>Fatigue '+percent(run.fatigue)+' · '+run.strokes+' burst strokes · '+run.energy.toFixed(1)+' burst energy</p>':''):''
   const log=m.history.map(e=>'<li>'+e.age+' · '+e.name+'</li>').join('')
-  return '<article id="hunts104"><strong>'+Arms.names[style]+' · '+(m.last||'Starting')+'</strong>'+lamp+track+
+  return '<article id="hunts104"><strong>'+Arms.names[style]+' · '+(m.last||'Starting')+'</strong>'+(c.rival?rivalPanel(c):'')+lamp+track+
    '<p>'+m.bursts+' bursts · '+m.misses+' misses or lost tracks · '+m.blocked+' repelled · '+m.catches+' catches including opportunistic meals</p>'+
    energy('Absorbed',absorbed,'#157a6a')+energy('Spent',m.burn,'#a95529')+
    '<p>Balance '+(net>0?'+':'')+net.toFixed(1)+' · excludes reproduction</p>'+
@@ -143,7 +155,7 @@ const DietView=(()=>{
    const regions=strait.basins,fish=regions.flatMap(pool=>pool.cells.map(c=>({pool,c})))
    const hunters=fish.filter(({c})=>c.hunter)
    const styles=Arms.names.slice(0,p.hunting>=107?4:3).map((name,i)=>name+'s '+hunters.filter(({c})=>c.arms.style===i).length)
-   const summary=p.patient?.ambush?'<p id="school104">'+styles.join(' · ')+'</p><p>Pursuers chase prey. Ambushers wait in cover. Cyan interceptors cut across the path of moving prey. Select an angler to watch its flashes and see when it chooses to strike.</p>':'<p>This save keeps its original hunting rules. <a href="?ocean=1&amp;seed=ambush-105">Explore the new hunters ↗</a></p>'
+   const summary=p.rivals?'<p id="school104">'+styles.join(' · ')+'</p><p>Pursuers chase prey. Ambushers wait in cover. Cyan interceptors cut across the path of moving prey. Each hunter can learn when to hunt, avoid or ignore a rival. <a href="rivals.html">Try the rival school ↗</a></p>':'<p>This save keeps its original hunting rules. <a href="?ocean=1&amp;seed=rivals-108">Explore the new hunters ↗</a></p>'
    const n=[0,0,0],eaten=[0,0,0]
    for(const pool of regions){
     for(const f of pool.food)if(f.pod)n[+!!f.pod.mysid]++

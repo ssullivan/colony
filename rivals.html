@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rival school · Colony</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#051b24;color:#eafbf7;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:24px clamp(16px,4vw,40px)}
+nav,.row,header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:#aaf4dc;text-decoration:none}
+small,label,output{font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:1px}
+small{color:#9fcec9}
+h1,h2,h3{font:normal 28px/1.05 Georgia;margin:15px 0}
+h1{font-size:clamp(39px,6vw,63px);letter-spacing:-.045em;margin-top:36px}
+p{color:#bfd5d8;margin:10px 0 18px;max-width:75ch}
+.controls{background:#11333c;border-radius:18px;padding:18px;margin-top:24px}
+button,select{cursor:pointer;background:#092830;border:1px solid #44747b;color:#e9f8f4;padding:11px 15px;border-radius:18px;font:inherit;max-width:100%}
+button:hover,button[aria-pressed=true]{background:#b4f6d8;color:#07232e}
+input{width:100%;accent-color:#affadd;margin:12px 0}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+article{border:1px solid #25505d;border-radius:18px;padding:16px;background:linear-gradient(150deg,#124350,#092532)}
+svg{width:100%;display:block;height:94px}
+h3{font-size:21px;color:#c2e6e1;margin:8px 0}
+strong{display:block;font-size:28px;text-transform:capitalize;letter-spacing:-.05em}
+.score{display:grid;grid-template-columns:52px 1fr 42px;gap:7px;font-size:13px;align-items:center;margin-top:5px}
+.score span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:#061c2588;border-radius:3px;height:7px;position:relative}
+.track:before{content:'';position:absolute;left:50%;top:-3px;height:13px;width:1px;background:#b0cbd1}
+i{background:#9ef2ce;display:block;height:100%;position:absolute}
+details{padding:18px 0;border-top:1px solid #21454e}
+summary{cursor:pointer;color:#aff4df}
+@media(max-width:665px){section{grid-template-columns:1fr}article{display:grid;grid-template-columns:40% 1fr;gap:8px;align-items:center}svg{height:58px}h3{font-size:18px}strong{font-size:23px}.controls button,.controls select{font-size:14px}}
+</style>
+<main>
+<nav><a href="./">← Colony</a><small>108 · Rival school</small></nav>
+<h1>Who would you hunt?</h1>
+<p>One hunter, three silhouettes. An ambusher passed peacefully. One opponent became a meal. Another repelled the strike. Swap their roles and see which choices follow the memories.</p>
+<div class="controls">
+<div class="row"><label for="lesson">Weights in the test fish</label><select id="lesson">
+<option value="0">Before lessons</option><option value="1">After a peaceful pass</option><option value="2">After a catch</option><option value="3" selected>After a defended strike</option></select></div>
+<div class="row" style="margin:14px 0"><span id="key"></span><button id="swap" aria-pressed="false">Swap opponents</button></div>
+<div class="row"><label for="gap">Actual separation</label><output id="units" for="gap"></output></div>
+<input id="gap" type="range" min="0" max="8" step="1" value="2">
+<div id="estimate"></div>
+</div>
+<section id="cards" aria-live="polite"></section>
+<p>These are decision scores. The highest available score wins. The vertical line marks zero. Each card shows a separate first decision in an identical test body.</p>
+<details open><summary>What did the fish actually see?</summary>
+<p>Its eyes sample a rough outline, markings, facing and binocular disparity. Looking head-on shortens the silhouette. Contrast and distance affect resolution. Repeated views refine the estimate. The brain gets no exact size, opponent identity or species label. The observer sees the true gap and type here.</p></details>
+<details><summary>How the test works</summary>
+<p>These are recorded probes of one example hunter from the delta sea. A held view provides 12 peaceful decisions. Two staged contacts use the pond’s capture and spine defenses. Only the three rows of learned rival weights move into the next copy. Food, injuries and movement history stay behind.</p>
+<p>The test opponent starts farther away than in the contact trials. The two lesson orders switch which shape carried spines. Try changing distance to see where recognition transfers or breaks down. The probes cannot measure survival.</p>
+<a href="rival-oceans.json">Open-water measurements ↗</a></details>
+</main>
+<script src="rival-results.js?v=108"></script>
+<script>
+const el=id=>document.getElementById(id)
+const names=['Pursuer','Ambusher','Angler'],colors=['#ff906c','#ffc265','#ff84b4']
+function fish(j){
+ const fin=['M57 31 L79 7 76 30','M42 26 48 13 51 24 60 11 63 24 74 14 77 28','M38 30 Q30 -4 13 20 Q28 4 35 31'][j]
+ return '<svg viewBox="0 0 135 72" aria-hidden="true"><g fill="'+colors[j]+'"><path d="'+fin+'"/><path d="M9 36 Q33 6 91 30 L119 14 111 36 119 58 91 42 Q33 66 9 36"/><path fill="#0f3845" opacity=".65" d="M41 36 Q56 27 69 39 L54 47Z"/></g><circle cx="27" cy="32" r="4" fill="#092531"/><circle cx="26" cy="31" r="1.4" fill="white"/>'+(j===2?'<circle cx="13" cy="20" r="4" fill="#86ffeb"/>':'')+'</svg>'
+}
+function draw(){
+ const swap=el('swap').getAttribute('aria-pressed')==='true',lesson=+el('lesson').value
+ const rows=RivalResults.twins.filter(t=>t.name===(swap?'reverse':'regular')).slice(+el('gap').value*3,+el('gap').value*3+3)
+ const {d,view}=rows[0]
+ el('units').textContent=d+' units'
+ el('estimate').textContent='Estimated gap '+view[0].toFixed(1)+' · estimated size '+view[1].toFixed(2)+'× reference'
+ el('key').textContent=lesson<2?(lesson?'Ambusher passed':'No experience yet'):names[swap?0:2]+' eaten'+(lesson===3?' · '+names[swap?2:0]+' defended':'')
+ el('cards').innerHTML=rows.map(({style,results})=>{
+  const [choice,...scores]=results[lesson]
+  return '<article><div>'+fish(style)+'<h3>'+names[style]+'</h3></div><div><strong>'+choice+'</strong>'+scores.map((s,i)=>{
+   const width=Math.min(50,Math.abs(s)*42)
+   return '<div class="score"><span>'+['Hunt','Avoid','Ignore'][i]+'</span><div class="track"><i style="width:'+width+'%;left:'+(s>0?50:50-width)+'%;background:'+(s>0?'#99fadd':'#ffa77f')+'"></i></div><span>'+s.toFixed(2)+'</span></div>'
+  }).join('')+'</div></article>'
+ }).join('')
+}
+el('swap').onclick=e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');draw()}
+el('lesson').onchange=el('gap').oninput=draw
+draw()
+</script>
+</html>

@@ -39,6 +39,7 @@ const Hunt=(()=>{
  function interrupt(p,c,reason){
   const m=c.hunt90
   if(!m)return
+  if(c.rival&&reason!=='interrupted')(typeof module==='undefined'?Rivals:require('./rivals')).clear(c)
   forecast.clear(c)
   if(c.patient)search.stop(c)
   if(m.pending){

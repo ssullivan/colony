@@ -8,6 +8,7 @@ const responses=typeof module==='undefined'?Communication:require('./communicati
 const deliberation=typeof module==='undefined'?(typeof Deliberation==='undefined'?null:Deliberation):require('./deliberation')
 const lifeHistory=typeof module==='undefined'?(typeof LifeHistory==='undefined'?null:LifeHistory):require('./life-history')
 const patientHunter=typeof module==='undefined'?Patient:require('./patient')
+const rivalBrain=typeof module==='undefined'?Rivals:require('./rivals')
 const hunterLearning=typeof module==='undefined'?Hunt:require('./hunter-learning')
 const arms=typeof module==='undefined'?Arms:require('./arms.js')
 const column=typeof module==='undefined'?Column:require('./column.js')
@@ -275,8 +276,9 @@ function setPredation(p,enabled){
  }
  if(p.hunt90)for(const c of p.cells)if(c.hunter){
   if(!c.hunt90)hunterLearning.hatch(c)
+  if(p.rivals&&!c.rival)rivalBrain.hatch(c)
   if(p.hunting&&!c.intercept)hunterLearning.forecast.hatch(c)
-   if(p.patient&&!c.patient)patientHunter.hatch(c,p.patient.ambush)
+  if(p.patient&&!c.patient)patientHunter.hatch(c,p.patient.ambush)
   if(p.life100&&!c.diet100)lifeHistory.predator(c)
   if(!enabled)hunterLearning.interrupt(p,c,'interrupted')
  }
@@ -506,6 +508,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  if(action.contact?.ascent&&!action.integration.sky.hazard&&!action.integration.next.asleep)
   action.dive=Math.max(-1,action.dive-.75*action.contact.ascent*Math.sqrt(action.contact.level))
  if(race){
+  if(p.rivals&&hunting)action.range=range
   action.base??=[action.turn,action.thrust]
   arms.act(p,c,action,danger)
  }
@@ -870,6 +873,7 @@ function step(p,observeStroke,observer){
    if(p.predation&&random(p)<.025&&!p.race?.fixedRoles)child.hunter=!c.hunter
    if(p.race&&child.hunter){
     if(p.hunt90)hunterLearning.hatch(child)
+    if(p.rivals)rivalBrain.hatch(child)
     if(p.hunting)hunterLearning.forecast.hatch(child)
     if(p.patient)patientHunter.hatch(child,p.patient.ambush,c)
     if(c.originalHunter)child.originalHunter=true
@@ -891,7 +895,20 @@ function step(p,observeStroke,observer){
   const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
   const huntAction=p.hunt90&&socialActions.get(hunter)
   if(huntAction&&i<0)huntAction.contested90=true
-  if(i<0||!p.cells.includes(hunter)||!edible(hunter,prey)||p.nests&&nesting.cover(p,prey))continue
+  const rival=!!(p.rivals&&prey.hunter&&huntAction?.rival108?.k===0)
+  if(i<0||!p.cells.includes(hunter)||(!rival&&!edible(hunter,prey))||
+     (rival&&sheltered(prey))||p.nests&&nesting.cover(p,prey))continue
+  if(rival){
+   const other=socialActions.get(prey)
+   if(other&&rivalBrain.witness(other,hunter))other.challenged108=true
+   if(!rivalBrain.fits(hunter,prey)){
+    huntAction.catch90='defended'
+    hunter.digest=12;hunter.recovering=p.t+13
+    p.race.blocks++
+    if(p.pain)nociception.defend(hunter,prey)
+    continue
+   }
+  }
   if(socialActions?.get(hunter)?.repelled){
    if(huntAction)huntAction.catch90='defended'
    continue
@@ -917,7 +934,7 @@ function step(p,observeStroke,observer){
   const gain=prey.silver?foodWeb.school.take(p,prey,foodWeb):p.web?foodWeb.portion(prey,p.web.larger):p.race?Math.min(58,17+prey.e*.63):Math.min(58,prey.e*.85)
   if(p.web&&!prey.silver)foodWeb.carcass(p,prey,gain)
   if(p.digestion){
-   if(p.life100){
+   if(p.life100&&!rival){
     huntAction.prey100=lifeHistory.kind(prey)
     hunter.diet100.meals[huntAction.prey100]++
    }
@@ -938,6 +955,7 @@ function step(p,observeStroke,observer){
   if(p.captures.length>100)p.captures.shift()
  }
  if(p.hunt90&&p.predation)for(const [c,a] of socialActions)if(c.hunter){
+  if(c.rival)rivalBrain.finish(p,c,a)
   if(c.patient)patientHunter.finish(p,c,a)
   hunterLearning.finish(p,c,a)
  }

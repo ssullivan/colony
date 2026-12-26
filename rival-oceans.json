@@ -1,0 +1,6489 @@
+{
+ "summary": {
+  "v107": {
+   "survived": 32,
+   "rivals": 0,
+   "changes": 0,
+   "encounters": 0,
+   "updates": 0,
+   "starts": [
+    0,
+    0,
+    0
+   ],
+   "leads": 549,
+   "meals": 253,
+   "rebuffed": 0
+  },
+  "fixed": {
+   "survived": 32,
+   "rivals": 0,
+   "changes": 0,
+   "encounters": 0,
+   "updates": 0,
+   "starts": [
+    0,
+    0,
+    0
+   ],
+   "leads": 549,
+   "meals": 253,
+   "rebuffed": 0
+  },
+  "learn": {
+   "survived": 32,
+   "rivals": 0,
+   "changes": 0,
+   "encounters": 0,
+   "updates": 0,
+   "starts": [
+    0,
+    0,
+    0
+   ],
+   "leads": 549,
+   "meals": 253,
+   "rebuffed": 0
+  },
+  "paired-fixed": {
+   "survived": 35,
+   "rivals": 0,
+   "changes": 0,
+   "encounters": 31,
+   "updates": 0,
+   "starts": [
+    25,
+    40,
+    96
+   ],
+   "leads": 189,
+   "meals": 86,
+   "rebuffed": 0
+  },
+  "paired-learn": {
+   "survived": 36,
+   "rivals": 0,
+   "changes": 25,
+   "encounters": 32,
+   "updates": 72,
+   "starts": [
+    9,
+    44,
+    60
+   ],
+   "leads": 224,
+   "meals": 93,
+   "rebuffed": 1
+  }
+ },
+ "oceans": [
+  {
+   "seed": "straits108-1",
+   "mode": "v107",
+   "ticks": 900,
+   "opening": 2530127.979912067,
+   "error": 1.491280272603035e-7,
+   "grazers": 27,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 53,
+     "energy": 53.68
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      4,
+      0,
+      1
+     ],
+     "leads": 3,
+     "motion": 82,
+     "energy": 232.26
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 11,
+     "energy": -57.51
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 5,
+     "energy": -81.12
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 24,
+     "motion": 126,
+     "energy": -48.36
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      2,
+      0,
+      1
+     ],
+     "leads": 17,
+     "motion": 99,
+     "energy": 124.76
+    },
+    {
+     "id": 101328,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -25.42
+    },
+    {
+     "id": 100272,
+     "style": 2,
+     "alive": true,
+     "age": 142,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -12.87
+    }
+   ]
+  },
+  {
+   "seed": "straits108-2",
+   "mode": "v107",
+   "ticks": 900,
+   "opening": 2528674.436302407,
+   "error": 1.5157274901866913e-7,
+   "grazers": 20,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      2
+     ],
+     "leads": 8,
+     "motion": 110,
+     "energy": 98.61
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": false,
+     "age": 542,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 8,
+     "energy": -58.49
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": false,
+     "age": 673,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -63.91
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      18,
+      0,
+      0
+     ],
+     "leads": 64,
+     "motion": 242,
+     "energy": 590.4
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 19,
+     "energy": -4.15
+    },
+    {
+     "id": 38913,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      1,
+      0,
+      0
+     ],
+     "leads": 17,
+     "motion": 116,
+     "energy": 42.33
+    },
+    {
+     "id": 100272,
+     "style": 1,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -21.24
+    },
+    {
+     "id": 100240,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      3,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 118,
+     "energy": 32.64
+    }
+   ]
+  },
+  {
+   "seed": "straits108-3",
+   "mode": "v107",
+   "ticks": 900,
+   "opening": 2529057.301979417,
+   "error": 7.951166480779648e-8,
+   "grazers": 29,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      3,
+      2,
+      0,
+      1
+     ],
+     "leads": 22,
+     "motion": 122,
+     "energy": 86.1
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      3,
+      1,
+      0
+     ],
+     "leads": 9,
+     "motion": 172,
+     "energy": 258.73
+    },
+    {
+     "id": 34953,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      2,
+      0,
+      0
+     ],
+     "leads": 13,
+     "motion": 199,
+     "energy": 126.76
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      9,
+      6,
+      1,
+      0
+     ],
+     "leads": 39,
+     "motion": 399,
+     "energy": 390.44
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 9,
+     "energy": -47.12
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      11,
+      0,
+      0
+     ],
+     "leads": 19,
+     "motion": 207,
+     "energy": 363.41
+    },
+    {
+     "id": 100272,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.52
+    },
+    {
+     "id": 100785,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 3,
+     "motion": 54,
+     "energy": 1.4
+    },
+    {
+     "id": 100240,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 18,
+     "energy": 316.77
+    },
+    {
+     "id": 101328,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.52
+    }
+   ]
+  },
+  {
+   "seed": "straits108-4",
+   "mode": "v107",
+   "ticks": 900,
+   "opening": 2526816.8010538956,
+   "error": 1.240987330675125e-7,
+   "grazers": 27,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 38,
+     "energy": -28.96
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      4,
+      2,
+      1
+     ],
+     "leads": 26,
+     "motion": 166,
+     "energy": 183.32
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 60,
+     "energy": 22.69
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": false,
+     "age": 786,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -71.56
+    },
+    {
+     "id": 34697,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      10,
+      0,
+      1
+     ],
+     "leads": 16,
+     "motion": 331,
+     "energy": 321.09
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 31,
+     "motion": 111,
+     "energy": 139.07
+    },
+    {
+     "id": 100273,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "leads": 2,
+     "motion": 46,
+     "energy": -0.94
+    },
+    {
+     "id": 100783,
+     "style": 1,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 69,
+     "energy": 8.19
+    },
+    {
+     "id": 100304,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -24.67
+    }
+   ]
+  },
+  {
+   "seed": "straits108-5",
+   "mode": "v107",
+   "ticks": 900,
+   "opening": 2528129.1766330013,
+   "error": 8.85920599102974e-8,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      9,
+      6,
+      0,
+      0
+     ],
+     "leads": 32,
+     "motion": 184,
+     "energy": 388.1
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      5,
+      0,
+      0,
+      1
+     ],
+     "leads": 6,
+     "motion": 12,
+     "energy": 59.06
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "leads": 10,
+     "motion": 93,
+     "energy": 39.77
+    },
+    {
+     "id": 30729,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      2,
+      0,
+      1
+     ],
+     "leads": 18,
+     "motion": 349,
+     "energy": 192.05
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": false,
+     "age": 677,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -67.34
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      8,
+      3,
+      0,
+      0
+     ],
+     "leads": 10,
+     "motion": 266,
+     "energy": 314.19
+    },
+    {
+     "id": 100271,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      3,
+      1,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 37,
+     "energy": 94.05
+    },
+    {
+     "id": 100305,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.45
+    }
+   ]
+  },
+  {
+   "seed": "straits108-6",
+   "mode": "v107",
+   "ticks": 900,
+   "opening": 2527488.5430263886,
+   "error": 9.66247171163559e-8,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 278,
+     "energy": 117.68
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 36,
+     "energy": -6.59
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      0,
+      0,
+      2
+     ],
+     "leads": 1,
+     "motion": 248,
+     "energy": 1.26
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      1
+     ],
+     "leads": 27,
+     "motion": 99,
+     "energy": 106.73
+    },
+    {
+     "id": 34705,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      3,
+      0,
+      0
+     ],
+     "leads": 11,
+     "motion": 96,
+     "energy": 134.61
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      12,
+      0,
+      1
+     ],
+     "leads": 69,
+     "motion": 255,
+     "energy": 237.46
+    },
+    {
+     "id": 100272,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -22.29
+    },
+    {
+     "id": 100304,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "leads": 12,
+     "motion": 30,
+     "energy": 143.9
+    },
+    {
+     "id": 100239,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.19
+    }
+   ]
+  },
+  {
+   "seed": "straits108-1",
+   "mode": "fixed",
+   "ticks": 900,
+   "opening": 2530127.979912067,
+   "error": 1.491280272603035e-7,
+   "grazers": 27,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 53,
+     "energy": 53.68,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      4,
+      0,
+      1
+     ],
+     "leads": 3,
+     "motion": 82,
+     "energy": 232.26,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 11,
+     "energy": -57.51,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 5,
+     "energy": -81.12,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 24,
+     "motion": 126,
+     "energy": -48.36,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      2,
+      0,
+      1
+     ],
+     "leads": 17,
+     "motion": 99,
+     "energy": 124.76,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 101328,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -25.42,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 2,
+     "alive": true,
+     "age": 142,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -12.87,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-2",
+   "mode": "fixed",
+   "ticks": 900,
+   "opening": 2528674.436302407,
+   "error": 1.5157274901866913e-7,
+   "grazers": 20,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      2
+     ],
+     "leads": 8,
+     "motion": 110,
+     "energy": 98.61,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": false,
+     "age": 542,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 8,
+     "energy": -58.49,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": false,
+     "age": 673,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -63.91,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      18,
+      0,
+      0
+     ],
+     "leads": 64,
+     "motion": 242,
+     "energy": 590.4,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 19,
+     "energy": -4.15,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      1,
+      0,
+      0
+     ],
+     "leads": 17,
+     "motion": 116,
+     "energy": 42.33,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 1,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -21.24,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100240,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      3,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 118,
+     "energy": 32.64,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-3",
+   "mode": "fixed",
+   "ticks": 900,
+   "opening": 2529057.301979417,
+   "error": 7.951166480779648e-8,
+   "grazers": 29,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      3,
+      2,
+      0,
+      1
+     ],
+     "leads": 22,
+     "motion": 122,
+     "energy": 86.1,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      3,
+      1,
+      0
+     ],
+     "leads": 9,
+     "motion": 172,
+     "energy": 258.73,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34953,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      2,
+      0,
+      0
+     ],
+     "leads": 13,
+     "motion": 199,
+     "energy": 126.76,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      9,
+      6,
+      1,
+      0
+     ],
+     "leads": 39,
+     "motion": 399,
+     "energy": 390.44,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 9,
+     "energy": -47.12,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      11,
+      0,
+      0
+     ],
+     "leads": 19,
+     "motion": 207,
+     "energy": 363.41,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.52,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100785,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 3,
+     "motion": 54,
+     "energy": 1.4,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100240,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 18,
+     "energy": 316.77,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 101328,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.52,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-4",
+   "mode": "fixed",
+   "ticks": 900,
+   "opening": 2526816.8010538956,
+   "error": 1.240987330675125e-7,
+   "grazers": 27,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 38,
+     "energy": -28.96,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      4,
+      2,
+      1
+     ],
+     "leads": 26,
+     "motion": 166,
+     "energy": 183.32,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 60,
+     "energy": 22.69,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": false,
+     "age": 786,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -71.56,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34697,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      10,
+      0,
+      1
+     ],
+     "leads": 16,
+     "motion": 331,
+     "energy": 321.09,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 31,
+     "motion": 111,
+     "energy": 139.07,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100273,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "leads": 2,
+     "motion": 46,
+     "energy": -0.94,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100783,
+     "style": 1,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 69,
+     "energy": 8.19,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100304,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -24.67,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-5",
+   "mode": "fixed",
+   "ticks": 900,
+   "opening": 2528129.1766330013,
+   "error": 8.85920599102974e-8,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      9,
+      6,
+      0,
+      0
+     ],
+     "leads": 32,
+     "motion": 184,
+     "energy": 388.1,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      5,
+      0,
+      0,
+      1
+     ],
+     "leads": 6,
+     "motion": 12,
+     "energy": 59.06,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "leads": 10,
+     "motion": 93,
+     "energy": 39.77,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30729,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      2,
+      0,
+      1
+     ],
+     "leads": 18,
+     "motion": 349,
+     "energy": 192.05,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": false,
+     "age": 677,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -67.34,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      8,
+      3,
+      0,
+      0
+     ],
+     "leads": 10,
+     "motion": 266,
+     "energy": 314.19,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100271,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      3,
+      1,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 37,
+     "energy": 94.05,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100305,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.45,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-6",
+   "mode": "fixed",
+   "ticks": 900,
+   "opening": 2527488.5430263886,
+   "error": 9.66247171163559e-8,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 278,
+     "energy": 117.68,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 36,
+     "energy": -6.59,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      0,
+      0,
+      2
+     ],
+     "leads": 1,
+     "motion": 248,
+     "energy": 1.26,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      1
+     ],
+     "leads": 27,
+     "motion": 99,
+     "energy": 106.73,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34705,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      3,
+      0,
+      0
+     ],
+     "leads": 11,
+     "motion": 96,
+     "energy": 134.61,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      12,
+      0,
+      1
+     ],
+     "leads": 69,
+     "motion": 255,
+     "energy": 237.46,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -22.29,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100304,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "leads": 12,
+     "motion": 30,
+     "energy": 143.9,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100239,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.19,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-1",
+   "mode": "learn",
+   "ticks": 900,
+   "opening": 2530127.979912067,
+   "error": 1.491280272603035e-7,
+   "grazers": 27,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 53,
+     "energy": 53.68,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      4,
+      0,
+      1
+     ],
+     "leads": 3,
+     "motion": 82,
+     "energy": 232.26,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 11,
+     "energy": -57.51,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 5,
+     "energy": -81.12,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 24,
+     "motion": 126,
+     "energy": -48.36,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      2,
+      0,
+      1
+     ],
+     "leads": 17,
+     "motion": 99,
+     "energy": 124.76,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 101328,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -25.42,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 2,
+     "alive": true,
+     "age": 142,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -12.87,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-2",
+   "mode": "learn",
+   "ticks": 900,
+   "opening": 2528674.436302407,
+   "error": 1.5157274901866913e-7,
+   "grazers": 20,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      2
+     ],
+     "leads": 8,
+     "motion": 110,
+     "energy": 98.61,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": false,
+     "age": 542,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 8,
+     "energy": -58.49,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": false,
+     "age": 673,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -63.91,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      18,
+      0,
+      0
+     ],
+     "leads": 64,
+     "motion": 242,
+     "energy": 590.4,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 19,
+     "energy": -4.15,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      1,
+      0,
+      0
+     ],
+     "leads": 17,
+     "motion": 116,
+     "energy": 42.33,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 1,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -21.24,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100240,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      3,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 118,
+     "energy": 32.64,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-3",
+   "mode": "learn",
+   "ticks": 900,
+   "opening": 2529057.301979417,
+   "error": 7.951166480779648e-8,
+   "grazers": 29,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      3,
+      2,
+      0,
+      1
+     ],
+     "leads": 22,
+     "motion": 122,
+     "energy": 86.1,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      3,
+      1,
+      0
+     ],
+     "leads": 9,
+     "motion": 172,
+     "energy": 258.73,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34953,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      2,
+      0,
+      0
+     ],
+     "leads": 13,
+     "motion": 199,
+     "energy": 126.76,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      9,
+      6,
+      1,
+      0
+     ],
+     "leads": 39,
+     "motion": 399,
+     "energy": 390.44,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 9,
+     "energy": -47.12,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      11,
+      0,
+      0
+     ],
+     "leads": 19,
+     "motion": 207,
+     "energy": 363.41,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.52,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100785,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 3,
+     "motion": 54,
+     "energy": 1.4,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100240,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 18,
+     "energy": 316.77,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 101328,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.52,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-4",
+   "mode": "learn",
+   "ticks": 900,
+   "opening": 2526816.8010538956,
+   "error": 1.240987330675125e-7,
+   "grazers": 27,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 38,
+     "energy": -28.96,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      4,
+      2,
+      1
+     ],
+     "leads": 26,
+     "motion": 166,
+     "energy": 183.32,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 60,
+     "energy": 22.69,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": false,
+     "age": 786,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -71.56,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34697,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      10,
+      0,
+      1
+     ],
+     "leads": 16,
+     "motion": 331,
+     "energy": 321.09,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 31,
+     "motion": 111,
+     "energy": 139.07,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100273,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "leads": 2,
+     "motion": 46,
+     "energy": -0.94,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100783,
+     "style": 1,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 69,
+     "energy": 8.19,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100304,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -24.67,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-5",
+   "mode": "learn",
+   "ticks": 900,
+   "opening": 2528129.1766330013,
+   "error": 8.85920599102974e-8,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      9,
+      6,
+      0,
+      0
+     ],
+     "leads": 32,
+     "motion": 184,
+     "energy": 388.1,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      5,
+      0,
+      0,
+      1
+     ],
+     "leads": 6,
+     "motion": 12,
+     "energy": 59.06,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "leads": 10,
+     "motion": 93,
+     "energy": 39.77,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30729,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      6,
+      2,
+      0,
+      1
+     ],
+     "leads": 18,
+     "motion": 349,
+     "energy": 192.05,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": false,
+     "age": 677,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -67.34,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      8,
+      3,
+      0,
+      0
+     ],
+     "leads": 10,
+     "motion": 266,
+     "energy": 314.19,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100271,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      3,
+      1,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 37,
+     "energy": 94.05,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100305,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.45,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-6",
+   "mode": "learn",
+   "ticks": 900,
+   "opening": 2527488.5430263886,
+   "error": 9.66247171163559e-8,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 278,
+     "energy": 117.68,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      3,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 36,
+     "energy": -6.59,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      0,
+      0,
+      2
+     ],
+     "leads": 1,
+     "motion": 248,
+     "energy": 1.26,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      2,
+      2,
+      0,
+      1
+     ],
+     "leads": 27,
+     "motion": 99,
+     "energy": 106.73,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34705,
+     "style": 0,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      4,
+      3,
+      0,
+      0
+     ],
+     "leads": 11,
+     "motion": 96,
+     "energy": 134.61,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 900,
+     "meals": [
+      0,
+      12,
+      0,
+      1
+     ],
+     "leads": 69,
+     "motion": 255,
+     "energy": 237.46,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100272,
+     "style": 0,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -22.29,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100304,
+     "style": 3,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "leads": 12,
+     "motion": 30,
+     "energy": 143.9,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 100239,
+     "style": 2,
+     "alive": true,
+     "age": 225,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -20.19,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-1",
+   "mode": "fixed",
+   "ticks": 180,
+   "opening": 2530127.979912067,
+   "error": 7.101334631443024e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 32,
+     "energy": 83.91,
+     "encounters": 5,
+     "starts": [
+      1,
+      5,
+      15
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 36,
+     "energy": 57.53,
+     "encounters": 2,
+     "starts": [
+      0,
+      7,
+      6
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 11,
+     "energy": 16.56,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -16.13,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 7,
+     "energy": -17.9,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 49,
+     "energy": -24.84,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-2",
+   "mode": "fixed",
+   "ticks": 180,
+   "opening": 2528674.436302407,
+   "error": 6.05359673500061e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": false,
+     "age": 113,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 12,
+     "energy": -12.64,
+     "encounters": 7,
+     "starts": [
+      0,
+      7,
+      13
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 10,
+     "energy": 5.28,
+     "encounters": 3,
+     "starts": [
+      14,
+      0,
+      13
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -15.86,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "leads": 16,
+     "motion": 85,
+     "energy": 124.11,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 19,
+     "energy": 54.37,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 13,
+     "motion": 51,
+     "energy": 15.96,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-3",
+   "mode": "fixed",
+   "ticks": 180,
+   "opening": 2529057.301979417,
+   "error": 1.0477378964424133e-8,
+   "grazers": 28,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 4,
+     "motion": 30,
+     "energy": -17.23,
+     "encounters": 1,
+     "starts": [
+      0,
+      3,
+      5
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 3,
+     "motion": 57,
+     "energy": 54.05,
+     "encounters": 1,
+     "starts": [
+      1,
+      1,
+      4
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34953,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      1,
+      0,
+      0
+     ],
+     "leads": 12,
+     "motion": 166,
+     "energy": 54.18,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 75,
+     "energy": 182.95,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -15.07,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      7,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 53,
+     "energy": 234.73,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-4",
+   "mode": "fixed",
+   "ticks": 180,
+   "opening": 2526816.8010538956,
+   "error": 7.566995918750763e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 29,
+     "energy": 51.28,
+     "encounters": 1,
+     "starts": [
+      0,
+      1,
+      4
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      2,
+      1,
+      0
+     ],
+     "leads": 13,
+     "motion": 87,
+     "energy": 98.34,
+     "encounters": 4,
+     "starts": [
+      0,
+      3,
+      6
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -18.05,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -14.94,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34697,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 63,
+     "energy": 18.36,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 26,
+     "motion": 97,
+     "energy": 125.16,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-5",
+   "mode": "fixed",
+   "ticks": 180,
+   "opening": 2528129.1766330013,
+   "error": 6.28642737865448e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "leads": 5,
+     "motion": 49,
+     "energy": 184.12,
+     "encounters": 4,
+     "starts": [
+      0,
+      10,
+      15
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      2,
+      0,
+      0
+     ],
+     "leads": 7,
+     "motion": 48,
+     "energy": 99.47,
+     "encounters": 1,
+     "starts": [
+      9,
+      0,
+      11
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 30,
+     "energy": 19.18,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30729,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      2,
+      0,
+      0
+     ],
+     "leads": 8,
+     "motion": 124,
+     "energy": 74.16,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -16.46,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      6,
+      0,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 140,
+     "energy": 81.62,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-6",
+   "mode": "fixed",
+   "ticks": 180,
+   "opening": 2527488.5430263886,
+   "error": 7.334165275096893e-9,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 5,
+     "motion": 85,
+     "energy": 50.28,
+     "encounters": 1,
+     "starts": [
+      0,
+      2,
+      3
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      2,
+      1,
+      0,
+      0
+     ],
+     "leads": 5,
+     "motion": 29,
+     "energy": 85.32,
+     "encounters": 1,
+     "starts": [
+      0,
+      1,
+      1
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 0,
+     "motion": 108,
+     "energy": -16.08,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 11,
+     "motion": 35,
+     "energy": -16.85,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34705,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 19,
+     "energy": -6,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 9,
+     "motion": 17,
+     "energy": -16.48,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-1",
+   "mode": "learn",
+   "ticks": 180,
+   "opening": 2530127.979912067,
+   "error": 6.51925802230835e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 7,
+     "energy": -22.18,
+     "encounters": 6,
+     "starts": [
+      0,
+      8,
+      3
+     ],
+     "changes": 5,
+     "updates": 4,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      2,
+      2,
+      0,
+      0
+     ],
+     "leads": 24,
+     "motion": 84,
+     "energy": 99.42,
+     "encounters": 3,
+     "starts": [
+      0,
+      4,
+      4
+     ],
+     "changes": 0,
+     "updates": 4,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 11,
+     "energy": 16.56,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -16.13,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 1,
+     "motion": 7,
+     "energy": -17.9,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 6,
+     "motion": 49,
+     "energy": -24.84,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-2",
+   "mode": "learn",
+   "ticks": 180,
+   "opening": 2528674.436302407,
+   "error": 6.28642737865448e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 58,
+     "energy": -18.96,
+     "encounters": 2,
+     "starts": [
+      0,
+      6,
+      6
+     ],
+     "changes": 0,
+     "updates": 7,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      1,
+      0
+     ],
+     "leads": 6,
+     "motion": 78,
+     "energy": 75.27,
+     "encounters": 5,
+     "starts": [
+      6,
+      2,
+      16
+     ],
+     "changes": 4,
+     "updates": 14,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -15.86,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      8,
+      0,
+      0
+     ],
+     "leads": 16,
+     "motion": 85,
+     "energy": 124.11,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 19,
+     "energy": 54.37,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 13,
+     "motion": 51,
+     "energy": 15.96,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-3",
+   "mode": "learn",
+   "ticks": 180,
+   "opening": 2529057.301979417,
+   "error": 9.546056389808655e-9,
+   "grazers": 28,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 10,
+     "motion": 92,
+     "energy": 15.59,
+     "encounters": 2,
+     "starts": [
+      0,
+      5,
+      3
+     ],
+     "changes": 1,
+     "updates": 8,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 12,
+     "motion": 56,
+     "energy": -18.7,
+     "encounters": 2,
+     "starts": [
+      2,
+      2,
+      2
+     ],
+     "changes": 3,
+     "updates": 7,
+     "rebuffed": 1,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34953,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      1,
+      0,
+      0
+     ],
+     "leads": 12,
+     "motion": 166,
+     "energy": 54.28,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      6,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 75,
+     "energy": 182.95,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -15.07,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      7,
+      0,
+      0
+     ],
+     "leads": 9,
+     "motion": 53,
+     "energy": 234.73,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-4",
+   "mode": "learn",
+   "ticks": 180,
+   "opening": 2526816.8010538956,
+   "error": 6.402842700481415e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 31,
+     "energy": 51.19,
+     "encounters": 1,
+     "starts": [
+      0,
+      1,
+      3
+     ],
+     "changes": 0,
+     "updates": 3,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34833,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      3,
+      1,
+      0
+     ],
+     "leads": 5,
+     "motion": 87,
+     "energy": 120.2,
+     "encounters": 4,
+     "starts": [
+      0,
+      4,
+      3
+     ],
+     "changes": 1,
+     "updates": 3,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -18.05,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30721,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -14.94,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34697,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 63,
+     "energy": 18.36,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      5,
+      0,
+      0
+     ],
+     "leads": 26,
+     "motion": 97,
+     "energy": 125.16,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-5",
+   "mode": "learn",
+   "ticks": 180,
+   "opening": 2528129.1766330013,
+   "error": 7.101334631443024e-9,
+   "grazers": 30,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      5,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 55,
+     "energy": 122.56,
+     "encounters": 3,
+     "starts": [
+      0,
+      9,
+      10
+     ],
+     "changes": 8,
+     "updates": 11,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      3,
+      0,
+      0
+     ],
+     "leads": 12,
+     "motion": 75,
+     "energy": 134.21,
+     "encounters": 2,
+     "starts": [
+      1,
+      0,
+      6
+     ],
+     "changes": 2,
+     "updates": 5,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 30,
+     "energy": 19.18,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30729,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      2,
+      0,
+      0
+     ],
+     "leads": 8,
+     "motion": 124,
+     "energy": 74.16,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34689,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "leads": 0,
+     "motion": 0,
+     "energy": -16.46,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38913,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      6,
+      0,
+      0,
+      0
+     ],
+     "leads": 4,
+     "motion": 140,
+     "energy": 81.62,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  },
+  {
+   "seed": "straits108-6",
+   "mode": "learn",
+   "ticks": 180,
+   "opening": 2527488.5430263886,
+   "error": 8.149072527885437e-9,
+   "grazers": 26,
+   "rows": [
+    {
+     "id": 34817,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      2,
+      0,
+      0
+     ],
+     "leads": 5,
+     "motion": 88,
+     "energy": 56.25,
+     "encounters": 1,
+     "starts": [
+      0,
+      1,
+      2
+     ],
+     "changes": 0,
+     "updates": 3,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34825,
+     "style": 1,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      3,
+      4,
+      0,
+      0
+     ],
+     "leads": 3,
+     "motion": 47,
+     "energy": 199.72,
+     "encounters": 1,
+     "starts": [
+      0,
+      2,
+      2
+     ],
+     "changes": 1,
+     "updates": 3,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34961,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 0,
+     "motion": 108,
+     "energy": -16.08,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 30737,
+     "style": 2,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 11,
+     "motion": 35,
+     "energy": -16.85,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 34705,
+     "style": 0,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      1,
+      0,
+      0
+     ],
+     "leads": 2,
+     "motion": 19,
+     "energy": -6,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    },
+    {
+     "id": 38929,
+     "style": 3,
+     "alive": true,
+     "age": 180,
+     "meals": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "leads": 9,
+     "motion": 17,
+     "energy": -16.48,
+     "encounters": 0,
+     "starts": [
+      0,
+      0,
+      0
+     ],
+     "changes": 0,
+     "updates": 0,
+     "rebuffed": 0,
+     "rivals": 0,
+     "gut": 0
+    }
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "seed": "straits108-1",
+   "rows": [
+    {
+     "ages": [
+      0,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 34.49750394256968,
+     "error": 2.6193447411060333e-9,
+     "fish": [
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 5,
+       "starts": [
+        0,
+        8,
+        3
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 0,
+       "starts": [
+        0,
+        4,
+        3
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      420,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 15.436494251316434,
+     "error": 2.561137080192566e-9,
+     "fish": [
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        1,
+        0,
+        0
+       ],
+       "eaten": 1,
+       "repelled": 0,
+       "lessons": 1
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      0,
+      420
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 12.588837838079698,
+     "error": 2.561137080192566e-9,
+     "fish": [
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 0,
+       "starts": [
+        1,
+        0,
+        0
+       ],
+       "eaten": 1,
+       "repelled": 0,
+       "lessons": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "straits108-2",
+   "rows": [
+    {
+     "ages": [
+      0,
+      0
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 40.00000000000001,
+     "error": 6.05359673500061e-9,
+     "fish": [
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 1,
+       "starts": [
+        0,
+        6,
+        9
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 6,
+       "starts": [
+        6,
+        1,
+        15
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      420,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 9.822121221013745,
+     "error": 6.752088665962219e-9,
+     "fish": [
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 6,
+       "starts": [
+        11,
+        0,
+        9
+       ],
+       "eaten": 0,
+       "repelled": 1,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 2,
+       "starts": [
+        1,
+        11,
+        1
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      0,
+      420
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 26.68071636252359,
+     "error": 6.51925802230835e-9,
+     "fish": [
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        0,
+        8,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 5,
+       "starts": [
+        7,
+        0,
+        5
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "straits108-3",
+   "rows": [
+    {
+     "ages": [
+      0,
+      0
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 12.974467065833235,
+     "error": 3.026798367500305e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 1,
+       "starts": [
+        0,
+        5,
+        3
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 3,
+       "starts": [
+        2,
+        2,
+        3
+       ],
+       "eaten": 0,
+       "repelled": 1,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      420,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 39.999999999999936,
+     "error": 2.444721758365631e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 2,
+       "starts": [
+        4,
+        0,
+        2
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        0,
+        5,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      0,
+      420
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 12.583062532306226,
+     "error": 2.9103830456733704e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        0,
+        4,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 3,
+       "starts": [
+        2,
+        0,
+        6
+       ],
+       "eaten": 0,
+       "repelled": 1,
+       "lessons": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "straits108-4",
+   "rows": [
+    {
+     "ages": [
+      0,
+      0
+     ],
+     "possible": [
+      false,
+      false
+     ],
+     "nearest": 5.199079756633985,
+     "error": 7.2177499532699585e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        3
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 1,
+       "starts": [
+        0,
+        4,
+        3
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      420,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 14.906555913694637,
+     "error": 7.2177499532699585e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        1,
+        0,
+        0
+       ],
+       "eaten": 1,
+       "repelled": 0,
+       "lessons": 1
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      0,
+      420
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 14.547718338381195,
+     "error": 6.984919309616089e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34833,
+       "style": 2,
+       "changes": 0,
+       "starts": [
+        1,
+        0,
+        0
+       ],
+       "eaten": 1,
+       "repelled": 0,
+       "lessons": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "straits108-5",
+   "rows": [
+    {
+     "ages": [
+      0,
+      0
+     ],
+     "possible": [
+      false,
+      false
+     ],
+     "nearest": 28.65081210345256,
+     "error": 5.9371814131736755e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 9,
+       "starts": [
+        1,
+        9,
+        8
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 1,
+       "starts": [
+        1,
+        0,
+        5
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      420,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 11.453549613478375,
+     "error": 6.6356733441352844e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        2,
+        0,
+        0
+       ],
+       "eaten": 1,
+       "repelled": 0,
+       "lessons": 1
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        0,
+        2,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      0,
+      420
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 24.68810280805237,
+     "error": 6.752088665962219e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        0,
+        5,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        4,
+        0,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "straits108-6",
+   "rows": [
+    {
+     "ages": [
+      0,
+      0
+     ],
+     "possible": [
+      false,
+      false
+     ],
+     "nearest": 25.74102560490756,
+     "error": 7.101334631443024e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        2
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 1,
+       "starts": [
+        0,
+        2,
+        2
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      420,
+      0
+     ],
+     "possible": [
+      true,
+      false
+     ],
+     "nearest": 23.34915265743303,
+     "error": 7.450580596923828e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 3,
+       "starts": [
+        3,
+        0,
+        4
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        0,
+        4,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      }
+     ]
+    },
+    {
+     "ages": [
+      0,
+      420
+     ],
+     "possible": [
+      false,
+      true
+     ],
+     "nearest": 13.7951547403496,
+     "error": 7.101334631443024e-9,
+     "fish": [
+      {
+       "id": 34817,
+       "style": 0,
+       "changes": 0,
+       "starts": [
+        0,
+        1,
+        0
+       ],
+       "eaten": 0,
+       "repelled": 0,
+       "lessons": 0
+      },
+      {
+       "id": 34825,
+       "style": 1,
+       "changes": 0,
+       "starts": [
+        1,
+        0,
+        0
+       ],
+       "eaten": 1,
+       "repelled": 0,
+       "lessons": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -11,20 +11,22 @@ const Intercept=(()=>{
   c.intercept={w:[zeros(8),zeros(8),zeros(8)],pending:null,lessons:0,error:0,
    direct:0,lead:0,last:null}
  }
- function initialize(p,version){
+ function initialize(p,version,mode){
+  if(version>=108)(typeof module==='undefined'?Rivals:require('./rivals')).initialize(p,mode)
   p.hunting=version
   if(version>=107)p.race.kills[3]=0
   for(const c of p.cells)if(c.hunter)hatch(c)
  }
- function enable(w,version=106){
+ function enable(w,version=106,mode='learn'){
+  if(![106,107,108].includes(version)||!['fixed','learn'].includes(mode))throw Error('Unknown hunting study')
   if(w.basins.some(p=>p.t||!p.patient||p.hunting))throw Error('Choose a fresh patient sea')
   if(version>=107){
    // Keep the budget. Replace a surplus ambusher in the founding shoal.
    const ambushers=w.basins.flatMap(p=>p.cells.filter(c=>c.hunter&&c.arms.style===1))
    if(ambushers.length>1)ambushers.at(-1).arms.style=3
   }
-  if(w.ocean)w.ocean.hunting=version
-  for(const p of w.basins)initialize(p,version)
+  if(w.ocean){w.ocean.hunting=version;w.ocean.rivals=mode}
+  for(const p of w.basins)initialize(p,version,mode)
   return w
  }
  function clear(c){

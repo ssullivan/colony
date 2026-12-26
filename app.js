@@ -122,7 +122,7 @@ function configureColumn(mode,fresh=false){
     if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
     if(fresh&&p.web?.shoal?.mode==='learn'&&!p.nursery?.planktonUntil)
      for(const b of strait.basins)LifeHistory.enable(b,$('prey100').value)
-    if(fresh&&p.life100)Intercept.enable(Patient.enable(strait,'learn','learn'),107)
+    if(fresh&&p.life100)Rivals.shared(Intercept.enable(Patient.enable(strait,'learn','learn'),108))
     if(fresh&&p.hydro&&$('dynamic82').checked)Liquid.enable(strait)
     if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
    }
@@ -801,7 +801,7 @@ async function startColony(){
  }
  const saved=await PondStorage.read()
  if(OceanSeed){
-  strait=saved??Intercept.enable(Patient.enable(Frontier.start(OceanSeed,OceanThinking),'learn','learn'),107)
+  strait=saved??Rivals.shared(Intercept.enable(Patient.enable(Frontier.start(OceanSeed,OceanThinking),'learn','learn'),108))
   p=strait.basins[strait.focus]
  }else if(saved?.basins){
   strait=saved

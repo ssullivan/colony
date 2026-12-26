@@ -1,4 +1,4 @@
-.expedition #question>.listen21,.expedition #question>br,.expedition :is(#gyms99,#detours103),.expedition #huntTools #radio21,.expedition #profile .listen21{display:none}
+.expedition #question>.listen21,.expedition #question>br,.expedition :is(#gyms99,#detours103,#rivals108),.expedition #huntTools #radio21,.expedition #profile .listen21{display:none}
 #question a{text-decoration:none;text-shadow:none}
 #chart99{width:min(94vw,840px);max-height:92dvh;padding:clamp(14px,3vw,30px);background:#092938;color:#e4fcf5;border:1px solid #bdffe944;box-shadow:0 16px 60px #001f2daa}
 #chart99::backdrop{background:#031927ac;backdrop-filter:blur(5px)}
@@ -24,9 +24,9 @@
 
 }
 
-#question :is(#gyms99,#detours103){pointer-events:auto;color:white;font:14px Arial;padding:7px;display:inline-block}
-.expedition #question :is(#gyms99,#detours103){display:none}
-@media(max-width:450px){#question .listen21{padding:9px;font-size:12px}#question :is(#gyms99,#detours103){font-size:12px;padding:4px}}
+#question :is(#gyms99,#detours103,#rivals108){pointer-events:auto;color:white;font:14px Arial;padding:7px;display:inline-block}
+.expedition #question :is(#gyms99,#detours103,#rivals108){display:none}
+@media(max-width:450px){#question .listen21{padding:9px;font-size:12px}#question :is(#gyms99,#detours103,#rivals108){font-size:12px;padding:4px}}
 #menu100{width:min(94vw,580px);max-height:90dvh;padding:clamp(16px,4vw,30px);border:1px solid #b9f3e342;border-radius:20px;background:linear-gradient(155deg,#103f4c,#061f30 65%);color:#eefdf4;box-shadow:0 20px 100px #00152388}
 #menu100::backdrop{background:#031723c2;backdrop-filter:blur(4px)}
 #menu100 header,#choices100{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -95,3 +95,8 @@
 #lure105 .flashes105 .half{height:50%;background:#52c8bb}
 #lure105 .flashes105 .dark,#lure105 .flashes105 .blank{height:4px;background:#43717a;box-shadow:none}
 #lure105 .flashes105 .blank{opacity:.3}
+#rival108{padding:11px;margin-block:10px;border-radius:9px;background:#f7faf2}
+#rival108 .scores108{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:right;gap:3px;font-variant-numeric:tabular-nums}
+#rival108 .scores108 :nth-child(3n+1){text-align:left}
+#rival108 a{color:#145b59;font-weight:bold}
+#choices100 [data-style="3"]{border-left:4px solid #58e4ff}
