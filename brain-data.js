@@ -16,16 +16,16 @@ const BrainAtlas=(()=>{
   'Light, contact and internal sensations give the fish a partial view of its surroundings.',
   ['vision','body','receive','inputs'],['vision','touch','body'],'pond.js')
  add('vision','Vision','2 × 65,536 pixels',
-  'Two independently focused cameras feed one visual encoder. Select a fish in Brains to follow its black-and-white images live.',
+  'Two independently focused cameras feed one visual encoder. Select a fish in Brains to follow its grayscale images live.',
   ['retina','depth','pixels','focus'],['vision'],'retina.js camera-view.js VISION-TRAINING.md',[
-   ['From light to a decision','The cameras expose once per stroke. Each pixel has two states. The same pair of pictures drives all passes of the Transformer.'],
-   ['Where to watch','Choose Brains → See through a fish’s eyes. Pause to compare lenses and use Save bits to download the exact stereo pair.']
+   ['From light to a decision','The cameras expose once per stroke. Each pixel records one of 16 brightness levels. The same pair of pictures drives all passes of the Transformer.'],
+   ['Where to watch','Choose Brains → See through a fish’s eyes. Pause to compare lenses. Switch between brightness and four detail filters. Use Save eyes to download the exact stereo pair.']
   ])
- add('retina','Light and optics','256 × 256 · 1 bit per pixel',
+ add('retina','Light and optics','256 × 256 · 4 bits per pixel',
   'Each eye looks outward by 30°. Its square field of view spans 120° horizontally and vertically.',
   null,null,'retina.js',[
    ['The scene','A depth buffer keeps the nearest surface at each pixel. Models of fish, particles, shells, kelp and terrain give different outlines. The sensor renderer uses simpler geometry than the aquarium display.'],
-   ['The exposure','Water and light limit visibility. Blur depends on lens setting and surface distance. A repeating pattern of thresholds converts brightness into individual black or white pixels. A black frame is possible in clear open water too.']
+   ['The exposure','Water and light limit visibility. Blur depends on lens setting and surface distance. Both eyes round light intensity to the same 16 shades. A black frame is possible in clear open water too.']
   ])
  add('depth','Binocular depth','60° of horizontal overlap',
   'The same shape can land at a different position in each eye. A nearer shape usually shifts farther.',
@@ -34,11 +34,11 @@ const BrainAtlas=(()=>{
    ['The learning problem','Each eye supplies an independent image. The network must discover which patterns belong together and whether the shift predicts anything useful. The renderer keeps its depth buffer private.']
   ])
  add('pixels','Visual encoder','12 features per eye',
-  'The fish compresses each image to 1,024 patches, then applies the same twelve learned filters to both eyes.',
+  'Each eye measures brightness and four kinds of detail across 1,024 patches. The fish learns how to combine them.',
   null,null,'retina.js unified.js shared-mind.js',[
-   ['Compression','Each 8 × 8 patch records the count of lit pixels. A square root gives faint features more influence. Different shapes with the same counts inside every patch will look identical to the next layer.'],
+   ['Compression','Each 8 × 8 patch has one brightness signal and four responses to pixel arrangements. Rotating a stripe can change the responses while keeping brightness constant. Many fine differences still disappear.'],
    ['Into memory','The left and right outputs alternate in a 24-value stream. All 24 reach the workspace, cortex and temporal memory. Six also reach the fast motor pathway, sparse neurons and prediction targets.'],
-   ['Learning','The fish adjusts its 12,288 private filter weights from the next observation’s prediction error. The left and right eyes contribute to the same weights.']
+   ['Learning','Four inherited filters measure detail. The next observation’s prediction error adjusts 48 private mixing weights and 12,288 projection weights. The left and right eyes contribute to the same weights.']
   ])
  add('focus','Independent focus','2 motor neurons',
   'A separate neuron controls each lens. The fish can hold one eye near while the other looks farther away.',

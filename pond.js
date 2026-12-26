@@ -395,8 +395,8 @@ function peerSight(p,c,range,inputs,contacts,danger,race){
 function unifiedDecision(p,c,contacts,hunger,listen){
  const eye=typeof module==='undefined'?Retina:require('./retina')
  const range=column.sight(p,c,32+128*c.g[1],0)
- const eyes=eye.scan(p,c,range)
- const {images,fields}=eye.encode(c.plasticMind.unified.visual,eyes)
+ const prepared=[],eyes=eye.scan(p,c,range,prepared)
+ const {images,fields}=eye.encode(c.plasticMind.unified.visual,eyes,prepared,c.plasticMind.unified.spatial)
  const retina113=images.slice(0,4)
  const inputs=[images[0],images[1],images[2],images[4],images[5],hunger,0,0,0,0,0,0]
  world.whiskers(c,inputs,contacts)

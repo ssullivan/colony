@@ -47,7 +47,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert(await page.evaluate(()=>FoodLooks.enabled&&strait.basins.every(p=>p.looks)&&!!(Retina.last(selected.plasticMind)?.cones||selected.plasticMind.genes?.cones)))
  await page.goto(root+'index.html#eyes')
  await page.locator('#lensViewer[open]').waitFor()
- assert(await page.evaluate(()=>PondStorage.key.startsWith('stereo-b1-256-v1')&&!FoodLooks.enabled&&!(Retina.last(selected.plasticMind)?.cones||selected.plasticMind.genes?.cones)))
+ assert(await page.evaluate(()=>PondStorage.key.startsWith('stereo-g4-256-v1')&&!FoodLooks.enabled&&!(Retina.last(selected.plasticMind)?.cones||selected.plasticMind.genes?.cones)))
  assert.deepEqual(errors,[])
  console.log('Verified saved bands vs individual canvases, mobile layout and isolated mono.')
  }finally{await browser.close()}

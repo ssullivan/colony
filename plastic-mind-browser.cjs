@@ -58,7 +58,7 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
    return Array.from(document.querySelectorAll('#lensViewer canvas')).every((canvas,i)=>{
     const pixels=canvas.getContext('2d').getImageData(0,0,256,256).data
     const bits=i?f.right:f.left
-    for(let j=0;j<65536;j++)if(pixels[4*j]!==255*(bits[j>>3]>>(7-j%8)&1))return false
+    for(let j=0;j<65536;j++)if(pixels[4*j]!==17*(bits[j>>1]>>((1-j%2)*4)&15))return false
     return true
    })
   }))
@@ -71,7 +71,20 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   assert(await page.locator('#lensViewer').isVisible())
   assert.equal(await page.locator('#lensViewer canvas').count(),2)
   const [file]=await Promise.all([page.waitForEvent('download'),page.click('#saveEyes')])
-  assert.equal(require('node:fs').statSync(await file.path()).size,16384)
+  assert.match(file.suggestedFilename(),/^stereo-g4-256-v1-/)
+  const bytes=require('node:fs').readFileSync(await file.path())
+  assert.equal(bytes.length,65536)
+  const pair=await page.evaluate(()=>Array.from(document.querySelectorAll('#lensViewer canvas')).map(canvas=>{
+   const pixels=canvas.getContext('2d').getImageData(0,0,256,256).data
+   const gray=new Uint8Array(32768)
+   for(let j=0;j<65536;j++){
+    const i=j*4,v=pixels[i]
+    if(v%17||v!==pixels[i+1]||v!==pixels[i+2])throw Error('Invalid grayscale pixel')
+    gray[j>>1]|=(v/17)<<((1-j%2)*4)
+   }
+   return btoa(String.fromCharCode(...gray))
+  }))
+  assert.deepEqual(bytes,Buffer.concat(pair.map(b=>Buffer.from(b,'base64'))))
   await page.screenshot({path:'/tmp/colony-live-view.png'})
   await page.setViewportSize({width:375,height:812})
   assert(await page.locator('#lensViewer').evaluate(el=>el.scrollWidth<=el.clientWidth))

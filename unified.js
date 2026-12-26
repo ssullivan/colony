@@ -27,12 +27,26 @@ const Unified=(()=>{
   g.lens=make('lens',2*17,.34)
   const pigments=browser?Spectral:require('./spectral')
   if(parent?.cones||pigments.enabled)g.cones=pigments.inherit(m.seed,parent?.cones)
+  else{
+   g.texture=make('texture',4*64,1)
+   g.blend=make('blend',12*4,.75)
+  }
  }
  function reset(m){
   const g=m.genes
   m.stop=g.halt.slice()
   m.unified={visual:g.visual.slice(),lens:g.lens.slice(),focus:[32,32],lensLessons:0,n:8,repeated:0,switched:0,projections:names.map(name=>g[name].slice()),queries:g.keys.slice(),gates:g.control.slice(),
    w:zero(8*width),predict:zero(10*32),pending:null,lessons:0,last:null}
+  if(g.texture){
+   // Four shared 8×8 filters. Center each one so a uniform patch
+   // activates only the original brightness channel.
+   const kernels=g.texture.slice()
+   for(let i=0;i<256;i+=64){
+    const mean=kernels.slice(i,i+64).reduce((a,b)=>a+b,0)/64
+    for(let j=i;j<i+64;j++)kernels[j]-=mean
+   }
+   m.unified.spatial={kernels,blend:g.blend.slice()}
+  }
  }
  function sparse(m,x){
   if(!projectors.has(m))projectors.set(m,P.projector(m.genes.wires,k))
@@ -85,7 +99,7 @@ const Unified=(()=>{
     const vision=zero(24)
     S.trainSources(u,r,grad,perSource,vision)
     const eye=browser?Retina:require('./retina')
-    eye.train(u.visual,prev.fields,prev.sources[0],vision)
+    eye.train(u.visual,prev.fields,prev.sources[0],vision,u.spatial)
     u.lessons++
    }
   }

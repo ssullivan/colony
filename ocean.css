@@ -165,3 +165,16 @@
  #lensViewer h2{font-size:23px;margin:6px 0 0}
  #lensViewer{font-size:13px}
 }
+
+.eyeTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0}
+#eyeLayer{font:inherit;color:#d9fff3;background:#103c46;border:1px solid #4e777d;border-radius:8px;padding:6px 10px;cursor:pointer}
+#eyeScale:not([hidden]){display:flex;align-items:center;gap:2px;font:12px monospace;color:#baded9}
+#eyeScale i{width:clamp(6px,.83vw,12px);height:15px;border-radius:2px}
+#eyeScale span{margin:0 4px}
+#eyeExplanation{font-size:13px;color:#b5e1dc}
+@media(max-width:550px){
+ .eyeTools{margin:8px 0;gap:6px}
+ #eyeLayer{padding:5px}
+ #eyeScale i{width:5px}
+ #lensViewer.grayEyes figure{width:min(100%,256px,23dvh)}
+}

@@ -83,12 +83,18 @@ const DietView=(()=>{
   dialog.id='menu100';dialog.setAttribute('aria-labelledby','title100')
   dialog.innerHTML='<header><h2 id="title100">Unified brain</h2><form method="dialog"><button>Close ×</button></form></header><div id="stock100"></div>'
   document.body.append(dialog)
-  $('diet100').onclick=()=>{
+  $('diet100').onclick=()=>openMenu(false)
+  $('see122').onclick=()=>openMenu(true)
+  function openMenu(eyes){
+   const show=regions=>{
+    menu(regions)
+    if(eyes)$('watchEyes')?.click()
+   }
    if(live97?.active){
     $('stock100').textContent='Reading the latest stroke…'
     dialog.showModal()
-    live97.roster(regions=>{if(dialog.open)menu(regions)})
-   }else menu()
+    live97.roster(regions=>{if(dialog.open)show(regions)})
+   }else show()
   }
   function menu(snapshot){
    const box=$('stock100')

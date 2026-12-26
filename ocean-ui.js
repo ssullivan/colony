@@ -13,10 +13,6 @@ const OceanView=(()=>{
  }
  function start(){
   document.body.classList.add('expedition')
-  const q=$('question')
-  q.querySelector('small').textContent='Colony · The Smooth Ocean'
-  q.querySelector('h1').innerHTML='Should I<br><em>think again?</em>'
-  $('reflect111').remove()
   $('sail99').href='./';$('sail99').textContent='Five-basin lab ↗'
   $('radio21').hidden=true
   const trigger=$('modes').lastElementChild

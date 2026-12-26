@@ -133,7 +133,7 @@ function liveController(){
   generation++;subscription++;watch=selected?.id;expand=false
   try{
    if(!worker){
-    worker=new Worker('live-worker.js?v=121&width='+W+(Spectral.enabled?'&cones=1':'')+
+    worker=new Worker('live-worker.js?v=122&width='+W+(Spectral.enabled?'&cones=1':'')+
      (FoodLooks.enabled?'&shapes=1':'')+(oceanQuery.get('optics')==='js'?'&optics=js':''))
     worker.onerror=failure;worker.onmessageerror=failure;worker.onmessage=receive
    }
@@ -150,7 +150,7 @@ function liveController(){
   if(!active)return
   const b=e.target.closest('#viewer button,#pilot button')
   if(!b||b.closest('#cameras,#magnify,#quiet96,#visit95,#next95,#leave95,[data-speed]'))return
-  if(!leaving&&p.life100?.mode==='unified'&&b.closest('#diet100,#followHunter,#portrait24,#unfollow,#prev,#next,#eyes117,[data-mode="inspect"],[data-mode="observe"]'))return
+  if(!leaving&&p.life100?.mode==='unified'&&b.closest('#see122,#diet100,#followHunter,#portrait24,#unfollow,#prev,#next,#eyes117,[data-mode="inspect"],[data-mode="observe"]'))return
   e.preventDefault();e.stopImmediatePropagation()
   after(()=>b.click())
  },true)

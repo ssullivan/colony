@@ -1,6 +1,6 @@
 # Independent focus
 
-The unified controller operates [two binary cameras](VISION-TRAINING.md). To watch a lens, open **Brains → See through a fish’s eyes**. Each readout shows the distance used for this exposure followed by the commanded target. Both use world units.
+The unified controller operates [two grayscale cameras](VISION-TRAINING.md). To watch a lens, open **Brains → See through a fish’s eyes**. Each readout shows the distance used for this exposure followed by the commanded target. Both use world units.
 
 ## One decision
 

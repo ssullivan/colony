@@ -1,6 +1,6 @@
 # Evolving color vision
 
-[Open the live lab](color.html) or add `?cones=1#eyes` to the local pond URL. For the open ocean use `index.html?ocean=1&cones=1#eyes`. Leave off `cones=1` for the original monochrome cameras. These two settings write to separate storage keys. A preview shows what the camera would see before the first committed stroke is available.
+[Open the live lab](color.html) or add `?cones=1#eyes` to the local pond URL. For the open ocean use `index.html?ocean=1&cones=1#eyes`. Leave off `cones=1` for the four-bit grayscale cameras. These two settings write to separate storage keys. A preview shows what the camera would see before the first committed stroke is available.
 
 ## Reading the two images
 
@@ -12,7 +12,7 @@ Select an eye’s dropdown to see the binary plane for one receptor. White pixel
 
 - **Heredity.** Each eye starts with one to four receptors. Each receptor has a peak from 420 to 660 model nanometers, a tuning width and a low-light gain. Mutations can alter tuning, duplicate a receptor or remove one. A child inherits starting genes with mutations and starts with private learning state.
 - **Light.** The rasterizer draws geometry once per eye and retains a surface tint only at visible pixels. Three RGB anchors approximate the available spectrum. A Gaussian tuning curve sets a receptor’s response to the anchors. Its transmission declines with distance through water and approximate depth. The long-wave anchor attenuates fastest. This optical model is a simulation choice. It does not resolve real spectra, ultraviolet sensitivity or illumination variations along every light path.
-- **Learning.** Each plane uses the same 8 × 8 pooling as the one-bit baseline. Twelve spatial projections per eye cycle over the available planes. For a three-receptor eye, outputs 1, 4, 7 and 10 read the first plane. Both eyes contribute to training the same private visual weights from the next observation’s prediction error. The brain receives the resulting 24 features. No color name, wavelength, food label or payoff is supplied by the image encoder.
+- **Learning.** Each plane uses the same 8 × 8 pooling as the historical one-bit baseline. Twelve spatial projections per eye cycle over the available planes. For a three-receptor eye, outputs 1, 4, 7 and 10 read the first plane. Both eyes contribute to training the same private visual weights from the next observation’s prediction error. The brain receives the resulting 24 features. No color name, wavelength, food label or payoff is supplied by the image encoder.
 - **Cost.** Each extra receptor per eye costs 0.00045 energy per stroke. Each receptor costs an additional 0.00012 times its squared low-light gain. These are experimental coefficients. More channels also cost real time because blur and thresholding run separately for each plane. The existing chemical, acoustic and light communication system remains separate.
 
 ## Checks and limits

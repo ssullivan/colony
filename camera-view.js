@@ -1,14 +1,14 @@
 'use strict'
 
-// These canvases unpack the bits submitted to the visual encoder. No scene
-// rendering, tone mapping, depth cues or object annotations happen here.
+// The raw view unpacks the committed exposure. The optional patch views
+// display the inputs and responses of that stroke, without a new decision.
 const CameraView=(()=>{
  const cache=new WeakMap()
  let latest
  function panels(){
   return '<div class="retinas">'+['Left','Right'].map(side=>
    '<figure><figcaption>'+side+' eye <span></span></figcaption>'+
-   '<canvas width="256" height="256" aria-label="'+side+' eye, binary camera"></canvas>'+
+   '<canvas width="256" height="256" aria-label="'+side+' eye camera"></canvas>'+
    '<p></p></figure>').join('')+'</div>'
  }
  function colorView(figure,f,side,bytes,image){
@@ -52,29 +52,53 @@ const CameraView=(()=>{
   select.title=channels.map(c=>Math.round(c.peak)+' nm, width '+Math.round(c.width)+', low-light gain '+c.gain.toFixed(2)).join(' / ')
   return n
  }
+ const tones=Uint32Array.from({length:16},(_,i)=>0xff000000+0x010101*i*17)
+ function grayView(bytes,image,mode,detail){
+  const pixels=new Uint32Array(image.data.buffer)
+  if(mode==='pixels'){
+   let mask=0
+   for(let j=0;j<bytes.length;j++){
+    const a=bytes[j]>>4,b=bytes[j]&15
+    pixels[2*j]=tones[a];pixels[2*j+1]=tones[b]
+    mask|=(1<<a)|(1<<b)
+   }
+   let levels=0
+   while(mask){levels++;mask&=mask-1}
+   return levels+' / 16 shades'
+  }
+  const sums=Retina.graySums(bytes)
+  let n=0
+  for(let j=0;j<1024;j++){
+   const sum=sums[j]
+   if(mode==='mean')pixels[j]=0xff000000+0x010101*Math.round(sum*17/64)
+   else{
+    const v=sum?detail[n*4+Number(mode)]:0
+    const intensity=Math.tanh(90*Math.abs(v))
+    const tint=v>=0?[85,239,222]:[255,170,79]
+    for(let k=0;k<3;k++)image.data[j*4+k]=tint[k]*intensity
+    image.data[j*4+3]=255
+   }
+   if(sum)n++
+  }
+  return n+' lit patches'
+ }
  function paint(box,f){
+  const mode=box.querySelector('#eyeLayer')?.value||'pixels'
+  const size=mode==='pixels'?256:32
   box.querySelectorAll('figure').forEach((figure,i)=>{
    const canvas=figure.querySelector('canvas')
    let image=cache.get(canvas)
    const ctx=canvas.getContext('2d',{alpha:false})
-   if(!image){
-    image=ctx.createImageData(256,256)
+   if(!image||image.width!==size){
+    canvas.width=canvas.height=size
+    image=ctx.createImageData(size,size)
     cache.set(canvas,image)
    }
    const bytes=i?f.right:f.left
-   const pixels=new Uint32Array(image.data.buffer)
-   let n=0
-   if(f.cones)n=colorView(figure,f,i,bytes,image)
-   else for(let j=0;j<bytes.length;j++){
-    const byte=bytes[j]
-    for(let k=0;k<8;k++){
-     const on=byte>>(7-k)&1
-     pixels[j*8+k]=on?0xffffffff:0
-     n+=on
-    }
-   }
+   const label=f.cones?colorView(figure,f,i,bytes,image).toLocaleString('en-US')+' lit':
+    grayView(bytes,image,mode,f.detail?.[i])
    ctx.putImageData(image,0,0)
-   figure.querySelector('span').textContent=n.toLocaleString('en-US')+' lit'
+   figure.querySelector('span').textContent=label
    figure.querySelector('p').textContent=f.focus[i].toFixed(1)+' → '+f.command[i].toFixed(1)
   })
   box.querySelector('.eyeTick').textContent='#'+f.id+' · '+(f.preview?'Preview':('Stroke '+f.t))
@@ -102,7 +126,7 @@ const CameraView=(()=>{
   }
   const committed=Retina.last(c.plasticMind)
   if(committed&&committed===latest?.source)return
-  const f=committed||{...a.eyes,command:a.neural113.lens.target,preview:true}
+  const f=committed||{...a.eyes,detail:a.eyes.cones?null:a.fields.map(b=>b.detail),command:a.neural113.lens.target,preview:true}
   latest={...f,id:c.id,source:committed}
   if($('lensViewer').open){paint($('lensViewer'),latest);state()}
   else paint(pane,latest)
@@ -112,16 +136,36 @@ const CameraView=(()=>{
   dialog.id='lensViewer'
   dialog.setAttribute('aria-labelledby','throughEyes')
   dialog.innerHTML='<header><span id="eyeState"></span><span class="eyeTick"></span><form method="dialog"><button aria-label="Close camera viewer">Close ×</button></form></header>'+
-   '<h2 id="throughEyes">Through the eyes</h2><p>256 × 256 · One bit per pixel · Focus distance → target</p>'+
+   '<h2 id="throughEyes">Through the eyes</h2><p>256 × 256 · 4 bits per pixel · Focus distance → target</p>'+
    panels()+'<nav><button id="holdEyes"></button><button id="switchEyes">Next fish →</button>'+
-   '<button id="saveEyes">Save bits ↓</button><a href="brain.html#vision" target="_blank" rel="noopener">Vision guide ↗</a></nav>'+
-   '<small>White pixels reached the light threshold. Open or dim water can leave an eye entirely black. A preview shows the next exposure until the fish takes a stroke.</small>'
+   '<button id="saveEyes">Save eyes ↓</button><a href="brain.html#vision" target="_blank" rel="noopener">Vision guide ↗</a></nav>'+
+   '<small>Both eyes use the same brightness scale. Open or dim water can leave an eye black. Save eyes always exports the raw pair. A preview precedes the first available stroke.</small>'
   if(Spectral.enabled){
    dialog.querySelector('h2').textContent='Evolving color vision'
    dialog.querySelector('h2 + p').textContent='256 × 256 per band · Focus distance → target'
    dialog.querySelector('small').textContent='False color combines active bands using their inherited peak hues. Select one band to see its exact black-and-white response. These are sensor readings. Their interpretation is learned.'
    dialog.querySelector('#saveEyes').textContent='Save planes ↓'
    dialog.querySelector('nav a').href='COLOR-VISION.md'
+  }else{
+   dialog.classList.add('grayEyes')
+   const tools=document.createElement('div')
+   tools.className='eyeTools'
+   tools.innerHTML='<select id="eyeLayer" aria-label="Visual processing stage">'+
+    '<option value="pixels">Raw pixels</option><option value="mean">Patch brightness</option>'+
+    [0,1,2,3].map(i=>'<option value="'+i+'">Detail filter '+(i+1)+'</option>').join('')+
+    '</select><div id="eyeScale"><span>0</span>'+
+    Array.from({length:16},(_,k)=>'<i style="background:rgb('+[k*17,k*17,k*17].join(',')+')"></i>').join('')+
+    '<span>15</span></div><span id="eyeExplanation" hidden></span>'
+   dialog.querySelector('.retinas').before(tools)
+   const selector=tools.querySelector('select')
+   selector.onchange=()=>{
+    const mode=selector.value,raw=mode==='pixels'
+    $('eyeScale').hidden=!raw
+    $('eyeExplanation').hidden=raw
+    $('eyeExplanation').textContent=mode==='mean'?'32 × 32 · Average light in each 8 × 8 patch':
+     '32 × 32 · Teal is positive, amber is negative. Black is neutral.'
+    paint(dialog,latest)
+   }
   }
   document.body.append(dialog)
   dialog.onclose=()=>{
@@ -143,7 +187,7 @@ const CameraView=(()=>{
    const payload=f.cones?[JSON.stringify({format:'cones-256-v1',id:f.id,tick:f.t,focus:f.focus,command:f.command,cones:f.cones,
     left:btoa(String.fromCharCode(...f.left)),right:btoa(String.fromCharCode(...f.right))})]:[f.left,f.right]
    a.href=URL.createObjectURL(new Blob(payload,{type:f.cones?'application/json':'application/octet-stream'}))
-   a.download=(f.cones?'cones-256-v1-':'stereo-b1-256-v1-')+f.id+'-'+(f.preview?'preview':f.t)+(f.cones?'.json':'.bin')
+   a.download=PondStorage.format+'-'+f.id+'-'+(f.preview?'preview':f.t)+(f.cones?'.json':'.bin')
    a.click()
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }

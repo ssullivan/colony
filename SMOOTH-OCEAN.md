@@ -1,5 +1,7 @@
 # The Smooth Ocean
 
+These measurements describe the one-bit release at `a97dbfb`. See [Seeing in Shades of Gray](SEEING-IN-GRAY.md) for the current cameras and measurements.
+
 [Open the ocean](https://ssullivan.github.io/colony/?ocean=1&seed=unified-open-01) · [Watch both eyes](https://ssullivan.github.io/colony/#eyes) · [Explore the brain](https://ssullivan.github.io/colony/brain.html) · [Design targets](SMOOTHNESS-PLAN.md)
 
 The aquarium draws between completed strokes. Its speed readout separates draws per second from simulation ticks per second. The 1× setting asks for 20 ticks per second. If the readout shows 5 ticks per second, a minute of real time advances the fish by 15 seconds of simulated time. Open the **?** guide for timing details and a 30 fps aquarium cap.

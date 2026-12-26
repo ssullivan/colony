@@ -9,10 +9,10 @@ const m=c.plasticMind,u=m.unified
 const food={x:752,y:360,z:40,kind:0,payload:8}
 const tank={...p,sea:null,column:null,forest:null,ledges:{ocean:true,walls:[]},cells:[c],web:null,nests:null,food:[food]}
 const scan=(objects=[food],opts={})=>E.scan({...tank,food:objects,...opts},c,144)
-const count=bits=>bits.reduce((n,b)=>n+b.toString(2).split('1').length-1,0)
+const count=bits=>bits.reduce((n,b)=>n+(b>>4)+(b&15),0)
 const mid=scan()
 for(const bits of [mid.left,mid.right]){
- assert.equal(bits.byteLength,8192)
+ assert.equal(bits.byteLength,32768)
  assert(count(bits)>50)
 }
 assert.notDeepEqual(mid.left,mid.right)
@@ -31,7 +31,7 @@ assert.deepEqual(partial.left,bare.left)
 assert.notDeepEqual(partial.right,bare.right)
 c.roll=.75;assert.notDeepEqual(mid,scan())
 c.roll=0;c.pitch=.2;assert.notDeepEqual(mid,scan());c.pitch=0
-c.hydro.skin.contrast=0;assert.equal(count(scan().left),0);c.hydro.skin.contrast=.9
+c.hydro.skin.contrast=0;assert(count(scan().left)<count(mid.left));c.hydro.skin.contrast=.9
 u.focus=[8,32]
 const near=scan()
 assert(count(near.left)<count(mid.left))
@@ -40,16 +40,17 @@ u.focus=[32,128]
 assert.deepEqual(scan().left,mid.left);assert.notDeepEqual(scan().right,mid.right)
 u.focus=[32,32]
 assert.deepEqual(scan(),mid)
-const enc=E.encode(u.visual,mid)
+const enc=E.encode(u.visual,mid,null,u.spatial)
 assert.equal(enc.images.length,24)
-const mirror=E.encode(u.visual,{left:mid.right,right:mid.left})
+assert(u.spatial)
+const mirror=E.encode(u.visual,{left:mid.right,right:mid.left},null,u.spatial)
 assert.deepEqual(enc.images.map((v,i)=>enc.images[i^1]),mirror.images)
-// Exercise every bit position, including the bottom right pixel.
-const white=new Uint8Array(8192).fill(255),black=new Uint8Array(8192)
+// Exercise both pixel positions in a byte, including the bottom right pixel.
+const white=new Uint8Array(32768).fill(255),black=new Uint8Array(32768)
 assert(E.encode(u.visual,{left:white,right:black}).fields[0].every(x=>x>0))
 for(const index of [0,7,8,255,256,65535]){
  const bits=black.slice()
- bits[index>>3]=128>>(index&7)
+ bits[index>>1]=15<<((1-index%2)*4)
  const {images,fields}=E.encode(u.visual,{left:bits,right:black})
  assert.equal(fields[0].findIndex(Boolean),(index>>11)*32+((index&255)>>3))
  assert(images.some(Boolean)&&images.every((v,i)=>i%2===0||v===0))
@@ -64,7 +65,7 @@ const a=P.decide(pool,c)
 assert.equal(JSON.stringify(m),before)
 assert.deepEqual(a,P.decide(pool,c))
 assert.deepEqual(a.neural113,P.decide({...pool,food:[{...food,payload:-8}]},c).neural113)
-assert.deepEqual(a.images,E.encode(u.visual,a.eyes).images)
+assert.deepEqual(a.images,E.encode(u.visual,a.eyes,null,u.spatial).images)
 assert.deepEqual(a.images.slice(0,6),a.neural113.raw.slice(0,6))
 assert.notDeepEqual(a.neural113.motor,P.decide({...pool,food:[]},c).neural113.motor)
 assert(a.neural113.lens.target[0]<9&&a.neural113.lens.target[1]>127)
@@ -76,6 +77,7 @@ assert.deepEqual(a.eyes.focus,[32,32])
 const pop=p.cells.slice()
 for(let i=0;i<24;i++)P.step(p)
 assert(pop.some(f=>f.plasticMind.unified.lensLessons>0))
+assert(pop.some(f=>f.plasticMind.unified.spatial.blend.some((v,i)=>v!==f.plasticMind.genes.blend[i])))
 for(const key of ['lens','visual']){
  const changed=pop.filter(f=>f.plasticMind.unified[key].some((v,i)=>v!==f.plasticMind.genes[key][i]))
  assert(changed.length>0,key)

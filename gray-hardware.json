@@ -1,0 +1,139 @@
+{
+  "format": "stereo-g4-256-v1",
+  "runs": [
+    {
+      "gpu": "ANGLE (AMD, Vulkan 1.4.318 (AMD Radeon 680M (RADV REMBRANDT) (0x00001681)), radv)",
+      "width": 1416,
+      "height": 808,
+      "seed": "unified-open-01@272",
+      "warm": 6000,
+      "period": 15000,
+      "modes": [
+        {
+          "mode": "Orbit",
+          "frames": 892,
+          "fps": 59.5,
+          "ticks": 8.8,
+          "start": 55,
+          "quality": 0,
+          "gap95": 16.8,
+          "gap99": 18.4,
+          "draw95": 1.4,
+          "input95": 17.2,
+          "summary": "60 fps · 9.9 ticks/s · 0.50× of 1× · tick median / p95 94 / 109 ms · frame interval p95 17 ms · draw p95 1 ms · Wasm optics · snapshot 0.1 ms · delivery 0.8 ms · last save copy 275.1 ms",
+          "view": "observe",
+          "eyes": false,
+          "fish": 9
+        },
+        {
+          "mode": "Inspect",
+          "frames": 897,
+          "fps": 59.8,
+          "ticks": 7.9,
+          "start": 242,
+          "quality": 0,
+          "gap95": 16.8,
+          "gap99": 17.8,
+          "draw95": 4.4,
+          "input95": 0,
+          "summary": "60 fps · 6.4 ticks/s · 0.32× of 1× · tick median / p95 120 / 152 ms · frame interval p95 17 ms · draw p95 4 ms · Wasm optics · snapshot 0.3 ms · delivery 1.3 ms · last save copy 293.6 ms",
+          "view": "inspect",
+          "eyes": false,
+          "fish": 11
+        },
+        {
+          "mode": "Eyes",
+          "frames": 0,
+          "fps": 0,
+          "ticks": 8.5,
+          "start": 406,
+          "quality": 0,
+          "gap95": 0,
+          "gap99": 0,
+          "draw95": 0,
+          "input95": 0,
+          "summary": "8.0 eye pairs/s · 8.0 ticks/s · 0.40× of 1× · tick median / p95 95 / 128 ms · frame interval p95 — ms · draw p95 — ms · Wasm optics · snapshot 0.3 ms · delivery 0.8 ms · last save copy 273.6 ms",
+          "view": "inspect",
+          "eyes": true,
+          "fish": 12
+        }
+      ],
+      "browser": "153.0.8010.12",
+      "founders": 40,
+      "unified": true,
+      "hidden": false,
+      "active": true,
+      "stroke": 533,
+      "tick": 533,
+      "eyesMatch": true,
+      "glError": 0,
+      "lost": false,
+      "errors": []
+    },
+    {
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "width": 1416,
+      "height": 808,
+      "seed": "unified-open-01@272",
+      "warm": 6000,
+      "period": 15000,
+      "modes": [
+        {
+          "mode": "Orbit",
+          "frames": 2066,
+          "fps": 137.7,
+          "ticks": 4.9,
+          "start": 23,
+          "quality": 0,
+          "gap95": 7.3,
+          "gap99": 7.8,
+          "draw95": 1.9,
+          "input95": 7.6,
+          "summary": "138 fps · 4.0 ticks/s · 0.20× of 1× · tick median / p95 179 / 248 ms · frame interval p95 7 ms · draw p95 2 ms · Wasm optics · snapshot 0.2 ms · delivery 2.4 ms · last save copy 333.3 ms",
+          "view": "observe",
+          "eyes": false,
+          "fish": 9
+        },
+        {
+          "mode": "Inspect",
+          "frames": 2069,
+          "fps": 137.9,
+          "ticks": 4.7,
+          "start": 122,
+          "quality": 0,
+          "gap95": 9.7,
+          "gap99": 12.6,
+          "draw95": 5.4,
+          "input95": 0,
+          "summary": "136 fps · 5.0 ticks/s · 0.25× of 1× · tick median / p95 180 / 258 ms · frame interval p95 7 ms · draw p95 6 ms · Wasm optics · snapshot 0.3 ms · delivery 6.3 ms · last save copy 369.1 ms",
+          "view": "inspect",
+          "eyes": false,
+          "fish": 9
+        },
+        {
+          "mode": "Eyes",
+          "frames": 0,
+          "fps": 0,
+          "ticks": 4.8,
+          "start": 225,
+          "quality": 0,
+          "gap95": 0,
+          "gap99": 0,
+          "draw95": 0,
+          "input95": 0,
+          "summary": "4.0 eye pairs/s · 4.0 ticks/s · 0.20× of 1× · tick median / p95 179 / 381 ms · frame interval p95 — ms · draw p95 — ms · Wasm optics · snapshot 0.5 ms · delivery 2.1 ms · last save copy 318.9 ms",
+          "view": "inspect",
+          "eyes": true,
+          "fish": 9
+        }
+      ],
+      "errors": [],
+      "hidden": false,
+      "active": true,
+      "paused": false,
+      "dialogs": [
+        "lensViewer"
+      ]
+    }
+  ]
+}
