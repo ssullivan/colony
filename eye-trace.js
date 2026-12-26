@@ -3,6 +3,18 @@
 // used by visual learning. Does not advance a fish or update any weights.
 const EyeTrace=(()=>{
  function map(u,field,i){
+  if(field.vc){
+   const net=u.spatial.cortex,v=field.vc
+   const terms=Float64Array.from({length:64},(_,s)=>{
+    let value=0
+    for(let k=s*4;k<s*4+4;k++)value+=net.read[i*256+k]*v.local[k]
+    return value
+   })
+   const direct=i<12?net.path[i]*v.direct[i]:0,sparse=i<12&&v.mb?v.mb.out[i]:0
+   const sum=v.sum[i],conv=terms.reduce((a,b)=>a+b,0)
+   if(Math.abs(conv+direct+sparse-sum)>1e-9)throw Error('Unaccounted visual input')
+   return {terms,sum,output:Math.tanh(sum),conv,direct,sparse}
+  }
   const {grid,detail}=field,b=u.spatial.blend,o=4*i
   let sum=0,n=0
   const terms=new Float64Array(1024)

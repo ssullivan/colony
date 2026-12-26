@@ -10,7 +10,7 @@ const OceanThinking='unified'
 const PondStorage=(()=>{
  let db,latest=0
  const format=Spectral.enabled?'cones-256-v1':'stereo-g'+Spectral.grayBits+'-256-v1'
- const key=format+(FoodLooks.enabled?':shapes':'')+(OceanSeed?':ocean:'+OceanSeed:':pond:'+TankWidth)
+ const key=format+VisualCortex.key+(FoodLooks.enabled?':shapes':'')+(OceanSeed?':ocean:'+OceanSeed:':pond:'+TankWidth)
  const fallback='colony.'+key
  async function read(){
   try{
@@ -37,7 +37,7 @@ const PondStorage=(()=>{
   const success=()=>report('Saved on this device')
   const failed=()=>report('Save unavailable · keep this tab open')
   try{
-   if(!db){localStorage.setItem(fallback,JSON.stringify(pond));success();return}
+   if(!db){localStorage.setItem(fallback,JSON.stringify(pond,VisualCortex.key?(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v:null));success();return}
    const tx=db.transaction('saves','readwrite')
    tx.objectStore('saves').put(pond,key)
    tx.oncomplete=success;tx.onabort=failed

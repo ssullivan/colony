@@ -1,8 +1,12 @@
-# Colony · The Vision Lab
+# Colony · The Visual Cortex
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-[Open the Vision Lab](https://ssullivan.github.io/colony/#vision-lab) with eight-bit monochrome cameras. Each pixel records one of 256 shades. Select a visual neuron, see which patches contributed and compare the commands of a copy with that signal muted. [Read the results from 24 paired practice seas](experiments/eye/README.md). The visual mushroom body and alternative encoders run offline. The pond and ocean resume existing eight-bit saves. Open [four-bit mode](https://ssullivan.github.io/colony/?gray=4) to continue a four-bit save.
+[Try the visual cortex](https://ssullivan.github.io/colony/?cortex=hybrid#vision-lab) · [Explore the circuitry](https://ssullivan.github.io/colony/brain.html#visual-cortex) · [Read the swimming study](experiments/cortex/README.md)
+
+Watch the two eyes assign attention to different parts of a scene. Flatten attention in a paused copy and compare its next turn, thrust, jaw and focus. Select **Predicted next tiles** to see what the fish expects after moving. Each experimental sea has its own save. Direct vision remains the default because the swimming trials found no clear improvement in food approaches.
+
+[Open the Vision Lab](https://ssullivan.github.io/colony/#vision-lab) with eight-bit monochrome cameras. Each pixel records one of 256 shades. Select a visual neuron, see which patches contributed and compare the commands of a copy with that signal muted. [Read the results from 24 paired practice seas](experiments/eye/README.md). The pond and ocean resume existing eight-bit saves. Open [four-bit mode](https://ssullivan.github.io/colony/?gray=4) to continue a four-bit save.
 
 [See through a fish’s eyes](https://ssullivan.github.io/colony/#eyes). Pause on a stroke and switch between the raw images, patch brightness and four detail filters. Two patterns with the same brightness can now produce different movements. [See the experiment and its limits](SEEING-IN-GRAY.md).
 

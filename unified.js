@@ -7,6 +7,7 @@ const Unified=(()=>{
  const S=browser?SharedMind:require('./shared-mind')
  const M=browser?Mushroom:require('./mushroom')
  const P=browser?SparseProjection:require('./experiments/shared-sparse/projection')
+ const V=browser?VisualCortex:require('./visual-cortex')
  const channels={Cameras:24,GRU:16,SSM:32,Fusion:24,Cortex:24,Sparse:16,
   Clock:6,Skin:14,Pain:8,Body:14,Signals:15,Feedback:8}
  const names=Object.keys(channels)
@@ -30,6 +31,7 @@ const Unified=(()=>{
   else{
    g.texture=make('texture',4*64,1)
    g.blend=make('blend',12*4,.75)
+   V.inherit(m,make,parent)
   }
  }
  function reset(m){
@@ -46,6 +48,7 @@ const Unified=(()=>{
     for(let j=i;j<i+64;j++)kernels[j]-=mean
    }
    m.unified.spatial={kernels,blend:g.blend.slice()}
+   V.reset(m)
   }
  }
  function sparse(m,x){
@@ -71,7 +74,7 @@ const Unified=(()=>{
     c.pitch,c.roll,c.pleasure?.liking,c.gut.relief,+(c.nest?.load!=null),...u.focus.map(d=>Math.log2(d/32)/2)],
    raw.slice(14,26).concat(a.inputs.slice(9)),
    previous?[...previous.motor,previous.error,previous.reward,previous.depth/4]:null]
-  const sources=inputs.map((v,i)=>v?Array.from({length:channels[names[i]]},(_,j)=>clamp(Number(v[j])||0)).concat(1):null)
+  const sources=inputs.map((v,i)=>v?Array.from({length:i===0?a.images.length:channels[names[i]]},(_,j)=>clamp(Number(v[j])||0)).concat(1):null)
   const encoded=S.encode(u,sources)
   // attend writes only this decision's scratch copy. Inspection stays pure.
   const scratch={...u,slots:p.memory?m.slots.slice():zero(256)}
@@ -96,10 +99,10 @@ const Unified=(()=>{
     const grad=S.train(u.predict,r.space.read,prev.prediction,y)
     const perSource=names.map(()=>zero(32))
     S.trainSlots(u,r,grad,perSource)
-    const vision=zero(24)
+    const vision=zero(prev.sources[0].length-1)
     S.trainSources(u,r,grad,perSource,vision)
     const eye=browser?Retina:require('./retina')
-    eye.train(u.visual,prev.fields,prev.sources[0],vision,u.spatial)
+    eye.train(u.visual,prev.fields,prev.sources[0],vision,u.spatial,q.scene.fields,u.last.motor)
     u.lessons++
    }
   }

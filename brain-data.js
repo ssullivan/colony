@@ -17,7 +17,7 @@ const BrainAtlas=(()=>{
   ['vision','body','receive','inputs'],['vision','touch','body'],'pond.js')
  add('vision','Vision','2 × 65,536 pixels',
   'Two independently focused cameras feed one visual encoder. Select a fish in Brains to follow its grayscale images live.',
-  ['retina','depth','pixels','focus'],['vision'],'retina.js camera-view.js VISION-TRAINING.md',[
+  ['retina','depth','pixels','focus','visual-cortex'],['vision'],'retina.js camera-view.js VISION-TRAINING.md',[
    ['From light to a decision','The cameras expose once per stroke. Each pixel records one of 256 brightness levels by default. The same pair of pictures drives all passes of the Transformer.'],
    ['Where to watch','Choose Brains → See through a fish’s eyes. Pause to compare lenses. Switch between brightness and four detail filters. Use Save eyes to download the exact stereo pair.']
   ])
@@ -40,6 +40,14 @@ const BrainAtlas=(()=>{
    ['Into memory','The left and right outputs alternate in a 24-value stream. All 24 reach the workspace, cortex and temporal memory. Six also reach the fast motor pathway, sparse neurons and prediction targets.'],
    ['Learning','Four inherited filters measure detail. The next observation’s prediction error adjusts 48 private mixing weights and 12,288 projection weights. The left and right eyes contribute to the same weights.']
   ])
+ add('visual-cortex','Visual cortex','64 attention gains per eye',
+  'In the experimental seas, both eyes use the same set of learned filters. Each swimmer learns from its own next view.',
+  null,['vision'],'visual-cortex.js visual-sparse.js vision-lab.js',[
+   ['Find local patterns','Two layers sweep a 3 × 3 window across each eye. Four filters turn a 32 × 32 patch grid into 16 × 16 and then 8 × 8 responses. Spatial attention assigns more weight to some of those 64 locations.'],
+   ['Keep a shortcut','Hybrid fish can combine these responses with the original twelve projections. The sparse variant also reads up to 164 winners among 8,192 visual cells. The 2,048 multisensory cells remain active in the brain.'],
+   ['Predict the next view','The visual outputs and five motor commands predict sixteen brightness tiles per eye. The next exposure sends an error back through the filters. Newborns start with inherited filters and an empty predictor.'],
+   ['Follow a decision','Open the cortex lab to flatten attention in a copy and compare the two motor commands. The connection explorer traces the default brain.']
+  ],'Experiment')
  add('focus','Independent focus','2 motor neurons',
   'A separate neuron controls each lens. The fish can hold one eye near while the other looks farther away.',
   null,null,'plastic-mind.js futures.js FOCUS-PLAN.md',[

@@ -195,8 +195,9 @@
    a.href+='/'+route
    intro.append(a)
    if(ids.includes('vision')){
-    const live=el('a','trace','Open live cameras ↗')
-    live.href='./index.html#eyes'
+    const experiment=id==='visual-cortex'
+    const live=el('a','trace',experiment?'Open cortex lab ↗':'Open live cameras ↗')
+    live.href=experiment?'./index.html?cortex=hybrid#vision-lab':'./index.html#eyes'
     intro.append(live)
    }
   }

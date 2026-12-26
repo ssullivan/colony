@@ -406,8 +406,9 @@ function unifiedDecision(p,c,contacts,hunger,listen,mute){
  const nerves=bodySense.currents(c.body),hurt=p.pain&&nociception.sense(p,c)
  if(p.hydro)hydrodynamics.project(c,nerves)
  if(hurt)nociception.project(c,hurt,nerves)
- // The same encoded pixel features reach cortical and temporal neurons.
- for(let i=0;i<images.length;i++)nerves[i]+=images[i]
+ // The original 12 pairs keep their cortical and temporal connections.
+ // Wider trials send additional pairs through the workspace camera token.
+ for(let i=0;i<24;i++)nerves[i]+=images[i]
  const deep=c.deep?cortex.forward(c.deep,inputs,p.memory?c.gated:null,c.lesion,nerves):null
  const a={inputs,nerves,deep,hurt,retina113,images,eyes,fields,range,targets:[],
   meal:-1,victim:null,fan:p.fly?fanout.begin(p,c):null,heading:c.a,shear:{}}

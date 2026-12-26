@@ -54,7 +54,25 @@ const CameraView=(()=>{
  }
  const fine=Spectral.grayBits===8
  const tones=Uint32Array.from({length:fine?256:16},(_,i)=>0xff000000+0x010101*i*(fine?1:17))
- function grayView(bytes,image,mode,detail){
+ function grayView(bytes,image,mode,detail,gains){
+  if(mode==='attention'&&gains){
+   // Composite on the same committed frame. Keep both eyes and all
+   // strokes on a fixed scale. Unit gain leaves each pixel untouched.
+   grayView(bytes,image,'pixels')
+   for(let i=0;i<64;i++){
+    const diff=gains[i]-1,alpha=.66*Math.tanh(2*Math.abs(diff))
+    const rgb=diff<0?[255,162,72]:[92,253,223]
+    for(let y=0;y<32;y++){
+     const row=4*((i>>3)*8192+y*256+(i&7)*32)
+     for(let j=row;j<row+128;j+=4){
+      const base=image.data[j]*(1-alpha)
+      for(let k=0;k<3;k++)image.data[j+k]=base+rgb[k]*alpha
+     }
+    }
+   }
+   return 'Peak ×'+Math.max(...gains).toFixed(2)
+  }
+  if(mode==='attention')mode='pixels'
   const pixels=new Uint32Array(image.data.buffer)
   if(mode==='pixels'){
    if(fine){
@@ -95,7 +113,7 @@ const CameraView=(()=>{
  }
  function paint(box,f){
   const mode=box.querySelector('#eyeLayer')?.value||'pixels'
-  const size=mode==='pixels'?256:32
+  const size=mode==='pixels'||mode==='attention'?256:32
   box.querySelectorAll('figure').forEach((figure,i)=>{
    const canvas=figure.querySelector('canvas')
    let image=cache.get(canvas)
@@ -107,7 +125,7 @@ const CameraView=(()=>{
    }
    const bytes=i?f.right:f.left
    const label=f.cones?colorView(figure,f,i,bytes,image).toLocaleString('en-US')+' lit':
-    grayView(bytes,image,mode,f.detail?.[i])
+    grayView(bytes,image,mode,f.detail?.[i],f.gains?.[i])
    ctx.putImageData(image,0,0)
    figure.querySelector('span').textContent=label
    figure.querySelector('p').textContent=f.focus[i].toFixed(1)+' → '+f.command[i].toFixed(1)
@@ -137,7 +155,8 @@ const CameraView=(()=>{
   }
   const committed=Retina.last(c.plasticMind)
   if(committed&&committed===latest?.source)return
-  const f=committed||{...a.eyes,detail:a.eyes.cones?null:a.fields.map(b=>b.detail),command:a.neural113.lens.target,preview:true}
+  const f=committed||{...a.eyes,detail:a.eyes.cones?null:a.fields.map(b=>b.detail),
+   gains:a.fields[0]?.vc?a.fields.map(b=>b.vc.gain):null,command:a.neural113.lens.target,preview:true}
   latest={...f,id:c.id,source:committed}
   if($('lensViewer').open){paint($('lensViewer'),latest);state()}
   else paint(pane,latest)
@@ -184,11 +203,13 @@ const CameraView=(()=>{
    if(fine)tools.querySelector('#eyeScale').innerHTML='<span>0</span><i style="width:110px;background:linear-gradient(to right,black,white)"></i><span>255</span>'
    dialog.querySelector('.retinas').before(tools)
    const selector=tools.querySelector('select')
+   if(['hybrid','attention','sparse'].includes(VisualCortex.mode))selector.add(new Option('Live attention','attention'))
    selector.onchange=()=>{
     const mode=selector.value,raw=mode==='pixels'
     $('eyeScale').hidden=!raw
     $('eyeExplanation').hidden=raw
-    $('eyeExplanation').textContent=mode==='mean'?'32 × 32 · Average light in each 8 × 8 patch':
+    $('eyeExplanation').textContent=mode==='attention'?'8 × 8 on raw pixels · teal boosts, amber reduces · peak gain per eye':
+     mode==='mean'?'32 × 32 · Average light in each 8 × 8 patch':
      '32 × 32 · Teal is positive, amber is negative. Black is neutral.'
     paint(dialog,latest)
    }

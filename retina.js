@@ -35,6 +35,7 @@ const Retina=(()=>{
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1]
  // Scratch space is reused synchronously. Only the packed exposure escapes.
  let depth=new Float32Array(N*N),light=new Float32Array(N*N)
+ const visualCortex=browser?VisualCortex:require('./visual-cortex')
  const spectral=browser?Spectral:require('./spectral')
  // A surface records its spectrum only when it wins the shared depth test.
  // Reflectance ratios undo the luminance factor used by the mono raster.
@@ -458,8 +459,10 @@ const Retina=(()=>{
    fields[0]=texture(eyes.left,fields[0],spatial.kernels)
    fields[1]=texture(eyes.right,fields[1],spatial.kernels)
   }
-  const images=[]
-  for(let i=0;i<12;i++)for(const bank of fields){
+  const images=[],net=spatial?.cortex
+  const bypass=net&&(net.mode==='hybrid'||net.mode==='sparse')
+  const direct=net?[new Float64Array(12),new Float64Array(12)]:null
+  if(!net||bypass)for(let i=0;i<12;i++)for(const bank of fields){
    if(spatial){
     const {grid,detail}=bank,list=indices(grid),mix=spatial.blend,o=4*i
     let v=0
@@ -468,7 +471,8 @@ const Retina=(()=>{
      const x=grid[j]+mix[o]*detail[s]+mix[o+1]*detail[s+1]+mix[o+2]*detail[s+2]+mix[o+3]*detail[s+3]
      v+=x*w[i*1024+j]
     }
-    images.push(Math.tanh(v))
+    if(net)direct[bank===fields[0]?0:1][i]=v
+    else images.push(Math.tanh(v))
     continue
    }
    const field=bank.length===1024?bank:bank[i%bank.length]
@@ -476,6 +480,10 @@ const Retina=(()=>{
    const list=indices(field),offset=i*1024
    for(let k=0;k<list.length;k++){const j=list[k];v+=field[j]*w[offset+j]}
    images.push(Math.tanh(v))
+  }
+  if(net){
+   const sums=fields.map((field,i)=>visualCortex.forward(net,field,direct[i]))
+   for(let i=0;i<net.width;i++)images.push(Math.tanh(sums[0][i]),Math.tanh(sums[1][i]))
   }
   return {fields,images}
  }
@@ -504,7 +512,13 @@ const Retina=(()=>{
    for(let k=0;k<4;k++)blend[o+k]=Math.max(-2,Math.min(2,blend[o+k]+changes[k]))
   }
  }
- function train(w,fields,images,grad,spatial){
+ function train(w,fields,images,grad,spatial,next,motor){
+  if(spatial?.cortex){
+   const net=spatial.cortex
+   const direct=visualCortex.train(net,fields,images,grad,next,motor)
+   if(net.mode==='hybrid'||net.mode==='sparse')trainSpatial(w,fields,images,direct,spatial.blend)
+   return
+  }
   if(spatial)return trainSpatial(w,fields,images,grad,spatial.blend)
   for(let i=0;i<24;i++){
    const d=.012*grad[i]*(1-images[i]**2)
@@ -520,7 +534,8 @@ const Retina=(()=>{
  // An inspector's speculative decide() must never replace this exposure.
  const frames=new WeakMap()
  function remember(m,a,t){
-  if(browser)frames.set(m,{...a.eyes,detail:a.eyes.cones?null:a.fields.map(b=>b.detail),command:a.neural113.lens.target,t,
+  if(browser)frames.set(m,{...a.eyes,detail:a.eyes.cones?null:a.fields.map(b=>b.detail),
+   gains:a.fields[0]?.vc?a.fields.map(b=>b.vc.gain):null,command:a.neural113.lens.target,t,
    action:{turn:a.turn,thrust:a.thrust,dive:a.dive,rest:a.rest,actuators:a.actuators,
     inputs:a.inputs,affect:a.affect}})
  }

@@ -45,3 +45,8 @@
 #visionLab details td span{display:block;background:linear-gradient(to right,#1d515d var(--score),#10343e var(--score));padding:5px 10px;margin-left:5px;border-radius:4px}
 #visionLab details table{table-layout:fixed}
 #visionLab details th:first-child{width:38%}
+#visionLab .vlControls{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;justify-content:flex-start}
+#visionLab .vlControls a{margin-left:auto;color:#91efd9}
+#visionLab #vcInfo{color:#a9eddb;font-size:13px}
+#visionLab select{max-width:100%}
+#visionLab .vlControls a:not([href]){text-decoration:none;color:#afcbd1}

@@ -724,6 +724,24 @@ async function startColony(){
  deck=setupDeck()
  live97=liveController()
  if(strait?.ocean)OceanView.start()
+ if(VisualCortex.key){
+  const voyage=new URL($('sail99').href)
+  for(const key of ['cortex','features','gray'])if(oceanQuery.has(key))voyage.searchParams.set(key,oceanQuery.get(key))
+  $('sail99').href=voyage.href
+  $('tryCortex').href=location.pathname+location.search+'#vision-lab'
+  $('tryCortex').textContent='Inspect cortex ↗'
+  $('tryCortex').onclick=e=>{
+   if(!p.life100||!strait||!inhabited())return
+   e.preventDefault()
+   live97.after(()=>{$('see122').click();$('traceVision')?.click()})
+  }
+ }else if(OceanSeed){
+  const dest=new URL(location.href)
+  dest.searchParams.set('cortex','hybrid')
+  dest.searchParams.delete('cones')
+  dest.hash='vision-lab'
+  $('tryCortex').href=dest.href
+ }
  DietView.start()
  if(['#eyes','#vision-lab'].includes(location.hash)&&p.life100&&strait&&inhabited()){
   $('diet100').click()
