@@ -2,7 +2,7 @@
 
 [Architecture review and integration plan](UNIFIED-BRAIN-PLAN.md) · [Results by seed](future-results.json)
 
-Open a separate ocean with `?ocean=1&thinking=motivation&seed=delta`. Under **Diet → Follow a swimmer**, the highlighted column shows the executed proposal. The scores determine probabilities through an inherited temperature neuron. The largest score can lose the draw. The observations describe a swimmer's internal model. Only the executed movement receives real feedback.
+These are historical v114–115 trials. The [live ocean](https://ssullivan.github.io/colony/?ocean=1) now runs the [unified controller](UNIFIED.md). In **Brains**, the highlighted column shows the executed proposal. The scores determine probabilities through an inherited temperature neuron. The largest score can lose the draw. The observations describe a swimmer's internal model. Only the executed movement receives real feedback.
 
 ## Which experiment is running?
 

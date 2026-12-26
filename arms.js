@@ -62,6 +62,7 @@ const Arms=(()=>{
  function rested(c){return c.body?c.body.distress<.34:c.air>.28}
  function offset(c,z){return c.body?180*(body.pressure(z)-c.body.pressure):z-c.z}
  function lit(c){
+  if(c.plasticMind?.unified)return !!(c.hunter&&c.arms?.style===2&&c.patient?.glow)
   return c.hunter&&c.arms?.style===2&&(!c.patient||c.patient.glow)&&(c.patient?.power!=null||deep(c))&&rested(c)&&!c.surfacing&&!c.digest
  }
  function visible(c,o,d,range){

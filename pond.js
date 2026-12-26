@@ -390,7 +390,66 @@ function plankton(_,f){return f.kind===0&&f.site==null&&f.ground==null&&tasting.
 function peerSight(p,c,range,inputs,contacts,danger,race){
  observe(c,p.cells,range,inputs,3,4,contacts,p.field,p.predation?isHunter:null,danger,false,null,null,race,null,null,p.ledges)
 }
+// All nearby objects share one retina. Resolve what a jaw can physically
+// swallow only after the policy runs. No role-dependent visual search.
+function unifiedDecision(p,c,contacts,hunger,listen){
+ const range=column.sight(p,c,32+128*c.g[1],0),views=[]
+ const u=Math.cos(c.a),v=Math.sin(c.a),open=p.ledges?.ocean
+ let mouth=null,best=16**2
+ const quant=x=>Math.round(x*32)/32
+ function see(objects,local=true){
+  if(!objects)return
+  for(const o of objects){
+   if(o===c||o.held!=null)continue
+   const x=open?o.x-c.x:wrap(o.x-c.x,W),y=open?o.y-c.y:wrap(o.y-c.y,H),z=o.z-c.z
+   const d=x*x+y*y+z*z
+   if(d>=Math.max(best,views.length===4?views[3].d:range**2)||world.blocked(c,x,y,x*x+y*y,z,p.ledges))continue
+   if(local&&d<best){mouth=o;best=d}
+   if(d>=range**2)continue
+   const dist=Math.max(.01,Math.sqrt(d))
+   const image=[quant(1-dist/range),quant((y*u-x*v)/dist),quant((x*u+y*v)/dist),quant(z/dist)]
+   let i=views.length
+   while(i&&views[i-1].d>d)i--
+   // Apparent width and brightness vary with range, aspect and water.
+   // Resolve the same optical quantities for every object.
+   const aspect=Math.cos((o.a||0)-Math.atan2(y,x))
+   const span=o.arms?16*(.59+.41*Math.min(1,(o.age??360)/360))*(.69+.39*o.arms.power):
+    o.silver?8:o.pod?4:5*(o.size||1)
+   const blur=1.35-.67*(c.hydro?.skin?.contrast??.6)
+   const width=quant(Math.atan2(span*(1-.29*Math.abs(aspect)),dist)+.02*blur*Math.cos(.67*p.t+image[1]*3))
+   const flash=quant(((o.patient?.glow?1:0)+(o.morph100?.flash||0))*image[0])
+   views.splice(i,0,{d,image,x,y,z,width,flash})
+   if(views.length>4)views.pop()
+  }
+ }
+ see(p.food);see(p.cells);see(p.web?.shoal?.fish);see(p.nests?.objects)
+ const fringe=p.ledges?.fringe
+ if(fringe){see(fringe.food,false);see(fringe.fish,false);see(fringe.prey,false)}
+ if(contacts)for(const {x,y,z} of views)contacts.push({x,y,z})
+ const retina113=views[0]?.image||[0,0,0,0],second=views[1]?.image
+ const [strength,side,front]=retina113
+ const inputs=[strength,side,front,second?.[0]||0,second?.[1]||0,hunger,0,0,0,0,0,0]
+ world.whiskers(c,inputs,contacts)
+ const waves=p.language?language.receive(p,c,inputs,null,listen):null
+ const nerves=bodySense.currents(c.body),hurt=p.pain&&nociception.sense(p,c)
+ if(p.hydro)hydrodynamics.project(c,nerves)
+ if(hurt)nociception.project(c,hurt,nerves)
+ const deep=c.deep?cortex.forward(c.deep,inputs,p.memory?c.gated:null,c.lesion,nerves):null
+ const a={inputs,nerves,deep,hurt,retina113,images:views.flatMap(t=>t.image.concat(t.width,t.flash)),range,targets:[],
+  meal:-1,victim:null,fan:p.fly?fanout.begin(p,c):null,heading:c.a,shear:{}}
+ integrated.plan(p,c,a)
+ learningMind.act(p,c,a,waves)
+ a.hidden=a.neural113.state.slice(0,HIDDEN)
+ if(p.language)language.encode(p,c,a,waves)
+ if(!a.rest&&a.actuators.jaw>0&&mouth&&c.nest?.load==null&&!c.digest&&c.gut.packets.length<digestion.capacity){
+  const hunter=c.hunter&&p.predation,index=p.food.indexOf(mouth)
+  if(index>=0&&(!hunter||mouth.pod))a.meal=index
+  else if(hunter&&(mouth.silver||p.cells.includes(mouth))&&(!mouth.hunter||p.rivals))a.victim=mouth
+ }
+ return a
+}
 function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen){
+ if(c.plasticMind?.unified)return unifiedDecision(p,c,contacts,hunger,listen)
  const hunting=p.predation&&c.hunter
  // The starter-diet trial uses the same plankton filter and gut as the
  // food web without changing food production.
@@ -619,6 +678,7 @@ function seasonParticle(p,food){
 
 function step(p,observeStroke,observer){
  if(!p.cells.length&&!p.basin)return
+ const neural=p.life100?.mode==='unified'
  p.t++
  if(p.anemones)seasonModel.tick(p)
  if(p.curiosity)curiosityModel.phase(p)
@@ -675,11 +735,11 @@ function step(p,observeStroke,observer){
   if(p.pain)nociception.tick(c)
   const action=decide(p,c,undefined,undefined,observer?.hear)
   if(observer)observer.decision(p,c,action)
-  if(p.events92)eventCircuit.commit(p,c,action)
-  if(p.impact)(typeof module==='undefined'?Impact:require('./impact')).commit(p,c,action)
-  if(p.shadows)silhouettes.commit(p,c,action)
-  if(p.lateral)lateralLine.commit(p,c,action)
-  if(p.curiosity)curiosityModel.commit(p,c,action)
+  if(!neural&&p.events92)eventCircuit.commit(p,c,action)
+  if(!neural&&p.impact)(typeof module==='undefined'?Impact:require('./impact')).commit(p,c,action)
+  if(!neural&&p.shadows)silhouettes.commit(p,c,action)
+  if(!neural&&p.lateral)lateralLine.commit(p,c,action)
+  if(!neural&&p.curiosity)curiosityModel.commit(p,c,action)
   if(p.personal&&!c.plasticMind)personalModel.commit(p,c,action)
   const energy=c.e
   if(c.plasticMind)learningMind.commit(p,c,action)
@@ -689,13 +749,13 @@ function step(p,observeStroke,observer){
   if(p.language)language.commit(p,c,action,launches)
   if(p.social){
    socialActions.set(c,action)
-   if(p.memory&&p.signals&&!p.language.deaf){
+   if(!neural&&p.memory&&p.signals&&!p.language.deaf){
     c.e-=socialBrain.fee
     p.social.energy+=socialBrain.fee
    }
   }
   if(p.predation&&p.race){
-   if(c.sprint&&c.hunter)hunterLearning.forecast.recover(c,action)
+   if(!neural&&c.sprint&&c.hunter)hunterLearning.forecast.recover(c,action)
    c.e-=action.cost
    alerts.push([c,action.alarm])
    if(action.relay)p.race.alarms++
@@ -704,11 +764,11 @@ function step(p,observeStroke,observer){
   if(action.victim)attacks.push([c,action.victim])
   if(c.digest)c.digest--
   if(action.withdraw)c.pain.withdrawals++
-  if(p.pursuit)pursuit.commit(p,c,action)
+  if(!neural&&p.pursuit)pursuit.commit(p,c,action)
   if(p.life100)lifeHistory.commit(p,c,action)
   if(c.deliberation)deliberation.commit(p,c,action)
   if(p.nests)nesting.commit(p,c,action)
-  if(p.tasting)tasting.contact(p,c,action)
+  if(!neural&&p.tasting)tasting.contact(p,c,action)
   if(p.shore95&&!c.hunter&&c.age<180){
    p.shore95.fryTicks++
    if(kelp.atShore(p,c)){
@@ -760,17 +820,17 @@ function step(p,observeStroke,observer){
   if(!asleep&&p.memory)remember(c,action)
   const {x,y,a}=c
   if(action.imaging?.arm===3)sediment.sweep(p,c,action)
-  if(p.warning)c.warning.touch.fill(0)
+  if(!neural&&p.warning)c.warning.touch.fill(0)
   move(c,action,p)
   if(p.liquid)waterModel.kick(p,c,action)
   if(p.release)(typeof module==='undefined'?ReleaseTouch:require('./release-touch')).finish(p,c,action)
   if(p.nests)nesting.follow(p,c)
   if(p.anemones)polyps.contact(p,c,action)
-  if(p.warning)warningSense.commit(p,c,action)
+  if(!neural&&p.warning)warningSense.commit(p,c,action)
   if(c.groundVisits)grounds.track(p,c)
   if(p.orchard)orchards.track(p,c,x)
-  if(p.anticipation)undertow.commit(p,c,action)
-  if(asleep){c.pending=null;c.track=null}
+  if(!neural&&p.anticipation)undertow.commit(p,c,action)
+  if(neural||asleep){c.pending=null;c.track=null}
   else if(p.frozen)cognition.advanceTrack(c,action,action.motionCue?.dx??wrap(c.x-x,W),action.motionCue?.dy??wrap(c.y-y,H))
   else if(p.forecast||p.reinforce)cognition.learn(p,c,action,x,y,a,W,H)
   if(c.deliberation)deliberation.moved(c,action)
@@ -793,7 +853,7 @@ function step(p,observeStroke,observer){
    c.e-=c.build.cost*p.cost
    action.gain=c.e-energy+(action.swallowed?4:0)
    if(c.body)action.discomfort=Math.max(c.body.distress,c.gut?.nausea??0,action.hurt?.severity??0)
-   if(!p.frozen&&!asleep)learning.set(c,action)
+   if(!neural&&!p.frozen&&!asleep)learning.set(c,action)
   }
   if(c.patient&&p.predation)c.patient.burn+=Math.max(0,energy+c.intakeWeb-c.e+c.toxin+Math.min(0,c.e))
   if(p.web)foodWeb.spend(p,c,energy)
@@ -901,15 +961,15 @@ function step(p,observeStroke,observer){
  if(p.silt)sediment.release(p)
  // Only direct sightings propagate, exactly one tick later.
  for(const [c,alarm] of alerts)c.alarm=alarm??null
- if(p.race&&p.predation&&socialActions&&p.nursery&&p.care!==false)familyBrain.resolve(p,socialActions,nociception)
+ if(!neural&&p.race&&p.predation&&socialActions&&p.nursery&&p.care!==false)familyBrain.resolve(p,socialActions,nociception)
  // Resolve captures after movement and births so removing prey cannot
  // shift an unprocessed swimmer. A shared victim feeds at most one hunter.
  for(const [hunter,prey] of attacks){
   const i=(prey.silver?p.web.shoal.fish:p.cells).indexOf(prey)
   const huntAction=p.hunt90&&socialActions.get(hunter)
   if(huntAction&&i<0)huntAction.contested90=true
-  const rival=!!(p.rivals&&prey.hunter&&huntAction?.rival108?.k===0)
-  if(i<0||!p.cells.includes(hunter)||(!rival&&!edible(hunter,prey))||
+  const rival=!!(p.rivals&&prey.hunter&&(neural||huntAction?.rival108?.k===0))
+  if(i<0||!p.cells.includes(hunter)||(!rival&&(neural?sheltered(prey):!edible(hunter,prey)))||
      (rival&&sheltered(prey))||p.nests&&nesting.cover(p,prey))continue
   if(rival){
    const other=socialActions.get(prey)
@@ -967,15 +1027,16 @@ function step(p,observeStroke,observer){
   p.captures.push({x:prey.x,y:prey.y,t:p.t})
   if(p.captures.length>100)p.captures.shift()
  }
- if(p.hunt90&&p.predation)for(const [c,a] of socialActions)if(c.hunter){
+ if(!neural&&p.hunt90&&p.predation)for(const [c,a] of socialActions)if(c.hunter){
   if(c.rival)rivalBrain.finish(p,c,a)
   if(c.patient)patientHunter.finish(p,c,a)
   hunterLearning.finish(p,c,a)
  }
- if(p.lateral)lateralLine.finish(p,socialActions)
- if(p.anemones&&p.social)seasonModel.finish(p,socialActions,polyps)
+ if(!neural&&p.lateral)lateralLine.finish(p,socialActions)
+ if(!neural&&p.anemones&&p.social)seasonModel.finish(p,socialActions,polyps)
  if(p.social)for(const c of p.cells){
   const action=socialActions.get(c)
+  if(neural){if(action&&observeStroke)observeStroke(p,c,action);continue}
   if(action)socialBrain.finish(p,c,action)
   if(action&&p.nursery&&p.care!==false)familyBrain.finish(p,c,action)
   if(action&&p.nests?.free)marks.finish(p,c,action)

@@ -1,5 +1,7 @@
 # Colony · One cumulative brain
 
+[Implemented controller and verification](UNIFIED.md) · This document records the earlier audit and longer-term research goals.
+
 **Decision.** Restore integration before adding another memory system. A single swimmer must be able to use the looped Transformer, GRU, selective SSM, sparse mushroom body, learned world model and evolved motivation together. Keep experimental releases available as controls. New capabilities must enter the same live controller and its headless, school and worker paths.
 
 ## What runs in the current build

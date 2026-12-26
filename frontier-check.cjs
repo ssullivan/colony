@@ -3,8 +3,8 @@ process.env.COLONY_WIDTH='1440'
 const assert=require('node:assert/strict'),F=require('./frontier'),T=require('./passage'),K=require('./kelp'),web=require('./food-web')
 const w=F.start('delta'),[reef,blue]=w.basins
 const ids=w.basins.flatMap(p=>p.cells.map(c=>c.id))
-assert.equal(ids.length,36)
-assert.equal(new Set(ids).size,36)
+assert.equal(ids.length,40)
+assert.equal(new Set(ids).size,40)
 assert.equal(F.count,512)
 assert.equal(F.adjacent(31,0),0)
 assert.equal(F.adjacent(0,3),480)
@@ -22,7 +22,7 @@ function cover(b){
 const openCover=cover(blue),reefCover=cover(reef)
 console.log({openCover,reefCover})
 assert(openCover>0&&openCover<reefCover/10)
-assert(w.basins.every(b=>b.cells.every(c=>c.deep&&c.temporal.g.type===4)))
+assert(w.basins.every(b=>b.cells.every(c=>c.deep&&c.temporal.g.type===4&&c.plasticMind.unified)))
 const balanced=()=>{for(const p of [...w.basins,...Object.values(w.ocean.rest)])assert(Math.abs(web.audit(p).error)<1e-5)}
 const c=blue.cells[0],weights=c.fly,energy=c.e,age=c.age
 const start=blue.basin.id,first=F.adjacent(start,0)

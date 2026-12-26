@@ -45,7 +45,7 @@ const Nudge=(()=>{
    const b=s.sites[i]
    const drag=o.stone?.83:.91
    v.x*=drag;v.y*=drag
-   const caught=gap(b,o)<=radius&&b.until<=t
+   const caught=!s.free&&gap(b,o)<=radius&&b.until<=t
    if(caught||speed(v)<.13){
     o.settled=true;delete o.slide
     if(caught){

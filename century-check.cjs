@@ -2,7 +2,7 @@
 process.env.COLONY_WIDTH='1440'
 const assert=require('node:assert/strict')
 const F=require('./frontier'),P=require('./pond'),D=require('./digestion'),L=require('./life-history'),W=require('./food-web')
-const w=F.start('delta'),source=w.basins[0]
+const w=F.start('delta','loop'),source=w.basins[0]
 const initial=w.basins.map(p=>p.web.opening)
 for(const mode of ['legacy','choice','mysids','swarm','once']){
  const other=F.start('delta',mode)

@@ -541,7 +541,35 @@ const Nests=(()=>{
   log(p,c,o.stone?'nudged a pebble':'nudged a shell')
   return true
  }
+ function actuate(p,c,a){
+  const m=c.nest,s=p.nests,{grip,release:drop,nudge}=a.actuators
+  if(m.load!=null){
+   if(!a.rest&&drop>0)release(p,c,!s.free)
+   else{
+    m.held++
+    const heavy=s.objects[m.load].stone
+    c.e-=heavy?.019:.014
+    a.stride=heavy?.71:.78
+   }
+   return
+  }
+  if(a.rest||Math.max(grip,nudge)<=0)return
+  const tip=lip(p,c)
+  let best=9,index=-1
+  for(const [i,o] of s.objects.entries()){
+   const d=distance(tip,o)
+   if(d<=best&&o.held==null&&o.bed==null&&!o.slide&&!o.roll&&visible(p,c,o,24)){index=i;best=d}
+  }
+  if(index<0)return
+  if(grip>=nudge)load(p,c,index)
+  else{
+   s.motion??={pushes:0,impacts:0,falls:0,arrived:0}
+   U.strike(s.objects[index],c.a,nudge)
+   s.motion.pushes++;c.e-=U.cost
+  }
+ }
  function commit(p,c,a){
+  if(a.actuators)return actuate(p,c,a)
   const m=c.nest
   if(p.memory===false)delete m.shelf
   if(a.builder?.tracks){

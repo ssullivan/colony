@@ -1,20 +1,26 @@
-# Colony · The World Model
+# Colony · The Unified Brain
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 40 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Choose **Brains** and follow a hunter or grazer. The 3D pond and [open ocean](https://ssullivan.github.io/colony/?ocean=1&seed=unified-open-01) use the same controller. Founders start untrained. Each animal learns privately. Offspring inherit mutated genes and start with empty memories.
+
+**Feeding is still a problem.** In [one 900-tick ocean](unified-result.json), 19 of 40 fish remained and the observer recorded just seven bites. Additional passes changed the selected branch in 474 of 8,238 multi-pass swims. These measurements establish that the loop affects decisions. They do not establish an advantage in survival.
+
+[Read the architecture, limitations and test protocol](UNIFIED.md)
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## Earlier experiments
+
+The following research log describes historical controllers. The live 3D selector and old `thinking` links now open the current brain. Older simulations remain available for headless comparisons. The unified pond and ocean use fresh storage keys and leave earlier saves untouched.
 
 ## Imagination and evolved motivation · v114–115
 
 [Review the architecture and cumulative brain plan](UNIFIED-BRAIN-PLAN.md) · [Read the experiments and controls](FUTURE-TRIALS.md)
 
-In an experimental ocean, choose **Evolved motivation** in Chart. Follow a fish through Diet to see its three predicted strokes and private reward. These modes build on v113. Several older memory systems still need to be connected to that controller. The default aquarium is unchanged.
+The v114 and v115 trials introduced alternatives and an inherited reward network before integrating the recurrent and sparse pathways.
 
 ## Learning from experience · v112–113
-
-[Try the world model](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=world) · [Try the plastic Transformer](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=plastic) · [Hold the adapters fixed](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=worldFixed)
 
 Open **Diet → Follow a swimmer** to inspect forecasts, movement, reflection depth and changes to the six Transformer projections. The heatmap shows the latest errors by sensory group. Each column refers to its own most recently completed forecast. Use **Chart** to switch models on the same seed. The new lineages have separate saves. The ordinary aquarium keeps its previous controller.
 
@@ -48,8 +54,6 @@ The adapter advantage was small, about 0.1–0.3%. At 64 strokes the model lost 
 [Per-basin results](plastic-mind-results.json) include cumulative squared errors averaged across the 40 outputs, with counts for the first 128 strokes and the entire run. Run `node plastic-mind-check.cjs` for numerical gradient checks, learning, controls, replay, inheritance and motor isolation. Run `node plastic-mind-study.cjs 24 512` for paired basin trials. With Playwright installed and Colony served locally, run `node plastic-mind-browser.cjs http://127.0.0.1:8743/` for the worker, mobile panel and save reload tests.
 
 ## Integrated minds · v109–111
-
-[Try reflection](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=reflect) · [Watch the neural bus](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=bus) · [Try eight memory slots](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=workspace)
 
 Open **Diet → Follow a swimmer**. Watch the fish decide whether to think again, look at the signals receiving attention and compare its predictions with what it felt eight strokes later. Use **Chart** to try another brain on the same ocean seed. Each mode has its own save.
 
@@ -258,7 +262,7 @@ node patient-report.cjs runs104
 
 ## The Planning Mind · v103
 
-[Watch the recorded detours](https://ssullivan.github.io/colony/planning.html) · [Start a planning ocean](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=planning) · [One-stroke control](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=oneStroke)
+[Watch the recorded detours](https://ssullivan.github.io/colony/planning.html)
 
 Choose **Diet** and follow a swimmer. The profile shows the last route decision, with the fish facing up. Mint marks the selected forecast, orange the alternatives, grey the sensed surfaces. These are estimates in the fish’s frame. The age tells you when it made that choice. Many strokes need no route decision. The default remains two passes and each experimental ocean has its own save. Both new modes are also available on restart in the five-basin lab.
 
@@ -325,8 +329,6 @@ node planning-browser.cjs http://127.0.0.1:8699/
 
 ## The Deliberating Mind · v102
 
-[Watch the experiment](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=deliberate) or [open the same seed without the return signal](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=noReview). Choose **Diet**, follow a swimmer, then scroll to **Deliberating mind**. Pause to see the final candidates and the winner of each pass. Expand **Forecast and outcome** to see the most recently scored stroke. The two ages can differ because the fish needs another observation to know what happened, and its safety systems can take over.
-
 This is an opt-in Combined brain experiment. The chart and the five-basin restart menu offer both modes. The usual two-pass brain remains the default. Every ocean mode and seed has its own save, including background worker saves. Existing five-basin populations keep their brain when reloaded.
 
 ### From a thought to a stroke
@@ -372,8 +374,6 @@ node deliberation-browser.cjs
 
 ## The Second Look · v101
 
-[Try adaptive thinking](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=trained). Choose **Diet**, follow a hunter or grazer, then scroll to **Trained instincts** in its profile. Watch the bars count how often it stops after one, two, three or four passes. The averages separate a single target, a clear favorite and a close choice.
-
 **Opt in.** Two passes remain the default. In the ocean chart, choose a thinking mode and open the seed. Each combination has its own local save. In the five-basin lab choose **Restart → Hunter diet → Adaptive · trained** for a new Combined sea with learning silvers. Restart replaces that lab's local population.
 
 ### How a fish chooses
@@ -383,7 +383,7 @@ node deliberation-browser.cjs
 - **Learn.** Nine inputs describe the score margin, a change of favorite, score movement, hunger, breathing effort, pass number and the two forecast signals. A seeded draw samples the gate’s probability of continuing. A policy gradient adjusts private weights from estimated movement toward the target, less the energy cost of additional passes, relative to recent returns for that kind of view. Delayed gut reactions also train a fading trace of recent stopping decisions. The random-start experiment passes on a mutated starting policy. Trained and shuffled fish start from a common policy. All start with zero learned adjustments.
 - **Check what changed.** The inspector repeats the decision at each visited pass with the same draw while separately removing the learned gate weights or the two forecast inputs. A different stop or continue decision counts once per view. This tests the stopping mechanism. A changed stopping time can still lead to the same meal.
 
-The starting policy already favors another look when scores are close. A fish thinking longer in that situation is weak evidence of learning on its own. The [random-start adaptive gate](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=adaptive) uses the original visual and body tokens. The [frozen gate](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=fixedGate) keeps those priors and leaves other learning intact. [No forecast input](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=blindGate) disconnects the world model from the gate alone.
+The starting policy already favors another look when scores are close. A fish thinking longer in that situation is weak evidence of learning on its own. The random-start adaptive gate uses the original visual and body tokens. The frozen gate keeps those priors and leaves other learning intact. No forecast input disconnects the world model from the gate alone.
 
 ### Trained newborns
 
@@ -391,7 +391,7 @@ The **Adaptive · trained** experiment adds three possible [place-cell tokens](p
 
 [Training](train-instinct.py) used CPU PyTorch on 230,400 generated views with one to four potential targets and zero to four context tokens. The teaching rule favors taste, proximity, bearings near recent good meals and continuity of heading. It penalizes bearings near painful or blocked places. That rule is an authored curriculum. These are Colony weights trained separately from Compass and the fish exam. No exam seeds, sealed seas or recorded school swims entered training.
 
-Each newborn in this mode gets its own copy of the same [384 trained matrix weights and eight output weights](birth-weights.js). The stopping prior also starts alike. Other brain systems and body traits still vary. The learned readout, stopping adjustments, heading state and experiences start empty. [Shuffled instincts](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=shuffled) apply one fixed permutation to the 384 matrix values while preserving the trained output head, inputs and initial stopping policy.
+Each newborn in this mode gets its own copy of the same [384 trained matrix weights and eight output weights](birth-weights.js). The stopping prior also starts alike. Other brain systems and body traits still vary. The learned readout, stopping adjustments, heading state and experiences start empty. Shuffled instincts apply one fixed permutation to the 384 matrix values while preserving the trained output head, inputs and initial stopping policy.
 
 On 4,096 held-out two-target choices with two context tokens, the following percentages picked the higher-scoring target using the transformer head alone. Each column forces the indicated number of passes.
 

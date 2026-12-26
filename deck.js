@@ -204,7 +204,9 @@ function setupDeck(){
  function details(c,a){
   $('diver').hidden=!p.column
   if(!p.column)return
-  LanguageView.inspect(c,a)
+  const unified=!!c.plasticMind?.unified
+  if(unified)$('mind21').hidden=true
+  else LanguageView.inspect(c,a)
   const d=c.diving
   if(!$('airBar')){
    $('diver').innerHTML='<div class="row"><b id="zoneDepth"></b><span id="temp"></span></div>'+
@@ -229,12 +231,14 @@ function setupDeck(){
   if(p.predation){
    const traits=c.hunter?'Attack power '+percent(genes.power):
     'Camouflage '+percent(genes.pattern)+' · Spines '+percent(genes.spines)+' · Schooling '+percent(genes.school)
-   $('tactic').innerHTML='<b>'+a.behavior+'</b><br>'+traits
+   $('tactic').innerHTML=unified?
+    '<b>'+(a.rest?'Resting':'Swimming')+'</b> · Jaw '+(a.rest||a.actuators.jaw<=0?'closed':'open'):
+    '<b>'+a.behavior+'</b><br>'+traits
   }
   $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
   $('temp').textContent=column.temperature(c,p).toFixed(1)+' °C'
   const m=c.nest
-  $('work56').hidden=!m||c.hunter
+  $('work56').hidden=!m||(!unified&&c.hunter)
   if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
   if(m&&p.nests.materials){
    const item=m.load==null?'':p.nests.objects[m.load].stone?'Carrying a pebble. ':'Carrying a shell. '
@@ -274,6 +278,7 @@ function setupDeck(){
    if(m.look.remembered)$('work56').textContent+=' A hidden shell was recalled.'
    if(m.look.corrected)$('work56').textContent+=' The picture changed its decision.'
   }
+  if(m&&unified)$('work56').textContent=m.load!=null?'Carrying a shell':'No object held'
   $('airValue').textContent=$('airBar').style.width=percent(c.air)
   $('appetite').textContent=percent(a.inputs[5])
   $('breathing23').hidden=!c.body
@@ -289,6 +294,7 @@ function setupDeck(){
     return best.d<.001?'less than 0.001 change':best.key+' changes by '+best.d.toFixed(3)
    }
    const scent=column.withoutPeers(p,c)
+   $('alarmStatus').hidden=unified
    $('alarmStatus').textContent=!p.predation?'Predator alarms are off.':
     (a.relay?'Following an alarm. ':a.alarm?'Sending an alarm. ':'')+
     'Pond total · '+p.race.alarms.toLocaleString()+' ticks following alarms.'
@@ -315,6 +321,8 @@ function setupDeck(){
    if(c.warning&&p.warning.mode!=='off')$('ache38').textContent+=' · '+c.warning.turns+' anticipatory strokes'
   }
   $('diveValue').textContent=(a.dive<0?'↑ ':'↓ ')+percent(Math.abs(a.dive))
+  $('weightValue').parentElement.hidden=unified
+  $('diver').lastElementChild.lastElementChild.hidden=unified
   $('weightValue').textContent=a.gate==null?'No command':percent(a.gate)
   const values=[Math.round(d[0]*180)+' m',...d.slice(1).map(percent)]
   $('diver').querySelectorAll('details b').forEach((node,i)=>node.textContent=values[i])

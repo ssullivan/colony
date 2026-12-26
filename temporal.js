@@ -100,7 +100,7 @@ const Temporal=(()=>{
    }
   }
   const fused=layer(g.fusion,read.concat(x))
-  return {state,out:layer(g.motor,layer(g.decision,fused),true)}
+  return {state,read,fused,out:layer(g.motor,layer(g.decision,fused),true)}
  }
  // Relative cost units for sparse connections, nonlinear gates and stored states.
  const costs=[8*6,48*5+48,32*4,32*6,48*5+48+32*6,32*6].map((n,i)=>

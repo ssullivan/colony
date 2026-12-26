@@ -25,7 +25,7 @@ const Futures=(()=>{
   const extra=layer(g.branches,q.state.concat(1))
   return [q.motor,...[0,5].map(i=>{
    const a=extra.slice(i,i+5)
-   a[1]=(1+a[1])/2
+   if(!q.signed)a[1]=(1+a[1])/2
    return a
   })]
  }
@@ -56,8 +56,8 @@ const Futures=(()=>{
   }
   d.lessons++
  }
- const modes=['imagine','scrambled','motivation','noReward','inherited']
- const rewardMode=m=>m.mode==='motivation'||m.mode==='noReward'||m.mode==='inherited'
+ const modes=['unified','imagine','scrambled','motivation','noReward','inherited']
+ const rewardMode=m=>m.mode==='unified'||m.mode==='motivation'||m.mode==='noReward'||m.mode==='inherited'
  // These extra draws follow the v113 genotype. They do not change
  // initialization of any shared adapter, encoder or motor gene.
  function inherit(m,make){

@@ -1,6 +1,6 @@
 'use strict'
 const assert=require('node:assert/strict'),I=require('./intercept'),A=require('./patient'),F=require('./frontier')
-const w=I.enable(A.enable(F.start('delta'),'learn','learn'),107)
+const w=I.enable(A.enable(F.start('delta','loop'),'learn','learn'),107)
 const hunters=w.basins.flatMap(p=>p.cells).filter(h=>h.hunter)
 assert.deepEqual(hunters.map(h=>h.arms.style).sort(),[0,0,1,2,2,3])
 const c=structuredClone(hunters.find(h=>h.sprint))

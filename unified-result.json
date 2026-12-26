@@ -1,0 +1,19 @@
+{
+  "seed": "unified-open-01",
+  "ticks": 900,
+  "strokes": 30761,
+  "active": 14495,
+  "extra": 8238,
+  "switched": 474,
+  "meals": 7,
+  "passes": [
+    13271,
+    7286,
+    4069,
+    6135
+  ],
+  "peakImbalance": 2.698507159948349e-7,
+  "alive": 19,
+  "hunters": 6,
+  "travelers": 8
+}

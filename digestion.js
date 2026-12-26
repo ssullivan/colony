@@ -148,7 +148,7 @@ const Digestion=(()=>{
   const draw=()=>{g.state=next(g.state);return g.state/4294967296}
   const remaining=56+10*(draw()-draw())
   g.packets.push({value,remaining,age:0,steps:0})
-  if(p.memory&&p.reinforce&&!p.frozen){
+  if(!c.plasticMind?.unified&&p.memory&&p.reinforce&&!p.frozen){
    remember(c.palate,kind,c.body.pressure,a.shear.choice?.arm)
    if(a.loopCode)c.palate.traces.at(-1).loopCode=a.loopCode
    if(a.thought?.train){
@@ -209,7 +209,7 @@ const Digestion=(()=>{
   g.nausea=clamp(g.nausea-Math.min(0,signal))
   g.relief=clamp(g.relief+Math.max(0,signal))
   if(p.fly&&p.memory&&signal<0)c.fly.events[2]=c.age
-  if(!signal||!p.memory||!p.reinforce||p.frozen){
+  if(c.plasticMind?.unified||!signal||!p.memory||!p.reinforce||p.frozen){
    if(signal&&p.pleasure)pleasure.digest(p,c,signal,[])
    return
   }

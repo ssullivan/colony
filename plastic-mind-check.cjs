@@ -92,7 +92,8 @@ function test(mode){
  assert.equal(m.samples,0)
  assert.deepEqual(m.genes,initial.genes)
 }
-for(const mode of Object.keys(M.modes))test(mode)
+// Unified uses a live pre-action workspace tape, exercised in unified-check.cjs.
+for(const mode of Object.keys(M.modes))if(mode!=='unified')test(mode)
 console.log('Delayed targets, action conditioning, learning, inheritance, frozen controls, sleep, erasure and deterministic replay passed')
 
 const pool=F.start('delta','world','hunters').basins[0]

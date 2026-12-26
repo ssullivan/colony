@@ -103,6 +103,7 @@ const Frontier=(()=>{
   return p
  }
  function install(w,mode){
+  if(mode==='unified')(browser?Ledges:require('./ledges')).enableBank(w)
   const A=browser?AssociationMemory:require('./experiments/live-sparse/memory')
   const H=browser?Hydro:require('./hydro')
   A.enable(w);(browser?Pleasure:require('./pleasure')).enable(w,'full')
@@ -114,7 +115,7 @@ const Frontier=(()=>{
   for(const [i,mod] of layers.entries())mod.enable(w,i===2?'blend':undefined)
   if(mode&&mode!=='legacy')for(const p of w.basins)(browser?LifeHistory:require('./life-history')).enable(p,mode)
  }
- function start(seed='delta',mode='loop',school='coast'){
+ function start(seed='delta',mode='unified',school=mode==='unified'?'hunters':'coast'){
   const w={open:true,since:0,focus:0,reach:{since:0},events:[],traffic:[],travelers:0,hunters:0,returns:0,
    ocean:{seed,mode,visited:{},rest:{},paths:{},moves:0,generation:0},basins:initial.map((id,i)=>make(seed,id,i<3?22:21))}
   const N=browser?Nursery:require('./nursery'),life=browser?Longevity:require('./longevity')

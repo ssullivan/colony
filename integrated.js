@@ -44,6 +44,12 @@ const Integrated=(()=>{
   const reserves=c.body?118*(1-c.body.hunger):c.e
   const next={g:t.g,e:reserves,pressure:t.pressure,asleep:t.asleep,left:t.left,
    mind:{x:m.x,y:m.y,dream:true}}
+  if(c.plasticMind?.mode==='unified'){
+   M.advance(next,sun)
+   const result=T.brain(t.g,p.memory?t.memory:Array(t.memory.length).fill(0),a.inputs,-1,a.nerves)
+   a.integration={next,sky:{},sun,...result}
+   return
+  }
   T.sleep(next,[0,0,0,0,0,0,+near],sun)
   if(a.hurt?.severity>=.42||sky.hazard||(c.body?c.body.distress>.35:c.air<.2))next.asleep=false
   a.integration={next,sky,sun}
@@ -79,7 +85,7 @@ const Integrated=(()=>{
    if(m.dream.input.length)D.reset(m)
    m.pending.length=0;m.trial=null;m.forecast=.16
   }
-  const fee=(p.memory?D.update(t,sky,sun,2,was):0)+T.costs[t.g.type]*(t.asleep ? .24:1)+.005
+  const fee=(p.memory&&c.plasticMind?.mode!=='unified'?D.update(t,sky,sun,2,was):0)+T.costs[t.g.type]*(t.asleep ? .24:1)+.005
   if(state)t.memory=state
   sys.ticks++;sys.sleep+=+t.asleep;sys.energy+=fee
   sys.samples+=m.n-prior;sys.error+=m.error-loss;sys.dreams+=m.dreams-dreams

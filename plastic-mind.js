@@ -8,6 +8,7 @@ const PlasticMind=(()=>{
  const block=browser?PlasticBlock:require('./plastic-block')
  const loop=browser?LoopBrain:require('./loop-brain')
  const futures=browser?Futures:require('./futures')
+ const unified=browser?Unified:require('./unified')
  const modes={plastic:[8],world:[1,4,16,64],worldFixed:[1,4,16,64]}
  for(const name of futures.modes)modes[name]=modes.world
  const D=32,N=8,Y=40,A=5,Q=16+A+1,outputs=19
@@ -35,6 +36,7 @@ const PlasticMind=(()=>{
    fins:inherit('fins',outputs*17,.6),rates:inherit('rates',3,.8)}
   c.plasticMind={mode,seed:s,genes}
   if(futures.modes.includes(mode))futures.inherit(c.plasticMind,inherit)
+  if(mode==='unified')unified.inherit(c.plasticMind,inherit,old)
   if(mode==='inherited'&&!old){
    const start=browser?SwimmingGenes:require('./swimming-genes')
    genes.motor=start.motor.slice()
@@ -54,6 +56,7 @@ const PlasticMind=(()=>{
    adapters:block.init(draw),query:rand(D*Q,draw,.46),embed:rand(N*D*5,draw,1),
    gates:rand(N*D*5,draw,.5),stop:rand(D+2,draw,.3),
    heads:horizons.map(delay=>({delay,w:zero(Y*(D+1)),n:0,error:0,hold:0,last:null}))})
+  if(m.mode==='unified')unified.reset(m)
  }
  function sense(c,a,waves){
   const v=a.inputs,b=c.body,g=c.gut
@@ -63,6 +66,7 @@ const PlasticMind=(()=>{
  }
  function act(p,c,a,waves){
   const m=c.plasticMind,raw=sense(c,a,waves)
+  if(m.unified)return deliberate(p,c,a,raw)
   const x=raw.concat(p.memory?m.memory:zero(16),p.memory?m.context:zero(D),1)
   const state=layer(m.genes.motor,x),out=layer(m.genes.fins,state.concat(1))
   const motor=[out[0],(out[1]+1)/2,out[2],out[3],out[4]]
@@ -77,6 +81,7 @@ const PlasticMind=(()=>{
  function tokens(m,r){
   const x=new Float64Array((N+1)*D)
   x.set(layer(m.query,r.query))
+  if(r.read)for(let i=0;i<D;i++)x[i]+=r.read[i]
   for(let j=0;j<N;j++){
    const v=r.raw.slice(j*4,j*4+4).concat(1)
    for(let k=j*D;k<(j+1)*D;k++){
@@ -97,6 +102,70 @@ const PlasticMind=(()=>{
  }
  const read=x=>Array.from(x.subarray(0,D),Math.tanh).concat(1)
  const fee=.0002
+ // Reflect on the current scene before sending any command. Re-entry
+ // carries the sampled proposal, predicted sensory change and probabilities.
+ function deliberate(p,c,a,raw){
+  const m=c.plasticMind,scene=unified.prepare(p,c,a,raw)
+  const prior=p.memory?m.memory:zero(16),context=p.memory?m.context:zero(D)
+  const r={start:p.t,raw,query:prior.concat(m.unified.last?.motor||zero(5),1),
+   old:scene.slots,read:scene.space.read,focus:Math.floor(m.updates/4)%m.heads.length,rounds:[]}
+  const x=tokens(m,r),g=matrix(m)
+  let q,out
+  for(let i=1;i<=4;i++){
+   block.pass(x,g)
+   r.z=read(x)
+   const thought=context.map((v,j)=>Math.tanh(v+r.z[j]+r.read[j]))
+   const state=layer(m.genes.motor,raw.concat(prior,thought,1))
+   out=layer(m.genes.fins,state.concat(1))
+   q={raw,state,signed:true,motor:out.slice(0,5),voice:out.slice(8)}
+   if(p.memory&&p.forecast)futures.decide(m,c,q)
+   const features=r.z.concat(i/4),prob=sigmoid(dot(m.stop,0,features))
+   const round={features,prob,choice:q.alternatives?.chosen,motor:q.motor,value:predict(m.heads[r.focus],r.z)}
+   r.rounds.push(round)
+   if(i===4||i===p.passLimit||loop.coin(c,i+43)>=prob)break
+   if(q.alternatives){
+    const {options,chosen}=q.alternatives
+    const diff=options[chosen].future.map((v,j)=>Math.tanh(6*(v-raw[j])))
+    round.feedback=layer(m.genes.review,diff.concat(q.motor,options.map(o=>o.prob),1))
+    for(let j=0;j<D;j++)x[j]+=round.feedback[j]
+   }
+  }
+  r.target=raw.concat(q.state.slice(0,8))
+  const effect=layer(m.genes.effectors,q.state.concat(1))
+  const [jaw,lure,grip,release,nudge,sleep,display,wake]=effect
+  const next=a.integration.next
+  // Two neural logits compete for wakefulness. There is no timed wake,
+  // danger interrupt, hunger threshold or prescribed sleeping schedule.
+  next.asleep=sleep>wake
+  next.pressure=Math.max(0,bound(next.pressure+(next.asleep?-.022:.0035)))
+  if(next.asleep){
+   q.motor=zero(5)
+   q.voice=zero(11)
+   delete q.alternatives
+  }
+  a.neural113=Object.assign(q,{record:r,scene,asleep:next.asleep})
+  ;[a.turn,a.thrust,a.dive,a.pitch,a.bank]=q.motor
+  a.actuators={jaw,lure,grip,release,nudge,display}
+  a.rest=next.asleep
+  a.emit=p.signals&&!a.rest?out.slice(5,8).map(v=>Math.max(0,v)):zero(3)
+  a.cost=0
+ }
+ function saveDecision(m,c,q){
+  const r=q.record,depth=r.rounds.length
+  m.context=r.z.slice(0,D)
+  m.histogram[depth-1]++
+  if(depth>1&&q.alternatives){
+   m.unified.repeated++
+   if(r.rounds[0].choice!==q.alternatives.chosen)m.unified.switched++
+  }
+  m.last={depth,asleep:q.asleep,probs:r.rounds.map(v=>v.prob),motor:q.motor}
+  m.updates++
+  if((c.age+c.id)%4===0){
+   r.forecasts=m.heads.map(h=>predict(h,r.z))
+   m.queue.push(r)
+  }
+  return fee*(2+depth)
+ }
  function launch(m,c,q,t){
   const r={start:t,raw:q.raw,query:q.state.concat(q.motor,1),old:m.slots,
    target:q.raw.concat(q.state.slice(0,8)),focus:m.updates%m.heads.length,rounds:[]}
@@ -126,7 +195,11 @@ const PlasticMind=(()=>{
  // sum over all uses of the shared block, stopping at the last observation.
  function replay(m,r,h,y){
   const g=matrix(m),tape=[],x=tokens(m,r)
-  for(let i=0;i<r.rounds.length;i++)block.pass(x,g,tape)
+  for(const round of r.rounds){
+   block.pass(x,g,tape)
+   // Stop gradient at the imagined branch. Only observed targets train the model.
+   if(round.feedback)for(let j=0;j<D;j++)x[j]+=round.feedback[j]
+  }
   const z=read(x),prediction=predict(h,z),dy=new Float64Array(x.length)
   for(let i=0;i<Y;i++)for(let k=0;k<D;k++)
    dy[k]+=(y[i]-prediction[i])*h.w[i*z.length+k]*(1-z[k]*z[k])/Y
@@ -138,7 +211,7 @@ const PlasticMind=(()=>{
    cache.delete(m)
   }
   for(let k=0;k<D;k++){
-   const u=tape[0].input[k],d=rate*dx[k]*(1-u*u)
+   const u=tape[0].input[k]-(r.read?.[k]||0),d=rate*dx[k]*(1-u*u)
    for(let i=0;i<Q;i++)step(m.query,k*Q+i,d*r.query[i])
   }
   for(let j=0;j<N;j++){
@@ -168,7 +241,7 @@ const PlasticMind=(()=>{
    for(let j=0;j<r.rounds.length-1;j++){
     const {features,prob,value}=r.rounds[j]
     const gain=loss(value,y)-loss(forecast,y)-fee*(r.rounds.length-j-1)
-    const amount=Math.exp(m.genes.rates[2])*bound(4*gain,.15)*(1-prob)
+    const amount=Math.exp(m.genes.rates[2])*bound(4*gain,.15)*(1-prob)/(m.unified?1+dot(features,0,features):1)
     for(let k=0;k<features.length;k++)step(m.stop,k,amount*features[k])
    }
   }
@@ -185,12 +258,13 @@ const PlasticMind=(()=>{
    return
   }
   const train=!!(p.reinforce&&p.forecast&&!p.frozen)
-  if(a.integration.next.asleep||m.tick!==p.t-1||train!==m.train){
+  const continuous=m.tick===p.t-1&&train===m.train
+  if((!m.unified&&a.integration.next.asleep)||!continuous){
    m.queue.length=0
    if(m.future)m.future.pending=null
   }
   m.tick=p.t;m.train=train
-  if(a.integration.next.asleep){
+  if(!m.unified&&a.integration.next.asleep){
    m.memory.fill(0);m.context.fill(0);m.slots.fill(0)
    return
   }
@@ -200,6 +274,7 @@ const PlasticMind=(()=>{
     m.energy+=cost;c.e-=cost
    }else m.future.pending=null
   }
+  if(m.unified)unified.commit(m,q,train,continuous)
   m.memory=q.state
   const y=q.raw.concat(q.state.slice(0,8))
   for(const r of m.queue){
@@ -207,8 +282,8 @@ const PlasticMind=(()=>{
    for(let i=0;i<m.heads.length;i++)if(age===m.heads[i].delay)settle(m,r,i,y,train)
   }
   while(m.queue.length&&p.t-m.queue[0].start>=m.heads.at(-1).delay)m.queue.shift()
-  if((c.age+c.id)%4===0){
-   const debit=launch(m,c,q,p.t)
+  if(m.unified||(c.age+c.id)%4===0){
+   const debit=m.unified?saveDecision(m,c,q):launch(m,c,q,p.t)
    m.energy+=debit;c.e-=debit
   }
  }

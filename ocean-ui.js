@@ -14,18 +14,8 @@ const OceanView=(()=>{
  function start(){
   document.body.classList.add('expedition')
   const q=$('question')
-  q.querySelector('h1').innerHTML=OceanThinking==='planning'?'Can I find<br><em>a way around?</em>':
-   OceanThinking==='oneStroke'?'Just one stroke<br><em>ahead?</em>':OceanThinking==='deliberate'?'What will my<br><em>next move cost?</em>':
-   OceanThinking==='noReview'?'What if I<br><em>skip feedback?</em>':p.life100?.depth===4?'One look<br><em>or four?</em>':'Can hunters<br><em>adapt?</em>'
-  if(DietView.labels[OceanThinking]){
-   q.querySelector('small').textContent=DietView.labels[OceanThinking]
-   q.querySelector('h1').innerHTML=['motivation','noReward','inherited'].includes(OceanThinking)?'What do I<br><em>want?</em>':
-    ['imagine','scrambled'].includes(OceanThinking)?'What if I<br><em>turn?</em>':
-    OceanThinking.startsWith('world')?'What happens<br><em>after I move?</em>':
-    OceanThinking==='plastic'?'Can I learn<br><em>how to think?</em>':OceanThinking==='bus'?'What will I<br><em>feel next?</em>':
-    OceanThinking.startsWith('workspace')?'What should<br><em>I remember?</em>':'Should I<br><em>think again?</em>'
-  }
-  else q.querySelector('small').textContent='Colony · Ocean'
+  q.querySelector('small').textContent='Colony · Unified brain'
+  q.querySelector('h1').innerHTML='Should I<br><em>think again?</em>'
   $('reflect111').remove()
   $('sail99').href='./';$('sail99').textContent='Five-basin lab ↗'
   $('radio21').hidden=true
@@ -42,13 +32,9 @@ const OceanView=(()=>{
    '<p id="key99"></p><div class="row"><select id="place99" aria-label="Explored water"></select><button id="visit99">Visit →</button></div>'+
    '<p id="stats99"></p><div id="follow99"></div><details><summary>Recent crossings</summary><ol id="log99"></ol></details>'+
    '<footer><form method="get"><input type="hidden" name="ocean" value="1"><label>Ocean seed <input id="seed99" name="seed" maxlength="40" required></label> '+
-   '<select id="thinking101" name="thinking" aria-label="Transformer passes"><option value="loop">Two passes</option><option value="once">One pass</option><option value="planning">Plan · 24 strokes</option><option value="oneStroke">Control · one stroke</option><option value="deliberate">Deliberate · forecast moves</option><option value="noReview">Control · no return signal</option><option value="trained">Adaptive · trained</option><option value="shuffled">Adaptive · shuffled</option><option value="adaptive">Adaptive · random</option><option value="fixedGate">Frozen gate</option><option value="blindGate">Gate without forecasts</option><option value="swarm">No transformer</option></select> '+
    '<button>Open seed</button></form><a href="./">Five-basin lab ↗</a></footer>'
   document.body.append(dialog)
   $('seed99').value=OceanSeed
-  DietView.options($('thinking101'))
-  $('thinking101').value=OceanThinking
-  $('prey100').value=OceanThinking
   for(const [i,label] of layers.entries()){
    const button=document.createElement('button')
    button.textContent=label

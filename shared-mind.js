@@ -75,11 +75,11 @@ const SharedMind=(()=>{
  }
  // The final input of every projection is the learned source embedding.
  // Backpropagate through tanh and RMS normalization at the launch state.
- function trainSources(m,r,grad){
+ function trainSources(m,r,grad,perSource=null){
   r.tokens.forEach((t,i)=>{
    if(!t)return
    const x=r.raw[i],u=t.z.map(v=>Math.atanh(clip(v,.99999999)))
-   const dz=t.z.map((v,k)=>grad[k]*(1-v*v)/r.count)
+   const dz=t.z.map((v,k)=>(perSource?perSource[i][k]:grad[k]/r.count)*(1-v*v))
    const radial=dot(dz,0,u)/D
    for(let k=0;k<D;k++)learn(m.projections[i],k*x.length,x,.035*t.scale*(dz[k]-u[k]*radial))
   })
@@ -104,7 +104,7 @@ const SharedMind=(()=>{
   return s
  }
  function attend(m,r){
-  const reads=[],slots=[],mass=zeros(names.length),length=2*D+1
+  const reads=[],slots=[],mass=zeros(r.tokens.length),length=2*D+1
   for(let j=0;j<m.n;j++){
    const old=m.slots.slice(j*D,j*D+D),candidate=zeros(D),heads=[]
    for(let h=0;h<H;h++){
@@ -136,7 +136,7 @@ const SharedMind=(()=>{
  }
  // One-step credit through the read competition, write, retention and
  // source attention. Truncate at the previous workspace state.
- function trainSlots(m,r,grad){
+ function trainSlots(m,r,grad,perSource=null){
   const {read,reads,slots}=r.space,length=2*D+1
   slots.forEach(({x,z,write,keep,heads},j)=>{
    let dw=0,dk=0,dr=0
@@ -157,6 +157,7 @@ const SharedMind=(()=>{
      for(let k=start;k<start+W;k++)reward+=dc[k]*(source[k]-x[D+k])
      for(let k=start;k<start+W;k++){
       const q=j*D+k
+      if(perSource)perSource[i][k]+=weight*(dc[k]+reward*(x[k]+m.queries[q])/Math.sqrt(W))
       m.queries[q]=clip(m.queries[q]+.15*reward*weight*source[k]/Math.sqrt(W),3)
      }
     })
@@ -281,6 +282,6 @@ const SharedMind=(()=>{
   c.e-=fee
   m.energy+=fee
  }
- return {modes,names,hatch,senses,commit,launch,settle,price}
+ return {modes,names,hatch,senses,commit,launch,settle,price,encode,attend,trainSlots,trainSources,train}
 })()
 if(typeof module!=='undefined')module.exports=SharedMind

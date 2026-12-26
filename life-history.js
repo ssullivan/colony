@@ -84,6 +84,13 @@ const LifeHistory=(()=>{
  function commit(p,c,a){
   const m=c.morph100
   if(!m)return
+  if(a.actuators){
+   m.flash=a.rest?0:Math.max(0,a.actuators.display)
+   if(c.patient)c.patient.glow=!a.rest&&a.actuators.lure>0
+   c.e-=.012*m.flash
+   if(c.patient?.glow&&c.arms.style===2)c.e-=.01
+   return
+  }
   loop.commit(p,c,a)
   const s=a.scene100
   const x=s?[1,s.near,s.contrast,c.body.hunger,+!!a.evade,c.body.distress,s.shape,a.hidden[1]]:null

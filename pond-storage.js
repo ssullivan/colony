@@ -5,15 +5,12 @@
 const oceanQuery=new URLSearchParams(location.search)
 const OceanSeed=TankWidth===1440&&oceanQuery.get('ocean')==='1'?
  (oceanQuery.get('seed')?.trim().slice(0,40)||'delta'):null
-// Controls on the same seed must not overwrite or resume one another.
-const OceanThinking=['inherited','imagine','scrambled','motivation','noReward','plastic','world','worldFixed','bus','workspace2','workspace4','workspace','workspace16','reflect','reflectOnce','reflectSilent','reflectShuffle','reflectFrozen',
- 'planning','oneStroke','deliberate','noReview','trained','shuffled','adaptive','fixedGate','blindGate','once','swarm'].includes(oceanQuery.get('thinking'))?
- oceanQuery.get('thinking'):'loop'
+// Leave historical ponds intact. Live tests always open the current brain.
+const OceanThinking='unified'
 const PondStorage=(()=>{
  let db,latest=0
- const wide=TankWidth!==960,oceanKey=OceanThinking==='loop'?'ocean99:':'thinking:'+OceanThinking+':'
- const key=OceanSeed?oceanKey+OceanSeed:wide?'wide70':'pond'
- const fallback=OceanSeed?'colony.'+key:wide?'colony.wide70':'colony.pond.v21'
+ const key=OceanSeed?'unified:ocean:'+OceanSeed:'unified:pond:'+TankWidth
+ const fallback='colony.'+key
  async function read(){
   try{
    const stored=await new Promise((resolve,reject)=>{
@@ -30,13 +27,7 @@ const PondStorage=(()=>{
    })
    if(stored)return stored
   }catch{db=null}
-  if(wide){try{return JSON.parse(localStorage.getItem(fallback))}catch{return}}
-  for(const v of [21,11,10,6,5,4,2,1]){
-   try{
-    const item=localStorage.getItem('colony.pond.v'+v)
-    if(item)return JSON.parse(item)
-   }catch{}
-  }
+  try{return JSON.parse(localStorage.getItem(fallback))}catch{return}
  }
  function write(pond,status){
   const id=++latest

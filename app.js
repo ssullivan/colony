@@ -24,141 +24,58 @@ function schoolSize(mode){
  return mode==='combined'&&$('size65').value==='5'?22:36
 }
 function configureColumn(mode,fresh=false){
- if(!p.column)return
- const wide=mode==='combined'||mode==='v37'
- const garden=wide||mode.endsWith('36')
- const reef=garden||mode.endsWith('35')
- const sampling=reef||mode.endsWith('34')
- const expanded=sampling||mode.endsWith('33')
- const calibrating=expanded||mode.endsWith('32')
- const imagining=calibrating||mode.endsWith('31')
- const flexible=imagining||mode.endsWith('30')
- const smelling=flexible||mode.endsWith('29')
- const digesting=smelling||mode.endsWith('28')
- const reviewing=digesting||mode.endsWith('27')
- const anticipating=reviewing||mode.endsWith('26')
- const tidal=anticipating||mode==='v25'||mode==='closed25'
- const forest=tidal||mode.endsWith('24')
- const living=forest||mode.endsWith('23')
- const competition=mode.startsWith('competition')
- if(living||competition||['v22','anonymous','v21','language'].includes(mode))Language.enable(p)
- if(living||competition||['v22','anonymous','v21','hybrid'].includes(mode))Integrated.enable(p,competition?'competition':'hybrid')
- if(living||['v22','anonymous','competition22'].includes(mode))Social.enable(p,mode.startsWith('anonymous')?'anonymous':'individual')
- if(living){
-  Sea.enable(p)
-  Body.enable(p)
-  Expectations.enable(p,mode.startsWith('split')?'split':mode.startsWith('score')?'score':'selective')
-  if(forest)Places.enable(p,mode==='motion24'?'motion':mode==='none24'?'none':'landmarks')
-  if(tidal&&!strait)strait=Passage.connect(p,mode!=='closed25',wide&&fresh?schoolSize(mode):54)
-  if(wide)Passage.expand(strait,fresh?schoolSize(mode):0)
-  if(fresh&&mode==='combined'&&$('size65').value==='5')Passage.extend(strait)
-  if(anticipating)Undertow.enable(strait,reviewing||mode==='v26'?'predict':mode.slice(0,-2))
-  if(reviewing)Judgment.enable(strait,digesting||mode==='v27'?'utility':mode.slice(0,-2))
-  if(digesting){
-   Digestion.enable(strait,smelling||mode==='v28'?'trace':mode.slice(0,-2).replace('Bare',''))
-   if(smelling)Plumes.enable(strait,flexible||mode==='v29'?'cautious':mode.slice(0,-2))
-   if(flexible)Relearning.enable(strait,imagining||mode==='v30'?'ordered':mode.slice(0,-2))
-   if(imagining){
-    const key=mode.slice(0,-2)
-    Imagination.enable(strait,mode==='brief32'?'short':!calibrating&&Imagination.modes[key]?key:'full')
-    if(calibrating||mode==='v31')Silt.enable(strait)
-    else if(Silt.names[key])Silt.enable(strait,key)
-    if(calibrating&&mode!=='brief32')Foresight.enable(strait,expanded||mode==='v32'?'replay':key)
-    if(expanded)Fanout.enable(strait,sampling||mode==='v33'?'full':key)
-    if(sampling)Tasting.enable(strait,reef||mode==='v34'?'learn':key)
-    if(reef){
-     Waters.enable(strait,Waters.names[key]?key:'local')
-     if(garden||mode==='v35'||mode==='reactive35')Ledges.enable(strait,mode==='reactive35'?'reactive':'recall',fresh&&mode==='combined'&&$('land70').checked&&($('spurs76').checked?'fork':true),fresh&&!associationLab&&!voiceLab&&mode==='combined')
-    }
-   }
-   if(!mode.endsWith('Bare28'))for(const basin of strait.basins)Kelp.garden(basin)
-   if(garden)Orchards.enable(strait,wide||mode==='v36'?'return':mode.slice(0,-2))
-   if(mode==='combined'){
-    if(fresh){
-     if($('sites66').value==='learn')for(const b of strait.basins)b.navigation.outcomes=true
-     Nursery.seed(strait,associationLab||voiceLab?'coast':$('life38').value)
-     if(!associationLab)AssociationMemory.enable(strait)
-     if(!associationLab&&!voiceLab&&$('land70').checked&&$('shores95').checked)Kelp.shores(strait)
-     Longevity.begin(strait)
-     Pleasure.enable(strait,$('pleasure63').value)
-     if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water',$('feel70').checked)
-     if(p.hydro&&$('eyes67').value!=='off')Optic.enable(strait,$('eyes67').value)
-     if($('travel75').value!=='off')Wayfinding.enable(strait,$('travel75').value)
-     if(p.hydro?.optic&&$('trail70').checked)for(const b of strait.basins)b.navigation.trail=true
-     if($('bank61').checked)Ledges.enableBank(strait)
-     const rule=$('nestRule56').value
-     if(!['off','free'].includes(rule))Nests.enable(strait,rule,$('surge57').checked,
-      rule==='agency'&&$('founder58').value!=='fresh'?Agency.pack(ShellSchool.train(56321,32,$('founder58').value==='mixed')):null,
-      {materials:$('stone59').checked&&['pulse','map','glance'].includes(rule),adaptive:$('adapt58').checked,changing:$('shift58').checked,mixed:$('founder58').value==='mixed'})
-     if(starterAvailable()&&$('starter93').checked)
-      for(const b of strait.basins)b.nursery.planktonUntil=320
-     const diet=associationLab||voiceLab?'draw':$('webRule54').value
-     const shoal=['shoal',...Shoal.modes].includes(diet)?diet:false
-     if(diet!=='draw')FoodWeb.enable(strait,{shoal,pods:!!shoal||diet==='pods',nursery:!!shoal||diet==='fry'||diet==='pods',
-      flexible:diet==='cycle',larger:diet==='larger'})
-    }
-    Pain.enable(strait,$('pain38').value)
-    if(!associationLab&&!p.hunt90)Hunt.enable(strait)
-    if(fresh&&!associationLab&&$('events92').value!=='off')EventBrain.enable(strait,$('events92').value)
-    if(fresh&&p.web&&p.hydro?.touch&&p.ledges?.relief&&$('graze71').value!=='off')
-     Grazing.enable(strait,$('graze71').value)
-    Pursuit.enable(strait,$('steer38').value)
-    if($('ground39').value==='living'){
-     if(fresh&&!associationLab)LivingReef.enable(strait)
-    }else Grounds.enable(strait,$('ground39').value)
-    if(fresh&&!associationLab&&!voiceLab&&$('nestRule56').value==='free')FreeMarks.enable(strait)
-    if($('shadows51').value!=='off')Shadows.enable(strait,$('shadows51').value)
-    if($('sense46').value!=='off')Lateral.enable(strait,$('sense46').value)
-    if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
-    if(p.lateral&&p.anemones?.mode==='faces'&&p.pain.mode==='local')Mirror.enable(strait,$('policy47').value)
-    if(p.anemones?.mirror==='motion'&&$('tailsRule48').value!=='off')Dialect.enable(strait,$('tailsRule48').value)
-    if(p.anemones?.fins?.mode==='local'){
-     Inquiry.enable(strait,$('inquiry49').value)
-     Patience.enable(strait,$('patience50').value)
-    }
-    if(p.anemones&&$('habitat45').value==='garden')Thickets.plant(strait)
-    if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
-    if($('choice42').value!=='off')Curiosity.enable(strait,$('choice42').value)
-    if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
-    if(fresh&&p.web?.shoal?.mode==='learn'&&!p.nursery?.planktonUntil)
-     for(const b of strait.basins)LifeHistory.enable(b,$('prey100').value)
-    if(fresh&&p.life100)Rivals.shared(Intercept.enable(Patient.enable(strait,'learn','learn'),108))
-    if(fresh&&p.hydro&&$('dynamic82').checked)Liquid.enable(strait)
-    if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
-   }
-  }
+ if(!p.column||!fresh)return
+ const lab=associationLab||voiceLab
+ Language.enable(p)
+ Integrated.enable(p)
+ Social.enable(p,'individual')
+ Sea.enable(p)
+ Body.enable(p)
+ Expectations.enable(p,'selective')
+ Places.enable(p,'landmarks')
+ strait=Passage.connect(p,true,schoolSize(mode))
+ Passage.expand(strait,schoolSize(mode))
+ if($('size65').value==='5')Passage.extend(strait)
+ Undertow.enable(strait)
+ Judgment.enable(strait)
+ Digestion.enable(strait,'trace')
+ Plumes.enable(strait)
+ Relearning.enable(strait,'ordered')
+ Imagination.enable(strait)
+ Silt.enable(strait)
+ Foresight.enable(strait,'replay')
+ Fanout.enable(strait)
+ Tasting.enable(strait)
+ Waters.enable(strait)
+ Ledges.enable(strait,'recall',$('land70').checked&&($('spurs76').checked?'fork':true),!lab)
+ for(const b of strait.basins)Kelp.garden(b)
+ Orchards.enable(strait,'return')
+ for(const b of strait.basins)b.navigation.outcomes=true
+ Nursery.seed(strait,lab?'coast':$('life38').value)
+ if(voiceLab)AssociationMemory.enable(strait)
+ if(!lab&&$('land70').checked&&$('shores95').checked)Kelp.shores(strait)
+ Longevity.begin(strait)
+ Pleasure.enable(strait,$('pleasure63').value)
+ if($('physics64').value!=='off')Hydro.enable(strait,$('physics64').value==='water',$('feel70').checked)
+ if(p.hydro&&$('eyes67').value!=='off')Optic.enable(strait,$('eyes67').value)
+ if(p.hydro?.optic)for(const b of strait.basins)b.navigation.trail=true
+ if($('bank61').checked)Ledges.enableBank(strait)
+ if(!lab)FoodWeb.enable(strait,{shoal:'learn'})
+ Pain.enable(strait,$('pain38').value)
+ if(!associationLab)Hunt.enable(strait)
+ if(lab)Pursuit.enable(strait,'blend')
+ if($('ground39').value==='living'){
+  if(!associationLab)LivingReef.enable(strait)
+ }else Grounds.enable(strait,$('ground39').value)
+ if(!lab&&$('nestRule56').value==='free')FreeMarks.enable(strait)
+ if($('choice43').value!=='off')Anemones.enable(strait,$('choice43').value)
+ if(p.anemones&&$('habitat45').value==='garden')Thickets.plant(strait)
+ if(p.anemones&&$('season44').value==='season')Turnover.cycle(strait)
+ if(!lab){
+  for(const b of strait.basins)LifeHistory.enable(b,'unified')
+  Rivals.shared(Intercept.enable(Patient.enable(strait,'learn','learn'),108))
  }
-}
-function currentSystem(){
- if(p.orchard)return p.orchard.mode==='return'?(strait.reach?(p.pain?'combined':'v37'):'v36'):p.orchard.mode+'36'
- if(p.ledges)return p.ledges.mode==='recall'?'v35':'reactive35'
- if(p.waters)return p.waters.mode+'35'
- if(p.tasting)return p.tasting.mode==='learn'?'v34':p.tasting.mode+'34'
- if(p.fly)return p.fly.mode==='full'?'v33':p.fly.mode+'33'
- if(p.foresight)return p.foresight.mode==='replay'?'v32':p.foresight.mode+'32'
- if(p.silt)return p.silt.mode==='learn'?(p.imagination.mode==='short'?'brief32':'v31'):p.silt.mode+'31'
- if(p.imagination)return p.imagination.mode+'31'
- if(p.relearning)return p.relearning.condition==='ordered'?'v30':p.relearning.condition+'30'
- if(p.plumes)return p.plumes.mode==='cautious'?'v29':p.plumes.mode+'29'
- if(p.digestion){
-  if(!p.forest.garden)return p.digestion.mode+'Bare28'
-  return p.digestion.mode==='trace'?'v28':p.digestion.mode+'28'
- }
- if(p.judgment)return p.judgment.policy==='utility'?'v27':p.judgment.policy+'27'
- if(p.anticipation)return p.anticipation.mode==='predict'?'v26':p.anticipation.mode+'26'
- if(strait)return strait.open?'v25':'closed25'
- if(p.outcomes){
-  const version=p.navigation?'24':'23'
-  if(p.integrated.mode==='competition')return 'competition'+version
-  if(p.social.mode==='anonymous')return 'anonymous'+version
-  if(p.outcomes.policy!=='selective')return p.outcomes.policy+version
-  if(!p.navigation)return 'v23'
-  return p.navigation.mode==='landmarks'?'v24':p.navigation.mode+'24'
- }
- if(p.integrated?.mode==='competition')return p.social?'competition22':'competition'
- if(p.social)return p.social.mode==='individual'?'v22':'anonymous'
- if(p.integrated)return p.language?'v21':'hybrid'
- return p.language?'language':p.column?'pond':'combined'
+ if(p.hydro&&$('dynamic82').checked)Liquid.enable(strait)
 }
 $('regime').add(new Option('The Water Column','column'))
 $('regime').add(new Option('Age of Intelligence','intelligence'))
@@ -412,7 +329,10 @@ for(const name of OUTPUTS.slice(0,2)){
 function inspect(c,action){
  deck?.details(c,action)
  const hunter=p.predation&&c.hunter
- $('scopeOpen').hidden=!c.deep
+ const unified=!!c.plasticMind?.unified
+ for(const id of ['network','testReversal','experience','follow','recall'])$(id).hidden=unified
+ $('network').nextElementSibling.hidden=unified
+ $('scopeOpen').hidden=unified||!c.deep
  $('identity').textContent=(hunter?(c.arms?arms.names[c.arms.style]+' #':'Hunter #'):'Swimmer #')+c.id
  $('role').hidden=!p.predation
  $('role').textContent=hunter?(c.captures||0)+' captures · '+(c.digest?'Digesting · '+c.digest+' ticks':'Hunting'):
@@ -420,12 +340,13 @@ function inspect(c,action){
  const kin=action.family
  $('kin94').hidden=!kin
  if(kin)$('kin94').textContent=Family.names[kin.best]+' · Neural scores for following, cover and challenge '+kin.logits.map(s=>s.toFixed(2)).join(' / ')
- showKnowledge(c,action)
+ if(unified)$('knowledge').hidden=true
+ else showKnowledge(c,action)
  if(p.race&&p.predation&&hunter){
   $('role').textContent=(c.captures||0)+' captures · '+(c.originalHunter?'Original hunter line':'Switched line')
   if(c.diet100){
    const [pods,shrimp,silvers,grazers]=c.diet100.meals
-   $('role').textContent=(pods+shrimp)+' crustaceans · '+(silvers+grazers)+' fish · '+c.diet100.updates+' diet updates'
+   $('role').textContent=(pods+shrimp)+' crustaceans · '+(silvers+grazers)+' fish'+(unified?'':' · '+c.diet100.updates+' diet updates')
   }else if(p.web?.nursery||p.nursery?.planktonUntil){
    const left=(p.nursery?.planktonUntil??changing.maturity)-c.age
    $('role').textContent=(c.planktonMeals??0)+' plankton meal'+(c.planktonMeals===1?'':'s')+' · '+
@@ -442,10 +363,12 @@ function inspect(c,action){
   const avoid=changing.foods.filter((_,kind)=>changing.taste(c,{kind},p.t)<-.35)
   if(avoid.length)$('life').textContent+=' · Avoids '+avoid.join(', ')
  }
- $('bio').textContent=brainType(c)+' · Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
- if(c.deep)drawDeep($('network'),c,action)
- else drawNetwork($('network'),c,action)
- showExperience(c,action)
+ $('bio').textContent=(unified?'Unified brain':brainType(c))+' · Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
+ if(!unified){
+  if(c.deep)drawDeep($('network'),c,action)
+  else drawNetwork($('network'),c,action)
+  showExperience(c,action)
+ }
  const {turn,thrust}=action
  const silent=decide({...p,muteScent:true,signals:p.language?p.signals:false},c)
  const turnLabel=t=>Math.abs(t)<.005?'straight':percent(Math.abs(t))+(t<0?' left':' right')
@@ -594,44 +517,16 @@ for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70'
 function extendedLives(){
  return ['coast','hunters'].includes($('life38').value)
 }
-function starterAvailable(){
- return ($('webRule54').value!=='learn'||$('prey100').value==='legacy')&&extendedLives()&&['draw','fry','pods','shoal',...Shoal.modes].includes($('webRule54').value)
-}
 function options38(){
- $('fieldOption79').disabled=$('fieldLearn79').disabled=$('physics64').value!=='water'
- if($('fieldOption79').disabled&&$('travel75').value.startsWith('field'))$('travel75').value='off'
- $('skinOption81').disabled=$('skinFixed81').disabled=$('impactOption80').disabled=$('fieldOption79').disabled||!$('feel70').checked||$('eyes67').value==='off'
- if($('impactOption80').disabled&&['impact','skin','skinFixed'].includes($('travel75').value))$('travel75').value='off'
  $('shoreOption95').hidden=$('forkOption76').hidden=!$('land70').checked
- $('filmConfig71').hidden=$('webRule54').value==='draw'||!$('land70').checked||!$('feel70').checked||$('physics64').value==='off'
- $('filmHelp71').hidden=!$('filmConfig71').hidden
  $('feelOption70').hidden=$('physics64').value==='off'
- $('trailOption70').hidden=$('physics64').value==='off'||$('eyes67').value==='off'
  $('liquidOption82').hidden=$('physics64').value==='off'
  $('optics67').hidden=$('physics64').value==='off'
- $('adaptOption58').hidden=$('shiftOption58').hidden=$('founderOption58').hidden=$('nestRule56').value!=='agency'
- $('stoneOption59').hidden=!['pulse','map','glance'].includes($('nestRule56').value)
- $('surgeOption57').hidden=['off','free'].includes($('nestRule56').value)
- const diet=$('webRule54').value
- $('dietOption100').hidden=diet!=='learn'
- $('webNote54').hidden=diet==='draw'
- $('starterOption93').hidden=!starterAvailable()
- $('dietInfo93').textContent=diet==='learn'&&$('prey100').value!=='legacy'?
-  (Object.hasOwn(PlasticMind.modes,$('prey100').value)?'A neural controller moves and signals. Each fish learns to predict its own experience. ':
-   Object.hasOwn(SharedMind.modes,$('prey100').value)?'Fish learn to predict their own senses eight strokes ahead. ':
-   ['planning','oneStroke','deliberate','noReview'].includes($('prey100').value)?'Fish compare strokes and learn from prediction errors. ':
-   ['adaptive','trained','shuffled'].includes($('prey100').value)?'Each fish learns when to take another look. ':'')+'Hunters can pursue fish and copepods at any age. '+($('prey100').value!=='choice'?'Mysid shrimp feed on debris. ':'')+'Adult markings develop as the fish mature.':
-  diet==='draw'?'Choose Silvers + copepods for a living food web. The original draw has neither animal.':
-  diet==='pods'?'Copepods graze on algae. Choose a Silvers setting to include forage fish too.':
-  ['shoal',...Shoal.modes].includes(diet)?'Each basin starts with six silvers and 16 copepods when food permits. These are additional to the founding school.':''
+ $('dietInfo93').textContent='The unified brain chooses how to move, signal, handle shells, feed and rest. Each fish learns privately.'
  $('dietInfo93').hidden=!$('dietInfo93').textContent
  $('terms93').hidden=!extendedLives()
  $('hunters93').textContent=$('life38').value==='hunters'?'10':'6'
  $('terms53').hidden=$('life38').value!=='long'
- $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
- $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'
- $('setupInquiry49').hidden=$('setupTail48').hidden||$('tailsRule48').value!=='local'
- $('setupWait50').hidden=$('setupInquiry49').hidden
  $('settings38').hidden=$('regime').value!=='column'||$('system21').value!=='combined'
 }
 $('regime').addEventListener('change',options38)
@@ -641,55 +536,31 @@ $('eyes67').addEventListener('change',options38)
 $('physics64').addEventListener('change',options38)
 $('nestRule56').addEventListener('change',options38)
 $('webRule54').addEventListener('change',options38)
-$('prey100').onchange=options38
 $('reset').onclick=()=>{
  $('newseed').value=strait?.basins[0].seed??p.seed
  $('regime').value=p.regime||'intelligence'
  $('systemOption').hidden=$('startHunt').hidden=!p.column
- $('system21').value=currentSystem()
+ $('system21').value='combined'
  $('life38').value=p.nursery?.mode==='shelter'?'standard':p.nursery?.mode??$('life38').querySelector('option:default').value
- $('travel75').value=p.release?.mode??p.impact?.mode??p.imagination?.travel?.mode??'off'
- $('sites66').value=p.pain&&!p.navigation?.outcomes?'original':'learn'
- $('events92').value=p.events92?.mode??'off'
  $('size65').value=strait?.basins.length===3?'3':'5'
- $('graze71').value=p.film?.mode??'off'
  $('spurs76').checked=!!strait?.basins.some(b=>b.ledges?.relief?.forks)
  $('shores95').checked=!!p.shore95||!p.web
  $('land70').checked=p.pain?!!p.ledges?.relief:true
  $('feel70').checked=p.pain?!!p.hydro?.touch:true
- $('trail70').checked=p.pain?!!p.navigation?.trail:true
  $('eyes67').value=p.hydro?.optic??(p.pain?'off':'split')
  $('dynamic82').checked=!!p.liquid
  $('physics64').value=p.hydro?(p.hydro.senses?'water':'motion'):p.pain?'off':'water'
  $('pleasure63').value=p.pleasure?.mode??(p.pain?'off':'full')
  $('bank61').checked=!!p.ledges?.bank
  $('nestRule56').value=p.nests?.mode??'off'
- $('stone59').checked=!!p.nests?.materials
- $('surge57').checked=!!p.nests?.wash
- $('adapt58').checked=!!p.nests?.policy?.adaptive
- $('shift58').checked=p.nests?.policy?.shiftStart!=null
- $('founder58').value=p.nests?.policy?.mixed?'mixed':p.nests?.policy?.founder?'school':'fresh'
- $('starter93').checked=!!p.nursery?.planktonUntil
- $('prey100').value=p.life100?.mode??(p.nursery?.planktonUntil?'legacy':'loop')
- $('webRule54').value=!p.web?'learn':p.web.shoal?(p.web.shoal.mode||'shoal'):p.web.pods?'pods':p.web.nursery?'fry':p.web.larger?'larger':p.web.flexible?'cycle':'hunt'
- $('steer38').value=p.pursuit?.mode??'blend'
  $('pain38').value=p.pain?.mode??'local'
- $('sense46').value=p.lateral?.mode??'off'
- $('shadows51').value=p.shadows?.mode??'off'
- $('patience50').value=p.anemones?.fins?.patience??'off'
- $('inquiry49').value=p.anemones?.fins?.inquiry??'passive'
- $('tailsRule48').value=p.anemones?.fins?.mode??'off'
- $('policy47').value=p.anemones?.mirror??'off'
  $('choice43').value=p.anemones?.mode??'off'
  $('habitat45').value=p.anemones?.hubs?'garden':'scattered'
  $('season44').value=p.anemones?.season?.next?'season':'steady'
- $('choice42').value=p.curiosity?.mode??'off'
- $('choice41').value=p.personal?.mode??'off'
- $('warn40').value=p.warning?.mode??'off'
  $('ground39').value=p.reef86?'living':p.grounds?.mode??'off'
  options38()
  $('withHunters').checked=!p.column||!!p.predation
- $('founders').value=p.architecture||(p.column?'classic':'mixed')
+ $('founders').value='deep'
  $('restart').showModal()
 }
 $('shuffle').onclick=()=>$('newseed').value=Math.random().toString(36).slice(2,9)
@@ -699,7 +570,7 @@ $('newpond').onsubmit=e=>{
  const regime=$('regime').value||null
  timing=null
  strait=null
- p=pond($('newseed').value.trim(),true,$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&['combined','v37'].includes($('system21').value)?schoolSize($('system21').value):54)
+ p=pond($('newseed').value.trim(),true,regime==='column'?'deep':$('founders').value,regime,!!regime,!!regime,null,regime==='column'&&['combined','v37'].includes($('system21').value)?schoolSize($('system21').value):54)
  if(p.column&&$('withHunters').checked)setPredation(p,true)
  configureColumn($('system21').value,true)
  selected=null;compared=null;paused=$('hold').checked;remainder=0
@@ -782,7 +653,6 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',save)
 async function startColony(){
- DietView.options($('prey100'))
  if(voiceLab){
   document.querySelector('main').hidden=true
   const style=document.createElement('link')
@@ -814,8 +684,6 @@ async function startColony(){
   strait=saved
   for(const basin of strait.basins)initializeBrains(basin)
   p=strait.basins[strait.focus]
-  if(p.pain&&p.orchard&&p.fly)AssociationMemory.enable(strait)
-  if(p.pain&&p.orchard&&!p.hunt90)Hunt.enable(strait)
  }else if(saved)p=initializeBrains(saved)
  else{
   p=pond('delta',true,'deep','column',true,true,null,schoolSize('combined'))
