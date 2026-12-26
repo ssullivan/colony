@@ -2,6 +2,8 @@
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
+Explore the [brain atlas](https://ssullivan.github.io/colony/brain.html) or start with the [interactive fish](https://ssullivan.github.io/colony/brain.html#anatomy). Open `brain.html` for the offline guide.
+
 Choose **Brains** and follow a hunter or grazer. The 3D pond and [open ocean](https://ssullivan.github.io/colony/?ocean=1&seed=unified-open-01) use the same controller. Founders start untrained. Each animal learns privately. Offspring inherit mutated genes and start with empty memories.
 
 **Feeding is still a problem.** In [one 900-tick ocean](unified-result.json), 19 of 40 fish remained and the observer recorded just seven bites. Additional passes changed the selected branch in 474 of 8,238 multi-pass swims. These measurements establish that the loop affects decisions. They do not establish an advantage in survival.

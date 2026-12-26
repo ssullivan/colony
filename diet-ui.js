@@ -107,7 +107,7 @@ const DietView=(()=>{
     '<div class="catch100">'+['Copepods','Mysids','Silvers'].map((label,i)=>
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
-    '<h3>Follow a swimmer</h3><p>Watch the same fish combine recurrent memory, sparse associations and repeated attention before it acts. Founders start untrained.</p><div id="choices100"></div>'+
+    '<h3>Follow a swimmer</h3><p>Watch the same fish combine recurrent memory, sparse associations and repeated attention before it acts. Founders start untrained.</p><p><a href="brain.html" target="_blank" rel="noopener">Brain atlas ↗</a> · <a href="brain.html#anatomy" target="_blank" rel="noopener">Body map ↗</a></p><div id="choices100"></div>'+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
    box.querySelectorAll('canvas').forEach((canvas,i)=>{
     const g=canvas.getContext('2d')

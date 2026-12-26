@@ -2,6 +2,8 @@
 
 [Open the five-basin pond](https://ssullivan.github.io/colony/) · [Open the ocean](https://ssullivan.github.io/colony/?ocean=1&seed=unified-open-01)
 
+Explore the [brain atlas](https://ssullivan.github.io/colony/brain.html) or start with the [interactive fish](https://ssullivan.github.io/colony/brain.html#anatomy). Open `brain.html` for the offline guide. The [vision training plan](VISION-TRAINING.md) distinguishes the published sensor, stereo prototype and proposed image inputs.
+
 Choose **Brains** and follow a swimmer. The attention bars average four heads over eight workspace slots. The histogram counts all deliberations, including those that end in rest. The branch counter compares the first and final proposals using the same sampling draw. Even when the branch letter stays the same, its movement can change.
 
 ## One stroke

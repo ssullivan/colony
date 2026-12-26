@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061d24">
+<meta name="description" content="Explore the unified fish brain in Colony, from the first sensory signals to movement and learning.">
+<title>Brain atlas · Colony</title>
+<link rel="stylesheet" href="brain.css">
+<script defer src="brain-data.js"></script>
+<script defer src="brain.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="14" cy="15" r="6"/><circle cx="26" cy="14" r="3"/><circle cx="24" cy="26" r="7"/><circle cx="11" cy="26" r="1" fill="currentColor"/></svg>Colony</a>
+    <a class="home" href="#root">Brain atlas</a>
+    <a class="pond" href="./index.html">Open pond <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main class="wrap">
+  <nav id="trail" aria-label="Component hierarchy"></nav>
+  <div class="hero">
+    <div id="intro"></div>
+    <div class="illustration">
+    <svg class="fish" viewBox="0 0 440 198" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="skin" x2="0.12" y2="1">
+          <stop stop-color="#94ffed" stop-opacity=".62"/><stop offset=".39" stop-color="#64dccc" stop-opacity=".29"/>
+          <stop offset=".63" stop-color="#46a6b2" stop-opacity=".11"/><stop offset=".86" stop-color="#9ef4d6" stop-opacity=".29"/><stop offset="1" stop-color="#ecffdf" stop-opacity=".67"/>
+        </linearGradient>
+        <linearGradient id="fin"><stop stop-color="#58cec3" stop-opacity=".33"/><stop offset=".86" stop-color="#c2fff0" stop-opacity=".09"/></linearGradient>
+        <radialGradient id="glow"><stop stop-color="#fffeb2"/><stop offset=".25" stop-color="#ffe8a6" stop-opacity=".66"/><stop offset="1" stop-color="#ffd692" stop-opacity="0"/></radialGradient>
+        <pattern id="scales" width="14" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)">
+          <path d="M0 0Q14 4 0 9M7 9Q21 13 7 18M-7 9Q7 13 -7 18" stroke="#c4fff0" stroke-opacity=".15"/>
+        </pattern>
+        <path id="fish-body" d="M27 108 Q42 93 61 86 C110 46 163 36 232 63 S315 101 349 93 L351 111 C307 109 268 136 209 148 C135 161 86 145 53 129 Q41 126 31 116 L47 114Z"/>
+      </defs>
+      <g stroke="#83decc" stroke-width=".8" stroke-linejoin="round">
+        <path fill="url(#fin)" d="M334 96 C353 95 383 62 419 54 Q397 88 395 102 Q397 120 417 147 Q389 144 334 109Z"/>
+        <path fill="url(#fin)" d="M124 56 Q154 33 161 17 Q204 18 261 76ZM208 142Q246 177 292 164 L262 124ZM145 147Q152 167 196 183L175 143Z"/>
+        <g id="rays" stroke-opacity=".53"></g>
+        <use href="#fish-body" fill="url(#skin)"/>
+        <use href="#fish-body" fill="url(#scales)" stroke="#c7fff3" stroke-opacity=".9"/>
+        <path d="M82 74Q117 122 83 141M92 69Q130 127 91 144M48 114Q54 114 59 111M64 95Q75 83 89 91" opacity=".62"/>
+        <path d="M108 116Q151 113 182 154 Q144 159 108 116Z" fill="url(#fin)"/>
+        <path d="M109 116L174 149M109 116L171 151M109 116L164 152" opacity=".57"/>
+        <circle cx="73" cy="102" r="10" fill="#062b32" stroke="#baffee" stroke-width="1.6"/>
+        <circle cx="70" cy="100" r="3.6" fill="#baffee"/>
+      </g>
+      <g id="neurons"></g>
+      <g id="markers"></g>
+    </svg>
+    <div id="pins"></div>
+    </div>
+    <div id="bodyKey"></div>
+  </div>
+  <div id="content"></div>
+  <noscript>Enable JavaScript to explore the brain, or read the <a href="UNIFIED.md">architecture notes</a>.</noscript>
+</main>
+</body>
+</html>
