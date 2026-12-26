@@ -1,0 +1,14 @@
+[
+ {"school":"coast","seed":"straits108-1","opening":1,"newPairs":0,"repeats":1,"updates":12,"kills":0,"hunterSurvivors":5,"grazerSurvivors":20},
+ {"school":"coast","seed":"straits108-2","opening":1,"newPairs":0,"repeats":2,"updates":29,"kills":0,"hunterSurvivors":5,"grazerSurvivors":15},
+ {"school":"coast","seed":"straits108-3","opening":1,"newPairs":0,"repeats":0,"updates":15,"kills":0,"hunterSurvivors":6,"grazerSurvivors":19},
+ {"school":"coast","seed":"straits108-4","opening":1,"newPairs":0,"repeats":0,"updates":6,"kills":0,"hunterSurvivors":5,"grazerSurvivors":18},
+ {"school":"coast","seed":"straits108-5","opening":1,"newPairs":0,"repeats":0,"updates":16,"kills":0,"hunterSurvivors":5,"grazerSurvivors":14},
+ {"school":"coast","seed":"straits108-6","opening":1,"newPairs":1,"repeats":0,"updates":7,"kills":0,"hunterSurvivors":6,"grazerSurvivors":17},
+ {"school":"hunters","seed":"straits108-1","opening":5,"newPairs":0,"repeats":5,"updates":71,"kills":0,"hunterSurvivors":4,"grazerSurvivors":20},
+ {"school":"hunters","seed":"straits108-2","opening":5,"newPairs":2,"repeats":4,"updates":121,"kills":0,"hunterSurvivors":10,"grazerSurvivors":16},
+ {"school":"hunters","seed":"straits108-3","opening":5,"newPairs":2,"repeats":4,"updates":102,"kills":1,"hunterSurvivors":9,"grazerSurvivors":14},
+ {"school":"hunters","seed":"straits108-4","opening":5,"newPairs":0,"repeats":1,"updates":37,"kills":0,"hunterSurvivors":10,"grazerSurvivors":20},
+ {"school":"hunters","seed":"straits108-5","opening":5,"newPairs":0,"repeats":2,"updates":60,"kills":0,"hunterSurvivors":7,"grazerSurvivors":15},
+ {"school":"hunters","seed":"straits108-6","opening":5,"newPairs":0,"repeats":3,"updates":52,"kills":0,"hunterSurvivors":10,"grazerSurvivors":19}
+]

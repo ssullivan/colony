@@ -20,7 +20,7 @@ async function check(browser,canvas){
  assert.equal(await read('energy93'),'0')
  assert.equal(await read('hunted93'),'0')
  assert.equal(await read('age93'),'0')
- assert(await page.evaluate(()=>populationSize()===36&&strait.basins.every(p=>p.nursery.mode==='coast'&&p.nests.free)))
+ assert(await page.evaluate(()=>populationSize()===40&&strait.basins.every(p=>p.nursery.mode==='hunters'&&p.nests.free)))
  assert.equal(await read('offspring53'),'0')
  if(url.startsWith('http')){
   const data=require('./longevity-results.json'),L=require('./longevity'),stats=L.assess(data)

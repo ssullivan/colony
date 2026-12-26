@@ -163,7 +163,7 @@ const LongevityView=(()=>{
    $('languageLab').close();$('reset').click()
    if(seed)$('newseed').value=seed
    $('regime').value='column';$('regime').dispatchEvent(new Event('change'))
-   $('system21').value='combined';$('life38').value=coast?'coast':'long'
+   $('system21').value='combined';$('life38').value=coast?'hunters':'long'
    if(coast){
     $('nestRule56').value='free';$('ground39').value='living'
    }else $('webRule54').value='draw'

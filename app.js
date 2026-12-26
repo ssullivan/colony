@@ -76,7 +76,7 @@ function configureColumn(mode,fresh=false){
    if(mode==='combined'){
     if(fresh){
      if($('sites66').value==='learn')for(const b of strait.basins)b.navigation.outcomes=true
-     Nursery.seed(strait,$('life38').value)
+     Nursery.seed(strait,associationLab||voiceLab?'coast':$('life38').value)
      if(!associationLab)AssociationMemory.enable(strait)
      if(!associationLab&&!voiceLab&&$('land70').checked&&$('shores95').checked)Kelp.shores(strait)
      Longevity.begin(strait)
@@ -591,8 +591,11 @@ $('supply').oninput=e=>{p.supply=+e.target.value;sync()}
 $('help').onclick=()=>$('guide').showModal()
 $('regime').addEventListener('change',()=>{$('systemOption').hidden=$('startHunt').hidden=$('regime').value!=='column'})
 for(const id of ['choice43','sense46','pain38','policy47','tailsRule48','land70','feel70'])$(id).addEventListener('change',options38)
+function extendedLives(){
+ return ['coast','hunters'].includes($('life38').value)
+}
 function starterAvailable(){
- return ($('webRule54').value!=='learn'||$('prey100').value==='legacy')&&$('life38').value==='coast'&&['draw','fry','pods','shoal',...Shoal.modes].includes($('webRule54').value)
+ return ($('webRule54').value!=='learn'||$('prey100').value==='legacy')&&extendedLives()&&['draw','fry','pods','shoal',...Shoal.modes].includes($('webRule54').value)
 }
 function options38(){
  $('fieldOption79').disabled=$('fieldLearn79').disabled=$('physics64').value!=='water'
@@ -620,7 +623,8 @@ function options38(){
   diet==='pods'?'Copepods graze on algae. Choose a Silvers setting to include forage fish too.':
   ['shoal',...Shoal.modes].includes(diet)?'Each basin starts with six silvers and 16 copepods when food permits. These are additional to the founding school.':''
  $('dietInfo93').hidden=!$('dietInfo93').textContent
- $('terms93').hidden=$('life38').value!=='coast'
+ $('terms93').hidden=!extendedLives()
+ $('hunters93').textContent=$('life38').value==='hunters'?'10':'6'
  $('terms53').hidden=$('life38').value!=='long'
  $('setupLook47').hidden=$('choice43').value!=='faces'||$('sense46').value==='off'||$('pain38').value!=='local'
  $('setupTail48').hidden=$('setupLook47').hidden||$('policy47').value!=='motion'
@@ -801,7 +805,7 @@ async function startColony(){
  }
  const saved=await PondStorage.read()
  if(OceanSeed){
-  strait=saved??Rivals.shared(Intercept.enable(Patient.enable(Frontier.start(OceanSeed,OceanThinking),'learn','learn'),108))
+  strait=saved??Rivals.shared(Intercept.enable(Patient.enable(Frontier.start(OceanSeed,OceanThinking,'hunters'),'learn','learn'),108))
   p=strait.basins[strait.focus]
  }else if(saved?.basins){
   strait=saved

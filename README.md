@@ -2,9 +2,31 @@
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
-Watch 36 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
+Watch 40 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## Ten hunters · v108.1
+
+New browser oceans and Combined seas start with 30 grazers and ten hunters. Each of the five basins starts with two hunters. The three-basin option splits them 4, 3 and 3. The four extra hunters come from the same founding pool. The prey supply and the open ocean limit of 46 residents including pregnancies stay the same. Saved populations keep their fish. For the earlier setup, select **36 · Extended lives** in the Combined sea settings.
+
+### Do hunters meet again?
+
+Across six matched oceans of 900 strokes each, the larger school produced more repeat meetings in every sea. The existing placement rule starts the first two hunters in each basin about 40 units apart when space permits. This gives the larger school five close pairs per sea, up from one. Only four additional pairs first saw each other after the opening stroke.
+
+| Across six seas | Six hunters | Ten hunters |
+| --- | ---: | ---: |
+| Pairs that saw each other on the first stroke | 6 | 30 |
+| New pairs first seen later | 1 | 4 |
+| Repeat meetings | 3 | 19 |
+| Rival weight updates | 85 | 443 |
+| Rival catches | 0 | 1 |
+| Founding hunters alive at 900 strokes | 32/36 | 50/60 |
+| Founding grazers alive at 900 strokes | 103/180 | 104/180 |
+
+The observer counts a repeat when the same pair meets after at least 50 consecutive strokes with no rival sighting of each other. Either hunter can see the other. IDs stay in the observer. Losing sight can also mean resting, surfacing or obstruction. The extra practice does not establish better decisions or longer lives. One sea lost six of its ten founding hunters.
+
+[Results by seed](hunter-meetings.json) · Run `node hunter-meetings.cjs hunters straits108-3` or change `hunters` to `coast` for the smaller school. Historical headless runs retain the six-hunter sample unless the third argument to `Frontier.start` is `'hunters'`.
 
 ## The Rival Mind · v108
 
@@ -43,7 +65,7 @@ Counts include both observers and reacquired tracks. A changed choice is a new a
 
 ## The Interceptor · v107
 
-The standard six hunters now include two pursuers, one ambusher, two anglers and one cyan interceptor. This streamlined hunter has a longer visual range, enhanced initial acceleration and an energy cost for using its fins. Sprinting builds fatigue. Rest restores its burst capacity. Follow it in Diet to see the cost, fatigue and predicted aim.
+The six hunters in the v107 study included two pursuers, one ambusher, two anglers and one cyan interceptor. This streamlined hunter has a longer visual range, enhanced initial acceleration and an energy cost for using its fins. Sprinting builds fatigue. Rest restores its burst capacity. Follow it in Diet to see the cost, fatigue and predicted aim.
 
 ## The Predictive Hunter · v106
 
@@ -522,7 +544,7 @@ In six paired seas, the family brain interrupted one hunt. We measured 73 grazer
 
 ## Shell marks · v93
 
-[Read shell beds](https://ssullivan.github.io/colony/#listening) or [see what ends a life](https://ssullivan.github.io/colony/#lifespan). New Combined seas start with 30 grazers and six hunters. Existing worlds retain their settings except for the v94 change to age protection. To try the new defaults, choose **Set up 36 fish and loose shells** under Lifetimes. Starting a new sea replaces the saved one.
+[Read shell beds](https://ssullivan.github.io/colony/#listening) or [see what ends a life](https://ssullivan.github.io/colony/#lifespan). The v93 school started with 30 grazers and six hunters. Existing worlds retain their settings except for the v94 change to age protection. For that population, choose **36 · Extended lives** under Life history. Starting a new sea replaces the saved one.
 
 A grazer can pick up any visible loose shell and choose a new spot using its own learned weights. There are no prescribed shapes. In one 1,500-tick sea, fish released 71 shells and encountered another swimmer’s work in 125 observation windows. Shared meaning remains unproven. [How placement, learning and mortality work](SHELL-MARKS.md) · [Three runs on the same seed](coast-results.json)
 

@@ -1324,7 +1324,7 @@
 <div id="deaths93"><span>Energy depleted<b id="energy93"></b></span><span>Caught<b id="hunted93"></b></span><span>Age limit<b id="age93"></b></span></div>
 <p id="deathNote93"></p>
 </section>
-<button id="start93" class="primary">Set up 36 fish and loose shells →</button>
+<button id="start93" class="primary">Set up 40 fish and loose shells →</button>
 <p>Review the settings before starting a new Combined sea. Starting replaces your saved sea.</p>
 <h3>The original longevity study</h3>
 <p id="intro53">Each of 24 seas started twice with the same 93 grazers and 15 hunters. Long lives gave grazers more protection and time between broods in this archived study. Live seas have no age protection.</p>
@@ -2791,7 +2791,7 @@
 <p><strong>Memory.</strong> Classic brains use five fading activity traces. Deep brains add 16 gated cells. Unchecking Memory clears these traces and disables feedback. Children start with blank memories.</p>
 <p><strong>Diet and learning.</strong> New Combined seas let hunters chase cyan copepods, orange mysids, silvers and grazers throughout life. New Combined schools start with two pursuers, one ambusher, two anglers and one interceptor. Hunters estimate size from imperfect visual cues. Mouth capacity and spines can defeat a strike. In Diet, follow a hunter to compare its starting and learned scores. Full stomachs and recovery can prevent pursuit. <a href="rivals.html">Compare rival memories</a>. Anglers learn where to wait, how to light their lure and when to strike. A slow flash lasts four strokes on and four off. A flicker lasts two on and two off. Both cost the same over a cycle as a steady half-power light. Silvers can investigate lights and learn caution after danger. Select Diet and follow an angler to see its light history. Changed choices count decisions where learned weights changed the winner on the same input. <a href="ambush-results.json">Trial data ↗</a> <a href="planning.html">Watch a detour</a> or <a href="?ocean=1&amp;seed=delta&amp;thinking=planning">try planning</a>. The fish can project up to 24 strokes, swim one, then plan again. The control projects only one stroke. <a href="?ocean=1&amp;seed=delta&amp;thinking=deliberate">Try deliberation</a> to see several strokes scored side by side. The judge weighs predicted progress and food against pain, losing sight of food, effort and breathing. Feedback can change the next pass, up to four. The control leaves that input blank. A transformer reviews up to four visible targets twice by default. In Adaptive, a neuron decides after each pass whether to continue, up to four passes. It learns from progress toward the target, energy cost and delayed gut reactions. Trained instincts add recent meal, sting and dead-end locations from place cells, plus a fading intended heading. Place tokens require route learning and water senses. The shuffled control rearranges the trained block. A frozen gate keeps its inherited weights. The no-forecast control hides predictions from the gate alone. The eight bars show learned weights, with green for positive and orange for negative. Gut feedback updates them after a delay. Choose Hunter diet when starting a new sea to compare fixed and adaptive thinking.</p>
 <p><strong>Living food web.</strong> Each new plankton particle uses algae in the same patch. The supply slider changes how quickly patches release food. Tap the water to gather local algae into food. A depleted patch or a full basin must wait. In the food web lab, the ledger follows each basin separately. With Plankton first and Copepods, hunters compete with grazers for loose plankton during their first 180 ticks. They can taste it, spit it out or get sick from a bad meal. They switch to hunting fish at maturity. In the Copepods setting, look for cyan specks. Zoom in to see their antennae and paired swimming legs.</p>
-<p><strong>Selection.</strong> Extended lives spreads 36 founders across five or three habitats. Long lives starts with 108. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
+<p><strong>Selection.</strong> Extended lives starts with 30 grazers and 10 hunters across five or three habitats when predation is on. You can also choose the smaller school with six hunters. Long lives starts with 108. The original pair starts with 54 each. Every founder starts with a random brain. Twelve inputs feed five hidden neurons that control turning, thrust and chemical release. Releasing chemicals costs energy. In the original habitat a swimmer splits immediately at 118 energy. Each of its 120 classic parameters has a 12% chance to mutate. Each deep weight has a 3.5% chance. The inherited weights stay fixed during life. Children start without learned motion estimates or action values. The original habitat has a 13-day age limit.</p>
 <p><strong>Body traits.</strong> Long tails indicate speed, long feelers indicate sight and wide fins indicate agility. Color blends the three. All three cost energy. Water and senses wrap at the edges. Max gen. shows the deepest surviving generation.</p>
 <p><strong>Foraging test.</strong> Each controller gets 12 separate trials with a single target 56 units away, medium body traits, half energy, no peers, currents, signals or reefs, fresh memory enabled and 60 ticks. The dashed line marks the initial average. The paths compare the selected swimmer (or one from the deepest generation) with its first neural ancestor. Replay pauses the pond and lets you step through each target. This test has no effect on survival. Try comparing day 0 with day 100 at 16×.</p>
 <p>Older ponds keep their residents, inherited weights and history. To try adaptive control on an existing pond, turn on Attention, Forecast and Reward under the water.</p>
@@ -2863,15 +2863,15 @@
 <div id="settings38">
 <div class="startOption"><a class="width70"></a> · Separate save</div>
 <label class="startOption">Event Transformer <select id="events92"><option value="off">Off</option><option value="shadow">Learn and forecast only</option><option value="guide">Forecast and steer</option></select></label>
-<p class="fine">Experimental · More compute per fish. Extended lives starts with 36 founders. <a href="gyms.html#memory">Watch four attention heads ↗</a></p>
+<p class="fine">Experimental · More compute per fish. The default school starts with 40 founders. <a href="gyms.html#memory">Watch four attention heads ↗</a></p>
 <label class="startOption">Sea size <select id="size65"><option value="5" selected>Five connected basins</option><option value="3">Three · Original</option></select></label>
 <label class="startOption"><input type="checkbox" id="land70" checked> Distinct reefs, shadows and currents</label>
 <label class="startOption" id="shoreOption95"><input type="checkbox" id="shores95" checked> Nursery shores · Plant shallow banks and root clearings</label>
 <label class="startOption" id="forkOption76"><input type="checkbox" id="spurs76"> Split reefs · Blind channels</label>
 <label class="startOption" id="feelOption70"><input type="checkbox" id="feel70" checked> Surface touch and body contact</label>
 <label class="startOption" id="trailOption70"><input type="checkbox" id="trail70" checked> Learn routes in neural weights</label>
-<label class="startOption">Life history <select id="life38"><option value="coast" selected>36 · Extended lives</option><option value="standard">108 · Original</option><option value="long">108 · Long lives</option><option value="small">63 · Smaller schools</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Spaced broods</option></select></label>
-<p id="terms93" hidden>30 grazers and 6 hunters with predation on. Prey of every age can be hunted. Both roles spend 32% of the original body cost, can live to 12,000 ticks and wait 750 ticks between delivery and conception. Each basin pauses breeding when residents and pregnancies reach two above its founding size.</p>
+<label class="startOption">Life history <select id="life38"><option value="hunters" selected>40 · Extended lives</option><option value="coast">36 · Extended lives</option><option value="standard">108 · Original</option><option value="long">108 · Long lives</option><option value="small">63 · Smaller schools</option><option value="spacing">108 · Spaced broods</option><option value="haven">63 · Spaced broods</option></select></label>
+<p id="terms93" hidden>30 grazers and <span id="hunters93">10</span> hunters with predation on. Prey of every age can be hunted. Both roles spend 32% of the original body cost, can live to 12,000 ticks and wait 750 ticks between delivery and conception. Each basin pauses breeding when residents and pregnancies reach two above its founding size.</p>
 <p id="terms53" hidden>Grazers need 170 energy and 400 ticks of age to breed, then wait 500 ticks after delivery. Body costs are 40% lower for both roles.</p>
 <label class="startOption">Silhouettes <select id="shadows51"><option value="off">Off</option></select></label>
 <label class="startOption">Ripple sense <select id="sense46"><option value="off">Off</option></select></label>
@@ -2916,7 +2916,7 @@
 </dialog>
 <script src="tank-width.js?v=70"></script>
 <script src="pain.js?v=70"></script>
-<script src="nursery.js?v=94"></script>
+<script src="nursery.js?v=108.1"></script>
 <script src="pursuit.js?v=38"></script>
 <script src="relief.js?v=76"></script>
 <script src="ledges.js?v=96"></script>
@@ -2941,7 +2941,7 @@
 <script src="ambush.js?v=108"></script>
 <script src="patient.js?v=108"></script>
 <script src="rivals.js?v=108"></script>
-<script src="intercept.js?v=108"></script>
+<script src="intercept.js?v=108.1"></script>
 <script src="hunter-learning.js?v=108"></script>
 <script src="arms.js?v=108"></script>
 <script src="metaclock.js?v=18"></script>
@@ -3043,7 +3043,7 @@
 <script src="deliberation.js?v=108"></script>
 <script src="life-history.js?v=108"></script>
 <script src="pond.js?v=108"></script>
-<script src="frontier.js?v=108"></script>
+<script src="frontier.js?v=108.1"></script>
 <script src="passage.js?v=99"></script>
 <script src="passage-ui.js?v=99"></script>
 <script src="judgment-trial.js?v=31"></script>
@@ -3109,7 +3109,7 @@
 <script src="safety-trial.js?v=52"></script>
 <script src="safety-ui.js?v=70"></script>
 <script src="longevity.js?v=53"></script>
-<script src="longevity-ui.js?v=100"></script>
+<script src="longevity-ui.js?v=108.1"></script>
 <script src="web-report.js?v=54"></script>
 <script src="web-ui.js?v=100"></script>
 <script src="return-data.js?v=66"></script>
@@ -3158,5 +3158,5 @@
 <script src="live-scripts.js?v=97"></script>
 <script src="ocean-ui.js?v=103"></script>
 <script src="diet-ui.js?v=108"></script>
-<script src="app.js?v=108"></script>
+<script src="app.js?v=108.1"></script>
 </html>

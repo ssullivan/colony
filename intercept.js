@@ -14,7 +14,7 @@ const Intercept=(()=>{
  function initialize(p,version,mode){
   if(version>=108)(typeof module==='undefined'?Rivals:require('./rivals')).initialize(p,mode)
   p.hunting=version
-  if(version>=107)p.race.kills[3]=0
+  if(version>=107&&p.race)p.race.kills[3]=0
   for(const c of p.cells)if(c.hunter)hatch(c)
  }
  function enable(w,version=106,mode='learn'){
