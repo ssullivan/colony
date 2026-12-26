@@ -28,6 +28,7 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   assert.equal(await panel.locator('.weights113 span').count(),6)
   assert.equal(await panel.locator('.heat113 td').count(),24)
   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth))
+  assert(await page.locator('#eyes117').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.innerText.includes('256 × 256')))
   assert.equal(await page.locator('#workspace111 .source111').count(),12)
   assert(await page.locator('#workspace111').evaluate(el=>el.scrollWidth<=el.clientWidth))
   assert((await page.locator('#workspace111').innerText()).includes('104 of 2,048'))
@@ -44,6 +45,35 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   await page.click('#diet100')
   await page.locator('#choices100 button').first().click()
   await page.locator('#workspace111').waitFor()
+  await page.click('#eyes117 button')
+  await page.waitForFunction(()=>!!Retina.last(selected.plasticMind))
+  const initial=await page.evaluate(()=>Retina.last(selected.plasticMind).t)
+  await page.waitForFunction(t=>Retina.last(selected.plasticMind)?.t>t,initial)
+  await page.click('#holdEyes')
+  assert(await page.evaluate(()=>{
+   const f=Retina.last(selected.plasticMind)
+   return Array.from(document.querySelectorAll('#lensViewer canvas')).every((canvas,i)=>{
+    const pixels=canvas.getContext('2d').getImageData(0,0,256,256).data
+    const bits=i?f.right:f.left
+    for(let j=0;j<65536;j++)if(pixels[4*j]!==255*(bits[j>>3]>>(7-j%8)&1))return false
+    return true
+   })
+  }))
+  const id=await page.evaluate(()=>selected.id)
+  await page.click('#switchEyes')
+  assert.notEqual(await page.evaluate(()=>selected.id),id)
+  await page.keyboard.press('Escape')
+  await page.click('#diet100')
+  await page.click('#watchEyes')
+  assert(await page.locator('#lensViewer').isVisible())
+  assert.equal(await page.locator('#lensViewer canvas').count(),2)
+  const [file]=await Promise.all([page.waitForEvent('download'),page.click('#saveEyes')])
+  assert.equal(require('node:fs').statSync(await file.path()).size,16384)
+  await page.screenshot({path:'/tmp/colony-live-view.png'})
+  await page.setViewportSize({width:375,height:812})
+  assert(await page.locator('#lensViewer').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await page.screenshot({path:'/tmp/colony-live-phone.png'})
+  await page.keyboard.press('Escape')
   await page.evaluate(()=>{if(!paused)$('toggleTime').click()})
   await page.waitForFunction(()=>paused&&!live97.active)
   await page.evaluate(()=>{
@@ -54,6 +84,6 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   })
   assert(await page.evaluate(()=>p.life100.mode==='unified'&&p.t===0&&p.cells[0].bank&&!!p.cells[0].plasticMind.unified))
   assert.deepEqual(errors,[])
-  console.log('World model worker, four horizons, mobile display, private save, unified ocean and default pond passed')
+  console.log('Live camera pixels, focus, download, world model worker, four horizons, mobile display, private save, unified ocean and default pond passed')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

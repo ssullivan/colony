@@ -393,55 +393,37 @@ function peerSight(p,c,range,inputs,contacts,danger,race){
 // All nearby objects share one retina. Resolve what a jaw can physically
 // swallow only after the policy runs. No role-dependent visual search.
 function unifiedDecision(p,c,contacts,hunger,listen){
- const range=column.sight(p,c,32+128*c.g[1],0),views=[]
- const u=Math.cos(c.a),v=Math.sin(c.a),open=p.ledges?.ocean
- let mouth=null,best=16**2
- const quant=x=>Math.round(x*32)/32
- function see(objects,local=true){
-  if(!objects)return
-  for(const o of objects){
-   if(o===c||o.held!=null)continue
-   const x=open?o.x-c.x:wrap(o.x-c.x,W),y=open?o.y-c.y:wrap(o.y-c.y,H),z=o.z-c.z
-   const d=x*x+y*y+z*z
-   if(d>=Math.max(best,views.length===4?views[3].d:range**2)||world.blocked(c,x,y,x*x+y*y,z,p.ledges))continue
-   if(local&&d<best){mouth=o;best=d}
-   if(d>=range**2)continue
-   const dist=Math.max(.01,Math.sqrt(d))
-   const image=[quant(1-dist/range),quant((y*u-x*v)/dist),quant((x*u+y*v)/dist),quant(z/dist)]
-   let i=views.length
-   while(i&&views[i-1].d>d)i--
-   // Apparent width and brightness vary with range, aspect and water.
-   // Resolve the same optical quantities for every object.
-   const aspect=Math.cos((o.a||0)-Math.atan2(y,x))
-   const span=o.arms?16*(.59+.41*Math.min(1,(o.age??360)/360))*(.69+.39*o.arms.power):
-    o.silver?8:o.pod?4:5*(o.size||1)
-   const blur=1.35-.67*(c.hydro?.skin?.contrast??.6)
-   const width=quant(Math.atan2(span*(1-.29*Math.abs(aspect)),dist)+.02*blur*Math.cos(.67*p.t+image[1]*3))
-   const flash=quant(((o.patient?.glow?1:0)+(o.morph100?.flash||0))*image[0])
-   views.splice(i,0,{d,image,x,y,z,width,flash})
-   if(views.length>4)views.pop()
-  }
- }
- see(p.food);see(p.cells);see(p.web?.shoal?.fish);see(p.nests?.objects)
- const fringe=p.ledges?.fringe
- if(fringe){see(fringe.food,false);see(fringe.fish,false);see(fringe.prey,false)}
- if(contacts)for(const {x,y,z} of views)contacts.push({x,y,z})
- const retina113=views[0]?.image||[0,0,0,0],second=views[1]?.image
- const [strength,side,front]=retina113
- const inputs=[strength,side,front,second?.[0]||0,second?.[1]||0,hunger,0,0,0,0,0,0]
+ const eye=typeof module==='undefined'?Retina:require('./retina')
+ const range=column.sight(p,c,32+128*c.g[1],0)
+ const eyes=eye.scan(p,c,range)
+ const {images,fields}=eye.encode(c.plasticMind.unified.visual,eyes)
+ const retina113=images.slice(0,4)
+ const inputs=[images[0],images[1],images[2],images[4],images[5],hunger,0,0,0,0,0,0]
  world.whiskers(c,inputs,contacts)
  const waves=p.language?language.receive(p,c,inputs,null,listen):null
  const nerves=bodySense.currents(c.body),hurt=p.pain&&nociception.sense(p,c)
  if(p.hydro)hydrodynamics.project(c,nerves)
  if(hurt)nociception.project(c,hurt,nerves)
+ // The same encoded pixel features reach cortical and temporal neurons.
+ for(let i=0;i<images.length;i++)nerves[i]+=images[i]
  const deep=c.deep?cortex.forward(c.deep,inputs,p.memory?c.gated:null,c.lesion,nerves):null
- const a={inputs,nerves,deep,hurt,retina113,images:views.flatMap(t=>t.image.concat(t.width,t.flash)),range,targets:[],
+ const a={inputs,nerves,deep,hurt,retina113,images,eyes,fields,range,targets:[],
   meal:-1,victim:null,fan:p.fly?fanout.begin(p,c):null,heading:c.a,shear:{}}
  integrated.plan(p,c,a)
  learningMind.act(p,c,a,waves)
  a.hidden=a.neural113.state.slice(0,HIDDEN)
  if(p.language)language.encode(p,c,a,waves)
- if(!a.rest&&a.actuators.jaw>0&&mouth&&c.nest?.load==null&&!c.digest&&c.gut.packets.length<digestion.capacity){
+ // Mouth contact is a physical query after the decision, independent of
+ // sight, focus or apparent brightness. It supplies no sensory coordinates.
+ if(!a.rest&&a.actuators.jaw>0&&c.nest?.load==null&&!c.digest&&c.gut.packets.length<digestion.capacity){
+  let best=16**2,mouth
+  for(const list of [p.food,p.cells,p.web?.shoal?.fish,p.nests?.objects])if(list)for(const o of list){
+   if(o===c||o.held!=null)continue
+   const x=p.ledges?.ocean?o.x-c.x:wrap(o.x-c.x,W),y=p.ledges?.ocean?o.y-c.y:wrap(o.y-c.y,H),z=o.z-c.z
+   const d=x*x+y*y+z*z
+   if(d<best&&!world.blocked(c,x,y,x*x+y*y,z,p.ledges)){best=d;mouth=o}
+  }
+  if(!mouth)return a
   const hunter=c.hunter&&p.predation,index=p.food.indexOf(mouth)
   if(index>=0&&(!hunter||mouth.pod))a.meal=index
   else if(hunter&&(mouth.silver||p.cells.includes(mouth))&&(!mouth.hunter||p.rivals))a.victim=mouth

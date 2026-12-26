@@ -170,3 +170,58 @@ p{margin:0;color:var(--foam);line-height:1.58}
  .badge{width:24px;height:24px}
  .region small{font-size:12px}
 }
+
+.trace{display:inline-block;font-size:15px;font-weight:600;padding:9px 0;margin-left:20px}
+.circuit{--aqua:#92ecd3;--coral:#ffb59b}
+.trace-controls,.trace-pickers,.trace-math{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trace-pickers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+.circuit label,.trace-math span{font-size:14px;color:var(--foam)}
+.circuit select,.circuit button{border-radius:10px;border:1px solid #3e686c;background:#0b303a;color:var(--ink);cursor:pointer;font:inherit;min-height:44px}
+.circuit select{width:100%;display:block;font-size:16px;padding:8px;margin-top:5px}
+.circuit select:disabled{cursor:default;color:var(--foam);opacity:1}
+.circuit :is(select,button):focus-visible{outline:3px solid #ffe09c;outline-offset:3px}
+.circuit button:hover{background:#18464d}
+.tracing .hero{padding-bottom:22px}
+.tracing #intro p{max-width:74ch}
+.trace-context{margin:12px 0 5px;font-size:15px}
+.trace-caption{margin-bottom:16px;font-size:14px}
+.trace-caption span:first-child{color:var(--aqua)}
+.trace-caption span:last-child{color:var(--coral)}
+.trace-context a{white-space:nowrap}
+.trace-diagram{display:flex;align-items:center;justify-content:space-between;position:relative;margin-bottom:14px}
+.trace-diagram svg{position:absolute;left:23%;width:54%;height:100%;fill:none}
+.trace-diagram path{stroke:currentColor;vector-effect:non-scaling-stroke}
+.branches{position:relative;display:grid;align-self:stretch;gap:8px;width:24%;grid-auto-rows:1fr}
+.branches button{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px;padding:6px 14px}
+.branches button[aria-pressed=true]{border-color:currentColor;background:#164349}
+.trace-diagram .rise{color:var(--aqua)}
+.trace-diagram .down{color:var(--coral)}
+.branches button span{color:var(--ink)}
+.branches strong,.trace-cell strong,.trace-math strong{font:500 16px ui-monospace,monospace}
+.trace-cell{position:relative;display:grid;place-content:center;text-align:center;width:clamp(84px,17vw,144px);aspect-ratio:1;border-radius:50%;border:2px solid var(--teal);box-shadow:0 0 44px #9cffee25;background:#123a41;color:var(--foam)}
+.trace-cell strong{font-size:clamp(16px,2.2vw,26px);color:var(--ink)}
+.trace-math>div{border-top:1px solid #47787b;padding-top:14px}
+.trace-math strong{display:block;margin:9px 0;font-size:clamp(14px,1.36vw,17px);color:var(--aqua)}
+.trace-math p,.trace-note,.trace-recorded{font-size:15px}
+button.mute{padding:9px 14px;margin:14px 0;color:var(--teal)}
+.trace-recorded{margin-top:20px;border-top:1px solid #47787b;padding-top:16px}
+@media(max-width:990px){
+ .branches button{font-size:14px;padding:5px;flex-direction:column;justify-content:center;gap:2px}
+ .branches strong{font-size:14px}
+ .trace-math{grid-template-columns:1fr}
+ .trace-math strong{font-size:16px}
+}
+@media(max-width:620px){
+ .trace-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .trace-controls label:first-child{grid-column:1/-1}
+ .branches{width:28%}
+ .branches button{font-size:12px;padding:4px 2px}
+ .branches strong{font-size:12px}
+ .trace-cell{font-size:12px}
+ .trace-diagram svg{left:26%;width:48%}
+ .trace-pickers{gap:8px}
+ .circuit select{padding:5px 3px}
+ .trace{margin-left:0;display:block;width:fit-content}
+ .tracing .hero{padding-bottom:15px}
+ .tracing #intro p{font-size:15px}
+}

@@ -839,12 +839,11 @@ function makeAquarium(canvas,mobile=false){
   if(start>=0)gl.drawArrays(gl.TRIANGLES,start,end-start)
  }
  const scene=upload(fixed),specks=upload(dust),tips=upload(flora),dynamic=gl.createBuffer()
- const palette=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  // A ridged valve, hinged at the narrow end. Held shells use the same
  // body transform as the mouth, including the phone scale correction.
  function valve(point,placed,stone=false,dest=moving){
   if(stone){
-   const tint=placed?[.58,.94,.84]:[.5,.73,.89],top=point(.45,-.3,-1.85),base=point(-.5,0,1.55)
+   const tint=Retina.shellColor(placed,true),top=point(.45,-.3,-1.85),base=point(-.5,0,1.55)
    const rim=i=>point(3.6*Math.cos(i*TAU/8),2.85*Math.sin(i*TAU/8),.25*Math.cos(i*3))
    for(let j=0;j<8;j++){
     const a=rim(j),b=rim(j+1)
@@ -853,7 +852,7 @@ function makeAquarium(canvas,mobile=false){
    }
    return
   }
-  const tint=placed?[.67,1,.84]:[1,.76,.43]
+  const tint=Retina.shellColor(placed,false)
   const hinge=point(-2.7,0,.3),top=point(.5,0,-2)
   let prev=point(-1,-3.25,0)
   for(let j=1;j<=10;j++){
@@ -901,8 +900,7 @@ function makeAquarium(canvas,mobile=false){
  function fish(c,p,chosen,pose){
   const hunter=p.predation&&c.hunter,g=p.predation&&c.arms
   const style=hunter?g.style:-1
-  const color=hunter?[[1,.32,.19],[1,.54,.18],[1,.26,.48],[.27,.9,1]][style]:
-   mul(palette[c.family%palette.length],g?1-.3*g.pattern:1)
+  const color=Retina.fishColor(c,p.predation)
   const sweep=c.imagine?.active?.arm===3
   const phase=(c.stroke??(.31*p.t+c.id*3))+(sweep?p.t*1.12:0),wave=Math.sin(phase),power=sweep?1.35:c.effort??.55
   const detail=chosen||pose.sx>2.2
@@ -1364,7 +1362,7 @@ function makeAquarium(canvas,mobile=false){
     vertex(glows,[c.x,c.y,c.z*3],[.12,.26,.32],24)
    }
    for(const f of pool.food){
-    const col=f.pod?.mysid?[1,.54,.33]:f.pod?[.38,.91,1]:f.orchard!=null?[1,.81,.35]:f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:[[.78,1,.54],[1,.76,.28],[1,.49,.78]][f.kind]
+    const col=Retina.foodColor(f)
     const xyz=[f.x,f.y,f.z*3]
     if(f.sifted!=null)vertex(glows,xyz,[.86,.46,.06],43)
     if(pool.relearning&&(f.pod||f.payload!=null)&&pose.sx>1.35){

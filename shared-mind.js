@@ -75,13 +75,18 @@ const SharedMind=(()=>{
  }
  // The final input of every projection is the learned source embedding.
  // Backpropagate through tanh and RMS normalization at the launch state.
- function trainSources(m,r,grad,perSource=null){
+ function trainSources(m,r,grad,perSource=null,vision=null){
   r.tokens.forEach((t,i)=>{
    if(!t)return
    const x=r.raw[i],u=t.z.map(v=>Math.atanh(clip(v,.99999999)))
    const dz=t.z.map((v,k)=>(perSource?perSource[i][k]:grad[k]/r.count)*(1-v*v))
    const radial=dot(dz,0,u)/D
-   for(let k=0;k<D;k++)learn(m.projections[i],k*x.length,x,.035*t.scale*(dz[k]-u[k]*radial))
+   for(let k=0;k<D;k++){
+    const delta=t.scale*(dz[k]-u[k]*radial)
+    if(i===0&&vision)for(let j=0;j<vision.length;j++)
+     vision[j]+=m.projections[i][k*x.length+j]*delta
+    learn(m.projections[i],k*x.length,x,.035*delta)
+   }
   })
  }
  function predict(w,x,now){

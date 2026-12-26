@@ -36,11 +36,14 @@
   action:['#ffb29c','<path d="M4 18C13 18 23 9 36 5Q28 21 36 35C23 31 13 22 4 22M8 20H32M10 20L32 11M10 20L32 29M4 13L11 11M4 27L11 29"/>'],
   learning:['#aee5a9','<path d="M4 34H36 M7 27Q17 29 20 18Q24 7 34 7 M7 12Q17 9 20 18Q24 28 34 28" /><circle cx="20" cy="18" r="3" fill="#15383e"/><path d="M28 3L35 7L32 13M28 24L35 28L29 31"/>']
  }
- const atlas={...BrainAtlas,anatomy:{
+ const atlas={...BrainAtlas,connections:{
+  title:'Neural connections',metric:'Recorded stroke · '+BrainSample.type+' #'+BrainSample.id+' · Tick '+BrainSample.tick,
+  summary:'A weight sets how strongly one connection carries a signal. The activation is the value the neuron sends on this pass.'
+ },anatomy:{
   title:'Body map',
   summary:'Choose a part of the fish to explore its connection to the model. The brain marker represents the controller as a whole. It doesn’t locate individual neurons.'
  }}
- const parents=new Map([['anatomy','root']])
+ const parents=new Map([['anatomy','root'],['connections','root']])
  for(const [id,node] of Object.entries(atlas)){
   for(const child of node.children||[])parents.set(child,id)
  }
@@ -96,7 +99,7 @@
   pins.replaceChildren();key.replaceChildren();lines.replaceChildren()
   document.body.classList.toggle('map',full)
   document.body.classList.toggle('located',areas.length>0)
-  if(!full){
+  if(!full&&ids.at(-1)!=='connections'){
    const open=link('anatomy','Explore the body →','explore')
    if(areas.length){
     const names=regions.filter(([id])=>areas.includes(id)).map(([,name])=>name)
@@ -141,6 +144,8 @@
  function render(event){
   let id
   try{id=decodeURIComponent(location.hash.slice(1))||'root'}catch{}
+  let circuit,output
+  if(id?.startsWith('connections/'))[id,circuit,output]=id.split('/')
   if(!Object.hasOwn(atlas,id)){
    history.replaceState(null,'','#root')
    id='root'
@@ -148,6 +153,7 @@
   const node=atlas[id],isRoot=id==='root',ids=path(id)
   document.title=node.title+' · Colony brain atlas'
   document.body.classList.toggle('sub',!isRoot)
+  document.body.classList.toggle('tracing',id==='connections')
   const trail=byId('trail'),intro=byId('intro'),content=byId('content')
   trail.replaceChildren();intro.replaceChildren();content.replaceChildren()
   if(!isRoot){
@@ -178,6 +184,22 @@
   title.tabIndex=-1
   intro.append(title,el('p','',node.summary))
   bodyMap(ids,intro)
+  if(id==='connections'){
+   BrainConnections(content,circuit,output)
+  }else{
+   const branch=ids[1]
+   const outputs={focus:'Left focus',jaw:'Jaw',bite:'Jaw',handling:'Grip',rest:'Sleep',transmit:'Light power',swimming:'A · Thrust'}
+   const route=outputs[id]?'Motor/'+encodeURIComponent(outputs[id]):ids.includes('vision')?'Cameras':ids.includes('ssm')?'SSM':ids.includes('sparse')?'Sparse':
+    ['senses','action'].includes(branch)?'Motor':['memory','workspace'].includes(branch)?'GRU':'Loop'
+   const a=link('connections','Trace a connection →','trace')
+   a.href+='/'+route
+   intro.append(a)
+   if(ids.includes('vision')){
+    const live=el('a','trace','Open live cameras ↗')
+    live.href='./index.html#eyes'
+    intro.append(live)
+   }
+  }
   if(node.children?.length){
    const heading=el('div','heading')
    heading.append(el('h2','',isRoot?'One stroke':'Components'),el('span','','Choose a component to explore'))

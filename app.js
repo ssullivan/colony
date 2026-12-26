@@ -270,6 +270,12 @@ function showSenses(c,contacts,path){
  }
 }
 function render(){
+ if($('lensViewer')?.open&&selected&&Retina.last(selected.plasticMind)){
+  // The modal covers the aquarium. Show the committed pixels directly,
+  // without drawing the 3D scene or running a second neural decision.
+  CameraView.inspect(selected)
+  return
+ }
  if(deck?.showing()){
   deck.draw()
   if(selected&&deck.inspecting())inspect(selected,decide(p,selected))
@@ -607,7 +613,7 @@ function loop(now){
  const dt=Math.min(200,now-previous)
  previous=now
  if(live97.step(now,dt)){requestAnimationFrame(loop);return}
- if(!paused&&inhabited()&&!document.hidden&&!document.querySelector('dialog[open]')){
+ if(!paused&&inhabited()&&!document.hidden&&!document.querySelector('dialog[open]:not(#lensViewer)')){
   remainder+=dt*speed
   if(remainder>=50){
    // Bound catch-up work. Even when a tick alone exceeds the budget,
@@ -636,6 +642,7 @@ function loop(now){
     const next=strait.basins.findIndex(b=>b.cells.includes(selected))
     if(next>=0){focusBasin(next,selected);lastUI=-Infinity}
    }
+   if(!p.cells.length&&$('lensViewer')?.open)$('lensViewer').close()
    if((selected&&!p.cells.includes(selected))||now-lastUI>=150||!inhabited()){update();lastUI=now}
    render()
    if(measuring){
@@ -705,6 +712,10 @@ async function startColony(){
  live97=liveController()
  if(strait?.ocean)OceanView.start()
  DietView.start()
+ if(location.hash==='#eyes'&&p.life100&&strait&&inhabited()){
+  $('diet100').click()
+  $('watchEyes')?.click()
+ }
  if(location.hash==='#portrait'&&p.column&&p.cells.length){
   document.querySelector('[data-mode="inspect"]').click()
   $('portrait24').click()

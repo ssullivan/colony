@@ -1,0 +1,96 @@
+'use strict'
+// node brain-record.cjs writes the offline atlas sample. --check compares it
+// with a fresh run. Only this recorder starts a sea, never the guide itself.
+process.env.COLONY_WIDTH='1440'
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const P=require('./pond'),F=require('./frontier'),R=require('./rivals')
+const Patient=require('./patient'),I=require('./intercept'),Mind=require('./plastic-mind')
+const Block=require('./plastic-block'),U=require('./unified'),S=require('./shared-mind')
+const seed='brain-atlas',p=R.shared(I.enable(Patient.enable(F.start(seed),'learn','learn'),108)).basins[0]
+// Sample the first naturally awake four-pass decision with active pixels
+// in both eyes after a short warm-up. Never clamp a gate to stage the trace.
+let q,fish
+for(let tick=1;tick<=128&&!fish;tick++){
+ P.step(p)
+ if(tick<48)continue
+ for(const c of p.cells){
+  const a=P.decide(p,c)
+  if(!a.rest&&a.neural113.record.rounds.length===4&&a.eyes.left.some(Boolean)&&a.eyes.right.some(Boolean)){
+   q=a.neural113;fish=c;break
+  }
+ }
+}
+assert(fish,'Expected an awake fish using all four passes')
+const m=fish.plasticMind,u=m.unified,g=m.genes,r=q.record,scene=q.scene
+const sample={seed,tick:p.t,id:fish.id,type:fish.hunter?'Hunter':'Grazer',lessons:u.lessons,
+ choice:q.alternatives.chosen,paths:{}}
+const {paths}=sample
+const numbers=(n,label)=>Array.from({length:n},(_,i)=>label+' '+(i+1))
+const encoded=S.encode(u,scene.sources)
+const eyes=Array.from({length:12},(_,i)=>['L'+(i+1),'R'+(i+1)]).flat()
+for(const name of ['GRU','SSM','Sparse','Cameras']){
+ const j=U.names.indexOf(name),input=scene.sources[j],w=u.projections[j]
+ const labels=name==='Cameras'?eyes:name==='Sparse'?numbers(8,'Pattern').concat(numbers(8,'Prediction')):numbers(input.length-1,name)
+ const token=encoded.tokens[j]
+ // Attention is shared by groups of eight projected values.
+ const out=scene.space.slots.flatMap(s=>s.heads.flatMap(h=>Array(8).fill(h[j])))
+ paths[name]={inputs:labels.concat('Bias'),outputs:numbers(8,'Slot'),w,out,
+  frames:[{input,hidden:token.z,scale:token.scale}]}
+ assert(w.some((v,k)=>v!==g[name][k]))
+}
+// Replay the real query token with the same private adapters and feedback.
+// Verify every pass against the observation recorded by PlasticMind.
+const merged=Block.merge(g.base,m.adapters),x=Mind.tokens(m,r)
+const loop=paths.Loop={inputs:numbers(32,'Channel'),outputs:numbers(32,'Return'),
+ w:Array.from(merged.slice(Block.layers[4].offset,Block.layers[5].offset)),
+ out:Array.from(merged.slice(Block.layers[5].offset)),frames:[]}
+const moves=['Turn','Thrust','Dive','Pitch','Bank']
+const outputs=['A','B','C'].flatMap(letter=>moves.map(label=>letter+' · '+label))
+outputs.push('Jaw','Lure','Grip','Release','Nudge','Sleep','Display','Wake',
+ ...numbers(6,'Chemical'),...['Sound','Light'].flatMap(m=>['power','band','duration','rest'].map(s=>m+' '+s)))
+outputs.push('Left focus','Right focus')
+const motor=paths.Motor={inputs:[...eyes.slice(0,6),...numbers(3,'Whisker'),'Light',
+ ...numbers(4,'Scent'),...numbers(12,'Signal'),'Hunger','Breath','Distress','Pressure','Fullness','Nausea',
+ ...numbers(16,'Prior state'),...numbers(32,'Thought'),'Bias'],outputs,w:g.motor,
+ out:[...g.fins.slice(0,85),...g.branches,...g.effectors,...g.fins.slice(85),...u.lens],frames:[]}
+const row=(a,n,j)=>a.slice(j*n,j*n+n)
+const layer=(w,v)=>Array.from({length:w.length/v.length},(_,i)=>
+ Math.tanh(row(w,v.length,i).reduce((s,b,k)=>s+b*v[k],0)))
+for(const round of r.rounds){
+ const tape=[]
+ Block.pass(x,merged,tape)
+ const thought=Array.from(x.slice(0,32),Math.tanh)
+ assert.deepEqual(thought,round.features.slice(0,32))
+ const {second,hidden}=tape[0]
+ loop.frames.push({input:Array.from(second.slice(0,32)),hidden:Array.from(hidden.slice(0,64))})
+ const input=q.raw.concat(m.memory,m.context.map((v,j)=>Math.tanh(v+thought[j]+r.read[j])),1)
+ const state=layer(g.motor,input)
+ motor.frames.push({input,hidden:state})
+ const values=layer(motor.out,state.concat(1))
+ assert.deepEqual(row(values,5,round.choice),round.motor)
+ if(round.feedback)for(let j=0;j<32;j++)x[j]+=round.feedback[j]
+}
+assert.deepEqual(motor.frames.at(-1).hidden,q.state)
+assert.deepEqual(motor.frames.at(-1).input.slice(0,6),scene.sources[0].slice(0,6))
+for(const [eye,value] of q.lens.command.entries()){
+ const w=row(u.lens,17,eye)
+ assert.equal(Math.tanh(w.reduce((s,b,k)=>s+b*q.lens.input[k],0)+.08*q.lens.noise[eye]),value)
+}
+for(const path of Object.values(paths)){
+ const n=path.inputs.length,h=path.frames[0].hidden.length
+ assert.equal(path.w.length,h*n)
+ assert.equal(path.out.length,path.outputs.length*(h+(path===motor)))
+ for(const {input,hidden,scale=1} of path.frames){
+  assert.equal(input.length,n)
+  for(let j=0;j<h;j++){
+   const z=row(path.w,n,j).reduce((s,b,k)=>s+b*input[k],0)
+   assert(Math.abs(Math.tanh(z*scale)-hidden[j])<1e-12)
+  }
+ }
+}
+const samplePath=__dirname+'/brain-sample.js'
+const text='// Generated by brain-record.cjs. Values rounded to nine significant digits.\nconst BrainSample='+
+ JSON.stringify(sample,(_,x)=>typeof x==='number'?Number(x.toPrecision(9)):x)+'\n'
+if(process.argv.includes('--check'))assert(fs.readFileSync(samplePath,'utf8')===text,'Re-record the sample')
+else fs.writeFileSync(samplePath,text)
+console.log(sample.type,sample.id,'·',sample.lessons,'workspace updates ·',r.rounds.length,'passes ·',text.length,'bytes')

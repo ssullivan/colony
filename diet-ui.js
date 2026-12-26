@@ -27,10 +27,10 @@ const DietView=(()=>{
   return '<section id="alternatives114"><b>Three possible strokes</b>'+caption+
    '<table>'+row('Motor',(o,i)=>letters[i]+(i===r.chosen?' ✓':''))+
    ['Turn','Thrust','Dive','Pitch','Bank'].map((name,i)=>row(name,o=>o.motor[i].toFixed(2))).join('')+
-   row('Forecast',o=>letters[o.source])+row('Sight',o=>number(r.options[o.source].future[0]))+
+   row('Forecast',o=>letters[o.source])+row('Disparity',o=>number(r.options[o.source].future[0]))+
    row('Pressure',o=>number(r.options[o.source].future[29]))+row('Score',o=>number(o.score))+
    row('Chance',o=>(100*o.prob).toFixed(1)+'%')+'</table>'+
-   '<p>Sight and pressure are two of 32 predicted sensations one stroke ahead. '+
+   '<p>Disparity and pressure are two of 32 predicted sensations one stroke ahead. '+
    (m.mode==='scrambled'?'This control gives each stroke another stroke’s forecast. ':'')+
    d.changes+' of '+d.decisions+' scored choices departed from A.</p>'+
    (d.reward==null?'':'<b>Internal reward '+number(d.reward)+'</b>'+
@@ -65,7 +65,8 @@ const DietView=(()=>{
  }
  const sex=c=>c.morph100.female?'Female':'Male'
  const stage=(region,c)=>LifeHistory.adult(region,c)===1?'adult':'growing'
- function inspect(c){
+ function inspect(c,a){
+  CameraView.inspect(c,a)
   const box=$('phenotype100')
   if(!box)return
   const m=c.plasticMind
@@ -80,6 +81,7 @@ const DietView=(()=>{
   }
  }
  function start(){
+  CameraView.start()
   const dialog=document.createElement('dialog')
   dialog.id='menu100';dialog.setAttribute('aria-labelledby','title100')
   dialog.innerHTML='<header><h2 id="title100">Unified brain</h2><form method="dialog"><button>Close ×</button></form></header><div id="stock100"></div>'
@@ -107,13 +109,32 @@ const DietView=(()=>{
     '<div class="catch100">'+['Copepods','Mysids','Silvers'].map((label,i)=>
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
-    '<h3>Follow a swimmer</h3><p>Watch the same fish combine recurrent memory, sparse associations and repeated attention before it acts. Founders start untrained.</p><p><a href="brain.html" target="_blank" rel="noopener">Brain atlas ↗</a> · <a href="brain.html#anatomy" target="_blank" rel="noopener">Body map ↗</a></p><div id="choices100"></div>'+
+    '<button id="watchEyes">See through a fish’s eyes ↗</button><h3>Follow a swimmer</h3><p>Watch the same fish combine recurrent memory, sparse associations and repeated attention before it acts. Founders start untrained.</p><p><a href="brain.html" target="_blank" rel="noopener">Brain atlas ↗</a> · <a href="brain.html#anatomy" target="_blank" rel="noopener">Body map ↗</a></p><div id="choices100"></div>'+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
    box.querySelectorAll('canvas').forEach((canvas,i)=>{
     const g=canvas.getContext('2d')
     if(i<2)Forage.paint(g,0,90,37,6,.4,true,{energy:45,heading:.2,mysid:i===1})
     else Forage.drawSilver(g,{x:0,y:0,z:0,vz:0,a:.2,age:190,id:3},0,o=>({x:102+9*o.x,y:39+27*o.z,d:o.y}))
    })
+   $('watchEyes').disabled=!fish.length
+   $('watchEyes').onclick=()=>{
+    // Start the observer on a populated view. This selection never feeds
+    // information or actions back to any swimmer.
+    let picked=fish[0],best=-1
+    for(const item of fish){
+     const {c,pool}=item
+     if(!c.plasticMind?.unified)continue
+     const f=Retina.last(c.plasticMind)||Retina.scan(pool,c,Column.sight(pool,c,32+128*c.g[1]))
+     const amount=eye=>eye.reduce((n,b)=>n+Number(b!==0),0)
+     const score=Math.min(amount(f.left),amount(f.right))
+     if(score>best){best=score;picked=item}
+     if(best>400)break
+    }
+    dialog.close()
+    focusBasin(regions.indexOf(picked.pool),picked.c)
+    deck.navigate('inspect')
+    CameraView.expand()
+   }
    const picks=$('choices100')
    const grazers=fish.filter(({c})=>!c.hunter)
    const examples=[grazers[0],grazers.find(o=>o.c.morph100.female!==grazers[0].c.morph100.female)||grazers[1]]

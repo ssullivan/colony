@@ -33,7 +33,11 @@ const Futures=(()=>{
   const r=q.raw,[turn,thrust,dive]=motor
   const x=[...motor,1,...r.slice(0,4),...context.slice(0,4),
    ...r.slice(0,4).map(v=>turn*v),...r.slice(0,4).map(v=>thrust*v),dive*r[3],thrust*dive]
+  // For camera features there is no supplied bearing or matched pair.
+  // Predict from the two lens setpoints and their realized positions.
+  if(q.lens)x.splice(18,4,...q.lens.command,...q.lens.position)
   const future=r.map((v,i)=>clip(v+dot(d.w[i],x)))
+  if(q.lens)return {motor,x,future}
   // A turn changes the two retinal axes together. Learn the signed
   // gain from motion experienced by this body, including its inertia.
   const angle=d.rotation*turn
@@ -46,8 +50,10 @@ const Futures=(()=>{
   // contact should not rewrite a lifetime of ordinary visual motion.
   const side=r.raw[1],front=r.raw[2],turn=r.x[0]
   const cross=side*(y[2]-r.future[2])-front*(y[1]-r.future[1])
-  d.precision+=turn*turn*(side*side+front*front)
-  d.rotation=clip(d.rotation+turn*.18*clip(cross/.18)/d.precision)
+  if(!r.lens){
+   d.precision+=turn*turn*(side*side+front*front)
+   d.rotation=clip(d.rotation+turn*.18*clip(cross/.18)/d.precision)
+  }
   const px=d.cov.map(row=>dot(row,r.x)),den=1+dot(r.x,px)
   for(let i=0;i<width;i++)for(let j=0;j<width;j++)d.cov[i][j]-=px[i]*px[j]/den
   for(let i=0;i<32;i++){
@@ -111,6 +117,16 @@ const Futures=(()=>{
   const delta=clip(reward+.9*next.score-prev.base-dot(d.plastic,prev.hidden))
   const rate=.08/(1+dot(prev.hidden,prev.hidden))
   for(let i=0;i<9;i++)d.plastic[i]=clip(d.plastic[i]+rate*delta*prev.hidden[i])
+  if(prev.lens){
+   // Score-function update on the sampled pre-tanh command. No target
+   // distance, direct sharpness bonus or gradient from imagined outcomes.
+   const {input,noise}=prev.lens,u=m.unified
+   for(let i=0;i<2;i++)for(let j=0;j<17;j++){
+    const k=i*17+j
+    u.lens[k]=clip(u.lens[k]+.0004*delta*noise[i]*input[j]/.08)
+   }
+   u.lensLessons++
+  }
   d.reinforcements++
  }
  function commit(m,q,train){
@@ -119,7 +135,7 @@ const Futures=(()=>{
    if(rewardMode(m))update(m,q,d.pending,o)
    trainTransition(d,d.pending,q.raw)
   }
-  d.pending=train?{x:o.x,raw:q.raw,future:o.future,hidden:o.hidden,base:o.base}:null
+  d.pending=train?{lens:q.lens,x:o.x,raw:q.raw,future:o.future,hidden:o.hidden,base:o.base}:null
   d.decisions++
   if(chosen!==0)d.changes++
   d.last={chosen,options:options.map(v=>({motor:v.motor,source:v.source,score:v.score,prob:v.prob,future:v.future}))}

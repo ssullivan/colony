@@ -104,6 +104,17 @@ const PlasticMind=(()=>{
  const fee=.0002
  // Reflect on the current scene before sending any command. Re-entry
  // carries the sampled proposal, predicted sensory change and probabilities.
+ // One continuous output per eye reads the final motor state. A private
+ // Gaussian sample permits learning from the next real transition.
+ function focus(m,c,state){
+  const input=state.concat(1),u=m.unified
+  const r=Math.sqrt(-2*Math.log(Math.max(1e-9,loop.coin(c,401))))
+  const phase=2*Math.PI*loop.coin(c,402)
+  const noise=[r*Math.cos(phase),r*Math.sin(phase)]
+  const command=noise.map((z,i)=>Math.tanh(dot(u.lens,i*17,input)+.08*z))
+  const target=command.map(v=>32*4**v)
+  return {input,noise,command,target,position:u.focus.map(d=>Math.log2(d/32)/2)}
+ }
  function deliberate(p,c,a,raw){
   const m=c.plasticMind,scene=unified.prepare(p,c,a,raw)
   const prior=p.memory?m.memory:zero(16),context=p.memory?m.context:zero(D)
@@ -118,6 +129,7 @@ const PlasticMind=(()=>{
    const state=layer(m.genes.motor,raw.concat(prior,thought,1))
    out=layer(m.genes.fins,state.concat(1))
    q={raw,state,signed:true,motor:out.slice(0,5),voice:out.slice(8)}
+   q.lens=focus(m,c,state)
    if(p.memory&&p.forecast)futures.decide(m,c,q)
    const features=r.z.concat(i/4),prob=sigmoid(dot(m.stop,0,features))
    const round={features,prob,choice:q.alternatives?.chosen,motor:q.motor,value:predict(m.heads[r.focus],r.z)}
@@ -253,6 +265,17 @@ const PlasticMind=(()=>{
  }
  function commit(p,c,a){
   const m=c.plasticMind,q=a.neural113
+  if(m.unified){
+   const eye=browser?Retina:require('./retina')
+   eye.remember(m,a,p.t)
+   for(let i=0;i<2;i++){
+    const power=1/m.unified.focus[i]
+    const delta=(1/q.lens.target[i]-power)/3
+    m.unified.focus[i]=1/(power+delta)
+    const cost=.008*Math.abs(delta)
+    m.energy+=cost;c.e-=cost
+   }
+  }
   if(!p.memory){
    if(m.tick!=null)reset(m)
    return

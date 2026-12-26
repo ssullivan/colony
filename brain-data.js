@@ -15,38 +15,38 @@ const BrainAtlas=(()=>{
  add('senses','Senses','32 core inputs',
   'Light, contact and internal sensations give the fish a partial view of its surroundings.',
   ['vision','body','receive','inputs'],['vision','touch','body'],'pond.js')
- add('vision','Vision','Up to 4 contacts',
-  'How does a fish tell a shell from a meal? Follow the pond’s visual signals and explore two experiments in depth perception.',
-  ['retina','depth','pixels','focus'],['vision'],'pond.js unified.js VISION-TRAINING.md',[
-   ['The published pond','In the unified release at 65dca22, one viewpoint supplies measurements for the nearest visible objects. The network gets no names or food values. Two objects with the same readings can look identical to the fish.'],
-   ['The next question','Can a fish learn to judge distance from two images when the simulator leaves it to find and match objects?']
+ add('vision','Vision','2 × 65,536 pixels',
+  'Two independently focused cameras feed one visual encoder. Select a fish in Brains to follow its black-and-white images live.',
+  ['retina','depth','pixels','focus'],['vision'],'retina.js camera-view.js VISION-TRAINING.md',[
+   ['From light to a decision','The cameras expose once per stroke. Each pixel has two states. The same pair of pictures drives all passes of the Transformer.'],
+   ['Where to watch','Choose Brains → See through a fish’s eyes. Pause to compare lenses and use Save bits to download the exact stereo pair.']
   ])
- add('retina','Object sampling','4 contacts · 1 viewpoint',
-  'The unified pond samples nearby fish, particles and loose shells. A rock between the fish and an object can hide it.',
-  null,null,'pond.js unified.js',[
-   ['One contact','The simulator measures direction in three dimensions and estimates proximity relative to the fish’s sight limit. It rounds these values and keeps up to four visible contacts in order of distance.'],
-   ['What reaches steering','The first two contacts contribute to the core observation. A separate path to the workspace also carries apparent width and brightness cues from the visible contacts.']
+ add('retina','Light and optics','256 × 256 · 1 bit per pixel',
+  'Each eye looks outward by 30°. Its square field of view spans 120° horizontally and vertically.',
+  null,null,'retina.js',[
+   ['The scene','A depth buffer keeps the nearest surface at each pixel. Models of fish, particles, shells, kelp and terrain give different outlines. The sensor renderer uses simpler geometry than the aquarium display.'],
+   ['The exposure','Water and light limit visibility. Blur depends on lens setting and surface distance. A repeating pattern of thresholds converts brightness into individual black or white pixels. A black frame is possible in clear open water too.']
   ])
- add('depth','Binocular depth','2 viewing angles',
-  'The gap between the eyes makes a nearby object appear at different angles. This difference gives a cue to distance.',
-  null,null,'FOCUS-PLAN.md VISION-TRAINING.md',[
-   ['The stereo prototype','Each eye has four 8-byte records, totaling 256 bits. Each record holds two angles, width, height, two color differences, brightness and contrast. The simulator finds and pairs the surfaces. Color, height and contrast reach the cortex and temporal memory.'],
-   ['Two views','The simulator compares the two quantized viewing directions in three dimensions. A nearby object straight ahead usually produces larger disparity than a distant one.'],
-   ['One view','An object seen by just one eye keeps its color and apparent size. Its binocular cue is zero and a separate signal records the missing view.'],
-   ['A controlled check','An adult looking straight ahead in the clear-water test measured 28° of disparity at 16 units and 5.5° at 64. Those are sensor readings. The test does not establish that the fish has learned to judge distance.']
-  ],'Prototype')
- add('pixels','Learning from images','256 × 256 · 1 bit per pixel',
-  'The proposed training run gives each eye its own binary picture. The learner must find shapes and match them between views.',
-  null,null,'VISION-TRAINING.md',[
-   ['Input budget','Each picture contains 65,536 bits, or 8 KiB packed. A stereo pair takes 16 KiB. A single bit distinguishes two brightness levels and loses color.'],
-   ['A fair comparison','Use the same poses, water and targets as the object sensor. Compare recognition of shapes, distance judgments and steering. Keep the image encoder’s weights in a separate checkpoint.']
-  ],'Proposed')
- add('focus','Independent focus','2 proposed motor neurons',
-  'One command for each lens would let the fish change which distances appear sharp.',
-  null,null,'FOCUS-PLAN.md',[
-   ['Where to look','The proposed lens setting is continuous from 8 to 128 units. Near, medium and far are inspector labels. Visibility still depends on light, water and solid cover.'],
-   ['When it changes','Both lenses would move after the stroke. Thinking for another pass would use the same observation. Separate lens controls still need testing against one shared control.']
-  ],'Planned')
+ add('depth','Binocular depth','60° of horizontal overlap',
+  'The same shape can land at a different position in each eye. A nearer shape usually shifts farther.',
+  null,null,'retina.js vision-check.cjs',[
+   ['Two viewpoints','An adult’s eyes are six units apart. They move with the head through pitch, roll and yaw. A ledge can hide a swimmer from just one eye.'],
+   ['The learning problem','Each eye supplies an independent image. The network must discover which patterns belong together and whether the shift predicts anything useful. The renderer keeps its depth buffer private.']
+  ])
+ add('pixels','Visual encoder','12 features per eye',
+  'The fish compresses each image to 1,024 patches, then applies the same twelve learned filters to both eyes.',
+  null,null,'retina.js unified.js shared-mind.js',[
+   ['Compression','Each 8 × 8 patch records the count of lit pixels. A square root gives faint features more influence. Different shapes with the same counts inside every patch will look identical to the next layer.'],
+   ['Into memory','The left and right outputs alternate in a 24-value stream. All 24 reach the workspace, cortex and temporal memory. Six also reach the fast motor pathway, sparse neurons and prediction targets.'],
+   ['Learning','The fish adjusts its 12,288 private filter weights from the next observation’s prediction error. The left and right eyes contribute to the same weights.']
+  ])
+ add('focus','Independent focus','2 motor neurons',
+  'A separate neuron controls each lens. The fish can hold one eye near while the other looks farther away.',
+  null,null,'plastic-mind.js futures.js FOCUS-PLAN.md',[
+   ['Command','Each neuron reads 16 motor values and a bias. A small exploratory perturbation precedes the tanh activation. The output sets a target between 8 and 128 world units.'],
+   ['Motion','Newborn lenses start at 32 units. Each stroke closes one third of the difference in optical power, the reciprocal of focus distance. Movement costs energy. Only the next exposure changes.'],
+   ['Learning','The body reports both lens positions. The world model receives positions and commands. Consecutive active choices let the fish adjust its own lens weights from internal reward. Useful focusing remains an open question.']
+  ])
  add('body','Body senses','Skin · gills · gut',
   'A fish can feel a collision, breathing effort and the delayed effects of a meal. Those sensations arrive at different times.',
   ['touch','breathing','digestion','clock'],['body','touch','digestion'],'body.js hydro.js')
@@ -83,7 +83,7 @@ const BrainAtlas=(()=>{
  add('inputs','Core observation','32 readings per stroke',
   'The fast motor pathway, sparse neurons and prediction targets share a compact set of readings.',
   null,['vision','body','touch'],'plastic-mind.js pond.js unified.js',[
-   ['Channels 0–9','The first contact supplies relative proximity and three direction components. The second contributes proximity and lateral direction. The stereo prototype replaces proximity with binocular disparity. Three rock whiskers and light complete this group.'],
+   ['Channels 0–9','The first three pairs of camera features alternate left and right. Three rock whiskers and light complete this group.'],
    ['Channels 10–25','Four odor readings precede six chemical signal levels, three sound levels and three light levels.'],
    ['Channels 26–31','Hunger, breathing effort, distress, pressure, fullness and nausea complete the vector. The workspace also receives richer features through parallel pathways.']
   ])
@@ -133,7 +133,7 @@ const BrainAtlas=(()=>{
  add('sources','Input sources','12 possible sources',
   'A separate projection converts each group of measurements into the same 32-value format.',
   null,['reflection','vision','touch'],'unified.js shared-mind.js',[
-   ['From the fish','Silhouettes, clock, skin contact, pain, body sensations and incoming signals describe the current situation. A missing source stays out of the attention competition.'],
+   ['From the fish','Camera features, clock, skin contact, pain, body sensations and incoming signals describe the current situation. A missing source stays out of the attention competition.'],
    ['From the network','GRU state, selective state-space readouts, temporal fusion, cortical features and the sparse pattern share the same format. The final source carries feedback from the last decision.'],
    ['Reading the inspector','Each bar averages attention across slots and heads. A large bar shows where the network put weight. A controlled intervention can test whether that input changed the outcome.']
   ])
@@ -199,14 +199,14 @@ const BrainAtlas=(()=>{
    ['A useful distinction','The inspector counts changes of branch letter. The command can change within a branch too. Neither measurement alone tells us whether another pass improved the swim.']
   ])
 
- add('action','Action','5 swim controls · 8 effectors',
-  'The chosen stroke reaches the fins. Other outputs control the mouth, signals, object handling and rest.',
-  ['swimming','jaw','transmit','rest'],['swimming','jaw','transmit'],'plastic-mind.js pond.js')
+ add('action','Action','5 swim controls · 8 effectors · 2 lenses',
+  'The chosen stroke reaches the fins. Other outputs control the lenses, mouth, signals, object handling and rest.',
+  ['swimming','jaw','transmit','rest'],['swimming','jaw','transmit','vision'],'plastic-mind.js pond.js')
  add('swimming','Swimming','5 continuous controls',
   'The body transforms a turn, signed thrust, dive, pitch and bank into movement through water.',
   null,null,'pond.js ledges.js hydro.js',[
    ['Turning and thrust','Yaw changes the heading. Positive axial thrust drives the fish forward and negative thrust reverses it. With zero thrust, existing momentum and currents can still move the body.'],
-   ['Depth and orientation','Dive controls fin lift. Pitch tilts the nose and bank rolls the body. In the stereo prototype, both rotations change the positions of the eyes.'],
+   ['Depth and orientation','Dive controls fin lift. Pitch tilts the nose and bank rolls the body. Both rotations change the positions of the eyes.'],
    ['A stroke has consequences','Water flow, drag, buoyancy, carried mass and rock collisions determine where the fish ends up. A motor command alone cannot specify its destination.']
   ])
  add('jaw','Jaw and shells','4 mouth controls',
@@ -269,9 +269,9 @@ const BrainAtlas=(()=>{
   ])
  add('evidence','What the tests show','Interventions · controls',
   'A change in behavior demonstrates a connection. A separate experiment must establish a benefit.',
-  null,['reflection','vision','swimming'],'unified-check.cjs FOCUS-PLAN.md unified-trial.cjs',[
+  null,['reflection','vision','swimming'],'unified-check.cjs vision-check.cjs unified-trial.cjs',[
    ['Does memory reach movement?','The intervention test copies a hunter and a grazer and holds wakefulness fixed. Changing the GRU, state-space memory, sparse weights or Transformer changes the resulting motor command in both test fish.'],
-   ['Can appearance affect a turn?','At one matched position, replacing plankton with a shell changed steering in all 40 awake founders tested with the two-eye sensor. Swapping only the hidden payoff left the decision unchanged.'],
+   ['Can appearance affect a turn?','In an isolated test, removing a visible particle changed an awake fish’s motor command. Changing only its hidden payoff left the images and decision unchanged.'],
    ['Can fish use that difference?','The next test is whether experience improves an unfamiliar choice. Look for more successful meals or surviving offspring across independent seas, with the same sensory and energy budgets.']
   ])
  return atlas

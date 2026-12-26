@@ -4,9 +4,13 @@
 
 Explore the [brain atlas](https://ssullivan.github.io/colony/brain.html) or start with the [interactive fish](https://ssullivan.github.io/colony/brain.html#anatomy). Open `brain.html` for the offline guide.
 
+[Open the live cameras](https://ssullivan.github.io/colony/#eyes) or choose **Brains → See through a fish’s eyes** to watch both live 256 × 256 one-bit cameras. Pause, step through fish or save the raw [stereo pair](VISION-TRAINING.md). Focus readouts show the exposure distance and the target for each lens. Camera seas use separate saves.
+
+[Trace a neural connection](https://ssullivan.github.io/colony/brain.html#connections/Cameras) in a recorded fish. Select an input, mute it and see the difference in one neuron. Compare all four Transformer passes or trace the [focus controls](https://ssullivan.github.io/colony/brain.html#focus).
+
 Choose **Brains** and follow a hunter or grazer. The 3D pond and [open ocean](https://ssullivan.github.io/colony/?ocean=1&seed=unified-open-01) use the same controller. Founders start untrained. Each animal learns privately. Offspring inherit mutated genes and start with empty memories.
 
-**Feeding is still a problem.** In [one 900-tick ocean](unified-result.json), 19 of 40 fish remained and the observer recorded just seven bites. Additional passes changed the selected branch in 474 of 8,238 multi-pass swims. These measurements establish that the loop affects decisions. They do not establish an advantage in survival.
+**Earlier baseline.** Before the cameras, in [one 900-tick ocean](unified-result.json), 19 of 40 fish remained and the observer recorded just seven bites. Additional passes changed the selected branch in 474 of 8,238 multi-pass swims. These measurements establish that the loop affects decisions. They do not establish an advantage in survival.
 
 [Read the architecture, limitations and test protocol](UNIFIED.md)
 

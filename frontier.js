@@ -207,7 +207,7 @@ const Frontier=(()=>{
  function snapshot(w){
   const last=new Map(),active=new Map(w.basins.map(p=>[p.basin.id,p]))
   for(const p of w.basins){
-   p.ledges.fringe={food:[],fish:[],prey:[]}
+   p.ledges.fringe={food:[],fish:[],prey:[],shells:[]}
    for(const c of p.cells)last.set(c.id,{id:p.basin.id,x:c.x,y:c.y})
   }
   for(const src of w.basins){
@@ -221,12 +221,14 @@ const Frontier=(()=>{
      for(const o of objects){
       const u=o.x-x*width,v=o.y-y*720
       if(u< -200||u>width+200||v< -200||v>920)continue
-      if(list===edge.food){
-       const {z,kind,site,bud,sifted,hand,mineral,ground}=o
-       list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground,pod:o.pod&&{mysid:o.pod.mysid}})
+      if(list===edge.shells){
+       if(o.held==null)list.push({x:u,y:v,z:o.z,held:null,stone:o.stone,size:o.size,bed:o.bed})
+      }else if(list===edge.food){
+       const {z,kind,site,bud,sifted,hand,mineral,ground,orchard}=o
+       list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground,orchard,pod:o.pod&&{mysid:o.pod.mysid,heading:o.pod.heading}})
       }else{
        const {z,id,parent,hunter,arms,canopy86,surfacing,digest,body}=o
-       list.push({x:u,y:v,z,id,parent,hunter,patient:o.patient&&{glow:o.patient.glow,power:o.patient.power},silver:o.silver,arms,canopy86,surfacing,digest,
+       list.push({x:u,y:v,z,id,parent,hunter,a:o.a,age:o.age,family:o.family,morph100:{flash:o.morph100?.flash},patient:o.patient&&{glow:o.patient.glow,power:o.patient.power},silver:o.silver,arms,canopy86,surfacing,digest,
         body:body&&{pressure:body.pressure,distress:body.distress}})
       }
      }
@@ -234,6 +236,7 @@ const Frontier=(()=>{
     project(src.food,edge.food)
     project(src.cells,edge.fish)
     project(src.web.shoal.fish,edge.prey)
+    if(src.life100?.mode==='unified'&&src.nests)project(src.nests.objects,edge.shells)
    }
   }
   return last
