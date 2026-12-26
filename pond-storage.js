@@ -6,7 +6,7 @@ const oceanQuery=new URLSearchParams(location.search)
 const OceanSeed=TankWidth===1440&&oceanQuery.get('ocean')==='1'?
  (oceanQuery.get('seed')?.trim().slice(0,40)||'delta'):null
 // Controls on the same seed must not overwrite or resume one another.
-const OceanThinking=['plastic','world','worldFixed','bus','workspace2','workspace4','workspace','workspace16','reflect','reflectOnce','reflectSilent','reflectShuffle','reflectFrozen',
+const OceanThinking=['inherited','imagine','scrambled','motivation','noReward','plastic','world','worldFixed','bus','workspace2','workspace4','workspace','workspace16','reflect','reflectOnce','reflectSilent','reflectShuffle','reflectFrozen',
  'planning','oneStroke','deliberate','noReview','trained','shuffled','adaptive','fixedGate','blindGate','once','swarm'].includes(oceanQuery.get('thinking'))?
  oceanQuery.get('thinking'):'loop'
 const PondStorage=(()=>{

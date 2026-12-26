@@ -7,7 +7,9 @@ const PlasticMind=(()=>{
  const browser=typeof module==='undefined'
  const block=browser?PlasticBlock:require('./plastic-block')
  const loop=browser?LoopBrain:require('./loop-brain')
+ const futures=browser?Futures:require('./futures')
  const modes={plastic:[8],world:[1,4,16,64],worldFixed:[1,4,16,64]}
+ for(const name of futures.modes)modes[name]=modes.world
  const D=32,N=8,Y=40,A=5,Q=16+A+1,outputs=19
  const zero=n=>Array(n).fill(0)
  const bound=(x,b=1)=>Math.min(b,Math.max(-b,x))
@@ -32,10 +34,18 @@ const PlasticMind=(()=>{
   const genes={base:inherit('base',block.baseSize,.21),motor:inherit('motor',16*(2*D+17),.4),
    fins:inherit('fins',outputs*17,.6),rates:inherit('rates',3,.8)}
   c.plasticMind={mode,seed:s,genes}
+  if(futures.modes.includes(mode))futures.inherit(c.plasticMind,inherit)
+  if(mode==='inherited'&&!old){
+   const start=browser?SwimmingGenes:require('./swimming-genes')
+   genes.motor=start.motor.slice()
+   genes.fins.splice(0,85,...start.fins)
+   genes.branches=start.branches.slice()
+  }
   reset(c.plasticMind)
  }
  function reset(m){
   cache.delete(m)
+  if(m.genes.branches)m.future=futures.create()
   let s=m.seed
   const draw=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)
   const horizons=modes[m.mode]
@@ -56,10 +66,11 @@ const PlasticMind=(()=>{
   const x=raw.concat(p.memory?m.memory:zero(16),p.memory?m.context:zero(D),1)
   const state=layer(m.genes.motor,x),out=layer(m.genes.fins,state.concat(1))
   const motor=[out[0],(out[1]+1)/2,out[2],out[3],out[4]]
-  ;[a.turn,a.thrust,a.dive,a.pitch,a.bank]=motor
+  const q=a.neural113={raw,state,motor,voice:out.slice(8)}
+  if(m.future&&p.memory&&p.forecast&&!a.integration.next.asleep)futures.decide(m,c,q)
+  ;[a.turn,a.thrust,a.dive,a.pitch,a.bank]=q.motor
   a.cost=0
   a.emit=p.signals?out.slice(5,8).map(v=>Math.max(0,v)):[0,0,0]
-  a.neural113={raw,state,motor,voice:out.slice(8)}
  }
  // Eight recurrent sensory tokens. The write gate and embedding for each
  // channel learn through the attention stack. The query includes the action.
@@ -174,11 +185,20 @@ const PlasticMind=(()=>{
    return
   }
   const train=!!(p.reinforce&&p.forecast&&!p.frozen)
-  if(a.integration.next.asleep||m.tick!==p.t-1||train!==m.train)m.queue.length=0
+  if(a.integration.next.asleep||m.tick!==p.t-1||train!==m.train){
+   m.queue.length=0
+   if(m.future)m.future.pending=null
+  }
   m.tick=p.t;m.train=train
   if(a.integration.next.asleep){
    m.memory.fill(0);m.context.fill(0);m.slots.fill(0)
    return
+  }
+  if(m.future){
+   if(q.alternatives){
+    const cost=futures.commit(m,q,train)
+    m.energy+=cost;c.e-=cost
+   }else m.future.pending=null
   }
   m.memory=q.state
   const y=q.raw.concat(q.state.slice(0,8))
@@ -192,6 +212,16 @@ const PlasticMind=(()=>{
    m.energy+=debit;c.e-=debit
   }
  }
- return {modes,hatch,act,commit,sense,tokens}
+ // Read a hypothetical one-step forecast without committing slots or learning.
+ function preview(m,c,q,motor){
+  const x=tokens(m,{raw:q.raw,old:m.slots,query:q.state.concat(motor,1)})
+  for(let i=1;i<=4;i++){
+   block.pass(x,matrix(m))
+   const z=read(x)
+   if(i===4||loop.coin(c,i+43)>=sigmoid(dot(m.stop,0,z.concat(i/4))))
+    return predict(m.heads[0],z).slice(0,32)
+  }
+ }
+ return {modes,hatch,act,commit,sense,tokens,preview}
 })()
 if(typeof module!=='undefined')module.exports=PlasticMind

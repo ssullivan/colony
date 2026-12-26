@@ -118,3 +118,9 @@
 #rival108 .scores108 :nth-child(3n+1){text-align:left}
 #rival108 a{color:#145b59;font-weight:bold}
 #choices100 [data-style="3"]{border-left:4px solid #58e4ff}
+#alternatives114{background:#f6fbf7;color:#173e40;margin:10px 0;padding:10px;border-radius:10px}
+#alternatives114 table{margin:6px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
+#alternatives114 th{width:30%}
+#alternatives114 .chosen114{background:#135a54;color:white;border-color:#ffffff35}
+#alternatives114 p{margin:8px 0;color:#24524a}
+@media(max-width:400px){#alternatives114 table{font-size:11px}}

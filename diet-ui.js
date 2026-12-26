@@ -6,12 +6,34 @@ const DietView=(()=>{
   workspace:'110 · Global workspace',workspace16:'110 · 16 slots',
   reflect:'111 · Reflective mind',reflectOnce:'111 · One pass',reflectSilent:'111 · Silent output',
   reflectShuffle:'111 · Shuffled output',reflectFrozen:'111 · Frozen learning',
-  plastic:'112 · Plastic Transformer',world:'113 · World model',worldFixed:'113 · Fixed adapters'}
+  plastic:'112 · Plastic Transformer',world:'113 · World model',worldFixed:'113 · Fixed adapters',
+  imagine:'114 · Imagination',scrambled:'114 · Rotated forecasts',
+  motivation:'115 · Evolved motivation',noReward:'115 · Reinforcement off',inherited:'115 · Inherited swimming'}
  function options(select){
   const group=document.createElement('optgroup')
   group.label='Integrated minds'
   for(const [mode,label] of Object.entries(labels))group.append(new Option(label,mode))
   select.append(group)
+ }
+ function alternatives(m){
+  const d=m.future,r=d?.last
+  if(!r)return ''
+  const letters='ABC'
+  const caption='The highlighted stroke was sampled from the three probabilities.'
+  const row=(name,read)=>'<tr><th>'+name+'</th>'+r.options.map((o,i)=>
+   '<td class="'+(i===r.chosen?'chosen114':'')+'">'+read(o,i)+'</td>').join('')+'</tr>'
+  const number=x=>x.toFixed(3)
+  return '<section id="alternatives114"><b>Three possible strokes</b>'+caption+
+   '<table>'+row('Motor',(o,i)=>letters[i]+(i===r.chosen?' ✓':''))+
+   ['Turn','Thrust','Dive','Pitch','Bank'].map((name,i)=>row(name,o=>o.motor[i].toFixed(2))).join('')+
+   row('Forecast',o=>letters[o.source])+row('Sight',o=>number(r.options[o.source].future[0]))+
+   row('Pressure',o=>number(r.options[o.source].future[29]))+row('Score',o=>number(o.score))+
+   row('Chance',o=>(100*o.prob).toFixed(1)+'%')+'</table>'+
+   '<p>Sight and pressure are two of 32 predicted sensations one stroke ahead. '+
+   (m.mode==='scrambled'?'This control gives each stroke another stroke’s forecast. ':'')+
+   d.changes+' of '+d.decisions+' scored choices departed from A.</p>'+
+   (d.reward==null?'':'<b>Internal reward '+number(d.reward)+'</b>'+
+    (m.mode==='noReward'?'This control records reward without learning from it.':d.reinforcements+' private value updates'))+'</section>'
  }
  function worldModel(m){
   let html='<article id="world113"><strong>'+labels[m.mode]+'</strong>'
@@ -21,7 +43,7 @@ const DietView=(()=>{
    const w=m.adapters.slice(right,right+2*b)
    return Math.sqrt(w.reduce((s,v)=>s+v*v,0)/w.length)
   })
-  html+='<p>'+m.updates+' reflections · '+m.samples+' outcomes · '+scale(m.energy)+' energy spent</p>'+
+  html+=alternatives(m)+'<p>'+m.updates+' reflections · '+m.samples+' outcomes · '+scale(m.energy)+' energy spent</p>'+
    '<p>Last stroke · '+m.last.depth+' passes<br>Turn '+m.last.motor[0].toFixed(2)+' · Thrust '+m.last.motor[1].toFixed(2)+' · Dive '+m.last.motor[2].toFixed(2)+'</p>'+
    '<table><thead><tr><th>Ahead</th><th>Seen</th><th>Model</th><th>Repeat</th></tr></thead><tbody>'+
    m.heads.map(h=>'<tr><th>'+h.delay+' ×</th><td>'+h.n+'</td><td>'+ (h.n?scale(h.error/h.n):'—')+'</td><td>'+
@@ -254,7 +276,9 @@ const DietView=(()=>{
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
     (Object.hasOwn(PlasticMind.modes,p.life100.mode)?'<p>Each swimmer controls its fins and signals through its own neural network.</p>':summary)+
     '<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
-    description+'</p><p><a href="'+experiment.replace('thinking=deliberate','thinking=world')+'">Try the world model ↗</a></p>'+
+    description+'</p><p><a href="'+experiment.replace('thinking=deliberate','thinking=motivation')+'">Try evolved motivation ↗</a></p>'+
+    '<p><a href="'+experiment.replace('thinking=deliberate','thinking=imagine')+'">Compare three futures ↗</a></p>'+
+    '<p><a href="'+experiment.replace('thinking=deliberate','thinking=world')+'">Try the world model ↗</a></p>'+
     '<p><a href="'+experiment.replace('thinking=deliberate','thinking=reflect')+'">Try the reflective mind ↗</a></p>'+
     '<p><a href="planning.html">Watch the detour trials ↗</a></p>'+
     (planning?'':'<p><a href="'+experiment.replace('thinking=deliberate','thinking=planning')+'">Try the planning mind ↗</a></p>')+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+

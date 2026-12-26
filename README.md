@@ -6,6 +6,12 @@ Watch 40 founders compete for food across five connected basins alongside silver
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
 
+## Imagination and evolved motivation · v114–115
+
+[Review the architecture and cumulative brain plan](UNIFIED-BRAIN-PLAN.md) · [Read the experiments and controls](FUTURE-TRIALS.md)
+
+In an experimental ocean, choose **Evolved motivation** in Chart. Follow a fish through Diet to see its three predicted strokes and private reward. These modes build on v113. Several older memory systems still need to be connected to that controller. The default aquarium is unchanged.
+
 ## Learning from experience · v112–113
 
 [Try the world model](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=world) · [Try the plastic Transformer](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=plastic) · [Hold the adapters fixed](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=worldFixed)
