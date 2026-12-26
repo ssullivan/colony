@@ -394,7 +394,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
  const mixed=hunting&&p.life100&&c.diet100
  const fry=hunting&&!mixed&&c.age<(p.nursery?.planktonUntil??(p.web?.nursery?changing.maturity:0))
  const race=p.predation&&p.race
- const range=p.column?column.sight(p,c,32+128*c.g[1],race&&hunting?38:0):changing.range(p,c)
+ const range=p.column?column.sight(p,c,32+128*c.g[1],race&&hunting?(c.sprint?54:38):0):changing.range(p,c)
  const inputs=[0,0,0,0,0,hunger,0,0,0,0,0,0]
  const targets=p.column||p.attention||p.forecast||p.reinforce?[]:null
  const memory=p.memory===false?null:c.memory
@@ -545,6 +545,7 @@ function decide(p,c,contacts,hunger=c.body?.hunger??Math.max(0,1-c.e/118),listen
    cognition.forecast(c.experience.motion,c,action.turn,action.thrust,action.path)
   }
  }
+ if(hunting&&c.sprint)hunterLearning.forecast.sprint(c,action)
  if(p.language)language.encode(p,c,action,reception)
  if(action.integration?.next.asleep)integrated.rest(action)
  else if(hunting&&!victim&&!c.digest&&!full&&(p.web?.flexible&&c.body.hunger>.65||
@@ -678,6 +679,7 @@ function step(p,observeStroke,observer){
    }
   }
   if(p.predation&&p.race){
+   if(c.sprint&&c.hunter)hunterLearning.forecast.recover(c,action)
    c.e-=action.cost
    alerts.push([c,action.alarm])
    if(action.relay)p.race.alarms++

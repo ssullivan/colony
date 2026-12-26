@@ -7,15 +7,22 @@ const Intercept=(()=>{
  const dot=(x,y)=>x.reduce((n,v,i)=>n+v*y[i],0)
  const zeros=n=>Array(n).fill(0)
  function hatch(c){
+  if(c.arms?.style===3)c.sprint={fatigue:0,strokes:0,energy:0}
   c.intercept={w:[zeros(8),zeros(8),zeros(8)],pending:null,lessons:0,error:0,
    direct:0,lead:0,last:null}
  }
  function initialize(p,version){
   p.hunting=version
+  if(version>=107)p.race.kills[3]=0
   for(const c of p.cells)if(c.hunter)hatch(c)
  }
  function enable(w,version=106){
   if(w.basins.some(p=>p.t||!p.patient||p.hunting))throw Error('Choose a fresh patient sea')
+  if(version>=107){
+   // Keep the budget. Replace a surplus ambusher in the founding shoal.
+   const ambushers=w.basins.flatMap(p=>p.cells.filter(c=>c.hunter&&c.arms.style===1))
+   if(ambushers.length>1)ambushers.at(-1).arms.style=3
+  }
   if(w.ocean)w.ocean.hunting=version
   for(const p of w.basins)initialize(p,version)
   return w
@@ -77,6 +84,23 @@ const Intercept=(()=>{
    m.last={age:c.age,h:q.h,miss:q.miss,direct:q.direct}
   }
  }
- return {enable,initialize,hatch,clear,plan,commit,forecast,rotate}
+ // Modify fin force before drag and flow, never the final position.
+ function sprint(c,a){
+  const m=c.sprint
+  const chase=a.hunt90?.target||a.rival108?.choice==='hunt'
+  const hard=chase&&!a.rest&&!a.surfacing&&!a.withdraw&&!a.integration.next.asleep&&a.thrust>.65
+  const effort=hard?(1-m.fatigue)**2:0
+  a.stride=(a.stride??1)*(.95+.62*effort-.23*m.fatigue)
+  a.burst107=effort
+  a.cost+=.095*effort+.014*Math.abs(a.thrust)
+ }
+ function recover(c,a){
+  const m=c.sprint
+  const effort=a.burst107??0
+  m.fatigue=Math.min(1,Math.max(0,m.fatigue+.26*effort-(a.rest?.065:.026)))
+  if(effort>.1)m.strokes++
+  m.energy+=.095*effort
+ }
+ return {sprint,recover,enable,initialize,hatch,clear,plan,commit,forecast,rotate}
 })()
 if(typeof module!=='undefined')module.exports=Intercept

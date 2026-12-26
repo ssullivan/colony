@@ -122,7 +122,7 @@ function configureColumn(mode,fresh=false){
     if($('choice41').value!=='off')Personal.enable(strait,$('choice41').value)
     if(fresh&&p.web?.shoal?.mode==='learn'&&!p.nursery?.planktonUntil)
      for(const b of strait.basins)LifeHistory.enable(b,$('prey100').value)
-    if(fresh&&p.life100)Intercept.enable(Patient.enable(strait,'learn','learn'),106)
+    if(fresh&&p.life100)Intercept.enable(Patient.enable(strait,'learn','learn'),107)
     if(fresh&&p.hydro&&$('dynamic82').checked)Liquid.enable(strait)
     if($('warn40').value&&$('warn40').value!=='off')Warning.enable(strait,$('warn40').value)
    }
@@ -274,7 +274,7 @@ for(let j=0;j<18;j++){
 function swimmer(c){
  const [s,v,a]=c.g
  const hunter=p.predation&&c.hunter
- const color=hunter?(c.arms?['#ff8064','#ffaf54','#ff608b'][c.arms.style]:'#ff8064'):'hsl('+(170+150*s-135*v-92*a)+' 83% 76%)'
+ const color=hunter?(c.arms?['#ff8064','#ffaf54','#ff608b','#58e4ff'][c.arms.style]:'#ff8064'):'hsl('+(170+150*s-135*v-92*a)+' 83% 76%)'
  const wave=Math.sin(p.t*.52+c.id)
  ctx.save()
  ctx.translate(c.x,c.y)
@@ -801,7 +801,7 @@ async function startColony(){
  }
  const saved=await PondStorage.read()
  if(OceanSeed){
-  strait=saved??Intercept.enable(Patient.enable(Frontier.start(OceanSeed,OceanThinking),'learn','learn'),106)
+  strait=saved??Intercept.enable(Patient.enable(Frontier.start(OceanSeed,OceanThinking),'learn','learn'),107)
   p=strait.basins[strait.focus]
  }else if(saved?.basins){
   strait=saved

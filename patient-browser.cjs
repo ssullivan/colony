@@ -16,7 +16,7 @@ const base=process.argv[2]||'http://127.0.0.1:8699/'
   await page.waitForSelector('#school104')
   const labels=await page.innerText('#school104')
   console.log(labels)
-  for(const name of ['Pursuers','Ambushers','Anglers'])assert(labels.includes(name+' 2'))
+  for(const name of ['Pursuers 2','Ambushers 1','Anglers 2','Interceptors 1'])assert(labels.includes(name))
   assert(await page.evaluate(()=>$('menu100').scrollWidth<=$('menu100').clientWidth))
   await page.screenshot({path:'/tmp/school105.png'})
   await page.locator('#choices100 [data-style="2"]').first().click()
@@ -40,7 +40,7 @@ const base=process.argv[2]||'http://127.0.0.1:8699/'
    seen.add(id);styles.add(style)
    await page.click('#followHunter')
   }
-  assert.equal(seen.size,6);assert.equal(styles.size,3)
+  assert.equal(seen.size,6);assert.equal(styles.size,4)
   await page.reload()
   await page.waitForFunction(()=>typeof live97!=='undefined'&&live97&&paused)
   assert.deepEqual(await page.evaluate(id=>strait.basins.flatMap(b=>b.cells).find(c=>c.id===id).patient,before.id),before.m)

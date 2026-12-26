@@ -350,6 +350,8 @@ function setupDeck(){
   $('fixedRoles').checked=!!r.fixedRoles
   $('raceSince').textContent='Since day '+Math.floor(r.since/100)
   tactics.forEach((button,i)=>{
+   button.hidden=i>=now.counts.length
+   if(button.hidden)return
    button.disabled=!now.counts[i]
    button.innerHTML='<b>'+arms.names[i]+'</b>'+now.counts[i]+' alive · '+r.kills[i]+' kills'
   })

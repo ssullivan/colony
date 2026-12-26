@@ -901,7 +901,7 @@ function makeAquarium(canvas,mobile=false){
  function fish(c,p,chosen,pose){
   const hunter=p.predation&&c.hunter,g=p.predation&&c.arms
   const style=hunter?g.style:-1
-  const color=hunter?[[1,.32,.19],[1,.54,.18],[1,.26,.48]][style]:
+  const color=hunter?[[1,.32,.19],[1,.54,.18],[1,.26,.48],[.27,.9,1]][style]:
    mul(palette[c.family%palette.length],g?1-.3*g.pattern:1)
   const sweep=c.imagine?.active?.arm===3
   const phase=(c.stroke??(.31*p.t+c.id*3))+(sweep?p.t*1.12:0),wave=Math.sin(phase),power=sweep?1.35:c.effort??.55
@@ -924,6 +924,7 @@ function makeAquarium(canvas,mobile=false){
   const gold=[1,.78,.23],accent=look?color.map((x,i)=>x+(gold[i]-x)*look.tint):color
   const R=pose.right,B=pose.down,stretch=3/pose.depth
   function pt(f,l,h){
+   if(style===3)f*=1.23
    l+=bend(f)*(1-.85*recoil)
    if(curl&&f<0){
     const angle=f*curl,r=1/curl-l
@@ -990,8 +991,8 @@ function makeAquarium(canvas,mobile=false){
   if((c.lastReaction??Tasting.last(c))?.spit)Forage.jet(c,(x,y,z,r)=>vertex(pts,pt(x,y,z),[.63,.92,1],r))
   const feeding=p.relearning?Forage.gape(c):0
   const gape=detail?mouthOpening(c,feeding):feeding,full=p.relearning?c.gut.full:0
-  const girth=style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
-  const width=style===1?1.08:style===2 ? .98:.78+.12*c.g[0]
+  const girth=style===3?.76:style===1?1.18:style===2?1.27:style===0 ? .9:.89+.2*c.g[1]
+  const width=style===3?.68:style===1?1.08:style===2 ? .98:.78+.12*c.g[0]
   const pattern=c.family%4
   const sections=detail?[[11.8,0],[11.25,1.3],[10,2.7],[8,4.45],[5,5.9],[2,6.6],[-1,6.35],[-4,5.6],[-7,4.32],[-10,2.6],[-13,1.45],[-16,1.05]]:
    [[11.8,0],[10,2.7],[7,5],[2,6.6],[-4,5.6],[-10,2.6],[-16,1.05]]
@@ -1135,7 +1136,10 @@ function makeAquarium(canvas,mobile=false){
     vertex(pts,feeler,belly,.87)
    }
   }
-  if(style===0){
+  if(style===3){
+   fin(pt(-5,0,-3),[pt(-1,0,-4),pt(-7,0,-10),pt(-8,0,-5),pt(-10,0,-3)],1.1)
+   for(const side of [-1,1])ray(pt(6,side*3.6,-1),pt(-9,side*2.7,-1),.48,[.76,.98,1])
+  }else if(style===0){
    const sail=[pt(4,0,-5.6),pt(1,0,-9),pt(-3,.1,-12),pt(-7,.33,-13.7),
     pt(-6.2,.1,-10),pt(-6.7,0,-8),pt(-8.7,0,-6),pt(-10.5,0,-4),pt(-11,0,-2)]
    fin(pt(-2,0,-4),sail,1.03)
@@ -1529,7 +1533,7 @@ function simpleAquarium(canvas){
    if(pose.portrait&&c!==selected)continue
    const {x,y}=pose.project(c),tip=pose.project({x:c.x+Math.cos(c.a),y:c.y+Math.sin(c.a),z:c.z+(c.pitch==null?c.vz*.2:Math.tan(c.pitch)/3)})
    const hunter=pool.predation&&c.hunter
-   const color=hunter?['#ff8064','#ffaf54','#ff608b'][c.arms.style]:'hsl('+((c.family*51)%360)+' 88% 75%)'
+   const color=hunter?['#ff8064','#ffaf54','#ff608b','#58e4ff'][c.arms.style]:'hsl('+((c.family*51)%360)+' 88% 75%)'
    g.save();g.translate(x,y);g.rotate(Math.atan2(tip.y-y,tip.x-x))
    g.scale(Math.max(.7,pose.sx),Math.max(.7,pose.sx))
    g.fillStyle=color;g.shadowColor=color;g.shadowBlur=c===selected?24:8

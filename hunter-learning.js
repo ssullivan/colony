@@ -121,7 +121,7 @@ const Hunt=(()=>{
    return true
   }
   if(!old&&d>42){
-   if(!projected||c.arms.style!==0)return false
+   if(!projected||c.arms.style!==0&&c.arms.style!==3)return false
    const [f,s,z]=projected.aim,u=Math.cos(c.a),v=Math.sin(c.a)
    steer(c,a,u*f-v*s,v*f+u*s,z,.85,.96)
    projected.used=true;a.cost+=.014

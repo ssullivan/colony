@@ -7,7 +7,7 @@ const Arms=(()=>{
  const lakeWidth=typeof module==='undefined'?TankWidth:require('./tank-width')
  const body=typeof module==='undefined'?(typeof Body==='undefined'?null:Body):require('./body')
  const reef=typeof module==='undefined'?Habitat:require('./habitat.js')
- const names=['Pursuer','Ambusher','Angler']
+ const names=['Pursuer','Ambusher','Angler','Interceptor']
  const clamp=v=>Math.max(0,Math.min(1,v))
  const wrap=(v,w)=>v>w/2?v-w:v< -w/2?v+w:v
  function draw(p){
@@ -16,10 +16,10 @@ const Arms=(()=>{
   return r.state/4294967296
  }
  function inherit(p,c,parent,style){
-  const old=parent?.arms
+  const old=parent?.arms,n=p.hunting>=107?4:3
   const gene=k=>old?clamp(old[k]+.18*(draw(p)-draw(p))):.08+.84*draw(p)
   // Carry the unused alleles through role changes as well.
-  c.arms={style:old?(draw(p)<.055?(old.style+1+Math.floor(draw(p)*2))%3:old.style):style,
+  c.arms={style:old?(draw(p)<.055?(old.style+1+Math.floor(draw(p)*(n-1)))%n:old.style):style,
    power:gene('power'),pattern:gene('pattern'),spines:gene('spines'),school:gene('school')}
  }
  function init(p,place=false){
@@ -41,7 +41,7 @@ const Arms=(()=>{
   }
  }
  function stats(p){
-  const counts=[0,0,0],avg={school:0,pattern:0,spines:0,power:0}
+  const counts=p.hunting>=107?[0,0,0,0]:[0,0,0],avg={school:0,pattern:0,spines:0,power:0}
   let h=0
   for(const c of p.cells){
    const g=c.arms
@@ -95,7 +95,7 @@ const Arms=(()=>{
    a.behavior=target.prey100?'Tracking mysid':'Tracking copepod'
    steer(c,a,target.x,target.y,target.z,.88,.93)
    a.cost+=.009
-  }else if(target&&(style===0||target.dist<55)){
+  }else if(target&&(style===0||style===3||target.dist<55)){
    a.behavior=style?'Striking':'Pursuing'
    steer(c,a,target.x,target.y,target.z,.38+.45*power,1)
    a.stride=1+power*(style ? .85:.48)
