@@ -278,7 +278,11 @@ function render(){
  }
  if(deck?.showing()){
   deck.draw()
-  if(selected&&deck.inspecting())inspect(selected,decide(p,selected))
+  if(selected&&deck.inspecting()){
+   const committed=Retina.last(selected.plasticMind)
+   if(committed)inspect(selected,committed.action)
+   else if(!live97?.active)inspect(selected,decide(p,selected))
+  }
   return
  }
  ctx.drawImage(bg,0,0)
@@ -333,6 +337,7 @@ for(const name of OUTPUTS.slice(0,2)){
  $('motors').insertAdjacentHTML('beforeend','<div class="row">'+name+'<output id="'+name+'Value"></output></div><div class="track"><div id="'+name+'"></div></div>')
 }
 function inspect(c,action){
+ const pool=live97?.view()??p
  deck?.details(c,action)
  const hunter=p.predation&&c.hunter
  const unified=!!c.plasticMind?.unified
@@ -360,13 +365,13 @@ function inspect(c,action){
   }
  }
  $('life').hidden=!p.regime
- $('life').textContent=changing.stage(c,p.nursery?.elder)+(c.due?' · Birth in '+(c.due-p.t)+' ticks':'')
+ $('life').textContent=changing.stage(c,p.nursery?.elder)+(c.due?' · Birth in '+(c.due-pool.t)+' ticks':'')
  if(p.nursery?.ripe&&(!c.hunter||p.nursery.capacity)&&!c.due){
-  const wait=Math.max(p.nursery.ripe-c.age,(c.nextBrood??0)-p.t)
+  const wait=Math.max(p.nursery.ripe-c.age,(c.nextBrood??0)-pool.t)
   $('life').textContent+=wait>0?' · Breeding in ≥'+wait+' ticks':' · Breeding needs '+p.nursery.need+' energy'
  }
  if(c.tastes&&p.reinforce&&!p.regions){
-  const avoid=changing.foods.filter((_,kind)=>changing.taste(c,{kind},p.t)<-.35)
+  const avoid=changing.foods.filter((_,kind)=>changing.taste(c,{kind},pool.t)<-.35)
   if(avoid.length)$('life').textContent+=' · Avoids '+avoid.join(', ')
  }
  $('bio').textContent=(unified?'Unified brain':brainType(c))+' · Family '+(c.family+1)+' · Gen '+c.gen+(c.parent?' · Parent #'+c.parent:'')
@@ -376,20 +381,22 @@ function inspect(c,action){
   showExperience(c,action)
  }
  const {turn,thrust}=action
- const silent=decide({...p,muteScent:true,signals:p.language?p.signals:false},c)
+ const silent=unified&&!paused?null:decide({...p,muteScent:true,signals:p.language?p.signals:false},c)
  const turnLabel=t=>Math.abs(t)<.005?'straight':percent(Math.abs(t))+(t<0?' left':' right')
  $('probe').hidden=!p.signals
- $('response').textContent=p.signals?'Without scent · '+turnLabel(silent.turn)+' · '+percent(silent.thrust)+' thrust':'Chemical sensing and release disabled'
- const traces=c.deep?c.gated||Array(16).fill(0):c.memory
- if($('states').children.length!==traces.length){
-  $('states').replaceChildren(...traces.map(()=>document.createElement('span')))
+ $('response').textContent=!silent?'Pause to compare with scent switched off.':p.signals?'Without scent · '+turnLabel(silent.turn)+' · '+percent(silent.thrust)+' thrust':'Chemical sensing and release disabled'
+ if(!unified){
+  const traces=c.deep?c.gated||Array(16).fill(0):c.memory
+  if($('states').children.length!==traces.length){
+   $('states').replaceChildren(...traces.map(()=>document.createElement('span')))
+  }
+  traces.forEach((v,i)=>{
+   const dot=$('states').children[i]
+   dot.style.background=v<0?negative:positive
+   dot.style.opacity=.15+.85*Math.abs(v)
+   dot.title='Trace '+(i+1)+' · '+v.toFixed(2)
+  })
  }
- traces.forEach((v,i)=>{
-  const dot=$('states').children[i]
-  dot.style.background=v<0?negative:positive
-  dot.style.opacity=.15+.85*Math.abs(v)
-  dot.title='Trace '+(i+1)+' · '+v.toFixed(2)
- })
  $('TurnValue').textContent=turnLabel(turn)
  $('Turn').style.left=percent(.5+Math.min(0,turn/2))
  $('Turn').style.width=percent(Math.abs(turn/2))
@@ -417,6 +424,12 @@ function select(c){
  render()
 }
 function browse(delta){
+ if(live97?.active){
+  const cells=(live97.view()??p).cells
+  if(!cells.length)return
+  const i=cells.findIndex(c=>c.id===live97.watching)
+  return live97.follow(cells[(i+delta+cells.length)%cells.length].id)
+ }
  const i=p.cells.indexOf(selected)
  select(p.cells[(i+delta+p.cells.length)%p.cells.length])
 }
@@ -427,7 +440,7 @@ $('inspect').onclick=()=>select(selected?null:focusSwimmer())
 function update(){
  // The experiment's charts and trials refresh on entry to that view.
  if(deck?.showing()){
-  if(selected)selected=focusSwimmer()
+  if(selected&&!live97?.active)selected=focusSwimmer()
   $('neural').hidden=!selected
   deck.update()
   if(!p.cells.length)sync()

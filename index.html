@@ -2,9 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colony · The Unified Brain</title>
+<title>Colony · The Smooth Ocean</title>
 <link rel="stylesheet" href="style.css?v=16">
-<link rel="stylesheet" href="column.css?v=98">
+<link rel="stylesheet" href="column.css?v=121">
 <link rel="stylesheet" href="language.css?v=93">
 <link rel="stylesheet" href="ocean.css?v=120">
 <div id="pilot" hidden>
@@ -23,7 +23,7 @@
 <canvas id="waves21" aria-hidden="true"></canvas>
 <div id="depthRuler"></div>
 <div id="lock" hidden></div><div id="portraitInfo24" hidden></div>
-<div id="question"><small>Colony &nbsp; / &nbsp; Unified Brain</small><h1>Should I<br><em>think again?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a> <a class="voices89" id="reflect111" href="?ocean=1&amp;seed=unified-open-01">Try a new seed →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="rivals108" href="rivals.html">Rivals ↗</a> <a id="detours103" href="planning.html">Detours ↗</a> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
+<div id="question"><small>Colony &nbsp; / &nbsp; The Smooth Ocean</small><h1>Should I<br><em>think again?</em></h1><button class="voices89" id="visit95" hidden>Visit nursery →</button> <a class="voices89" id="sail99" href="?ocean=1">Explore ocean →</a> <a class="voices89" id="reflect111" href="?ocean=1&amp;seed=unified-open-01">Try a new seed →</a><br><button class="listen21 listenLink91">Read shells →</button> <button class="listen21 lifeLink">Families</button> <button class="listen21 huntLink90">Hunters</button> <button class="listen21 reefLink86">Reef</button> <a id="rivals108" href="rivals.html">Rivals ↗</a> <a id="detours103" href="planning.html">Detours ↗</a> <a id="gyms99" href="gyms.html">Gyms ↗</a></div>
 <div id="huntTools" class="glass">
 <button id="huntToggle" aria-label="Predators" aria-pressed="false"></button>
 <button id="followHunter" hidden>Follow ↗</button><button id="diet100">Brains</button><button class="listen21" id="radio21" aria-label="Signal observatory">⌁ Signals</button></div>
@@ -2754,9 +2754,11 @@
 <div class="row"><label for="ao98">Ambient occlusion · crevices</label><input type="checkbox" id="ao98" checked></div>
 <p>These settings affect only WebGL. The fish sense the same water and light.</p>
 </details>
-<div class="row"><label for="engine97">Run Observe in the background</label><input type="checkbox" id="engine97" checked></div>
+<div class="row"><label for="engine97">Run simulation in the background</label><input type="checkbox" id="engine97" checked></div>
+<div class="row"><label for="pace121">Limit aquarium to 30 fps</label><input type="checkbox" id="pace121"></div>
 <p id="perf97"></p>
-<p>In a new Combined sea, the camera can move between strokes. Inspect, edits and experiments wait for the complete sea. The 120-frame test below runs locally with background stepping suspended.</p>
+<p>Vision labs · <a href="color.html">Evolving color</a> · <a href="color-shapes.html">Color and food shapes</a>. Each lab keeps its own save.</p>
+<p>The aquarium glides between completed strokes. Inspect and the eye viewer follow a fish in the background. Pausing or editing brings the full sea back at a stroke boundary. At 1× the target is 20 ticks per second. The display can refresh faster than the fish think. The 120-frame test below runs locally with background stepping suspended.</p>
 <p>Automatic adjusts detail and resolution under sustained load. It starts with Light on phones and small touch screens. Light reduces the resolution, kelp detail and glow effects. Close-ups stay sharp. Every swimmer still uses its full brain. The 3D aquarium leaves chemical trails invisible. Use Experiment → Signal overlay to see them. At high speeds the pond runs as fast as your device allows.</p>
 <details id="timing32"><summary>How fast is this device?</summary>
 <p>Measure the next 120 frames that advance the pond. Close the guide, let the pond run, then reopen this section. For a fair comparison keep the same speed and view.</p>
@@ -2832,6 +2834,8 @@
 </form>
 </dialog>
 <script src="tank-width.js?v=70"></script>
+<script src="food-looks.js?v=121"></script>
+<script src="spectral.js?v=121"></script>
 <script src="pain.js?v=70"></script>
 <script src="nursery.js?v=108.1"></script>
 <script src="pursuit.js?v=38"></script>
@@ -2871,7 +2875,7 @@
 <script src="social.js?v=97"></script>
 <script src="language.js?v=113"></script>
 <script src="integrated.js?v=116"></script>
-<script src="pond-storage.js?v=120"></script>
+<script src="pond-storage.js?v=121"></script>
 <script src="flavor.js?v=84"></script>
 <script src="plumes.js?v=86"></script>
 <script src="relearning.js?v=97"></script>
@@ -2951,25 +2955,25 @@
 <script src="grazing.js?v=74"></script>
 <script src="liquid.js?v=82"></script>
 <script src="hydro.js?v=96"></script>
-<script src="hydro-ui.js?v=70"></script>
+<script src="hydro-ui.js?v=121"></script>
 <script src="event-brain.js?v=92"></script>
 <script src="family.js?v=95"></script>
 <script src="birth-weights.js?v=101"></script>
-<script src="loop-brain.js?v=113"></script>
+<script src="loop-brain.js?v=121"></script>
 <script src="plastic-block.js?v=113"></script>
 <script src="swimming-genes.js?v=115"></script>
 <script src="futures.js?v=120"></script>
 <script src="shared-mind.js?v=120"></script>
-<script src="unified.js?v=120"></script>
-<script src="plastic-mind.js?v=120"></script>
+<script src="unified.js?v=121"></script>
+<script src="plastic-mind.js?v=121"></script>
 <script src="planning.js?v=103"></script>
 <script src="deliberation.js?v=108"></script>
-<script src="life-history.js?v=116"></script>
-<script src="retina.js?v=120"></script>
-<script src="pond.js?v=120"></script>
-<script src="frontier.js?v=120"></script>
+<script src="life-history.js?v=121"></script>
+<script src="retina.js?v=121"></script>
+<script src="pond.js?v=121"></script>
+<script src="frontier.js?v=121"></script>
 <script src="passage.js?v=99"></script>
-<script src="passage-ui.js?v=99"></script>
+<script src="passage-ui.js?v=121"></script>
 <script src="judgment-trial.js?v=31"></script>
 <script src="imagination-trial.js?v=41"></script>
 <script src="imagination-ui.js?v=41"></script>
@@ -2995,8 +2999,8 @@
 <script src="observatory-ui.js?v=70"></script>
 <script src="biomes.js?v=70"></script>
 <script src="sunlight.js?v=98"></script>
-<script src="aquarium.js?v=120"></script>
-<script src="deck.js?v=120"></script>
+<script src="aquarium.js?v=121"></script>
+<script src="deck.js?v=121"></script>
 <script src="place-lesson.js?v=83"></script>
 <script src="place-view.js?v=83"></script>
 <script src="places-ui.js?v=83"></script>
@@ -3077,11 +3081,11 @@
 <script src="shell-reading.js?v=91"></script>
 <script src="communication-ui.js?v=93"></script>
 <script src="language-ui.js?v=108"></script>
-<script src="swim-frames.js?v=108"></script>
-<script src="live-controller.js?v=102"></script>
+<script src="swim-frames.js?v=121"></script>
+<script src="live-controller.js?v=121"></script>
 <script src="live-scripts.js?v=97"></script>
-<script src="ocean-ui.js?v=116"></script>
-<script src="camera-view.js?v=120"></script>
-<script src="diet-ui.js?v=120"></script>
-<script src="app.js?v=120"></script>
+<script src="ocean-ui.js?v=121"></script>
+<script src="camera-view.js?v=121"></script>
+<script src="diet-ui.js?v=121"></script>
+<script src="app.js?v=121"></script>
 </html>

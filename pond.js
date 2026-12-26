@@ -705,6 +705,7 @@ function step(p,observeStroke,observer){
   }
   else sprout(p,p.seasons?patch:0)
  }
+ if(p.looks)(typeof module==='undefined'?FoodLooks:require('./food-looks')).dress(p)
  for(let i=p.cells.length-1;i>=0;i--){
   const c=p.cells[i], [motor,sense,agility]=c.g
   if(p.regions&&!p.navigation)regions.arrive(p,c)

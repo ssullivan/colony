@@ -59,11 +59,12 @@ function setupDeck(){
   activate($('modes').children,'mode',mode)
   activate($('cameras').children,'view',camera)
   PassageView.sync()
-  if(bank&&(bank.seed!==p.seed||!p.shore95||mode!=='observe'))setCamera('side')
+  const viewed=live97?.view()??p
+  if(bank&&(bank.id!==viewed.basin?.id||!viewed.shore95||mode!=='observe'))setCamera('side')
   $('drift98').hidden=!!strait?.ocean||renderer?.backend!=='WebGL'||mode!=='observe'
-  $('visit95').hidden=!p.shore95
+  $('visit95').hidden=!viewed.shore95
   $('bank95').hidden=!bank
-  if(bank)$('bankLabel95').textContent='Bed '+(bank.index+1)+' / '+p.shore95.sites.length
+  if(bank)$('bankLabel95').textContent='Bed '+(bank.index+1)+' / '+viewed.shore95.sites.length
   $('portrait24').setAttribute('aria-pressed',portrait)
   $('portrait24').textContent=portrait?'Show habitat':'Close-up'
   $('portraitInfo24').hidden=!portrait
@@ -83,16 +84,16 @@ function setupDeck(){
  }
  function switchTo(next){
   if(!p.column)next='experiment'
-  if(next==='inspect'&&!p.cells.length)return
+  if(next==='inspect'&&!(live97?.view()??p).cells.length)return
   if(next!=='inspect'&&portrait){portrait=false;setCamera('side')}
   if(camera==='drift'&&next!=='observe')setCamera('side')
   mode=next
   if(next==='inspect'){
-   selected=focusSwimmer()
+   if(!live97?.active)selected=focusSwimmer()
    $('individual').append($('neural'))
   }else{
    $('food').before($('neural'))
-   if(next==='observe')selected=null
+   if(next==='observe'){selected=null;if(live97?.active)live97.follow(null)}
   }
   zoom=1
   sync();window.scrollTo(0,0)
@@ -149,7 +150,7 @@ function setupDeck(){
   const adaptive=detail.value==='auto'&&live97?.quality
   const light=!portrait&&(detail.value==='light'||(detail.value==='auto'&&mobile.matches)||!!adaptive)
   $('viewer').classList.toggle('light',light)
-  const ratio=Math.min(window.devicePixelRatio||1,light?(adaptive===2 ? .76 : 1):1.6,1920/width)
+  const ratio=Math.min(window.devicePixelRatio||1,light?(adaptive===3 ? .6 : adaptive===2 ? .76 : 1):1.6,1920/width)
   const w=Math.round(width*ratio),h=Math.round(height*ratio)
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   if(!renderer){
@@ -159,6 +160,7 @@ function setupDeck(){
   }
   canvas.dataset.renderer=renderer.backend
   const pool=live97?.view()??p
+  const target=live97?.active?pool.cells.find(c=>c.id===selected?.id):selected
   if(strait?.ocean){
    $('visit95').hidden=!pool.shore95
    if(bank&&bank.id!==pool.basin.id){setCamera('side');$('bank95').hidden=true}
@@ -169,8 +171,8 @@ function setupDeck(){
    glideAt=now
    centre={x:(centre.x+distance*Math.sin(yaw)+W)%W,y:(centre.y-distance*Math.cos(yaw)+H)%H,z:-9}
    pose=driftPose(width,height,yaw,pitch,zoom,centre)
-  }else pose=portrait&&selected?portraitPose(width,height,selected):
-   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?selected:centre??bank?.point,depth)
+  }else pose=portrait&&target?portraitPose(width,height,target):
+   cameraPose(width,height,yaw,pitch,zoom*(inspecting()?1.45:1),inspecting()?target:centre??bank?.point,depth)
   if(!$('depthRuler').hidden&&rulerHeight!==height+'-'+width){
    rulerHeight=height+'-'+width
    for(const [i,label] of [...$('depthRuler').children].entries()){
@@ -178,27 +180,27 @@ function setupDeck(){
     if(label.style.top!==y+'px')label.style.top=y+'px'
    }
   }
-  pose.light=light;pose.effects=effects
-  renderer.paint(pool,pose,ratio,selected)
+  pose.light=light;pose.economy=adaptive===3;pose.effects=effects
+  renderer.paint(pool,pose,ratio,target)
   if(pose.drift){
    $('flow25').hidden=$('waves21').hidden=$('lock').hidden=true
    return
   }
   PassageView.draw(pool,pose,w,h,ratio,portrait)
-  if(portrait&&selected){
+  if(portrait&&target){
    $('waves21').hidden=true
    $('lock').hidden=true
-   $('portraitInfo24').textContent='#'+selected.id+' · '+(p.predation&&selected.hunter?arms.names[selected.arms.style]:'Grazer')+
-    ' · G'+selected.gen+' · '+Math.round(selected.z)+' m'+
-    (selected.body?' · Gill effort '+Math.round(100*selected.body.breath)+'%':'')
+   $('portraitInfo24').textContent='#'+target.id+' · '+(p.predation&&target.hunter?arms.names[target.arms.style]:'Grazer')+
+    ' · G'+target.gen+' · '+Math.round(target.z)+' m'+
+    (target.body?' · Gill effort '+Math.round(100*target.body.breath)+'%':'')
    return
   }
-  LanguageView.draw(pool,pose,w,h,ratio,selected)
-  $('lock').hidden=!selected
-  if(selected){
-   const {x,y}=pose.project(selected)
+  LanguageView.draw(pool,pose,w,h,ratio,target)
+  $('lock').hidden=!target
+  if(target){
+   const {x,y}=pose.project(target)
    $('lock').style.left=x+'px';$('lock').style.top=y+'px'
-   $('lock').textContent='#'+selected.id+' · '+Math.round(selected.z)+' m'+(selected.nest?.load!=null?' · Carrying a shell':'')
+   $('lock').textContent='#'+target.id+' · '+Math.round(target.z)+' m'+(target.nest?.load!=null?' · Carrying a shell':'')
   }
  }
  function details(c,a){
@@ -236,11 +238,11 @@ function setupDeck(){
     '<b>'+a.behavior+'</b><br>'+traits
   }
   $('zoneDepth').textContent=column.names[column.band(c.z)]+' · '+c.z.toFixed(1)+' m'
-  $('temp').textContent=column.temperature(c,p).toFixed(1)+' °C'
+  $('temp').textContent=column.temperature(c,live97?.view()??p).toFixed(1)+' °C'
   const m=c.nest
   $('work56').hidden=!m||(!unified&&c.hunter)
   if(m)$('work56').textContent=(m.load!=null?'Carrying a shell. ':'')+m.placed+' shells placed · '+m.success+' nests braced. '+(m.last||'')
-  if(m&&p.nests.materials){
+  if(m&&!unified&&p.nests.materials){
    const item=m.load==null?'':p.nests.objects[m.load].stone?'Carrying a pebble. ':'Carrying a shell. '
    $('work56').textContent=item+m.placed+' pieces placed · '+m.success+' shelters. '
    if(m.recall){
@@ -287,7 +289,7 @@ function setupDeck(){
    $('breathing23').textContent='Gill effort '+percent(b.breath)+' · Distress '+percent(b.distress)+
     ' · Pressure '+percent(b.pressure)+(Math.abs(b.change)<.05?' steady':b.change>0?' rising':' falling')
   }
-  if($('social').open){
+  if($('social').open&&!live97?.active){
    const delta=(u,v)=>{
     const changes=['turn','thrust','dive'].map(key=>({key,d:Math.abs(u[key]-v[key])}))
     const best=changes.sort((a,b)=>b.d-a.d)[0]
@@ -328,9 +330,19 @@ function setupDeck(){
   $('diver').querySelectorAll('details b').forEach((node,i)=>node.textContent=values[i])
  }
  $('diver').addEventListener('toggle',e=>{
-  if(e.target.id==='social'&&e.target.open&&selected)details(selected,decide(p,selected))
+  if(e.target.id==='social'&&e.target.open&&selected){
+   if(live97?.active)live97.after(()=>{if(!paused)$('play').click();render()})
+   else details(selected,decide(p,selected))
+  }
  },true)
  function follow(style){
+  if(live97?.active)return live97.roster(regions=>{
+   const hunters=regions.flatMap(b=>b.cells.filter(c=>c.hunter))
+   if(!hunters.length)return
+   const index=hunters.findIndex(c=>c.id===live97.watching)
+   const next=index<0?regions[live97.focus]?.cells.find(c=>c.hunter)||hunters[0]:hunters[(index+1)%hunters.length]
+   live97.follow(next.id)
+  })
   const basins=style==null&&strait?strait.basins:[p]
   const hunters=basins.flatMap(b=>b.predation?b.cells.filter(c=>c.hunter&&(style==null||c.arms.style===style)):[])
   if(!hunters.length)return
@@ -432,7 +444,12 @@ function setupDeck(){
   g.stroke()
  }
  $('depthRuler').innerHTML=column.names.map((name,i)=>'<div><b>'+column.levels[i]+' m</b><span>'+name+'</span></div>').join('')
- for(const button of $('modes').children)button.onclick=()=>navigate(button.dataset.mode)
+ for(const button of $('modes').children)button.onclick=()=>{
+  if(live97?.active&&button.dataset.mode==='inspect'){
+   const cells=(live97.view()??p).cells
+   if(cells.length)live97.follow(selected?.id??cells.reduce((best,c)=>c.gen>best.gen?c:best).id)
+  }else navigate(button.dataset.mode)
+ }
  for(const button of $('cameras').children)button.onclick=()=>{setCamera(button.dataset.view);sync();updateDeck();draw()}
  for(const button of document.querySelectorAll('[data-speed]'))button.onclick=()=>{
   Array.from($('speeds').children).find(b=>parseInt(b.textContent)===+button.dataset.speed).click()
@@ -456,17 +473,18 @@ function setupDeck(){
   $('openObservatory').click()
  }
  function watchBed(index){
-  if(!p.shore95)return
-  const sites=p.shore95.sites
-  const b=p.forest.beds[sites[index]]
+  const pool=live97?.view()??p
+  if(!pool.shore95)return
+  const sites=pool.shore95.sites
+  const b=pool.forest.beds[sites[index]]
   setCamera('orbit')
-  bank={seed:p.seed,id:p.basin.id,index,point:{x:b.x,y:b.y,z:(Kelp.crown(b)+Kelp.bottom(b))*.5}}
+  bank={seed:p.seed,id:pool.basin.id,index,point:{x:b.x,y:b.y,z:(Kelp.crown(b)+Kelp.bottom(b))*.5}}
   pitch=.82
   zoom=depth===1?2.3:3.2
   sync();draw()
  }
  $('visit95').onclick=()=>watchBed(0)
- $('next95').onclick=()=>watchBed((bank.index+1)%p.shore95.sites.length)
+ $('next95').onclick=()=>watchBed((bank.index+1)%(live97?.view()??p).shore95.sites.length)
  $('leave95').onclick=()=>{setCamera('side');sync();draw()}
  function magnify(factor){zoom=Math.max(.7,Math.min(3.2,zoom*factor));sync();draw()}
  $('less').onclick=()=>magnify(.8)
@@ -538,6 +556,7 @@ function setupDeck(){
    if(dist<best){best=dist;target=c}
   }
   const pos=pose.unproject(x,y)
+  if(target&&live97?.active&&p.life100?.mode==='unified')return live97.follow(target.id)
   live97.after(()=>interact(target?.id,pos))
  }
  function interact(id,pos){

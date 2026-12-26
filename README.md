@@ -1,6 +1,10 @@
-# Colony · The Unified Brain
+# Colony · The Smooth Ocean
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
+
+[The Smooth Ocean](SMOOTH-OCEAN.md) keeps the full unified brain running in a worker while you orbit, follow a swimmer and watch its eyes. The readout separates display speed from completed simulation ticks. Open **?** for timing, automatic detail and a 30 fps cap.
+
+Optional vision labs use separate saves. Try [evolving color receptors](https://ssullivan.github.io/colony/color.html) or [color with ten food shapes](https://ssullivan.github.io/colony/color-shapes.html).
 
 Explore the [brain atlas](https://ssullivan.github.io/colony/brain.html) or start with the [interactive fish](https://ssullivan.github.io/colony/brain.html#anatomy). Open `brain.html` for the offline guide.
 

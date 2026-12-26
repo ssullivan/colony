@@ -54,6 +54,22 @@ const LoopBrain=(()=>{
    }
   }
   function project(a,offset,b,add=false,inputs=d,outputs=d){
+   if(n===9&&inputs>=32){
+    for(let j=0;j<outputs;j++)for(let t=0;t<9;t+=3){
+     let s0=0,s1=0,s2=0
+     const g0=offset+j*inputs,x0=t*inputs
+     for(let k=0;k<inputs;k++){
+      const w=g[g0+k]
+      s0+=a[x0+0*inputs+k]*w
+      s1+=a[x0+1*inputs+k]*w
+      s2+=a[x0+2*inputs+k]*w
+     }
+     b[(t+0)*outputs+j]=(add?b[(t+0)*outputs+j]:0)+s0
+     b[(t+1)*outputs+j]=(add?b[(t+1)*outputs+j]:0)+s1
+     b[(t+2)*outputs+j]=(add?b[(t+2)*outputs+j]:0)+s2
+    }
+    return
+   }
    for(let i=0;i<n;i++)for(let j=0;j<outputs;j++){
     let s=0
     for(let k=0;k<inputs;k++)s+=a[i*inputs+k]*g[offset+j*inputs+k]

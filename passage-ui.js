@@ -14,7 +14,7 @@ const PassageView=(()=>{
   menu.hidden=!outer
   if(outer){
    if(menu.length!==strait.basins.length)menu.replaceChildren(...strait.basins.map(({basin},i)=>new Option((i+1)+' · '+basin.name,i)))
-   menu.value=String(strait.focus)
+   menu.value=String(live97?.active?live97.focus:strait.focus)
   }
   $('west25').hidden=$('east25').hidden=outer
   $('reach37').hidden=outer||!strait.reach

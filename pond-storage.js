@@ -9,7 +9,8 @@ const OceanSeed=TankWidth===1440&&oceanQuery.get('ocean')==='1'?
 const OceanThinking='unified'
 const PondStorage=(()=>{
  let db,latest=0
- const key=OceanSeed?'stereo-b1-256-v1:ocean:'+OceanSeed:'stereo-b1-256-v1:pond:'+TankWidth
+ const format=Spectral.enabled?'cones-256-v1':'stereo-b1-256-v1'
+ const key=format+(FoodLooks.enabled?':shapes':'')+(OceanSeed?':ocean:'+OceanSeed:':pond:'+TankWidth)
  const fallback='colony.'+key
  async function read(){
   try{

@@ -1274,7 +1274,7 @@ function makeAquarium(canvas,mobile=false){
   attribute(sky,'position',2,0,0)
   const worldAxis=(v,k)=>[v[0]*k,v[1]*k,v[2]*k/pose.depth]
   gl.uniform3fv(uni(sky,'toward'),worldAxis(pose.near,1))
-  gl.uniform1f(uni(sky,'samples'),light?3:5)
+  gl.uniform1f(uni(sky,'samples'),pose.economy?2:light?3:5)
   gl.uniform3fv(uni(sky,'centre'),worldAxis(pose.origin,1))
   gl.uniform3fv(uni(sky,'across'),worldAxis(pose.right,canvas.width/(ratio*pose.sx)))
   gl.uniform3fv(uni(sky,'below'),worldAxis(pose.down,canvas.height/(ratio*pose.sy)))
@@ -1312,7 +1312,7 @@ function makeAquarium(canvas,mobile=false){
     gl.disable(gl.BLEND)
    }
    skin.length=moving.length=pts.length=glows.length=0
-   waterSpecks(pool,light,o=>vertex(pts,[o.x,o.y,3*o.z],[.31,.67,.68],3.6))
+   if(!pose.economy)waterSpecks(pool,light,o=>vertex(pts,[o.x,o.y,3*o.z],[.31,.67,.68],3.6))
    if(pool.film&&pool.film.mode!=='off')for(const o of pool.film.beds){
     if(!Grazing.ripe(pool,o))continue
     reefBlades(pool,o,null,(a,b,tip)=>{
@@ -1328,7 +1328,7 @@ function makeAquarium(canvas,mobile=false){
    tailWaves(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r))
    reefBlooms(pool,light,(o,color,r,v)=>vertex(pts,o,mul(color,v),r),
     (a,b,c,color)=>tri(moving,a,b,c,color,.53))
-   springMist(pool,light,(o,gain,r)=>{
+   if(!pose.economy)springMist(pool,light,(o,gain,r)=>{
     const point=[o.x,o.y,o.z*3],tint=mul([1,.77,.31],gain)
     vertex(pts,point,tint,r)
     if(r>4)vertex(glows,point,mul(tint,.39),31)
@@ -1365,7 +1365,16 @@ function makeAquarium(canvas,mobile=false){
     const col=Retina.foodColor(f)
     const xyz=[f.x,f.y,f.z*3]
     if(f.sifted!=null)vertex(glows,xyz,[.86,.46,.06],43)
-    if(pool.relearning&&(f.pod||f.payload!=null)&&pose.sx>1.35){
+    if(f.look!=null&&pose.sx>1.35){
+     const pos=pose.project(f)
+     if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
+     const k=FoodLooks.list[f.look],ca=Math.cos(f.a),sa=Math.sin(f.a),cp=Math.cos(f.pitch),sp=Math.sin(f.pitch),cr=Math.cos(f.roll),sr=Math.sin(f.roll)
+     const at=k.points.map(([i,j,h])=>{
+      const x=i*f.scale,y=(j*cr-h*sr)*f.scale,z=(j*sr+h*cr)*f.scale,q=x*cp-z*sp
+      return [xyz[0]+q*ca-y*sa,xyz[1]+q*sa+y*ca,xyz[2]+x*sp+z*cp]
+     })
+     for(const [i,j,q,tone] of k.faces)tri(moving,at[i],at[j],at[q],k.rgb,.25+.75*tone)
+    }else if(pool.relearning&&(f.pod||f.payload!=null)&&pose.sx>1.35){
      const pos=pose.project(f)
      if(pos.x< -margin||pos.x>canvas.width/ratio+margin||pos.y< -margin||pos.y>canvas.height/ratio+margin)continue
      Forage.visit(f.kind,pose.sx>2.35,Forage.phase(pool,f),...xyz,(a,b,c,tint,s)=>tri(moving,a,b,c,tint,s),f.pod)

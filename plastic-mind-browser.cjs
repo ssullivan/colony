@@ -21,6 +21,7 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   const panel=page.locator('#world113')
   await panel.waitFor()
   await page.waitForFunction(()=>selected?.plasticMind?.heads[3].n>0)
+  assert(await page.evaluate(()=>live97.active&&!selected.plasticMind.genes))
   await page.evaluate(()=>{if(!paused)$('toggleTime').click()})
   await page.waitForFunction(()=>paused&&!live97.active&&$('status').textContent==='Saved on this device')
   assert(!/NaN|undefined|Infinity/.test(await panel.innerText()))
@@ -49,7 +50,9 @@ const root=process.argv[2]||'http://127.0.0.1:8743/'
   await page.waitForFunction(()=>!!Retina.last(selected.plasticMind))
   const initial=await page.evaluate(()=>Retina.last(selected.plasticMind).t)
   await page.waitForFunction(t=>Retina.last(selected.plasticMind)?.t>t,initial)
+  assert(await page.evaluate(()=>live97.active&&selected.id===live97.watching))
   await page.click('#holdEyes')
+  await page.waitForFunction(()=>paused&&!live97.active)
   assert(await page.evaluate(()=>{
    const f=Retina.last(selected.plasticMind)
    return Array.from(document.querySelectorAll('#lensViewer canvas')).every((canvas,i)=>{

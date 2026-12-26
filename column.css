@@ -212,3 +212,6 @@ body:not([data-view=observe]) #quiet96,.quiet96 #pilot,.quiet96 #viewport>:not(#
  #viewTools button{padding-inline:5px;font-size:11px}
  #viewTools{gap:3px}
 }
+#individual.waiting::before{display:block;content:'Waiting for the next stroke…';color:#225d59;padding:12px 0}
+#individual.waiting #neural{opacity:.5}
+#perf97{font-variant-numeric:tabular-nums;line-height:1.6}

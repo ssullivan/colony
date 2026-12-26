@@ -7,6 +7,7 @@ const Retina=(()=>{
  const habitat=browser?Habitat:require('./habitat')
  const sea=browser?Sea:require('./sea')
  const W=browser?TankWidth:require('./tank-width')
+ const looks=browser?FoodLooks:require('./food-looks')
  const wrap=(v,size)=>v-size*Math.round(v/size)
  const families=[[.5,1,.8],[.56,.88,1],[1,.76,.42],[1,.54,.63],[.84,.76,1],[.69,1,.48]]
  const hunters=[[1,.32,.19],[1,.54,.18],[1,.26,.48],[.27,.9,1]]
@@ -19,6 +20,7 @@ const Retina=(()=>{
   return families[(c.family??0)%families.length].map(x=>x*tone)
  }
  function foodColor(f){
+  if(f.look!=null)return looks.list[f.look].rgb
   return f.pod?.mysid?[1,.54,.33]:f.pod?[.38,.91,1]:f.orchard!=null?[1,.81,.35]:
    f.bud!=null?[.27,1,.7]:f.mineral?[1,.46,.22]:particles[f.kind]||[.7,.7,.7]
  }
@@ -32,8 +34,17 @@ const Retina=(()=>{
  const gray=rgb=>.3*rgb[0]+.59*rgb[1]+.11*rgb[2]
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1]
  // Scratch space is reused synchronously. Only the packed exposure escapes.
- const depth=new Float32Array(N*N),light=new Float32Array(N*N)
- const integral=new Float32Array(257*257),low=new Int16Array(N),high=new Int16Array(N)
+ let depth=new Float32Array(N*N),light=new Float32Array(N*N)
+ const spectral=browser?Spectral:require('./spectral')
+ // A surface records its spectrum only when it wins the shared depth test.
+ // Reflectance ratios undo the luminance factor used by the mono raster.
+ let tint=0,palette,material
+ function shade(rgb){
+  const l=gray(rgb)
+  if(palette)tint=palette.push(rgb.map(x=>x/Math.max(.00001,l)))-1
+  return l
+ }
+ let integral=new Float32Array(257*257),low=new Int16Array(N),high=new Int16Array(N)
  const radial=Float32Array.from({length:N*N},(_,i)=>
   1/Math.sqrt(1+(((i&255)-127.5)**2+((i>>8)-127.5)**2)/(F*F)))
  const screen=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
@@ -80,12 +91,15 @@ const Retina=(()=>{
    let z=az+dx*(left-ax)+dy*(y-ay)
    for(let i=y*256+left,j=y*256+right;i<=j;i++,z+=dx)if(z>depth[i]){
     depth[i]=z;light[i]=l
+    if(palette)material[i]=tint
    }
   }
  }
  // A summed-area image gives a box approximation to a circle of confusion.
  // Defocus operates on radiance, before a fixed ordered one-bit exposure.
- function expose(focus,range){
+ function expose(focus,range,filter,last=true){
+  const energy=filter?filter.light:light
+  const inverse=filter?filter.depth:depth
   const bits=new Uint8Array(8192)
   let x0=N,x1=-1,y0=N,y1=-1
   for(let y=0;y<N;y++)if(high[y]>=0){
@@ -99,18 +113,21 @@ const Retina=(()=>{
    integral[j]=0
    for(let i=y*256+x0,end=y*256+x1;i<=end;i++){
     const z=depth[i]*radial[i]
-    depth[i]=z
-    if(z<=far)light[i]=0
-    else sum+=light[i]*=Math.min(1,2.5*(1-far/z))
+    inverse[i]=z
+    if(z<=far)energy[i]=0
+    else{
+     const gain=filter?filter.sensitivity[material[i]]*filter.transmission[Math.min(512,Math.round(1/z))]:1
+     sum+=energy[i]=gain*light[i]*Math.min(1,2.5*(1-far/z))
+    }
     j++;integral[j]=sum+integral[j-257]
    }
   }
   for(let y=y0;y<=y1;y++){
    const start=low[y],end=high[y]
    for(let x=start,i=y*256+x;x<=end;x++,i++){
-    if(!light[i])continue
-    const r=Math.min(13,Math.round(124*Math.abs(depth[i]-power)))
-    let v=light[i]
+    if(!energy[i])continue
+    const r=Math.min(13,Math.round(124*Math.abs(inverse[i]-power)))
+    let v=energy[i]
     if(r){
      const a=Math.max(x0,x-r),b=Math.min(x1,x+r)+1
      const h=Math.max(y0,y-r)*257,k=(Math.min(y1,y+r)+1)*257
@@ -118,12 +135,56 @@ const Retina=(()=>{
     }
     if(v>=limit[i&1023])bits[i>>3]|=128>>(i&7)
    }
-   if(end>=start){
+   if(last&&end>=start){
     depth.fill(0,y*256+start,y*256+end+1)
     light.fill(0,y*256+start,y*256+end+1)
    }
   }
   return bits
+ }
+ // One scratch arena per simulation. Only packed bytes leave it. During
+ // commissioning, compare both backends on the very same rasterized eyes.
+ let fast,trial
+ function install(module,verify=true){
+  const wasm=new WebAssembly.Instance(module).exports
+  const base=65536,rad=base+525328,lim=rad+262144,sums=lim+4096,dst=sums+257*257*4
+  wasm.memory.grow(Math.ceil((dst+8192-wasm.memory.buffer.byteLength)/65536))
+  const mem=wasm.memory.buffer
+  new Float32Array(mem,rad,65536).set(radial)
+  new Float32Array(mem,lim,1024).set(limit)
+  const scratch=[new Float32Array(mem,base,65536),new Float32Array(mem,base+262144,65536),
+   new Int16Array(mem,base+524288,256),new Int16Array(mem,base+524800,256)]
+  fast=(focus,range)=>{
+   wasm.expose(base,base+262144,base+524288,base+524800,focus,range,rad,lim,sums,dst)
+   return new Uint8Array(mem,dst,8192).slice()
+  }
+  trial=verify?{scratch,n:0,js:0,wasm:0}:null
+  if(!trial)[depth,light,low,high]=scratch
+ }
+ function mono(focus,range){
+  if(!fast)return expose(focus,range)
+  if(!trial)return fast(focus,range)
+  const t=trial
+  t.scratch[0].set(depth);t.scratch[1].set(light)
+  t.scratch[2].set(low);t.scratch[3].set(high)
+  const start=performance.now(),reference=expose(focus,range),mid=performance.now()
+  const result=fast(focus,range),end=performance.now()
+  if(result.some((v,i)=>v!==reference[i])){
+   trial=fast=null
+   return reference
+  }
+  if(++t.n>16){t.js+=mid-start;t.wasm+=end-mid}
+  if(t.n===64){
+   if(t.wasm<t.js)[depth,light,low,high]=t.scratch
+   else fast=null
+   trial=null
+  }
+  return reference
+ }
+ if(browser&&!spectral.enabled&&typeof WebAssembly!=='undefined'&&typeof location!=='undefined'&&
+    /^https?:$/.test(location.protocol)&&new URLSearchParams(location.search).get('optics')!=='js'){
+  fetch('optics.wasm?v=121').then(r=>r.arrayBuffer()).then(bytes=>WebAssembly.compile(bytes))
+   .then(module=>install(module)).catch(()=>{}) // offline and restricted contexts keep JS
  }
  const ring=Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5)])
  function frame(c){
@@ -132,7 +193,14 @@ const Retina=(()=>{
   const front=[u*cp,v*cp,sp],right=[-v,u,0],down=[-u*sp,-v*sp,cp]
   return [front,mix(right,down,cr,sr),mix(down,right,cr,-sr)]
  }
- function camera(p,c,axes,side,range,focus){
+ let tempLight,tempDepth
+ function camera(p,c,axes,side,range,focus,cones){
+  if(cones&&!material){
+   material=new Uint16Array(N*N)
+   tempLight=new Float32Array(N*N);tempDepth=new Float32Array(N*N)
+  }
+  palette=cones?[[1,1,1]]:null
+  tint=0
   low.fill(N);high.fill(-1)
   const [front,right,down]=axes,size=.8+.2*Math.min(1,c.age/180)
   const shift=mix(front,right,4*size,side*3*size)
@@ -184,14 +252,18 @@ const Retina=(()=>{
      if(x<l)l=x
      h=x
      depth[i]=v;light[i]=brightness
+     if(palette)material[i]=tint
     }
     low[y]=Math.min(low[y],l);high[y]=Math.max(high[y],h)
    }
   }
   if(p.column){
+   if(palette)shade([.68,.9,1])
    boundary(0,gain*(.42+.42*(p.weather?.light??.5)))
+   if(palette)shade([.81,.72,.59])
    boundary(180,.42*gain)
   }
+  tint=0
   function terrain(x,y,z,a,b,h){
    const o=point(x,y,z)
    if(visible(o,Math.max(a,b,h)))solid(o,world,a,b,h,.51*gain)
@@ -207,6 +279,7 @@ const Retina=(()=>{
    quad(a,d,h,f,.5*gain);quad(b,e,i,g,.5*gain);quad(a,b,g,f,.46*gain);quad(d,e,i,h,.46*gain)
   }
   if(eye.z+range>120)for(const [x,y,r] of habitat.rocks)terrain(x,y,156,r,r,36)
+  if(palette)shade([.32,.85,.42])
   for(const b of p.forest?.beds||[]){
    const o=point(b.x,b.y,eye.z)
    if(!visible(o,b.radius+range)||eye.z+range<b.top)continue
@@ -234,22 +307,29 @@ const Retina=(()=>{
     if(t.arms||t.silver){
      const k=t.silver? .75*(.68+.32*Math.min(1,(t.age??180)/180)):
       (.59+.41*Math.min(1,(t.age??360)/360))*(.69+.39*(t.arms.power??.5))
-     const l=g*gray(fishColor(t,p.predation))+(t.morph100?.flash||0)
+     const l=g*shade(fishColor(t,p.predation))+(t.morph100?.flash||0)
      const at=(x,y,z)=>mix(mix(o,u,1,x*k),mix(v,w,y*k,z*k),1,1)
      solid(o,[u,v,w],8*k,2.7*k,3.5*k,l,true)
      quad(at(-6,0,0),at(-12,0,-4),at(-10,0,0),at(-12,0,4),l)
      triangle(at(3,0,-2),at(-4,0,-5),at(-3,0,-2),l)
      for(const s of [-1,1])triangle(at(3,s*2,0),at(-3,s*5,2),at(-3,s*2,0),l)
-     if(t.patient?.glow)solid(at(8,0,-4),world,1.4,1.4,1.4,1.5)
+     if(t.patient?.glow){
+      if(palette)shade([.34,.95,1])
+      solid(at(8,0,-4),world,1.4,1.4,1.4,1.5)
+     }
     }else if('held' in t){
-     const k=t.size??1,l=g*gray(shellColor(t.bed!=null||t.author!=null,t.stone))
+     const k=t.size??1,l=g*shade(shellColor(t.bed!=null||t.author!=null,t.stone))
      solid(o,[u,v,w],3.25*k,2.8*k,1.15*k,l)
      if(!t.stone)for(let i=-3;i<=3;i++){
       const tip=mix(o,u,1,-2*k),rim=mix(mix(o,u,1,2.5*k),v,1,i*.85*k)
       triangle(tip,mix(rim,w,1,-1.4*k),mix(rim,w,1,-.6*k),l*.6)
      }
+    }else if(t.look!=null){
+     const k=looks.list[t.look],l=g*shade(k.rgb)
+     const at=k.points.map(([x,y,z])=>mix(mix(o,u,1,x*t.scale),mix(v,w,y*t.scale,z*t.scale),1,1))
+     for(const [i,j,q,tone] of k.faces)triangle(at[i],at[j],at[q],l*tone)
     }else{
-     const l=g*gray(foodColor(t)),a=t.pod?.mysid?6.5:t.pod||t.kind===1?4.5:2.8
+     const l=g*shade(foodColor(t)),a=t.pod?.mysid?6.5:t.pod||t.kind===1?4.5:2.8
      solid(o,[u,v,w],a,2,a>3?1.9:2.65,l)
      if(t.pod)for(const s of [-1,1]){
       triangle(o,mix(o,u,1,a),mix(mix(o,u,1,1.6*a),v,1,3*s),l)
@@ -260,34 +340,65 @@ const Retina=(()=>{
   draw(p.food);draw(p.cells);draw(p.web?.shoal?.fish);draw(p.nests?.objects)
   const edge=p.ledges?.fringe
   if(edge){draw(edge.food);draw(edge.fish);draw(edge.prey);draw(edge.shells)}
-  return expose(focus,range)
+  if(!cones)return mono(focus,range)
+  const packed=new Uint8Array(8192*cones.length)
+  for(let j=0;j<cones.length;j++){
+   const f=spectral.filter(cones[j],palette,c.hydro?.skin?.light??.65,Math.max(0,eye.z))
+   f.light=tempLight;f.depth=tempDepth
+   packed.set(expose(focus,range,f,j===cones.length-1),j*8192)
+  }
+  palette=null
+  return packed
  }
  function scan(p,c,range){
   const axes=frame(c),focus=c.plasticMind.unified.focus.slice()
-  return {left:camera(p,c,axes,-1,range,focus[0]),right:camera(p,c,axes,1,range,focus[1]),focus}
+  const cones=c.plasticMind.genes.cones
+  const pair={left:camera(p,c,axes,-1,range,focus[0],cones?.[0]),right:camera(p,c,axes,1,range,focus[1],cones?.[1]),focus}
+  if(cones)pair.cones=cones
+  return pair
  }
  // Count lit pixels in 8×8 receptive fields. Square-root compression
  // preserves small glints without letting a large wall saturate every unit.
  const count=Uint8Array.from({length:256},(_,i)=>i.toString(2).split('1').length-1)
+ // Pending fields retain their dense save format. Rebuild the index once
+ // after structured clone or restore, never share it between fish.
+ const active=new WeakMap()
+ function indices(grid){
+  let list=active.get(grid)
+  if(!list){
+   list=[]
+   for(let i=0;i<grid.length;i++)if(grid[i])list.push(i)
+   active.set(grid,list)
+  }
+  return list
+ }
  function pool(bits){
-  const grid=Array(1024).fill(0)
+  const grid=Array(1024).fill(0),list=[]
   let total=0
-  for(let i=0;i<8192;i++){
-   const v=count[bits[i]]
-   grid[((i>>8)<<5)|(i&31)]+=v
-   total+=v
+  for(let i=0;i<1024;i++){
+   const j=(i&31)+((i>>5)<<8)
+   const v=count[bits[j]]+count[bits[j+32]]+count[bits[j+64]]+count[bits[j+96]]+
+    count[bits[j+128]]+count[bits[j+160]]+count[bits[j+192]]+count[bits[j+224]]
+   if(v){grid[i]=v;list.push(i);total+=v}
   }
   const norm=Math.sqrt(256+total*.16)
-  for(let i=0;i<grid.length;i++)grid[i]=Math.sqrt(grid[i])/norm
+  for(const i of list)grid[i]=Math.sqrt(grid[i])/norm
+  active.set(grid,list)
   return grid
  }
  // Tied left/right weights. Interleave to preserve both eyes even on the
  // six-channel path to the recurrent and predictive systems.
  function encode(w,eyes){
-  const fields=[pool(eyes.left),pool(eyes.right)],images=[]
-  for(let i=0;i<12;i++)for(const field of fields){
+  // Cycle the same twelve spatial projections over independently evolved
+  // planes. The network sees a fixed feature width and no pigment labels.
+  const fields=[eyes.left,eyes.right].map(bits=>bits.length===8192?pool(bits):
+   Array.from({length:bits.length/8192},(_,j)=>pool(bits.subarray(j*8192,(j+1)*8192))))
+  const images=[]
+  for(let i=0;i<12;i++)for(const bank of fields){
+   const field=bank.length===1024?bank:bank[i%bank.length]
    let v=0
-   for(let j=0;j<field.length;j++)v+=field[j]*w[i*field.length+j]
+   const list=indices(field),offset=i*1024
+   for(let k=0;k<list.length;k++){const j=list[k];v+=field[j]*w[offset+j]}
    images.push(Math.tanh(v))
   }
   return {fields,images}
@@ -296,17 +407,22 @@ const Retina=(()=>{
   for(let i=0;i<24;i++){
    const d=.012*grad[i]*(1-images[i]**2)
    if(!d)continue
-   const field=fields[i&1]
-   for(let j=0,k=(i>>1)*field.length;j<field.length;j++,k++)if(field[j])
+   const bank=fields[i&1],field=bank.length===1024?bank:bank[(i>>1)%bank.length]
+   for(const j of indices(field)){
+    const k=(i>>1)*1024+j
     w[k]=Math.min(2,Math.max(-2,w[k]+d*field[j]))
+   }
   }
  }
  // Keep one committed frame per resident brain in the browser only.
  // An inspector's speculative decide() must never replace this exposure.
  const frames=new WeakMap()
  function remember(m,a,t){
-  if(browser)frames.set(m,{...a.eyes,command:a.neural113.lens.target,t})
+  if(browser)frames.set(m,{...a.eyes,command:a.neural113.lens.target,t,
+   action:{turn:a.turn,thrust:a.thrust,dive:a.dive,rest:a.rest,actuators:a.actuators,
+    inputs:a.inputs,affect:a.affect}})
  }
- return {scan,encode,train,remember,last:m=>frames.get(m),fishColor,foodColor,shellColor}
+ return {scan,encode,train,remember,install,backend:()=>trial?'Checking':fast?'Wasm':'JS',
+  display:(m,f)=>frames.set(m,f),last:m=>frames.get(m),fishColor,foodColor,shellColor}
 })()
 if(typeof module!=='undefined')module.exports=Retina

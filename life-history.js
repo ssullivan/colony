@@ -48,6 +48,10 @@ const LifeHistory=(()=>{
   p.life100={mode,depth:depths[mode],seed:p.sea.state^0x1ae536c7,since:p.t,seen:0,encounters:0}
   for(const c of p.cells)hatch(p,c)
   if(mode!=='choice')(browser?FoodWeb:require('./food-web')).seedMysids(p)
+  if(mode==='unified'){
+   const looks=browser?FoodLooks:require('./food-looks')
+   if(looks.enabled)looks.enable(p)
+  }
  }
  const adult=(p,c)=>clip((c.age-(p.nursery?.ripe??270)+120)/120)
  function appearance(p,c){

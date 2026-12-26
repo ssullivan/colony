@@ -224,8 +224,8 @@ const Frontier=(()=>{
       if(list===edge.shells){
        if(o.held==null)list.push({x:u,y:v,z:o.z,held:null,stone:o.stone,size:o.size,bed:o.bed})
       }else if(list===edge.food){
-       const {z,kind,site,bud,sifted,hand,mineral,ground,orchard}=o
-       list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground,orchard,pod:o.pod&&{mysid:o.pod.mysid,heading:o.pod.heading}})
+       const {z,kind,site,bud,sifted,hand,mineral,ground,orchard,look,scale,a,pitch,roll}=o
+       list.push({x:u,y:v,z,kind,site,bud,sifted,hand,mineral,ground,orchard,look,scale,a,pitch,roll,pod:o.pod&&{mysid:o.pod.mysid,heading:o.pod.heading}})
       }else{
        const {z,id,parent,hunter,arms,canopy86,surfacing,digest,body}=o
        list.push({x:u,y:v,z,id,parent,hunter,a:o.a,age:o.age,family:o.family,morph100:{flash:o.morph100?.flash},patient:o.patient&&{glow:o.patient.glow,power:o.patient.power},silver:o.silver,arms,canopy86,surfacing,digest,

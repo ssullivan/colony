@@ -40,10 +40,7 @@ const DietView=(()=>{
   let html='<article id="world113"><strong>World model</strong>'
   if(!m.last)return html+'<p>Waiting for a first reflection.</p></article>'
   const scale=x=>x.toFixed(4)
-  const rms=PlasticBlock.layers.map(({right,b})=>{
-   const w=m.adapters.slice(right,right+2*b)
-   return Math.sqrt(w.reduce((s,v)=>s+v*v,0)/w.length)
-  })
+  const rms=m.rms||SwimFrames.rms(m)
   html+=alternatives(m)+'<p>'+m.updates+' reflections · '+m.samples+' outcomes · '+scale(m.energy)+' energy spent</p>'+
    '<p>Last stroke · '+m.last.depth+' passes<br>Turn '+m.last.motor[0].toFixed(2)+' · Thrust '+m.last.motor[1].toFixed(2)+' · Dive '+m.last.motor[2].toFixed(2)+'</p>'+
    '<table><thead><tr><th>Ahead</th><th>Seen</th><th>Model</th><th>Repeat</th></tr></thead><tbody>'+
@@ -87,16 +84,27 @@ const DietView=(()=>{
   dialog.innerHTML='<header><h2 id="title100">Unified brain</h2><form method="dialog"><button>Close ×</button></form></header><div id="stock100"></div>'
   document.body.append(dialog)
   $('diet100').onclick=()=>{
+   if(live97?.active){
+    $('stock100').textContent='Reading the latest stroke…'
+    dialog.showModal()
+    live97.roster(regions=>{if(dialog.open)menu(regions)})
+   }else menu()
+  }
+  function menu(snapshot){
    const box=$('stock100')
    if(!p.life100){
     box.innerHTML='<p>This sea keeps its original diet. <a href="?ocean=1&amp;seed=delta">Visit the unified ocean →</a></p>'
     dialog.showModal()
     return
    }
-   const regions=strait.basins,fish=regions.flatMap(pool=>pool.cells.map(c=>({pool,c})))
+   const regions=snapshot||strait.basins,fish=regions.flatMap(pool=>pool.cells.map(c=>({pool,c})))
    const hunters=fish.filter(({c})=>c.hunter)
    const n=[0,0,0],eaten=[0,0,0]
    for(const pool of regions){
+    if(snapshot){
+     for(let j=0;j<3;j++){n[j]+=pool.counts[j];eaten[j]+=pool.eaten[j]}
+     continue
+    }
     for(const f of pool.food)if(f.pod)n[+!!f.pod.mysid]++
     n[2]+=pool.web.shoal.fish.length
     eaten[0]+=pool.web.pods.hunter
@@ -123,6 +131,10 @@ const DietView=(()=>{
     let picked=fish[0],best=-1
     for(const item of fish){
      const {c,pool}=item
+     if(snapshot){
+      if(c.score>best){best=c.score;picked=item}
+      continue
+     }
      if(!c.plasticMind?.unified)continue
      const f=Retina.last(c.plasticMind)||Retina.scan(pool,c,Column.sight(pool,c,32+128*c.g[1]))
      const amount=eye=>eye.reduce((n,b)=>n+Number(b!==0),0)
@@ -131,6 +143,7 @@ const DietView=(()=>{
      if(best>400)break
     }
     dialog.close()
+    if(snapshot)return live97.follow(picked.c.id,true)
     focusBasin(regions.indexOf(picked.pool),picked.c)
     deck.navigate('inspect')
     CameraView.expand()
@@ -145,10 +158,10 @@ const DietView=(()=>{
     detail.textContent=sex(c)+' · '+pool.basin.name
     button.append(detail)
     if(c.hunter)button.dataset.style=c.arms.style
-    button.onclick=()=>{dialog.close();focusBasin(regions.indexOf(pool),c);deck.navigate('inspect');save()}
+    button.onclick=()=>{dialog.close();if(snapshot)return live97.follow(c.id);focusBasin(regions.indexOf(pool),c);deck.navigate('inspect');save()}
     picks.append(button)
    }
-   dialog.showModal()
+   if(!dialog.open)dialog.showModal()
   }
  }
  return {start,inspect}

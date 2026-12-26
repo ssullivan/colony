@@ -268,6 +268,10 @@ const PlasticMind=(()=>{
   if(m.unified){
    const eye=browser?Retina:require('./retina')
    eye.remember(m,a,p.t)
+   if(m.genes.cones){
+    const cost=(browser?Spectral:require('./spectral')).fee(m.genes.cones)
+    m.energy+=cost;c.e-=cost
+   }
    for(let i=0;i<2;i++){
     const power=1/m.unified.focus[i]
     const delta=(1/q.lens.target[i]-power)/3

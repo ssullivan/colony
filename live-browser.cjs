@@ -53,7 +53,17 @@ const url=process.argv[2]||'http://127.0.0.1:8697/'
    }finally{canvas.setPointerCapture=capture}
    return id
   })
-  await page.waitForFunction(()=>deck.inspecting()&&!live97.active)
+  await page.waitForFunction(()=>deck.inspecting()&&live97.active&&selected?.plasticMind?.unified)
+  assert.equal(await page.evaluate(()=>selected.id),picked)
+  const boundary=await page.evaluate(()=>{
+   if(selected.plasticMind.adapters||selected.plasticMind.genes||!Retina.last(selected.plasticMind))throw Error('Wrong inspector payload')
+   return p.t
+  })
+  await page.evaluate(()=>{$('next').click();$('prev').click()})
+  await page.waitForFunction(id=>selected.id===id&&!$('saveEyes').disabled,picked)
+  assert(await page.evaluate(t=>p.t===t&&live97.active,boundary))
+  await page.evaluate(()=>$('toggleTime').click())
+  await page.waitForFunction(()=>paused&&!live97.active)
   assert(await page.evaluate(()=>selected?.brain&&p.cells.includes(selected)&&p===strait.basins[1]))
   assert.equal(await page.evaluate(()=>selected.id),picked)
   assert.deepEqual(errors,[])

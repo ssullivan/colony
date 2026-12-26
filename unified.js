@@ -25,6 +25,8 @@ const Unified=(()=>{
   g.halt=make('halt',34,.3)
   g.visual=make('visual',12*1024,.85)
   g.lens=make('lens',2*17,.34)
+  const pigments=browser?Spectral:require('./spectral')
+  if(parent?.cones||pigments.enabled)g.cones=pigments.inherit(m.seed,parent?.cones)
  }
  function reset(m){
   const g=m.genes

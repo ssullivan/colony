@@ -1,0 +1,65 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 1416,
+  "height": 808,
+  "seed": "unified-open-01@272",
+  "warm": 6000,
+  "period": 15000,
+  "modes": [
+    {
+      "mode": "Orbit",
+      "frames": 2065,
+      "fps": 137.7,
+      "ticks": 5.6,
+      "start": 24,
+      "quality": 0,
+      "gap95": 7.3,
+      "gap99": 7.8,
+      "draw95": 1.9,
+      "input95": 7.6,
+      "summary": "144 fps \u00b7 4.5 ticks/s \u00b7 0.23\u00d7 of 1\u00d7 \u00b7 tick median / p95 153 / 206 ms \u00b7 frame interval p95 7 ms \u00b7 draw p95 2 ms \u00b7 Wasm optics \u00b7 snapshot 0.7 ms \u00b7 delivery 1.1 ms \u00b7 last save copy 370.4 ms",
+      "view": "observe",
+      "eyes": false,
+      "fish": 8
+    },
+    {
+      "mode": "Inspect",
+      "frames": 1903,
+      "fps": 126.8,
+      "ticks": 4.7,
+      "start": 137,
+      "quality": 0,
+      "gap95": 11.6,
+      "gap99": 15.9,
+      "draw95": 6.2,
+      "input95": 0,
+      "summary": "127 fps \u00b7 5.0 ticks/s \u00b7 0.25\u00d7 of 1\u00d7 \u00b7 tick median / p95 180 / 250 ms \u00b7 frame interval p95 14 ms \u00b7 draw p95 6 ms \u00b7 Wasm optics \u00b7 snapshot 1.1 ms \u00b7 delivery 7.0 ms \u00b7 last save copy 467.9 ms",
+      "view": "inspect",
+      "eyes": false,
+      "fish": 9
+    },
+    {
+      "mode": "Eyes",
+      "frames": 0,
+      "fps": 0,
+      "ticks": 5.8,
+      "start": 242,
+      "quality": 0,
+      "gap95": 0,
+      "gap99": 0,
+      "draw95": 0,
+      "input95": 0,
+      "summary": "4.5 eye pairs/s \u00b7 4.5 ticks/s \u00b7 0.22\u00d7 of 1\u00d7 \u00b7 tick median / p95 168 / 227 ms \u00b7 frame interval p95 \u2014 ms \u00b7 draw p95 \u2014 ms \u00b7 Wasm optics \u00b7 snapshot 0.6 ms \u00b7 delivery 1.6 ms \u00b7 last save copy 314.1 ms",
+      "view": "inspect",
+      "eyes": true,
+      "fish": 10
+    }
+  ],
+  "errors": [],
+  "hidden": false,
+  "active": true,
+  "paused": false,
+  "dialogs": [
+    "lensViewer"
+  ]
+}
