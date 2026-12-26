@@ -4,7 +4,7 @@
 // across animals. One body, up to four visual contacts, and in trained
 // modes up to three place memories plus the previous intended heading.
 const LoopBrain=(()=>{
- const d=8,heads=2,width=d/heads
+ const d=8
  const brain=typeof module==='undefined'?Cognition:require('./cognition')
  const cells=typeof module==='undefined'?PlaceCells:require('./place-cells')
  const weights=6*d*d+d,limit=4,unit=.0002
@@ -41,8 +41,10 @@ const LoopBrain=(()=>{
  }
  // Pre-norm with RMSNorm, two scaled dot-product heads, residual output
  // projection and a second residual MLP. The same six matrices at every pass.
- function block(x,g){
-  const n=x.length/d,u=new Float64Array(x.length)
+ function block(x,g,d=8,heads=2,ff=d,scratch={}){
+  const n=x.length/d,width=d/heads
+  const buffer=(name,size)=>scratch[name]?.length===size?scratch[name]:(scratch[name]=new Float64Array(size))
+  const u=buffer('u',x.length)
   function norm(){
    for(let i=0;i<x.length;i+=d){
     let sum=0
@@ -51,18 +53,17 @@ const LoopBrain=(()=>{
     for(let k=i;k<i+d;k++)u[k]=x[k]*inv
    }
   }
-  function project(a,m,b,add=false){
-   const offset=m*d*d
-   for(let i=0;i<x.length;i+=d)for(let j=0;j<d;j++){
+  function project(a,offset,b,add=false,inputs=d,outputs=d){
+   for(let i=0;i<n;i++)for(let j=0;j<outputs;j++){
     let s=0
-    for(let k=0;k<d;k++)s+=a[i+k]*g[offset+j*d+k]
-    b[i+j]=(add?b[i+j]:0)+s
+    for(let k=0;k<inputs;k++)s+=a[i*inputs+k]*g[offset+j*inputs+k]
+    b[i*outputs+j]=(add?b[i*outputs+j]:0)+s
    }
   }
   norm()
-  const q=new Float64Array(x.length),key=new Float64Array(x.length),v=new Float64Array(x.length)
-  project(u,0,q);project(u,1,key);project(u,2,v)
-  const scores=new Float64Array(n)
+  const q=buffer('q',x.length),key=buffer('key',x.length),v=buffer('v',x.length)
+  project(u,0,q);project(u,d*d,key);project(u,2*d*d,v)
+  const scores=buffer('scores',n)
   for(let i=0;i<x.length;i+=d)for(let h=0;h<d;h+=width){
    let max=-Infinity,sum=0
    for(let j=0;j<n;j++){
@@ -78,10 +79,11 @@ const LoopBrain=(()=>{
     u[i+k]=s/sum
    }
   }
-  project(u,3,x,true)
-  norm();project(u,4,q)
-  for(let i=0;i<q.length;i++)q[i]=Math.tanh(q[i])
-  project(q,5,x,true)
+  project(u,3*d*d,x,true)
+  const hidden=ff===d?q:buffer('hidden',n*ff)
+  norm();project(u,4*d*d,hidden,false,d,ff)
+  for(let i=0;i<hidden.length;i++)hidden[i]=Math.tanh(hidden[i])
+  project(hidden,4*d*d+d*ff,x,true,ff,d)
  }
  // Deterministic exploration. Inspecting a fish consumes no simulation
  // randomness, and replaying a stroke samples the same stopping policy.
@@ -110,6 +112,7 @@ const LoopBrain=(()=>{
   if(!targets.length||!depth)return
   const b=c.loop100,body=c.body,g=b.gate
   const context=b.school&&memory?cells.tokens(c.places?.cells,body.pressure):[]
+  if(memory&&c.workspace?.context)context.push(c.workspace.context)
   if(b.school&&memory&&b.plan[3]>.12){
    const [side,front,down,strength]=b.plan
    context.push([0,.5,side,front,down,.55,strength,0])

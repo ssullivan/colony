@@ -1,10 +1,43 @@
-# Colony · The Rival Mind
+# Colony · The Reflective Mind
 
 [Open the pond](https://ssullivan.github.io/colony/) or open `index.html` directly. Colony runs in your browser with no dependencies, server or build step.
 
 Watch 40 founders compete for food across five connected basins alongside silvers, mysids and copepods. The default population starts with random core weights and some hand-set instincts. Swimmers that feed well can reproduce, passing on their body traits and a mutated copy of their brain.
 
 **On a phone**, open **? → Aquarium detail**. Automatic starts with Light for narrow windows and small touch screens and lowers resolution after sustained slow frames. Full restores the denser kelp, haze and higher resolution. Close-ups always use full detail. The choice stays on this device and applies to all basins. At 4× or 16× the browser may run below the requested speed to keep controls responsive. Each tick still runs every basin and every brain.
+
+## Integrated minds · v109–111
+
+[Try reflection](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=reflect) · [Watch the neural bus](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=bus) · [Try eight memory slots](https://ssullivan.github.io/colony/?ocean=1&seed=delta&thinking=workspace)
+
+Open **Diet → Follow a swimmer**. Watch the fish decide whether to think again, look at the signals receiving attention and compare its predictions with what it felt eight strokes later. Use **Chart** to try another brain on the same ocean seed. Each mode has its own save.
+
+- **v109 · Neural Bus** projects eleven kinds of sensory and memory signals into 32 dimensions. Missing sources stay out of attention. This version observes without steering or spending the animal's energy.
+- **v110 · Global Workspace** adds eight persistent slots. Four attention heads per slot gather information. Each fish learns how much to write, retain and read. Two, four and sixteen slots are available as controls.
+- **v111 · Reflective Mind** runs a shared 32-wide Transformer block with four heads and a 64-wide feed-forward layer one to four times. The stopping neuron learns from the change in forecast error and the energy spent on another pass. No danger or hunger threshold selects the depth.
+
+The new brain updates every four strokes. It sends an eight-number context token to the existing target comparison network for later strokes. The earlier motor and reflex circuits remain active. The wide transform evolves through inheritance and mutation. The projections, memory gates, slot queries, forecast readouts and stopping neuron learn during a fish's lifetime. Sleep cancels pending lessons. Extra passes and active memory cost energy. One-pass, silent, shuffled and frozen controls are available in the selector.
+
+### Did more thought help?
+
+The existing personal predictor was the most accurate in this short test, so the default remains the two-pass brain. We followed one founding grazer and one founding hunter per region in 24 oceans for 96 strokes each. All observers received the same sensory stream from the original swimmers. We scored 5,242 matched forecasts of ten sensations eight strokes ahead. Danger records whether it was felt during the interval. Lower mean squared error is better.
+
+| Predictor | Mean squared error |
+| --- | ---: |
+| Existing personal predictor | 0.003099 |
+| Repeat the last observation | 0.003486 |
+| Concatenate signals | 0.004170 |
+| Neural bus | 0.003951 |
+| Workspace · 2 / 4 / 8 / 16 slots | 0.003590 / 0.003583 / 0.003571 / 0.003571 |
+| Reflection · one pass | 0.003805 |
+| Reflection · adaptive | 0.003859 |
+| Reflection · frozen | 0.003486 |
+
+Adaptive reflection beat one pass in only one of 24 oceans. The frozen readout starts at zero correction, so it reproduces persistence. Among learned single-source controls available for every forecast, vision scored best at 0.003868. Some sources, such as a hunter's sighting, were present only occasionally. Their smaller sample counts are included in the [per-ocean results](shared-mind-results.json). Each error entry gives the sum of mean squared errors and the number of observations. This experiment measures short-term prediction. Survival and reproduction with active feedback remain untested across matched seas.
+
+The eight-slot reflective model adds 16,361 parameters per fish including comparison heads. A local Node run with 40 founders on seed `delta` averaged 60 ms per stroke for the default and 74 ms for reflection over 100 alternating strokes after a 40-stroke warmup. Both exceeded the 50 ms budget on that machine. Browser rendering runs separately when the worker is active.
+
+Run `node shared-mind-check.cjs` for learning, controls and replay. Run `node shared-mind-study.cjs 24 96` for the paired study. With Playwright installed and Colony served locally, run `node shared-mind-browser.cjs http://127.0.0.1:8741/` to check the worker, mobile panel, save reload and mode isolation.
 
 ## Ten hunters · v108.1
 

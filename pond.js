@@ -671,6 +671,7 @@ function step(p,observeStroke,observer){
   if(p.curiosity)curiosityModel.commit(p,c,action)
   if(p.personal)personalModel.commit(p,c,action)
   const energy=c.e
+  if(c.workspace)(typeof module==='undefined'?SharedMind:require('./shared-mind')).commit(p,c,action)
   const asleep=p.integrated&&integrated.commit(p,c,action)
   if(p.fly)fanout.commit(p,c,action)
   if(p.language)language.commit(p,c,action,launches)

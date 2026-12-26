@@ -2,6 +2,46 @@
 
 const DietView=(()=>{
  const display=new WeakMap()
+ const labels={bus:'109 · Neural bus',workspace2:'110 · 2 slots',workspace4:'110 · 4 slots',
+  workspace:'110 · Global workspace',workspace16:'110 · 16 slots',
+  reflect:'111 · Reflective mind',reflectOnce:'111 · One pass',reflectSilent:'111 · Silent output',
+  reflectShuffle:'111 · Shuffled output',reflectFrozen:'111 · Frozen learning'}
+ function options(select){
+  const group=document.createElement('optgroup')
+  group.label='Integrated minds'
+  for(const [mode,label] of Object.entries(labels))group.append(new Option(label,mode))
+  select.append(group)
+ }
+ function workspace(m){
+  const r=m.last
+  let html='<article id="workspace111"><strong>'+labels[m.mode]+'</strong>'
+  if(!r)return html+'<p>Waiting for the first observation.</p></article>'
+  html+='<p>'+m.updates+' observations · '+m.samples+' outcomes · '+m.energy.toFixed(4)+' energy</p>'
+  if(m.block)html+='<p>Last reflection · '+r.depth+' ×</p><div class="passes111">'+
+   m.histogram.map((n,i)=>'<span>'+ (i+1)+' × <b>'+n+'</b></span>').join('')+'</div>'
+  if(m.block&&m.mode!=='reflectOnce')html+='<p>Chance of another pass · '+r.probabilities.slice(0,3).map(percent).join(' → ')+'</p>'
+  if(m.n)html+='<p>Slot read weights</p><div class="slots111">'+r.reads.map((v,i)=>
+   '<span title="Slot '+(i+1)+' · Write '+percent(r.gates[i][0])+' · Keep '+percent(r.gates[i][1])+
+   '"><i style="height:'+percent(v/Math.max(...r.reads))+'"></i><b>'+percent(v)+'</b></span>').join('')+'</div>'
+  html+='<p>'+(m.n?'Mean attention across slots and heads':'Available sources · observation only')+'</p>'+
+   SharedMind.names.map((label,i)=>{
+    const value=r.mass?.[i]??+r.mask[i]
+    return '<div class="source111"><span>'+label+'</span><i><em style="width:'+percent(value)+'"></em></i><b>'+
+     (!r.mask[i]?'—':m.n?percent(value):'on')+'</b></div>'
+   }).join('')
+  if(m.outcome){
+   html+='<p>Latest forecast → what the fish felt</p>'+Personal.labels.map((name,i)=>
+    '<div class="error111"><span>'+name+'</span><b>'+m.outcome.predicted[i].toFixed(3)+' → '+m.outcome.actual[i].toFixed(3)+'</b></div>').join('')
+  }
+  if(m.samples){
+   html+='<p>Eight strokes ahead · mean squared error</p>'
+   for(const key of ['Persistence','Personal','Concatenation','Bus','Workspace','Output']){
+    const score=m.errors[key]
+    if(score)html+='<div class="error111"><span>'+key+'</span><b>'+(score.sum/score.n).toFixed(6)+'</b></div>'
+   }
+  }
+  return html+'</article>'
+ }
  const sex=c=>c.morph100.female?'Female':'Male'
  const stage=(region,c)=>LifeHistory.adult(region,c)===1?'adult':'growing'
  const mean=(passes,n)=>n?(passes/n).toFixed(2):'—'
@@ -115,6 +155,7 @@ const DietView=(()=>{
   box.hidden=!m
   if(!m)return
   let text='<strong>'+sex(c)+' · '+stage(p,c)+'</strong> · Fin display '+percent(m.flash)
+  if(c.workspace)text+=workspace(c.workspace)
   if(c.patient&&p.predation)text+=hunting(c)
   if(b){
    if(c.deliberation?.planning)text+=routes(c.deliberation.planning)
@@ -171,7 +212,8 @@ const DietView=(()=>{
    const deciding=['planning','oneStroke','deliberate','noReview'].includes(p.life100.mode)
    const experiment='?ocean=1&amp;thinking=deliberate&amp;seed='+encodeURIComponent(OceanSeed||'delta')
    const planning=['planning','oneStroke'].includes(p.life100.mode)
-   const description=planning?'Planning mind · '+(p.life100.mode==='planning'?'Up to 24 strokes ahead. ':'One stroke ahead. ')+
+   const description=labels[p.life100.mode]?labels[p.life100.mode]+' · Follow a fish to see its sensory inputs and forecast errors.':
+    planning?'Planning mind · '+(p.life100.mode==='planning'?'Up to 24 strokes ahead. ':'One stroke ahead. ')+
     'Compare projected paths to a remembered meal or around a nearby obstruction. The swimmer takes one stroke and looks again.':deciding?(p.life100.mode==='deliberate'?'Deliberating mind · Each pass sends its best move and forecast into the next. ':'Control · The next pass gets a blank feedback token. ')+
     'Each fish scores several possible strokes, takes up to four passes and learns from the outcome. Follow one to compare predictions with what it felt.':gate?title(gate,first.school)+' · Each fish takes one to four passes. A close contest can prompt a second look. '+
     (first.school?'Place memories and a fading heading enter the loop. ':'')+
@@ -182,7 +224,8 @@ const DietView=(()=>{
      '<section><canvas width="180" height="78"></canvas><b>'+n[i]+'</b> '+label+'<small>'+eaten[i]+' caught</small></section>').join('')+'</div>'+
     '<p>Hunters can catch crustaceans and fish throughout life. Counts include catches by past hunters in active waters.</p>'+
     summary+'<h3>Follow a swimmer</h3><div id="choices100"></div><p>'+
-    description+'</p><p><a href="planning.html">Watch the detour trials ↗</a></p>'+
+    description+'</p><p><a href="'+experiment.replace('thinking=deliberate','thinking=reflect')+'">Try the reflective mind ↗</a></p>'+
+    '<p><a href="planning.html">Watch the detour trials ↗</a></p>'+
     (planning?'':'<p><a href="'+experiment.replace('thinking=deliberate','thinking=planning')+'">Try the planning mind ↗</a></p>')+(deciding?'':'<p><a href="'+experiment+'">Try the deliberating mind ↗</a></p>')+(gate?'':'<a href="'+link+'">Try trained instincts in a separate ocean ↗</a>')+
     '<h3>Adult markings</h3><p>'+females+' females · '+(adults.length-females)+' males. Males tend to grow brighter fins and females fuller bellies. A bright display costs energy and can give away a hiding place. Either sex can raise a brood alone.</p><a href="century-results.json" target="_blank" rel="noopener">Six-ocean pilot data ↗</a>'
    box.querySelectorAll('canvas').forEach((canvas,i)=>{
@@ -206,5 +249,5 @@ const DietView=(()=>{
    dialog.showModal()
   }
  }
- return {start,inspect}
+ return {start,inspect,options,labels}
 })()
