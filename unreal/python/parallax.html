@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colony | Motion parallax</title>
+<style>
+body{margin:4vw auto;width:94%;max-width:1600px;background:#0c1b27;color:#eef7fb;font:16px/1.5 "Segoe UI",sans-serif}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{margin:0;font-size:2rem}p,small{color:#a8bfcc}
+select{color:white;background:#153347;border:1px solid #4a7087;padding:9px;border-radius:6px;font:inherit}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}
+figure{margin:0;min-width:0}figcaption{font-weight:600;margin-bottom:10px}img{width:100%;display:block;image-rendering:pixelated}
+figure div{position:relative;cursor:crosshair}i{display:none;position:absolute;pointer-events:none;width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1px #111;border-radius:50%}
+small{display:block;margin-top:12px;font-size:14px}b{display:block;margin-top:12px;height:10px;background:linear-gradient(90deg,#fe613e,#ffc64b,#43ddad,#2197cb,#4446a1)}.quality{background:linear-gradient(90deg,#35205d,#35529b,#1a9c9d,#7fd075,#ffec67)}
+section{background:#152e40;padding:16px 24px;border-radius:10px;font-size:1rem}span{font-variant-numeric:tabular-nums}em{float:right;font-style:normal}
+@media(max-width:850px){main{grid-template-columns:1fr 1fr}}</style>
+<header><h1>Colony &nbsp; / &nbsp; Motion parallax</h1><nav>
+<select id="reef" aria-label="Reef"></select>
+<select id="mode" aria-label="Motion"><option>Eye movement control</option><option>Forward swim</option><option selected>Turning swim</option></select>
+<select id="view" aria-label="Display"><option>Depth comparison</option><option>Both eyes and confidence</option><option>Earlier and current view</option></select>
+</nav></header>
+<p id="stats"></p><main></main>
+<section id="inspect"></section>
+<p>Move over the current left eye or any map to compare measurements. Depth runs along the current left camera axis. Black indicates no accepted match or no change.</p>
+<p>Coral and green in the effect map show where the depth estimate got worse or better. The reference comes from Unreal after prediction. Confidence is a match score, and motion weight is the fraction of the inverse depth estimate supplied by motion.</p>
+<script>
+const dataset=/*DATA*/,el=id=>document.getElementById(id),reef=el('reef'),mode=el('mode'),view=el('view');
+const titles=['Earlier left eye','Current left eye','Current right eye','Stereo alone','Stereo + motion','Stereo confidence','Effect of motion'];
+for(let i=0;i<6;i++)reef.add(new Option('Reef 0'+(i+1),i));
+let raw,x=128,y=128;
+function show(){
+ const item=dataset[reef.selectedIndex*3+mode.selectedIndex],m=item.stats,all=m.all;
+ raw=new DataView(Uint8Array.from(atob(item.data),c=>c.charCodeAt(0)).buffer);
+ const pct=100*(m.refined?.n||0)/all.n;
+ el('stats').textContent='Estimated camera travel '+(100*item.length).toFixed(1)+' cm    |    Within 8 m, motion updated '+pct.toFixed(1)+'% of stereo matches. Median error across matches went from '+(100*all.before).toFixed(1)+' to '+(100*all.after).toFixed(1)+' cm.';
+ const main=document.querySelector('main');
+ main.replaceChildren();
+ for(const n of [[1,3,4,6],[1,2,4,5],[0,1,4,6]][view.selectedIndex]){
+  let fig=document.createElement('figure');
+  const hint=['350 ms earlier','Current exposure','6 cm eye separation','<b></b><small>Near 0 m<em>Far 8+ m</em></small>','<b></b><small>Near 0 m<em>Far 8+ m</em></small>','<b class="quality"></b><small>Low<em>High</em></small>','<small style="color:#35d6b5">Closer to reference<em style="color:#ff8550">Farther</em></small>'][n];
+  const active=n!==0&&n!==2;
+  fig.innerHTML='<figcaption>'+titles[n]+'</figcaption><div><img alt="'+titles[n]+'">'+(active?'<i></i>':'')+'</div>'+hint;
+  fig.querySelector('img').src=item.images[n];
+  if(active)fig.querySelector('div').onpointermove=e=>{
+   const r=e.currentTarget.getBoundingClientRect();
+   const pos=v=>Math.min(255,Math.max(0,Math.floor(256*v)));
+   x=pos((e.clientX-r.left)/r.width);y=pos((e.clientY-r.top)/r.height);inspect()};
+  main.append(fig);
+ }
+ inspect()
+}
+function inspect(){
+ const [a,c,b,w,t]=[0,1,2,3,4].map(i=>raw.getUint16((i*65536+y*256+x)*2,true)/1000);
+ document.querySelectorAll('i').forEach(k=>Object.assign(k.style,{display:'block',left:(x+.5)/2.56+'%',top:(y+.5)/2.56+'%'}));
+ const dist=v=>v?v.toFixed(2)+' m':'unknown';
+ el('inspect').innerHTML=['Pixel '+x+', '+y,'Stereo '+dist(a),'With motion '+dist(b),'Reference '+(t>=65?'65+ m':dist(t)),'Confidence '+c.toFixed(2),'Motion weight '+Math.round(w*100)+'%'].map(v=>'<span>'+v+'</span>').join('')
+}
+reef.onchange=mode.onchange=view.onchange=show;show()
+</script></html>

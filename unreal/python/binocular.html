@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colony | Stereo lab</title>
+<style>
+body{margin:4vw auto;width:94%;max-width:1600px;background:#0c1b27;color:#eef7fb;font:16px/1.5 "Segoe UI",sans-serif}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{margin:0;font-size:2rem}p,small{color:#a8bfcc}
+select{color:white;background:#153347;border:1px solid #4a7087;padding:9px;border-radius:6px;font:inherit}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}
+figure{margin:0;min-width:0}figcaption{font-weight:600;margin-bottom:10px}img{width:100%;display:block;image-rendering:pixelated}
+figure div{position:relative;cursor:crosshair}i{display:none;position:absolute;pointer-events:none;width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1px #111;border-radius:50%}
+small{display:block;margin-top:12px;font-size:14px}b{display:block;margin-top:12px;height:10px;background:linear-gradient(90deg,#fe613e,#ffc64b,#43ddad,#2197cb,#4446a1)}.quality{background:linear-gradient(90deg,#35205d,#35529b,#1a9c9d,#7fd075,#ffec67)}
+section{background:#152e40;padding:16px 24px;border-radius:10px;font-size:1.25rem}span{font-variant-numeric:tabular-nums}em{float:right;font-style:normal}
+@media(max-width:850px){main{grid-template-columns:1fr 1fr}}</style>
+<header><h1>Colony &nbsp; / &nbsp; Stereo lab</h1><nav><select id="reef" aria-label="Reef"></select><select id="pose" aria-label="Gaze"></select></nav></header>
+<p id="stats"></p>
+<main>
+<figure><figcaption>Left eye</figcaption><div><img alt="Left eye"><i></i></div><small>256 x 256 &nbsp; / &nbsp; 8-bit grayscale</small></figure>
+<figure><figcaption>Right eye</figcaption><div><img alt="Right eye"></div><small>6 cm between eyes</small></figure>
+<figure><figcaption>Estimated depth</figcaption><div><img alt="Left eye depth"><i></i></div><b></b><small>0 m <em>8+ m</em></small></figure>
+<figure><figcaption>Match confidence</figcaption><div><img alt="Match confidence"><i></i></div><b class="quality"></b><small>Low <em>High</em></small></figure>
+</main>
+<section><span id="pixel"></span><span id="depth"></span><span id="confidence"></span><span id="actual"></span><span id="error"></span></section>
+<p>Move over the left eye or either map to inspect a pixel. Black in the maps means no reliable match. Confidence ranks match quality. It is not a probability.</p>
+<p>Depth runs along the left camera axis. Unreal supplies reference depth for scoring only. Summary statistics cover reference depths up to 8 m. The right eye sees the same features at shifted coordinates.</p>
+<script>
+const frames=/*FRAMES*/,el=id=>document.getElementById(id),reef=el('reef'),pose=el('pose');
+for(let i=0;i<6;i++)reef.add(new Option('Reef 0'+(i+1),i));
+frames.slice(0,3).forEach(({pose:[y,p]},i)=>pose.add(new Option('Yaw '+y+'°   /   Pitch '+p+'°',i)));
+let raw,x=128,y=128;
+function show(){
+const frame=frames[reef.value*3+Number(pose.value)],s=frame.score;
+raw=new DataView(Uint8Array.from(atob(frame.data),c=>c.charCodeAt(0)).buffer);
+document.querySelectorAll('img').forEach((img,i)=>img.src=frame.images[i]);
+el('stats').textContent=s?'Matched '+(s.coverage*100).toFixed(1)+'% of pixels within 8 m     |     Median absolute error '+(100*s.median_m).toFixed(1)+' cm     |     Whole-pixel comparison '+(100*s.integer_m).toFixed(1)+' cm':'No matches within 8 m';
+inspect()}
+function inspect(){
+const v=[0,1,2].map(i=>raw.getUint16((i*65536+y*256+x)*2,true)/1000);
+document.querySelectorAll('i').forEach(c=>Object.assign(c.style,{display:'block',left:(x+.5)/2.56+'%',top:(y+.5)/2.56+'%'}));
+el('pixel').textContent='Pixel '+x+', '+y;
+el('depth').textContent='Estimate '+(v[0]?v[0].toFixed(2)+' m':'unknown');
+el('confidence').textContent='Confidence '+(v[0]?v[1].toFixed(2):'—');
+el('actual').textContent='Reference '+(v[2]>=65?'65+':v[2].toFixed(2))+' m';
+el('error').textContent='Error '+(v[0]&&v[2]<65?Math.abs(v[0]-v[2]).toFixed(2)+' m':'—')}
+document.querySelectorAll('i').forEach(c=>c.parentElement.onpointermove=e=>{
+const r=c.parentElement.getBoundingClientRect();x=Math.min(255,Math.max(0,Math.floor(256*(e.clientX-r.left)/r.width)));y=Math.min(255,Math.max(0,Math.floor(256*(e.clientY-r.top)/r.height)));inspect()});
+reef.onchange=pose.onchange=show;show()
+</script></html>

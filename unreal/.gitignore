@@ -1,0 +1,13 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Local/
+.venv/
+.vs/
+*.sln*
+__pycache__/
+runs/
+*.pt
+*.g8
+.pytest_cache/

@@ -1,0 +1,75 @@
+sample,init,model,inputs,reefs,arrivals,failed_contacts,mean_closest_m,branches
+replay,42,A,seen,12,10,0,0.58,2 4 4 4 3 3 0 3 1 4 1 4
+replay,42,A,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,42,A,eyes_only,12,10,1,0.921,2 1 2 4 0 0 0 3 1 4 1 4
+replay,42,B,seen,12,9,0,0.65,0 4 1 4 3 3 0 3 1 4 1 4
+replay,42,B,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,42,B,eyes_only,12,9,0,0.586,1 4 1 4 3 0 0 3 1 4 1 4
+replay,42,C,seen,12,8,0,0.703,0 4 4 4 3 3 1 3 1 4 1 4
+replay,42,C,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,42,C,eyes_only,12,8,1,0.978,1 1 1 4 0 3 1 3 1 4 1 4
+replay,42,D,seen,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,42,D,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,42,D,eyes_only,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,42,E,seen,12,9,0,0.644,4 4 1 4 3 3 4 3 1 4 1 4
+replay,42,E,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,42,E,eyes_only,12,8,0,0.603,1 4 1 4 3 3 0 3 0 4 1 4
+replay,42,F,seen,12,9,0,0.644,4 4 4 4 3 3 4 3 4 4 4 4
+replay,42,F,blind,12,4,3,1.666,1 1 1 1 1 1 1 1 1 1 1 1
+replay,42,F,eyes_only,12,7,0,0.82,4 4 5 5 3 3 5 3 4 4 2 4
+replay,42,F,no_world,12,9,0,0.644,4 4 4 4 3 3 4 3 4 4 4 4
+replay,42,G,seen,12,8,0,0.641,1 4 1 4 3 0 1 3 1 4 1 4
+replay,42,G,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,42,G,eyes_only,12,9,1,0.978,2 2 1 1 0 0 1 3 1 4 1 4
+replay,42,G,no_world,12,8,0,0.641,1 4 1 4 3 0 1 3 1 4 1 4
+replay,42,H1,seen,12,10,0,0.579,2 4 4 4 0 3 0 3 1 4 1 4
+replay,42,H1,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,42,H1,eyes_only,12,10,1,0.921,2 0 2 4 0 0 0 3 1 4 1 4
+replay,42,H3,seen,12,9,0,0.648,0 4 4 4 3 3 0 3 1 4 1 4
+replay,42,H3,blind,12,4,3,1.76,0 0 0 0 0 0 0 0 0 0 0 0
+replay,42,H3,eyes_only,12,9,0,0.747,0 3 4 4 3 3 3 3 4 4 1 4
+replay,42,I3,seen,12,9,0,0.747,0 3 4 4 3 3 3 3 1 4 1 4
+replay,42,I3,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,42,I3,eyes_only,12,9,0,0.751,0 3 1 4 3 3 0 3 1 4 1 4
+replay,42,I3,no_world,12,10,0,0.582,4 4 4 4 3 3 3 3 4 4 4 4
+replay,43,A,seen,12,9,0,0.585,1 4 1 4 3 3 0 3 4 4 1 4
+replay,43,A,blind,12,4,3,1.666,1 1 1 1 1 1 1 1 1 1 1 1
+replay,43,A,eyes_only,12,9,0,0.692,2 4 1 4 3 0 2 3 1 4 1 4
+replay,43,B,seen,12,9,0,0.65,0 4 4 4 3 3 0 3 4 4 4 4
+replay,43,B,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,43,B,eyes_only,12,10,0,0.582,2 4 1 4 3 3 0 3 4 4 1 4
+replay,43,C,seen,12,8,1,0.976,1 2 1 1 0 0 0 4 1 4 1 4
+replay,43,C,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,43,C,eyes_only,12,5,2,1.434,2 2 0 0 0 0 0 4 0 2 0 0
+replay,43,D,seen,12,7,0,0.717,4 4 4 4 4 4 4 3 4 4 4 4
+replay,43,D,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,43,D,eyes_only,12,4,2,1.091,3 3 3 3 3 3 0 3 3 3 3 3
+replay,43,E,seen,12,6,0,0.737,1 4 1 4 4 3 4 4 4 4 1 4
+replay,43,E,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,43,E,eyes_only,12,8,0,0.62,1 4 1 4 1 0 0 3 1 4 1 4
+replay,43,F,seen,12,5,0,0.829,0 4 1 4 4 4 1 4 1 4 1 4
+replay,43,F,blind,12,0,7,1.491,5 5 5 5 5 5 5 5 5 5 5 5
+replay,43,F,eyes_only,12,4,2,1.496,0 0 0 4 0 1 1 4 1 0 1 1
+replay,43,F,no_world,12,5,0,0.829,0 4 1 4 4 4 1 4 1 4 1 4
+replay,43,G,seen,12,8,1,0.967,0 4 1 1 0 0 0 3 1 0 1 4
+replay,43,G,blind,12,6,0,0.768,4 4 4 4 4 4 4 4 4 4 4 4
+replay,43,G,eyes_only,12,7,1,1.026,0 4 0 1 0 0 0 3 1 0 1 4
+replay,43,G,no_world,12,8,0,0.69,0 4 1 4 4 3 0 3 1 4 1 4
+replay,43,H1,seen,12,9,0,0.585,1 4 1 4 3 3 0 3 1 4 1 4
+replay,43,H1,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,43,H1,eyes_only,12,10,1,0.922,2 0 1 4 0 0 0 3 1 4 1 4
+replay,43,H3,seen,12,10,0,0.579,2 4 4 4 3 3 3 3 4 4 1 4
+replay,43,H3,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,43,H3,eyes_only,12,7,1,1.014,1 1 1 4 1 0 1 3 1 4 1 4
+replay,43,I3,seen,12,9,0,0.585,1 4 1 4 3 3 0 3 1 4 1 4
+replay,43,I3,blind,12,4,2,1.089,3 3 3 3 3 3 3 3 3 3 3 3
+replay,43,I3,eyes_only,12,8,0,0.669,2 4 2 4 3 4 1 3 1 4 1 4
+replay,43,I3,no_world,12,10,0,0.584,4 4 1 4 3 3 0 3 1 4 1 4
+finish-study,42,B,seen,4,4,0,0.583,1 4 1 4
+finish-study,42,B,blind,4,0,0,1.415,3 3 3 3
+finish-study,42,F,seen,4,4,0,0.576,4 4 4 4
+finish-study,42,F,blind,4,3,1,1.602,1 1 1 early
+spaced,42,B,seen,6,4,0,0.711,4 0 4 0 4 0
+spaced,42,B,blind,6,5,0,0.615,3 3 3 3 3 3
+spaced,42,F,seen,6,5,0,0.631,3 3 4 3 4 3
+spaced,42,F,blind,6,0,3,3.047,early 1 early 1 early 1
