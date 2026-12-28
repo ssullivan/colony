@@ -1,6 +1,8 @@
 # Colony · Reef observatory
 
-One parrotfish explores a seeded 3D reef. Watch its two eyes and the spatial evidence it keeps as it swims. The previous JavaScript ecology experiments remain in Git at `c4dcdda`. The [Unreal desktop project](unreal/README.md) and [standalone Python package](python/README.md) remain separate from the browser build.
+[Open the Reef Observatory](https://ssullivan.github.io/colony/) · [Desktop gallery](https://ssullivan.github.io/colony/unreal/)
+
+One parrotfish explores a seeded 3D reef. Watch its two eyes and the spatial evidence it keeps as it swims. The previous [JavaScript ecology experiments](https://github.com/ssullivan/colony/tree/c4dcdda) remain in Git history. The [Unreal desktop project](unreal/README.md) and [standalone Python package](python/README.md) remain separate from the browser build.
 
 ## Run locally
 
