@@ -11,13 +11,13 @@ header{padding:clamp(32px,6vw,72px) 0}h1{font-size:clamp(38px,7vw,82px);line-hei
 p{color:#bed1d5;max-width:70ch;margin:0 0 24px}.cta{display:inline-block;font-weight:650;background:#73ead4;color:#062128;padding:12px 20px;text-decoration:none;border-radius:7px;margin-right:20px}
 img{display:block;width:100%;height:auto;border-radius:10px}figure{margin:0}section{display:grid;grid-template-columns:1fr 1fr;gap:28px}section img{aspect-ratio:1.6;object-fit:contain;background:#081721}
 small{color:#7ae0cf}figcaption{margin:14px 0 36px;color:#b6cfd4}figcaption strong{display:block;color:#fff;font-size:1.15em}
-footer{padding-top:20px;border-top:1px solid #22505c;font-size:15px}a:hover{text-decoration:underline}@media(max-width:650px){section{grid-template-columns:1fr;gap:0}nav{gap:10px}.cta{margin-bottom:12px}}
+footer{padding-top:20px;border-top:1px solid #22505c;font-size:15px}a:hover{text-decoration:underline}@media(max-width:650px){section{grid-template-columns:1fr;gap:0}nav{gap:10px}.cta{display:block;width:fit-content;margin-bottom:12px}}
 </style></head><body><main>
 <nav><a href="../">← Colony</a><small>Desktop experiment / Unreal Engine 5.8</small></nav>
 <header><h1>Unreal Reef Lab</h1>
-<p>A simulated fish learns to reach a moving sphere through a reef. The color view follows the fish. Its two cameras see 256 × 256 monochrome images.</p>
-<a class="cta" href="https://github.com/ssullivan/colony/tree/main/unreal">Explore the source ↗</a>
-<a href="https://github.com/ssullivan/colony/blob/main/unreal/README.md">Windows setup</a></header>
+<p>A simulated fish learns to intercept moving spheres and rings in open water and navigate around coral. The color view follows the fish. Its two cameras see 256 × 256 monochrome images.</p>
+<a class="cta" href="guide/brain.html">Inside the fish brain →</a>
+<a href="guide/vision.html">Compare the camera views →</a></header>
 <figure><a href="gallery/passage.png"><img src="gallery/passage.png" alt="A turquoise fish approaching a green sphere between coral shelves, with both camera feeds at right"></a>
 <figcaption><small>Reef 1055874418 / Pair 100</small><strong>Approaching the opening</strong>The sphere appears to the left of center in both eyes. Differences between the two views help estimate depth.</figcaption></figure>
 <section>
@@ -27,7 +27,9 @@ footer{padding-top:20px;border-top:1px solid #22505c;font-size:15px}a:hover{text
 <figcaption><small>Spatial memory / Replay</small><strong>Looking sideways</strong>The pink ring marks a patch selected for inspection. The maps show the fish’s estimates from stereo and motion sensors.</figcaption></figure>
 </section>
 <p>These are recorded views from desktop training. Run the simulation locally with Unreal Engine and Python. Training checkpoints and private run logs stay outside this source release.</p>
-<footer><a href="https://github.com/ssullivan/colony/blob/main/unreal/PROGRESS.md">Experiment results</a>
+<footer><a href="https://github.com/ssullivan/colony/tree/main/unreal">Source archive</a>
+<a href="https://github.com/ssullivan/colony/blob/main/unreal/README.md">Windows setup</a>
+<a href="https://github.com/ssullivan/colony/blob/main/unreal/PROGRESS.md">Experiment results</a>
 <a href="https://github.com/ssullivan/colony/blob/main/unreal/REEF_OBJECT_FIELD_GUIDE.md">Underwater field guide</a>
 <a href="https://github.com/ssullivan/colony/blob/main/unreal/REEF_RECOGNITION_PLAN.md">Recognition plan</a></footer>
 </main></body></html>

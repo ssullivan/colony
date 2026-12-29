@@ -23,7 +23,7 @@ await build({
   format: 'esm',
   outfile: 'dist/app.js',
 })
-for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unreal/gallery']) {
+for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unreal/gallery', 'unreal/guide']) {
   cpSync(f, 'dist/' + f, { recursive: true })
 }
 for (const ext of ['mjs', 'wasm']) {
