@@ -8,7 +8,7 @@
 <body><main>
 <nav aria-label="Lab"><a href="../index.html">← Unreal Reef Lab</a>
 <a href="brain.html" aria-current="page">Fish brain</a>
-<a href="vision.html">Visual processing</a></nav>
+<a href="vision.html">Visual processing</a><a href="interception/index.html">Interceptions</a></nav>
 <header><small>Desktop controller / Open-water experiments</small>
 <h1>Inside the fish brain</h1>
 <p>A looping sphere can turn before the fish reaches it. How does the fish choose where to swim when the best place to aim is still empty?</p></header>
@@ -32,6 +32,7 @@
 </div>
 <p class="note">The GRU above runs along each proposed sequence of actions. The fish keeps information across real frames separately, through image history, the target track and its spatial map.</p></section>
 <section id="plan"><small>03 / Experimental interception</small><h2>Where could the two paths meet?</h2>
+<p>Explore the later recorded experiments. <a href="interception/moving.html">Compare paths and aim</a>, <a href="interception/rotation.html#wait">watch a launch from memory</a> or <a href="interception/pulses.html">check the radius at contact</a>.</p>
 <p>The world model looks 24 steps ahead, or 1.2 seconds. A separate interception network looks 2.5 seconds ahead. It samples five points from the recent track and predicts ten future target positions. The fish tries aiming at each with five drive choices — cruise, slow, brake, reverse or glide.</p>
 <figure class="instrument">
 <div class="controls" role="group" aria-label="Time into the recorded swim" hidden><button aria-pressed="true" aria-controls="panel0">6 seconds</button><button aria-pressed="false" aria-controls="panel1">8 seconds</button><button aria-pressed="false" aria-controls="panel2">9 seconds</button></div>
@@ -68,7 +69,7 @@
 <p class="note">The fish touched this sphere. Across the six looping spheres in the motor dynamics comparison, this configuration touched three. It missed all four accelerating targets in the balanced set. These open-water trials cannot establish coral avoidance.</p></section>
 <section id="body"><small>04 / Body control</small><h2>One command, then another look</h2>
 <p>The pilot takes a requested speed and roll, pitch and yaw rates. A 24-unit hidden layer sets thrust. A separate 32-unit layer corrects balance from angle, rate and motor errors. The pilot adapts to steering response and delay. During a glide, the fish coasts under drag.</p>
-<p>The fish acts for one 50 ms simulation step, samples the cameras and plans again. This simulated interval is separate from the 80 ms wall-clock control budget.</p>
+<p>The fish acts for one 50 ms simulation step, samples the cameras and plans again. This simulated interval is separate from the current 85 ms wall-clock target for the 95th percentile of control time.</p>
 </section>
 <section><small>Experiment / Short-term motion memory</small><h2>When the target disappears</h2>
 <p>A separate 64-unit GRU takes a measured 3D position, confidence and a flag indicating whether a measurement exists. It estimates the present position and ten future positions. After a gap, its estimate can guide gaze toward a likely reappearance.</p>

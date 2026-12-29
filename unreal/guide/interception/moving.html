@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moving targets · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<script type="module" src="replay.js"></script>
+</head>
+<body data-lab="moving"><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html" aria-current="page">Moving targets</a>
+<a href="rotation.html">Rotating marks</a>
+<a href="pulses.html">Pulsating targets</a></nav>
+<header><small>Colony / Recorded Unreal swims</small>
+<h1>Moving targets</h1><p>A sphere or ring can change direction in the time it takes to reach it. Follow the pink cross to see where the fish is aiming as its estimate changes.</p></header>
+<section class="console" aria-label="Interception replay">
+<noscript>Enable JavaScript to scrub through the recorded swims. The results are summarized below.</noscript>
+<div id="cases" role="group" aria-label="Recorded target"></div>
+<div id="notice" role="status">Loading the recording…</div>
+<div id="viewer" hidden>
+<div id="choices" role="group" aria-label="Controller"></div>
+<div class="bar"><button id="play">Play</button><output id="time" for="slider"></output>
+<input type="range" min="0" step="1" id="slider" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
+<div id="events" role="group" aria-label="Jump to event"></div>
+<div class="split">
+<figure class="panel"><div class="between"><h2>Paths and aim</h2>
+<label><input type="checkbox" id="overlay" checked> Show aim</label></div>
+<canvas width="1024" height="512" id="frame" aria-label="Measured paths from above and behind the fish, and its estimated aim"></canvas>
+<div class="key"><span>● Fish</span><span>● Target</span><span>＋ Aim</span></div>
+<figcaption id="sight"></figcaption></figure>
+<div class="panel"><div class="between"><h2 id="name"></h2><small id="phase"></small></div>
+<div id="facts"></div><p id="story"></p></div>
+</div>
+<figure class="panel timeline"><div class="between"><h2>How fast did it close the gap?</h2>
+<div class="key"><span>━ Fish estimate</span><span>┄ Measured in Unreal</span><span>▧ Wait command</span></div></div>
+<canvas id="plot" aria-label="Forward speed and measured range over time"></canvas>
+<figcaption>Top · Estimated forward speed and measured total speed. Bottom · Measured distance to the target center. The fish’s body touches the surface before this reaches zero.</figcaption></figure>
+<p class="note" id="meta"></p>
+</div></section>
+<section><small>01 / Aiming ahead</small><h2>Why aim at empty water?</h2>
+<p>On the <a href="#loop">looping sphere</a>, pause the hybrid at 4.00 s. The target is above the starting height, yet the fish is aiming below it. By the time the fish arrives, the sphere has moved into the lower part of its loop. The first touch comes at 5.25 s.</p>
+<div class="notes"><div><h3>A change of pace</h3><p>The <a href="#accelerate">accelerating ring</a> speeds up along its path. The fish updates the point it is steering toward as both its estimate of the target’s movement and its own time to arrive change.</p></div>
+<div><h3>A change of direction</h3><p>The <a href="#zigzag">zigzag</a> and <a href="#rectangle">rectangle</a> introduce abrupt turns. The rectangle is a useful contrast. The hybrid touches the ring in 7.40 s. The learned-boundary fish runs out of time.</p></div></div>
+<p class="note">These four open-water cases come from a comparison of two boundary detectors and their associated world models. The hybrid can select a learned or geometric outline. The other fish uses the learned outline. A hit requires physical contact with the sphere or ring.</p>
+<p><a href="rotation.html">Next · What happens when the mark disappears? →</a></p></section>
+<footer><a href="../brain.html#plan">How the fish plans a path →</a><a href="../../index.html">Unreal Reef Lab</a></footer>
+</main></body></html>

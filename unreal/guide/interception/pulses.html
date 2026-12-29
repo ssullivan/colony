@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulsating targets · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<script type="module" src="replay.js"></script>
+</head>
+<body data-lab="pulses"><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html">Moving targets</a>
+<a href="rotation.html">Rotating marks</a>
+<a href="pulses.html" aria-current="page">Pulsating targets</a></nav>
+<header><small>Colony / Recorded Unreal swims</small>
+<h1>Pulsating targets</h1><p>The center stays fixed as the sphere expands and shrinks. A successful touch depends on the radius at the first instant of contact.</p></header>
+<section class="console" aria-label="Interception replay">
+<noscript>Enable JavaScript to scrub through the recorded swims. The results are summarized below.</noscript>
+<div id="cases" role="group" aria-label="Recorded target"></div>
+<div id="notice" role="status">Loading the recording…</div>
+<div id="viewer" hidden>
+<div id="choices" role="group" aria-label="Controller"></div>
+<div class="bar"><button id="play">Play</button><output id="time" for="slider"></output>
+<input type="range" min="0" step="1" id="slider" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
+<div id="events" role="group" aria-label="Jump to event"></div>
+<div class="split">
+<figure class="panel"><div class="between"><h2>Left and right eyes</h2>
+<label><input type="checkbox" id="overlay" checked> Outlines</label></div>
+<canvas width="1024" height="512" id="frame" aria-label="The recorded left and right monochrome camera frames"></canvas>
+<div class="key"><span>○ Accepted rim</span><span>○ Coarse detection</span><span>○ Recovered rim</span></div>
+<figcaption id="sight"></figcaption></figure>
+<div class="panel"><div class="between"><h2 id="name"></h2><small id="phase"></small></div>
+<div id="facts"></div><p id="story"></p></div>
+</div>
+<figure class="panel timeline"><div class="between"><h2>How large was the sphere?</h2>
+<div class="key"><span>━ Fish estimate</span><span>┄ Measured in Unreal</span><span>▧ Wait command</span></div></div>
+<canvas id="plot" aria-label="Forward speed and target radius over time"></canvas>
+<figcaption>Top · Estimated forward speed and measured total speed. Bottom · Radius in centimeters. The dashed reference line marks the requested size. Blank portions of the estimate trace mean no radius measurement was logged.</figcaption></figure>
+<p class="note" id="meta"></p>
+</div></section>
+<section><small>03 / First contact</small><h2>When the surface comes to meet the fish</h2>
+<p>A fish that stops thrusting can still drift into the sphere. As the surface expands, contact can also happen while the fish is holding still. A planner needs to check for a crossing throughout the approach.</p>
+<div class="notes"><div><h3>Minimum · 20 cm</h3><p>In the <a href="#minimum">minimum test</a>, the hybrid touches at 6.50 s. The radius is 20.38333 cm. A difference of 3.83 mm is small, but it exceeds the 0.001 cm tolerance used for simulator rounding.</p></div>
+<div><h3>Midpoint · 31.25 cm</h3><p>The sphere passes the <a href="#medium">midpoint</a> twice per cycle. Either expanding or shrinking counts. At 6.85 s the hybrid makes contact at a radius of 22.63201 cm, so it misses the window.</p></div></div>
+<p class="note">These two reef recordings compare the earlier hybrid with the learned-boundary fish. Neither controller scored an exact touch. The rotating-mark planner was not active on these swims. The eye views show the combined effect of the changing radius and the fish’s own approach.</p><p><a href="index.html">Back to all interception experiments →</a></p></section>
+<footer><a href="../brain.html#plan">How the fish plans a path →</a><a href="../../index.html">Unreal Reef Lab</a></footer>
+</main></body></html>

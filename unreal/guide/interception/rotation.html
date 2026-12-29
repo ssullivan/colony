@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotating marks · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<script type="module" src="replay.js"></script>
+</head>
+<body data-lab="rotation"><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html">Moving targets</a>
+<a href="rotation.html" aria-current="page">Rotating marks</a>
+<a href="pulses.html">Pulsating targets</a></nav>
+<header><small>Colony / Recorded Unreal swims</small>
+<h1>Rotating marks</h1><p>The sphere stays in place. A dark mark turns across its surface. To score, the fish’s first touch must land within 25.71° of the mark’s center.</p></header>
+<section class="console" aria-label="Interception replay">
+<noscript>Enable JavaScript to scrub through the recorded swims. The results are summarized below.</noscript>
+<div id="cases" role="group" aria-label="Recorded target"></div>
+<div id="notice" role="status">Loading the recording…</div>
+<div id="viewer" hidden>
+<div id="choices" role="group" aria-label="Controller"></div>
+<div class="bar"><button id="play">Play</button><output id="time" for="slider"></output>
+<input type="range" min="0" step="1" id="slider" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
+<div id="events" role="group" aria-label="Jump to event"></div>
+<div class="split">
+<figure class="panel"><div class="between"><h2>Left and right eyes</h2>
+<label><input type="checkbox" id="overlay" checked> Outlines</label></div>
+<canvas width="1024" height="512" id="frame" aria-label="The recorded left and right monochrome camera frames"></canvas>
+<div class="key"><span>○ Accepted rim</span><span>○ Coarse detection</span><span>○ Recovered rim</span></div>
+<figcaption id="sight"></figcaption></figure>
+<div class="panel"><div class="between"><h2 id="name"></h2><small id="phase"></small></div>
+<div id="facts"></div><p id="story"></p></div>
+</div>
+<figure class="panel timeline"><div class="between"><h2>When did the fish move?</h2>
+<div class="key"><span>━ Fish estimate</span><span>┄ Measured in Unreal</span><span>▧ Wait command</span></div></div>
+<canvas id="plot" aria-label="Forward speed and angle to the mark over time"></canvas>
+<figcaption>Top · Estimated forward speed and measured total speed. Bottom · Angle between the mark and the direction from the sphere’s center toward the fish. Above 90° the center of the mark is on the far side. Teal ticks show accepted stereo fixes. The impact point determines the final score.</figcaption></figure>
+<p class="note" id="meta"></p>
+</div></section>
+<section><small>02 / Rotation memory</small><h2>A launch before the mark returns</h2>
+<p>In <a href="#wait">Wait for the return</a>, the combined controller begins braking at 3.75 s. It gets its last stereo fix at 5.35 s. The mark’s center passes onto the far side at 5.85 s. The fish keeps predicting its direction from the arc it has seen.</p>
+<div class="notes"><div><h3>Commit at 8.10 s</h3><p>After a 4.35 s hold, the fish launches. The center turns back at 8.90 s, and the cameras establish a new fix at 9.40 s. The fish touches at 10.15 s, just 12.08° from the center of the mark.</p></div><div><h3>Compare a late arrival</h3><p>In <a href="#late">Late arrival</a>, the combined fish expects contact at 6.55 s and arrives at 7.30 s. The mark turns 90° during those extra 0.75 s. The impact misses by 91.68° from the center.</p></div></div></section>
+<section><small>Four controllers / Same targets</small><h2>What did memory change?</h2>
+<p>All four fish use the same frozen network weights. Memory adds a binocular mark detector and tracks its rotation through gaps. The contact planner compares arrival windows with options to wait, glide, reverse or swim forward. The combined controller is the default for rotating targets.</p>
+<table><caption>First touches on the mark</caption><thead><tr><th>Controller</th><th>Original cases</th><th>Fresh cases</th></tr></thead>
+<tbody><tr><th>Hybrid baseline</th><td>0 / 8</td><td>0 / 4</td></tr><tr><th>Memory</th><td>2 / 8</td><td>1 / 4</td></tr><tr><th>Contact planner</th><td>0 / 8</td><td>0 / 4</td></tr><tr><th>Both</th><td>5 / 8</td><td>3 / 4</td></tr></tbody></table>
+<p>Three original hits followed a verified hold, a powered commitment before the same return and a new stereo fix before impact. Two fresh hits followed a hold, but neither repeated that exact sequence. The sample is small.</p>
+<p class="note">The combined fish took 81.88 ms at the 95th percentile on the original panel and 85.90 ms on the fresh panel. The current control-time target is 85 ms. These wall-clock measurements exclude simulator exchange.</p>
+<p><a href="pulses.html">Next · Time a touch on a changing surface →</a></p></section>
+<footer><a href="../brain.html#plan">How the fish plans a path →</a><a href="../../index.html">Unreal Reef Lab</a></footer>
+</main></body></html>
