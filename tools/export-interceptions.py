@@ -13,6 +13,12 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[1] / "unreal/guide/interception/data"
 CASES = {
+    "rotation-translate-1/replay": {
+        "ring": 1012783236, "lift": 1314091952, "slide": 1058239408, "rise": 501078148,
+    },
+    "rotation-tilt-test-1/replay": {
+        "tilt55": 274258598, "tilt70": 265069539, "tilt20": 347780352, "tilt37": 990664893,
+    },
     "rotation-study-1/replay": {
         "direct": 1641727285, "wait": 1405673725, "late": 1641727221,
     },

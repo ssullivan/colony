@@ -1,14 +1,17 @@
 // The browser only reads compacted observations and offline scoring data.
 const lab = document.body.dataset.lab
-const spin = lab === 'rotation', moving = lab === 'moving'
+const calibration = lab === 'calibration', translating = lab === 'translation'
+const spin = lab === 'rotation' || calibration || translating, moving = lab === 'moving'
 const $ = id => document.getElementById(id)
 const cases = {
+  translation: {ring:'Vertical ring · run 1', lift:'Vertical ring · run 2', slide:'Horizontal ring', rise:'Vertical sphere'},
+  calibration: {tilt55:'+55° · 3 s', tilt70:'−70° · 6 s', tilt20:'+20° · 6 s', tilt37:'−37° · 3 s'},
   moving: {loop:'Looping sphere', accelerate:'Accelerating ring', zigzag:'Zigzag sphere', rectangle:'Rectangular ring path'},
   rotation: {direct:'Direct approach', wait:'Wait for the return', late:'Late arrival'},
   pulses: {minimum:'Minimum · 20 cm', medium:'Midpoint · 31.25 cm'},
 }[lab]
-const names = {H:spin?'Hybrid baseline':'Hybrid', R:'Rotation memory', W:'Contact planner', B:'Memory + planner', V:'Learned boundary'}
-const arms = spin ? ['H','R','W','B'] : ['V','H']
+const names = {H:spin?'Hybrid baseline':'Hybrid', R:'Rotation memory', W:'Contact planner', B:calibration?'Default · memory + planner':'Memory + planner', L:translating?'Moving-center planner':'Learned timing correction', V:'Learned boundary'}
+const arms = translating ? ['L'] : calibration ? ['B','L'] : spin ? ['H','R','W','B'] : ['V','H']
 const sea = '#75ead4', gold = '#ffca82', rose = '#ff9fc5', muted = '#b8d2d7', line = '#24505c'
 const fmt = (v, unit='', precision=2) => v == null ? '—' : v.toFixed(precision)+unit
 const sec = t => fmt(t,' s'), deg = t => fmt(t,'°',1)
@@ -58,6 +61,7 @@ async function readScene() {
       const r = streams[arm].result
       const b = button('choices',names[arm],() => choose(arm,index),false)
       b.dataset.arm = arm
+      b.disabled = translating
       const score = document.createElement('span')
       score.className = hit(r) ? 'good' : 'warm'
       score.textContent = !r.touched ? 'Timeout' : (hit(r)?'Hit':'Miss')+' at '+sec(r.first_s)
@@ -66,7 +70,7 @@ async function readScene() {
     }
     $('notice').hidden = true
     $('viewer').hidden = false
-    choose(spin?'B':'H', {wait:75, direct:45, late:70, minimum:65, medium:65}[slug] ?? 40)
+    choose(translating?'L':spin?'B':'H', {tilt55:45,tilt70:110,tilt20:85,tilt37:104,wait:75, direct:45, late:70, minimum:65, medium:65}[slug] ?? 40)
   } catch (e) {
     if (version !== generation) return
     $('notice').textContent = 'Could not load this swim. '
@@ -96,6 +100,8 @@ function choose(arm,n) {
       if (w.back_s!=null) moments.push(['Near side',w.back_s*20])
       if (w.fix_s!=null) moments.push(['Seen again',w.fix_s*20])
     }
+    if ((calibration || translating) && schedule.planned_contact_s!=null && schedule.planned_contact_s*20<frames.length)
+      moments.push(['Expected touch',schedule.planned_contact_s*20])
     if (schedule.commit_s!=null) {
       moments.push(['Launch',schedule.commit_s*20])
       if (schedule.lead_s && !holds.length) moments.push(['Near side',(schedule.commit_s+schedule.lead_s)*20])
@@ -127,7 +133,7 @@ function show(n) {
   $('phase').textContent = end ? (!r.touched?'Timeout':hit(r)?'Hit':'Miss')
     : p.escape?'Escape':p.glide?'Glide':p.wait?'Brake / hold':labels[p.phase]||p.phase
   const fields = [['Forward speed',fmt(p.speed,' m/s')],['Tail command',fmt(p.tail)],['Stopping travel',fmt(p.stop,' m')]]
-  if (spin) fields.push(['Last fix',p.age==null?'—':sec(p.age)+' ago'],['Mark error',deg(p.error)],['Facing angle',deg(p.angle)])
+  if (spin) fields.push(['Last fix',p.age==null?'—':sec(p.age)+' ago'],['Mark error',deg(p.error)],[translating && slug!=='rise'?'Sector angle':'Facing angle',deg(p.angle)])
   else if (moving) fields.push(['Range',fmt(p.range_m,' m')],['Target height',fmt(p.xyz[5],' m')],['Aim height',fmt(p.aim?.[2],' m')])
   else fields.push(['Estimated radius',fmt(p.radius==null?null:p.radius*100,' cm')],['Actual radius',fmt(p.pulse_cm,' cm')],['Requested',fmt(targetSize(),' cm')])
   fields.push(['Control time',fmt(p.control,' ms',1)],['Launch plan',frameTime(p.release)],['Contact plan',frameTime(p.deadline)])

@@ -19,7 +19,7 @@ table{border-collapse:collapse;width:min(100%,690px);margin:20px 0}
 caption{color:var(--sea);text-align:left;font-weight:600}
 th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child{text-align:left;color:var(--ink)}
-tbody tr:last-child{background:var(--panel)}
+table:not(:has(tfoot)) tbody tr:last-child,tfoot{background:var(--panel)}
 .console{margin-bottom:36px}
 #notice{color:var(--sun);padding:8px}
 #cases,.bar,#events,.between,.key{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
@@ -78,3 +78,4 @@ figcaption{line-height:1.4;margin-top:7px}
   #facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   th,td{padding:6px;font-size:14px}
 }
+#choices button:only-child{grid-column:1/-1;cursor:default;opacity:1}

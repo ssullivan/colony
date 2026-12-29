@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timing a tilted spin · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<script type="module" src="replay.js"></script>
+</head>
+<body data-lab="calibration"><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html">Moving targets</a>
+<a href="rotation.html">Rotating marks</a>
+<a href="pulses.html">Pulsating targets</a>
+<a href="calibration.html" aria-current="page">Timing calibration</a>
+<a href="translation.html">Moving marks</a></nav>
+<header><small>Colony / Recorded Unreal swims</small>
+<h1>Timing a tilted spin</h1><p>The sphere’s center stays still. Tilt its spin axis and the mark sweeps across both height and width. Can the fish improve its first touch by adjusting how long it expects the approach to take?</p></header>
+<section class="console" aria-label="Interception replay">
+<noscript>Enable JavaScript to scrub through the recorded swims. The results are summarized below.</noscript>
+<div id="cases" role="group" aria-label="Recorded target"></div>
+<div id="notice" role="status">Loading the recording…</div>
+<div id="viewer" hidden>
+<div id="choices" role="group" aria-label="Controller"></div>
+<div class="bar"><button id="play">Play</button><output id="time" for="slider"></output>
+<input type="range" min="0" step="1" id="slider" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
+<div id="events" role="group" aria-label="Jump to event"></div>
+<div class="split">
+<figure class="panel"><div class="between"><h2>Left and right eyes</h2>
+<label><input type="checkbox" id="overlay" checked> Outlines</label></div>
+<canvas width="1024" height="512" id="frame" aria-label="The recorded left and right monochrome camera frames"></canvas>
+<div class="key"><span>○ Accepted rim</span><span>○ Coarse detection</span><span>○ Recovered rim</span></div>
+<figcaption id="sight"></figcaption></figure>
+<div class="panel"><div class="between"><h2 id="name"></h2><small id="phase"></small></div>
+<div id="facts"></div><p id="story"></p></div>
+</div>
+<figure class="panel timeline"><div class="between"><h2>When did the fish move?</h2>
+<div class="key"><span>━ Fish estimate</span><span>┄ Measured in Unreal</span><span>▧ Wait command</span></div></div>
+<canvas id="plot" aria-label="Forward speed and angle to the mark over time"></canvas>
+<figcaption>Top · Estimated forward speed and measured total speed. Bottom · Angle between the mark and the direction from the sphere’s center toward the fish. Above 90° the mark’s center is on the far side. Teal ticks show accepted stereo fixes. The score uses the impact point.</figcaption></figure>
+<p class="note" id="meta"></p>
+</div></section>
+<section><small>04 / Timing calibration</small><h2>Same prediction, different launches</h2>
+<p>Select <a href="#tilt55">+55°</a> and compare the two controllers at launch. Both intend to make contact at 5.35 s. The default fish commits at 3.25 s. The fish with the timing correction commits at 2.95 s.</p>
+<div class="notes"><div><h3>Default · 0.40 s late</h3><p>The default fish arrives at 5.75 s. During those extra 0.40 s, the mark travels 48° around the sphere. The impact lands 55.75° from the mark’s center, outside the 25.71° limit.</p></div>
+<div><h3>Corrected · 0.20 s early</h3><p>The corrected fish arrives at 5.15 s. Its first touch lands 11.17° from center, inside the mark. The time difference explains only part of the result. The approach direction also changes where the fish touches.</p></div></div>
+<p class="note">The angle in each case name describes the rotation axis, measured from vertical toward the fish’s starting right. A negative tilt leans left. The period gives the time for one full turn.</p></section>
+<section><small>Calibration / 12 training swims</small><h2>What the fish learned</h2>
+<p>The planner already estimates the first time the fish’s hull will reach the surface. On 12 earlier swims with tilted axes, the actual arrival sometimes came nearly a second later. Each first contact supplied one training example.</p>
+<p>A small, regularized linear model learns the difference between expected and actual arrival. It uses estimated time under power, rotation speed, axis orientation and sphere radius. The fit reduces the influence of large errors. The correction can shorten a prediction by up to 0.40 s or extend it by up to 0.65 s. The planner then scores the mark’s position at that adjusted time.</p>
+<p>Fitting on 11 swims and checking the remaining one, repeated for each example, reduced mean absolute timing error from 421 to 372 ms. This measures a prediction on a recorded path. The new live swims below test what happens when the correction changes the fish’s actions.</p></section>
+<section><small>Live comparison / Four new targets</small><h2>Two more hits, two less precise touches</h2>
+<table><caption>Angle from the center of the mark at first touch</caption>
+<thead><tr><th>Axis tilt</th><th>Default</th><th>Corrected</th></tr></thead>
+<tbody><tr><th><a href="#tilt55">+55°</a></th><td>55.75° · miss</td><td>11.17° · hit</td></tr>
+<tr><th><a href="#tilt70">−70°</a></th><td>37.72° · miss</td><td>13.11° · hit</td></tr>
+<tr><th><a href="#tilt20">+20°</a></th><td>5.88° · hit</td><td>14.51° · hit</td></tr>
+<tr><th><a href="#tilt37">−37°</a></th><td>23.21° · hit</td><td>24.68° · hit</td></tr></tbody>
+<tfoot><tr><th>Hits</th><td>2 / 4</td><td>4 / 4</td></tr></tfoot></table>
+<p>Both fish touched all four spheres. The correction brought two misses inside the mark, but moved both existing hits farther from center. On the −37° case the corrected fish stayed inside the limit by only 1.03°.</p>
+<p>The 95th percentile of controller time was 82.92 ms for the default and 79.25 ms for the corrected fish. Both met the 85 ms target on this small panel. Four pairs cannot establish a reliable speed or accuracy advantage. Memory with contact planning remains the default. The learned correction is experimental.</p>
+<p><a href="translation.html">Next · Track a moving center and a rotating mark →</a></p>
+<p><a href="rotation.html#wait">Revisit the launch from memory →</a></p></section>
+<footer><a href="../brain.html#plan">How the fish plans a path →</a><a href="../../index.html">Unreal Reef Lab</a></footer>
+</main></body></html>

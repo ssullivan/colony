@@ -49,7 +49,7 @@ try {
   await p.click('#play')
   assert.equal(await p.locator('#play').innerText(),'Play')
   let total=0
-  for(const page of ['rotation','moving','pulses']){
+  for(const page of ['rotation','moving','pulses','calibration','translation']){
     await p.goto(base+'guide/interception/'+page+'.html')
     await ready()
     await shot(page)
@@ -58,7 +58,7 @@ try {
       await p.waitForFunction(el=>el.getAttribute('aria-pressed')==='true',await b.elementHandle())
       await ready()
       for(const arm of await p.locator('#choices button').all()){
-        await arm.click()
+        if (await arm.isEnabled()) await arm.click()
         await ready()
         await p.locator('#events button').last().click()
         await ready()
@@ -76,9 +76,9 @@ try {
     await shot(page+'-mobile')
     await p.setViewportSize({width:1360,height:1120})
   }
-  assert.equal(total,24)
+  assert.equal(total,36)
   assert.deepEqual(errors,[])
-  console.log('Verified all 24 recorded swims on the published build.')
+  console.log('Verified all 36 recorded swims on the published build.')
 } finally {
   await browser.close()
   server.close()

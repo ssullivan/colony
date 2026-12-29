@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moving marks · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<script type="module" src="replay.js"></script>
+</head>
+<body data-lab="translation"><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html">Moving targets</a>
+<a href="rotation.html">Rotating marks</a>
+<a href="pulses.html">Pulsating targets</a>
+<a href="calibration.html">Timing calibration</a>
+<a href="translation.html" aria-current="page">Moving marks</a></nav>
+<header><small>Colony / Recorded Unreal swims</small>
+<h1>Moving marks</h1><p>The whole target moves as the paint turns. Can the fish arrive at the right place on the surface, at the right instant?</p></header>
+<section class="console" aria-label="Interception replay">
+<noscript>Enable JavaScript to scrub through the recorded swims. The results are summarized below.</noscript>
+<div id="cases" role="group" aria-label="Recorded target"></div>
+<div id="notice" role="status">Loading the recording…</div>
+<div id="viewer" hidden>
+<div id="choices" role="group" aria-label="Controller"></div>
+<div class="bar"><button id="play">Play</button><output id="time" for="slider"></output>
+<input type="range" min="0" step="1" id="slider" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
+<div id="events" role="group" aria-label="Jump to event"></div>
+<div class="split">
+<figure class="panel"><div class="between"><h2>Left and right eyes</h2>
+<label><input type="checkbox" id="overlay" checked> Outlines</label></div>
+<canvas width="1024" height="512" id="frame" aria-label="The recorded left and right monochrome camera frames"></canvas>
+<div class="key"><span>○ Accepted rim</span><span>○ Coarse detection</span><span>○ Recovered rim</span></div>
+<figcaption id="sight"></figcaption></figure>
+<div class="panel"><div class="between"><h2 id="name"></h2><small id="phase"></small></div>
+<div id="facts"></div><p id="story"></p></div>
+</div>
+<figure class="panel timeline"><div class="between"><h2>When did the fish move?</h2>
+<div class="key"><span>━ Fish estimate</span><span>┄ Measured in Unreal</span><span>▧ Wait command</span></div></div>
+<canvas id="plot" aria-label="Forward speed and angle to the mark over time"></canvas>
+<figcaption>Top · Estimated forward speed and measured total speed. Bottom · On a ring, the angle runs from the rightward radius (0°) to the leftward radius (180°), combining the upper and lower arcs. On a sphere it runs from the fish-facing direction (0°) to the far side (180°). Teal ticks mark accepted stereo fixes.</figcaption></figure>
+<p class="note" id="meta"></p>
+</div></section>
+<section><small>05 / Two motions at once</small><h2>Exactly on time, outside the paint</h2>
+<p>On the <a href="#ring">first vertical ring</a>, the planner predicts contact at 5.50 s. The fish touches at exactly that recorded time. Yet the impact is 41.37° from the painted sector’s center. The scoring limit is 25.71°.</p>
+<p>Switch to the <a href="#lift">second vertical ring</a>. The fish expects the same contact time. It arrives one simulation step later at 5.55 s and lands 13.12° from center. A small timing error can still produce a hit, or an accurate time prediction can lead to the wrong point.</p>
+<div class="notes"><div><h3>Track the center</h3><p>Each target swings 65 cm to either side of its midpoint, horizontally or vertically, over a 6.4 s cycle. The experimental planner fits possible movement periods to recent stereo positions. It estimates the center’s path separately from the painted mark’s rotation.</p></div>
+<div><h3>Track the mark</h3><p>One turn takes 6 s. The <a href="#rise">sphere’s mark</a> disappears behind the surface. The <a href="#slide">ring’s sector</a> travels around the opening, staying on the front face. Its angular position can be hard to estimate. On the horizontal ring the launch estimate was nearly opposite the actual sector, even though the fish scored a hit.</p></div></div></section>
+<section><small>Single controller / Eight swims</small><h2>Eight touches, two marked hits</h2>
+<table><caption>First touches on the paint</caption><thead><tr><th>Center motion</th><th>Sphere</th><th>Ring</th></tr></thead><tbody>
+<tr><th>Horizontal</th><td>0 / 2</td><td>1 / 2</td></tr>
+<tr><th>Vertical</th><td>0 / 2</td><td>1 / 2</td></tr></tbody><tfoot><tr><th>All</th><td>0 / 4</td><td>2 / 4</td></tr></tfoot></table>
+<p>Four representative runs are available above. All eight used the experimental moving-center planner with the <a href="calibration.html">timing correction</a>. There was no paired baseline. These swims cannot isolate the correction’s effect. Control time reached 101.38 ms at the 95th percentile, above the 85 ms target.</p>
+<p><a href="index.html">Return to the interception experiments →</a></p></section>
+<footer><a href="../brain.html#plan">How the fish plans a path →</a><a href="../../index.html">Unreal Reef Lab</a></footer>
+</main></body></html>
