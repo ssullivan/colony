@@ -43,10 +43,12 @@
 <div><span class="code">Open-water checkpoint</span><h3>Three candidates per eye</h3><p>A convolutional detector estimates centers, apparent radii, confidence and ring scores. Predictive attention favors candidates near the expected track. The stereo matcher checks size and alignment across eyes and refines the horizontal shift to a fraction of a pixel.</p></div>
 <div><span class="code">Separate experiment</span><h3>Four moments in time</h3><p>The temporal sphere detector reads warped images at 256, 128 and 64 pixels per side. It combines the current pair with views from one, three and six steps ago, plus retinal position. The recorded open-water controller uses the original tracker with the shape-aware detector.</p></div>
 </div></section>
-<section><small>04 / Spatial memory</small><h2>What stays after the fish looks away?</h2>
+<section id="memory"><small>04 / Spatial memory</small><h2>What stays after the fish looks away?</h2>
 <p>Stereo matches and inertial readings let the fish estimate its motion and remember nearby surfaces. A clear line to a measured point supplies evidence of open water along that ray. A missing match leaves uncertainty.</p>
-<figure><a href="map.png"><img loading="lazy" src="map.png" width="1200" height="696" alt="Left-eye sample points beside top and side views of remembered obstacles, free rays and the estimated swim path."></a>
-<figcaption>Reef 941950484 · <a href="map.png">Open the recorded map</a>. Blue samples stay fixed and teal samples cluster around the point under inspection. The pink ring marks that point. The map combines earlier evidence with the current view. The stroke baseline measures sideways movement during inspection, separate from the 6 cm eye spacing.</figcaption></figure>
+<figure><a href="memory.html#stroke"><img loading="lazy" src="map.png" width="1200" height="696" alt="Left-eye sample points beside top and side views of remembered obstacles, free rays and the estimated swim path."></a>
+<figcaption>Reef 941950484 · <a href="memory.html#stroke">Enlarge the maps with labeled axes</a> · <a href="map.png">Original PNG</a>
+<p><strong>One grid square is 1 m.</strong> Both maps use the fish’s starting pose. Forward (+X) runs to the right. In the top view, rightward motion (+Y) runs down the screen. In the side view, height (+Z) increases upward.</p>
+<p>Most dots represent 3D cells that accumulate evidence of surfaces or open water. Several can overlap when projected onto a flat map. They do not show individual neurons firing. The pink ring marks a patch selected for inspection.</p></figcaption></figure>
 <p class="note">The reef classifier examines a supported patch from the left eye and can recognize branching coral, plate coral, sea fan, boulder or rock arch. It can also return “unknown.” Geometry determines whether a passage looks clear. The simulator’s depth buffer and object coordinates stay outside the visual observations.</p></section>
 <footer><a href="../index.html">← Unreal Reef Lab</a><a href="brain.html">Explore the fish brain →</a></footer>
 </main></body></html>
