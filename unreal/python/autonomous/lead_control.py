@@ -67,6 +67,10 @@ class LeadMotion(hold_control.HoldMotion):
                 if getattr(pace,'arc_cube',False):
                     distance = .26
                 shift = distance*min(1.,(1.6-eta)/.5)*c.memory.axis[::-1].copy()
+                if getattr(pace,'late_turn',False):
+                    # Build sideways velocity closer to impact so the hull
+                    # follows the patch through the last fraction of a turn.
+                    shift = .36*np.clip((1.15-eta)/.55,0.,1.)*c.memory.axis[::-1].copy()
                 offsets = offsets+offsets.new_tensor(shift)[:,None]
             if (getattr(pace,'tangent',False) and pace.faceted and pace.initial_shape==4
                     and (c.memory.rate or 0.)>4. and eta<1.6):

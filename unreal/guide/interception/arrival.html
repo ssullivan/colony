@@ -350,6 +350,14 @@
 <table><caption>First contact in matched Unreal swims</caption><thead><tr><th>Time per turn</th><th>Arc</th><th>Arc with refined outlines</th></tr></thead>
 <tbody><tr><th>1.1 s</th><td>3 / 4</td><td>3 / 4</td></tr><tr><th>1.0 s · fresh starts</th><td>0 / 4</td><td>0 / 4</td></tr></tbody></table>
 <p>Single-frame refinement left all eight outcomes unchanged. At one turn per second every contact was behind the paint. A separate four-swim refinement run failed the cube surface check and remains unscored. <a href="data/cube-outline.csv">Compare the contact angles and times</a>.</p></section>
+<section id="paint-detail"><small>Stereo vision · rotating paint</small><h2>What if we follow the paint itself?</h2>
+<p>Both eyes sample the dark patch directly. The fish uses its estimate of rotation to line up recent views, then checks whether the refined reading agrees better with the path it saw on the previous turn. It keeps the original reading when the evidence is weak.</p>
+<table><caption>Median angle error before and after selective refinement</caption>
+<thead><tr><th>Recorded swims</th><th>Visible paint</th><th>Forecast 3 s ahead</th></tr></thead>
+<tbody><tr><th>Eight cubes</th><td>4.53° → 4.37°</td><td>4.75° → 4.47°</td></tr>
+<tr><th>Four cubes and four cylinders</th><td>4.13° → 3.79°</td><td>2.70° → 2.52°</td></tr></tbody></table>
+<p>Forecasts use only images available at the prediction time. The three-second test measures where the paint will be, without steering the fish through a blackout. On the first group the 95th percentile error rose from 9.16° to 9.32°.</p>
+<p>In live swims the fish hit the same two of eight cubes and two of four cylinders. Watch <a href="#full" data-detail="cylinder-1124999467">a cylinder miss narrow from 28.97° to 26.08° ↑</a> or <a href="#full" data-detail="cube-958602842">a cube hit move closer to center ↑</a>. The paint limit is 25.71°.</p></section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

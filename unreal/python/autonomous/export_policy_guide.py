@@ -40,7 +40,7 @@ def export(out, reference, student, *, period=None):
             f'pairs-{period}.json' if period else 'pairs.json')
 
 
-def comparisons(out, panels, *, speed=False):
+def comparisons(out, panels, *, speed=False, detail=False):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -48,6 +48,8 @@ def comparisons(out, panels, *, speed=False):
             rows = {int(r['seed']):r for r in csv.DictReader(f)}
         arm, = {e['arm'] for e in recordings(panel)}
         allowed = ('glimpse','rapid','entry','aligned') if speed else ('horizon','glimpse','tangent')
+        if detail:
+            allowed = ('arc_cube','glimpse','paint_detail')
         if arm not in allowed:
             raise ValueError('Unexpected comparison arm')
         arms.append((arm,panel))
@@ -55,6 +57,16 @@ def comparisons(out, panels, *, speed=False):
             if (arm,seed) in scores:
                 raise ValueError('Duplicate swim')
             scores[arm,seed] = dict(r,shape=r['shape']+'-'+str(seed))
+    if detail:
+        seeds = {seed for arm,seed in scores if arm=='paint_detail'}
+        for seed in seeds:
+            shape = scores['paint_detail',seed]['shape'].split('-')[0]
+            baseline = {'cube':'arc_cube','cylinder':'glimpse'}[shape]
+            if (baseline,seed) not in scores:
+                raise ValueError('Missing steering reference')
+        if not seeds or len(scores)!=2*len(seeds):
+            raise ValueError('Detail models require identical starts')
+        return publish(out,arms,scores,len(seeds),'pairs-detail.json',comparison=True)
     baseline = 'glimpse' if speed else 'horizon'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
@@ -119,8 +131,11 @@ if __name__=='__main__':
     mode.add_argument('--compare',type=Path,nargs='*')
     mode.add_argument('--speed',action='store_true')
     mode.add_argument('--speed-panels',type=Path,nargs='+')
+    mode.add_argument('--detail-panels',type=Path,nargs='*')
     args = parser.parse_args()
-    if args.speed_panels:
+    if args.detail_panels is not None:
+        comparisons(args.out,[args.reference,args.student,*args.detail_panels],detail=True)
+    elif args.speed_panels:
         comparisons(args.out,[args.reference,args.student,*args.speed_panels],speed=True)
     elif args.speed:
         comparisons(args.out,[args.reference,args.student],speed=True)

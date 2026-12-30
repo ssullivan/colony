@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -121,7 +121,9 @@ function select(){
   el('period').textContent='Unreal · '+period+' s per turn'
   const names={glimpse:'Glimpse',rapid:'Rapid',entry:'Entry',aligned:'Aligned',follow:'Follow',horizon:'Horizon',
     tangent:'Tangent',guided:'Guided teacher',stereo_extended:'Stereo network · 60 epochs'}
-  const first=['guided','follow','horizon','glimpse'].find(arm=>streams[arm])
+  names.arc_cube='Arc'
+  names.paint_detail='Refined paint'
+  const first=['guided','follow','horizon','glimpse','arc_cube'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -164,7 +166,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -207,6 +209,19 @@ async function load(){
         speed.append(option)
       }
       shape.append(speed)
+    }
+    const detail=document.createElement('optgroup')
+    detail.label='Stereo paint refinement'
+    for(const [key,s] of Object.entries(files[7])){
+      const run=s.paint_detail
+      pairs['detail-'+key]=s
+      const option=new Option(labels[key.split('-')[0]]+' · '+run.period+' s '+run.axis+' '+run.tilt+'°','detail-'+key)
+      option.dataset.period=run.period
+      detail.append(option)
+    }
+    shape.append(detail)
+    for(const link of document.querySelectorAll('[data-detail]')){
+      link.onclick=()=>{shape.value='detail-'+link.dataset.detail;select()}
     }
     document.getElementById('watch-entry').onclick=()=>{shape.value='entry-cube-613294379';select()}
     for(const link of document.querySelectorAll('[data-cube]')){

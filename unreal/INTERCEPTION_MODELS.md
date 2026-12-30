@@ -835,6 +835,51 @@ up to one physics tick (16.7 ms) with `--variant arc_early`. At one turn
 per second it moved from 0/4 to 1/4 on 362913 and from 2/4 to 1/4 on
 708533. The requested advance does not guarantee an earlier impact.
 
+### Rotation-aligned paint readings
+
+The `paint_detail` controller samples the native stereo pair on a 65×65
+grid centered on the estimated front plane. It measures the dark patch
+centroid when contrast, size and position are plausible. The temporal
+version translates up to three recent probability maps by apparent cap
+motion, using the previous rotation estimate and the camera poses.
+The approximation ignores changes of slant and drops samples more than
+0.62 radians away. The gate requires a track spanning at least 5 radians,
+an original discrepancy over 0.14 in unit-vector distance and an improvement
+over 0.045. The original neural reading determines visibility throughout.
+
+In each replay, four independent trackers consume identical accepted frames.
+The following are median errors in degrees on matched observations. Forecasts
+begin after two seconds. Each forecast propagates the current estimate with
+no later images, scored against a future logged orientation. Samples overlap.
+This tests prediction during missing observations, without simulating
+closed-loop steering in a blackout.
+
+| Recordings | Measure | Samples | Original | Native | Aligned | Gated |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Cube 708533 and 291735 | Reading | 238 | 4.53 | 4.95 | 4.95 | 4.37 |
+| Same | 1 s | 710 | 3.45 | 3.95 | 3.94 | 3.28 |
+| Same | 3 s | 390 | 4.75 | 5.58 | 5.64 | 4.47 |
+| Cube 362913 and cylinder 415683 | Reading | 251 | 4.13 | 4.66 | 4.20 | 3.79 |
+| Same | 1 s | 735 | 2.12 | 2.45 | 2.45 | 2.21 |
+| Same | 3 s | 415 | 2.70 | 2.77 | 2.77 | 2.52 |
+
+In live trials, gated refinement preserved all 12 hit or miss outcomes.
+Cube starts 708533 and 362913 at 1.0 s scored 2/4 and 0/4 with both Arc
+and refinement. Cylinder starts 415683 at 1.1 s scored 2/4 with Glimpse
+and refinement. All 1,811 commands across the 12 refined swims replayed
+exactly. A separate steering experiment, `late_turn`, ramped the lateral
+offset to 36 cm from 1.15 to 0.60 s before planned arrival. Both cube
+groups failed the surface check (maximum deviations 1.040 and 1.814 cm
+respectively). All eight steering swims remain unscored.
+
+```sh
+python -m autonomous.detail_audit ../Local/blind-gate.csv ../Local/arc-708533 ../Local/arc-291735
+python -m autonomous.detail_audit ../Local/blind-validation.csv ../Local/sr-362913-arc_cube ../Local/glimpse-independent-cylinder
+python -m autonomous.solid_trial ../Local/detail-live-362913 --seed 362913 --balanced --periods 1.0 --shapes cube --variant paint_detail
+python -m autonomous.interception ../Local/detail-live-362913 --arm paint_detail
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/arc-708533 ../Local/detail-live-708533 --detail-panels ../Local/sr-362913-arc_cube ../Local/detail-live-362913 ../Local/glimpse-independent-cylinder ../Local/detail-live-415683
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

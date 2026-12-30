@@ -17,7 +17,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch')
+ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn')
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid',*ENTRY_ARMS)
@@ -505,9 +505,10 @@ class FacetPace(ShapePace):
         self.vector = None
 
     outline = None
+    detail = None
 
     def observe(self,eyes,*args,**kwargs):
-        if self.outline is not None:
+        if self.outline is not None or self.detail is not None:
             self.raw_pair = np.asarray(eyes)
         return super().observe(eyes,*args,**kwargs)
 
@@ -579,7 +580,15 @@ class FacetPace(ShapePace):
     def cap_direction(self,image,rotation):
         if self.faceted or (self.faceted is None and self.vector is not None):
             if self.vector is not None:
-                return basis(self.center,self.focal,rotation) @ self.vector
+                frame = basis(self.center,self.focal,rotation)
+                if (self.detail is not None and self.faceted and self.initial_shape in (2,4)
+                        and isinstance(self.correction.memory,FaceTrack)):
+                    from .paint_detail import choose_reading
+                    memory = self.correction.memory
+                    refined = self.detail.read(self.raw_pair,self.optics,self.center,rotation,
+                                               self.vector,memory)
+                    return frame@choose_reading(self.vector,refined,frame,memory)
+                return frame @ self.vector
             return None
         return super().cap_direction(image,rotation)
 
@@ -678,10 +687,14 @@ def experiment(visual,clock,lead,path,arm):
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
         timing.arc_early = slow_arm=='arc_early'
+        if slow_arm=='paint_detail':
+            from .paint_detail import PaintDetail
+            timing.detail = PaintDetail(temporal=True)
         if slow_arm=='arc_sr':
             from object_sr import ObjectSR
             timing.outline = ObjectSR(visual.sight.calibration,history=1)
         timing.arc_cube = slow_arm in ARC_ARMS
+        timing.late_turn = slow_arm=='late_turn'
         timing.sweep = slow_arm in ('sweep','edge',*ARC_ARMS)
         timing.aligned = slow_arm=='aligned'
         timing.glimpse = slow_arm in ('glimpse','rapid',*ENTRY_ARMS)
