@@ -22,6 +22,11 @@ public:
     // Normalized thrust, roll, pitch and yaw in Unreal rotator convention.
     float Motors[4]{};
     float Commands[4]{};
+    // Experimental effective translational resistance. The controller only
+    // observes the resulting motion through its ordinary sensors.
+    double DragScale = 1.;
+    double DriveScale = 1.;
+    FVector FlowBias = FVector::ZeroVector;
     float PectoralDemand = 0.f;
     float Pectoral = 0.f;
     uint32 Collisions = 0;

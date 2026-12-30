@@ -1,6 +1,40 @@
 # Multi-view reef object recognition
 
-**Status** — Proposed recognition-only experiment. Start after the descriptor navigation comparison. No dataset generation or training is part of this plan.
+**Status** — Pilot and expanded recognition comparison complete. The larger collection and full-frame experiments remain planned.
+
+## Expanded recognition comparison
+
+Use the original pilot samples and recognition-model-v1/best.pt unchanged. From the project root run the following in the same environment as the pilot.
+
+```powershell
+.\build-school.ps1
+.venv\Scripts\python python/capture_recognition.py python/runs/recognition-expanded --expanded
+.venv\Scripts\python python/expand_recognition.py
+.venv\Scripts\python python/recognition_diagnostics.py python/runs/recognition-expanded Local/recognition-expanded.png --contrast
+```
+
+This second round adds 116 synthetic specimens with 32 views each. Known families gain ten training, two validation and four test geometries each. Chimney and kelp examples teach the head to assign diffuse probabilities to auxiliary negatives. Tube clusters, tires and broken trunks are entirely excluded from optimization and model selection. They each contribute four unfamiliar test geometries. These are shape approximations with shared neutral material. See [surface appearance research](REEF_APPEARANCE.md).
+
+The new camera distances are 165 and 265 cm along the optical bench's forward axis. Half the poses use 50–65° positive or negative elevation. Validation and test use different azimuth offsets except for the common frontal reference. Each geometry index and distance uses a shared background across families. Random displacement reaches 36 cm per axis and gain ranges from 0.72 to 1.29. There is no color input or mask channel. Both runs use the same pilot visibility filter, normalization and left-eye crop.
+
+The new model starts from the pilot weights with a fresh AdamW optimizer and replays old training crops alongside the new ones. Each update draws three identities per known type and two per auxiliary family, with four views per identity. The loss combines classification, supervised contrastive learning and a uniform target on auxiliary negatives. Validation selects the epoch with 60% weight on classification accuracy, 25% on identity top-1 and 15% on auxiliary rejection. The maximum probability threshold targets at least 90% known validation acceptance.
+
+The comparison reloads both checkpoints after selection. The original evaluation retains the ten-reference gallery. If a frontal exposure is clipped, the closest valid near angle is chosen by pose alone. This affected one validation and one test structure. The expanded evaluation compares far queries with 20 near references, four individuals per known type. Accuracy is measured before rejection. Report both saved thresholds and thresholds calibrated individually on the same expanded validation set. The paired interval resamples four whole test geometries per known type with replacement. Four geometries per type still give a limited estimate. This experiment changes training data and objective together. It does not isolate their individual effects.
+
+## Reproduce the pilot
+
+Run in PowerShell from the project root with slot 9 free and a fresh model output directory.
+
+```powershell
+.\build-school.ps1
+.venv\Scripts\python python/capture_recognition.py python/runs/recognition-pilot
+.venv\Scripts\python python/train_recognition.py python/runs/recognition-pilot python/runs/recognition-model-v1
+.venv\Scripts\python python/recognition_sheet.py python/runs/recognition-pilot Local/recognition-pilot.png 4
+```
+
+The pilot rotates each mesh through 12 azimuths and three elevations at 155 and 240 cm with random offsets and gain. The reef seed is shared across classes for each geometry index and distance. Indices 0–2 train the encoder. Index 3 selects the epoch on known-class accuracy and calibrates a maximum softmax threshold for at least 90% known acceptance. Index 4 tests the selected model. Tube clusters appear only in validation and test. The independent optimizer sees a standardized 64 × 64 grayscale crop of the left eye, with jitter and retained background. The right eye is archived. The offline mask only locates the crop and filters tiny or clipped views.
+
+The retrieval gallery has one frontal near view from each validation and test structure of known type. Each far test query competes against ten references, including one other structure of the same class. Angle bins describe nominal rotation without translation offsets. The thumbnail comparison uses normalized 16 × 16 pooled crops and cosine similarity. Reported classification scores precede confidence rejection. This pilot has one test geometry per type and simplified synthetic surfaces. Test frames from the same object are correlated. Empty scenes, sphere distractors, occlusion sequences, full-frame detection and closed-loop navigation remain untested here.
 
 ## What the fish should learn
 

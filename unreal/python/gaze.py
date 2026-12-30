@@ -57,9 +57,10 @@ class Gaze(nn.Module):
         return self.readout(self.features(x,detail))
 
     @torch.no_grad()
-    def aim(self,image,pose,tick,history=None,detail=None):
+    def aim(self,image,pose,tick,history=None,detail=None,logits=None):
         # Each cell can attract fixation. Weak evidence lets the eyes recenter.
-        logits = self(image[None]) if detail is None else self(image[None],detail[None])
+        if logits is None:
+            logits = self(image[None]) if detail is None else self(image[None],detail[None])
         priority = (logits[0].sigmoid()-.77).relu()
         if history is not None:
             # Start a fixation on a newly salient patch. Reject scene-wide

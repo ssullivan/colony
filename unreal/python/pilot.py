@@ -5,8 +5,9 @@ from body import Body, DT
 
 class Pilot:
     def __init__(self,path):
-        self.net = Body()
-        self.net.load_state_dict(torch.load(path,map_location="cpu",weights_only=True)["model"])
+        state = torch.load(path,map_location="cpu",weights_only=True)
+        self.net = Body(state.get("width",1))
+        self.net.load_state_dict(state["model"])
         self.net.eval()
         self.reset()
 
@@ -19,9 +20,11 @@ class Pilot:
         self.gravity = torch.tensor([0.,0.,9.81])
         self.velocity = torch.zeros(3)
         self.previous = None
+        self.speed_estimate = None
+        self.envelope = None
 
     @torch.no_grad()
-    def command(self,sensors,request,route=None):
+    def command(self,sensors,request,route=None,*,glide=False,objective=None,fraction=None):
         """Request forward m/s and local roll, pitch, yaw rates in radians/s."""
         s = torch.tensor(sensors,dtype=torch.float32)
         target = torch.tensor(request,dtype=torch.float32).reshape(1,4)
@@ -51,6 +54,12 @@ class Pilot:
         result = action[0].numpy()
         # Inertial speed estimates drift in compound turns. Preserve reverse
         # authority even if the speed loop estimates excessive backward motion.
-        if request[0]<0:
+        if glide:
+            result[0] = 0.
+            if self.envelope is not None:
+                self.envelope.mode = 'glide'
+        elif self.envelope is not None and self.envelope.policy is not None:
+            result[0] = self.envelope.command(float(request[0]),objective,fraction)
+        elif request[0]<0:
             result[0] = min(result[0],max(-1.,.6*float(request[0])))
         return self.adapter.send(result)

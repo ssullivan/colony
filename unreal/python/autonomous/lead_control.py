@@ -1,0 +1,59 @@
+"""Steer along the bearing to a predicted contact, correcting for lateral inertia."""
+import math
+import numpy as np
+from . import hold_control
+from .paint import NOSE,RADIUS
+
+EXTRA=('bearing','hybrid')
+
+
+def control(clock,name,path,mask=0):
+    if name not in EXTRA:
+        return hold_control.control(clock,name,path,mask)
+    c=hold_control.Commit(clock,'axial',path,mask)
+    c.blend=name=='hybrid'
+    return c
+
+
+def motion(name):
+    return LeadMotion if name in EXTRA else hold_control.motion(name)
+
+
+def bearing(offsets,lat,gap,eta,forward=0.,lag=.16):
+    eta=np.clip(eta,0.,3.)
+    target=np.array([np.interp(eta,np.arange(7)*.5,row) for row in offsets])
+    coast=lag*(-math.expm1(-eta/lag))
+    depth=max(NOSE,gap+NOSE-coast*max(0.,forward))
+    up,right=target-coast*lat
+    return np.array([math.atan2(up,math.hypot(right,depth)),math.atan2(right,depth)])
+
+
+class LeadMotion(hold_control.HoldMotion):
+    def step(self,sight,pace):
+        rates,pred=super().step(sight,pace)
+        c=pace.correction
+        if rates is None or pace.crossing is None or pace.gap>3.5:
+            return rates,pred
+        offsets,lat,gyro,v=pace.crossing
+        f=self.track.R[:,0]
+        angles=np.array([math.asin(np.clip(f[2],-1.,1.)),math.atan2(f[1],f[0])])
+        eta=c.arrival-c.elapsed if c.arrival is not None else None
+        if c.holding or (eta is not None and eta>3. and v<.45):
+            aim=bearing(offsets.numpy(),lat.numpy(),pace.gap+RADIUS,.28)
+            weight=1.
+        else:
+            if eta is None or eta<=0. or eta>3.:
+                return rates,pred
+            lag=getattr(c,'coast_lag',None)
+            # At intermediate rates retain the reserve model's learned turn
+            # correction. The forward drift term addresses slower crossings.
+            if lag is None or (getattr(c,'strategy',None)=='intercept'
+                               and (c.memory.rate is None or c.memory.rate>.85)):
+                aim=bearing(offsets.numpy(),lat.numpy(),pace.gap,eta)
+            else:
+                aim=bearing(offsets.numpy(),lat.numpy(),pace.gap,eta,v,lag)
+            weight=.5 if c.blend else 1.
+            # Avoid discontinuous last-frame turns as the remaining distance vanishes.
+            weight*=min(1.,eta/.35)
+        command=np.clip(4.*(aim-angles)-.38*gyro.numpy(),-1.2,1.2)
+        return rates.lerp(rates.new_tensor(command),float(weight)),pred

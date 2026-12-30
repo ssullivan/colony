@@ -1,5 +1,63 @@
 # Colony Desktop
 
+[Slow rotation experiments](SLOW_ROTATION_RESULTS.md) compares contact-window selection, counter-rotation approaches, recovery after outline loss and hidden speed changes.
+
+[Fast rotations and prolonged paint occlusion](ROTATION_EXTRAPOLATION_RESULTS.md) covers the opt-in arrival controller, controlled masks, held-out trials and replay checks.
+
+[Unseen rotation speeds](ROTATION_GENERALIZATION_RESULTS.md) compares signed rotation memory and motion-aware speed control on fixed, horizontal, vertical and diagonal targets.
+
+[Rotation adaptation](ROTATION_ADAPTATION_RESULTS.md) tests whether the independent fish can learn from an unfamiliar spin during a swim and retain that learning after restart. The experiment is opt-in.
+
+[Moving interceptions and paint detection](SURFACE_INTERCEPTION.md) revisit the two later misses and test a learned reader on rings and spiky spheres. See the [training and replay commands](python/autonomous/EXPERIMENTS.md#detect-paint-on-moving-shapes).
+
+[Predicting hidden torus paint](TORUS_ROTATION.md) follows the painted sector after the fish loses sight of it. See the [training and paired swim commands](python/autonomous/EXPERIMENTS.md#predict-hidden-torus-paint).
+
+[Rotation timing and shape tests](SWEEP_RESULTS.md) follow the three missed interceptions and compare the same fish on a torus and a spiky sphere. See the [training and replay commands](python/autonomous/EXPERIMENTS.md#learn-when-the-paint-will-return).
+
+[Learned interception](PURSUIT_RESULTS.md) extends the experimental fish to moving painted spheres. See the [training, live comparison and replay commands](python/autonomous/EXPERIMENTS.md#learn-to-intercept-a-moving-sphere).
+
+The [next interception experiments](PAINT_INTERCEPTION_PLAN.md) cover first-contact prediction, steering toward the paint, terminal strikes and ambushes.
+
+[Learned arrival timing](PAINT_TIMING_RESULTS.md) let the independent fish hit the rotating mark on 14 of 16 fresh fixed-sphere swims. The faster version ran at 26.9 ticks/s. The experiment is opt-in.
+
+[Visual steering results](VISUAL_STEERING_RESULTS.md) cover the independent student's first painted hit and the remaining gap in contact timing.
+
+[Independent control experiments](python/autonomous/EXPERIMENTS.md) walk through staged transfer, learning from live swims, World forecasts and gaze. See the [live comparison](AUTONOMOUS_RESULTS.md) for the release decision.
+
+[Phase 1 training](python/autonomous/TRAINING.md) uses the existing world model to train a recurrent movement policy and success predictor. See the [first student results](PHASE1_RESULTS.md).
+
+[Phase 0 controller audit and replay](python/autonomous/README.md) documents how to trace a decision, check a shadow controller against the same camera frames and measure control latency. The usual launch commands retain the existing fish.
+
+For Python fish control, run `.\build-control.cmd` once to enable the optimized default on the next launch. Set `$env:COLONY_FAST='reference'` in PowerShell for the original synchronous path. See [controller settings and training results](STABLE_TRAINING.md).
+
+For rotating painted spheres, `rotate.cmd` now runs Intercept. It estimates rotation from sightings, reserves room for a final approach and steers toward the crossing. The [paired Unreal comparison](INTERCEPTION_MODELS.md) scored 45/48 against 25/48 for Adaptive. [Watch the recorded swims](https://ssullivan.github.io/colony/unreal/guide/interception/arrival.html) or [test other shapes](python/autonomous/EXPERIMENTS.md#test-the-same-policy-on-other-painted-meshes). The old hybrid planner remains available with `--previous-rotation`. Explicit research panels and ring studies retain their own controllers. With the [independent fish weights](python/autonomous/EXPERIMENTS.md#intercept-a-rotating-painted-sphere) installed, use a new output folder for each run.
+
+~~~powershell
+.\rotate.cmd Local\spin-example --first 10734203 --repeats 1
+.\watch-propulsion.cmd Local\spin-example --replay
+.\rotate.cmd Local\slow-diagonal --first 10734203 --repeats 1 --rotation-period 25.5 --rotation-path diagonal
+~~~
+
+Each standard repeat covers both axes and both directions. A custom period in tenths of a second selects tilted spheres on a fixed, horizontal, vertical or diagonal path. The default 67.75 s deadline allows two turns at 25.5 s plus the approach. Add `--rotation-study` for the historical four-controller study or `--legacy-rotation` for the earlier paired surface trackers.
+
+[Watch recorded interceptions](https://ssullivan.github.io/colony/unreal/guide/interception/index.html) or [reproduce the tilted-axis training and moving sphere and torus tests](ANGLED_INTERCEPTION.md). In these tests only the first physical touch counts, and it must land on the rotating paint.
+
+[Compare first-touch accuracy and control p95](MOVING_MARK_RESULTS.md) for the moving baseline, swept hull, surface steering and both together. The [local dashboard](Local/rotation-contact-1/replay/comparison.html) links to all 32 swims.
+
+[See what the fish predicts about its own steering](STEERING_FEEDBACK_RESULTS.md) or [compare 48 recorded swims](Local/steer-held-1/replay/comparison.html). In the learned steering replay, choose Launch to compare the predicted turn with the measured heading change and see how the fish adjusts its aim.
+
+[First-touch accuracy and the 85 ms budget](FAST_LAUNCH_RESULTS.md) · [Compare 56 swims and initial decision times](Local/fast-launch-test-3/replay/comparison.html)
+
+[Recomputing first contact](RESWEEP_RESULTS.md) · [Compare 84 swims](Local/resweep-test-1/replay/comparison.html) · [Python 3.13 and 3.15 control timings](RESWEEP_RESULTS.md#python-version-and-control-speed)
+
+[Motor forecasts during waits and glides](DELAY_MOTION_RESULTS.md) · [Compare 84 live swims](Local/delay-test-1/replay/comparison.html). Select Motor forecast and then Forecast for predicted and recorded speed curves.
+
+[Relative launch advantage and vertical toruses](ADVANTAGE_RESULTS.md) · [Compare 56 live swims](Local/advantage-test-1/replay/comparison.html). Choose Relative advantage and Forecast for the predicted gains from waiting or gliding.
+
+[Compare launch, wait and glide](PRECOMMIT_CONTACT_RESULTS.md) or [watch the 80 recorded swims](Local/window-test-1/replay/comparison.html). Choose Contact choice and then Forecast to see the alternatives before thrust.
+
+[Compare launch decisions and torus tracking](STEERING_DECISION_RESULTS.md) or [watch all six controllers](Local/decision-compare-1/replay/comparison.html). In each recorded swim, choose Launch or a time before touch for the measured and predicted paint, heading and hull position.
+
 Windows x64 native Unreal 5.8 C++ simulation. Open PowerShell in D:\Colony. Run one instance at a time. The desktop currently uses the development editor executable in standalone game mode. The map is assembled at runtime.
 
 ~~~powershell

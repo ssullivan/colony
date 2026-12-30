@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony · Moving marks</title>
+<style>
+:root{color-scheme:dark;--ink:#0b202b;--line:#294755;--sea:#6aefd4;--sand:#ffca83;--sub:#aac1cc}
+*{box-sizing:border-box}body{max-width:1170px;margin:auto;background:#06141e;color:#ecf6fd;padding:32px 22px;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}header,.bar,.key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,.key,footer{color:var(--sub);font-size:13px}
+.tag{color:var(--sea);font-weight:650;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,43px);letter-spacing:-.04em;font-weight:620}
+h2{font-size:20px;font-weight:550}p{color:var(--sub);margin-top:5px}
+section{display:grid;grid-template-columns:repeat(var(--arms,4),1fr);gap:12px;margin:23px 0 25px}
+article{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px}
+strong{font-size:28px;font-weight:580}article b{font-weight:580}
+.meter{height:7px;background:#224351;margin:8px 0 15px;border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--sea)}
+button{font:inherit;background:var(--ink);color:inherit;border:1px solid var(--line);padding:8px 12px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sea);color:#06202a;border-color:var(--sea)}
+.table{overflow:auto;margin:10px 0}table{table-layout:fixed;min-width:760px;width:100%;border-spacing:5px}
+th,td{text-align:left}th{font-weight:550;font-size:14px}td a{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:6px;text-decoration:none}
+td a:hover,td a:focus{border-color:white}td a.hit{background:#103d3a;color:var(--sea)}
+td a.miss{background:#2e2724;color:var(--sand)}td a.out{background:#1c3040;color:#c6d8e0}
+.good{color:var(--sea)}.late{color:var(--sand)}
+.key{justify-content:flex-start;margin:10px 0 16px}footer{border-top:1px solid var(--line);padding-top:13px}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr}article{padding:12px}body{padding:18px 12px}strong{font-size:22px}}
+.steering table{min-width:0}
+@media(max-width:850px){
+ .steering section>article:last-child{grid-column:1/-1}
+ .steering .bar{gap:5px}
+ .steering td a{padding:7px 4px;text-align:center}
+}
+@media(max-width:650px){
+ .steering table,.steering tbody,.steering thead{display:block}
+ .steering tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .steering thead{position:sticky;top:0;background:#06141e;padding:8px 0;z-index:1}
+ .steering .table{overflow:visible}
+ .steering thead th:first-child{display:none}
+ .steering thead th{text-align:center;align-self:end}
+ .steering tbody th{grid-column:1/-1;margin-top:8px}
+ .steering td a{padding:10px 1px;font-size:clamp(11px,3.3vw,14px)}
+ .steering td,.steering th{padding:0}
+}
+.decision td a{padding:8px 5px;text-align:center}
+.decision table{min-width:0}
+@media(max-width:930px){
+ .decision table,.decision tbody{display:block}
+ .decision thead{display:none}
+ .decision tr{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px;margin-bottom:12px}
+ .decision.six tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .decision tbody th{grid-column:1/-1}
+ .decision td:before{content:attr(data-name);display:block;font-size:12px;color:var(--sub);text-align:center}
+ .decision td a{font-size:clamp(11px,3.2vw,14px);padding:9px 1px}
+ .decision .bar{gap:4px}
+}
+</style>
+<header><div><div class="tag">Colony / Unreal trials</div><h1>Moving marks</h1></div><a href="index.html">Open stereo replay →</a></header>
+<p id="intro"></p>
+<section id="cards"></section>
+<div id="shadow" hidden><h2>How well did it predict the approach?</h2>
+<p id="shadowNote"></p>
+<section id="forecasts"></section></div>
+<div class="bar"><h2>First contact by swim</h2><div><button id="angle" aria-pressed="true">Paint error</button> <button id="timing" aria-pressed="false">Control p95</button> <button id="proposal" aria-pressed="false" hidden>Initial decision</button></div></div>
+<div class="table"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="key" id="key"></div>
+<footer>Open any cell to compare controllers on that case. Each block pairs the same starting motion phases across both shapes and directions. Timing includes perception, planning and motor commands up to first contact or timeout. The cards pool decisions, so longer swims have more weight.</footer>
+<script>
+const data=/*SUMMARY*/;
+const by=id=>document.getElementById(id);
+const feedback=!!data.summary.N||!!data.study;
+const windows=data.study?.startsWith('window-');
+const ref=windows?(data.summary.K?'K':data.summary.A?'A':'L'):data.study==='validate'?'L':data.study==='compare'?'N':feedback?'C':'L';
+const options={L:'Timing only',C:'Combined',N:'Learned steering',G:'Decision only',K:'Tracking only',J:'Both changes'};
+const advantage=!!(data.summary.Q||data.summary.Y);
+if(windows)Object.assign(options,{Q:'Relative advantage',Z:'Motor forecast',Y:'Recomputed contact',K:'Current fish',E:'Earlier tracking',U:'Contact choice',X:'Tracking + choice',A:'Scheduled launch',W:'Assigned wait',F:'Assigned glide'});
+const fast=data.study==='window-adv-fast';
+if(fast){options.Y='Optimized contact';by('proposal').hidden=false}
+const labels=data.study?Object.fromEntries(Object.entries(options).filter(([a])=>data.summary[a])):feedback?{L:'Timing only',C:'Combined baseline',N:'Learned steering'}:{L:'Baseline',P:'Swept hull',S:'Surface steering',C:'Hull + steering'};
+const paths={spinH:'Sphere · horizontal',spinV:'Sphere · vertical',spinRingH:'Torus · horizontal',spinRingV:'Torus · vertical'};
+const arms=Object.keys(labels),budget=data.summary[ref].budget_ms;
+if(feedback){
+ document.querySelector('h1').textContent=fast?'How fast can the fish choose when to launch?':data.summary.Y?'Can a better arrival estimate improve first touch?':data.summary.Z?'Can the fish predict its own momentum?':advantage?'When does delaying a launch help?':windows?'First touch on moving targets':data.study==='compare'?'When should the fish correct its aim?':data.study==='validate'?'Validating first contact':'Predicting steering corrections';
+ document.body.style.setProperty('--arms',Math.min(3,arms.length));
+ document.body.classList.add(data.study?'decision':'steering');
+ if(data.study)document.body.style.setProperty('--columns',arms.length);
+ if(arms.length===6)document.body.classList.add('six');
+}
+by('intro').textContent=data.cases.length*arms.length+' recorded swims on '+data.cases.length+' matched cases. Only the first physical touch counts. The limit is 25.71° from the paint center.';
+if(advantage){
+ document.querySelector('footer').textContent='The first 16 cases balance both shapes and directions. The last 12 focus on vertical toruses. Open a Relative advantage result and select Forecast to compare actions at the decision. Timing covers perception through motor commands.';
+ if(data.summary.Y)document.querySelector('footer').textContent='The last 12 cases focus on vertical toruses. Open a Recomputed contact result to compare the original and updated contact forecasts. Each controller sees the same observations until the first changed action.';
+ by('intro').textContent+=' Decisions compare an extra wait or glide with the existing launch schedule.';
+}
+if(fast)document.querySelector('footer').textContent='Initial decision times cover the full control tick on the same camera exposure. The current fish runs its usual planner. The optimized fish also compares launch, wait and glide. The last 12 cases focus on vertical toruses.';
+for(const a of arms){
+ const s=data.summary[a];
+ const metric=(name,ms)=>ms==null?'':'<div class="bar"><small>'+name+'</small><b class="'+(ms<=budget?'good':'late')+'">'+ms.toFixed(2)+' ms</b></div>';
+ const startup=fast&&s.proposal_p95!=null?metric((a==='K'?'Matched tick':'Initial decision')+' p95',s.proposal_p95)
+  +metric('Vertical torus p95',s.vertical_p95)+'<div class="bar"><small>Initial ticks over '+budget+' ms</small><b>'+s.proposal_late+'</b></div>':'';
+ const rings=data.cases.filter(c=>c.path.includes('Ring'));
+ const byShape=windows&&rings.length?'<div class="bar"><small>Torus hits</small><b>'+rings.filter(c=>c.arms[a].marked).length+' / '+rings.length+'</b></div>':'';
+ const vertical=rings.filter(c=>c.path==='spinRingV');
+ const focus=advantage?'<div class="bar"><small>Vertical torus hits</small><b>'+vertical.filter(c=>c.arms[a].marked).length+' / '+vertical.length+'</b></div>':'';
+ const change=100*(s.marks/s.cases-data.summary[ref].marks/data.summary[ref].cases);
+ by('cards').insertAdjacentHTML('beforeend','<article><b>'+labels[a]+'</b><div class="bar"><strong>'+s.marks+' / '+s.cases+'</strong><small>'+(a===ref?'First-touch hits':(change>0?'+':'')+change.toFixed(1)+' pp')+'</small></div><div class="meter"><i style="width:'+100*s.marks/s.cases+'%"></i></div>'+focus+byShape+'<div class="bar"><small>Touches</small><b>'+s.contacts+' / '+s.cases+'</b></div>'+metric('Control p95',s.p95_ms)+startup+'</article>')
+}
+if(data.shadow){
+ const s=data.shadow;
+ by('shadow').hidden=false;
+ by('shadowNote').textContent='At launch on the same unmodified combined swims. The predictor had no control in this check. Heading uses '+s.swims+' approaches and position uses '+s.contacts+' physical contacts.';
+ const pairs=[
+  ['Heading after up to 0.5 s',s.fixed_heading_deg,s.learned_heading_deg,'°','Hold heading'],
+  ['First contact position',s.prior_cm,s.learned_cm,' cm','Planned entry'],
+  ['Arrival time',s.scheduled_mae_ms,s.learned_mae_ms,' ms','Launch plan']];
+ for(const [title,base,now,unit,source] of pairs){
+  const describe=v=>v==null?'—':v.toFixed(1)+unit;
+  by('forecasts').insertAdjacentHTML('beforeend','<article><b>'+title+'</b><div class="bar"><small>'+source+'</small><span>'+describe(base)+'</span></div><div class="bar"><small>Learned error</small><b class="'+(now<base?'good':'late')+'">'+describe(now)+'</b></div></article>')
+ }
+}
+by('head').innerHTML='<tr><th>Target</th>'+arms.map(a=>'<th>'+labels[a]+'</th>').join('')+'</tr>';
+function render(time){
+ by('angle').setAttribute('aria-pressed',!time);by('timing').setAttribute('aria-pressed',time===true);by('proposal').setAttribute('aria-pressed',time==='initial');
+ by('key').textContent=time?'Teal is at or below '+budget+' ms. Amber is over budget.':'Teal is a hit. Amber is an off-mark touch. Gray is a timeout. Changes are in percentage points versus '+labels[ref]+'.';
+ by('rows').innerHTML=data.cases.map((c,i)=>'<tr><th><small>'+ (advantage?i+1:Math.floor(i/4)+1)+(feedback?(c.varied?' · Varied':' · Standard'):'')+'</small> '+paths[c.path]+'</th>'+arms.map(a=>{
+   const r=c.arms[a],ms=time==='initial'?r.initial_ms:r.p95_ms;
+   const css=time?(ms==null?'out':ms<=budget?'hit':'miss'):!r.touched?'out':r.marked?'hit':'miss';
+   const label=time?(ms==null?'—':ms.toFixed(2)+' ms'):!r.touched?'Timeout':(r.marked?'Hit · ':'Miss · ')+r.error_deg.toFixed(1)+'°';
+   const d=c.decision?.[a],action=(d&&!time)?' · '+({0:'Launch',2:'Wait',4:'Glide'})[d.drive]+(d.delay?' '+(d.delay*.05).toFixed(2)+' s':''):'';
+   return '<td data-name="'+labels[a]+'"><a class="'+css+'" href="'+c.page+'#'+a+'" title="Seed '+c.seed+'">'+label+action+'</a></td>'
+ }).join('')+'</tr>').join('')
+}
+by('proposal').onclick=()=>render('initial');by('angle').onclick=()=>render(false);by('timing').onclick=()=>render(true);render(false)
+</script></html>

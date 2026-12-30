@@ -14,11 +14,15 @@ def rotation(s):
 
 
 @torch.no_grad()
-def observe_object(gaze,view,pose,detail=None):
+def observe_object(gaze,view,pose,detail=None,cached=None):
     """Return an imperfect yaw/pitch measurement, reliability and angular size."""
     current = view[None]
-    features = gaze.features(current,None if detail is None else detail[None])
-    weights = (gaze.readout(features)[0].sigmoid()-.77).relu()
+    if cached is None:
+        features = gaze.features(current,None if detail is None else detail[None])
+        logits = gaze.readout(features)
+    else:
+        features,logits = cached
+    weights = (logits[0].sigmoid()-.77).relu()
     mass = weights.sum()
     point = torch.stack([(axis*weights).sum() for axis in (X,Y)])/mass.clamp_min(.01)
     bearing = torch.atan(point*TAN)+torch.deg2rad(pose)

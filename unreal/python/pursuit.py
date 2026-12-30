@@ -7,6 +7,7 @@ class Pursuit:
     def __init__(self,extended=False,level=False):
         self.level = level
         self.extended = extended
+        self.visual_lock = 0
         self.integral = torch.zeros(2)
         self.last = None
         self.streak = 0
@@ -21,7 +22,7 @@ class Pursuit:
             self.streak = 0
             return route
         point = track[:2]
-        if track[4]<.4 or track[5]>0 or point.norm()>.68:
+        if track[4]<.4 or track[5]>0 or point.norm()>(.98 if self.visual_lock>=4 else .68):
             self.last = None
             self.streak = 0
             return route
@@ -37,6 +38,13 @@ class Pursuit:
         error = (point+.12*track[2:4]).flip(0)
         desired = 1.7*error*track[4]
         desired = desired.clamp(-.52,.52)
+        if self.visual_lock >= 4 and track[4] >= .85 and self.streak >= 3:
+            # Require a fresh close-view confirmation for every extra command.
+            # More yaw authority as the object expands. Keep vertical authority bounded.
+            error = (point+.27*track[2:4]).flip(0)
+            desired = (2.4*error).clamp(-.86,.86)
+            desired[0].clamp_(-.52,.52)
+            self.limits = torch.tensor([.38,1.12])
         if self.level:
             desired[0] = 0.  # Leave depth control to the normal route and planner.
         # Budget the change separately from the planner's drift corrections.
@@ -46,6 +54,9 @@ class Pursuit:
         limits = self.limits
         rate_limits = route.new_tensor([650/420,820/440])
         requested = (route[0]+desired).clamp(-rate_limits,rate_limits)-route[0]
+        # Never snap back to the old budget after a break in visual lock.
+        if not self.extended and self.visual_lock < 4:
+            limits = torch.maximum(torch.tensor([.22,.30]),self.integral.abs())
         new_angle = (self.integral+.05*requested).clamp(-limits,limits)
         self.rate = (new_angle-self.integral)/.05
         # Each step is replanned, so taper the imagined command to zero.

@@ -37,6 +37,7 @@ class Colony(gym.Env):
                     and (ack is None or U32.unpack_from(self.mem, 136)[0] == ack)):
                 data = self.mem[:]
                 if seq == U32.unpack_from(self.mem, 4)[0]:
+                    self.frame_ack = U32.unpack_from(data, 136)[0]
                     self.eye_pose = (struct.unpack_from("<2f",data,88)
                                      if data[84:88]==b"EYE1" else None)
                     if self.eye_pose is not None:

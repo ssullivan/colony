@@ -1,6 +1,7 @@
 """Sparse octants and motion-based reinspection, in the odometry frame."""
 from collections import deque
 import numpy as np
+import control_fast as fast
 
 CORNERS = np.array([[i,j,k] for i in (-1,1) for j in (-1,1) for k in (-1,1)])*.25
 
@@ -9,6 +10,8 @@ def subdivide(parents,sizes,history):
     """Fuse independent ray hits and traversals. Never copy a parent vote."""
     centres = (parents[:,None]+sizes[:,None,None]*CORNERS).reshape(-1,3)
     side = np.repeat(sizes*.5,8)
+    if fast.enabled('map'):
+        return fast.octants(centres,side,history)
     hits,free = [],[]
     for origin,points in history:
         rays = points-origin
@@ -84,8 +87,11 @@ class Sidestep:
                               demand=self.demand)
         f.map.sway = (self.motor,self.speed,self.demand,max(0,10-age))
 
-    def send(self,env,escape):
+    def send(self,env,escape,course=None,sensors=None,yaw=0.):
         env.sway = 0. if escape else self.demand
+        if course is not None:
+            env.sway = course.step(sensors,yaw,escape=escape,inspect=self.stats is not None,
+                                   demand=self.demand)
         if escape and self.stats:
             self.stats["demand"] = 0.
         self.motor,self.speed = fin_step(self.motor,self.speed,env.sway)

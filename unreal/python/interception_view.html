@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony • Interception lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061722;color:#ecf8fc;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1270px,96%);margin:26px auto}h1{font-size:clamp(24px,3vw,39px);margin:7px 0 18px;letter-spacing:-1px}
+small,.dim{color:#9ab8c7}small{letter-spacing:2px;font-weight:700}
+button,select{background:#123043;color:inherit;padding:10px 15px;border:1px solid #305064;border-radius:8px;font:inherit;cursor:pointer}
+button:hover,button.on{background:#164957;border-color:#54d9c6}button.on{box-shadow:inset 0 0 0 1px #54d9c6}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#arms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+#arms button{text-align:left;line-height:1.6;padding:12px}b{font-weight:650}.hit{color:#67ebbf}.miss{color:#ffb88e}
+.panel{background:#0b2231;border:1px solid #244354;border-radius:14px;padding:17px}
+.plots{display:grid;grid-template-columns:1.9fr 1fr;gap:10px}canvas{width:100%;display:block}
+.key{display:inline-block;width:26px;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:19px 0}.stats b{display:block;font-size:18px;margin-top:4px}
+input{flex:1;min-width:100px;accent-color:#52e3c3}#scrub{min-width:210px}
+#note{margin:18px 0 6px;line-height:1.55}select{max-width:100%}
+@media(max-width:850px){.plots{grid-template-columns:1fr}#arms,.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<small>COLONY &nbsp; / &nbsp; OPEN WATER &nbsp; / &nbsp; 20 HZ</small>
+<h1>Interception replay</h1>
+<div class="flex"><select id="case" aria-label="Test case"></select>
+<select id="view" aria-label="Main projection"><option>Top · forward / lateral</option><option>Side · forward / depth</option></select>
+<span class="dim" id="seed"></span></div>
+<div id="arms"></div>
+<div class="panel">
+<div class="flex"><span style="color:#59e5d4"><i class="key"></i>Fish</span><span style="color:#ffc26d"><i class="key"></i>Target</span>
+<span class="dim"><i class="key" style="border-top-style:dashed"></i>Forecast</span><span class="dim">○ Planned positions &nbsp; + Steering aim &nbsp; · &nbsp; Grid in metres</span></div>
+<div class="plots"><canvas id="wide" width="820" height="408"></canvas><canvas id="front" width="444" height="408"></canvas></div>
+<div class="flex"><button id="play">Play</button><button id="plan">Decision</button><button id="close">Encounter</button><input type="range" id="scrub" aria-label="Swim time" min="0" max="214" step="1"><b id="clock"></b></div>
+<div id="stats" class="stats"></div>
+<div id="eta" class="dim"></div><div id="note"></div>
+</div>
+<p class="dim">Bright lines show motion so far. Faint lines show the rest of the recorded swim. Dashed lines show the next 2.5 seconds predicted at the selected frame. Points mark centres. Only Unreal’s physical contact event counts as a hit. Miss labels are diagnostic clues from the decision frame. They can reflect several overlapping errors.</p>
+</main>
+<script>
+const clips=/*RECORDINGS*/;
+const $=id=>document.getElementById(id),cases=$('case'),scrub=$('scrub')
+const names=['A · Previous / Previous','B · Contact / Previous','C · Previous / Contact','D · Contact / Contact']
+const reasons={prediction:'Target prediction error',steering:'Cross-track deviation',timing:'Along-track deviation',tracking:'Limited tracking',reach:'Planned reach shortfall',horizon:'Plan extends past trial',unresolved:'Unresolved near miss',touch:'Physical touch'}
+for(const c of clips.filter(c=>c.arm==='A')) cases.add(new Option(c.case+' · '+c.path+' · '+c.shape+(c.extra?' · extra':''),c.case))
+cases.value=clips.find(c=>c.path==='loop'&&c.shape==='sphere').case
+let selected='A',clip,timer
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function load(jump=true){
+ pause()
+ const group=clips.filter(c=>c.case===Number(cases.value))
+ clip=group.find(c=>c.arm===selected)
+ $('seed').textContent='Seed '+clip.seed+'   ·   Predictor / planner'
+ $('arms').replaceChildren()
+ names.forEach((label,i)=>{
+   const c=group.find(c=>c.arm===label[0]),b=document.createElement('button')
+   b.className=c===clip?'on':''
+   b.innerHTML='<b>'+label+'</b><br><span class="'+(c.tick?'hit':'miss')+'">'+(c.tick?'Touch · '+(c.tick*.05).toFixed(2)+' s':'Miss · '+reasons[c.reason])+'</span>'
+   b.onclick=()=>{selected=c.arm;load(false)}
+   $('arms').append(b)
+ })
+ if(jump)scrub.value=clip.decision
+ const cm=x=>Math.round(x*100)+' cm'
+ $('note').textContent='Decision at '+(clip.decision*.05).toFixed(2)+' s. '+(clip.eta_tick==null?'No complete forecast for this encounter.':
+   'Predicted encounter at '+(clip.eta_tick*.05).toFixed(2)+' s. Target error '+cm(clip.target_error)+'. Fish path deviation '+cm(clip.fish_error)+'. Closest pass to the planned fish position '+(clip.arrival_offset===0?'on time.':Math.abs(clip.arrival_offset*50)+' ms '+(clip.arrival_offset>0?'later.':'earlier.')))+
+   ' '+(clip.tick?'First physical touch':'Closest surface approach')+' at '+(clip.near*.05).toFixed(2)+' s.'
+ draw()
+}
+function plot(canvas,a,b,title,i,f){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,front=a===1,d=front ? .5 : 1
+ const scale=front?92:86
+ const xy=p=>[front?w/2+p[a]*scale:42+p[a]*scale,h/2-(p[b]-(b===2?4.5:0))*scale+12]
+ ctx.clearRect(0,0,w,h)
+ ctx.font='15px system-ui';ctx.fillStyle='#c8e3eb';ctx.fillText(title,12,24)
+ function line(points,color,dash=[],width=2){
+   ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash)
+   points.forEach((p,k)=>{let [x,y]=xy(p);if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)})
+   ctx.stroke();ctx.setLineDash([])
+ }
+ for(let v=front?-2:0;v<=(front?2:8);v+=d){
+   let x=front?w/2+scale*v:42+v*scale
+   ctx.fillStyle='#7c9cad';ctx.fillText(v,x-4,h-5)
+   ctx.fillStyle='#203e50';ctx.fillRect(x,41,1,h-72)
+ }
+ for(let v=-1.5;v<=1.5;v+=.5){
+   let y=h/2+12-v*scale;ctx.fillStyle='#7c9cad';ctx.fillText(v,2,y+4)
+   ctx.fillStyle=v===0?'#436678':'#203e50';ctx.fillRect(40,y,w-64,1)
+ }
+ function dot(p,color,r,fill){
+   ctx.beginPath();ctx.arc(...xy(p),r,0,Math.PI*2);ctx.lineWidth=2
+   ctx.strokeStyle=ctx.fillStyle=color;fill?ctx.fill():ctx.stroke()
+ }
+ ;['#59e5d4','#ffc26d'].forEach((color,k)=>{
+   const points=clip.actual.map(q=>q[k])
+   line(points,color+'55');line(points.slice(0,i+1),color,[],3);dot(points[i],color,5,true)
+   if(f.h){
+     line([k?f.track_point:points[i],...(k?f.t:f.f)],color,[6,5]);dot(k?f.target:f.fish,color,8,false)
+   }
+ })
+ if(f.h){const [x,y]=xy(f.aim);ctx.fillStyle='white';ctx.fillRect(x-6,y-1,12,2);ctx.fillRect(x-1,y-6,2,12)}
+}
+function draw(){
+ const i=+scrub.value,f=clip.frames[i],side=$('view').selectedIndex
+ plot($('wide'),0,side?2:1,side?'Side · height above start':'Top · lateral position',i,f)
+ plot($('front'),1,2,'Front · lateral / vertical',i,f)
+ $('clock').textContent=(i*.05).toFixed(2)+' / 10.75 s'
+ const [v,p,y,m]=f.u,drive=f.glide?'Glide':v<0?'Reverse':v===0?'Brake':v<1.5?'Slow':'Cruise'
+ const step=j=>Math.hypot(...clip.actual[j+1][0].map((v,k)=>v-clip.actual[j][0][k]))/.05
+ const j=Math.max(i-4,0),accel=(step(i)-step(j))/(.05*Math.max(1,i-j))
+ const info=[['Drive',drive],['Thrust · normalized',m.toFixed(2)],['Accel · m/s²',accel.toFixed(2)],['Pitch / yaw · rad/s',p.toFixed(2)+' / '+y.toFixed(2)],['Track confidence',f.track?f.confidence.toFixed(2):'No track'],['Planned encounter',f.h?((i+f.h)*.05).toFixed(2)+' s':'No plan']]
+ $('eta').textContent=f.h?'Predicted closest pass to the steering aim · Fish in '+f.fish_eta.toFixed(2)+' s · Target in '+f.target_eta.toFixed(2)+' s':'Waiting for a usable track'
+ $('stats').innerHTML=info.map(([k,v])=>'<div><span class="dim">'+k+'</span><b>'+v+'</b></div>').join('')
+}
+$('play').onclick=()=>{if(timer)return pause();if(+scrub.value>=214)scrub.value=0;$('play').textContent='Pause';timer=setInterval(()=>{scrub.value=+scrub.value+1;draw();if(+scrub.value>=214)pause()},50)}
+$('plan').onclick=()=>{pause();scrub.value=clip.decision;draw()}
+$('close').onclick=()=>{pause();scrub.value=Math.min(214,clip.near);draw()}
+cases.onchange=()=>load();$('view').onchange=draw;scrub.oninput=()=>{pause();draw()};load()
+</script>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colony · Interception replay</title>
+<style>
+:root{color-scheme:dark;--sea:#6aefd4;--chalk:#eaf6ff;--gold:#ffce86;--sub:#a8bdc9;--edge:#274453;--ink:#0b1e29}
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;background:#06141e;color:var(--chalk);padding:24px;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,.bar,.items,.legend,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);font-weight:600;letter-spacing:-.035em}h2{font-size:19px;font-weight:550}
+small,label,.tag{color:var(--sub);font-size:13px}.tag{letter-spacing:.12em;text-transform:uppercase;font-weight:650;color:var(--sea);font-size:11px}
+button,select{border:1px solid #385968;color:inherit;background:#102b39;border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--sea)}button[aria-pressed=true]{border-color:var(--sea);background:#133b42}
+#play{background:var(--sea);color:#07262a;width:88px;font-weight:650}button strong{font-weight:550}
+#choices{margin:20px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#choices button{text-align:left;padding:11px 15px;display:grid;gap:4px}button small{font-size:12px}
+#clock{min-width:65px}#slider{flex:1;min-width:120px;accent-color:var(--sea)}
+.bar{padding:11px 0}.panel{background:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:16px;min-width:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch;margin-bottom:12px}
+canvas{display:block;width:100%;max-width:100%}#eyes{margin:12px 0 6px;border-radius:4px;background:#07141f}
+.items{justify-content:space-between}.legend{margin:8px 0;font-size:13px}.good{color:var(--sea)}.warm{color:var(--gold)}.dim{color:var(--sub)}
+#events{min-height:45px;margin-bottom:9px;gap:8px}#events button{font-size:13px;padding:5px 9px}
+#facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}#facts div{border-top:1px solid var(--edge);padding-top:6px}
+#facts b{display:block;font-size:17px;font-weight:530}#details{font-size:13px;line-height:1.8}
+#plot{cursor:crosshair}footer{margin-top:12px;font-size:13px;color:var(--sub)}input{accent-color:var(--sea)}
+@media(max-width:800px){body{padding:12px}main{grid-template-columns:1fr}#choices{grid-template-columns:repeat(2,minmax(0,1fr))}#choices button{padding:8px;font-size:13px}.bar{gap:6px}#facts b{font-size:15px}}
+@media(min-width:801px){#choices.six{grid-template-columns:repeat(3,1fr)}}
+#alternatives{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:12px 0}
+#alternatives article{padding:12px;background:#102b39;border-radius:8px;border:1px solid var(--edge)}
+#alternatives article.pick{border-color:var(--sea)}
+#alternatives strong{font-size:18px;font-weight:550}#alternatives small{display:block}
+#alternatives .rail{height:5px;background:var(--edge);margin:10px 0}
+#alternatives i{display:block;height:100%;background:var(--sub)}#alternatives .pick i{background:var(--sea)}
+</style>
+<header><div><div class="tag">Colony &nbsp; / &nbsp; Recorded Unreal swims</div><h1 id="title">First contact</h1></div>
+<a style="color:var(--sea)" href="comparison.html" id="back" hidden>← All results</a>
+<label>Matched target &nbsp;<select id="cases"></select></label></header>
+<nav id="choices" aria-label="Controller"></nav>
+<div class="bar"><button id="play">Play</button><output id="clock"></output>
+<input id="slider" type="range" min="0" step="1" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select></div>
+<nav id="events" aria-label="Key moments"></nav>
+<main>
+<section class="panel"><div class="items"><h2>Left &nbsp; / &nbsp; Right eye</h2><label><input id="overlay" type="checkbox" checked> Outlines</label></div>
+<canvas id="eyes" width="512" height="256" aria-label="Unreal stereo images"></canvas>
+<div class="legend"><span class="warm">○ Coarse detection</span><span class="good">○ Accepted rim</span><span style="color:#ff9fc5">○ Recovered rim</span></div>
+<small id="sight"></small></section>
+<section class="panel"><div class="items"><h2 id="action"></h2><span id="status" class="tag"></span></div>
+<div id="facts"></div><div class="dim" id="details"></div></section>
+</main>
+<section class="panel" id="forecast" style="margin-bottom:12px" hidden>
+<div class="items"><h2>Launch, wait or glide?</h2><span id="windowTime" class="tag"></span></div>
+<div id="alternatives"></div><small id="windowReason"></small>
+</section>
+<section class="panel" id="surfacePanel" style="margin-bottom:12px" hidden>
+<div class="items"><h2>Where will the hull touch?</h2><span class="tag" id="surfaceType"></span></div>
+<canvas id="surface" width="1120" height="252" aria-label="View along the approach axis with predicted and measured contact points"></canvas>
+<div class="legend"><span class="good">● Predicted paint</span><span class="warm">● Measured paint</span><span>× Hull contact</span></div>
+<small id="surfaceNote"></small>
+</section>
+<section class="panel"><div class="items"><h2 id="plotTitle">When did the fish move?</h2>
+<div class="legend"><span class="good">━ Fish estimate</span><span class="warm">━ Unreal measurement</span><span class="dim">▧ Wait command</span></div></div>
+<canvas id="plot" width="1120" height="265" aria-label="Sensor estimates, actual motion and hold intervals"></canvas>
+<small id="explain"></small></section>
+<footer>Simulator measurements are shown offline only. Each exposure precedes its 50 ms physics step. The last image is held at first contact. Power marks the first sustained thrust after a hold. Launch marks the planner’s final commitment. Switch controllers to compare the same elapsed time, or use the arrow keys to step through frames.</footer>
+<script>
+'use strict';
+const study=/*DATA*/;
+const el=id=>document.getElementById(id), names={C:'Combined baseline',L:'Learned timing',H:'Hybrid baseline',R:'Rotation memory',W:'Contact planner',B:'Memory + planner',V:'Learned boundary'};
+if(study.arms.N||study.decision) Object.assign(names,{L:'Timing only',C:'Combined baseline',N:'Learned steering',
+ G:'Decision only',K:'Tracking only',J:'Both changes'});
+const windows=study.decision?.startsWith('window-');
+if(windows)Object.assign(names,{Q:'Relative advantage',Z:'Motor forecast',Y:'Recomputed contact',K:'Current fish',E:'Earlier tracking',U:'Contact choice',X:'Tracking + choice',A:'Scheduled launch',W:'Assigned wait',F:'Assigned glide'});
+if(study.decision==='window-adv-fast')names.Y='Optimized contact';
+if(study.decision==='compare')el('choices').classList.add('six');
+if(study.arms.P) Object.assign(names,{L:'Moving baseline',P:'Swept hull',S:'Surface steering',C:'Hull + steering'});
+const sea='#6aefd4',gold='#ffce86',sub='#a8bdc9',dt=study.dt;
+const fmt=(x,unit='',n=2)=>x==null?'—':Number(x).toFixed(n)+unit;
+const sec=x=>fmt(x,' s'),deg=x=>fmt(x,'°',1),vec=x=>x?.map(v=>fmt(v)).join(' / ')??'—';
+let arm,frames,result,index=0,playing=false,lastTime=0,carry=0,version=0,raf=0;
+const initial=study.arms[study.initial].result, pulse='timed' in initial;
+const titles={spinTilt:'Oblique spin',spinH:'Moving sphere / horizontal',spinV:'Moving sphere / vertical',spinRingH:'Moving torus / horizontal',spinRingV:'Moving torus / vertical',spin0:'Horizontal turn · 6 s',spin1:'Horizontal reverse · 6 s',spin2:'Vertical turn · 3 s',spin3:'Vertical reverse · 3 s',pulse:'Minimum radius',medium:'Medium radius'};
+el('title').textContent=(titles[initial.path]||initial.path.replaceAll('_',' '))+(initial.axis_tilt_deg==null?'':' / '+initial.axis_tilt_deg+' deg tilt');
+for(const [link,seed,path] of study.menu)el('cases').add(new Option((titles[path]||path)+'  /  '+seed,link,false,seed===study.seed));
+el('cases').onchange=e=>location.href=e.target.value;
+const win=r=>study.spin?r.marked:pulse?r.timed:r.touched;
+for(const [a,s] of Object.entries(study.arms)){
+ const r=s.result,b=document.createElement('button'),ok=win(r);
+ b.id='arm'+a;b.onclick=()=>select(a,index);
+ const score=!r.touched?'Timeout':(ok?'Hit':'Miss')+' at '+sec(r.first_s)+(study.spin?' · '+deg(r.error_deg):pulse?' · '+fmt(r.touch_radius_cm,' cm'):'');
+ b.innerHTML='<strong>'+names[a]+'</strong><small class="'+(ok?'good':'warm')+'">'+score+'</small>';
+ el('choices').appendChild(b);
+}
+function pause(){cancelAnimationFrame(raf);playing=false;el('play').textContent='Play'}
+function select(a,t){
+ pause();arm=a;({frames,result}=study.arms[a]);
+ for(const k of Object.keys(study.arms))el('arm'+k).setAttribute('aria-pressed',k===a);
+ el('slider').max=frames.length;el('events').replaceChildren();
+ function moment(label,s){
+  if(s==null)return;
+  let b=document.createElement('button');b.textContent=label+' · '+sec(s);
+  b.onclick=()=>{pause();show(Math.round(s/dt))};el('events').appendChild(b)
+ }
+ const end=result.first_s??study.arms[a].closest*dt;
+ const schedule=result.schedule||{};
+ const moments=[];
+ moments.push(['Last four seconds',Math.max(0,end-4)]);
+ for(const w of result.waits||[]){
+  moments.push(['Hold',w.start_s],['Far side',w.far_s===w.start_s?null:w.far_s],['Power',w.release_s===schedule.commit_s?null:w.release_s],['Near side',w.back_s],['Seen again',w.fix_s])
+ }
+ if(result.contact)for(const d of [1,.5,.2])if(end>=d)moments.push(['−'+d+' s',end-d]);
+ frames.forEach((p,i)=>{if(p.prospective?.alternatives.length)moments.push(['Forecast',i*dt])});
+ moments.push(['Launch',schedule.commit_s],[result.touched?'Touch':'Closest',end]);
+ const shown=new Set();
+ for(const [label,s] of moments.filter(v=>v[1]!=null).sort((x,y)=>x[1]-y[1])){
+  const key=label+'@'+Math.round(s/dt);
+  if(!shown.has(key))moment(label,s);
+  shown.add(key);
+ }
+ show(t)
+}
+function photo(p){
+ const c=el('eyes').getContext('2d'),v=++version;
+ if(!p.eyes){c.fillStyle='#07141f';c.fillRect(0,0,512,256);c.fillStyle=sub;c.font='14px system-ui';c.fillText('No stereo recording for this trial',145,128);return}
+ let im=new Image();im.onload=()=>{
+  if(v!==version)return;
+  c.drawImage(im,0,0);c.lineWidth=1;c.fillStyle='#091d25';c.fillRect(255,0,2,256);
+  if(el('overlay').checked)for(const [mode,points] of p.outlines){
+   c.strokeStyle=mode==='boundary'?sea:mode==='recovered_rim'?'#ff9fc5':gold;
+   c.beginPath();for(const [x,y] of points)c.lineTo(x+.5,y+.5);c.stroke()
+  }
+ };im.src='data:image/png;base64,'+p.eyes
+}
+function show(i){
+ index=Math.max(0,Math.min(frames.length,i));
+ el('slider').value=index;el('clock').textContent=sec(index*dt);
+ const p=frames[Math.min(index,frames.length-1)],done=index===frames.length;
+ photo(p);
+ el('action').textContent=done?(result.touched?(win(result)?'First touch · hit':'First touch · miss'):'Timeout'):names[arm];
+ el('status').textContent=p.escape?'Escape':p.glide?'Glide':p.phase==='wait'&&!p.wait?'Wait planned · moving':p.wait?'Braking / hold':p.phase;
+ const summary=study.spin?(p.fix?'Stereo fix':p.estimate?'From memory':'No mark estimate'):p.fit||'No outline';
+ el('sight').textContent=summary+'   /   '+(p.outlines.some(line=>line[0]==='recovered_rim')?'Recovered rim':p.fit||'No selected boundary')+'   /   Exposure '+sec(p.t)+'   /   Frame '+p.ack;
+ const schedule=result.schedule||{};
+ const fallback=schedule.commit_s<=p.t&&schedule.planned_contact_s==null;
+ const facts=[['Forward speed',fmt(p.speed,' m/s')],['Tail command',fmt(p.tail)],['Stopping travel',fmt(p.stop,' m')],
+  ['Launch plan',sec(p.release*dt||null)],['Contact plan',fallback?'—':sec(p.deadline*dt||null)],['Control time',fmt(p.control,' ms',1)]];
+ if(study.spin)facts.push(['Last seen',p.age==null?'—':sec(p.age)+' ago'],['Angular spread',deg(p.sigma==null?null:p.sigma*180/Math.PI)],['Direction error',deg(p.error)]);
+ if(pulse)facts.push(['Est. radius',fmt(p.radius*100||null,' cm')],['Real radius',fmt(p.pulse_cm,' cm')],['Cycle',sec(p.period)]);
+ el('facts').innerHTML=facts.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+ const perf=study.timing[arm];
+ const info=['Motor delay '+fmt(p.delay,' ms',0)+' &nbsp; / &nbsp; Range to center '+fmt(p.range_m,' m'),
+ 'Aim in local meters &nbsp; '+vec(p.aim)];
+ info.push('Panel control p95 &nbsp; <span class="'+(perf.p95_within_budget?'good':'warm')+'">'+fmt(perf.p95_ms,' ms')+' / '+perf.budget_ms+' ms</span>');
+ if(study.spin){
+  info.push('Mark direction &nbsp; '+vec(p.estimate),'Unreal direction &nbsp; '+vec(p.mark));
+  if(p.predicted)info.push('Predicted contact normal &nbsp; '+vec(p.entry));
+  if(schedule.timing_error_s!=null)info.push('At launch, contact expected at '+sec(schedule.planned_contact_s)+' &nbsp; / &nbsp; <span class="warm">'+sec(Math.abs(schedule.timing_error_s))+(schedule.timing_error_s<-.0001?' early':schedule.timing_error_s>.0001?' late':' offset')+'</span>');
+  if(result.touched)info.push('First touch at '+sec(result.first_s)+' &nbsp; / &nbsp; '+deg(result.error_deg)+' from center &nbsp; / &nbsp; 25.71° limit')
+ }else if(pulse)info.push('Requested radius '+(result.path==='pulse'?'20':'31.25')+' cm &nbsp; / &nbsp; Next window in '+sec(p.window));
+ if(p.decision){
+  const d=p.decision;
+  info.push('Launch choice · '+(d.allow?'Allow corrections':'Keep combined aim')+' · '+d.reason);
+  if(d.benefit!=null)info.push('Estimated change in hit probability '+fmt(100*d.benefit,' pp',1));
+ }
+ if(p.sector){
+  const s=p.sector;
+  info.push('Paint guidance · '+({sector:'Tracking '+s.tracks+' possible arcs',original:'Original estimate',abstain:'Insufficient evidence'})[s.source]);
+  if(s.omega)info.push('Spin '+fmt(s.omega[0]*180/Math.PI,'°/s',1)+' · Uncertainty '+deg(s.sigma*180/Math.PI))
+ }
+ const snapshot=Object.values(result.contact?.snapshots??{}).find(s=>Math.round(s.exposure_s/dt)===index);
+ if(snapshot&&'paint_now_deg' in snapshot){
+  const s=snapshot;
+  if(s.predicted_heading)info.push('Heading after '+sec(s.heading_span_s)+' (X / Y / Z) · Forecast '+vec(s.predicted_heading)+' · Actual '+vec(s.measured_heading));
+  if(s.expected_contact_m)info.push('Contact (m) · Forecast '+vec(s.expected_contact_m)+' · Actual '+vec(s.measured_contact_m));
+  info.push('Paint error now '+deg(s.paint_now_deg)+' · At planned time '+deg(s.paint_planned_deg)+' · At actual time '+deg(s.paint_callback_deg),
+   'Center error '+fmt(s.center_forecast_error_cm,' cm',1)+' · Hull error '+fmt(s.contact_error_cm,' cm',1));
+  if(result.shape===193)info.push('Signed sector error · Positive from +Y toward +Z')
+ }
+ if(p.feedback){
+  const n=p.feedback;
+  const move=Math.hypot(...n.adjust_m)*100;
+  info.push('Aim adjustment '+fmt(move,' cm',1)+' · Estimated contact in '+sec(n.remaining_s),
+   'Predicted contact from center (m) '+vec(n.contact_m),
+   p.observed_turn?'Heading change (Y / Z) over '+sec(p.turn_span)+' · Predicted '+vec(n.turn_yz)+' · Measured '+vec(p.observed_turn):
+   'Final exposure · No later heading sample before the swim ended',
+   'Contact probability '+fmt(n.reach*100,'%',0)+' · Predictor '+fmt(n.ms,' ms',2))
+ }
+ if(p.reason)info.push('Decision &nbsp; '+p.reason);
+ if(study.spin&&p.gap)info.push('Guidance gap &nbsp; '+p.gap);
+ if(!study.spin&&p.uncertainty!=null)info.push('Track variance &nbsp; '+(Array.isArray(p.uncertainty)?vec(p.uncertainty):fmt(p.uncertainty,'',3)));
+ el('details').innerHTML=info.join('<br>');forecast();surface(p);plot()
+}
+function responseTrace(w,o){
+ const m=o.response;
+ if(!m)return '';
+ const ideal=[w.speed,...w.motor_state[o.drive].curve],prediction=[w.speed,...m.speed];
+ const actual=o.selected?frames.slice(w.tick,w.tick+prediction.length).map(p=>p.speed):[];
+ const hi=Math.max(1.6,...ideal,...prediction,...actual),lo=Math.min(-.1,...ideal,...prediction,...actual);
+ const x=i=>4+232*i/(prediction.length-1),y=v=>62-55*(v-lo)/(hi-lo);
+ const line=(v,c,dash)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" stroke-dasharray="'+dash+'" points="'+v.map((n,i)=>x(i)+','+y(n)).join(' ')+'"/>';
+ const observed=actual[o.delay];
+ return '<div style="margin-top:9px">Speed at launch · <b class="good">'+fmt(m.release,' m/s')+'</b></div>'+
+  '<svg role="img" aria-label="Forward speed through the delay and first half second of thrust" viewBox="0 0 240 68" style="display:block;width:100%">'+
+  '<rect x="4" y="4" width="'+(x(o.delay)-4)+'" height="60" fill="#193544"/>'+
+  '<path d="M'+x(o.delay)+' 4V64" stroke="#7797a4"/>'+line(ideal,sub,'4 3')+line(prediction,sea,'0')+line(actual,gold,'0')+'</svg>'+
+  '<small>Original '+fmt(m.baseline,' m/s')+(observed==null?'':' · <span class="warm">Recorded '+fmt(observed,' m/s')+'</span>')+'</small>'+
+  '<small>Predicted travel '+fmt(100*m.delay_m,' cm',1)+' · '+fmt(100*m.delivery,'%',0)+' of delay in requested mode</small>'
+}
+function sweepTrace(w,o,time){
+ const r=o.resweep;
+ const label=(t,gap)=>t==null?'No predicted touch':sec(w.tick*dt+t)+' · '+deg(180*gap/Math.PI);
+ if(!r)return '<small>'+(time==null?'No predicted touch':'Touch at '+sec(w.tick*dt+time)+' · swept gap '+deg(180*o.gap/Math.PI))+'</small>';
+ return '<small>Original touch &nbsp; '+label(time,o.gap)+'</small>'+
+  '<small class="'+(r.feasible?'good':'warm')+'">Updated touch &nbsp; '+label(r.eta,r.gap)+'</small>'+
+  (r.feasible?'':'<small class="warm">'+(r.early?'Risk of touching during delay':'No safe crossing')+'</small>')
+}
+function forecast(){
+ let w=null;
+ if(windows)for(let j=Math.min(index,frames.length-1);j>=0;j--){
+  if(frames[j].prospective?.alternatives.length){w=frames[j].prospective;break}
+ }
+ el('forecast').hidden=!w;
+ if(!w)return;
+ const calibrated=w.alternatives.some(o=>o.finalist);
+ const paired=w.alternatives.some(o=>o.relative!=null);
+ el('windowTime').textContent='Estimated at '+sec(w.tick*dt)+(w.fast_launch?' · '+fmt(w.ms,' ms',1)+' to compare · '+w.fast_launch.curves+' speed curves reused':'');
+ el('alternatives').innerHTML=w.alternatives.map(o=>{
+  const q=100*(o.probability??o.raw),label={0:'Launch',2:'Wait',4:'Glide'}[o.drive];
+  const time=o.expected_time??o.eta;
+  return '<article class="'+(o.selected?'pick':'')+'"><div class="items"><strong>'+label+
+   (o.delay?' '+sec(o.delay*dt):' now')+'</strong><span class="'+(o.selected?'good':'dim')+'">'+
+   (o.selected?'Chosen':o.rejected?'Excluded':'Alternative')+'</span></div>'+
+   (paired?'<div class="rail"><i style="margin-left:'+Math.max(0,50+Math.min(0,50*o.relative))+'%;width:'+Math.min(50,50*Math.abs(o.relative))+'%;background:'+(o.relative<0?'var(--gold)':'var(--sea)')+'"></i></div><b>'+
+    (o.drive?(o.relative>0?'+':'')+fmt(o.relative,'',3)+' vs launch':'Reference')+'</b>'+
+    (o.drive?'<small>'+o.votes+'/5 predict a gain</small>':''):
+    '<div class="rail"><i style="width:'+q+'%"></i></div><b>'+fmt(q,'%',0)+'</b> estimated hit chance')+
+   sweepTrace(w,o,time)+responseTrace(w,o)+'</article>'
+ }).join('');
+ el('windowReason').textContent=w.reason+' · '+(paired?'Scores estimate the change in first-touch success. Four votes out of five are needed to delay':calibrated?'First-touch comparison':'Physical forecast')+
+  '. Only the selected action was executed.'+(w.motor_state?' Speed plots show the original forecast in gray, the correction in teal and the recorded sensor speed in gold. Shading covers the proposed delay.':'')+(w.preview&&!w.preview.valid?' The steering estimate was off the surface.':'')
+
+}
+function surface(p){
+ const audit=result.contact;
+ el('surfacePanel').hidden=!audit;
+ if(!audit)return;
+ const ring=result.shape===193;
+ el('surfaceType').textContent=ring?'Torus · front view':'Sphere · front view';
+ const ctx=el('surface').getContext('2d');
+ ctx.clearRect(0,0,1120,252);
+ const selected=p.selected;
+ const now=p.mark;
+ const dot=(u,v)=>u.reduce((t,x,i)=>t+x*v[i],0);
+ const norm=v=>v.map(x=>x/(Math.hypot(...v)||1));
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function target(x,label,mark,point,col){
+  const y=129,r=87,scale=ring ? .78*r : r;
+  ctx.fillStyle=sub;ctx.textAlign='center';ctx.font='17px system-ui';ctx.fillText(label,x,19);
+  function circle(size,color){
+    ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+    ctx.strokeStyle='#43626b';ctx.lineWidth=1.6;ctx.stroke()
+  }
+  circle(r,'#203e4b');if(ring)circle(.56*r,'#0b1e29');
+  if(mark){
+   ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;
+   if(ring){
+     const theta=Math.atan2(-mark[2],mark[1]);
+     ctx.arc(x,y,scale,theta-Math.PI/7,theta+Math.PI/7);ctx.lineWidth=.44*r;ctx.globalAlpha=.32;ctx.stroke()
+   }else{
+     const a=norm(cross(Math.abs(mark[2])<.8?[0,0,1]:[0,1,0],mark)),b=cross(mark,a);
+     for(let i=0;i<=64;i++){
+      let t=i*Math.PI/32;
+      let v=mark.map((n,k)=>Math.cos(Math.PI/7)*n+Math.sin(Math.PI/7)*(Math.cos(t)*a[k]+Math.sin(t)*b[k]));
+      ctx.lineTo(x+r*v[1],y-r*v[2])
+     }
+     ctx.fillStyle=col;ctx.globalAlpha=.23;ctx.fill();ctx.globalAlpha=1;
+     if(mark[0]>0)ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([])
+   }
+   ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x+scale*mark[1],y-scale*mark[2],5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()
+  }
+  if(point){
+    let u=x+scale*point[1],v=y-scale*point[2];
+    ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(u-7,v-7);ctx.lineTo(u+7,v+7);ctx.moveTo(u-7,v+7);ctx.lineTo(u+7,v-7);ctx.stroke()
+  }
+  ctx.fillStyle=col;
+  ctx.fillText(mark&&point?deg(180/Math.PI*Math.acos(Math.max(-1,Math.min(1,dot(mark,point))))):mark?(!ring&&mark[0]>0?'Far side':'Current paint'):'Unavailable',x,244)
+ }
+ const o=p.prospective?.alternatives.find(o=>o.selected);
+ const contact=o?.resweep??o;
+ const approach=x=>norm(ring?[0,x[1],x[2]]:x);
+ if(o?.resweep)target(150,'Original sweep',o.paint,approach(o.point),sub);
+ else target(150,'Sensor estimate now',p.estimate,null,sea);
+ if(contact?.point){
+  target(425,o.resweep?'Updated sweep':'Predicted first touch',contact.paint,approach(contact.point),sea)
+ }
+ else if(p.feedback)target(425,'Learned arrival',p.feedback_mark,p.feedback_normal,sea);
+ else target(425,'Selected arrival',selected?.mark,selected?.normal,sea);
+ if(o?.steering_paint)target(700,'Steering tracker',o.steering_paint,approach(contact.point),sea);
+ else target(700,'Measured now',now,null,gold);
+ target(975,result.touched?'First touch':'Timeout',audit.mark,audit.impact,gold);
+ const snap=audit.snapshots.commit;
+ el('surfaceNote').textContent='Looking along +X. Right is +Y and up is +Z. A dashed cap faces away. Ring contacts show azimuth around the tube. '+
+   (o?.steering_paint?'The steering tracker projects the paint to the same contact time. This comparison is shown offline. ':'')+
+   (selected?'Plan selected at '+sec(selected.tick*dt)+'. ':'No committed contact geometry at this frame. ')+
+   'Launch center forecast error at touch '+fmt(snap?.center_forecast_error_cm,' cm',1)+' · Last aim change of at least 3° after launch '+sec(audit.last_course_change_s)+'.'
+}
+const x0=81,x1=1098;
+function plot(){
+ const c=el('plot').getContext('2d'),n=frames.length;
+ c.clearRect(0,0,1120,265);c.font='14px system-ui';
+ const x=i=>x0+(x1-x0)*i/n;
+ c.fillStyle='#203e4b';frames.forEach((p,i)=>{if(p.wait)c.fillRect(x(i),10,x(i+1)-x(i)+.5,220)});
+ function line(top,bottom,min,max,field,color){
+  const y=v=>bottom-(bottom-top)*(v-min)/(max-min);
+  c.strokeStyle=color;c.lineWidth=2.3;c.beginPath();let pen=false;
+  frames.forEach((p,i)=>{const f=p[field];if(f==null){pen=false;return}
+   const v=y(Math.max(min,Math.min(max,f)));if(pen)c.lineTo(x(i),v);else c.moveTo(x(i),v);pen=true
+  });c.stroke()
+ }
+ function scale(y,label){
+  c.fillStyle=sub;c.fillText(label,2,y+4);c.fillStyle='#34505f';c.fillRect(x0,y,x1-x0,1)
+ }
+ scale(12,'1.6 m/s');scale(92,'0');line(12,112,-.4,1.6,'travel',gold);line(12,112,-.4,1.6,'speed',sea);
+ if(study.spin){
+  scale(132,'180°');scale(181,'90°');scale(230,'0°');
+  line(132,230,0,180,'angle',gold);line(132,230,0,180,'bearing',sea);
+  c.fillStyle=sea;frames.forEach((p,i)=>{if(p.fix)c.fillRect(x(i),119,3,5)});
+  el('explain').textContent=result.shape===193?
+   'Top - estimated and measured speed. Bottom - unsigned angle of the painted sector from the right axis. Teal ticks show stereo fixes. Only first contact on the painted tube counts.':
+   'Top · Estimated forward speed and measured total speed. Bottom · Angle from the fish-facing direction to the mark. Above 90° its center is on the far side. Teal ticks show accepted stereo fixes. Success uses the actual impact point.'
+ }else{
+  scale(132,'1');scale(181,'0');scale(230,'−1');line(132,230,-1,1,'tail',sea);
+  el('explain').textContent='Top · Estimated forward speed and measured total speed. Bottom · Tail command from reverse to full thrust.'
+ }
+ c.fillStyle=sub;for(let i=0;i<n;i+=40)c.fillText(sec(i*dt).replace('.00',''),x(i)-7,254);
+ c.fillStyle='white';c.fillRect(x(index),7,2,225)
+}
+el('slider').oninput=e=>{pause();show(+e.target.value)};
+el('overlay').onchange=()=>show(index);
+el('plot').onclick=e=>{pause();show(Math.round((e.offsetX*1120/el('plot').clientWidth-x0)/(x1-x0)*frames.length))};
+function animate(time){
+ if(!playing)return;
+ carry+=(time-lastTime)/1000*Number(el('rate').value);lastTime=time;
+ if(carry>=dt){const steps=Math.floor(carry/dt);carry-=steps*dt;show(index+steps)}
+ if(index===frames.length)pause();else raf=requestAnimationFrame(animate)
+}
+el('play').onclick=()=>{
+ if(playing){pause();return}
+ if(index===frames.length)show(0);
+ playing=true;lastTime=performance.now();carry=0;el('play').textContent='Pause';raf=requestAnimationFrame(animate)
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('select,input'))return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pause();show(index+(e.key==='ArrowRight'?1:-1))}
+});
+const firstHold=initial.waits?.[0]?.start_s;
+let active=study.initial;
+if(windows||study.arms.P||study.arms.N||study.decision==='validate'){
+ el('back').hidden=false;
+ const requested=location.hash.slice(1);
+ if(Object.hasOwn(study.arms,requested))active=requested
+}
+const proposal=active==='Y'?study.arms[active].frames.findIndex(p=>p.prospective?.alternatives.length):-1;
+select(active,proposal>=0?proposal:Math.round((firstHold??0)/dt));
+</script></html>

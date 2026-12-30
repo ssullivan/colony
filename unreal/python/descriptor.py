@@ -6,7 +6,10 @@ from torch.nn import functional as F
 grid = torch.cartesian_prod(*[torch.arange(-5.,6.)]*2)
 
 
-def patches(image,uv):
+def patches(image,uv,retina=None):
+    if retina:
+        import native_retina as native
+        return native.read(image,native.retina(uv.reshape(-1,1,2)+grid,retina))
     coords = (uv.reshape(-1,1,2)+grid-127.5)/128
     return F.grid_sample(image.float()[None,None],coords[None],align_corners=False)[0,0]
 
@@ -24,7 +27,7 @@ class Descriptor(nn.Module):
         return F.normalize(self.net(centered*norm),dim=-1)
 
     @torch.no_grad()
-    def refine(self,image,old,uv,ray,baseline,rig,depth,static):
+    def refine(self,image,old,uv,ray,baseline,rig,depth,static,retina=None):
         """Search the old image along the inverse-depth epipolar line."""
         import numpy as np
         f = rig.focal
@@ -43,8 +46,8 @@ class Descriptor(nn.Module):
         disp = d[ids,None]+step[:,None]*shifts
         v = ray[ids,None]+baseline*disp[:,:,None]/(f*rig.baseline)
         coords = 127.5+v[:,:,1:]*[f,-f]/v[:,:,:1].clip(.1)
-        query = patches(image,torch.from_numpy(uv[ids]).float())
-        bank = patches(old,torch.as_tensor(coords,dtype=torch.float32))
+        query = patches(image,torch.from_numpy(uv[ids]).float(),retina)
+        bank = patches(old,torch.as_tensor(coords,dtype=torch.float32),retina)
         enc = self(torch.cat([query,bank]))
         similarity = (enc[:len(ids),None]*enc[len(ids):].reshape(len(ids),13,-1)).sum(2).numpy()
         valid = (disp>.7)&(v[:,:,0]>.25)&(abs(coords-127.5).max(2)<120)

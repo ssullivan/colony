@@ -1,4 +1,5 @@
 #include "Swimmer.h"
+#include "SpinTarget.h"
 #include "ProceduralMeshComponent.h"
 
 #include "Components/BoxComponent.h"
@@ -33,6 +34,10 @@ void ASwimmer::BeginPlay()
 {
     Super::BeginPlay();
     Hull->SetMassOverrideInKg(NAME_None, 0.9f);
+    float Scale = 1.f;
+    if (FParse::Value(FCommandLine::Get(), TEXT("DragScale="), Scale) && FMath::IsFinite(Scale))
+        DragScale = FMath::Clamp(double(Scale), .5, 2.5);
+    UE_LOG(LogTemp, Display, TEXT("COLONY_DRAG %.6f"), DragScale);
     BuildShell();
 }
 
@@ -203,7 +208,7 @@ void ASwimmer::ReadControls()
 FVector ASwimmer::Current() const
 {
     const FVector P = GetActorLocation();
-    return {4.0 * FMath::Sin(P.Z / 300.), 5.0 * FMath::Cos(P.X / 500.), 0.};
+    return FlowBias + FVector(4.0 * FMath::Sin(P.Z / 300.), 5.0 * FMath::Cos(P.X / 500.), 0.);
 }
 
 void ASwimmer::Tick(float DeltaSeconds)
@@ -220,10 +225,10 @@ void ASwimmer::Tick(float DeltaSeconds)
     Pectoral += Response * (PectoralDemand - Pectoral);
     const FQuat Q = GetActorQuat();
     const FVector V = Q.UnrotateVector(Hull->GetPhysicsLinearVelocity() - Current());
-    const FVector Drag = V * (FVector(0.55, 3., 3.) + V.GetAbs() * FVector(0.007, 0.018, 0.018));
+    const FVector Drag = V * (FVector(0.55, 3., 3.) + V.GetAbs() * FVector(0.007, 0.018, 0.018)) * DragScale;
     // Forces in kg cm/s^2. Neutral buoyancy counteracts world gravity.
     const FVector Lift(0, 0, -GetWorld()->GetGravityZ() * Hull->GetMass());
-    Hull->AddForce(Q.RotateVector(FVector(210. * Motors[0], 155. * Pectoral, 0) - Drag) + Lift);
+    Hull->AddForce(Q.RotateVector(FVector(210. * DriveScale * Motors[0], 155. * DriveScale * Pectoral, 0) - Drag) + Lift);
     const FVector Omega = Q.UnrotateVector(Hull->GetPhysicsAngularVelocityInRadians());
     // UE positive roll and pitch rotate about negative local X and Y.
     const FVector Torque(-120. * Motors[1], -650. * Motors[2], 820. * Motors[3]);
@@ -247,6 +252,41 @@ void ASwimmer::NotifyHit(UPrimitiveComponent* Mine, AActor* Other,
 {
     Super::NotifyHit(Mine, Other, OtherComp, bSelfMoved, HitLocation, HitNormal, NormalImpulse, Hit);
     const double Now = GetWorld()->GetTimeSeconds();
+    // Record even the first contact inside the normal 200 ms impact debounce.
+    if (Other && Other->ActorHasTag(TEXT("ColonyGoal")) && FParse::Param(FCommandLine::Get(),TEXT("MultiReef")))
+        UE_LOG(LogTemp,Display,TEXT("MULTI_TOUCH %.6f"),50.*Other->GetActorScale3D().X);
+    if (Other && Other->ActorHasTag(TEXT("RotatingMark")))
+    {
+        // Score the point of impact on the actual rotating surface including
+        // contacts within the normal debounce. Never use the fish's center.
+        const FVector Surface=Hit.ImpactPoint-Other->GetActorLocation();
+        // Offline event alignment only. Keep the sensor and action packets unchanged.
+        const FVector Center=Other->GetActorLocation(),Body=GetActorLocation();
+        const FQuat Pose=GetActorQuat();
+        UE_LOG(LogTemp,Display,TEXT("PATCH_POSE %.7f %.4f %.4f %.4f %.4f %.4f %.4f %.7f %.7f %.7f %.7f"),
+            Now,Center.X,Center.Y,Center.Z,Body.X,Body.Y,Body.Z,Pose.X,Pose.Y,Pose.Z,Pose.W);
+        const bool Ring=Other->ActorHasTag(TEXT("PaintedRing"));
+        if(Other->ActorHasTag(TEXT("PaintedSolid")))
+        {
+            const FVector LocalPoint=Other->GetActorQuat().UnrotateVector(Surface);
+            UE_LOG(LogTemp,Display,TEXT("PATCH_SOLID %.6f %.6f %.6f"),
+                LocalPoint.X,LocalPoint.Y,LocalPoint.Z);
+        }
+        if(Other->ActorHasTag(TEXT("SpikySphere")))
+        {
+            // Keep centimeters, undo only rotation. The offline scorer
+            // checks this point against the actual local mesh triangles.
+            const FVector LocalPoint=Other->GetActorQuat().UnrotateVector(Surface);
+            UE_LOG(LogTemp,Display,TEXT("PATCH_SPIKE %.6f %.6f %.6f"),
+                LocalPoint.X,LocalPoint.Y,LocalPoint.Z);
+        }
+        const FVector Mark=SpinTarget::Mark(Other->GetActorQuat(),Ring);
+        // Sector boundaries run along the tube, independent of its axial depth.
+        const FVector Bearing=Ring ? FVector(0.,Surface.Y,Surface.Z) : Surface;
+        const bool OnPatch=(Bearing.GetSafeNormal() | Mark)>=FMath::Cos(SpinTarget::HalfAngle);
+        UE_LOG(LogTemp,Display,TEXT("PATCH_TOUCH %d %.6f %.6f %.6f %.7f %.7f %.7f"),
+            int32(OnPatch),Surface.X,Surface.Y,Surface.Z,Mark.X,Mark.Y,Mark.Z);
+    }
     if (Now - LastContact > 0.2)
     {
         ++Collisions;

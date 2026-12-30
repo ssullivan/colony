@@ -1,4 +1,5 @@
 #include "CoreMinimal.h"
+#include "DirectionalReef.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
@@ -39,7 +40,11 @@ void BuildReef(UWorld* World, int32 Seed)
         Sun->SetCastShadows(Shadows);
         Sun->RegisterComponent();
     };
-    Light({-56, 144, 0}, {0.56f, 0.95f, 1.f}, 5.f, true);
+    // Dedicated held-out landmark scenes only. Vary the sun and haze separately.
+    const bool Study=FParse::Param(FCommandLine::Get(), TEXT("IdentityStudy"));
+    const bool Alternate=Study && (Seed & 1);
+    if(Study && (Seed & 2)) Density=1.27f;
+    Light(Alternate ? FRotator(-36,36,0) : FRotator(-56,144,0), {0.56f, 0.95f, 1.f}, 5.f, true);
     Light({19, -42, 0}, {0.21f, 0.68f, 1.f}, 1.4f, false);
     auto* Fog = NewObject<UExponentialHeightFogComponent>(Reef);
     Fog->SetupAttachment(Root);
@@ -109,6 +114,8 @@ void BuildReef(UWorld* World, int32 Seed)
         Add(Sand,{X,Y,H-85},{228,228,170},{Pitch,0,-Roll});
     }
 
+    if (FParse::Param(FCommandLine::Get(),TEXT("OpenWater"))) return;
+
     FBatch* Stone[] = {Batch(Ball,{0.085f,0.11f,0.14f},true),
                         Batch(Ball,{0.23f,0.22f,0.19f},true),
                         Batch(Ball,{0.14f,0.23f,0.22f},true)};
@@ -167,7 +174,61 @@ void BuildReef(UWorld* World, int32 Seed)
                        Batch(Ball,{0.87f,0.16f,0.069f},true)};
 
     Blade[2]->ComponentTags.Add(TEXT("CoralBranch"));
-    if(Complexity>0 && !FParse::Param(FCommandLine::Get(),TEXT("OpenLane")))
+    const bool Directional = FParse::Param(FCommandLine::Get(),TEXT("DirectionalReefs"));
+    if(Directional)
+    {
+        // Subtract disjoint apertures from the same solid ridge used by physics.
+        const FDirectionalReef G(Seed);
+        const FVector C=G.Center(G.Direction);
+        auto* Ridge=Batch(Box,{.16f,.22f,.19f},true);
+        Ridge->SetMaterial(0,Stone[0]->GetMaterial(0));
+        Ridge->ComponentTags.Add(TEXT("CoralBranch"));
+        auto Slab=[&](double Y0,double Y1,double Z0,double Z1)
+        {
+            Add(Ridge,{C.X,(Y0+Y1)/2,(Z0+Z1)/2},{52,Y1-Y0,Z1-Z0});
+        };
+        TArray<FVector> Holes;
+        TArray<double> Cuts={-2500.,2500.};
+        for(int32 K=0;K<G.Count;++K)
+            if(G.Open&(1<<K))
+            {
+                const FVector Hole=G.Center(K);
+                Holes.Add(Hole);
+                Cuts.AddUnique(Hole.Y-G.Half);
+                Cuts.AddUnique(Hole.Y+G.Half);
+            }
+        Cuts.Sort();
+        Holes.Sort([](const FVector& A,const FVector& B){return A.Z<B.Z;});
+        for(int32 K=1;K<Cuts.Num();++K)
+        {
+            const double L=Cuts[K-1],R=Cuts[K],Mid=(L+R)*.5;
+            double Bottom=0;
+            for(const FVector& H:Holes)
+                if(FMath::Abs(H.Y-Mid)<G.Half)
+                {
+                    Slab(L,R,Bottom,H.Z-G.Half);
+                    Bottom=H.Z+G.Half;
+                }
+            Slab(L,R,Bottom,2000.);
+        }
+        FRandomStream SurfaceRng(Seed ^ 0x33754);
+        // Cluster limestone knobs and short polyps on the approach face.
+        for(int I=-9;I<=9;++I)
+        for(int J=-7;J<=10;++J)
+        {
+            const FVector P(C.X-24,I*53.+SurfaceRng.FRandRange(-12,12),
+                            450+J*52.+SurfaceRng.FRandRange(-12,12));
+            if(Holes.ContainsByPredicate([&](const FVector& H){
+                return FMath::Max(FMath::Abs(P.Y-H.Y),FMath::Abs(P.Z-H.Z))<G.Half+48;
+            })) continue;
+            const double D=SurfaceRng.FRandRange(55,85);
+            Add(Stone[SurfaceRng.RandRange(0,2)],P,{D*.68,D,D});
+            if(SurfaceRng.FRand()<.38f)
+                for(int K=-1;K<=1;++K)
+                    Add(Blade[2],P+FVector(-D*.34,K*8,7),{9,9,32},{0,0,K*26.});
+        }
+    }
+    if(!Directional && Complexity>0 && !FParse::Param(FCommandLine::Get(),TEXT("OpenLane")))
     {
         // Keep the approach clear of rock at swimming depth. Only coral reaches it.
         FRandomStream Lane(Seed);
@@ -184,7 +245,7 @@ void BuildReef(UWorld* World, int32 Seed)
     {
         const int Side = I%2 ? 1 : -1;
         const double X = 285+I*100+Range(-35,35);
-        const double Y = Side*Range(267,355);
+        const double Y = Side*(Directional ? Range(510,620) : Range(267,355));
         const double Crown = Range(345,520);
         GrowOutcrop(Reef,{X,Y,Crown},Height(X,Y),I,Stream.GetCurrentSeed(),Stone[0]->GetMaterial(0),Base);
     }

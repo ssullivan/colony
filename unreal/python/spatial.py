@@ -1,5 +1,6 @@
 """Egocentric multi-scale evidence and route graph in the odometry frame."""
 import numpy as np
+import control_fast as fast
 import torch
 
 SCALES = (.05,.15,.50)
@@ -15,6 +16,8 @@ class Grid:
         self.value = np.zeros(self.n**3,dtype=np.float32)
         self.time = np.full(self.n**3,-100000,dtype=np.int32)
         self.active = set()
+        self.steps = np.arange(size,radius,size)
+        self.fast = fast.enabled('map')
 
     def index(self,keys):
         a,b,c = (keys%self.n).T
@@ -26,7 +29,7 @@ class Grid:
         rays = points-origin
         length = np.linalg.norm(rays,axis=1)
         direction = rays/np.maximum(length[:,None],1.e-6)
-        steps = np.arange(self.size,self.radius,self.size)
+        steps = self.steps
         i,j = np.where(steps[None,:]<length[:,None]-1.5*self.size)
         free = origin+direction[i]*steps[j,None]
         solid = points[length<=self.radius]
@@ -41,6 +44,8 @@ class Grid:
         self.active.update(ids.tolist())
 
     def read(self,x,t,inner):
+        if self.fast:
+            return fast.read_grid(self,x,t,inner)
         ids = np.fromiter(self.active,dtype=np.int32)
         pos = (self.tag[ids]+.5)*self.size
         r = np.linalg.norm(pos-x,axis=1)

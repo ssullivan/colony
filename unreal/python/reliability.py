@@ -1,5 +1,6 @@
 """Temperature and reliability estimates for observed cells only."""
 import numpy as np
+import control_fast as fast
 import torch
 from torch import nn
 
@@ -62,7 +63,10 @@ class Reliability:
         return np.clip(p,.5-width,.5+width)
 
     def correct(self,xyz,w,age,size,pos):
-        p = self.predict(np.column_stack((features(xyz,w,age,size,pos),context(xyz,w,size))))
+        x = fast.features(xyz,w,age,size,pos) if fast.enabled('map') else None
+        if x is None:
+            x = np.column_stack((features(xyz,w,age,size,pos),context(xyz,w,size)))
+        p = self.predict(x)
         # Keep the raw evidence buffer for subsequent ray fusion. Only
         # persistent map decisions and the displayed readout use this layer.
         return np.sign(p-.5)*-np.log(np.maximum(.02,2*np.minimum(p,1-p)))

@@ -1,0 +1,61 @@
+#include "/Engine/Public/Platform.ush"
+Texture2D LeftSource;
+Texture2D RightSource;
+SamplerState EyeSampler;
+RWBuffer<uint> Packed;
+float Scale;
+float Power;
+float SourceSize;
+float Gain;
+float Noise;
+uint Seed;
+uint IsSRGB;
+
+float2 MapEye(float2 uv)
+{
+    float2 v = 2*uv-1;
+    float r = max(abs(v.x), abs(v.y));
+    return saturate(.5 + .5*v*(Scale+(1-Scale)*pow(r,Power-1)));
+}
+
+float sampleEye(float2 uv, uint eye)
+{
+    float3 c;
+    if(eye==0) c=LeftSource.SampleLevel(EyeSampler,uv,0).rgb;
+    else c=RightSource.SampleLevel(EyeSampler,uv,0).rgb;
+    if(IsSRGB!=0)
+        c = lerp(12.92*c,1.055*pow(max(0,c),1./2.4)-.055,step(.0031308,c));
+    return dot(c.gb,float2(.60,.40))*255.;
+}
+
+uint Percept(uint2 pixel, uint eye)
+{
+    float2 uv = (pixel+.5)/256.;
+    float2 a = abs(uv*2-1);
+    float r = max(a.x,a.y);
+    float f = pow(r,Power-1);
+    float tangential = Scale+(1-Scale)*f;
+    float radial = Scale+Power*(1-Scale)*f;
+    // Stratified box in retinal space. Sample more densely along the
+    // dominant axis of the square map and integrate across diagonal seams.
+    int2 taps = clamp(int2(ceil(SourceSize/512.*(a.x>a.y ?
+        float2(radial,tangential) : float2(tangential,radial)))),1,12);
+    float value=0;
+    [loop] for(int j=0;j<taps.y;++j)
+    [loop] for(int i=0;i<taps.x;++i)
+        value+=sampleEye(MapEye((pixel+(float2(i,j)+.5)/taps)/256.),eye);
+    value = value/(taps.x*taps.y)*Gain;
+    uint h = Seed ^ (eye*65536u+pixel.y*256u+pixel.x);
+    h ^= h>>16; h *= 0x7feb352du; h ^= h>>15; h *= 0x846ca68bu; h ^= h>>16;
+    value += Noise*(float(h&65535u)/32767.5-1.);
+    return (uint)floor(clamp(value,0.,255.)+.5);
+}
+
+[numthreads(8,8,1)]
+void MainCS(uint3 id:SV_DispatchThreadID)
+{
+    uint word=0;
+    [unroll] for(uint x=0;x<4;++x)
+        word |= Percept(uint2(id.x*4+x,id.y),id.z)<<(8*x);
+    Packed[id.z*16384+id.y*64+id.x]=word;
+}

@@ -4,7 +4,7 @@ Set-Location $PSScriptRoot
 $dst = Join-Path $PSScriptRoot "Local\SchoolV2"
 if ($ContactAudit) { $dst = Join-Path $PSScriptRoot "Local\ContactAudit" }
 New-Item -ItemType Directory -Path $dst -Force | Out-Null
-foreach ($item in 'Content','Source','Config','Colony.uproject','build.cmd','env.cmd','run.cmd') {
+foreach ($item in 'Content','Shaders','Source','Config','Colony.uproject','build.cmd','env.cmd','run.cmd') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $item) -Destination $dst -Recurse -Force
 }
 Push-Location $dst

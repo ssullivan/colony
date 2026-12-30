@@ -977,3 +977,282 @@ Resumed coordinated school-1798415329968183700 with the frozen descriptor and tw
 There were 9438 accepted descriptor corrections in the on traces. All 32 arrival outcomes matched the off arm despite changes to control traces. Across the 27 commonly eligible swims all three models reacquired the target. All 14 counted touches in the two new arms reproduced with zero range error and involved the goal on the last tick (Local/desc-contacts/attribution.json). Control times are above the 51 ms target. The resumed arms ran concurrently, and previous timings had different background load. No demonstrated navigation gain from the descriptor. Preserve the prior model and retain this as an experimental checkpoint. All 132 tests passed.
 
 The next proposed dataset and frozen-network protocol are documented in REEF_RECOGNITION_PLAN.md. No object-level recognition training has begun.
+
+## 2026-12-27 — Recognition-only pilot
+
+Isolated Unreal slot 9 captured 1,944 stereo pairs from 25 known-type structures plus two unfamiliar tube clusters. One training crop was excluded. The recognition encoder trained for 32 epochs on 1,079 left-eye crops. Validation selected epoch 23 (89.4%). Reloaded python/runs/recognition-model-v1/best.pt and verified the held-out result and SHA-256 equality for 121 previous PT files and five CSVs. No navigation connection. Isolated build and 136 Python tests passed.
+
+Known test accuracy 313/360 (86.9%, thumbnail 66.1%), macro F1 0.860. Individual retrieval 65/180 (36.1%, thumbnail 28.9%), mAP 0.634. For nominal angles 135–180° retrieval was 19/45 vs 13/45. The validation threshold accepted 328/360 known and 55/72 unfamiliar views. Sea fan was mistaken for branching coral in 40/72 views. Only one test structure per type. Prioritize more same-type neighbors, varied backgrounds and explicit unknown examples before planner use. See REEF_RECOGNITION_PLAN.md, local report.json beside the checkpoint and Local/vision/recognition-pilot.png.
+
+## Expanded recognition-only comparison
+
+Added 3,712 stereo pairs on 116 geometries. Filtered 7 training, 1 validation and 7 test crops. Resumed the pilot encoder with 3,312 usable crops, 447 new validation views and a fresh optimizer. Selected epoch 30 of 32 by expanded validation. The initial run stopped before selection when a validation reference was clipped. The restarted run uses the nearest valid near pose in that case. Checkpoint and report are in python/runs/recognition-model-v2b. The original pilot checkpoint and all 126 other PT/CSV files had identical hashes after training. Unreal build succeeded and all 141 tests passed with temporary files on D after the system drive filled.
+
+| Measurement | Pilot | Expanded |
+|---|---:|---:|
+| Original known classification, 360 views | 86.9% | 96.4% |
+| Original top-1 identity, 180 queries | 36.1% | 25.6% |
+| Original tubes accepted, 72 views | 76.4% | 8.3% |
+| New known classification, 633 views | 89.1% | 92.1% |
+| New steep views, 317 | 85.8% | 89.6% |
+| New identity top-1, 319 queries | 21.9% | 24.5% |
+| New known acceptance | 84.8% | 90.0% |
+| New unfamiliar acceptance, 384 views | 76.8% | 43.2% |
+
+After calibrating both thresholds on the new validation set, unfamiliar acceptance was 81.8% vs 43.2% and known acceptance 88.2% vs 90.0%. The equally weighted mean accuracy change per geometry was +2.9 points (paired 95% bootstrap interval +0.8 to +5.0 points). Four new test structures per type limit generalization. New tire false acceptance was still 103/128. Branching coral accuracy fell from 107/122 to 99/122 while fan accuracy rose from 103/127 to 117/127. No change to navigation.
+
+Local/vision/recognition-expanded.png and the adjacent JSON show the camera samples and boundary contrast. Median edge steps dropped from 16 to 14 gray levels for sea fans and from 32 to 29 for boulders between near and far groups. Poses differ between groups. No causal color inference is possible. See REEF_APPEARANCE.md.
+
+## Matched color and texture experiment
+
+See REEF_APPEARANCE.md for the offline rendering method and reproduction commands. The isolated worker captured 1,856 left-eye views in 232 files on D. Unreal logged cache write failures on C. All exposures were read and checked against the split, pose, visible pixel count and sensor conversion. Excluded 4 train, 1 validation and 2 test crops per condition. Resumed from v2b with 4,464 variants and 2,233 neutral replay crops. Validation selected epoch 17/24. Reloaded both checkpoints. Hashes of 128 existing files were unchanged. Unreal build and 144 Python tests passed. Local report and weights are in python/runs/recognition-model-v3. Sheets are under Local/vision/materials-*.png.
+
+| Condition | Class accuracy v2b → v3 | Identity top-1 | False acceptance at saved thresholds |
+|---|---|---|---|
+| Neutral | 94.0 → 94.3% | 25.6 → 26.3% | 42.2 → 64.6% |
+| Color only | 55.0 → 87.7% | 20.6 → 23.8% | 43.2 → 57.8% |
+| Texture only | 56.9 → 84.3% | 11.9 → 23.8% | 59.9 → 60.9% |
+| Combined | 51.6 → 85.8% | 13.8 → 21.3% | 40.1 → 60.9% |
+
+Each condition uses the same 318 known views, 192 unfamiliar views and 160 far queries against 20 references. Recalibrating both checkpoints on mixed validation for 90% known acceptance changes combined false acceptance to 78.1% versus 60.9%, with known acceptance 87.4% versus 84.0%. Original expanded classification rose from 92.1% to 94.2% while original identity fell from 24.5% to 22.3%. No replacement of live navigation weights.
+
+## Landmark identity planning
+
+Added REEF_IDENTITY_PLAN.md with a frozen baseline, appearance and background controls, training comparisons, separate rejection tests and proposed promotion criteria. Planning only. No model or runtime changes.
+
+## Identity comparison and return to navigation
+
+See REEF_IDENTITY_PLAN.md for reproduction. Nine runs completed and validation selected D-337. The final captures completed after training. The scoring rerun reused the nine saved candidates. Local results in python/runs/identity-v4 include results.json, comparison.md, examples.png, best.pt, navigation-observer.pt and navigation.json. The isolated Unreal build succeeded and 147 tests passed.
+
+Cross-appearance top-1 was 19.2% → 20.9% historically, 23.3% → 22.9% on fresh geometry (paired delta −0.47 points, 95% interval −3.13 to +1.93). Three references yielded 24.0% → 22.8% fresh. Single-reference fresh top-1 by nominal angle was 25.2 → 26.9% below 45°, 20.8 → 22.1% at 45–90°, 20.6 → 18.8% at 90–135° and 26.9 → 25.4% above 135° inclusive. Fresh combined classification declined 84.1% → 80.6%. Unfamiliar acceptance fell 54.9% → 48.2% alongside lower known acceptance (87.1% → 82.1%). Identity abstained throughout. No promotion for identity.
+
+Compared school-1798426065413559500 on four unseen crossings starting at 488915021, with adaptive control in all arms. Trace folders fovea-eval-1798431001057059400 (off), 1798431128815818100 (observer), 1798431251310785900 (bundled, optional class assistance). Each reached two targets with zero contacts. Choices, steering, speed and poses matched on 746 ticks. Of 69 proposals, 45 were unknown and five were stable repeats. No redirected trajectory. Observer p95 classifier 2.92 ms on proposal ticks, full control 77.04 ms. Assisted control p95 70.34 ms. Baseline ran concurrently with training and capture, so elapsed times cannot establish speedup. Both misses (488990674 and 489141980) ended over a meter from the target.
+
+## Predictive pursuit, pre-warp reference
+
+Resumed identity-v4/navigation-observer.pt with school.py --predictive --swim-crossing --fish 2 --frames 440. Output school-1798431570914732100/latest.pt has 162108 transitions, 40065 updates, unchanged classifier tensors and adaptive motors. Confirmed line-of-sight rates compensate body rotation. Short-gap gaze search and sustained fresh lock allow more yaw during pursuit. The original four crossings went from 2/4 to 4/4 with the control changes alone. For eight held-out seeds use eval_fovea.py CHECKPOINT --learned-only --swim-crossing --count 8 --first 513609771 --slot 8. Baseline and resumed trace IDs 1798431492229004100 and 1798432010762831700.
+
+score_crossings.py compared 6/8 vs 8/8 arrivals, 7/7 common reacquisitions at 100 ms median both, 90.3% vs 90.6% visible-frame recall and zero vs one wrong confirmation. All three touches per arm replayed as goal contacts, no obstacles. Candidate p95 control was 136 ms, baseline ran concurrently with other work. See Local/cross-v5.json and Local/cross-v5-contacts/attribution.json. 150 tests passed. Extra yaw improved observed interception. No demonstrated first reacquisition speedup.
+
+## 2026-12-28 GPU retinal pilot
+
+Both Unreal 5.8 builds succeeded. 159 tests passed including GPU capture validation. [Architecture, audit, commands and results](RETINA.md). Unchanged COL1 and original foveated baseline. Warped high-resolution textures stay on the GPU except on explicit snapshot requests. Debug boards in Local/reef-eye/comparison.png and Local/optics2/comparison.png. The 1024 and 2048 cameras resolve all 20 scan-line transitions on the fine chart. On 14,759 common moving-chart matches the median outer-plane depth errors were 9.55 cm uniform, 9.11 cm warped 512 and 2.54 cm warped 1024. The 1024 arm accepted fewer matches.
+
+All 33 held-out probe swims reached the moving sphere without an obstacle contact. These are repeated conditions on only four distinct test seeds. The isolated 22-second foveated, 512 and 1024 arms made 50, 46 and 46 updates. Each arrived in 159 ticks. Median decision times were 38.9, 42.5 and 43.8 ms and all p95 values exceeded 51 ms. No change to the navigation default. All experiments stopped and retained separate checkpoints on D. See Local/retina-study.json.
+
+## 2026-12-28 Native perception challenge pilot
+
+[Implementation and reproduction](NATIVE_RETINA.md). Both UE builds and 164 tests passed. Saved school-1798434436253985200/latest.pt after 780 transitions and 362 updates. All three arms reached 4/6 with one obstacle contact. On the same 144 chart sites, median stereo error dropped from 5.69 to 3.75 cm. On identical replay frames the native sphere recognizer fell from 64.9% to 48.4% recall after tick 40. Native closed-loop recall was 38.2% with 153 wrong confirmation frames. The 51 ms tail budget remains unmet. Original defaults and checkpoints preserved. Local/ch-results.json contains the paired scores.
+
+## 2026-12-28 Paired recognition
+
+Both camera bench projects compiled. All 168 tests passed. Recognition-only training compared five detector arms with three seeds apiece. Mixed training led the static comparison at 33.5% regular and 21.9% warped thresholded recall. Replay on moving-camera recordings was weak. The paired reef classifier improved top-1 on known raw warped crops from 30.7% to 40.0% and reduced unfamiliar false acceptance from 13.3% to 4.4%, with fewer correct predictions clearing its confidence floor. See [tables and commands](PAIRED_RECOGNITION.md). Saved the selected paired continuation in python/runs/paired-classifier-1/paired.pt. Navigation defaults and prior weights unchanged.
+
+## 2026-12-28 Temporal sphere recognition
+
+[Training and paired replay](TEMPORAL_RECOGNITION.md) on warped swimming footage improved recall from 52.5% to 92.3% on six fresh swims and from 61.1% to 84.9% on six older swims. Saved python/runs/temporal-1/best.pt. All 173 tests passed. Streaming recognition p95 was 22.23 ms on one CPU thread. Existing controller and navigation weights unchanged.
+
+## 2026-12-28 Closed-loop tracker and directional reefs
+
+[Paired results and commands](TRACKER_TRIAL.md). Temporal steering achieved 24/30 obstacle-free arrivals versus 23/30 for current. Both touched obstacles on six swims. Engine goal contacts are counted separately. Control p95 was 75.1 versus 67.4 ms. Both met the revised 80 ms budget. Retained the current default pending stronger evidence. The school worker compiled and all 32 directional reef layouts passed the five-path clearance audit. All 180 tests passed. Navigation weights unchanged.
+
+## 2026-12-28 Eight-direction navigation
+
+[Reproduction and results](DIRECTIONAL_NAVIGATION.md). Built the eight-direction worker and checked 64 collision layouts. Continued route learning and ran 1,800 navigation steps with 872 updates. Saved school-1798464828498978300/latest.pt with route-net-8/best.pt. On eight unseen reefs the directional fish reached seven spheres and five other targets. The original fish timed out on all attempts. Both recorded zero obstacle contacts. Directional p95 was 79.4 ms on spheres and 78.7 ms on other shapes.
+
+## 2026-12-28 · Multi-opening navigation and first-touch timing
+
+Built the Unreal school worker. Verified 64 layout sweeps and trained the eight-sector selector on 48 layouts with 16 validation layouts. Resumed school for 1,200 steps from school-1798464828498978300 to school-1798466193983117700 at step 165256. Both checkpoints remain separate. The local suite passed 195 tests.
+
+[All 80 matched pairs and reproduction commands](MULTI_REEF.md) · [Next interception experiments](INTERCEPTION_PLAN.md). Each fish cleared 80/80 with zero recorded coral impacts. The new fish caught 27/48 moving targets versus 15/48. It touched 14/24 pulsing targets, with no correct first-touch timing versus one for the previous fish. Its pulse control p95 was 81.5–88.6 ms, above budget. The motion mixture stays offline. No deployment change.
+
+## 2026-12-28 · Stereo interception and optional first-contact timing
+
+Trained RimNet, a motor response fit and a timing network, then resumed the world model for 900 moving and 860 timed steps. Candidate school-1798470333818295500 at 167016 remains opt-in. Reference school-1798466193983117700 remains unchanged. Unreal school build succeeded.
+
+[Results and commands](STEREO_INTERCEPTION.md) · [Accuracy-preserving performance plan](CONTROL_PERFORMANCE_PLAN.md). In 30 new paired reefs moving catches changed from 10 to 11, with 5 gains and 4 losses. Each fish cleared all 76 ridges and had one obstacle-contact swim. Timed physical touches fell from 13 to 10 on the new reefs and neither fish made an exact timed first touch. Candidate p95 was 98.8 ms moving and 93.8 ms timed. The RTX 3070 reduced isolated detector p95 including transfers from 6.59 to 2.98 ms. No promotion.
+
+## 2026-12-28 — Same-frame control verification
+
+See [CPU control results and reproduction commands](CONTROL_PERFORMANCE_RESULTS.md). All 32 live condition and checkpoint combinations met the 80 ms control p95 goal. The current fish kept 10/30 unseen moving arrivals. The interceptor changed from 11 to 10. Keep the optimized path opt-in pending further live repeats and investigation of tail latency.
+
+## 2026-12-28 — Live controller confirmation
+
+[48 swims and reversal check](CONTROL_PERFORMANCE_RESULTS.md#2026-12-28-live-confirmation). Both modes cleared 24/24 without contact. Current moving catches matched at 2/8. Interceptor catches fell from 2/8 to 1/8. All 1,681 loop replay ticks matched on identical inputs. Keep the synchronous default and hold conditional training pending live accuracy verification.
+
+## 2026-12-28 — Optimized default and continued interception training
+
+[Validation, 48 live swims and reproduction](STABLE_TRAINING.md) · [Dragonfly research and proposed experiment](DRAGONFLY_RESEARCH.md). Optimized control is now automatic when built. School step 168776 reached 2/12 moving targets versus 3/12 for the established fish and made 7/12 pulse touches versus 5/12. No exact timed contacts. All passages cleared, one candidate collision. Later timing samples overlap the separate Unreal demo. The established model remains the baseline.
+
+## Predictive attention and shape-aware stereo
+
+[Matched 48-swim results and reproduction](DRAGONFLY_RESULTS.md). Resumed the stereo interceptor to step 170536. Torus touches improved from 2/6 to 4/6. Moving arrivals changed from 5/12 to 4/12, both had zero exact timed hits, and the new fish contacted obstacles in two swims. Control p95 was 55.92 ms. Keep the candidate separate. All 217 tests passed.
+
+## Fixed-weight attention and stereo comparison
+
+[Four-way experiment](FACTORIAL_RESULTS.md). All 96 matched swims scored, with 220 tests passing. All variants reached the same 4/12 moving targets and achieved zero exact timed touches. Stereo alone had zero obstacle contacts and 6/12 touches within 250 ms. Defaults unchanged.
+
+## Timing from recorded swims
+
+[72 paired swims](SWIM_TIMING_RESULTS.md) across six new reefs. Stereo with learned timing reached 3/12 moving targets, touched 4/12 pulsing targets and had two swims with obstacle contact. No controller achieved exact timing. Default unchanged. [Xbox demonstration proposal](HUMAN_PILOT_PLAN.md).
+
+## Initial optional glide experiment
+
+Use `--glide` with school.py or eval_fovea.py on joint stereo passage checkpoints. Use `--no-glide` to override a saved setting. Cruise, slow, brake and reverse remain available. Recovery takes precedence. Glide commands zero forward motor output while retaining adaptive steering, balance and lateral control. Existing motor force decays with the 90 ms actuator time constant.
+
+For clearance the planner simulates residual motor output and linear plus quadratic drag. This short rollout approximates water-relative velocity with the pilot estimate. The world model still sees a speed proxy. The frozen timing head estimates glide cost by interpolating between actions with similar predicted displacement over 400 ms. No fifth timing output has been trained.
+
+All 229 tests passed. Separate Unreal checks on two fresh reefs with the swim-timing checkpoint yielded one of two decelerating arrivals for each setting. Neither glide-enabled moving run selected glide. On medium pulsation the fish selected glide on 4 sphere and 13 torus ticks. Every one issued zero forward thrust. Glide enabled reached one of two physical touches compared with two of two disabled, with zero exact timed hits and zero obstacle contacts for both. Keep opt-in.
+
+```powershell
+.venv\Scripts\python.exe -u python/eval_fovea.py python/runs/timing-swims-1/latest.pt --tracker current --multi-reef --compare-routes --against python/runs/timing-swims-1/latest.pt --glide --targets mixed --first 1938000000 --count 2 --slot 8 --target-path decelerate
+.venv\Scripts\python.exe -u python/eval_fovea.py python/runs/timing-swims-1/latest.pt --tracker current --multi-reef --compare-routes --against python/runs/timing-swims-1/latest.pt --glide --targets mixed --first 1938000000 --count 2 --slot 8 --target-path medium --objective timed-touch --size medium --pulse-offset .35
+```
+
+Run `python/score_tracker.py` with the printed folder for each pair to separate goal contacts from obstacle contacts.
+
+## Glide enabled by default
+
+[Glide training plan](GLIDE_PLAN.md). Supersedes the initial opt-in setting. All 230 tests passed. Two live swims selected glide on nine ticks without a flag. The earlier paired smoke commands above describe the original implementation at d953f17. Today both arms inherit the command-line option.
+
+## Open-water joint interception
+
+[Training and 40 paired test swims](OPEN_WATER_RESULTS.md). The 2.5-second joint planner reached 15/20 targets within 60 cm versus 10/20, including 4/4 decelerating cases. Gains were concentrated on toruses. New control p95 was 57.92 ms. All 235 tests passed. Keep the new head separate for physical-touch testing.
+
+## Moving physical contact
+
+[72 open-water evaluation swims](PHYSICAL_INTERCEPTION_RESULTS.md). Contact training scored 13/20 on the balanced set compared with 14/20 for the previous forecast and 8/20 for the original fish. On six looping spheres it scored 1/6 versus 3/6 and 0/6. Forecast error improved in replay. Default unchanged. All 240 tests passed.
+
+## Four-way interception and learned motor rollout
+
+[Motor dynamics and replay diagnostics](MOTOR_DYNAMICS_RESULTS.md). Trained a causal residual GRU on 56 recorded episodes split by swim. Held-out one-second error fell from 9.78 to 3.05 cm. All 96 matched swims scored. B and D tied at 13/20 balanced, D reached 3/6 looping spheres. The local replay is Local/cross-1/replay.html. No production default change. All 247 tests passed.
+
+## Persistent stereo tracking
+
+[Motion memory and Kalman replay](TRACK_MEMORY_RESULTS.md). On 84 open-water swims the original fish touched 10/28, D touched 17/28 and D with memory touched 16/28. Memory reduced mean gap error from 56.1 cm held to 29.9 cm. Both planners touched 2/6 looping spheres and 2/8 accelerating targets. Default unchanged. All 255 tests passed.
+
+## Gap-only motion memory
+
+[56 matched swims](GAP_MEMORY_RESULTS.md). Gap-only memory touched 15/28 versus 12/28 for D, including 3/6 versus 1/6 looping spheres and 1/8 versus 0/8 accelerating targets. Control p95 was 69.81 ms. All 257 tests passed.
+
+## Acceleration-aware timing
+
+[Paired live test and lead audit](LEAD_TIMING_RESULTS.md). Timing touched 16/28 versus 14/28 for gap-only memory, including 3/8 versus 0/8 accelerating and 3/6 versus 4/6 looping spheres. Control p95 86.32 ms versus 82.86 ms. Optional pending further testing. All 261 tests passed.
+
+## Predicting motion through replanning
+
+[56 live swims and command replay](REPLANNED_MOTION_RESULTS.md). Replanning touched 18/28 versus 13/28, including 5/8 accelerating and 4/6 looping spheres. Two-second self-position error fell from 102.0 to 21.2 cm in matched replay. Optional pending latency work (89.10 ms p95). All 264 tests passed.
+
+## Parallel speed prediction
+
+[104 live swims](OPTIMIZED_REPLAN_RESULTS.md). Candidate p95 62.41 ms versus 74.96 ms, 28/52 touches versus 29/52. Acceleration improved 3 to 7 and looping spheres fell 8 to 5 out of 12 each. Default unchanged. All 267 tests passed.
+
+## Adaptive planner selection
+
+[Phase 1 diagnostics and 156 live swims](ADAPTIVE_PLANNER_RESULTS.md). Adaptive 35/52, timing 34/52, replanning 33/52. Adaptive reached 9/12 accelerating and 9/12 looping spheres at p95 58.87 ms. Overall gain and confidence gates missed. Default unchanged. All 271 tests passed.
+
+## Nine-second crossing planner
+
+[72 live comparisons](STRATEGIC_RESULTS.md). Strategic 16/36 versus timing 13/36. Faster targets 7/24 versus 4/24, regular loops 9/12 each. Control p95 58.97 ms. Seven wait plans but only one verified brake and scheduled launch. Optional pending further validation. All 276 tests passed.
+
+## Same-time crossing check
+
+[72 new paired swims and launch audit](COMMITMENT_RESULTS.md). The revised nine-second planner reached 15/36 versus 17/36 for the original. It improved on faster loops (5/12 versus 4/12) and lost on fast acceleration (2/12 versus 4/12). Scheduled launches rose to 63/92 from 52/93. Both completed 22 full delays followed by thrust. Control p95 was 60.62 ms versus 61.03 ms. Checkpoints and default unchanged. All 281 tests passed.
+
+## Continuous aim and reachability
+
+[108 swims, resumed travel training and launch audit](RETARGET_RESULTS.md). The consistent travel predictor kept 82/88 scheduled launches, left early five times and replanned once. The revised controller reached 14/36 against 13/36 for the original, including 13/24 versus 11/24 looping spheres and 1/12 versus 2/12 accelerating targets. Control p95 was 68.66 ms. Default unchanged. All 288 tests passed.
+
+## Predicting acceleration and deceleration
+
+[96 matched interception swims, shared-history forecasts and six straight-course probes](SPEED_CHANGE_RESULTS.md). The new predictor reduced 2.5 s mean error from 69 to 38 cm and control p95 from 59.80 to 48.28 ms. Both fish reached 25/48. Acceleration improved 0 to 2 of 12, deceleration stayed 10/12, and looping spheres fell from 15 to 13 of 24. In the isolated straight-line probe, lateral fin feedback reduced four-second drift from 16-18 cm to 2-3 cm. Default unchanged. All 295 tests passed.
+
+## Pectoral course control and motor capacity
+
+[Body training, width comparison and 72 interception swims](COURSE_RESULTS.md). A separate 96-parameter fin network brought mean final drift down from 25.30 to 1.54 cm in 18 matched Unreal exercises. Increasing the complete motor controller from 604 to 2,404 parameters yielded 1.52 cm. The compact controller caught 18/36 against 17/36. Ordinary looping spheres stayed at 10/12, fast loops rose from 4 to 5 of 12, and both caught 3/12 accelerating targets. All accelerating contacts were toruses. Control p95 was 57.36 ms with the compact controller. The fin policy remains optional.
+
+## Learning speed under changing resistance
+
+[Unreal calibration, online estimation and planner integration](SPEED_CALIBRATION.md). Controlled swims used six fixed drag scales and two abrupt changes at each of two drive settings. The speed estimate adapted within 0.25 s in all four change tests. Both fish caught 1/3 in a separate high-drag planner check. Sensor-only replay reproduced the estimates and adaptive control p95 was 66.86 ms. The isolated SchoolV2 worker was rebuilt. Existing defaults and checkpoints are preserved. All 310 tests passed.
+
+## Adaptive propulsion, arrival timing and rotating targets
+
+[Body training, controlled navigation trials and replay](PROPULSION_RESULTS.md). The new tail controller used over 99.9% of the steady speed available on five full-effort profiles. The maximum-speed estimate settled within 5% in 250 to 350 ms during straight abrupt-change tests. On the 16 matched moving cases across open water and coral, the original continuous-aim fish with compact fins caught 2, adaptive propulsion caught 7, capability planning alone caught 4, and both together caught 7. Only the combined arm registered an obstacle collision. All p95 times were below 80 ms. No controller timed a first touch at the exact pulse size. The experimental components remain opt-in.
+
+The follow-up fixed-center rotation test uses a visible dark cap and scores the actual collision point. On eight fresh pairs, stereo mark tracking hit the patch twice against zero without tracking. Both directions and two axes were tested. [Replay the stereo views](watch-propulsion.cmd) or read the [game and human demonstration proposal](GAME_TRAINING_IDEAS.md). The Unreal school worker compiled and all 329 tests passed.
+
+## Learned first contact, longer rotation and detector sampling
+
+[Training, comparison, camera replay and reproduction](ARRIVAL_RESULTS.md). We kept adaptive propulsion and trained the first-contact decision network for 32 epochs. The candidate caught 5/16 moving targets against 7/16 for the current fish. Both scored 1/8 rotating marks and 0/6 exact pulse contacts. Extending the rotation trials from 10.75 to 16.75 s allowed the candidate to score at 12.00 s. No obstacles were hit before first contact or timeout. Candidate p95 was 73.86 ms against 65.23 ms. The current fish remains the default.
+
+In a separate detector replay, full 256 sampling increased small-target localization in open water from 173/971 stereo pairs to 898/971 with the original weights. Reef localization across all sizes fell from 225/260 to 183/260. A separate textured-background fine-tune at 128 localized 239/260 reef pairs. These detector variants are offline. The stereo viewer opens the late rotating hit with `watch-propulsion.cmd Local\arrival-spin-2 --replay`. All 348 tests passed.
+
+## Full-resolution acquisition and learned target outlines
+
+[Boundary training, resumed world model, paired tests and stereo replay](BOUNDARY_RESULTS.md). The new fish uses the full calibrated 256 × 256 view during acquisition and a learned stereo boundary on both detector scales. After 776 world-model updates the new fish caught 9/16 moving targets against 5/16 for the current fish. It scored 0/8 rotating marks against 1/8 and both scored 0/6 exact pulse contacts. Each hit coral in one swim. Combined p95 was 76.57 ms against 66.00 ms, though the separate vision-only pilot exceeded 80 ms. The geometric outline remained more accurate on rotating spheres. The experimental fish stays opt-in. All 360 tests passed. Use `watch-propulsion.cmd Local\boundary-spin-2 --replay` to inspect the two outlines.
+
+## Hybrid stereo boundaries with full-resolution acquisition
+
+[Confidence calibration, navigation training and paired results](HYBRID_RESULTS.md). The new detector selects a learned or geometric stereo outline and keeps the coarse estimate if neither is reliable. After 776 additional world updates, the hybrid caught 14/16 moving targets versus 11/16 for the previous full-resolution fish. Obstacle collisions occurred in zero versus one swim. Rotating mark hits fell from 1/8 to 0/8, and neither fish timed a first touch correctly on six pulses. Combined control p95 rose from 73.17 to 76.44 ms. Moving p95 reached 80.54 ms. The hybrid remains opt-in. All 370 tests passed. Replay `watch-propulsion.cmd Local\hybrid-spin-1 --replay` to see the selected outline and confidence.
+
+## Rotating mark memory and first-contact planning
+
+[Four-way results, replay and reproduction](ROTATION_RESULTS.md). Combined stereo mark memory and launch planning hit 5/8 marks on the original matched cases and 3/4 on fresh cases. The hybrid scored 0/8 and 0/4, memory alone 2/8 and 1/4, and planning alone 0/8 and 0/4. Three original hits followed a verified hold and a committed launch while the mark was still hidden. Two fresh hits followed a hold, but neither met the stricter same-return timing test. Combined control p95 was 81.88 ms and 85.90 ms, above budget. All 386 tests passed. We kept the weights and default unchanged. [Watch the 4.35 s hold](Local/rotation-study-1/replay/index.html) or run `watch-propulsion.cmd Local\rotation-study-1 --replay`.
+
+## Default rotating controller and angled interception
+
+The [combined memory and first-contact planner](ROTATION_RESULTS.md) is now the default for rotating marks. The p95 budget is 85 ms. The optimized schedule reproduced all 1,340 commands of the recorded combined controller on four trials and scored 3/4 at 84.55 ms. Physics still advances in 50 ms steps.
+
+[Angled training, moving tests and exact commands](ANGLED_INTERCEPTION.md). We trained an arrival-time correction on 12 stationary spheres with tilted spin axes. On four new seeds, first touches on paint rose from 2/4 to 4/4 and mean absolute arrival error fell from 288 to 150 ms. The corrected controller reached 79.25 ms p95 against 82.92 ms for the default. The training swims reached 89.16 ms.
+
+With both rotation and translation, the experimental controller touched all eight targets. It hit one of two horizontal and one of two vertical torus marks, and neither pair of sphere marks. There was no paired control on this moving panel. Control p95 reached 101.38 ms. The small timing model and moving planner stay experimental. Both Unreal builds and 400 Python tests passed. [Explore the interactive interception guide](https://ssullivan.github.io/colony/unreal/guide/interception/index.html) or [watch all eight moving trials locally](Local/rotation-translate-1/replay/index.html).
+
+## Moving marks, first contact and steering
+
+[Four-way results and exact commands](MOVING_MARK_RESULTS.md) · [Interactive comparison](Local/rotation-contact-1/replay/comparison.html). On eight matched moving and rotating targets, the baseline hit 2/8 marks, swept hull prediction 2/8, surface steering 1/8 and the combination 4/8. Combined control p95 was 80.15 ms against a fresh baseline of 78.99 ms. One combined swim exceeded 85 ms p95. The combined controller improved sphere hits from 0/4 to 2/4, kept two torus hits and timed out on one sphere. All 1,268 baseline commands matched the original moving pilot through first contact. The candidate remains experimental. No weights or defaults changed. Both Unreal builds, the control kernel and 411 Python tests passed. All eight four-way replays and the comparison dashboard were checked in a desktop browser, with an additional narrow-screen check.
+
+## Phase 4 · Steering and first contact on moving marks
+
+[Training and results](STEERING_FEEDBACK_RESULTS.md) · [Compare all 48 swims](Local/steer-held-1/replay/comparison.html) · [Saved predictor](python/runs/contact-feedback-1/model.json)
+
+Trained a steering and contact predictor on 64 new combined-controller swims. In 16 separate matched cases, learned steering hit 7 marks versus 5 for the combined controller and 7 for timing alone. Sphere hits rose from 2/8 to 4/8. Torus hits stayed at 3/8. Physical touches rose from 13 to 15. Learned steering p95 was 79.17 ms versus 77.11 ms for combined, both within 85 ms on every swim. At launch on unchanged combined trajectories, mean predicted contact position error fell from 20.75 to 16.48 cm. The net gain depended on the last block. The predictor remains opt-in and the rotating default is unchanged. Both Unreal builds, the adaptive propulsion audit and 424 Python tests passed.
+
+## Steering decisions and torus tracking
+
+[Study results and commands](STEERING_DECISION_RESULTS.md) · [Compare all 96 live swims](Local/decision-compare-1/replay/comparison.html) · [Decision weights](python/runs/decision-1/rule.json)
+
+After 128 paired training swims, the learned decision scored 6/16 on the separate test, the tracker 8/16 and both together 7/16. Phase 4 learned steering scored 6/16, combined 8/16 and timing only 7/16. The tracker reduced mean torus paint forecast error from 29.76° to 8.40° and gained two hits over learned steering. It tied combined and changed no sphere commands. All pooled control p95 values passed 85 ms. Tracking alone reached 79.76 ms with one swim over budget. No candidate cleared the screening rule. The 12 final validation blocks remain reserved and the rotating default is unchanged. The controlled 0.6 s gap replay, motor audit and 434 Python tests passed. The replay shows heading and first-contact forecasts side by side with measurements.
+
+## First-contact prediction before launch
+
+[Study and commands](PRECOMMIT_CONTACT_RESULTS.md) · [80 recorded swims](Local/window-test-1/replay/comparison.html) · [Model](python/runs/window-1/model.json)
+
+16 shadow swims reproduced all 2,740 prior observations and commands. 192 training swims provided 64 matched launch, wait and glide cases. The learned choice retained the original launch on all 16 new test cases. It tied K at 11/16 overall and 5/8 on toruses. Earlier paint tracking scored 10/16. Removing switching costs in development replay produced 22 glides on 32 toruses without a net gain. Pooled control p95 was 77.53 ms for the learned decision. Its 16 launch checks reached 107.25 ms p95. No candidate qualified for the reserved panel and the default is unchanged. Verified adaptive propulsion, the desktop and mobile replay, and 444 Python tests.
+
+## Learning relative launch advantage
+
+[Study, training and reproduction](ADVANTAGE_RESULTS.md) · [56 paired live runs](Local/advantage-test-1/replay/comparison.html) · [Decision weights](python/runs/advantage-1/model.json)
+
+The shared action network learned from 261 contrasts in 264 assigned swims, including 72 additional vertical torus swims. Development replay scored 19/40 on vertical toruses versus 16/40 for K. On fresh moving, rotating targets Q scored 5/16 versus 6/16 on vertical toruses and 10/28 versus 12/28 overall. On the vertical subset glides gained one net hit and waits cost two. Q's pooled p95 was 78.96 ms but initial decisions reached 124.03 ms p95. The default is unchanged. The propulsion audit, exposure and action replay checks, desktop and mobile replays and 449 Python tests passed.
+
+## Motor forecasts during waits and glides
+
+[Study and reproduction](DELAY_MOTION_RESULTS.md) · [84 live swims](Local/delay-test-1/replay/comparison.html) · [Checkpoint](python/runs/delay-1/model.json)
+
+Fitted separate corrections to the adaptive propulsion forecast using 87 waits and 87 glides. Resumed the paired decision network with its old weights frozen. On 24 independent vertical torus scenarios, release-speed absolute error fell from 0.309 to 0.205 m/s for waits and from 0.120 to 0.061 m/s for glides. The separate live comparison scored 3/16 vertical torus hits in every arm. Overall K scored 11/28, Q 9/28 and Z 9/28. The improved forecast changed one decision. Pooled Z control p95 was 81.96 ms and initial choice ticks reached 133.45 ms p95. Kept the original default. Matched history and score replay, the motor audit, desktop and mobile playback and 454 tests passed.
+
+## Recomputed first contact and Python 3.15 replay
+
+[Study and reproduction](RESWEEP_RESULTS.md) · [Live comparison](Local/resweep-test-1/replay/comparison.html) · [Recomputed contact checkpoint](python/runs/resweep-1/model.json) · [Offline rim predictor](python/runs/resweep-1/rim.json)
+
+The experimental controller recomputes hull contact and paint angle with corrected wait and glide dynamics. Trained eight new inputs from 88 matched scenarios. Over 84 live swims the current fish hit 17/28, the previous motor forecast 16/28 and the new controller 16/28. Vertical torus results were 8/16, 7/16 and 8/16. Kept the current fish as default. The new controller met 85 ms pooled at 80.82 ms p95, while initial decisions reached 127.22 ms p95. An offline predictor reduced hull azimuth error from 47.3° to 36.7° on 15 vertical torus contacts. It has no live steering authority.
+
+Verified 7,878 exposure pairs, replayed adaptive propulsion and checked playback at desktop and mobile widths. All 462 tests passed on CPython 3.13.7 and a separate portable CPython 3.15.3 runtime. Replaying two vertical torus recordings twice per interpreter produced identical commands. Median timing improved by 1.46 ms on 3.15. Replay p95 was 70.13 ms on 3.13 and 70.52 ms on 3.15. Kept the project environment unchanged.
+
+## Faster launch decisions
+
+[Live results and reproduction](FAST_LAUNCH_RESULTS.md) · [Compare 56 swims](Local/fast-launch-test-3/replay/comparison.html)
+
+Three passes on the same 28 open-water cases brought initial decision p95 from 97.12 ms with accelerated hull checks and motor reuse to 91.47 ms with parallel tracking and 83.74 ms with early stereo outline fitting. The vertical torus subset reached 84.41 ms p95. One of the 28 initial decisions took 85.65 ms. All-tick p95 was 69.83 ms versus 76.27 ms for the current fish.
+
+Both fish scored 15/28 on the rotating paint, including 8/16 vertical toruses. One wait rescued a hit and another lost one. Left K as the default and kept the optimized comparison under `window-adv-fast`. No retraining. All 472 tests and the propulsion audits passed. Across the three passes each arm reproduced its own images and motor commands on every frame.

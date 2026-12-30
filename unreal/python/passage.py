@@ -70,18 +70,23 @@ def angular_response(commands,pilot):
     return torch.bmm(inputs.permute(2,0,1),pilot.response).permute(1,2,0)
 
 
-def rollout(commands,pilot,thrust_now,sway=None):
+def rollout(commands,pilot,thrust_now,sway=None,prepared=None):
     v = commands.new_full((len(commands),),float(pilot.velocity[0]))
     m = torch.full_like(v,thrust_now)
     w = pilot.rw[:,1:].expand(len(v),2)
     fin = pilot.rm[:,1:].expand(len(v),2)
     net = pilot.net
-    fast = torch.is_inference_mode_enabled()
+    fast = prepared is not None or torch.is_inference_mode_enabled()
+    water = getattr(pilot,'speed_estimate',None)
     speeds,angles = [],[]
-    for u in commands.unbind(1):
+    for u in (() if prepared is not None else commands.unbind(1)):
         thrust = net.swim(torch.stack((v,u[:,2],m),1)).flatten().clamp(-1,1)
         m = .57375*m+.42625*thrust
-        v = v+DT*(2.1*m-v*(.55+.7*v.abs()))/.9
+        if water is None:
+            v = v+DT*(2.1*m-v*(.55+.7*v.abs()))/.9
+        else:
+            flow = v-water.current
+            v = v+DT*(2.1*m-water.scale*flow*(.55+.7*flow.abs()))/.9
         speeds.append(v)
         if fast:
             continue
@@ -92,7 +97,7 @@ def rollout(commands,pilot,thrust_now,sway=None):
     rates = angular_response(commands,pilot) if fast else torch.stack(angles,1)
     pitch,yaw = (DT*rates.cumsum(1)).unbind(2)
     axis = torch.stack((pitch.cos()*yaw.cos(),pitch.cos()*yaw.sin(),pitch.sin()),2)
-    speed = torch.stack(speeds,1)
+    speed = torch.stack(speeds,1) if prepared is None else prepared
     motion = axis*speed[:,:,None]
     if sway is not None:
         m,v,demand,left = sway
@@ -110,6 +115,7 @@ class Passage:
         self.pilot = pilot
         self.sway = None
         self.thrust = 0.
+        self.landmark = None
         self.caution = 1.
         self.spatial = None
         self.obstacle = self.sample = None
@@ -135,9 +141,15 @@ class Passage:
             self.goal = torch.tensor(R.T@(np.r_[6.8,memory.forecast(.65)]-x),dtype=torch.float32)
             self.weight = max(0.,1.-memory.age/36)
 
-    def adjust(self,commands,score):
-        paths,v = rollout(commands,self.pilot,self.thrust,self.sway)
+    def adjust(self,commands,score,prepared=None):
+        paths,v = rollout(commands,self.pilot,self.thrust,self.sway,prepared)
         reserve = stopping(v,self.pilot.adapter.delay)
+        estimate = getattr(self.pilot,'envelope',None)
+        if estimate is not None and estimate.planning:
+            # Keep the standard clearance floor even if the fitted thrust is high.
+            delay = max(self.pilot.adapter.delay,estimate.delay)
+            reserve = torch.maximum(reserve,v.abs()*(.15+delay*DT)+v.square()/(4*estimate.strength))
+            reserve[:,0].clamp_min_(estimate.measures['stop_m'] or 0.)
         penalty = torch.zeros_like(score)
         clearance = None
         if len(self.points):
@@ -158,6 +170,10 @@ class Passage:
             miss = (paths[:,12]-self.goal).norm(dim=1)
             bonus = (miss[0]-miss).clamp(-.05,.05)*6*self.weight
             bonus = torch.where(penalty>0,0.,bonus)
+        if getattr(self,'crossing',None) is not None:
+            from strategic import preference
+            extra = preference(paths,v,self.crossing)
+            score = score+torch.where(penalty>0,extra.clamp_max(0.),extra)
         result = score-self.caution*penalty+bonus/self.caution
         self.sample = None
         risk = None
@@ -169,11 +185,20 @@ class Passage:
             result = result-9.*risk
         if self.spatial is not None:
             result = self.spatial.score(paths,result)
+        before_reef = int(result.argmax())
+        if self.landmark is not None and clearance is not None:
+            # A repeated classification can add a small cost only where
+            # independent stereo geometry already predicts close passage.
+            near = (paths-self.landmark).norm(dim=2) < .62
+            cost = (near*((.24-clearance)/.24).clamp(0, 1)).amax(1)
+            result = result-.6*cost
         i = int(result.argmax())
         self.stats = dict(points=len(self.points),stop=float(reserve[i,0]),
                           clearance=float(clearance[i].min()) if clearance is not None else None,
                           changed=i!=int(score.argmax()),guided=self.goal is not None,
                           penalty=float(penalty[i]),bonus=float(bonus[i]))
+        if self.landmark is not None:
+            self.stats.update(reef_redirect=i!=before_reef)
         if self.spatial is not None:
             self.stats.update(places=len(self.spatial.nodes),links=len(self.spatial.links),
                               recalled=len(self.spatial.points),map_changed=self.spatial.changed)

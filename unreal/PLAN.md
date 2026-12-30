@@ -365,6 +365,85 @@ Pass --descriptor-weights PATH to school.py to attach a frozen descriptor. Resum
 
 After the original stereo and visual odometry update, search 13 inverse-depth candidates along the projected line in the previous keyframe. Require static texture, enough parallax, plausible disparity, an interior peak above 0.80 with at least 0.09 margin over competing peaks and a bounded correction. Apply 70% of the disparity correction. Leave uncertain samples at the original estimate. Use the learned feature for comparison during coordinated fixation as well. The local descriptor is independent of sphere identity and is not a whole-object classifier.
 
-## Next proposed experiment
+## Recognition-only pilot
 
 [Multi-view reef object recognition](REEF_RECOGNITION_PLAN.md) covers the dataset, isolated training, split by geometry, angle evaluation and observation-only replay. Train only the new recognition component in that experiment.
+
+The expanded comparison is complete. Next evaluate [matched surface appearances](REEF_APPEARANCE.md), tire-like distractors and individual recognition regressions before considering navigation integration.
+
+Matched surface training and evaluation completed. Investigate unfamiliar-object rejection across lighting and surface variations before any planner integration.
+
+## Next recognition experiment
+
+[Landmark identity under appearance changes](REEF_IDENTITY_PLAN.md) starts with frozen cross-appearance retrieval, followed by controlled recognition-only training and observation-only replay.
+
+## Navigation with object classification
+
+Identity comparison complete. Use the frozen observer package for navigation diagnostics. Prioritize the two missed moving-sphere crossings and the 51 ms latency goal. Leave identity map writes disabled.
+Preserve school-1798431570914732100 as the predictive pursuit reference for the GPU retinal experiment.
+
+## GPU retinal projection
+
+The [stereo retinal experiment](RETINA.md) includes the original sensor, the original foveated baseline, and GPU-warped stereo. Keep the predictive reference and the initial visual training checkpoints separate. Tests should include fine low-contrast openings at the edge of visibility, unpredictable target emergence, negative trials without a sphere and off-axis small obstacles. Before adopting a new default, compare calibrated precision and coverage, failure cases, repeated independent training runs and timing under a fixed hardware load.
+
+## Native stereo and recognition
+
+[Challenge pilot complete](NATIVE_RETINA.md). Keep the default fish. Isolate native stereo and train the visual detector across retinal eccentricities before the next navigation decision.
+
+## Paired recognition
+
+[Five detectors and the independent reef classifier comparison](PAIRED_RECOGNITION.md) completed. Prioritize small, off-axis, occluded targets in real swim sequences and calibrate warped classifier rejection on additional unseen reefs before enabling new weights for navigation.
+
+## Temporal recognition
+
+[Recognition-only replay](TEMPORAL_RECOGNITION.md) completed. Check full control latency and closed-loop tracking on independent swims before changing steering defaults.
+
+## Full control loop integration plan
+
+The goal is to improve collision-free moving-sphere interception with the [temporal recognizer](TEMPORAL_RECOGNITION.md) while keeping the existing controller as the default until a live comparison passes. No policy training during this experiment.
+
+### 1. Establish the baseline and timing budget
+
+- [x] Pin school-1798433936357327900/latest.pt and temporal-1/best.pt, worker build, optics, current strength and evaluation settings in a run manifest. Freeze learned weights and keep online motor adaptation enabled in every arm.
+- [x] In python/eval_fovea.py measure observation to action issue (control_ms), simulator-inclusive cycle_ms, recognition, odometry, mapping and planning separately. Report median, p95, p99, fraction over 80 ms and steps/s on the same hardware. The standalone 22.2 ms p95 is not a full-loop measurement.
+- [x] Reserve six development reefs and 30 untouched test seeds, ten per challenge (46 cm sphere, narrow opening, foreground occluder). Exclude every earlier training, calibration and replay seed. Balance crossing directions and lock the test manifest before tuning.
+
+### 2. Add an opt-in shadow path
+
+- [x] Add tracker modes current, shadow and temporal to evaluation and school configuration. Keep current as default. Require matching warped optics and checkpoint metadata when explicitly enabled. Load weights once and isolate history by fish. Reset on episode boundaries, worker restart and frame discontinuity.
+- [x] In Fish.look in python/school.py capture the raw stereo G8 pair before rectification. Run TemporalRecognizer.detect once per tick. Its output is already in calibrated rectilinear pixels. Keep existing rectified stereo, mapping and reef classification unchanged.
+- [x] Log frame ID, candidate, confidence, accepted source, rejection reason, track age and timing. Keep simulator geometry and blockage in offline scoring only. On a fixed replay verify identical legacy commands with shadow on and off, streaming parity and no history leakage between fish.
+
+### 3. Connect sightings to pursuit
+
+- [x] During the far approach, arbitrate one observation per tick before Odometry.target in python/odometry.py. Start with the saved 0.626 threshold. Keep motion consistency and existing range-prior gates. Fall back to the current detector on abstention or invalid input. Resolve conflicting candidates before mutating track state. Never infer range from confidence.
+- [x] During close pursuit in python/reacquire.py, use the temporal center to rank local image candidates. Retain measured radius, template, angular consistency and multi-frame confirmation. Keep the original search available on disagreement. Require current image evidence for a new lock, particularly after a full occlusion.
+- [x] Feed accepted bearings through existing interception memory, gaze, planner and motor controls. Keep predicted bearings distinct from sightings. Preserve obstacle clearance, braking, reverse, escape priority and mandatory adaptation. Test full blockage, sudden turns, conflicting sightings, missing frames and resets.
+- [x] Reject stale results and log fallback frequency. If the full loop misses budget, profile duplicate detection work and CPU threading first. Revalidate replay and timing after any optimization. Avoid skipping frames silently because this changes the temporal window.
+
+### 4. Run a paired live trial and decide
+
+- [x] Use development reefs for current, shadow, then temporal control. Watch one fish with confidence, source, predicted versus confirmed bearing, gaze, contacts and timing displayed. Verify transitions through loss and reappearance. Freeze settings before opening test results.
+- [x] Run current and temporal on the same 30 fresh seeds in alternating order, one fish at a time. Closed-loop paths will diverge. Compare by seed and report paired wins, losses and uncertainty at the swim level. Keep failures and timeouts. Report actual partial and full blockage exposure per arm.
+- [x] Primary measure is arrivals without obstacle contact per attempted swim. Also compare arrivals, swims with contact, contacts per swim, time to intercept, acquisition delay, sustained reacquisition after occlusion, missed returns, false locks, 8-degree recall and 4-degree accuracy. Report small targets and partial occlusions separately. Count unrecovered episodes explicitly.
+- [x] Promote only with a higher clean arrival rate with a positive paired 95% confidence interval for the improvement, no increase in contact or fully hidden false-lock rates, and control p95 at most 80 ms. Check each challenge for regressions. If inconclusive, retain current and gather additional independent swims before deciding. If slower or less safe, switch back to current without touching saved weights.
+- [x] Save commands, manifests, per-swim traces and results in PROGRESS.md.
+- [ ] Benchmark concurrent fish separately before resuming parallel navigation training.
+
+[Results and reproduction](TRACKER_TRIAL.md). Original 51 ms results preserved. Revised 80 ms p95 passed. Keep the original tracker until the clean-arrival advantage is reliable. Four directional reef families passed collision sweeps. Next, expand the early route choices beyond the two climb profiles.
+
+## Eight-direction navigation
+
+[Eight-way training and paired evaluation](DIRECTIONAL_NAVIGATION.md) complete. Keep the learned route checkpoint opt-in for these reefs. Test different distances, multiple passages and less predictable target trajectories to separate visual pursuit from range priors.
+
+## Multi-opening reefs and interception
+
+[Multi-opening results](MULTI_REEF.md) cover wandering, structured paths and stationary first-touch trials. Next follow the [interception plan](INTERCEPTION_PLAN.md) for sensor-based movement vectors, speed changes and optional timed contact.
+
+## Interception follow-up
+
+Keep the current multi-opening fish as reference. See [paired results](STEREO_INTERCEPTION.md) and the [performance plan](CONTROL_PERFORMANCE_PLAN.md). Profile the stereo and spatial fusion refresh first. Measure any pipeline change against frozen recordings and closed-loop trials before deployment.
+
+## Control budget
+
+See [CPU control results and reproduction commands](CONTROL_PERFORMANCE_RESULTS.md). All 32 live condition and checkpoint combinations met the 80 ms control p95 goal. The current fish kept 10/30 unseen moving arrivals. The interceptor changed from 11 to 10. Keep the optimized path opt-in pending further live repeats and investigation of tail latency.

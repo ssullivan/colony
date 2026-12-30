@@ -10,7 +10,7 @@ DT = .05
 
 
 class Body(nn.Module):
-    def __init__(self):
+    def __init__(self,width=1):
         super().__init__()
         # Signed gyro convention here is roll right, nose up, turn right.
         self.register_buffer("a", torch.tensor([.73679,.71000,.68835]))
@@ -18,11 +18,11 @@ class Body(nn.Module):
         self.register_buffer("c", torch.tensor([.16850,.13952,.18082]))
         self.register_buffer("gain", (self.b+self.c)/(1-self.a))
         self.register_buffer("sign", torch.tensor([-1.,-1.,1.]))
-        self.swim = nn.Sequential(nn.Linear(3,24),nn.Tanh(),nn.Linear(24,1))
+        self.swim = nn.Sequential(nn.Linear(3,24*width),nn.Tanh(),nn.Linear(24*width,1))
         self.inverse = nn.Parameter(torch.zeros(3))
         # Odd feedback gives zero correction when tracking perfectly.
-        self.balance = nn.Sequential(nn.Linear(9,32,bias=False),nn.Tanh(),
-                                     nn.Linear(32,3,bias=False))
+        self.balance = nn.Sequential(nn.Linear(9,32*width,bias=False),nn.Tanh(),
+                                     nn.Linear(32*width,3,bias=False))
 
     def forward(self, speed, rates, motor, request, angle_error, ref_rate, ref_motor):
         thrust = self.swim(torch.cat((speed,request[:,:1],motor[:,:1]),1))

@@ -1,0 +1,125 @@
+# Time to painted interception
+
+## Default sphere controller
+
+`rotate.cmd` now uses Intercept on ordinary painted-sphere swims. Explicit historical studies and non-spherical comparisons keep their controllers. Use `--previous-rotation` for the old hybrid planner. The [Python API and commands](python/autonomous/EXPERIMENTS.md#intercept-a-rotating-painted-sphere) use the independent actor, rotation memory, motion adapter and steering weights. Intercept reserves space for intermediate rotations and accounts for forward drift on slow turns.
+
+The [48-case comparison](Local/mixed-intercept-1/times.csv) used 24 periods, each with opposite spin directions and two different paths. Intercept scored 45/48 versus Adaptive 25/48. The earlier launcher used a different hybrid planner. Each controller timed out once. The three Intercept failures were vertical crossings at 4.5, 13.5 and 19 seconds per turn. The other paths scored 12/12 each. Moving hits rose from 19/36 to 33/36, a paired gain of 38.9 points with a 95% bootstrap interval of 22.2–55.6 points.
+
+Mean cost dropped from 37.79 to 18.11 s. Intercept averaged 14.80 s on hits. It took 4.06 s longer on the 24 shared hits, and 15 of its hits were after 16.75 s. The 15,074 control ticks had p95 32.51 ms, p99 40.30 ms, worst 119.90 ms, 33 over 50 ms and one over 85 ms. This comparison covers open water and natural loss of visibility. It does not establish an improvement on imposed blackouts.
+
+The [Linux CPU screen](Local/rotation_v5/integrated-intercept.csv) used 768 separately generated cases. Adaptive hit 483, Guard hit 766 and Intercept hit 765. The simplified screen overstates reliability in Unreal.
+
+During development the [guard comparison](Local/mixed-guard-1/scores.json) scored 22/24 each for Guard and Anchor versus Adaptive 13/24. The [eight-case repeat](Local/mixed-reserve-1/scores.json) scored 8/8 each for Reserve and Repeat versus Guard 6/8. On [another 24 cases](Local/mixed-stride-1/scores.json), Guard scored 22 and Stride 21. [Forward travel compensation](Local/mixed-inertia-1/scores.json) brought hits to 11/12 on the slow subset of the first panel. Those comparisons passed replay and informed the combined controller.
+
+## How the score works
+
+A swim ends on the first physical contact or at the deadline. The [time scorer](python/autonomous/intercept_time.py) measures from the first exposure to the physics substep of contact in simulated seconds. It reports hits by elapsed time, average successful time and mean time with each failure charged the full deadline. Lower is better on the last measure. A fast off-mark contact never earns time credit. Common-hit speedups compare only swims where both controllers hit and are reported alongside lost hits.
+
+All arms share the same deadline within a panel. Compare time scores only within the same panel and budget. The original 335 decisions (16.75 seconds) remain unchanged. The [extended panel](Local/slow-long-1.json) uses a common 1,355 decisions (67.75 seconds), enough for two turns at the worker's maximum 25.5 s period plus the original approach allowance. The fish receives remaining time, never the true period, direction, path or tilt.
+
+## Live comparisons
+
+- [Fresh 10.5–12 s periods](Local/slow-confirm-1/times.json), 32 fixed and moving trials. Adaptive scored 18 hits and 14.232 s mean with failures charged at deadline. Windows scored 21 and 13.544 s. Shallow counter-rotation scored 18 and 14.280 s. On the subset of six moving, activated shared hits, the shallow approach saved 0.50 s. See [slow results](SLOW_ROTATION_RESULTS.md) for the moving breakdown and timeouts.
+- [Stress at 13–15 s](Local/slow-stress-1/times.json), eight moving trials. Adaptive 4 hits and 14.242 s, windows 5 and 13.283 s, shallow 5 and 13.906 s. These are small paired screens.
+- [Extended budget](Local/long-probe-1/times.csv), one moving case each at 12, 13, 14, 15, 18, 20, 23 and 25.5 seconds per turn. Adaptive 5/8 and 33.721 s, windows 5/8 and 33.527 s. A successful adaptive touch took 18.08 s. On the 23 s case neither controller acquired paint before first touch. A single case at each period cannot characterize reliability.
+- [Motion and pacing ablation](Local/slow-models-1/times.json), eight slow development families. Adaptive 6 hits and 12.946 s, harmonic center tracking with windows 6 and 13.871 s, rendezvous pacing 6 and 13.410 s, their combination 5 and 13.983 s. These cases overlap earlier development runs and do not count as new confirmation.
+
+## Model structures
+
+The [frequency bank](python/autonomous/intercept_models.py) fits a shared crossing period to both transverse coordinates, with regularization for inertial drift. It blends from the learned forecast after an initial history and falls back when residuals are large. The [same-frame comparison](Local/slow-control-1/motion_models.csv) reports 3 s forecast error of 6.4 cm for the learned model and 1.9 cm for the bank on recent observations. One-second error with an outline gap above one second went from 21.7 to 3.5 cm over just 17 overlapping frames. The live results above show the limits of forecasting alone.
+
+The [signed plane fit](python/autonomous/arc_bank.py) estimates an axis from the measured normals, then robustly regresses phase across glimpses and whole turns. On [eight fast development swims](Local/outer-fast-2/planes.csv), final mean direction error fell from 10.15° to 2.22°. In [slow development](Local/slow-control-1/planes.csv), mean error over estimates aged at least four seconds went from 5.45° to 6.73° with different coverage.
+
+The [joint planner](python/autonomous/arrival_planner.py) evaluates a set of candidate arrival times using estimated nose offset, angular alignment, motor lag and remaining thrust authority. [Transverse steering](python/autonomous/mark_pursuit.py) tests small lead offsets toward the predicted patch. [Synchronized arrival](python/autonomous/sync_drive.py) selects a revolution, updates its date from the fitted arc and corrects requested speed with measured progress. A separate holding controller cancels residual forward drift when waiting.
+
+## Scope of synthetic tests
+
+The [CPU proxy](python/autonomous/approach_proxy.py) supplies noisy optical measurements and simplified hull dynamics to the same high-level controllers. It omits rendered eyes, the World encoder, the student speed proposal and the low-level motor controller. It uses a point nose and ends a large overshoot as a simulated failure. It is intended for development ranking. Its scores cannot be pooled with Unreal first touches.
+
+The [first](Local/slow-proxy-1.csv), [second](Local/slow-proxy-sync-1.csv) and [third](Local/slow-proxy-anchor-1.csv) sets of controllers use the same 72 synthetic cases. Each period has eight cases with different phase, tilt and lateral motion. A late revision to cancel residual speed compensation during a hold improved the score from 60 to 67. Adding transverse steering on top of that produced the same hit count. These are development cases.
+
+| Controller | Hits / 72 | Mean seconds with failures charged at 67.75 s |
+|---|---:|---:|
+| adaptive | 44 | 32.590 |
+| windows | 48 | 29.244 |
+| harmonic | 47 | 30.198 |
+| joint | 58 | 22.709 |
+| edge | 52 | 26.126 |
+| buffer | 57 | 22.122 |
+| plane | 45 | 31.923 |
+| precision | 61 | 20.204 |
+| sync | 60 | 21.168 |
+| sprint | 58 | 21.768 |
+| anchor | 67 | 15.695 |
+| vector | 67 | 15.693 |
+
+## Waiting for a measurable arc
+
+On a [second synthetic screen](Local/slow-proxy-fresh-1.csv) with randomized phase, anchor hit 132/144 and precision hit 124/144. Both used a 65.75 s deadline. Charging misses the full deadline gave mean costs of 16.75 s and 19.44 s respectively. Some approaches began with only a glimpse of the departing mark.
+
+The [commit controller](python/autonomous/hold_control.py) holds near the sphere while the rotation estimate remains uncertain and time permits another observation. It points toward the estimated center during the hold. The axial variant adds a bounded speed correction during fast turns when forward swimming speed exceeds measured closing speed. Both are opt-in experiments. The CPU screen omits the full visual and motor stack.
+
+## Steering through the last three seconds
+
+[Bearing](python/autonomous/lead_control.py) points toward the forecast center at the planned time of contact, subtracting the predicted lateral drift of the swimmer. Hybrid blends that command equally with learned steering. Both fade the correction in the last 350 ms. The [phase guard](python/autonomous/phase_guard.py) also defers the approach if a short glimpse leaves more than 0.25 radians of predicted phase uncertainty and the remaining budget allows another turn.
+
+On 64 synthetic slow approaches at 11.5, 14.5, 18.5 and 24.5 seconds per turn, axial hit 55. Bearing and hybrid each hit 64. Their mean costs with misses charged the deadline were 24.26, 17.49 and 17.48 seconds respectively.
+
+| CPU screen, seed 394192 | 1.32–9.8 s | 12.2–25.5 s | Slow mean cost, s |
+|---|---:|---:|---:|
+| Axial | 137/144 | 84/96 | 25.64 |
+| Bearing | 144/144 | 95/96 | 19.69 |
+| Hybrid | 144/144 | 95/96 | 19.25 |
+| Guard, 1.8 m | untested | 96/96 | 19.24 |
+| Coast, 1.1 m | untested | 95/96 | 19.44 |
+
+These are development comparisons. The [steering results](Local/slow-proxy-lead-full-1.csv) informed the [guard comparison](Local/slow-proxy-guard-1.csv). A partial axial screen was resumed at period index 6 with the original seed, period list and deadline. Combine [part one](Local/slow-proxy-holdout-1.csv) with [part two](Local/slow-proxy-holdout-tail-1.csv). The earlier seed 778243 comparison resumed at index 8. Only whole period blocks were reused.
+
+## Randomized CPU follow-up
+
+Guard hit [335 of 336](Local/slow-proxy-guard-fresh-1.csv) on seed 921471, with one horizontal timeout at 20.2 s per turn. The screen spanned 1.21–27.2 s per turn. On 24 identical fast cases, Linux and Windows agreed on all outcomes and differed by less than 4 ns in simulated contact time.
+
+The next screens ran on mini using the same saved weights and single-threaded CPU workers. All methods in a column saw identical starting phases, periods, tilts, directions, paths and deadlines. Times count failures at the deadline. The 512-case screen used 16 periods from 1.2 to 25.5 s, seed 315729 and a 67.75 s deadline. The 576-case screen used 12 periods from 7.25 to 27 s, seed 413791 and a 70.75 s deadline.
+
+| Controller | 512 cases, hits and mean cost | 576 slow cases, hits and mean cost |
+|---|---:|---:|
+| Anchor | [464, 17.256 s](Local/rotation_v2/panel-anchor.csv) | — |
+| Guard | [511, 12.603 s](Local/rotation_v2/panel-guard.csv) | [571, 17.079 s](Local/rotation_v2/slow-guard.csv) |
+| Reserve | [511, 12.575 s](Local/rotation_v2/panel-reserve.csv) | [571, 17.080 s](Local/rotation_v2/slow-reserve.csv) |
+| Repeat | [511, 13.303 s](Local/rotation_v2/panel-repeat.csv) | — |
+| Finish | — | [573, 16.842 s](Local/rotation_v2/slow-finish.csv) |
+| Stride | — | [574, 16.725 s](Local/rotation_v2/slow-stride.csv) |
+| Centered | — | [570, 17.130 s](Local/rotation_v2/slow-centered.csv) |
+
+Reserve keeps room for the final approach after a skipped revolution. Repeat seeks another arc at intermediate speeds. Finish and stride set minimum speed requests of 0.65 and 0.88 m/s just before a slow contact. Centered adds a phase condition to finish. Each minimum speed variant fixed the original diagonal miss in the 25.5 s development block but lost a different horizontal case. The large synthetic scores warrant testing in Unreal. They do not establish performance with real image extraction or fin actuation.
+
+## Unreal diagnostics
+
+The [first full mixed run](Local/mixed-axial-1/times.csv) scored 13/24 adaptive, 21/24 anchor and 19/24 axial. Mean time with failures charged 67.75 s was 36.63, 19.95 and 24.82 seconds. The trial rejected the source lock after shared pursuit and paint files changed. Treat these recordings as diagnostic only. The interrupted slow-sync-1 run is excluded.
+
+The [second mixed run](Local/mixed-lead-1/times.csv) scored 13/24 adaptive, 22/24 bearing and 21/24 hybrid. Mean costs were 36.73, 18.92 and 21.12 seconds. Both steering variants missed at 5 and 6 seconds per turn. This run also failed the source lock. Command replay separately matched every recorded decision on both diagnostic panels. Subsequent trials used separate copies of the Python controller package in Local to isolate them from concurrent edits.
+
+## Reproducing the experiments
+
+Use the project virtual environment in `python`. Reuse locked manifests with their recorded hashes and fresh output directories. The shared budget is part of the schedule, scoring and replay. A new `--endurance` schedule uses eight periods. A new `--mixed --n 24` schedule covers 24 periods, one of each movement path per four-speed block with `--paths rotating`.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.approach_proxy ../Local/proxy-new.csv --arms adaptive windows harmonic joint edge buffer plane precision
+& $py -m autonomous.approach_proxy ../Local/sync-new.csv --arms sync sprint anchor vector
+& $py -m autonomous.approach_proxy ../Local/fresh-new.csv --randomize --seed 778243 --n 16 --arms anchor precision --periods 1.25 1.7 2.4 4.3 7.5 11.5 14.5 18.5 24.5
+& $py -m autonomous.approach_proxy ../Local/commit-new.csv --randomize --seed 778243 --n 16 --arms commit axial --periods 1.25 1.7 2.4 4.3 7.5 11.5 14.5 18.5 24.5
+& $py -m autonomous.approach_proxy ../Local/holdout-new.csv --randomize --seed 394192 --n 24 --arms axial --periods 1.32 1.59 1.92 3.8 6.1 9.8 12.2 15.6 19.9 25.5
+& $py -m autonomous.approach_proxy ../Local/lead-new.csv --randomize --seed 394192 --n 24 --arms bearing hybrid --periods 1.32 1.59 1.92 3.8 6.1 9.8 12.2 15.6 19.9 25.5
+& $py -m autonomous.approach_proxy ../Local/guard-new.csv --randomize --seed 394192 --n 24 --arms guard coast --periods 1.32 1.59 1.92 3.8 6.1 9.8 12.2 15.6 19.9 25.5 --start-index 6
+$long = '../Local/slow-long-1.json'
+$mixed = '../Local/mixed-1.json'
+& $py -m autonomous.outer_trial $long 5662a5abfb685cfd02a4c72682573803cc8e2966c812eefc9903aefc96ca02a6 ../Local/long-new --panel endurance --paths balanced --arms adaptive windows
+& $py -m autonomous.outer_trial $mixed ef7c74052ac16f654488f8ddfd2560c2b8a08d0faf29a671c5b79f263eea6781 ../Local/mixed-new --panel mixed --paths rotating --arms adaptive anchor
+& $py -m autonomous.outer_report ../Local/long-new $long --check --jobs 2
+& $py -m autonomous.outer_report ../Local/mixed-new $mixed --check --jobs 2
+& $py -m autonomous.intercept_time ../Local/long-new ../Local/mixed-new
+```
+
+The [registry](python/autonomous/intercept_registry.py) reconstructs matching motion and timing components on each swim. The [paired scorer](python/autonomous/outer_report.py) verifies saved task order and playback, and the time scorer writes `times.csv` and `times.json` including tilt, direction and path breakdowns. Keep checkpoints unchanged while comparing methods.

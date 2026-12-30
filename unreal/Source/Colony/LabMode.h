@@ -19,9 +19,15 @@ public:
     UPROPERTY() TArray<TObjectPtr<UTexture2D>> Feeds;
     UPROPERTY() TObjectPtr<class USceneCaptureComponent2D> DepthBench;
     TArray<uint8> Pixels;
+    TSharedPtr<struct FWarpedEye> Warp;
+    FString SnapshotDir;
+    bool ProfileRetina=false;
     double RenderFPS=0, WindowStart=0; uint32 WindowFrames=0, Ticks=0;
     float Exposure=1, Noise=0;
     bool KeyTest=false, Watching=false;
+    UPROPERTY() TObjectPtr<AActor> PairBranch;
+    UPROPERTY() TObjectPtr<AActor> Specimen;
+    int32 SpecimenKey=-1;
     UPROPERTY() TObjectPtr<class AStaticMeshActor> Sphere;
     struct FTrainingStats
     {
@@ -58,6 +64,7 @@ public:
     bool Study=false, SkipImage=false;
     bool Lockstep=false, Waiting=false, Frozen=false, Single=false, Batch=false;
     uint8* Bus=nullptr;
+    void* RetinaMapping=nullptr;
     void* Mapping=nullptr;
     double FollowLength=-1.;
     FVector FollowPosition(FVector Origin, FVector Offset, float Dt);

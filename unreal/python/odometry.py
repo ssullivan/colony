@@ -1,8 +1,10 @@
 """Short-baseline visual-inertial tracking from synchronized cameras and IMU."""
 from collections import deque
+from time import perf_counter
 from pathlib import Path
 import numpy as np
 import torch
+import native_retina as native
 from torch.nn import functional as F
 from binocular import Rig,sample
 from interception import rotate
@@ -21,7 +23,7 @@ def detect(images):
     scores = F.conv2d(x,kernel.view(12,1,13,13),bias).relu()
     score = F.conv2d(scores,read.view(1,12,1,1),offset)[0,0]
     y,x = divmod(int(score.argmax()),score.size(1))
-    if score[y,x]<2 or min(x,y,115-x,115-y)<1:
+    if score[y,x]<2 or min(x,y,score.shape[1]-1-x,score.shape[0]-1-y)<1:
         return None
     w = score[y-1:y+2,x-1:x+2].flatten().softmax(0).view(3,3)
     return np.array([2*(x+6+float(w[:,2].sum()-w[:,0].sum()))+.5,
@@ -111,10 +113,12 @@ class Odometry:
         self.points = None
         self.sector = None
         self.descriptor = None
+        self.retina = None
+        self.raw_keys = deque(maxlen=2)
         self.inspect_ray = self.pin = None
 
     @torch.no_grad()
-    def step(self,eyes,pose,sensors):
+    def step(self,eyes,pose,sensors,raw_eyes=None,pending=None):
         self.pose,self.left = pose,eyes[0]
         self.tick += 1
         g = np.asarray(sensors[5:8],float)
@@ -125,13 +129,53 @@ class Odometry:
             self.v += DT*a
         self.gyro = g
         images = torch.tensor(eyes,dtype=torch.float32)
-        pixel = detect(images)
+        if self.retina is not None:
+            self.raw_eyes = torch.tensor(raw_eyes,dtype=torch.float32)
+            # The native fovea spans multiple detector scales. Search the pooled
+            # retinal pyramid first, then retain full sampling for small disks.
+            reduced = F.avg_pool2d(self.raw_eyes,2)
+            pixel = detect(reduced)
+            if pixel is not None:
+                pixel = 2*pixel+.5
+            else:
+                pixel = detect(self.raw_eyes)
+            if pixel is not None:
+                pixel = native.bearing(pixel,self.retina)
+        else:
+            pixel = detect(images)
+        # Join this observation's job before updating any target state.
+        self.wait_ms = 0.
+        hint = None
+        if pending is not None:
+            waiting = perf_counter()
+            hint = pending.result()[0]
+            self.wait_ms = 1000*(perf_counter()-waiting)
+        # Check the existing trajectory gate without updating its history twice.
+        self.reason = "no cue"
+        self.source = "current" if pixel is not None else "none"
+        if hint is not None:
+            if self.recognition is not None and self.recognition.near:
+                self.reason = "near search"
+            elif self.project_target(hint,pose) is None:
+                self.reason = "trajectory gate"
+            elif pixel is not None and np.linalg.norm(pixel-hint)<8:
+                self.reason = "agree, keep refined center"
+            else:
+                pixel = hint
+                self.source = "temporal"
+                self.reason = "far cue"
         if self.tick%3==0:
             self.update(images,pose,pixel)
         point = self.target(pixel,pose)
         self.observed = pixel if point is not None else None
         if self.recognition is not None:
-            self.recognition.step(self,images,pose)
+            self.recognition.step(self,self.raw_eyes if self.retina else images,pose,hint)
+            if self.recognition.bearing is not None:
+                self.source = "guided near" if self.recognition.guided else "near"
+                if hint is not None:
+                    self.reason = self.source
+            elif self.observed is None:
+                self.source = "none"
         return point
 
     def update(self,images,pose,pixel):
@@ -153,7 +197,12 @@ class Odometry:
                 if (self.sites-center).square().sum(1).min()>1:
                     self.sites = self.sites.clone()
                     self.sites[-1] = center
-        rays,z,ref,uv = triangulate(images,rig,pose,self.sites)
+        if self.retina:
+            rays,z,uv = native.triangulate(self.raw_eyes,rig,pose,self.sites,self.retina)
+            # Existing temporal LK correction still operates in pinhole coordinates.
+            ref = view(images[0],torch.from_numpy(uv)) if len(z) else None
+        else:
+            rays,z,ref,uv = triangulate(images,rig,pose,self.sites)
         R = self.R@rig.camera(pose,-1).numpy()
         x = self.x+self.R@self.mount
         self.landmarks = self.refined = 0
@@ -188,16 +237,19 @@ class Odometry:
             refined[use] = 1/(1/z[use]+.7*change[use])
             self.refined = int(use.sum())
             if self.descriptor is not None:
-                self.adjusted = self.descriptor.refine(images[0],old,uv,ray,baseline+correction,
-                                                       rig,refined,static)
+                self.adjusted = self.descriptor.refine(
+                    self.raw_eyes[0] if self.retina else images[0],
+                    self.raw_keys[0] if self.retina else old,uv,ray,baseline+correction,
+                    rig,refined,static,self.retina)
                 self.refined = int((self.adjusted|use).sum())
+        self.static_uv = uv[static]
         self.scans = uv,z,refined
         self.points = (rays[static]*refined[static,None])@rig.camera(pose,-1).numpy().T+self.mount
+        if self.retina:
+            self.raw_keys.append(self.raw_eyes[0])
         self.keyframes.append((images[0].clone(),x,R))
 
-    def target(self,pixel,pose):
-        self.state = "unknown"
-        self.speed = self.raw = None
+    def project_target(self,pixel,pose):
         if pixel is None:
             return None
         ray = np.r_[1.,(pixel-127.5)*[1,-1]/self.rig.focal]
@@ -210,10 +262,19 @@ class Odometry:
         point = origin[1:]+world[1:]*(6.8-origin[0])/world[0]
         if self.sightings:
             tick,last,_ = self.sightings[-1]
-            if self.tick-tick>5:
-                self.sightings.clear()
-            elif np.linalg.norm(point-last)>.18+.11*(self.tick-tick):
+            if self.tick-tick<=5 and np.linalg.norm(point-last)>.18+.11*(self.tick-tick):
                 return None
+        return point,ray
+
+    def target(self,pixel,pose):
+        self.state = "unknown"
+        self.speed = self.raw = None
+        projected = self.project_target(pixel,pose)
+        if projected is None:
+            return None
+        point,ray = projected
+        if self.sightings and self.tick-self.sightings[-1][0]>5:
+            self.sightings.clear()
         self.sightings.append((self.tick,point,6.8*ray[1]))
         if len(self.sightings)>=5:
             ticks,points,raw = zip(*self.sightings)

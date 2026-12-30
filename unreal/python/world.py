@@ -1,6 +1,7 @@
 """Shared multi-step visual dynamics and receding horizon control."""
 import torch
 from retina import Retina,coarse
+import matched_retina
 from object_memory import Lead,LONG
 from torch import nn
 from torch.nn import functional as F
@@ -66,6 +67,7 @@ class World(nn.Module):
         nn.init.zeros_(self.drive.weight)
 
         self.retina = None
+        self.matched = False
         self.eye_encoder = None
         self.lead = None
         self.horizon = HORIZON
@@ -86,25 +88,37 @@ class World(nn.Module):
         self.load_state_dict(state)
         return legacy
 
-    def encode(self,eyes,sensors):
+    def visual_embedding(self,eyes):
         detail = None
         if eyes.ndim==3:
             if self.retina is not None:
-                detail = self.retina(eyes)
-            eyes = coarse(eyes)
+                detail = matched_retina.detail(self.retina, eyes) if self.matched else self.retina(eyes)
+            eyes = matched_retina.coarse(eyes) if self.matched else coarse(eyes)
         maps = self.vision[:4](eyes[:,:2])
         if detail is not None:
             maps = maps+detail
         embedding = self.vision[4:](maps)
         if self.passes:
             embedding = embedding+self.loop(maps,eyes,self.passes)
+        return embedding
+
+    def encode(self,eyes,sensors,embedding=None):
+        if embedding is None:
+            embedding = self.visual_embedding(eyes)
         if sensors.shape[-1]>=19 and self.eye_encoder is not None:
             embedding = embedding+self.eye_encoder(sensors[:,15:19]/32.)
         if self.lead is not None and sensors.shape[-1]==26:
             embedding = embedding+self.lead.inject(sensors[:,19:])*sensors[:,23:24]
         return self.fusion(torch.cat((embedding,sensors[:,:15]/self.scale),-1))
 
-    def imagine(self,h,commands):
+    def rollout_states(self,h,commands):
+        """Hidden state after each command, in [swims, ticks, 64] order.
+
+        These states predict physical consequences. A separate learned
+        transition translates them into the student's observation memory.
+        Preserve the order of floating point operations on each path so
+        existing trained planners still reach the same decisions.
+        """
         if torch.is_inference_mode_enabled() and commands.shape[-1]==3:
             # Batch the independent projections, keeping the GRU recurrence.
             drives = self.drive(commands[:,:,2:]-1.6)
@@ -112,14 +126,20 @@ class World(nn.Module):
             for act,d in zip((commands[:,:,:2]/2).unbind(1),drives.unbind(1)):
                 h = self.cell(act,h+d)
                 states.append(h)
-            return self.outputs(torch.stack(states,1))
-        predictions = []
+            return torch.stack(states,1)
+        states = []
         for act in commands.unbind(1):
             if act.shape[1]==3:
                 h = h + self.drive(act[:,2:]-1.6)
             h = self.cell(act[:,:2]/2,h)
-            predictions.append(self.outputs(h))
-        return torch.stack(predictions,1)
+            states.append(h)
+        return torch.stack(states,1)
+
+    def imagine(self,h,commands):
+        states = self.rollout_states(h,commands)
+        if torch.is_inference_mode_enabled() and commands.shape[-1]==3:
+            return self.outputs(states)
+        return torch.stack([self.outputs(state) for state in states.unbind(1)],1)
 
 
 def fit(model,opt,samples):
@@ -147,8 +167,10 @@ def target(eyes,sensors,delta,hit,arrived):
 
 @torch.no_grad()
 def plan(model,eyes,sensors,base,previous,updates,drift=None,with_risk=False,
-         speed=None,explore=None,passages=None):
+         speed=None,explore=None,passages=None,timing=None,embedding=None,precompute=False,glide=False):
     # Only the first action of the winning trajectory is executed.
+    if glide and (speed is None or passages is None):
+        raise ValueError('Glide requires joint drive and stereo passages')
     n = len(eyes)
     offsets = base.new_tensor(OFFSETS)
     count = len(offsets)
@@ -173,11 +195,22 @@ def plan(model,eyes,sensors,base,previous,updates,drift=None,with_risk=False,
         # time to overcome forward inertia. Replan after one tick in all cases.
         drives[:,2,8:] = .8
         drives[:,3,20:] = 0.
-        paths = paths.repeat(1,len(SPEEDS),1,1)
+        if glide:
+            from glide import candidates, rollout, timing_cost
+            drives = torch.cat((drives,candidates(passages,drives)[:,None]),1)
+            prepared = [rollout(route,drives[i],count) for i,route in enumerate(passages)]
+        modes = drives.size(1)
+        paths = paths.repeat(1,modes,1,1)
         commands = torch.cat((paths,drives.repeat_interleave(count,1).unsqueeze(-1)),3)
     else:
         commands = paths
-    h = model.encode(eyes,sensors).repeat_interleave(paths.size(1),0)
+    speed_job = None
+    if precompute and not glide and speed is not None and n==1 and passages is not None and torch.is_inference_mode_enabled():
+        import control_fast as fast
+        from drive_response import responses
+        speed_job = fast.submit(id(commands),responses,passages[0].pilot,passages[0].thrust,commands[0,:,:,2])
+    h = model.encode(eyes,sensors) if embedding is None else model.encode(eyes,sensors,embedding)
+    h = h.repeat_interleave(paths.size(1),0)
     p = model.imagine(h,commands.flatten(0,1)).view(n,paths.size(1),steps,-1)
     def value(pred, shift):
         hit,win = (pred[...,36:]-shift).sigmoid().unbind(-1)
@@ -192,7 +225,7 @@ def plan(model,eyes,sensors,base,previous,updates,drift=None,with_risk=False,
         # benefit of changing speed, undo the event loss's positive weights.
         corrected = value(p,p.new_tensor([12.,8.]).log())
         cruise = value(p[:,:count],0.)
-        score = corrected+(cruise-corrected[:,:count]).repeat(1,len(SPEEDS))
+        score = corrected+(cruise-corrected[:,:count]).repeat(1,modes)
     # Stay near the trained route until real trajectories support corrections.
     delta = paths[:,:,0]-base[:,:1]
     cost = 2.5*delta.square().sum(-1)+1.5*(delta-previous[:,None]).square().sum(-1)
@@ -205,19 +238,41 @@ def plan(model,eyes,sensors,base,previous,updates,drift=None,with_risk=False,
         # Cap the cost so a projected collision can still justify retreat.
         discount = .96**torch.arange(steps)
         loss = ((1.6-drives)*discount).sum(2)*(.5*.05/.08)
-        penalty = loss.clamp_max(7.) + .3*(velocities-speed[:,None]).abs()
-        score = score.view(n,len(SPEEDS),count)-penalty[:,:,None]
+        penalty = loss.clamp_max(7.) + .3*(drives[:,:,0]-speed[:,None]).abs()
+        score = score.view(n,modes,count)-penalty[:,:,None]
+        if timing:
+            for i,controller in enumerate(timing):
+                if controller is not None and controller.cost is not None:
+                    # Replace the cruise prior. Retain predicted collisions and
+                    # apply spatial clearance constraints after timing preferences.
+                    costs = score.new_tensor(controller.cost)
+                    if glide and costs.numel()==4:
+                        costs = timing_cost(costs,prepared[i][::count])
+                    if costs.numel()!=modes:
+                        raise ValueError('Expected one timing cost per drive mode')
+                    score[i] += penalty[i,:,None]-costs[:,None]
         if explore is not None:
-            allowed = (explore[:,None]<0) | (explore[:,None]==torch.arange(len(SPEEDS)))
+            allowed = (explore[:,None]<0) | (explore[:,None]==torch.arange(modes))
             score = score.masked_fill(~allowed[:,:,None],-torch.inf)
         if passages is not None:
-            score = torch.stack([route.adjust(commands[i],score[i].flatten()).view_as(score[i])
-                                 for i,route in enumerate(passages)])
+            if glide:
+                score = torch.stack([route.adjust(commands[i],score[i].flatten(),prepared[i]).view_as(score[i])
+                                     for i,route in enumerate(passages)])
+            elif speed_job is not None:
+                speeds,_ = fast.join(id(commands),speed_job)
+                score = passages[0].adjust(commands[0],score[0].flatten(),speeds).view_as(score)
+            else:
+                score = torch.stack([route.adjust(commands[i],score[i].flatten()).view_as(score[i])
+                                     for i,route in enumerate(passages)])
         # Retain one score per heading for escape direction and shadow metrics.
         score,drive = score.max(1)
     idx = score.argmax(1)
     selected = idx if speed is None else idx+count*drive[torch.arange(n),idx]
-    result = commands[torch.arange(n),selected,0],idx,score
+    request = commands[torch.arange(n),selected,0]
+    if glide:
+        passive = (selected>=count*len(SPEEDS)).to(request.dtype)
+        request = torch.cat((request,passive[:,None]),1)
+    result = request,idx,score
     if with_risk:
         logits = p[torch.arange(n),selected,:,36]
         return (*result,torch.stack((contact_hazard(logits[:,:6]),contact_hazard(logits)),1))
@@ -253,3 +308,43 @@ def guarded_plan(model,eyes,sensors,base,proposal,previous,updates,drift,speed=N
     score = torch.where(accept[:,None],guided[2],ordinary[2])
     chosen = torch.where(accept[:,None,None],proposal,base)
     return action,index,score,chosen,accept,ordinary[3],guided[3]
+
+
+def joint_rollout(passage,target):
+    """2.5 s fish trajectories in current body coordinates for moving goals.
+
+    Probe multiple aim points and drive schedules. The ordinary world model
+    still selects the next motor request subject to map and recovery costs.
+    """
+    from passage import rollout
+    from glide import passive_trace
+    from joint_intercept import STEPS
+    if target.shape!=(STEPS,3):
+        raise ValueError('Expected 50 synchronized target positions')
+    xyz = torch.as_tensor(target[4::5],dtype=torch.float32)
+    x,y,z = xyz.unbind(1)
+    angles = torch.stack((torch.atan2(z,torch.hypot(x,y)),torch.atan2(y,x)),1)
+    tick = torch.arange(STEPS)
+    decay = torch.exp(-tick*.16)
+    rates = (angles[:,None]*3.8*decay[None,:,None]).clamp(-1.5,1.5)
+    drives = torch.full((4,STEPS),1.6)
+    drives[1,:8] = .8
+    drives[2,:8] = 0.
+    drives[3,:8] = -.9
+    pilot = passage.pilot
+    from drive_response import prepared_response
+    speed = prepared_response(passage,drives,0)
+    passive = passive_trace(pilot,passage.thrust,STEPS)
+    speed = torch.cat((speed,speed.new_tensor(passive)[None]))
+    # Do not evict the short-horizon planner's angular response cache.
+    from copy import copy
+    proxy = copy(pilot)
+    if hasattr(pilot,'joint_response'):
+        proxy.response_steps,proxy.response = STEPS,pilot.joint_response
+    paths,_ = rollout(rates.repeat(len(speed),1,1),proxy,passage.thrust,passage.sway,
+                      speed.repeat_interleave(len(angles),0))
+    pilot.joint_response = proxy.response
+    if getattr(passage,'dynamics',None) is not None:
+        from motor_dynamics import correct
+        paths = correct(passage.dynamics,passage,rates,drives,paths)
+    return paths.detach().numpy()
