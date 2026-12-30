@@ -119,11 +119,85 @@ The continuous variant adds a check for an interrupted face observation. It join
 
 ### Fast cylinders
 
-The current mixed-shape default with both readers installed is **trim**. It retains continuous control and adds up to 12 cm to the motor planner's remaining distance for fast, predominantly lateral cylinder crossings. This adjustment ramps in from 1.35 to 0.85 s before predicted contact. It uses the variation in the predicted camera trajectory and the estimated spin rate above 1.5 rad/s. Scoring and collision geometry are unchanged.
+The earlier **trim** variant retains continuous control and adds up to 12 cm to the motor planner's remaining distance for fast, predominantly lateral cylinder crossings. This adjustment ramps in from 1.35 to 0.85 s before predicted contact. It uses the variation in the predicted camera trajectory and the estimated spin rate above 1.5 rad/s. Scoring and collision geometry are unchanged.
 
 On six [development cases](cylinder-approach.csv), continuous hit 4/6, repeat_arc 2/6 and three exploratory adjustments each hit 4/6. The latter were a 0.17 m/s increment near contact and two distance allowances of 6.5 and 12 cm on both axes. The 12 cm allowance recovered both horizontal misses but lost two vertical hits. That observation motivated the lateral check. The three exploratory settings are recorded as measurements only.
 
 On eight fresh matched starts, continuous hit 5/8 and trim **6/8**. Mean cost with misses charged at the deadline fell from 30.65 to 23.30 s. The change recovered 1.6 and 3.1 s, lost 2.6 s and left 2.9 s outside the paint. The 2.2 s horizontal miss from the five-shape panel hit on a separate repeat at 5.60° versus 31.99° originally. This repeat does not change the original panel score.
+
+### Measuring depth before the rim fills the eye
+
+At close range, a partial outline can move the estimated center of a crossing cylinder toward the swimmer by 20 cm. On these courses the target travels in a plane perpendicular to the launch axis. The depth controller keeps that plane once the estimated center is within 2.15 m, subtracts 6.5 cm of cylinder range bias and advances the remaining distance with inertial motion. New images still update the bearing. The anchored controller also uses this approach for cubes, with a 3.5 cm correction and no extra corner thrust allowance.
+
+On [eight development cylinders](cylinder-depth.csv), the depth controller hit 8/8 against 6/8 for trim. The [balanced comparison](facet-balanced.csv) used new starts. For each of two periods it crossed horizontal and vertical travel with both spin directions. Each group of four used all four starting phase quadrants and four different tilt bands. The cube and cylinder shared the same conditions in each pair.
+
+| Balanced starts | Trim | Anchored |
+| --- | ---: | ---: |
+| Cylinder | 4/8 | 8/8 |
+| Cube | 3/8 | 3/8 |
+| Mean contact time, including misses | 7.89 s | 7.95 s |
+| Mean cost, failures charged 67.75 s | 41.69 s | 26.80 s |
+
+At 1.5 seconds per turn both controllers missed all four cubes. At 2.5 seconds each hit three cubes, with different misses. All 2,529 trim and 2,550 anchored decisions matched replay. The data files include spin direction, initial phase and tilt from the worker schedule for evaluation only.
+
+### Slow face reacquisition and fast corner clearance
+
+Two 40-swim development runs with seed 852391 were rejected. At 1.3 s per turn in the first and 2.0 s in the second, an octahedron contact failed the existing surface check. Neither run contributes a hit rate. Both retained their diagnostic recordings. The 67.75 s deadline and geometry tolerances are unchanged.
+
+The first run also exposed a timeout at 25.5 s per turn. A short false sighting between two long views of the octahedron face had changed the estimated time between passes. The sustained tracker ignores groups containing fewer than 12% of the sightings in the longest group. On a separate live repeat the octahedron hit 1.79° from center after 28.78 s. All 576 commands matched replay. Applying this filter indiscriminately produced a timeout on a slow spiky sphere in the second development run.
+
+Adding a delay based on the maximum cube vertex radius recovered two of four previously missed starts at 1.5 s per turn. The clearance variant also lost three successful cube starts at 1.3, 1.6 and 2.0 s. It remains experimental.
+
+The guided variant uses the short-sighting filter only for octahedrons and anchors cylinder and cube depth only when the measured spin exceeds 2 rad/s. It halves the extra travel allowance above 1.5 rad/s for spiky targets and above 3.5 rad/s for octahedrons.
+
+### Current mixed controller
+
+With both readers installed the mixed trial uses **guided**. Its [20 new matched starts](facet-guided.csv) at 1.7, 2.6, 8.5 and 22.7 seconds per turn gave 14 hits against 13 for trim. It recovered the fast cube and the slow octahedron, lost the fast cylinder and timed out on the same slow spiky sphere. Mean deadline cost fell from 30.10 to 29.18 seconds. Median error on physical contacts went from 21.63° to 13.42°. All 7,483 guided commands matched replay.
+
+Guided also reproduced the anchored controller's 2,550 decisions on the 16 balanced recordings and the depth controller's 1,370 decisions on the eight development cylinders. Those are replay checks of the same trajectories. The 19/20 result from the earlier selective panel is not a general success rate. The sphere launcher remains unchanged.
+
+### Can a student learn the same approaches?
+
+The first experiment asks how well a network can copy a controller from recorded swims. Training used 76 swims and 18,866 decisions from five scored panels, including both hits and misses. The demonstrations mix earlier controllers, so the experiment tests imitation of a family of approaches. They do not provide an exact copy of the latest controller for every training start. Rejected panels were excluded. A separate 20 swims selected the epoch. The 20 guided swims above supplied the test set. Training, development and test use disjoint periods and disjoint starts, including the corresponding starts on other meshes.
+
+All networks used 64 hidden units, 45 epochs and seed 73. Each student saw its body sensors, eye poses, remaining time, task cue and earlier executed commands. The World variants used the frozen visual encoding. The observer experiment replaced it with the camera bearing, paint observation, estimated range and speed, and seven predicted crossing positions. Those inputs were collected before the teacher's current motor request. The student never receives the target label, rotation period or worker pose.
+
+| Input and speed request | Network | All decisions | Command changes |
+| --- | --- | ---: | ---: |
+| Repeat last command | None | 0.457% | 3.055% |
+| World, absolute | Feedforward | 1.620% | 4.480% |
+| World, absolute | GRU | 1.442% | 4.677% |
+| World, change | Feedforward | 0.598% | 3.054% |
+| World, change | GRU | 0.640% | 3.073% |
+| Observer, change | Feedforward | 0.654% | 2.971% |
+| Observer, change | GRU | 0.548% | 2.960% |
+
+[Command errors](shape-student-errors.csv) are mean absolute errors normalized by the physical span of each of pitch rate, yaw rate, speed and glide, then averaged. Lower is better. There were 7,367 eligible decisions after removing the first tick and forced overrides. The 544 changes had a pitch or yaw change of at least 0.1 rad/s, a speed change of at least 0.4 m/s or a glide switch. The observer GRU improved on repeat by about 3% relative on those changes, while repeat had the lowest overall error. The observer and speed-change experiments followed inspection of the first results, so they require a new untouched test before deployment.
+
+In this offline comparison the preceding action came from the recorded trajectory. A student that steers itself has to recover from its own errors. A low prediction error on those recordings cannot establish its first-touch accuracy.
+
+### What happened with the students in control?
+
+We ran the two World students trained to request absolute speed on all five horizontal crossings at 1.7 s per turn from the held-out set. The frozen World encoder, emergency reflex and pilot ran normally. The networks chose steering and speed without the separate visual pursuit or timing controllers. Both students timed out on all five attempts. Guided hit four of those five starts. All arms had the same 67.75 s limit.
+
+The [live comparison](shape-student-live.csv) includes the closest distance between centers at recorded exposures. The recurrent student came no closer than 1.25 m and ended more than 17 m away on every swim. The feedforward student reached 0.73 m on the torus. Neither made physical contact. These tests expose a problem reaching and tracking the target before paint timing can be evaluated. They cover only the two absolute-speed students on one period and one starting phase.
+
+The next comparison should retain visual pursuit and train the student to request speed only, collecting recovery examples where its own actions change the camera view. Compare on fresh starts and score physical contact, painted first touch, and time separately.
+
+### Reproducing the student study
+
+From the python directory, use scored local recordings and fresh output paths. The scripts check recording hashes, action timing and split separation. The observer probe saves metrics only because its input layout differs from the World policy.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+$data = '../Local/shape-imitation-new'
+$models = '../Local/shape-student-new'
+& $py -m autonomous.distill_shapes $data --train ../Local/facet-all-1 ../Local/selective-1 ../Local/balanced-anchored-1 ../Local/facet-repeat-1 ../Local/mixed-anchor-fast-1 --dev ../Local/facet-default-1 --test ../Local/guided-mixed-1
+& $py -m autonomous.imitation $data $models --hidden 64 --epochs 45
+& $py -m autonomous.imitation $data ../Local/delta-new --hidden 64 --epochs 45 --residual-speed
+& $py -m autonomous.observer_probe $data ../Local ../Local/observer-new.json
+& $py -m autonomous.student_trial $data $models ../Local/guided-mixed-1 ../Local/direct-new --periods 1.7
+```
 
 ### Reproducing the face experiments
 
@@ -135,6 +209,13 @@ $py = '..\.venv\Scripts\python.exe'
 & $py -m autonomous.solid_trial ../Local/ring-match --torus-only --variant polar --seed 178347 --periods 1.3 1.9 2.7 3.8 5.6 7.2 9 11 14 17 21 25.4
 & $py -m autonomous.solid_trial ../Local/ring-fresh --torus-only --variant polar --seed 881337 --periods 1.4 1.7 2.5 3.1 4.2 6.1 8.2 10.1 13.2 16.4 20.4 24.3
 & $py -m autonomous.interception ../Local/ring-fresh --arm polar
+foreach ($arm in 'trim','anchored') {
+    & $py -m autonomous.solid_trial ../Local/balanced-$arm --balanced --seed 517498 --periods 1.5 2.5 --shapes cube cylinder --variant $arm
+    & $py -m autonomous.interception ../Local/balanced-$arm --arm $arm
+}
+& $py -m autonomous.facet_report ../Local/new-balanced.csv ../Local/balanced-trim ../Local/balanced-anchored --contacts-only
+& $py -m autonomous.solid_trial ../Local/slow-face --seed 852391 --periods 1.3 1.6 2.0 2.8 3.7 6.3 12.2 25.5 --period-filter 25.5 --shapes octahedron --variant sustained
+& $py -m autonomous.solid_trial ../Local/guided-mixed --seed 716257 --periods 1.7 2.6 8.5 22.7 --shapes torus spiky cube octahedron cylinder --variant guided
 foreach ($arm in 'continuous','trim') {
     & $py -m autonomous.solid_trial ../Local/cylinder-$arm --seed 471635 --periods 1.6 2.2 2.3 1.9 2.6 2.5 3.1 2.9 --shapes cylinder --variant $arm
 }

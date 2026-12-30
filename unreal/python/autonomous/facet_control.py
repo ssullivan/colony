@@ -15,7 +15,8 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 VARIANTS = ('facets','stereo','fused','corner','through','spikes','confirm',
-            'terminal','repeat_arc','polar','selective','hybrid','continuous','trim')
+            'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
+            'anchored','sustained','profile','clearance','guided')
 POLAR_READER = RUNS/'polar-1/reader.pt'
 
 
@@ -35,6 +36,12 @@ def cylinder_lead(crossing,eta):
     if lateral>max(.08,2*vertical):
         return .12*min(1.,(1.35-eta)/.5)
     return 0.
+
+
+def vertex_delay(rate):
+    """Extra approach time when the rotating corner can reach the nose."""
+    excess = (math.sqrt(3.)-1.)*RADIUS
+    return min(.14,max(0.,excess/1.15-.75/max(.1,rate)))
 
 
 def approach_speed(gap, eta, closing, lag, bias):
@@ -121,6 +128,30 @@ class FacetPace(ShapePace):
     selective = False
     bridge = False
     trim = False
+    depth_hold = False
+    anchor_cube = False
+    sustained = False
+    profile = False
+    clearance = False
+    guided = False
+
+    def anchor_depth(self,rate):
+        if self.guided and rate<=2.:
+            return False
+        return ((self.depth_hold and self.initial_shape==4) or
+                (self.anchor_cube and self.initial_shape==2))
+
+    def travel_allowance(self,rate,eta):
+        lead = .08*min(1.,max(0.,(1.35-eta)/.5))
+        if self.anchor_cube and self.initial_shape==2 and self.anchor_depth(rate):
+            return 0.
+        if self.profile and self.initial_shape in (1,3):
+            # Tips project ahead of the nominal face. A full corner
+            # allowance can bring contact a sector early.
+            threshold = 3.5 if self.guided and self.initial_shape==3 else 1.5
+            if rate>threshold:
+                lead *= .5
+        return lead
 
     def request(self, original):
         speed, record = super().request(original)
@@ -128,9 +159,9 @@ class FacetPace(ShapePace):
             return speed, record
         drive = self.correction
         trace = drive.trace[-1]
+        rate = drive.memory.rate or 0.
         if self.selective:
             # Five early stereo votes, frozen before the outline fills the eye.
-            rate = drive.memory.rate or 0.
             self.terminal,self.confirm_turn = finish_modes(self.initial_shape,rate)
             self.coast = self.terminal
         if self.confirm_turn and isinstance(drive.memory, FaceTrack):
@@ -154,7 +185,9 @@ class FacetPace(ShapePace):
                 # the image. Keep thrust through the scheduled contact.
                 closing = trace['closing']
                 lag = .20 + DT*trace['delay_ticks']
-                lead = .08*min(1.,max(0.,(1.35-eta)/.5))
+                lead = self.travel_allowance(rate,eta)
+                if self.clearance and self.initial_shape==2:
+                    eta += vertex_delay(rate)
                 request = approach_speed(self.gap+lead,max(eta,.04),closing,lag,drive.feedback)
                 if eta<.32:
                     request = max(1.15,request)
@@ -208,6 +241,8 @@ class FacetPace(ShapePace):
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
                     self.correction.memory.bridge = self.bridge
+                    self.correction.memory.sustained = self.sustained and (
+                        not self.guided or self.initial_shape==3)
             use = self.faceted if self.faceted is not None else float(probs[start:5].sum())>.5
             if use:
                 self.frames += 1
@@ -251,6 +286,13 @@ class FacetMotion(ShapeMotion):
             depth = self.origin[0]+step[0]
             if not hasattr(self,'plane'):
                 self.plane = depth
+            elif hasattr(self,'locked_plane') or (self.plane-self.origin[0]<2.15 and
+                    pace.anchor_depth(pace.correction.memory.rate or 0.)):
+                # Keep measuring the bearing. The partial outline is a poor
+                # depth cue once either rim starts leaving the camera.
+                if not hasattr(self,'locked_plane'):
+                    self.locked_plane = self.plane-(.065 if pace.initial_shape==4 else .035)
+                self.plane = self.locked_plane
             elif (pace.coast and self.plane-self.origin[0]<1.65 and
                   self.bank.error is not None and self.bank.error<.075):
                 # Once a partial outline fills the eye, its fitted center
@@ -274,8 +316,9 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    polar = arm in ('polar','selective','hybrid','continuous','trim')
-    solid = {'polar':'terminal','hybrid':'spikes','continuous':'selective','trim':'selective'}.get(arm,arm)
+    advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
+    polar = advanced or arm in ('polar','selective','hybrid')
+    solid = 'selective' if advanced else {'polar':'terminal','hybrid':'spikes'}.get(arm,arm)
     stereo = solid!='facets'
     fused = solid not in ('facets','stereo')
     reader = load_reader(RUNS/'reader-1/reader.pt',visual)
@@ -301,7 +344,13 @@ def experiment(visual,clock,lead,path,arm):
         timing.confirm_turn = solid in ('confirm','repeat_arc')
         timing.terminal = solid in ('terminal','repeat_arc')
         timing.selective = solid=='selective'
-        timing.bridge = arm in ('continuous','trim')
-        timing.trim = arm=='trim'
+        timing.bridge = advanced
+        timing.clearance = arm=='clearance'
+        timing.guided = arm=='guided'
+        timing.profile = arm in ('profile','clearance','guided')
+        timing.anchor_cube = arm=='anchored' or timing.profile
+        timing.depth_hold = arm=='depth' or timing.anchor_cube
+        timing.trim = arm in ('trim','sustained')
+        timing.sustained = arm=='sustained' or timing.profile
         return dict(steering=visual,timing=timing,motion=FacetMotion(lead,spin))
     return new_swim

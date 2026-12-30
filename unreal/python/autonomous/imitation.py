@@ -165,7 +165,7 @@ def fit(train, dev, architecture, epochs, seed):
                      ticks_per_second=int(train['valid'].sum()) * epochs / elapsed)
 
 
-def train_models(dataset, out, epochs=60, hidden=128, seed=73):
+def train_models(dataset, out, epochs=60, hidden=128, seed=73, residual_speed=False):
     if min(epochs, hidden) <= 0:
         raise ValueError('Epoch count and hidden width must be positive')
     torch.set_num_threads(1)
@@ -183,6 +183,8 @@ def train_models(dataset, out, epochs=60, hidden=128, seed=73):
     networks = {}
     for name, recurrent in [('recurrent', True), ('memoryless', False)]:
         architecture = dict(hidden=hidden, recurrent=recurrent)
+        if residual_speed:
+            architecture['residual_speed'] = True
         net, log = fit(train, dev, architecture, epochs, seed)
         networks[name] = net
         torch.save(dict(metadata, architecture=architecture, weights=net.state_dict(),
@@ -213,4 +215,6 @@ if __name__ == '__main__':
     parser.add_argument('--epochs', type=int, default=60)
     parser.add_argument('--hidden', type=int, default=128)
     parser.add_argument('--seed', type=int, default=73)
+    parser.add_argument('--residual-speed', action='store_true',
+                        help='Learn a speed change from the last executed request')
     train_models(**vars(parser.parse_args()))

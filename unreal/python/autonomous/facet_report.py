@@ -26,7 +26,10 @@ def forecast(episode, state, memory, horizon=1.5):
     return len(errors),round(float(np.median(errors)),2) if errors else None
 
 
-def report(panels,out):
+def report(panels,out,contacts_only=False):
+    from .solid_trial import conditions
+    if out.exists():
+        raise FileExistsError(out)
     rows = []
     reference = None
     for panel in panels:
@@ -37,7 +40,8 @@ def report(panels,out):
         reference = tasks
         log = worker_log(panel)
         frames,contacts = clocks(log)
-        state,_,_,_ = events(log)
+        if not contacts_only:
+            state,_,_,_ = events(log)
         for e in episodes:
             task = e['task']
             first,last = int(e['ack'][0]),int(e['ack'][-1])
@@ -46,15 +50,17 @@ def report(panels,out):
                        axis=task['mode'][-1],seed=task['seed'],terminal=e['terminal'],
                        angle_deg=e.get('error_deg'),seconds=elapsed,
                        cost_s=elapsed if e['terminal']=='paint' else task['limit_ticks']*DT)
-            if 'general' in e:
+            if e['terminal']=='paint' and elapsed is None:
+                raise ValueError('Missing first-contact time')
+            if contacts_only:
+                row.update(conditions(task['seed'],task['lesson']))
+            elif 'general' in e:
                 for label,model in [('plane',PlaneTrack()),('face',FaceTrack())]:
                     count,error = forecast(e,state,model)
                     row[label+'_count'] = count
                     row[label+'_median_deg'] = error
             rows.append(row)
         print(panel.name, sum(e['terminal']=='paint' for e in episodes),'/',len(tasks),flush=True)
-    if out.exists():
-        raise FileExistsError(out)
     write(out,rows)
 
 
@@ -62,4 +68,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
     parser.add_argument('panels',type=Path,nargs='+')
+    parser.add_argument('--contacts-only',action='store_true',
+                        help='Report signed rotation and starting angles instead of fitting diagnostic forecasts')
     report(**vars(parser.parse_args()))

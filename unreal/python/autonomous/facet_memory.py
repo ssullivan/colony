@@ -9,6 +9,7 @@ from .policy import DT
 
 class FaceTrack(AngularTrack):
     bridge = False
+    sustained = False
 
     def arcs(self,t,phi):
         cuts = np.flatnonzero(np.diff(t)>.45)+1
@@ -56,7 +57,11 @@ class FaceTrack(AngularTrack):
         axis = np.linalg.eigh(xy.T@xy)[1][:,-1]
         phi = np.arctan2(xy@axis,-data[:,1])
         groups = self.arcs(t,phi)
-        groups = [g for g in groups if len(g)>=2]
+        # A few spurious face estimates on the back of a rotating object
+        # can halve the inferred period. Compare duration to actual visible
+        # passes so rapid spins can still use short arcs.
+        minimum = max(2,max(map(len,groups))*.12) if self.sustained else 2
+        groups = [g for g in groups if len(g)>=minimum]
         if not groups or groups[-1][-1]!=len(t)-1 or sum(map(len,groups))<4:
             return
         centered = np.concatenate([t[g]-t[g].mean() for g in groups])

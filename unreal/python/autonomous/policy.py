@@ -34,9 +34,10 @@ class Student(nn.Module):
     so rows from different fish never share a memory.
     """
 
-    def __init__(self, hidden=128, recurrent=True, absolute_steering=False):
+    def __init__(self, hidden=128, recurrent=True, absolute_steering=False, residual_speed=False):
         super().__init__()
         self.absolute_steering = absolute_steering
+        self.residual_speed = residual_speed
         self.register_buffer('center', torch.zeros(WIDTH))
         self.register_buffer('scale', torch.ones(WIDTH))
         self.project = nn.Sequential(nn.Linear(WIDTH, hidden), nn.SiLU())
@@ -70,7 +71,8 @@ class Student(nn.Module):
         else:
             pitch = previous[..., 0] + action[..., 0]
             yaw = previous[..., 1] + action[..., 1]
-        speed = .8 * (1 + action[..., 2])
+        speed = (previous[..., 2] + action[..., 2] if self.residual_speed
+                 else .8 * (1 + action[..., 2]))
         movement = torch.stack((pitch, yaw, speed), -1)
         return movement, action[..., 3], self.critic(features).squeeze(-1)
 

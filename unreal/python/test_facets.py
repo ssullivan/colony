@@ -10,6 +10,72 @@ from autonomous.policy import DT
 
 
 class TestFacets(unittest.TestCase):
+    def test_guided_approach_uses_measured_rate(self):
+        from autonomous.facet_control import FacetPace
+        pace = FacetPace.__new__(FacetPace)
+        pace.guided = pace.profile = pace.depth_hold = pace.anchor_cube = True
+        for shape in (2,4):
+            pace.initial_shape = shape
+            self.assertFalse(pace.anchor_depth(.25))
+            self.assertTrue(pace.anchor_depth(3.))
+        pace.initial_shape = 2
+        self.assertEqual(pace.travel_allowance(3.,.5),0.)
+        self.assertEqual(pace.travel_allowance(1.,.5),.08)
+        pace.initial_shape = 3
+        self.assertFalse(pace.anchor_depth(4.))
+        self.assertEqual(pace.travel_allowance(3.,.5),.08)
+        self.assertEqual(pace.travel_allowance(4.,.5),.04)
+
+    def test_vertex_delay_is_bounded_and_zero_for_slower_turns(self):
+        from autonomous.facet_control import vertex_delay
+        self.assertEqual(vertex_delay(0.),0.)
+        self.assertEqual(vertex_delay(math.tau/2.5),0.)
+        self.assertGreater(vertex_delay(math.tau/1.5),.05)
+        self.assertEqual(vertex_delay(10.),.14)
+
+    def test_short_false_sighting_does_not_split_slow_turn(self):
+        memory = FaceTrack()
+        memory.sustained = True
+        omega = math.tau/25.5
+        for tick in range(571):
+            phase = (tick-50)*DT*omega
+            normal = None
+            if tick<=100 or tick>=510:
+                normal = np.array([-math.cos(phase),math.sin(phase),0.])
+            elif 300<=tick<305:
+                normal = np.array([-1.,0.,0.])
+            memory.advance(normal)
+            if tick==304:
+                self.assertEqual(memory.last,100)
+        self.assertEqual(memory.last,570)
+        self.assertAlmostEqual(memory.rate,omega,places=5)
+
+    def test_recorded_spin_settings(self):
+        from autonomous.solid_trial import conditions
+        seed = (8<<16) + 3
+        self.assertEqual(conditions(seed,'cube'),
+                         dict(spin_sign=-1,initial_phase_deg=90.,tilt_deg=-(15+8192%61)))
+        self.assertIsNone(conditions(seed,'torus')['tilt_deg'])
+        self.assertEqual(conditions(seed-3,'cube')['spin_sign'],1)
+
+    def test_balanced_panel(self):
+        from autonomous.solid_trial import select_tasks
+        periods = [1.4,2.5,25.5]
+        full = select_tasks(517498,periods,balanced=True)
+        self.assertEqual(len(full),72)
+        self.assertEqual(len({t['seed'] for t in full}),72)
+        self.assertEqual(select_tasks(517498,periods,['cube'],[2.5],True),
+                         [t for t in full if t['lesson']=='cube' and t['spin'][0]==2.5])
+        for j in range(0,len(full),24):
+            group = full[j:j+24:6]
+            self.assertEqual({(t['mode'][-1],t['seed']&2) for t in group},
+                             {('H',0),('V',0),('H',2),('V',2)})
+            self.assertEqual({(t['seed']>>16)%32//8 for t in group},set(range(4)))
+            self.assertEqual({(t['seed']>>6)%61*4//61 for t in group},set(range(4)))
+        for j in range(0,len(full),6):
+            self.assertEqual(len({(t['seed']%(1<<22),(t['seed']>>6)%61)
+                                  for t in full[j:j+6]}),1)
+
     def test_cylinder_lead_only_on_lateral_crossings(self):
         from autonomous.facet_control import cylinder_lead
         line = torch.linspace(-.5,.5,7)
@@ -26,7 +92,7 @@ class TestFacets(unittest.TestCase):
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            self.assertEqual(solid_trial.controller(),'trim')
+            self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False
             self.assertEqual(solid_trial.controller(),'spikes')

@@ -1,0 +1,16 @@
+arm,shape,seed,period,axis,terminal,angle_deg,closest_centers_m,decisions,overrides
+guided,torus,521769436,1.7,H,paint,5.951576749794006,0.3724,108,0
+guided,spiky,777621980,1.7,H,paint,3.2183609812552287,0.5731,144,0
+guided,cube,1033474524,1.7,H,paint,9.806550421248442,0.6006,143,0
+guided,octahedron,1289327068,1.7,H,paint,0.19300515466040563,0.5599,143,0
+guided,cylinder,1545179612,1.7,H,miss,29.00808548603612,0.6681,177,0
+recurrent,torus,521769436,1.7,H,timeout,,2.0917,1355,0
+memoryless,torus,521769436,1.7,H,timeout,,0.7283,1355,48
+memoryless,spiky,777621980,1.7,H,timeout,,1.8299,1355,192
+recurrent,spiky,777621980,1.7,H,timeout,,1.2479,1355,0
+recurrent,cube,1033474524,1.7,H,timeout,,1.4779,1355,0
+memoryless,cube,1033474524,1.7,H,timeout,,2.2952,1355,0
+memoryless,octahedron,1289327068,1.7,H,timeout,,4.699,1355,96
+recurrent,octahedron,1289327068,1.7,H,timeout,,1.349,1355,0
+recurrent,cylinder,1545179612,1.7,H,timeout,,1.5263,1355,0
+memoryless,cylinder,1545179612,1.7,H,timeout,,2.3974,1355,192

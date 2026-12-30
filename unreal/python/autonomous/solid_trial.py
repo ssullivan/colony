@@ -16,14 +16,35 @@ from .spin_trial import WORLD, STUDENT, TURN, CLOCK, LEAD, VisualSteering, load_
 SHAPES={193:'torus',196:'spiky',**SOLIDS,0:'sphere'}
 
 
-def schedule(seed,periods):
-    rng=random.Random(seed)
-    rows=[]
+def starts(rng,periods,balanced):
+    """Keep the original draw order unless a four-way comparison is requested."""
+    used=set()
     for j,period in enumerate(periods):
         spin_token([period,period,2.5])
-        base=rng.randrange(100000,700000000)
-        base=(base & ~2) | ((j//2%2)<<1)
-        axis='HV'[j%2]
+        if not balanced:
+            base=rng.randrange(100000,700000000)
+            yield period,'HV'[j%2],(base & ~2) | ((j//2%2)<<1)
+            continue
+        # Cross spin sign and translation axis. Randomize their association
+        # with the four phase quadrants and tilt bands independently.
+        phases=rng.sample(range(4),4)
+        tilts=rng.sample(range(4),4)
+        for i in range(4):
+            while True:
+                base=(rng.randrange(100000,700000000)&~2) | (i//2<<1)
+                if (base>>16)%32//8!=phases[i] or (base>>6)%61*4//61!=tilts[i]:
+                    continue
+                block={base+k*(61<<22) for k in range(len(SHAPES))}
+                if not used.intersection(block):
+                    used.update(block)
+                    break
+            yield period,'HV'[i%2],base
+
+
+def schedule(seed,periods,balanced=False):
+    rng=random.Random(seed)
+    rows=[]
+    for period,axis,base in starts(rng,periods,balanced):
         # Offsets keep the 32 phases, spin sign, tilt and translation bits
         # unchanged while guaranteeing a worker reset between meshes.
         for i,shape in enumerate(SHAPES):
@@ -34,8 +55,8 @@ def schedule(seed,periods):
     return rows
 
 
-def select_tasks(seed,periods,shapes=None,period_filter=None):
-    tasks=schedule(seed,periods)
+def select_tasks(seed,periods,shapes=None,period_filter=None,balanced=False):
+    tasks=schedule(seed,periods,balanced)
     if shapes:
         tasks=[t for t in tasks if t['lesson'] in shapes]
     if period_filter:
@@ -45,21 +66,28 @@ def select_tasks(seed,periods,shapes=None,period_filter=None):
     return tasks
 
 
+def conditions(seed,shape):
+    """Worker settings for the score file only. The torus turns about X."""
+    return dict(spin_sign=-1 if seed&2 else 1,
+                initial_phase_deg=360*((seed>>16)%32)/32,
+                tilt_deg=None if shape=='torus' else (15+(seed>>6)%61)*(-1 if seed&1 else 1))
+
+
 def controller(variant=None,facets=None):
     if variant:
         return variant
     if facets is None and not DEFAULT_READER.is_file():
         return 'routed'
-    return 'trim' if POLAR_READER.is_file() else 'spikes'
+    return 'guided' if POLAR_READER.is_file() else 'spikes'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
-          shapes=None,period_filter=None):
+          shapes=None,period_filter=None,balanced=False):
     if shapes and torus_only:
         raise ValueError('Choose either --shapes or --torus-only')
     if baseline and variant:
         raise ValueError('Choose either --baseline or --variant')
-    tasks=select_tasks(seed,periods,shapes,period_filter)
+    tasks=select_tasks(seed,periods,shapes,period_filter,balanced)
     if facets is not None:
         if baseline or torus_only or variant=='routed':
             raise ValueError('Faceted trial requires a separate panel')
@@ -88,7 +116,8 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,vari
         first,last=int(e['ack'][0]),int(e['ack'][-1])
         rows.append(dict(shape=task['lesson'],period=task['spin'][0],axis=task['mode'][-1],
                          seed=e['seed'],terminal=e['terminal'],hit=int(e['terminal']=='paint'),
-                         angle_deg=e.get('error_deg'),seconds=contacts[last]-frames[first][0] if last in contacts else None))
+                         angle_deg=e.get('error_deg'),seconds=contacts[last]-frames[first][0] if last in contacts else None,
+                         **conditions(e['seed'],task['lesson'])))
     write(out/'shapes.csv',rows)
     for name in SHAPES.values():
         block=[r for r in rows if r['shape']==name]
@@ -107,6 +136,8 @@ if __name__=='__main__':
     parser.add_argument('--period-filter',type=float,nargs='+',help='Keep selected periods with their original seeds')
     parser.add_argument('--slot',type=int,choices=[7,8],default=7)
     parser.add_argument('--baseline',action='store_true',help='Replay the original sphere-only controller')
+    parser.add_argument('--balanced',action='store_true',
+                        help='Each period gets H and V crossings for both spin signs with stratified phase and tilt')
     parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
     parser.add_argument('--facets',type=Path,help='Reader checkpoint for cube, octahedron and cylinder trials')
     parser.add_argument('--variant',choices=['routed',*VARIANTS])

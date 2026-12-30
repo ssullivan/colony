@@ -123,7 +123,7 @@
 <section><small>Solid shapes · first contact</small><h2>Should the fish keep swimming through the turn?</h2>
 <p>A corner can fill the eye before the fish reaches the paint. Keeping thrust through the expected touch raised the score from 7 to 9 hits in 12 swims. Waiting for another view as well gave 10 hits, but increased the mean time to contact from 11.21 to 16.56 seconds.</p>
 <p>On a different set of 16 swims, keeping thrust scored 10 hits and the original approach scored 11. <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-finish.csv">Compare contact times and misses →</a></p></section>
-<section><small>Current mixed controller · matched starts</small><h2>Which targets did the fish recover?</h2>
+<section><small>Earlier mixed controller · matched starts</small><h2>Which targets did the fish recover?</h2>
 <p>The fish now chooses how to finish from five early camera observations and its estimate of rotation speed. On the same 20 moving targets, it kept all 12 previous hits and recovered seven more. All four cubes went from misses to hits.</p>
 <table><caption>First touch · seconds per turn and direction of travel</caption>
 <thead><tr><th>Shape</th><th>2.2 H</th><th>5.1 V</th><th>9.6 H</th><th>20.7 V</th></tr></thead>
@@ -144,6 +144,39 @@
 <section><small>Fast cylinders · eight fresh starts</small><h2>What happened to the missed cylinder?</h2>
 <p>On a repeat of the 2.2-second horizontal crossing, the fish hit 5.6° from center. The original miss was 32.0° off. The mixed controller now allows up to 12 cm of extra travel when the camera predicts a fast cylinder crossing mostly sideways.</p>
 <p>On <a href="https://github.com/ssullivan/colony/blob/main/unreal/cylinder-approach.csv">eight new matched starts</a>, hits rose from 5/8 to <strong>6/8</strong>. The fish recovered two crossings but lost a previous hit at 2.6 seconds per turn. Both approaches missed at 2.9 seconds. The original five-shape score still stands at 19/20.</p></section>
+<section><small>Balanced starts · fast rotations</small><h2>What changes when the fish can see only part of the target?</h2>
+<p>As a cylinder fills the eye, part of the rim disappears. The apparent center can move 20 cm toward the fish. We tried saving the depth estimate while both edges were visible. The fish still used new images to follow sideways movement.</p>
+<table><caption>Both spin directions on horizontal and vertical crossings</caption>
+<thead><tr><th>Shape</th><th>Seconds per turn</th><th>Previous</th><th>Saved depth</th></tr></thead>
+<tbody><tr><th>Cylinder</th><td>1.5</td><td>1/4</td><td>4/4</td></tr>
+<tr><th>Cylinder</th><td>2.5</td><td>3/4</td><td>4/4</td></tr>
+<tr><th>Cube</th><td>1.5</td><td>0/4</td><td>0/4</td></tr>
+<tr><th>Cube</th><td>2.5</td><td>3/4</td><td>3/4</td></tr></tbody></table>
+<p>Each period included four starting angles and four tilt ranges. Saving depth helped the cylinder on <a href="https://github.com/ssullivan/colony/blob/main/unreal/cylinder-depth.csv">eight earlier starts</a> and all eight <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-balanced.csv">balanced starts</a>. At 1.5 seconds per turn, every cube hit an unpainted corner before the face arrived.</p></section>
+<section><small>Slow rotation · 25.5 seconds per turn</small><h2>When a glimpse looks like another revolution</h2>
+<p>Five false sightings between long views confused the octahedron tracker. Giving more weight to sustained views let the fish hit in 28.78 seconds, 1.79° from center, on a live repeat. Two larger development runs failed a separate collision check. Neither contributes a hit rate.</p></section>
+<section><small>Current controller · 20 new starts</small><h2>Do the gains carry over to new starts?</h2>
+<p>On a new set of starting angles and speeds, the previous controller scored 13/20. The new default scored <strong>14/20</strong>. The earlier 19/20 result came from a different set of swims.</p>
+<table><caption>Guided approach · seconds per turn and direction of travel</caption>
+<thead><tr><th>Shape</th><th>1.7 H</th><th>2.6 V</th><th>8.5 H</th><th>22.7 V</th></tr></thead>
+<tbody><tr><th>Torus</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Hit</td></tr>
+<tr><th>Spiky sphere</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Timeout</td></tr>
+<tr><th>Cube</th><td>Hit</td><td>Hit</td><td>Miss</td><td>Hit</td></tr>
+<tr><th>Octahedron</th><td>Hit</td><td>Hit</td><td>Miss</td><td>Hit</td></tr>
+<tr><th>Cylinder</th><td>Miss</td><td>Hit</td><td>Miss</td><td>Miss</td></tr></tbody></table>
+<p>The fish recovered the fast cube and slow octahedron but lost the fast cylinder. Both controllers ran out of time on the slow spiky sphere. <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-guided.csv">Compare every start →</a></p></section>
+<section><small>Learning from 76 recorded swims</small><h2>Can a network learn when to change speed?</h2>
+<p>We trained two kinds of students. One made a decision from the current inputs. The other kept a running memory of earlier observations. Both could see the previous command. We reserved 20 separate swims to select the models and another 20 to test them.</p>
+<table><caption>Average command error as a fraction of each control’s range · lower is better</caption>
+<thead><tr><th>Recurrent student</th><th>All decisions</th><th>544 changes</th></tr></thead>
+<tbody><tr><th>Repeat previous command</th><td>0.457%</td><td>3.055%</td></tr>
+<tr><th>Predict speed</th><td>1.442%</td><td>4.677%</td></tr>
+<tr><th>Predict speed change</th><td>0.640%</td><td>3.073%</td></tr>
+<tr><th>Use camera estimates and predict change</th><td>0.548%</td><td>2.960%</td></tr></tbody></table>
+<p>Keeping the last command works well during a steady swim. When the teacher made a large change, estimates of range and movement helped the student follow. A recording always shows what the teacher saw. Once the student takes control, one wrong turn changes the next image. <a href="https://github.com/ssullivan/colony/blob/main/unreal/shape-student-errors.csv">Compare all six students →</a></p></section>
+<section><small>Unreal · students in control</small><h2>Could the students reach the paint?</h2>
+<p>We gave the two students trained to predict speed the same five moving targets at 1.7 seconds per turn. Both ran out of time on every approach. The guided controller hit four of the five.</p>
+<p>The recurrent student never got closer than 1.25 m to a target center. Neither student touched a target, so the first problem to solve is steering. The students trained to predict changes in speed have only been tested on recordings. <a href="https://github.com/ssullivan/colony/blob/main/unreal/shape-student-live.csv">See each approach →</a></p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>
