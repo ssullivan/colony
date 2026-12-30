@@ -148,6 +148,8 @@ def collect(env, world, body, student, task, options):
     if rows[0]['timing'] is not None:
         result['timing'] = torch.stack([r['timing'] for r in rows])
         result['timing_sha256'] = fish.timing.model.sha256
+        if getattr(fish.timing,'facet_sha256',None):
+            result['facet_sha256'] = fish.timing.facet_sha256
         result['track'] = fish.timing.track
         result['detections'] = fish.timing.detections
         if fish.timing.surface is not None:
@@ -274,7 +276,13 @@ def run(bundle_file, out, tasks, arms, reef=False,slot=8):
                 np.save(data['source'], images)
                 episodes.append(data)
                 print(name, task['lesson'], task['mode'], len(data['x']), flush=True)
-    score(out, episodes,slot)
+    try:
+        score(out, episodes,slot)
+    except ValueError:
+        # Keep sensor and action history for diagnosing a rejected contact.
+        # Never give it a score report or a replayable panel checksum.
+        torch.save(episodes, out / 'rejected-episodes.pt')
+        raise
     torch.save(episodes, out / 'swims.pt')
     report = []
     for e in episodes:

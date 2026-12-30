@@ -7,6 +7,7 @@ from spiky import SOLIDS
 from .benchmark import ROOT
 from .interception import options
 from .shape_intercept import make_factory
+from .facet_control import DEFAULT_READER, experiment
 from .live import run
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
@@ -33,8 +34,29 @@ def schedule(seed,periods):
     return rows
 
 
-def trial(out,seed,periods,slot,baseline=False,torus_only=False):
+def select_tasks(seed,periods,shapes=None,period_filter=None):
     tasks=schedule(seed,periods)
+    if shapes:
+        tasks=[t for t in tasks if t['lesson'] in shapes]
+    if period_filter:
+        tasks=[t for t in tasks if t['spin'][0] in period_filter]
+    if not tasks:
+        raise ValueError('No matching targets in schedule')
+    return tasks
+
+
+def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
+          shapes=None,period_filter=None):
+    if shapes and torus_only:
+        raise ValueError('Choose either --shapes or --torus-only')
+    if baseline and variant:
+        raise ValueError('Choose either --baseline or --variant')
+    tasks=select_tasks(seed,periods,shapes,period_filter)
+    if facets is not None:
+        if baseline or torus_only or variant=='routed':
+            raise ValueError('Faceted trial requires a separate panel')
+        if not shapes:
+            tasks=[t for t in tasks if t['shape'] in SOLIDS]
     if torus_only:
         tasks=[t for t in tasks if t['shape']==193]
     visual=VisualSteering(TURN,STUDENT)
@@ -42,9 +64,14 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False):
     lead=load_pursuit(LEAD,visual)
     if baseline:
         arms={'intercept':(STUDENT,lambda *_:options(visual,clock,lead))}
+    elif variant!='routed' and (variant or facets is not None or DEFAULT_READER.is_file()):
+        variant=variant or 'spikes'
+        arms={variant:(STUDENT,experiment(visual,clock,lead,facets or DEFAULT_READER,variant))}
     else:
+        print('Using the earlier cap and ring controller.')
         arms={'routed':(STUDENT,make_factory(visual,clock,lead))}
     with render_slot(ROOT/'Local'):
+        print('Controller:',next(iter(arms)),flush=True)
         episodes=run(WORLD,out,tasks,arms,slot=slot)
     frames,contacts=clocks(worker_log(out))
     rows=[]
@@ -67,7 +94,12 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('--seed',type=int,default=622817)
     parser.add_argument('--periods',type=float,nargs='+',default=[6.,1.6,12.5,25.5])
+    parser.add_argument('--shapes',choices=list(SHAPES.values()),nargs='+',
+                        help='Filter after generating the matched schedule, preserving seeds')
+    parser.add_argument('--period-filter',type=float,nargs='+',help='Keep selected periods with their original seeds')
     parser.add_argument('--slot',type=int,choices=[7,8],default=7)
     parser.add_argument('--baseline',action='store_true',help='Replay the original sphere-only controller')
     parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
+    parser.add_argument('--facets',type=Path,help='Reader checkpoint for cube, octahedron and cylinder trials')
+    parser.add_argument('--variant',choices=['routed','facets','stereo','fused','corner','through','spikes','confirm'])
     trial(**vars(parser.parse_args()))

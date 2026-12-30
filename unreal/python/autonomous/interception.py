@@ -32,7 +32,7 @@ class Interceptor:
                            **options(self.visual, self.clock, self.lead))
 
 
-def verify(root, arm='intercept'):
+def verify(root, arm='intercept', facets=None):
     """Check the reusable API against the commands of a full recorded panel."""
     import numpy as np
     import torch
@@ -40,6 +40,11 @@ def verify(root, arm='intercept'):
     from .replay import recordings
     torch.set_num_threads(1)
     pilot = Interceptor()
+    factory = None
+    if arm in ('facets','stereo','fused','corner','through','spikes','confirm'):
+        from .facet_control import DEFAULT_READER, experiment
+        facets = facets or DEFAULT_READER
+        factory = experiment(pilot.visual,pilot.clock,pilot.lead,facets,arm)
     if arm == 'routed':
         from .shape_intercept import make_factory
         factory = make_factory(pilot.visual, pilot.clock, pilot.lead)
@@ -49,8 +54,10 @@ def verify(root, arm='intercept'):
             if e['arm'] != arm:
                 continue
             limit = trial_limit(e['task'])
-            if arm == 'routed':
+            if factory is not None:
                 fish = Independent(pilot.world, pilot.student, Body(pilot.paths), limit, True, **factory())
+                if 'facet_sha256' in e and fish.timing.facet_sha256!=e['facet_sha256']:
+                    raise ValueError('Facet replay requires the original reader weights')
             else:
                 fish = pilot.new_swim(limit)
             eyes = np.load(e['source'], mmap_mode='c')
@@ -72,6 +79,7 @@ if __name__ == '__main__':
     from pathlib import Path
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('panel', type=Path)
-    parser.add_argument('--arm', choices=('intercept','routed'), default='intercept')
+    parser.add_argument('--arm', choices=('intercept','routed','facets','stereo','fused','corner','through','spikes','confirm'), default='intercept')
+    parser.add_argument('--facets',type=Path,help='Faceted reader checkpoint used during collection')
     args = parser.parse_args()
-    verify(args.panel, args.arm)
+    verify(args.panel, args.arm, args.facets)

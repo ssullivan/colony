@@ -106,7 +106,7 @@ class Pace:
             # radius can look like a sudden jump in swimming speed.
             self.gap += .35 * (self.distance(self.box) - self.gap)
             if getattr(self.correction,'arm',None) and not self.blind:
-                self.normal = read_cap(image,self.box,self.focal,rotation,signed=True)
+                self.normal = self.cap_direction(image, rotation)
                 if hasattr(self.correction,'mask'):
                     self.normal = self.correction.mask.apply(self.normal)
                 if self.normal is not None:
@@ -129,6 +129,9 @@ class Pace:
             observation = (0., 0., 0.)
         self.window = self.history.push(torch.tensor(observation, dtype=torch.float32))
         return bearing
+
+    def cap_direction(self, image, rotation):
+        return read_cap(image, self.box, self.focal, rotation, signed=True)
 
     def locate(self, rectified, pose, image):
         """Find the current disk and the four inputs to the learned turn head."""

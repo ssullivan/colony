@@ -1,0 +1,252 @@
+"""Track faceted objects without assuming the outline is a circle."""
+import math
+import numpy as np
+import torch
+from torch.nn import functional as F
+from .facets import FacetReader
+from .facet_memory import FaceTrack
+from .paint import RADIUS
+from .shape_intercept import ShapePace, ShapeMotion
+from .surface_reader import basis, load_reader
+from .ring_rate import CircularFit
+from .spin_trial import RUNS
+from .policy import DT
+from .benchmark import fingerprint
+
+DEFAULT_READER = RUNS/'facets-2/reader.pt'
+
+
+def approach_speed(gap, eta, closing, lag, bias):
+    """Reserve enough distance to cross an approaching corner at speed."""
+    # Integrate a first-order motor response to two constant commands.
+    # For a fast turn the corner can project 18 cm beyond the front face.
+    # Crawling along the final stretch risks touching it a quarter turn early.
+    finish = min(.65, eta)
+    final = finish + lag*math.expm1(-finish/lag)
+    carry = -lag*math.expm1(-eta/lag)
+    cruise = eta-carry-final
+    target = 1.32
+    if cruise>.16:
+        return float(np.clip((gap-closing*carry-target*final)/cruise+bias,.05,1.54))
+    remaining = (gap-closing*carry)/max(.015,eta-carry)
+    return float(np.clip(remaining+bias, .93 if eta<.32 else .6, 1.55))
+
+_axis = torch.linspace(-1.95,1.95,32)
+_grid = torch.stack(torch.meshgrid(_axis,_axis,indexing='xy'),-1)
+
+
+def proposal(image):
+    field = image[32:224,32:224]
+    gradient = abs(np.diff(field,axis=0)[:,:-1])+abs(np.diff(field,axis=1)[:-1,:])
+    y,x = np.where(gradient>9)
+    if len(x)<32:
+        return None
+    a,b = np.percentile(x,[1,99])
+    c,d = np.percentile(y,[1,99])
+    if min(a,c,190-b,190-d)<1 or min(b-a,d-c)<6:
+        return None
+    return (32.5+(a+b)/2,32.5+(c+d)/2,(b-a+d-c)/4)
+
+
+def stereo_radius(pair, box, baseline):
+    """Fit a subpixel horizontal displacement on the rectified target."""
+    x,y,r = map(round,box)
+    span = min(r+3,x,y,255-x,255-y)
+    limit = min(span, max(4,round(.3*r)+2))
+    if limit<2 or baseline<=0:
+        return None
+    left,right = pair[:,y-span:y+span+1,x-span:x+span+1]
+    scores = np.array([np.mean((left[:,limit:]-right[:,limit-i:left.shape[1]-i])**2)
+                       for i in range(limit+1)])
+    j = int(scores.argmin())
+    if j==0 or j==limit:
+        return None
+    a,b,c = scores[j-1:j+2]
+    curvature = a+c-2*b
+    if curvature<1.:
+        return None
+    size = (j+.5*(a-c)/curvature)*RADIUS/baseline
+    return size if .45*r<size<1.9*r else None
+
+
+def measure(net, image, box, stereo=None):
+    u,v,r = box
+    center = image.new_tensor([u,v])
+    radii = (image.new_tensor([.77,1.,1.23])*r if stereo is None else
+             image.new_tensor([.81,.96,1.11])*stereo)
+    xy = _grid[None]*radii[:,None,None,None]+center
+    patches = F.grid_sample(image.expand(3,1,-1,-1),(xy-127.5)/128.,align_corners=False)
+    shapes, offsets, confidence, normal = net(patches)
+    if stereo is not None:
+        pixel = center+(offsets[:,:2]*radii[:,None]).median(0).values
+        size = (radii*offsets[:,2].exp()).median()
+        return (shapes.softmax(1).mean(0), (*pixel.tolist(),float(size)),
+                float(confidence.median()), normal.mean(0).numpy())
+    # Prefer the crop whose predicted scale and centering are closest
+    # to the training distribution. Do not select for visible paint.
+    costs = offsets[:,2].abs()+.25*offsets[:,:2].norm(dim=1)
+    index = int(costs.argmin())
+    pixel = center+offsets[index,:2]*radii[index]
+    size = radii[index]*offsets[index,2].exp()
+    return shapes[index].softmax(0), (*pixel.tolist(), float(size)), float(confidence[index,0]), normal[index].numpy()
+
+
+class FacetPace(ShapePace):
+    finish = False
+    coast = False
+    include_spikes = False
+    confirm_turn = False
+
+    def request(self, original):
+        speed, record = super().request(original)
+        if not self.finish or not self.faceted or self.correction is None:
+            return speed, record
+        drive = self.correction
+        trace = drive.trace[-1]
+        if self.confirm_turn and isinstance(drive.memory, FaceTrack):
+            m = drive.memory
+            # With only a single partial arc, a small rate bias can
+            # move the arrival by half a second. Wait at a visible range
+            # if the schedule can afford another revolution.
+            if (m.rate and m.history and m.rate>.34 and self.gap>.65 and
+                    (m.history[-1][0]-m.history[0][0])*DT < .65*math.tau/m.rate
+                    and drive.remaining > self.gap+math.tau/m.rate+3.):
+                drive.arrival = None
+                drive.feedback = 0.
+                drive.holding = True
+                drive.last_speed = float(np.clip(.82*(self.gap-1.95)-.25*trace['closing'],-.16,1.1))
+                trace.update(holding=True,mode_sync='confirm')
+                return speed.new_tensor(drive.last_speed),record
+        eta = trace['phase_time']
+        if self.coast and drive.arrival is not None:
+            left = drive.arrival-drive.elapsed
+            if -.18<left<.22 and self.gap<.24 and trace['closing']>.2:
+                # Keep moving through the predicted crossing. A small
+                # sideways error moves first touch behind the pointed tip.
+                speed = speed.clamp_min(1.1)
+                drive.last_speed = float(speed)
+                trace['mode_sync'] = 'through'
+                return speed,record
+        if (drive.memory.rate and drive.memory.rate>1.5 and eta is not None and
+                .025<eta<4. and not drive.holding and trace['mode_sync']=='synchronize'):
+            lag = .20 + DT*trace['delay_ticks']
+            speed = speed.new_tensor(approach_speed(self.gap,eta,trace['closing'],lag,drive.feedback))
+            drive.last_speed = float(speed)
+            trace['mode_sync'] = 'corner'
+        return speed,record
+
+    def __init__(self, clock, optics, reader, net, stereo, fused):
+        super().__init__(clock,optics,reader)
+        self.net = net
+        self.stereo = stereo
+        self.fused = fused
+        self.faceted = None
+        self.probabilities = torch.zeros(6)
+        self.samples = 0
+        self.vector = None
+
+    def locate(self,rectified,pose,image):
+        if self.faceted is False or self.ring_drive:
+            return super().locate(rectified,pose,image)
+        hint = proposal(image)
+        if hint is not None:
+            size = stereo_radius(rectified[0].numpy(),hint,2*self.optics.half_baseline_m) if self.stereo else None
+            probs,box,conf,normal = measure(self.net,rectified[0,0],hint,size)
+            self.probabilities += probs
+            self.samples += 1
+            start = 1 if self.include_spikes else 2
+            if self.samples==5:
+                self.faceted = float(self.probabilities[start:5].sum())>2.5
+                if self.faceted and self.fused:
+                    self.correction.memory = FaceTrack()
+            use = self.faceted if self.faceted is not None else float(probs[start:5].sum())>.5
+            if use:
+                self.frames += 1
+                u,v,r = box
+                self.vector = None
+                if conf>1. and normal[0]>.72 and np.linalg.norm(normal)>.65:
+                    self.vector = normal/np.linalg.norm(normal)
+                # Convert projected center and nominal scale to the
+                # equivalent sphere outline expected by the pursuit head.
+                ratio = r/self.focal
+                factor = 1./max(.5,1.-ratio**2)
+                self.center = box
+                box = (127.5+(u-127.5)*factor,127.5+(v-127.5)*factor,r*math.sqrt(factor))
+                if self.gap is None or self.samples<=5:
+                    self.gap = self.distance(box)
+                self.confidence = float(probs.max())
+                return box,self.bearing(box,box[2]/self.focal,pose)
+        if self.faceted:
+            return None,pose.new_zeros(4)
+        self.vector = None
+        return super().locate(rectified,pose,image)
+
+    def cap_direction(self,image,rotation):
+        if self.faceted or (self.faceted is None and self.vector is not None):
+            if self.vector is not None:
+                return basis(self.center,self.focal,rotation) @ self.vector
+            return None
+        return super().cap_direction(image,rotation)
+
+
+class FacetMotion(ShapeMotion):
+    def step(self,sight,pace):
+        if pace.fused and pace.faceted and pace.box is not None:
+            from .pursuit import sphere_center
+            # Translation is in a plane perpendicular to the launch axis.
+            # A rapidly varying apparent depth can be caused by a turning
+            # face. Clip the innovation in the inertial frame, preserving
+            # the current image bearing as the fish moves.
+            measured = sphere_center(pace.box,pace.optics)
+            step = self.track.R @ measured
+            depth = self.origin[0]+step[0]
+            if not hasattr(self,'plane'):
+                self.plane = depth
+            elif (pace.coast and self.plane-self.origin[0]<1.65 and
+                  self.bank.error is not None and self.bank.error<.075):
+                # Once a partial outline fills the eye, its fitted center
+                # can be a single face. Advance the established crossing
+                # forecast and integrate the remaining range from the IMU.
+                pace.box = None
+                return super().step(sight,pace)
+            else:
+                innovation = float(np.clip(depth-self.plane,-.25,.25))
+                self.plane += (.20 if pace.samples<35 else .055)*innovation
+            if step[0]>.2 and self.plane>self.origin[0]+.2:
+                self.depth = self.plane
+                self.filtered = measured*((self.plane-self.origin[0])/step[0])
+                try:
+                    return super().step(sight,pace)
+                finally:
+                    self.filtered = None
+        return super().step(sight,pace)
+
+
+def facet_factory(visual,clock,lead,path,stereo=True,fused=False,finish=False,coast=False,spikes=False,confirm=False):
+    reader = load_reader(RUNS/'reader-1/reader.pt',visual)
+    spin = CircularFit(reader)
+    data = torch.load(path,map_location='cpu',weights_only=True)
+    if data['steering']!=visual.sha256:
+        raise ValueError('Mismatched facet optics')
+    net = FacetReader()
+    net.sha256 = fingerprint(path)
+    net.load_state_dict(data['weights'])
+    net.eval().requires_grad_(False)
+    def new_swim(*_):
+        timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
+        timing.facet_sha256 = net.sha256
+        timing.finish = finish
+        timing.coast = coast
+        timing.include_spikes = spikes
+        timing.confirm_turn = confirm
+        return dict(steering=visual,timing=timing,motion=FacetMotion(lead,spin))
+    return new_swim
+
+
+def experiment(visual,clock,lead,path,arm):
+    if path is None or arm not in ('facets','stereo','fused','corner','through','spikes','confirm'):
+        raise ValueError('Choose a facet reader checkpoint and variant')
+    return facet_factory(visual,clock,lead,path,stereo=arm!='facets',
+                         fused=arm not in ('facets','stereo'),
+                         finish=arm not in ('facets','stereo','fused'),
+                         coast=arm=='through',spikes=arm in ('spikes','confirm'),confirm=arm=='confirm')

@@ -29,7 +29,7 @@ The [individual first touches](shape-transfer.csv) show the cube’s single hit 
 
 ## Recognizing a moving ring
 
-The shape trial now selects a ring controller after three high-confidence torus readings in the first 20 frames. Other targets keep Intercept. The camera alone makes that choice. All 20 recorded solid approaches retained their original commands through the decision window. The sphere launcher remains unchanged.
+The ring experiment selected a ring controller after three high-confidence torus readings in the first 20 frames. Other targets kept Intercept. The camera alone made that choice. All 20 recorded solid approaches retained their original commands through the decision window. The sphere launcher remains unchanged.
 
 On the same four toruses the original ring network hit 1/4. Fitting a constant angular velocity to signed paint directions hit 2/4. Predicting one sector at the estimated time of contact hit 3/4. The combined controller uses this steering above 0.75 rad/s and follows the full predicted arc at lower rates. With automatic recognition it hit 3/4, missing at 6 s per turn by 2.25° beyond the sector boundary.
 
@@ -38,8 +38,79 @@ On a fresh panel it hit **11/12** with first contacts in 5.33–5.87 s. The miss
 ```powershell
 # Run from python with the calibrated reader-1, steering, timing and pursuit checkpoints.
 & ..\.venv\Scripts\python.exe -m autonomous.solid_trial ../Local/shapes-base --seed 897521 --baseline
-& ..\.venv\Scripts\python.exe -m autonomous.solid_trial ../Local/rings-new --torus-only --seed 178347 --periods 1.3 1.9 2.7 3.8 5.6 7.2 9 11 14 17 21 25.4
+& ..\.venv\Scripts\python.exe -m autonomous.solid_trial ../Local/rings-new --torus-only --variant routed --seed 178347 --periods 1.3 1.9 2.7 3.8 5.6 7.2 9 11 14 17 21 25.4
 & ..\.venv\Scripts\python.exe -m autonomous.interception ../Local/rings-new --arm routed
+```
+
+## Intercepting painted faces
+
+The [reader](python/autonomous/facets.py) predicts shape, center, scale, paint visibility and direction from a 32 × 32 image. During training, logged poses and surface normals supply the answers. During a swim, [the controller](python/autonomous/facet_control.py) finds edges in the left image and checks the displacement between eyes. It chooses a route using the first five usable crops. No mesh code, rotation setting or target pose enters the controller.
+
+The [development panel](facet-development.csv) used three shapes, four rotation periods and identical seeds for each variant. The first reader trained on the original 24 shape recordings. All 20,519 decisions across the following 36 swims matched replay.
+
+| Controller | First touches on paint | Mean time charging failures 67.75 s |
+| --- | ---: | ---: |
+| Single eye | 2/12 | 58.58 s |
+| Stereo scale | 4/12 | 54.07 s |
+| Stereo, inertial depth and repeated sightings | 9/12 | 34.39 s |
+
+The last variant limits changes in estimated depth when the mesh turns. It combines separate glimpses of the painted face and fits the rotation in a plane. The CSV also compares median 1.5-second forecast errors on each recording. Each estimator reports its own number of confident forecasts. These subsets may differ.
+
+The second reader trained on 35,952 crops including the single-eye and stereo runs above. It samples more frames with visible paint. A new speed schedule reserves the last 0.65 s for acceleration on fast turns. On [18 fresh swims](facet-fresh.csv) at 1.8, 2.3, 5.3, 9.6, 14.8 and 23.8 seconds per turn, the fish hit 6/6 cubes, 3/6 octahedrons and 4/6 cylinders. All 18 reached the object. The 13 hits averaged 15.59 s and replay matched all 5,242 commands.
+
+On the six fastest cases, ordinary and accelerated finishes each hit 3/6. A third approach stopped updating the center from close-up outlines below 1.65 m when the motion fit was reliable and maintained thrust through the crossing. It hit [6/6 on these reused cases](facet-fast.csv). This comparison changed both steering inputs and thrust.
+
+The six-shape follow-up for this third approach failed the contact check. One off-paint cube impact was reported 1.18 cm inside the nearest face. The tolerance is 1 cm. The run is excluded from validated results, and no complete replay was available. The accelerated finish with continued visual updates scored [10/12 on the corresponding solid cases](facet-followup.csv), including all four cubes and all four cylinders. Both misses were octahedrons. Replay matched all 2,787 commands. The installed reader therefore uses the accelerated finish with continued visual updates by default.
+
+### Spiky targets
+
+On a [six-shape panel](facet-mixed.csv) with periods 2.1, 3.6, 8.7 and 21.2 seconds, the speed controller and stereo reader together scored 19/24. The spiky sphere still followed the original cap controller. It hit only 1/4, accounting for three of the five misses. Replay matched 5,649 commands.
+
+The [spiky comparison](facet-spikes.csv) routed the spiky outline to the same controller as the faceted solids. It hit 7/8, including all four of the previous panel's spiky cases. The other four scenarios reused seeds from the earlier rejected panel. The spiky comparison was scored independently and replay matched 1,950 commands. At 1.5 seconds per turn the impact was 49.5° from the paint center. The installed shape trial now uses this route automatically. The regular sphere launcher is unchanged.
+
+### Fresh mixed evaluation
+
+The [new six-shape panel](facet-all.csv) scored **18/24** with no timeouts. It used four new speeds, two spin directions and alternating horizontal and vertical motion. The fish hit 4/4 spheres, 3/4 each on torus, cube, octahedron and cylinder, and 2/4 spiky spheres. These are different cases from the 19/24 panel above. The two totals cannot isolate the effect of changing the spiky route. Successful approaches took 13.45 s on average. All 5,941 control decisions matched replay and were under 85 ms on this machine, with a maximum per-swim p95 of 36.33 ms.
+
+On the two spiky misses, the camera supplied just one continuous arc. Two seconds before the final exposure the estimated paint direction at that exposure was off by 57.8° and 61.1°. On the fast cube miss the comparable error was only 4.5°, but contact landed 28.8° from the paint center, beyond the 25.71° limit.
+
+### Waiting for more evidence
+
+After a short first arc, a biased angular speed can put the next appearance too early or too late. The confirm variant holds near a 1.95 m gap while the sightings span less than 65% of an estimated turn. It does this only above 0.34 rad/s with enough time remaining to swim and observe another turn. It does not wait indefinitely for an invisible target.
+
+On the [eight repeated cases](facet-confirm.csv) at 4.4 and 11.7 seconds per turn this improved hits from 4/8 to 8/8. Mean time with each failure charged 67.75 seconds fell from 39.50 to 16.49 seconds. On the four cases both controllers hit, waiting cost 2.44 seconds on average.
+
+On [12 new matched cases](facet-delay.csv) at 2.4, 5.7 and 10.3 seconds per turn, the default hit 7/12 and confirm hit 6/12. Mean time to first physical contact including misses increased from 11.39 to 16.73 s. Charging failures the full deadline increased mean cost from 35.78 to 43.73 s. The extra wait remains an experiment.
+
+### Reproducing the face experiments
+
+Use the existing calibrated Colony models and Unreal worker. Run from python. Local recordings and trained checkpoints are excluded from Git. Use fresh output directories and filenames. The shape trial loads runs/facets-2/reader.pt when installed and otherwise uses the earlier ring and cap controller. Supplying an explicit reader with `--facets` selects cubes, octahedrons and cylinders unless you specify `--shapes`. To install the second reader for the mixed commands, place the output of the second fit at runs/facets-2/reader.pt.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.solid_trial ../Local/base-new --baseline --seed 897521
+& $py -m autonomous.solid_trial ../Local/dev-new --baseline --seed 622817 --periods 6
+& $py -m autonomous.train_facets ../Local/base-new ../Local/base-new.pt
+& $py -m autonomous.train_facets ../Local/dev-new ../Local/dev-new.pt
+& $py -m autonomous.fit_facets ../Local/base-new.pt ../Local/dev-new.pt ../Local/first-new.pt
+foreach ($arm in 'facets','stereo','fused') {
+    & $py -m autonomous.solid_trial ../Local/$arm-new --seed 475129 --facets ../Local/first-new.pt --variant $arm
+    & $py -m autonomous.interception ../Local/$arm-new --arm $arm --facets ../Local/first-new.pt
+}
+& $py -m autonomous.facet_report ../Local/compare-new.csv ../Local/facets-new ../Local/stereo-new ../Local/fused-new
+& $py -m autonomous.train_facets ../Local/facets-new ../Local/add-one.pt
+& $py -m autonomous.train_facets ../Local/stereo-new ../Local/add-two.pt
+& $py -m autonomous.fit_facets ../Local/base-new.pt ../Local/dev-new.pt ../Local/second-new.pt --extra ../Local/add-one.pt ../Local/add-two.pt --balance --steps 6000
+& $py -m autonomous.solid_trial ../Local/fresh-new --seed 187453 --facets ../Local/second-new.pt --variant corner --periods 2.3 1.8 5.3 9.6 14.8 23.8
+& $py -m autonomous.interception ../Local/fresh-new --arm corner --facets ../Local/second-new.pt
+& $py -m autonomous.solid_trial ../Local/followup-new --seed 437893 --facets ../Local/second-new.pt --variant corner --periods 1.5 2.6 4.8 18.7
+& $py -m autonomous.solid_trial ../Local/mixed-new-shapes --seed 213655 --variant corner --periods 2.1 3.6 8.7 21.2
+& $py -m autonomous.solid_trial ../Local/mixed-new-spikes --seed 681302 --variant spikes --periods 1.9 4.4 11.7 24.3
+& $py -m autonomous.interception ../Local/mixed-new-spikes --arm spikes
+& $py -m autonomous.solid_trial ../Local/repeated-new --seed 681302 --variant confirm --periods 1.9 4.4 11.7 24.3 --period-filter 4.4 11.7 --shapes spiky cube octahedron cylinder
+& $py -m autonomous.solid_trial ../Local/confirm-new --seed 390517 --variant confirm --periods 2.4 5.7 10.3 --shapes spiky cube octahedron cylinder
+& $py -m autonomous.solid_trial ../Local/control-new --seed 390517 --variant spikes --periods 2.4 5.7 10.3 --shapes spiky cube octahedron cylinder
+& $py -m autonomous.facet_report ../Local/confirm-results.csv ../Local/control-new ../Local/confirm-new
 ```
 
 ## How the score works

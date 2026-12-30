@@ -127,6 +127,8 @@ class Motion:
         surface = getattr(pace, 'surface', None)
         if pace.box is None:
             relative = np.zeros(3)  # Masked below. No reliable depth.
+        elif getattr(self, 'filtered', None) is not None:
+            relative = self.filtered
         elif self.perspective:
             scale = surface.rim_scale if surface is not None else 1.
             relative = sphere_center(pace.box, pace.optics, RADIUS * scale)

@@ -1,0 +1,75 @@
+"""Use repeated appearances of a painted face to disambiguate noisy short arcs."""
+from collections import deque
+import math
+import numpy as np
+from .outer_memory import AngularTrack
+from .adaptation import TIME
+from .policy import DT
+
+
+class FaceTrack(AngularTrack):
+    def __init__(self):
+        super().__init__()
+        self.history = deque(maxlen=400)
+
+    def advance(self, normal):
+        self.tick += 1
+        if normal is not None and normal[0]<-.62 and np.isfinite(normal).all():
+            self.history.append((self.tick,*normal))
+            if len(self.history)>=4:
+                self.update()
+        if self.rate is None:
+            return None
+        theta = self.angle + self.rate*(self.tick-self.last)*DT
+        self.phase = np.array([math.cos(theta),math.sin(theta)])
+        self.confidence = math.exp(-.5*(self.sigma(1.)/.65)**2)
+        return np.cos(theta+self.rate*TIME) if self.confidence>.02 else None
+
+    def update(self):
+        data = np.asarray(self.history)
+        t = (data[:,0]-self.tick)*DT
+        # The sign of a principal axis is arbitrary. Within each visible
+        # arc the slope of the transverse displacement resolves that sign.
+        xy = data[:,2:]
+        axis = np.linalg.eigh(xy.T@xy)[1][:,-1]
+        phi = np.arctan2(xy@axis,-data[:,1])
+        groups = np.split(np.arange(len(t)),np.flatnonzero(np.diff(t)>.45)+1)
+        groups = [g for g in groups if len(g)>=2]
+        if not groups or groups[-1][-1]!=len(t)-1 or sum(map(len,groups))<4:
+            return
+        centered = np.concatenate([t[g]-t[g].mean() for g in groups])
+        idx = np.concatenate(groups)
+        t,phi = t[idx],phi[idx]
+        if centered@phi<0:
+            axis,phi = -axis,-phi
+        if len(groups)==1 and np.ptp(phi)<.26:
+            return
+        # A face points toward the eye once per revolution. Test alternate
+        # turn counts as well, since a whole pass can be lost to occlusion.
+        if len(groups)>1:
+            period = np.median(np.diff([data[g,0].mean()*DT for g in groups]))
+            period = max(period,.65)
+            # Score nearby periods too. A partial appearance shifts the
+            # measured midpoint, especially in the first and last arcs.
+            turns = np.arange(1, min(8,int(period/.65))+1)
+            candidates = (turns[:,None]*math.tau/period *
+                          np.linspace(.84,1.16,33)).flatten()
+            residual = phi[None,:]-candidates[:,None]*t
+            score = abs(np.exp(1j*residual).mean(axis=1))-.015*np.repeat(turns,33)
+            rate = candidates[score.argmax()]
+            offset = np.angle(np.exp(1j*(phi-rate*t)).mean())
+            phi += math.tau*np.rint((rate*t+offset-phi)/math.tau)
+        design = np.column_stack([np.ones_like(t),t])
+        weights = np.ones_like(t)
+        for _ in range(4):
+            w = design.T*weights
+            cov = np.linalg.inv(w@design)
+            angle,rate = cov@w@phi
+            error = phi-angle-rate*t
+            weights = .10/np.maximum(.10,abs(error))
+        rms = math.sqrt(np.average(error**2,weights=weights))
+        if not .15<rate<9.5 or rms>.22 or abs(error[-1])>.38:
+            return
+        self.angle,self.rate,self.axis = float(angle),float(rate),axis
+        self.cov = cov*max(.065,rms)**2 + np.diag([.04**2,(.008*rate)**2])
+        self.last = self.tick
