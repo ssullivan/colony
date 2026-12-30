@@ -126,6 +126,42 @@ class TestFacets(unittest.TestCase):
         pace.slow_request(drive,trace)
         self.assertAlmostEqual(trace['shift_m'],.225)
 
+    def test_inbound_glimpse_requires_consecutive_centering_motion(self):
+        from autonomous.facet_control import inbound_glimpse
+        memory = FaceTrack()
+        memory.tick = 260
+        for i in range(4):
+            angle = .27-.018*i
+            memory.history.append((257+i,-math.cos(angle),0.,math.sin(angle)))
+        self.assertTrue(inbound_glimpse(memory))
+        memory.tick += 1
+        self.assertFalse(inbound_glimpse(memory))
+        memory.tick -= 1
+        memory.rate = .3
+        self.assertFalse(inbound_glimpse(memory))
+        memory.rate = None
+        memory.history[-1] = (260,-math.cos(.32),0.,math.sin(.32))
+        self.assertFalse(inbound_glimpse(memory))
+
+    def test_inbound_launch_uses_only_unresolved_nearby_cube(self):
+        for shape,launch in [(2,True),(1,False)]:
+            pace,drive,trace = self.slow_approach()
+            pace.glimpse = True
+            pace.slow_arm = 'horizon'
+            pace.initial_shape = shape
+            m = drive.memory
+            m.tick,m.rate = 260,None
+            m.history.clear()
+            for i in range(4):
+                angle = .27-.018*i
+                m.history.append((257+i,-math.cos(angle),0.,math.sin(angle)))
+            request = pace.slow_request(drive,trace)
+            if launch:
+                self.assertGreater(request,1.)
+                self.assertEqual(trace['mode_sync'],'cross')
+            else:
+                self.assertIsNone(request)
+
     def test_continuity_preserves_fast_reversals(self):
         m = FaceTrack()
         m.continuity = True
@@ -447,14 +483,15 @@ class TestFacets(unittest.TestCase):
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            with patch.dict(solid_trial.SPEED_MODELS,horizon=Mock()) as models:
-                models['horizon'].is_file.return_value = True
-                self.assertEqual(solid_trial.controller(),'horizon')
+            with patch.dict(solid_trial.SPEED_MODELS,glimpse=Mock()) as models:
+                models['glimpse'].is_file.return_value = True
+                self.assertEqual(solid_trial.controller(),'glimpse')
+                self.assertEqual(solid_trial.controller('horizon'),'horizon')
                 self.assertEqual(solid_trial.controller('follow'),'follow')
                 self.assertEqual(solid_trial.controller('rim'),'rim')
                 self.assertEqual(solid_trial.controller('reacquire'),'reacquire')
                 self.assertEqual(solid_trial.controller('guided'),'guided')
-                models['horizon'].is_file.return_value = False
+                models['glimpse'].is_file.return_value = False
                 self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False

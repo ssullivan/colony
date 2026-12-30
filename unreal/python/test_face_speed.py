@@ -49,6 +49,19 @@ class TestFaceSpeed(unittest.TestCase):
                     self.assertTrue(p.grad.isfinite().all())
                     self.assertGreater(float(p.grad.abs().sum()),0.)
 
+    def test_rapid_model_is_differentiable_and_cannot_replace_swept_silently(self):
+        net = FaceSpeed()
+        loss = rollout(net,64,swept=True,rapid=True)
+        loss.backward()
+        self.assertTrue(torch.isfinite(loss))
+        self.assertTrue(all(p.grad.isfinite().all() for p in net.parameters()))
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'speed.pt'
+            torch.save(dict(dt=DT,radius=RADIUS,weights=net.state_dict(),swept=True,rapid=True),path)
+            with self.assertRaisesRegex(ValueError,'rate range'):
+                load_speed(path,swept=True)
+            load_speed(path,swept=True,rapid=True)
+
     def test_wrong_scale(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'bad.pt'

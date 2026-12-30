@@ -52,6 +52,11 @@ class LeadMotion(hold_control.HoldMotion):
             if eta is None or eta<=0. or eta>3.:
                 return rates,pred
             lag=getattr(c,'coast_lag',None)
+            if (getattr(pace,'tangent',False) and pace.faceted and pace.initial_shape==4
+                    and (c.memory.rate or 0.)>4. and eta<1.6):
+                # Move to the outgoing side before the rotating rim arrives.
+                shift = .095*min(1.,(1.6-eta)/.5)*c.memory.axis[::-1].copy()
+                offsets = offsets+offsets.new_tensor(shift)[:,None]
             if getattr(pace,'transverse',None) is not None and pace.crossing_time is not None:
                 offsets = offsets+offsets.new_tensor(pace.transverse)[:,None]
             if (getattr(pace,'slow_arm',None)=='paint_lead' and pace.crossing_time is not None
@@ -65,6 +70,16 @@ class LeadMotion(hold_control.HoldMotion):
                 aim=bearing(offsets.numpy(),lat.numpy(),pace.gap,eta)
             else:
                 aim=bearing(offsets.numpy(),lat.numpy(),pace.gap,eta,v,lag)
+            # If a launch correction is already pending, adding a second
+            # lateral correction can carry the hull past the painted face.
+            ready = getattr(pace,'glimpse',False) and pace.revise_tick>6
+            if ((getattr(pace,'drift',False) or ready) and pace.faceted and pace.initial_shape==2
+                    and .7<(c.memory.rate or 0.)<1.15 and pace.crossing_time is not None
+                    and pace.crossing_lead<=0.):
+                # Establish motion toward a moving face before the nose
+                # reaches the leading corner. Taper through the last turn.
+                gain = np.clip(min(1.9-eta,eta-.25)/.45,0.,1.)
+                aim += gain*np.clip(.4*aim,-.17,.17)
             if (getattr(pace,'lateral',False) and pace.faceted and pace.initial_shape==2
                     and (c.memory.rate or 0.)>2.):
                 # Build lateral velocity before the final acceleration.

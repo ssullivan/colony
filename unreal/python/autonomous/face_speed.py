@@ -33,12 +33,13 @@ def support(theta,side):
     return RADIUS*(theta.cos().abs()+(side+other)*theta.sin().abs()-1.)
 
 
-def rollout(model,n,swept=False):
+def rollout(model,n,swept=False,rapid=False):
     # Use a distribution of motor lags, gains, optical bias and start
     # distances. No recorded starts or teacher commands enter the loss.
+    device = next(model.parameters()).device
     def uniform(a,b):
-        return a+(b-a)*torch.rand(n)
-    rate = uniform(1.5,5.6)
+        return a+(b-a)*torch.rand(n,device=device)
+    rate = uniform(3.,8.) if rapid else uniform(1.5,5.6)
     side = uniform(0.,torch.pi/4).cos()
     lag = uniform(.15,.29) if swept else uniform(.19,.34)
     gain = uniform(.90,1.05) if swept else uniform(.84,1.)
@@ -66,21 +67,30 @@ def rollout(model,n,swept=False):
         early = torch.where(theta>.44,danger.relu(),0.)
         cost = cost+early.square()*.8+.0003*(u-previous).square()
         previous = u
+    if rapid:
+        # Late contact costs more angle as spin increases. Approximate
+        # time error at cruise speed and retain the preceding rim penalty.
+        late = (gap+.045).relu()*rate/1.34
+        cost = cost+.14*late.square()
     return (cost+gap.square()+.08*(1.34-v).relu().square()).mean()
 
 
-def train(out,steps=700,swept=False):
+def train(out,steps=700,swept=False,rapid=False,device='cpu'):
+    if rapid and not swept:
+        raise ValueError('Rapid training requires swept clearance')
     if out.exists():
         raise FileExistsError(out)
     if steps<1:
         raise ValueError('Training requires positive steps')
     torch.manual_seed(6413)
     torch.set_num_threads(1)
-    model = FaceSpeed()
+    model = FaceSpeed().to(device)
+    hardware = torch.cuda.get_device_name() if device=='cuda' else 'CPU'
+    print('Training on',hardware,flush=True)
     opt = torch.optim.AdamW(model.parameters(),lr=.006)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt,steps)
     for i in range(steps):
-        loss = rollout(model,384,swept)
+        loss = rollout(model,2048 if rapid else 384,swept,rapid)
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -88,16 +98,19 @@ def train(out,steps=700,swept=False):
         if i%100==0 or i==steps-1:
             print(i+1,float(loss.detach()),flush=True)
     out.parent.mkdir(parents=True,exist_ok=True)
-    torch.save(dict(weights=model.state_dict(),dt=DT,radius=RADIUS,steps=steps,swept=swept),out)
+    torch.save(dict(weights=model.cpu().state_dict(),dt=DT,radius=RADIUS,steps=steps,
+                    swept=swept,rapid=rapid,hardware=hardware),out)
 
 
-def load_speed(path,*,swept=None):
+def load_speed(path,*,swept=None,rapid=False):
     data = torch.load(path,map_location='cpu',weights_only=True)
     if data['dt']!=DT or data['radius']!=RADIUS:
         raise ValueError('Speed head requires the calibrated time and distance scale')
     # The original center-ray fit predates the swept training option.
     if swept is not None and data.get('swept',False)!=swept:
         raise ValueError('Speed checkpoint uses the wrong cube clearance model')
+    if data.get('rapid',False)!=rapid:
+        raise ValueError('Speed checkpoint uses the wrong rate range')
     model = FaceSpeed()
     model.load_state_dict(data['weights'])
     model.sha256 = fingerprint(path)
@@ -109,4 +122,6 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('--steps',type=int,default=700)
     parser.add_argument('--swept',action='store_true')
+    parser.add_argument('--rapid',action='store_true')
+    parser.add_argument('--device',choices=['cpu','cuda'],default='cpu')
     train(**vars(parser.parse_args()))

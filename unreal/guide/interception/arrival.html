@@ -260,6 +260,7 @@
 <p id="duel-status" role="status">Loading the stereo recordings…</p>
 <div id="duel-view" hidden>
 <div class="key"><button id="duel-cube">Cube recovery · 6.8 s</button><button id="duel-slow">Octahedron recovery · 22.1 s</button><button id="duel-model">Learned controller · 1.7 s</button></div>
+<div class="key"><button id="duel-inbound">Slow cube · 22.1 s</button><button id="duel-rim">Cylinder recovery · 1.3 s</button><button id="duel-early">Cylinder miss · 1.4 s</button></div>
 <div class="bar"><button id="duel-play">Play</button><output id="duel-time"></output>
 <input type="range" id="duel-seek" min="0" step="0.001" aria-label="Elapsed swim time">
 <select id="duel-rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
@@ -299,9 +300,27 @@
 <tr><th><a href="data/angle-follow-6.8.csv">6.8</a></th><td>15</td><td>5</td><td>0</td></tr>
 <tr><th><a href="data/angle-follow-22.1.csv">22.1</a></th><td>17</td><td>1</td><td>2</td></tr></tbody></table>
 <p>We also <a href="data/launch-diagonal.csv">retried two earlier failures</a> with different launch timing. The cube barely scored at 25.08°. The octahedron went from a timeout to a touch 65.63° off center. Those retries are separate from the 60 swims above.</p></section>
-<section><small>Horizon · mixed-shape default · 20 fresh starts</small><h2>What happened on new rotations?</h2>
+<section><small>Horizon · 20 fresh starts</small><h2>What happened on new rotations?</h2>
 <p>Follow made the same 5,641 decisions on these fresh swims. The improvement so far comes from the development starts above.</p>
 <p>The fish hit <strong>19 of 20</strong> painted targets. All five shapes scored at 6.5, 12.7 and 23.6 seconds per turn. At 1.4 seconds per turn the cylinder hit the hull 44.96° off center. Each shape had one start per speed. <a href="data/horizon-fresh.csv">Review the 20 first contacts</a></p></section>
+<section id="glimpse"><small>Glimpse · mixed-shape default</small><h2>Can the fish catch the first visible pass?</h2>
+<p>On the slow cube, Horizon waited for a full estimate of rotation speed. By the end of the swim the fish had drifted several meters sideways. Glimpse used four consecutive views of the approaching paint and scored at <strong>19.47 seconds</strong>. Choose <a href="#full" id="watch-inbound">Slow cube ↑</a> to watch the turns diverge.</p>
+<table><caption>Painted first touches on the same starts</caption>
+<thead><tr><th>Swims</th><th>Horizon</th><th>Glimpse</th></tr></thead><tbody>
+<tr><th><a href="data/glimpse-matched.csv">Angles for tuning</a></th><td>58 / 60</td><td>60 / 60</td></tr>
+<tr><th>Earlier speed test</th><td>19 / 20</td><td>19 / 20</td></tr>
+<tr><th><a href="data/tangent-cylinders.csv">Fast cylinders for tuning</a></th><td>5 / 8</td><td>8 / 8</td></tr>
+<tr><th><a href="data/glimpse-fast-check.csv">New fast cylinders</a></th><td>5 / 8</td><td>7 / 8</td></tr>
+</tbody></table>
+<p>On the first 80 starts we reran seven swims and verified identical motor commands on the other 73. With failures charged 67.75 seconds, average time fell from 14.23 to 12.96 seconds. The first two rows include starts we used to tune the controller.</p>
+<p>The cylinder can catch the hull on its rim before the painted face turns toward the fish. Tangent aims 9.5 cm toward the outgoing paint and adjusts speed by up to 25 ms. Glimpse uses this approach and reproduced all eight Tangent swims exactly. It still missed a cylinder at 1.2 seconds per turn and <a id="watch-early" href="#full">the earlier 1.4-second case ↑</a>. We excluded a separate fixed-delay experiment because one contact failed the surface check.</p></section>
+<section><small>Contact checks · 1.1 seconds per turn</small><h2>Why is the fastest set unscored?</h2>
+<p>Two octahedron impacts failed the geometry check. The measured surface values were off by 1.08 and 1.18 cm, beyond the 1 cm limit. One point still failed on a separate rerun. We left the entire 20-swim set out of the score. <a href="data/glimpse-contact-audit.csv">Inspect the rejected contacts</a></p></section>
+<section><small>Separate swims · 1.1 seconds per turn</small><h2>Which shapes can we still measure?</h2>
+<p>We repeated the same starts in separate groups for each mesh. The octahedron group failed the contact check again. Glimpse scored on all four toruses, three spiky spheres, two cylinders and one cube. <a href="data/glimpse-independent.csv">Inspect the 16 validated swims</a></p></section>
+<section><small>Cube speed model · 1.1 seconds per turn</small><h2>Does training on faster turns help?</h2>
+<p>The cube was turning at 5.71 rad/s, just above the original training range. We trained Rapid up to 8 rad/s and penalized late arrivals more heavily. It scored <strong>2 of 4</strong> compared with 1 of 4 for Glimpse. Rapid is still experimental.</p>
+<p>In one swim, arriving 17 milliseconds earlier brought the hull inside the paint. On another start the fish arrived 167 milliseconds earlier and hit 48.14° off center. <a href="#full" id="watch-rapid">Watch the lost hit ↑</a> · <a href="data/rapid-cubes.csv">All four comparisons</a></p></section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

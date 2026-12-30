@@ -29,6 +29,8 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
   for (const file of ['timing-margin-development.csv', 'timing-margin-fresh.csv', 'timing-matched-validation.csv',
     'timing-rim.csv', 'timing-rim-validation.csv', 'timing-student-live.csv', 'timing-student-fresh.csv',
     'launch-calibrated.csv', 'launch-follow.csv', 'launch-follow-slow.csv', 'launch-balanced.csv',
+    'glimpse-contact-audit.csv', 'glimpse-independent.csv', 'rapid-cubes.csv',
+    'glimpse-matched.csv', 'glimpse-cubes.csv', 'tangent-cylinders.csv', 'glimpse-fast-check.csv',
     'horizon-matched.csv', 'horizon-fresh.csv',
     'angle-follow-1.9.csv', 'angle-follow-6.8.csv', 'angle-follow-22.1.csv', 'launch-diagonal.csv',
     'full-policy-live.csv', 'full-policy-test.csv', 'full-vision-probe.csv',

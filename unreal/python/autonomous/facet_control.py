@@ -16,7 +16,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime','continuity','horizon')
+REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime','continuity','horizon','drift','tangent','glimpse','rapid')
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -24,6 +24,7 @@ VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','co
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
 SPEED_MODELS = {arm:RUNS/'face-speed-2/model.pt' for arm in ('swept','locked','advance','lateral','fast_cube',*SLOW_ARMS)}
 SPEED_MODELS['neural'] = RUNS/'face-speed-1/model.pt'
+SPEED_MODELS['rapid'] = RUNS/'face-speed-rapid-1/model.pt'
 POLAR_READER = RUNS/'polar-1/reader.pt'
 
 
@@ -126,6 +127,18 @@ def measure(net, image, box, stereo=None):
     return shapes[index].softmax(0), (*pixel.tolist(), float(size)), float(confidence[index,0]), normal[index].numpy()
 
 
+def inbound_glimpse(memory):
+    """Is a near-front patch approaching the center after a long blind wait?"""
+    if memory.rate or memory.tick*DT<10. or len(memory.history)<4:
+        return False
+    first,*_,last = list(memory.history)[-4:]
+    if last[0]!=memory.tick or last[0]-first[0]!=3 or last[1]>-.94:
+        return False
+    displacement = np.subtract(last[2:],first[2:])
+    speed = np.linalg.norm(displacement)/(3*DT)
+    return .12<speed<.55 and np.dot(displacement,last[2:])<-.003
+
+
 def diagonal_path(crossing,gap,eta):
     """Length of the approach to the forecast center, compensating lateral drift."""
     if crossing is None:
@@ -166,6 +179,9 @@ class FacetPace(ShapePace):
     crossing_time = None
     crossing_lead = 0.
     diagonal = False
+    drift = False
+    tangent = False
+    glimpse = False
 
     def defer_crossing(self,m,span,late_angle):
         """Test a slow approach only when there is time for another turn."""
@@ -191,6 +207,14 @@ class FacetPace(ShapePace):
         now = drive.elapsed-DT
         v = trace['closing']
         close = self.slow_arm=='close' or (self.slow_arm=='standoff' and self.initial_shape==1)
+        if ((self.drift or self.glimpse) and self.initial_shape==2 and self.crossing_time is None
+                and 1.<self.gap<2. and inbound_glimpse(m)):
+            # A full rate fit can arrive after the face has passed. Commit
+            # to the earliest short approach while the mark is still inbound.
+            self.crossing_time = float(now+self.gap/1.3+.2)
+            self.revise_tick = 0
+            self.crossing_lead = 0.
+            self.transverse = None
         if self.crossing_time is None:
             if not m.rate or m.rate>1.15 or self.gap>3.3:
                 return None
@@ -425,6 +449,8 @@ class FacetPace(ShapePace):
             gap = self.gap
             if self.trim and self.initial_shape==4:
                 gap += cylinder_lead(self.crossing,eta)
+            if (self.drift or self.tangent) and self.initial_shape==4 and drive.memory.rate>4.:
+                eta += (.025 if self.tangent else .055)*min(1.,max(0.,(1.25-eta)/.35))
             speed = speed.new_tensor(approach_speed(gap,eta,trace['closing'],lag,drive.feedback))
             drive.last_speed = float(speed)
             trace['mode_sync'] = 'corner'
@@ -568,7 +594,7 @@ def experiment(visual,clock,lead,path,arm):
     advance = DT if fast_cube or arm in ('advance','lateral') else 0.
     if arm in SPEED_MODELS:
         from .face_speed import load_speed
-        speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural')
+        speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural',rapid=arm=='rapid')
         arm='guided'
     advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
     polar = advanced or arm in ('polar','selective','hybrid')
@@ -593,7 +619,10 @@ def experiment(visual,clock,lead,path,arm):
         timing.speed_model = speed_model
         timing.crossing_model = crossing_model
         timing.error_model = error_model
-        timing.slow_arm = slow_arm
+        timing.drift = slow_arm in ('drift','tangent')
+        timing.tangent = slow_arm in ('tangent','glimpse','rapid')
+        timing.glimpse = slow_arm in ('glimpse','rapid')
+        timing.slow_arm = 'horizon' if timing.drift or timing.glimpse else slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn
         timing.advance = advance

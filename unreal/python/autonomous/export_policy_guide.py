@@ -36,6 +36,32 @@ def export(out, reference, student, *, period=None):
         with (ROOT/'full-policy-live.csv').open() as f:
             scores = {(r['arm'], int(r['seed'])): r for r in csv.DictReader(f)}
         arms = [('guided',reference),('stereo_extended',student)]
+    publish(out,arms,scores,len(selected) if period else 5,
+            f'pairs-{period}.json' if period else 'pairs.json')
+
+
+def comparisons(out, panels, *, speed=False):
+    """Only include scored reruns paired with the complete original task."""
+    arms, scores = [], {}
+    for panel in panels:
+        with (panel/'shapes.csv').open() as f:
+            rows = {int(r['seed']):r for r in csv.DictReader(f)}
+        arm, = {e['arm'] for e in recordings(panel)}
+        allowed = ('glimpse','rapid') if speed else ('horizon','glimpse','tangent')
+        if arm not in allowed:
+            raise ValueError('Unexpected comparison arm')
+        arms.append((arm,panel))
+        for seed,r in rows.items():
+            if (arm,seed) in scores:
+                raise ValueError('Duplicate swim')
+            scores[arm,seed] = dict(r,shape=r['shape']+'-'+str(seed))
+    baseline = 'glimpse' if speed else 'horizon'
+    matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
+    publish(out,arms,{k:v for k,v in scores.items() if k[1] in matched},len(matched),
+            'pairs-speed.json' if speed else 'pairs-corrections.json',comparison=True)
+
+
+def publish(out,arms,scores,count,filename,comparison=False):
     scenes, tasks = {}, {}
     out.mkdir(parents=True, exist_ok=True)
     for arm, panel in arms:
@@ -63,6 +89,8 @@ def export(out, reference, student, *, period=None):
                 raise ValueError('Camera stream mismatch')
             stream = motion(np.stack([labels[k] for k in keys]), times)
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
+            if comparison:
+                stream.update(period=float(score['period']),axis=score['axis'],tilt=int(score['tilt_deg']))
             scenes[shape][arm] = stream
             for start in range(0,len(keys),32):
                 pair = eyes[start:min(start+32,len(keys))]
@@ -70,9 +98,8 @@ def export(out, reference, student, *, period=None):
                 for j,eye in enumerate(pair):
                     sheet.paste(Image.fromarray(np.hstack(eye)),(512*(j%4),256*(j//4)))
                 sheet.save(out/f'{shape}-{arm}-{start//32}.webp',quality=85,method=3)
-    if len(scenes)!=(len(selected) if period else 5) or not scenes or any(len(s)!=2 for s in scenes.values()):
+    if len(scenes)!=count or not scenes or any(len(s)!=2 for s in scenes.values()):
         raise ValueError('Incomplete pairs')
-    filename = f'pairs-{period}.json' if period else 'pairs.json'
     (out/filename).write_text(json.dumps(scenes,allow_nan=False,separators=(',',':')))
 
 
@@ -80,5 +107,14 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('out','reference','student'):
         parser.add_argument(arg,type=Path)
-    parser.add_argument('--period',choices=['6.8','22.1'])
-    export(**vars(parser.parse_args()))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--period',choices=['6.8','22.1'])
+    mode.add_argument('--compare',type=Path,nargs='*')
+    mode.add_argument('--speed',action='store_true')
+    args = parser.parse_args()
+    if args.speed:
+        comparisons(args.out,[args.reference,args.student],speed=True)
+    elif args.compare is not None:
+        comparisons(args.out,[args.reference,args.student,*args.compare])
+    else:
+        export(**vars(args))

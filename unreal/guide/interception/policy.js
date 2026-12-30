@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^new-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -119,12 +119,16 @@ function select(){
   const recovery=!!pairs[shape.value].follow
   const period=shape.selectedOptions[0].dataset.period||'1.7'
   el('period').textContent='Unreal · '+period+' s per turn'
-  const names=recovery?['Follow','Horizon']:['Guided teacher','Stereo network · 60 epochs']
-  const arms=recovery?['follow','horizon']:['guided','stereo_extended']
+  const newer=shape.value.startsWith('new-')
+  const candidate=pairs[shape.value].tangent?'tangent':'glimpse'
+  const rapid=!!pairs[shape.value].rapid
+  const names=rapid?['Glimpse','Rapid']:newer?['Horizon',candidate==='tangent'?'Tangent':'Glimpse']:
+    recovery?['Follow','Horizon']:['Guided teacher','Stereo network · 60 epochs']
+  const arms=rapid?['glimpse','rapid']:newer?['horizon',candidate]:recovery?['follow','horizon']:['guided','stereo_extended']
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
     lane.arm=arms[j]
-    lane.label=recovery?names[j]:['Teacher','Network'][j]
+    lane.label=(recovery||newer)?names[j]:['Teacher','Network'][j]
     document.querySelectorAll('#duel .split h3')[j].textContent=names[j]
     document.querySelectorAll('#duel .key span')[j].textContent='━ '+lane.label
     const s=lane.stream=pairs[shape.value][lane.arm]
@@ -162,12 +166,12 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
     }))
-    pairs=Object.assign({},...files)
+    pairs=Object.assign({},...files.slice(0,3))
     const labels={spiky:'Spiky sphere',cube:'Cube',cylinder:'Cylinder',octahedron:'Octahedron'}
     const result={paint:'hit',miss:'miss',timeout:'timeout'}
     for(const [period,streams] of [['6.8',files[1]],['22.1',files[2]]]){
@@ -184,7 +188,33 @@ async function load(){
     for(const [id,key] of [['cube','cube-629481071'],['slow','octahedron-1135451862'],['model','cube']]){
       el(id).onclick=()=>{shape.value=key;select()}
     }
+    const corrections=document.createElement('optgroup')
+    corrections.label='Horizon vs revised steering'
+    for(const [key,s] of Object.entries(files[3])){
+      const run=s.glimpse||s.tangent
+      pairs['new-'+key]=s
+      const label=labels[key.split('-')[0]]+' · '+run.period+' s '+run.axis+' '+run.tilt+'°'
+      const option=new Option(label,'new-'+key)
+      option.dataset.period=run.period
+      corrections.append(option)
+    }
+    shape.append(corrections)
+    const speed=document.createElement('optgroup')
+    speed.label='Glimpse vs Rapid · 1.1 s'
+    for(const [key,s] of Object.entries(files[4])){
+      pairs['new-'+key]=s
+      const option=new Option('Cube · 1.1 s '+s.rapid.axis+' '+s.rapid.tilt+'°','new-'+key)
+      option.dataset.period='1.1'
+      speed.append(option)
+    }
+    shape.append(speed)
+    document.getElementById('watch-rapid').onclick=()=>{shape.value='new-cube-1150357397';select()}
+    for(const [id,key] of [['inbound','cube-778428184'],['rim','cylinder-1518604590'],['early','cylinder-1097845537']]){
+      el(id).onclick=()=>{shape.value='new-'+key;select()}
+    }
     document.getElementById('watch-slow').onclick=()=>el('slow').click()
+    document.getElementById('watch-inbound').onclick=()=>el('inbound').click()
+    document.getElementById('watch-early').onclick=()=>el('early').click()
     el('view').hidden=false
     select()
     shape.disabled=false

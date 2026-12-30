@@ -379,9 +379,9 @@ foreach ($arm in 'student_speed','rim') {
 ### Rechecking a launch after 300 ms
 
 **Installed mixed default** — With the existing readers and speed head installed,
-`autonomous.solid_trial` selects `horizon`. It builds on `follow`, which keeps
+`autonomous.solid_trial` selects `glimpse`. It builds on `horizon` and `follow`, which keep
 the speed formula and torus approach from `rim` and adds a course correction
-after launch. Choose `--variant follow` for the preceding controller.
+after launch. Choose `--variant horizon` for the preceding controller.
 
 The first forecast sometimes improves while the fish accelerates. In the 7.6 s octahedron recording the predicted angular gap grew from about 7° at launch to 44° just 300 ms later. A fish following the original plan touched 59.41° from the center. The revised controller estimates this gap from the difference between the remaining plan time and the nearest fitted paint crossing, multiplied by the observed rotation rate and wrapped to one turn. It can steer in the direction of rotation while advancing the speed request. It leaves the original steering deadline intact.
 
@@ -622,6 +622,98 @@ python -m autonomous.solid_trial ../Local/horizon-fresh-1 --seed 392763 --period
 python -m autonomous.facet_report ../horizon-fresh.csv ../Local/horizon-fresh-1 --contacts-only
 python -m autonomous.interception ../Local/horizon-fresh-1 --arm horizon
 python -m autonomous.changed_swims ../Local/horizon-fresh-1 horizon follow ../horizon-fresh-changes.csv
+```
+
+### Catching an inbound cube and avoiding the cylinder rim
+
+Glimpse uses four consecutive observations of a near-front painted cube
+after at least ten seconds with no fitted spin rate. A narrowing angle
+and a short remaining approach can justify accelerating before a full
+rate fit. For a faster moving cube it first gives the existing course
+correction 300 ms to act, then increases steering toward the predicted
+intercept if no positive time advance was requested.
+
+On [five selected cube starts](glimpse-cubes.csv), all scored, including
+the slow timeout at 19.47 s and the 6.8 s miss at 18.77° from center.
+In the [80-start comparison](glimpse-matched.csv) the 60-angle set went
+from 58 to 60 hits. The earlier transfer set stayed at 19/20. Both sets
+now include tuning cases. Four command sequences changed. All four
+and three additional controls were rerun. The remaining 73 outcomes
+are supported by exact replay. Mean time charging failures 67.75 s
+fell from 14.23 to 12.96 s.
+
+For cylinders above 4 rad/s, Tangent offsets aim by up to 9.5 cm along
+the outgoing paint direction and adds up to 25 ms to the speed planner's
+time allowance. [Eight tuning cases](tangent-cylinders.csv) went from
+5/8 to 8/8. Glimpse reproduced all 1,233 Tangent commands. A separate
+55 ms delay-only trial failed geometry validation on a cylinder contact
+1.002 cm inside the surface and was excluded. The 1 cm tolerance is unchanged.
+On the [new cylinder starts](glimpse-fast-check.csv) Horizon scored 5/8 and
+Glimpse 7/8. Neither controller scored on the earlier 1.4 s miss.
+
+From `python` with the original recorded panels, run in a clean output
+directory tree. The paired guide uses the Horizon and Tangent recordings
+for the cylinder tuning set and Horizon and Glimpse for the cube comparisons.
+
+```powershell
+foreach($p in 'angle-follow-1.9','angle-follow-6.8','horizon-run-6.8','angle-follow-22.1','horizon-run-22.1','horizon-fresh-1'){
+ $source=if($p.StartsWith('angle')){'follow'}else{'horizon'}
+ python -u -m autonomous.changed_swims "../Local/$p" $source glimpse "../Local/diff-glimpse-$p.csv"; if($LASTEXITCODE){throw 'diff'}
+}
+python -u -m autonomous.solid_trial ../Local/glimpse-cubes-3 --seed 903177 --balanced --periods 1.9 6.8 22.1 --shapes torus spiky cube octahedron cylinder --variant glimpse --only-seeds 1066394684 886994857 649484627 629481071 778428184
+python -u -m autonomous.solid_trial ../Local/glimpse-fast-2 --seed 392763 --periods 1.4 6.5 12.7 23.6 --shapes torus spiky cube octahedron cylinder --variant glimpse --only-seeds 1097845537
+python -u -m autonomous.solid_trial ../Local/glimpse-vertical-1 --seed 392763 --periods 1.4 6.5 12.7 23.6 --shapes torus spiky cube octahedron cylinder --variant glimpse --only-seeds 844076712
+python -m autonomous.glimpse_report ../Local ../glimpse-matched.csv
+python -u -m autonomous.solid_trial ../Local/fast-angles-horizon --seed 813897 --balanced --periods 1.3 1.5 --shapes cylinder --variant horizon
+python -u -m autonomous.solid_trial ../Local/fast-angles-tangent --seed 813897 --balanced --periods 1.3 1.5 --shapes cylinder --variant tangent
+python -u -m autonomous.solid_trial ../Local/fast-check-horizon --seed 649271 --balanced --periods 1.2 1.4 --shapes cylinder --variant horizon
+python -u -m autonomous.solid_trial ../Local/fast-angles-glimpse --seed 649271 --balanced --periods 1.2 1.4 --shapes cylinder --variant glimpse
+python -m autonomous.interception ../Local/fast-angles-tangent --arm glimpse --recorded-arm tangent
+python -u -m autonomous.export_policy_guide ../Local/pages-publish-e9490cb/unreal/guide/interception/data/policy ../Local/horizon-run-6.8 ../Local/horizon-run-22.1 --compare ../Local/glimpse-cubes-3 ../Local/fast-angles-horizon ../Local/fast-angles-tangent ../Local/horizon-fresh-1 ../Local/glimpse-fast-2
+python -u -m autonomous.solid_trial ../Local/glimpse-holdout-1 --seed 415683 --balanced --periods 1.1 --shapes torus spiky cube octahedron cylinder
+```
+
+### Contact checks at 1.1 seconds per turn
+
+The first 20-swim panel at 1.1 seconds per turn with seed 415683 was
+rejected. Unreal logged first impact points on two octahedra where
+the sum of absolute local coordinates differed from 42.5 cm by 1.083
+and 1.176 cm. This is the octahedron's local surface equation residual,
+not perpendicular distance to the face. The validation limit is 1 cm.
+An isolated rerun requesting a 4.17 ms maximum physics substep still
+failed on one of the two starts. [Out-of-tolerance points](glimpse-contact-audit.csv)
+also include the rejected delay-only cylinder trial. Neither rejected
+experiment contributes to a success count. The controller never sees
+these simulator contact coordinates.
+
+Independent runs using the same seed and one mesh per panel isolated the
+geometry failure to the octahedron. [Valid first contacts](glimpse-independent.csv)
+scored 4/4 on the torus, 3/4 on the spiky sphere, 2/4 on the cylinder and
+1/4 on the cube. All 2,248 commands on these four panels replayed exactly.
+The octahedron run failed separately. The 16 valid swims give no estimate
+for that shape. The mixed panel remains unscored.
+
+The original cube speed model trained on 1.5–5.6 rad/s. A 1.1 s turn
+requires about 5.71 rad/s. Rapid keeps the same network but samples
+3–8 rad/s and penalizes lateness in angular units. It trained for 700
+steps of 2,048 synthetic approaches on an RTX 3070. At seed 784148,
+on 20 batches of 1,024 synthetic swims, mean loss on the rapid objective
+fell from 0.04437 to 0.02472. On the original swept objective the loss
+rose from 0.00368 to 0.00535. Compare models only within an objective.
+
+In [four paired cube swims](rapid-cubes.csv), Rapid scored 2/4 versus
+1/4 for Glimpse. It recovered two misses, lost the previous hit and
+missed the fourth by a wider angle. All 592 Rapid decisions replayed
+exactly. Keep Rapid experimental.
+
+```powershell
+foreach ($shape in 'torus','spiky','cube','cylinder','octahedron') {
+    python -m autonomous.solid_trial "../Local/glimpse-independent-$shape" --seed 415683 --balanced --periods 1.1 --shapes $shape --variant glimpse
+}
+python -m autonomous.face_speed runs/face-speed-rapid-1/model.pt --swept --rapid --device cuda
+python -m autonomous.solid_trial ../Local/rapid-cube-1 --seed 415683 --balanced --periods 1.1 --shapes cube --variant rapid
+python -m autonomous.facet_report ../rapid-cubes.csv ../Local/glimpse-independent-cube ../Local/rapid-cube-1 --contacts-only
+python -m autonomous.export_policy_guide ../Local/pages-publish-e9490cb/unreal/guide/interception/data/policy ../Local/glimpse-independent-cube ../Local/rapid-cube-1 --speed
 ```
 
 ### Reproducing the face experiments
