@@ -29,6 +29,8 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
   for (const file of ['timing-margin-development.csv', 'timing-margin-fresh.csv', 'timing-matched-validation.csv',
     'timing-rim.csv', 'timing-rim-validation.csv', 'timing-student-live.csv', 'timing-student-fresh.csv',
     'launch-calibrated.csv', 'launch-follow.csv', 'launch-follow-slow.csv', 'launch-balanced.csv',
+    'angle-follow-1.9.csv', 'angle-follow-6.8.csv', 'angle-follow-22.1.csv', 'launch-diagonal.csv',
+    'full-policy-live.csv', 'full-policy-test.csv', 'full-vision-probe.csv',
     'launch-changes.csv', 'launch-retest.csv', 'launch-fresh.csv', 'launch-original-misses.csv']) {
   cpSync('unreal/' + file, 'dist/unreal/guide/interception/data/' + file)
 }

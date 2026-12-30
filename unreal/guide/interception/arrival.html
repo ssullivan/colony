@@ -34,6 +34,7 @@
 <header><small>Colony / Recorded Unreal swims</small>
 <h1>When should the fish arrive?</h1>
 <p>One turn takes 25.5 seconds. Intercept catches the paint in 10.08 seconds on the diagonal crossing. On the fixed sphere, it waits longer. Compare the camera views to see why.</p>
+<a href="#full">See the full controller test ↓</a> ·
 <a href="#launch">Recheck the approach ↓</a> · <a href="#margin">Compare acceleration timing ↓</a> · <a href="#student">Test the trained speed model ↓</a></header>
 <section class="console" aria-label="Interception replay">
 <div id="cases" role="group" aria-label="Target"></div>
@@ -237,6 +238,29 @@
 <section><small>Time to contact · the mixed trial</small><h2>Should the fish accelerate earlier?</h2>
 <p>At <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-crossing.csv">10.2 seconds per turn</a>, accelerating a quarter-second earlier raised the score from 1/5 to 4/5, matching the earlier controller. But at 6.7 seconds per turn it lost three hits. <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-surge.csv">See the other 12 swims →</a></p>
 <p>The mixed trial now waits at 1.48 m for slow turns, keeps the learned speed control for fast cubes and uses stereo evidence to recover a missing ring outline. Across 25 paired starts, the waiting rule scored 19 hits against 17 for the earlier controllers. It recovered six misses and lost four hits. On the 13 starts both hit, it reached the paint 2.92 s sooner on average. These comparisons include the starts used to develop the controller.</p></section>
+<section id="full"><small>Learned steering and speed · five matched starts</small><h2>Can a network swim all the way to the paint?</h2>
+<p>On the torus, the network and its teacher both scored at <strong>5.37 seconds</strong>. On the cube the network arrived 1.68 seconds earlier, but its first touch was 41.54° off center. The paint ends at 25.71°.</p>
+<p>We trained on 152 recorded swims. Two networks read features from the existing World model. Three learned to read both eyes while learning to steer, accelerate and glide. All used the same low-level pilot. The two longer stereo runs trained on an RTX 3070.</p>
+<table><caption>One turn every 1.7 seconds · first hull contact</caption>
+<thead><tr><th>Controller</th><th>Paint</th><th>Off paint</th><th>Timeout</th></tr></thead>
+<tbody>
+<tr><th>Guided reference</th><td>4</td><td>1</td><td>0</td></tr>
+<tr><th>World · feedforward</th><td>0</td><td>1</td><td>4</td></tr>
+<tr><th>World · GRU</th><td>0</td><td>0</td><td>5</td></tr>
+<tr><th>Stereo · 20 epochs</th><td>0</td><td>4</td><td>1</td></tr>
+<tr><th>Stereo · 60 epochs</th><td>1</td><td>3</td><td>1</td></tr>
+<tr><th>Stereo · shifted views</th><td>0</td><td>0</td><td>5</td></tr>
+</tbody></table>
+<p>Each controller faced the same torus, spiky sphere, cube, octahedron and cylinder. The 60-epoch model reached four shapes and scored only on the torus. The model trained with shifted views steered most accurately over the first two seconds of recorded swims, yet timed out on all five live starts. Each swim could last 67.75 seconds.</p>
+<p>The guided reference is the teacher from these recordings. The current default, Follow, has a separate test below. <a href="data/full-policy-live.csv">All 30 swims</a> · <a href="data/full-policy-test.csv">Recorded decisions</a> · <a href="data/full-vision-probe.csv">What if the view freezes?</a></p></section>
+<section><small>Current default · 60 new swims</small><h2>What happens when the starting angle changes?</h2>
+<p>The fish hit the paint on <strong>52 of 60</strong> first approaches. Each speed had four starts per shape. We varied the spin direction, axis, starting phase and tilt. The fastest set was perfect. The cube accounted for half of the eight failures.</p>
+<table><caption>Follow · select a period to download the swims</caption>
+<thead><tr><th>Seconds per turn</th><th>Paint</th><th>Off paint</th><th>Timeout</th></tr></thead>
+<tbody><tr><th><a href="data/angle-follow-1.9.csv">1.9</a></th><td>20</td><td>0</td><td>0</td></tr>
+<tr><th><a href="data/angle-follow-6.8.csv">6.8</a></th><td>15</td><td>5</td><td>0</td></tr>
+<tr><th><a href="data/angle-follow-22.1.csv">22.1</a></th><td>17</td><td>1</td><td>2</td></tr></tbody></table>
+<p>We also <a href="data/launch-diagonal.csv">retried two earlier failures</a> with different launch timing. The cube barely scored at 25.08°. The octahedron went from a timeout to a touch 65.63° off center. Those retries are separate from the 60 swims above.</p></section>
 <section id="launch"><small>Current default · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

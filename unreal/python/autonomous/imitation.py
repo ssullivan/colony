@@ -130,7 +130,25 @@ def evaluate(net, data):
     return metrics(prediction, data, value.sigmoid())
 
 
-def fit(train, dev, architecture, epochs, seed):
+def windows(data, starts, width=48, count=32):
+    """Sample real causal subsequences, retaining the episode-level return."""
+    episode, start = starts[torch.randint(len(starts),(count,))].T
+    indices = start[:,None]+torch.arange(width)
+    valid = indices<data['lengths'][episode,None]
+    indices = indices.clamp_max(data['x'].size(1)-1)
+    result = {k:data[k][episode[:,None],indices] for k in ('x','target','returns','imitate')}
+    result['valid'] = valid
+    result['lengths'] = valid.sum(1)
+    result['imitate'] &= valid
+    # Prevent dependence on the previous teacher request during free swimming.
+    # Keep the recorded motor and body response, and the original history for scoring.
+    result['input'] = result['x'].clone()
+    mask = torch.rand(count)<.5
+    result['input'][mask,:,-HISTORY_WIDTH:-HISTORY_WIDTH+4] = 0.
+    return result
+
+
+def fit(train, dev, architecture, epochs, seed, window_steps=0):
     torch.manual_seed(seed)
     net = Student(**architecture)
     net.normalize_from(train['x'][train['valid']])
@@ -142,13 +160,17 @@ def fit(train, dev, architecture, epochs, seed):
     best = float('inf')
     started = perf_counter()
     history = []
+    if window_steps:
+        starts = train['imitate'].nonzero()
     for epoch in range(1, epochs + 1):
         net.train()
-        optimizer.zero_grad(set_to_none=True)
-        actor, critic = losses(net(train['x']), train, weight)
-        (actor + .2 * critic).backward()
-        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
-        optimizer.step()
+        for _ in range(window_steps or 1):
+            data = windows(train,starts) if window_steps else train
+            optimizer.zero_grad(set_to_none=True)
+            actor, critic = losses(net(data.get('input',data['x'])), data, weight)
+            (actor + .2 * critic).backward()
+            torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
+            optimizer.step()
         report = evaluate(net.eval(), dev)
         # Keep smooth swimming as well as switching. Selecting solely on
         # switches can favor a controller that changes its mind every tick.
@@ -161,11 +183,15 @@ def fit(train, dev, architecture, epochs, seed):
             best, selected, weights = score, epoch, deepcopy(net.state_dict())
     elapsed = perf_counter() - started
     net.load_state_dict(weights)
+    ticks = 48*32*window_steps if window_steps else int(train['valid'].sum())
     return net, dict(selected_epoch=selected, seconds=elapsed, history=history,
-                     ticks_per_second=int(train['valid'].sum()) * epochs / elapsed)
+                     ticks_per_second=ticks * epochs / elapsed)
 
 
-def train_models(dataset, out, epochs=60, hidden=128, seed=73, residual_speed=False):
+def train_models(dataset, out, epochs=60, hidden=128, seed=73, residual_speed=False,
+                 absolute_steering=False,window_steps=0):
+    if window_steps<0 or (window_steps and (not absolute_steering or residual_speed)):
+        raise ValueError('Masked windows require absolute steering and speed')
     if min(epochs, hidden) <= 0:
         raise ValueError('Epoch count and hidden width must be positive')
     torch.set_num_threads(1)
@@ -179,13 +205,13 @@ def train_models(dataset, out, epochs=60, hidden=128, seed=73, residual_speed=Fa
     out.mkdir(parents=True, exist_ok=False)
     metadata = dict(schema=1, inputs=INPUTS, world=index['world'], vision=index['vision'],
                     dataset_sha256=fingerprint(dataset / 'index.json'), seed=seed, epochs=epochs)
-    report = dict(metadata, confusion_order=['brake', 'drive', 'glide'], models={})
+    report = dict(metadata, window_steps=window_steps, confusion_order=['brake', 'drive', 'glide'], models={})
     networks = {}
     for name, recurrent in [('recurrent', True), ('memoryless', False)]:
-        architecture = dict(hidden=hidden, recurrent=recurrent)
+        architecture = dict(hidden=hidden, recurrent=recurrent,absolute_steering=absolute_steering)
         if residual_speed:
             architecture['residual_speed'] = True
-        net, log = fit(train, dev, architecture, epochs, seed)
+        net, log = fit(train, dev, architecture, epochs, seed,window_steps)
         networks[name] = net
         torch.save(dict(metadata, architecture=architecture, weights=net.state_dict(),
                         selected_epoch=log['selected_epoch']), out / (name + '.pt'))
@@ -217,4 +243,7 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=73)
     parser.add_argument('--residual-speed', action='store_true',
                         help='Learn a speed change from the last executed request')
+    parser.add_argument('--absolute-steering',action='store_true')
+    parser.add_argument('--window-steps',type=int,default=0,
+                        help='Train on this many batches of masked 48-tick windows per epoch')
     train_models(**vars(parser.parse_args()))

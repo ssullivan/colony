@@ -452,6 +452,80 @@ foreach ($arm in 'relock','finish_pass') {
 
 In the [extended pursuit test](launch-finish_pass.csv), steering continued toward the estimated center while forward thrust stayed high. The octahedron made physical contact after 47.25 s at 65.99° from the paint. This remained a miss. All three follow-up strategies remain experimental.
 
+### Can the network drive the entire approach?
+
+The actor chooses pitch rate, yaw rate, speed and glide from the first
+decision through first contact. The existing low-level pilot still turns
+requests into body motion and handles reflexes. Two models use fixed World
+features with a feedforward network or a GRU. Both predict turn rates
+directly. Three others learn vision and control together. Each reduces
+two 256 × 256 eyes to 32 × 32 by averaging, then uses three convolutions,
+64 visual features and a GRU with 96 hidden units. They also receive
+body and eye state, timing and motor feedback. Previous requested actions
+are masked. A bearing prediction loss helps train the image encoder.
+The network gets no teacher bearings during live swims.
+
+Training used 44,195 decisions from 152 swims. Checkpoint selection used
+20 development swims. The 28 held-out swims use different starts and
+rotation periods (1.7, 2.6, 8.2, 8.5, 15.8 and 22.7 seconds per turn).
+The stereo runs selected epochs 19/20 (CPU), 33/60 and 29/40 (RTX 3070).
+The last run also shifts both images gradually by up to three reduced
+pixels per axis and trains a compensating turn on clear distant views.
+
+[Offline errors](full-policy-test.csv) cover 10,549 decisions including
+732 changes. On changes, repeating the previous speed had 0.108 m/s mean
+absolute error. Every trained policy exceeded 0.20 m/s. In the
+[vision check](full-vision-probe.csv), freezing the visual features at
+the first frame while replaying all other inputs raised the 60-epoch
+model's mean turn error from 0.027 to 0.042 rad/s. The fish uses the
+images, but this check cannot show whether it can recover from a bad turn.
+
+[Live Unreal results](full-policy-live.csv) use the same five starts at
+1.7 seconds per turn for each controller. The reference is the recorded
+guided teacher. The broader follow evaluation uses different starts.
+Only first contact counts, with a 67.75 s timeout. Exact replay matched
+22,793 student decisions. The short stereo torus timeout included 34
+forced ticks. Every other student swim had zero overrides.
+
+| Controller | Painted | Off paint | Timeout |
+| --- | --- | --- | --- |
+| Guided reference | 4 | 1 | 0 |
+| World · feedforward | 0 | 1 | 4 |
+| World · GRU | 0 | 0 | 5 |
+| Stereo · 20 epochs | 0 | 4 | 1 |
+| Stereo · 60 epochs | 1 | 3 | 1 |
+| Stereo · shifted views | 0 | 0 | 5 |
+
+The 60-epoch model hit the torus at 5.37 s, matching the teacher's time.
+It reached the cube and octahedron about 1.5 s earlier than the teacher
+and missed both. The shifted-view model had the lowest turn error during
+the first two seconds of replay yet timed out on every live swim. For
+the next trial, collect teacher corrections on the student's own
+trajectories and test paint phase and contact timing explicitly.
+
+#### Reproduce the training and live trials
+
+Use fresh output paths from `python` with the original Unreal recordings
+under `Local`. The recordings and checkpoints stay local. For CUDA commands
+use a CUDA build of PyTorch (tested with 2.11.0+cu128). On this desktop
+the training shell used `$env:PYTHONPATH=(Resolve-Path ../Local/gpu-torch).Path`
+for the GPU commands only. Live trials use the usual CPU environment.
+
+```powershell
+python -u -m autonomous.distill_shapes ../Local/pilot-data-1 --train ../Local/facet-all-1 ../Local/selective-1 ../Local/balanced-anchored-1 ../Local/facet-repeat-1 ../Local/mixed-anchor-fast-1 ../Local/launch-follow-fresh ../Local/launch-balanced-rim ../Local/launch-follow ../Local/launch-follow-slow ../Local/uncertainty-reacquire --dev ../Local/facet-default-1 --test ../Local/guided-mixed-1 ../Local/student-fresh-rim
+python -u -m autonomous.imitation ../Local/pilot-data-1 ../Local/pilot-full-1 --hidden 96 --epochs 24 --absolute-steering --window-steps 40
+python -u -m autonomous.pixel_policy ../Local/pilot-data-1 ../Local ../Local/pilot-eyes-1
+python -u -m autonomous.train_pixel ../Local/pilot-data-1 ../Local/pilot-eyes-1 ../Local/pilot-stereo-2 --device cpu
+python -u -m autonomous.train_pixel ../Local/pilot-data-1 ../Local/pilot-eyes-1 ../Local/pilot-stereo-gpu-1 --device cuda --epochs 60 --steps 50
+python -u -m autonomous.train_pixel ../Local/pilot-data-1 ../Local/pilot-eyes-1 ../Local/pilot-stereo-recover-1 --device cuda --epochs 40 --steps 50 --recovery
+python -m autonomous.policy_probe ../Local/pilot-data-1 ../Local/pilot-eyes-1 ../Local/pilot-full-1 ../Local/pilot-stereo-2 ../Local/pilot-stereo-gpu-1 ../full-vision-probe.csv --device cuda --recovery ../Local/pilot-stereo-recover-1
+python -u -m autonomous.student_trial ../Local/pilot-data-1 ../Local/pilot-full-1 ../Local/guided-mixed-1 ../Local/full-live-1 --periods 1.7
+python -u -m autonomous.student_trial ../Local/pilot-data-1 ../Local/pilot-stereo-2 ../Local/guided-mixed-1 ../Local/full-stereo-1 --periods 1.7 --students stereo
+python -u -m autonomous.student_trial ../Local/pilot-data-1 ../Local/pilot-stereo-gpu-1 ../Local/guided-mixed-1 ../Local/full-stereo-gpu-1 --periods 1.7 --students stereo_extended
+python -u -m autonomous.student_trial ../Local/pilot-data-1 ../Local/pilot-stereo-recover-1 ../Local/guided-mixed-1 ../Local/full-stereo-recover-1 --periods 1.7 --students stereo_recovery
+python -m autonomous.full_report ../full-policy-live.csv ../Local/guided-mixed-1 ../Local/full-live-1 ../Local/full-stereo-1 ../Local/full-stereo-gpu-1 ../Local/full-stereo-recover-1 --errors ../full-policy-test.csv ../Local/pilot-full-1 ../Local/pilot-stereo-2 --extended ../Local/pilot-stereo-gpu-1 --recovery ../Local/pilot-stereo-recover-1
+```
+
 ### How well does follow transfer to new angles?
 
 With seed 903177, each period had four starts per shape across the torus,

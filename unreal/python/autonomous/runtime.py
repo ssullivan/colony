@@ -94,7 +94,10 @@ class Independent:
         # The bridge exposes a read-only view of shared memory. Copy the
         # fifteen floats before the worker replaces them on the next step.
         body = torch.tensor(sensors)
-        encoded = self.world.encode(pair[None], torch.cat((body, poses))[None])[0]
+        if hasattr(type(self.student),'encode_eyes'):
+            encoded = self.student.encode_eyes(eyes)
+        else:
+            encoded = self.world.encode(pair[None], torch.cat((body, poses))[None])[0]
         row = inputs(encoded, body, poses, encoded.new_tensor([self.remaining * DT]),
                      self.previous, self.painted)
         if self.ablate == 'history':

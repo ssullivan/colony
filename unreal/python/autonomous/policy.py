@@ -96,7 +96,11 @@ def load_student(path, world_hash, vision):
     # Loading a network initializes temporary weights first. Restore the
     # random stream so adding a shadow cannot affect the live teacher.
     with torch.random.fork_rng(devices=[]):
-        net = Student(**checkpoint['architecture'])
+        if checkpoint.get('encoder')=='stereo32':
+            from .pixel_policy import PixelStudent
+            net = PixelStudent(**checkpoint['architecture'])
+        else:
+            net = Student(**checkpoint['architecture'])
     net.load_state_dict(checkpoint['weights'])
     return net.eval().requires_grad_(False)
 
