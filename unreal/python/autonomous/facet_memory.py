@@ -8,6 +8,28 @@ from .policy import DT
 
 
 class FaceTrack(AngularTrack):
+    bridge = False
+
+    def arcs(self,t,phi):
+        cuts = np.flatnonzero(np.diff(t)>.45)+1
+        if self.bridge:
+            # A detector dropout on a slow traversal can split a single
+            # visible face. Require both a sustained slow arc and a small
+            # innovation across the gap before treating it as one pass.
+            previous = 0
+            keep = []
+            for i in cuts:
+                dt = t[i]-t[i-1]
+                span = t[i-1]-t[previous]
+                if span>=1. and dt<=.9:
+                    slope = (phi[i-1]-phi[previous])/span
+                    if abs(slope)<.65 and abs(phi[i]-phi[i-1]-dt*slope)<.3:
+                        continue
+                keep.append(i)
+                previous = i
+            cuts = keep
+        return np.split(np.arange(len(t)),cuts)
+
     def __init__(self):
         super().__init__()
         self.history = deque(maxlen=400)
@@ -33,7 +55,7 @@ class FaceTrack(AngularTrack):
         xy = data[:,2:]
         axis = np.linalg.eigh(xy.T@xy)[1][:,-1]
         phi = np.arctan2(xy@axis,-data[:,1])
-        groups = np.split(np.arange(len(t)),np.flatnonzero(np.diff(t)>.45)+1)
+        groups = self.arcs(t,phi)
         groups = [g for g in groups if len(g)>=2]
         if not groups or groups[-1][-1]!=len(t)-1 or sum(map(len,groups))<4:
             return

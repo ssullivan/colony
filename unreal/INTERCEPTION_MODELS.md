@@ -82,7 +82,60 @@ On the [eight repeated cases](facet-confirm.csv) at 4.4 and 11.7 seconds per tur
 
 On [12 new matched cases](facet-delay.csv) at 2.4, 5.7 and 10.3 seconds per turn, the default hit 7/12 and confirm hit 6/12. Mean time to first physical contact including misses increased from 11.39 to 16.73 s. Charging failures the full deadline increased mean cost from 35.78 to 43.73 s. The extra wait remains an experiment.
 
+### Following paint around a moving ring
+
+The new reader samples 14 radii at each of 64 angles. Circular convolutions share filters across the seam. A weighted mean of unit vectors gives the sector direction, and a short resultant suppresses ambiguous sightings. The original classifier still identifies the ring. The existing circular fit estimates spin and advances the last observations through gaps.
+
+On [12 matched swims and 12 fresh swims](ring-polar.csv), the new reader hit **23/24**. On the matched set, both readers hit 11/12. Median angular error across all first contacts fell from 18.94° to 9.96° and mean contact time from 5.50 to 5.42 s. At 2.7 s per turn the miss narrowed from 67.38° to 27.85°, still outside the 25.71° limit. The fresh panel scored 12/12 at 1.4–24.3 s per turn. Each period used a single start and path. Both the tested polar configuration and the hybrid configuration reproduced all 2,624 recorded decisions on those 24 ring swims.
+
+With the facet and polar checkpoints installed, the mixed launcher automatically uses the circular reader for rings. The hybrid configuration retains the spikes controller for other shapes. With only the facet checkpoint it falls back to spikes. The original sphere launcher is unchanged.
+
+### Thrust and the price of another observation
+
+The terminal controller integrates motor lag, reserves up to 8 cm for a foreshortened outline and keeps thrust through predicted contact. The repeat_arc controller also waits for a longer sighting history when the schedule allows. Each miss costs the complete 67.75 s budget. [First contacts and costs](facet-finish.csv) include both panels.
+
+| First panel, 12 matched swims | Hits | Mean seconds to contact | Mean cost in seconds |
+| --- | ---: | ---: | ---: |
+| Spikes | 7 | 11.39 | 35.78 |
+| Confirm | 6 | 16.73 | 43.73 |
+| Terminal | 9 | 11.21 | 25.32 |
+| Repeat arc | 10 | 16.56 | 23.46 |
+
+On the second panel, terminal hit 10/16 against 11/16 for spikes. Restricting both to 4.4 and 11.7 s per turn gave 3/8 and 4/8 respectively. Confirm scored 8/8 and repeat_arc scored 7/8 on that subset. A single finishing rule did not consistently win.
+
+### Five moving shapes on the same starts
+
+The **selective** controller uses the circular ring reader, freezes the shape vote after five stereo observations, and chooses the final approach from that vote and the estimated angular speed. It applies extra thrust on cubes, octahedrons and fast spiky targets. It skips the extra sighting on octahedrons and slower cubes. Neither the generator's shape label nor its rotation period goes to the controller.
+
+On [20 new matched swims](facet-selective.csv) the old spikes controller hit **12/20** and selective hit **19/20**. The seven recoveries included four cubes, a torus, an octahedron and a cylinder. No previous hit was lost. The remaining miss was the 2.2 s cylinder, 32.0° from center. Median first-contact error fell from 24.54° to 11.91°. Mean time to contact rose from 12.37 to 15.61 s. With the full deadline charged for a miss, mean cost fell from 35.44 to 18.54 s. The selective replay matched all 6,250 commands and none exceeded 85 ms during collection.
+
+This is one start per shape at each of four periods, with alternating horizontal and vertical crossings. Spin direction and starting angle vary across the schedule. These trials did not impose extra blackouts. The hit rate describes this panel only.
+
+### Following one slow pass through a short gap
+
+With both readers installed, the mixed-shape default is now **continuous**. It combines selective control with the short gap check. On the 19 selective recordings other than the slow octahedron, continuous reproduced all 5,073 control commands exactly. Replay of the two live repeats matched all 720 commands.
+
+The continuous variant adds a check for an interrupted face observation. It joins glimpses only after at least a second of motion slower than 0.65 rad/s, with a gap of at most 0.9 s and a phase residual below 0.3 rad. It never inserts a synthetic sighting. On two live repeats at 20.7 s per turn, the octahedron went from 58.82 to 18.25 s and the cube stayed at 17.75 s. Both hit. These are repeats of the selected cases above. They add no new independent starts.
+
 ### Reproducing the face experiments
+
+For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.polar_reader ../Local/new-surface-crops.pt runs/polar-1/reader.pt
+& $py -m autonomous.solid_trial ../Local/ring-match --torus-only --variant polar --seed 178347 --periods 1.3 1.9 2.7 3.8 5.6 7.2 9 11 14 17 21 25.4
+& $py -m autonomous.solid_trial ../Local/ring-fresh --torus-only --variant polar --seed 881337 --periods 1.4 1.7 2.5 3.1 4.2 6.1 8.2 10.1 13.2 16.4 20.4 24.3
+& $py -m autonomous.interception ../Local/ring-fresh --arm polar
+& $py -m autonomous.solid_trial ../Local/slow-check --variant continuous --seed 657234 --periods 2.2 5.1 9.6 20.7 --period-filter 20.7 --shapes octahedron cube
+foreach ($arm in 'terminal','repeat_arc') {
+    & $py -m autonomous.solid_trial ../Local/finish-$arm --variant $arm --seed 390517 --periods 2.4 5.7 10.3 --shapes spiky cube octahedron cylinder
+}
+foreach ($arm in 'selective','spikes') {
+    & $py -m autonomous.solid_trial ../Local/five-$arm --variant $arm --seed 657234 --periods 2.2 5.1 9.6 20.7 --shapes torus spiky cube octahedron cylinder
+    & $py -m autonomous.interception ../Local/five-$arm --arm $arm
+}
+```
 
 Use the existing calibrated Colony models and Unreal worker. Run from python. Local recordings and trained checkpoints are excluded from Git. Use fresh output directories and filenames. The shape trial loads runs/facets-2/reader.pt when installed and otherwise uses the earlier ring and cap controller. Supplying an explicit reader with `--facets` selects cubes, octahedrons and cylinders unless you specify `--shapes`. To install the second reader for the mixed commands, place the output of the second fit at runs/facets-2/reader.pt.
 

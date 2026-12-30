@@ -7,7 +7,7 @@ from spiky import SOLIDS
 from .benchmark import ROOT
 from .interception import options
 from .shape_intercept import make_factory
-from .facet_control import DEFAULT_READER, experiment
+from .facet_control import DEFAULT_READER, POLAR_READER, VARIANTS, experiment
 from .live import run
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
@@ -45,6 +45,14 @@ def select_tasks(seed,periods,shapes=None,period_filter=None):
     return tasks
 
 
+def controller(variant=None,facets=None):
+    if variant:
+        return variant
+    if facets is None and not DEFAULT_READER.is_file():
+        return 'routed'
+    return 'continuous' if POLAR_READER.is_file() else 'spikes'
+
+
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
           shapes=None,period_filter=None):
     if shapes and torus_only:
@@ -62,10 +70,10 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,vari
     visual=VisualSteering(TURN,STUDENT)
     clock=load_timing(CLOCK,visual)
     lead=load_pursuit(LEAD,visual)
+    variant=controller(variant,facets)
     if baseline:
         arms={'intercept':(STUDENT,lambda *_:options(visual,clock,lead))}
-    elif variant!='routed' and (variant or facets is not None or DEFAULT_READER.is_file()):
-        variant=variant or 'spikes'
+    elif variant!='routed':
         arms={variant:(STUDENT,experiment(visual,clock,lead,facets or DEFAULT_READER,variant))}
     else:
         print('Using the earlier cap and ring controller.')
@@ -101,5 +109,5 @@ if __name__=='__main__':
     parser.add_argument('--baseline',action='store_true',help='Replay the original sphere-only controller')
     parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
     parser.add_argument('--facets',type=Path,help='Reader checkpoint for cube, octahedron and cylinder trials')
-    parser.add_argument('--variant',choices=['routed','facets','stereo','fused','corner','through','spikes','confirm'])
+    parser.add_argument('--variant',choices=['routed',*VARIANTS])
     trial(**vars(parser.parse_args()))

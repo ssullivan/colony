@@ -14,6 +14,17 @@ from .policy import DT
 from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
+VARIANTS = ('facets','stereo','fused','corner','through','spikes','confirm',
+            'terminal','repeat_arc','polar','selective','hybrid','continuous')
+POLAR_READER = RUNS/'polar-1/reader.pt'
+
+
+def finish_modes(shape,rate):
+    """Choose thrust and a second look from the visual class and estimated rad/s."""
+    spiky, cube, octahedron = 1, 2, 3
+    thrust = shape in (cube,octahedron) or (shape==spiky and rate>1.5)
+    confirm = shape!=octahedron and (shape!=cube or rate>.8)
+    return thrust,confirm
 
 
 def approach_speed(gap, eta, closing, lag, bias):
@@ -96,6 +107,9 @@ class FacetPace(ShapePace):
     coast = False
     include_spikes = False
     confirm_turn = False
+    terminal = False
+    selective = False
+    bridge = False
 
     def request(self, original):
         speed, record = super().request(original)
@@ -103,6 +117,11 @@ class FacetPace(ShapePace):
             return speed, record
         drive = self.correction
         trace = drive.trace[-1]
+        if self.selective:
+            # Five early stereo votes, frozen before the outline fills the eye.
+            rate = drive.memory.rate or 0.
+            self.terminal,self.confirm_turn = finish_modes(self.initial_shape,rate)
+            self.coast = self.terminal
         if self.confirm_turn and isinstance(drive.memory, FaceTrack):
             m = drive.memory
             # With only a single partial arc, a small rate bias can
@@ -117,6 +136,20 @@ class FacetPace(ShapePace):
                 drive.last_speed = float(np.clip(.82*(self.gap-1.95)-.25*trace['closing'],-.16,1.1))
                 trace.update(holding=True,mode_sync='confirm')
                 return speed.new_tensor(drive.last_speed),record
+        if self.terminal and drive.arrival is not None and not drive.holding:
+            eta = drive.arrival-drive.elapsed+DT
+            if -.25<eta<1.35 and self.gap<1.85:
+                # The estimated gap contracts too fast as a corner fills
+                # the image. Keep thrust through the scheduled contact.
+                closing = trace['closing']
+                lag = .20 + DT*trace['delay_ticks']
+                lead = .08*min(1.,max(0.,(1.35-eta)/.5))
+                request = approach_speed(self.gap+lead,max(eta,.04),closing,lag,drive.feedback)
+                if eta<.32:
+                    request = max(1.15,request)
+                drive.last_speed = request
+                trace['mode_sync'] = 'terminal'
+                return speed.new_tensor(request),record
         eta = trace['phase_time']
         if self.coast and drive.arrival is not None:
             left = drive.arrival-drive.elapsed
@@ -156,9 +189,11 @@ class FacetPace(ShapePace):
             self.samples += 1
             start = 1 if self.include_spikes else 2
             if self.samples==5:
+                self.initial_shape = self.probabilities.argmax().item()
                 self.faceted = float(self.probabilities[start:5].sum())>2.5
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
+                    self.correction.memory.bridge = self.bridge
             use = self.faceted if self.faceted is not None else float(probs[start:5].sum())>.5
             if use:
                 self.frames += 1
@@ -222,8 +257,17 @@ class FacetMotion(ShapeMotion):
         return super().step(sight,pace)
 
 
-def facet_factory(visual,clock,lead,path,stereo=True,fused=False,finish=False,coast=False,spikes=False,confirm=False):
+def experiment(visual,clock,lead,path,arm):
+    if path is None or arm not in VARIANTS:
+        raise ValueError('Choose a facet reader checkpoint and variant')
+    polar = arm in ('polar','selective','hybrid','continuous')
+    solid = {'polar':'terminal','hybrid':'spikes','continuous':'selective'}.get(arm,arm)
+    stereo = solid!='facets'
+    fused = solid not in ('facets','stereo')
     reader = load_reader(RUNS/'reader-1/reader.pt',visual)
+    if polar:
+        from .polar_reader import SectorReader
+        reader = SectorReader(reader,POLAR_READER,visual)
     spin = CircularFit(reader)
     data = torch.load(path,map_location='cpu',weights_only=True)
     if data['steering']!=visual.sha256:
@@ -235,18 +279,14 @@ def facet_factory(visual,clock,lead,path,stereo=True,fused=False,finish=False,co
     def new_swim(*_):
         timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
         timing.facet_sha256 = net.sha256
-        timing.finish = finish
-        timing.coast = coast
-        timing.include_spikes = spikes
-        timing.confirm_turn = confirm
+        if polar:
+            timing.polar_sha256 = reader.polar_sha256
+        timing.finish = fused and solid!='fused'
+        timing.coast = solid in ('through','terminal','repeat_arc')
+        timing.include_spikes = solid in ('spikes','confirm','terminal','repeat_arc','selective')
+        timing.confirm_turn = solid in ('confirm','repeat_arc')
+        timing.terminal = solid in ('terminal','repeat_arc')
+        timing.selective = solid=='selective'
+        timing.bridge = arm=='continuous'
         return dict(steering=visual,timing=timing,motion=FacetMotion(lead,spin))
     return new_swim
-
-
-def experiment(visual,clock,lead,path,arm):
-    if path is None or arm not in ('facets','stereo','fused','corner','through','spikes','confirm'):
-        raise ValueError('Choose a facet reader checkpoint and variant')
-    return facet_factory(visual,clock,lead,path,stereo=arm!='facets',
-                         fused=arm not in ('facets','stereo'),
-                         finish=arm not in ('facets','stereo','fused'),
-                         coast=arm=='through',spikes=arm in ('spikes','confirm'),confirm=arm=='confirm')

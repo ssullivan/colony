@@ -91,7 +91,7 @@
 <tbody><tr><th>Cube</th><td>6/6</td><td>4/4</td></tr>
 <tr><th>Octahedron</th><td>3/6</td><td>2/4</td></tr>
 <tr><th>Cylinder</th><td>4/6</td><td>4/4</td></tr></tbody></table>
-<p>Keeping the target center in memory during the final approach helped on six repeated fast turns. A separate test of that strategy failed the collision check on a cube and is excluded. The default keeps updating the center from the eyes while the outline is visible.</p>
+<p>Keeping the target center in memory during the final approach helped on six repeated fast turns. A separate test of that strategy failed the collision check on a cube and is excluded. The controller used in this comparison kept updating the center while the outline was visible.</p>
 <p><a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-development.csv">Development swims</a> · <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-fresh.csv">First panel</a> · <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-followup.csv">Second panel</a></p></section>
 <section><small>Spiky sphere · selecting a controller</small><h2>Which outline should the fish follow?</h2>
 <p>On a <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-mixed.csv">six-shape test</a>, 19 of 24 approaches hit paint. Three of the five misses came from spiky spheres. The controller treated the tips as part of a smooth circular outline.</p>
@@ -111,7 +111,36 @@
 <p>Both spiky misses followed a single glimpse. Two seconds before contact, the fish’s paint forecasts were roughly 58° and 61° off. The cube forecast was within 5°, but the hull touched 28.8° from the center, just outside the painted cap. <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-all.csv">Inspect every impact →</a></p></section>
 <section><small>Timing experiment · another look</small><h2>Should the fish wait for another turn?</h2>
 <p>Waiting for a longer view improved first touches from 4/8 to 8/8 on <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-confirm.csv">eight repeated cases</a>. On the four cases both controllers hit, the wait added 2.44 seconds on average.</p>
-<p>On <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-delay.csv">12 new matched cases</a>, the current controller hit 7/12 and the longer wait hit 6/12. Mean time to first contact, including misses, rose from 11.39 to 16.73 seconds. The current controller remains the default.</p></section>
+<p>On <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-delay.csv">12 new matched cases</a>, the original controller hit 7/12 and the longer wait hit 6/12. Mean time to first contact, including misses, rose from 11.39 to 16.73 seconds.</p></section>
+<section><small>Moving torus · 24 swims</small><h2>Reading the ring all the way around</h2>
+<p>Imagine unrolling the tube into a strip. The new camera reader samples 64 angles around the ring and joins the ends so the paint can move across the seam. The fish uses those sightings to estimate how fast the paint turns.</p>
+<table><caption>First touch on the moving torus · one start per period</caption>
+<thead><tr><th>Reader</th><th>Hits</th><th>Median error</th><th>Mean time</th></tr></thead>
+<tbody><tr><th>Original</th><td>11/12</td><td>18.94°</td><td>5.50 s</td></tr>
+<tr><th>Circular, same swims</th><td>11/12</td><td>9.96°</td><td>5.42 s</td></tr>
+<tr><th>Circular, fresh swims</th><td>12/12</td><td>9.46°</td><td>5.48 s</td></tr></tbody></table>
+<p>At 2.7 seconds per turn, the error fell from 67.38° to 27.85°. The edge of the paint was 25.71° away, so it still counted as a miss. The mixed controller now uses the circular reader automatically when installed. <a href="https://github.com/ssullivan/colony/blob/main/unreal/ring-polar.csv">See all ring contacts →</a></p></section>
+<section><small>Solid shapes · first contact</small><h2>Should the fish keep swimming through the turn?</h2>
+<p>A corner can fill the eye before the fish reaches the paint. Keeping thrust through the expected touch raised the score from 7 to 9 hits in 12 swims. Waiting for another view as well gave 10 hits, but increased the mean time to contact from 11.21 to 16.56 seconds.</p>
+<p>On a different set of 16 swims, keeping thrust scored 10 hits and the original approach scored 11. <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-finish.csv">Compare contact times and misses →</a></p></section>
+<section><small>Current mixed controller · matched starts</small><h2>Which targets did the fish recover?</h2>
+<p>The fish now chooses how to finish from five early camera observations and its estimate of rotation speed. On the same 20 moving targets, it kept all 12 previous hits and recovered seven more. All four cubes went from misses to hits.</p>
+<table><caption>First touch · seconds per turn and direction of travel</caption>
+<thead><tr><th>Shape</th><th>2.2 H</th><th>5.1 V</th><th>9.6 H</th><th>20.7 V</th></tr></thead>
+<tbody><tr><th>Torus</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Hit</td></tr>
+<tr><th>Spiky sphere</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Hit</td></tr>
+<tr><th>Cube</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Hit</td></tr>
+<tr><th>Octahedron</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Hit</td></tr>
+<tr><th>Cylinder</th><td>Miss</td><td>Hit</td><td>Hit</td><td>Hit</td></tr></tbody></table>
+<p><strong>19/20 on this test.</strong> Each cell represents one start. The fast cylinder was 32.0° off center at first touch.</p>
+<p>Waiting for another view raised mean time to contact from 12.37 to 15.61 seconds. When a miss costs the full 67.75 seconds, average cost fell from 35.44 to 18.54 seconds. <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-selective.csv">Check each matched pair →</a></p></section>
+<section><small>Slow rotation · two repeat swims</small><h2>How did the fish save 40 seconds?</h2>
+<p>At 20.7 seconds per turn, the fish lost sight of the painted octahedron face for half a second. It counted the two glimpses as separate turns. The tracker now checks whether the paint reappears where the earlier motion predicted.</p>
+<table><caption>First touch on the same vertical crossings · all four hit</caption>
+<thead><tr><th>Shape</th><th>Before</th><th>With gap check</th></tr></thead>
+<tbody><tr><th>Octahedron</th><td>58.82 s</td><td>18.25 s</td></tr>
+<tr><th>Cube</th><td>17.75 s</td><td>17.75 s</td></tr></tbody></table>
+<p>The mixed launcher now includes this check by default when both readers are installed. On the 19 recordings other than the slow octahedron, replay produced the same 5,073 commands. Only the two cases above were swum again in Unreal.</p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>

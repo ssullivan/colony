@@ -5,6 +5,7 @@ from .policy import load_student
 from .outer_split import MOTION
 from .spin_trial import CLOCK, TURN, STUDENT, WORLD, LEAD, VisualSteering, load_timing, load_pursuit, Pace
 from . import phase_guard
+from .facet_control import VARIANTS
 
 
 def options(visual, clock, lead, name='intercept', path=MOTION):
@@ -41,7 +42,7 @@ def verify(root, arm='intercept', facets=None):
     torch.set_num_threads(1)
     pilot = Interceptor()
     factory = None
-    if arm in ('facets','stereo','fused','corner','through','spikes','confirm'):
+    if arm in VARIANTS:
         from .facet_control import DEFAULT_READER, experiment
         facets = facets or DEFAULT_READER
         factory = experiment(pilot.visual,pilot.clock,pilot.lead,facets,arm)
@@ -58,6 +59,8 @@ def verify(root, arm='intercept', facets=None):
                 fish = Independent(pilot.world, pilot.student, Body(pilot.paths), limit, True, **factory())
                 if 'facet_sha256' in e and fish.timing.facet_sha256!=e['facet_sha256']:
                     raise ValueError('Facet replay requires the original reader weights')
+                if 'polar_sha256' in e and fish.timing.polar_sha256!=e['polar_sha256']:
+                    raise ValueError('Ring replay requires the original polar weights')
             else:
                 fish = pilot.new_swim(limit)
             eyes = np.load(e['source'], mmap_mode='c')
@@ -79,7 +82,7 @@ if __name__ == '__main__':
     from pathlib import Path
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('panel', type=Path)
-    parser.add_argument('--arm', choices=('intercept','routed','facets','stereo','fused','corner','through','spikes','confirm'), default='intercept')
+    parser.add_argument('--arm', choices=('intercept','routed',*VARIANTS), default='intercept')
     parser.add_argument('--facets',type=Path,help='Faceted reader checkpoint used during collection')
     args = parser.parse_args()
     verify(args.panel, args.arm, args.facets)

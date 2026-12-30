@@ -10,6 +10,55 @@ from autonomous.policy import DT
 
 
 class TestFacets(unittest.TestCase):
+    def test_mixed_default_and_fallbacks(self):
+        from unittest.mock import patch
+        from autonomous import solid_trial
+        with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
+            faces.is_file.return_value = ring.is_file.return_value = True
+            self.assertEqual(solid_trial.controller(),'continuous')
+            self.assertEqual(solid_trial.controller('spikes'),'spikes')
+            ring.is_file.return_value = False
+            self.assertEqual(solid_trial.controller(),'spikes')
+            faces.is_file.return_value = False
+            self.assertEqual(solid_trial.controller(),'routed')
+
+    def test_bridge_requires_consistent_slow_motion(self):
+        memory = FaceTrack()
+        t = np.array([0.,.3,.6,.9,1.2,1.7,1.9])
+        phi = .3*t-.4
+        self.assertEqual(len(memory.arcs(t,phi)),2)
+        memory.bridge = True
+        self.assertEqual(len(memory.arcs(t,phi)),1)
+        self.assertEqual(len(memory.arcs(t,phi*3)),2)
+        jump = phi.copy()
+        jump[-2:] -= .8
+        self.assertEqual(len(memory.arcs(t,jump)),2)
+        t[-2:] += 1.
+        self.assertEqual(len(memory.arcs(t,phi)),2)
+
+    def test_finish_selection(self):
+        from autonomous.facet_control import finish_modes
+        self.assertEqual(finish_modes(1,2.),(True,True))
+        self.assertEqual(finish_modes(1,.6),(False,True))
+        self.assertEqual(finish_modes(2,.6),(True,False))
+        self.assertEqual(finish_modes(3,2.),(True,False))
+        self.assertEqual(finish_modes(4,2.),(False,True))
+
+    def test_sector_reader_wrap_and_blank(self):
+        from autonomous.polar_reader import PolarReader
+        with torch.random.fork_rng(), torch.no_grad():
+            torch.manual_seed(102)
+            model = PolarReader().eval()
+            image = torch.rand(2,32,32)*255.
+            logits = model(image)
+            turned = torch.rot90(image,1,(-2,-1))
+            torch.testing.assert_close(model(turned),logits.roll(16,1),atol=2e-5,rtol=1e-4)
+            xy = model.direction(image)
+            torch.testing.assert_close(model.direction(turned),torch.stack((-xy[:,1],xy[:,0]),1),
+                                       atol=2e-5,rtol=1e-4)
+            blank = model.direction(torch.full_like(image,128.))
+            self.assertTrue((blank.norm(dim=1)<1e-5).all())
+
     def test_repeated_panel_keeps_original_targets(self):
         from autonomous.solid_trial import select_tasks
         periods = [1.9,4.4,11.7,24.3]
