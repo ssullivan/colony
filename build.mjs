@@ -27,7 +27,9 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
   cpSync(f, 'dist/' + f, { recursive: true })
 }
   for (const file of ['timing-margin-development.csv', 'timing-margin-fresh.csv', 'timing-matched-validation.csv',
-    'timing-rim.csv', 'timing-rim-validation.csv', 'timing-student-live.csv', 'timing-student-fresh.csv']) {
+    'timing-rim.csv', 'timing-rim-validation.csv', 'timing-student-live.csv', 'timing-student-fresh.csv',
+    'launch-calibrated.csv', 'launch-follow.csv', 'launch-follow-slow.csv', 'launch-balanced.csv',
+    'launch-changes.csv', 'launch-retest.csv']) {
   cpSync('unreal/' + file, 'dist/unreal/guide/interception/data/' + file)
 }
 for (const ext of ['mjs', 'wasm']) {

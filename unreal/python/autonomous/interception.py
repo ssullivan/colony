@@ -33,7 +33,8 @@ class Interceptor:
                            **options(self.visual, self.clock, self.lead))
 
 
-def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, period_filter=None):
+def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, period_filter=None,
+           *, collect_changes=False):
     """Check the reusable API against the commands of a full recorded panel."""
     import numpy as np
     import torch
@@ -50,8 +51,13 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
         from .shape_intercept import make_factory
         factory = make_factory(pilot.visual, pilot.clock, pilot.lead)
     source = recorded_arm or arm
+    changes = {}
+    if collect_changes and (not recorded_arm or recorded_arm==arm):
+        raise ValueError('A comparison requires a different recorded arm')
     count = ticks = 0
     swims = [e for e in recordings(root) if e['arm']==source]
+    if collect_changes and len({e['task']['seed'] for e in swims})!=len(swims):
+        raise ValueError('Comparing commands requires distinct seeds')
     if shapes or period_filter:
         from .facet_report import select
         swims = select(swims,shapes,period_filter)
@@ -68,20 +74,32 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     raise ValueError('Speed replay requires the original terminal model')
                 if e.get('crossing_sha256')!=getattr(getattr(fish.timing,'crossing_model',None),'sha256',None):
                     raise ValueError('Crossing replay requires the original student weights')
+                if e.get('error_sha256')!=getattr(getattr(fish.timing,'error_model',None),'sha256',None):
+                    raise ValueError('Replay requires the original launch error calibration')
             else:
                 fish = pilot.new_swim(limit)
             eyes = np.load(e['source'], mmap_mode='c')
             decisions = []
+            expected = torch.cat((e['applied'], e['sent']), -1)
+            if len(expected)!=len(e['sensors'])-1:
+                raise ValueError('Inconsistent command and observation counts')
             for i, sensors in enumerate(e['sensors'][:-1].numpy()):
                 step = fish.step(eyes[i].copy(), sensors, e['x'][i, 79:81].tolist())
+                if collect_changes and not torch.equal(step['executed'],expected[i]):
+                    # Later frames are no longer valid for this controller.
+                    changes[e['task']['seed']] = i
+                    break
                 decisions.append(step['executed'])
-            expected = torch.cat((e['applied'], e['sent']), -1)
+            if collect_changes and e['task']['seed'] in changes:
+                continue
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
             count += 1
             ticks += len(decisions)
-    if count == 0:
+    if count == 0 and not changes:
         raise ValueError(f'No {source} swims in this panel')
     print(f'Exact commands on {count} swims and {ticks} decisions')
+    if collect_changes:
+        return changes
 
 
 if __name__ == '__main__':

@@ -19,6 +19,8 @@
 .error-track i{position:absolute;width:14px;height:14px;border-radius:50%;background:currentColor;top:-1px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--night)}
 .angle-cards p{font-size:14px;margin:0}
 .angle-cards b{font-size:20px}
+#launch-cards .error-track{background:linear-gradient(to right,#164848 39.56%,#463e34 39.56%)}
+#launch-cards .error-track::before{left:39.56%}
 @media(max-width:650px){#choices{grid-template-columns:1fr}#surface{grid-template-columns:1fr 1fr}#choices button{display:flex;justify-content:space-between;flex-wrap:wrap}}
 </style>
 <script type="module" src="arrival.js"></script></head>
@@ -32,7 +34,7 @@
 <header><small>Colony / Recorded Unreal swims</small>
 <h1>When should the fish arrive?</h1>
 <p>One turn takes 25.5 seconds. Intercept catches the paint in 10.08 seconds on the diagonal crossing. On the fixed sphere, it waits longer. Compare the camera views to see why.</p>
-<a href="#margin">Compare acceleration timing ↓</a> · <a href="#student">Test the trained speed model ↓</a></header>
+<a href="#launch">Recheck the approach ↓</a> · <a href="#margin">Compare acceleration timing ↓</a> · <a href="#student">Test the trained speed model ↓</a></header>
 <section class="console" aria-label="Interception replay">
 <div id="cases" role="group" aria-label="Target"></div>
 <div id="notice" role="status">Loading the recording…</div>
@@ -235,6 +237,19 @@
 <section><small>Time to contact · the mixed trial</small><h2>Should the fish accelerate earlier?</h2>
 <p>At <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-crossing.csv">10.2 seconds per turn</a>, accelerating a quarter-second earlier raised the score from 1/5 to 4/5, matching the earlier controller. But at 6.7 seconds per turn it lost three hits. <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-surge.csv">See the other 12 swims →</a></p>
 <p>The mixed trial now waits at 1.48 m for slow turns, keeps the learned speed control for fast cubes and uses stereo evidence to recover a missing ring outline. Across 25 paired starts, the waiting rule scored 19 hits against 17 for the earlier controllers. It recovered six misses and lost four hits. On the 13 starts both hit, it reached the paint 2.92 s sooner on average. These comparisons include the starts used to develop the controller.</p></section>
+<section id="launch"><small>Current default · moving solids</small><h2>Can the fish correct its course after launch?</h2>
+<p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
+<p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>
+<div class="bar">
+<label>Seconds per turn <select id="launch-period"><option>7.6</option><option>9.4</option><option>13.6</option><option>21.4</option></select></label>
+<label>Moving target <select id="launch-shape"><option value="octahedron">Octahedron</option><option value="spiky">Spiky sphere</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option></select></label></div>
+<div id="launch-cards" class="angle-cards" aria-live="polite">Loading contact angles…</div>
+<p>The original approach hit 13 of 16 targets. The learned correction hit 15. The wider correction hit all 16 and is now the default. These starts helped us design the controllers, so the result measures progress on known cases.</p>
+<p class="note">The bars span 0° to 65° from the paint center. The white line marks the 25.71° limit. The shift is the requested change in aim, measured across the target. <a href="data/launch-calibrated.csv">Learned correction</a> · <a href="data/launch-follow.csv">Wider correction</a> · <a href="data/launch-follow-slow.csv">Slower turns</a></p></section>
+<section><small>Five shapes · both spin directions</small><h2>What changed at 8.9 seconds per turn?</h2>
+<p>We tested four starts per shape, varying starting angle, tilt and direction of travel. The original controller hit 16 of 20. Checking once after launch recovered a cube. One cylinder still missed by just 0.26°.</p>
+<p>We used those misses to develop the wider correction. On 17 recorded swims it repeated every command exactly, keeping 16 hits and one miss. We reran the three changed starts in Unreal. All three hit, bringing the combined result to 19/20. The remaining octahedron slipped past the nose and touched the hull much later.</p>
+<p class="note">These were development starts. The 19/20 result combines replay and new runs. <a href="data/launch-balanced.csv">Two live panels</a> · <a href="data/launch-changes.csv">Replay checks</a> · <a href="data/launch-retest.csv">Three reruns</a></p></section>
 <section id="margin"><small>Recorded swims · contact angle</small><h2>When does an earlier start help?</h2>
 <p>The fish converts uncertainty about the paint’s angle into uncertainty about arrival time. If that exceeds 170 ms, it advances acceleration by the excess, up to 250 ms. It can also wait for another view when it has only seen a short arc.</p>
 <div class="bar">
@@ -251,7 +266,7 @@
 <thead><tr><th>Controller</th><th>Tuning</th><th>Fresh starts</th><th>Fresh hit time</th></tr></thead>
 <tbody><tr><th>Original timing</th><td>13/20</td><td>16/20</td><td>16.48 s</td></tr>
 <tr><th>Earlier acceleration and selective waiting</th><td>17/20</td><td>16/20</td><td>20.10 s</td></tr></tbody></table>
-<p>The faster controller remains the default. Both hit all five shapes at 13.6 and 21.4 seconds per turn. At 7.6 seconds the torus escaped and the octahedron touched outside the paint. At 9.4 seconds the cube and cylinder missed.</p>
+<p>We kept the faster launch timing. Both approaches hit all five shapes at 13.6 and 21.4 seconds per turn. At 7.6 seconds the torus escaped and the octahedron touched outside the paint. At 9.4 seconds the cube and cylinder missed. These trials preceded the course correction above.</p>
 <p class="note">One start per shape and speed. With each miss charged the full 67.75 seconds, the average cost on fresh starts rose from 26.74 to 29.63 seconds. <a href="data/timing-matched-validation.csv">Download the paired results</a></p></section>
 <section><small>Moving torus · current default</small><h2>Keep swimming through the last meter</h2>
 <p>Braking can let the moving tube sweep past the fish. Once it recognizes a ring and estimates less than 1.1 m to go, the fish now requests at least 1.2 m/s. The other four shapes keep their original timing.</p>

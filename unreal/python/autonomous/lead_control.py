@@ -52,6 +52,8 @@ class LeadMotion(hold_control.HoldMotion):
             if eta is None or eta<=0. or eta>3.:
                 return rates,pred
             lag=getattr(c,'coast_lag',None)
+            if getattr(pace,'transverse',None) is not None and pace.crossing_time is not None:
+                offsets = offsets+offsets.new_tensor(pace.transverse)[:,None]
             if (getattr(pace,'slow_arm',None)=='paint_lead' and pace.crossing_time is not None
                     and c.memory.rate is not None):
                 shift = paint_offset(c.memory,eta,pace.crossing_lead)

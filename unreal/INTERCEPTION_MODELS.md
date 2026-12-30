@@ -334,7 +334,7 @@ foreach ($arm in 'reacquire','inbound') {
 
 ### Carrying speed through the ring
 
-The installed mixed default is now `rim`. Once the visual controller has selected ring pursuit and the estimated gap is between 0 and 1.1 m, it requests at least 1.2 m/s. Otherwise it follows `reacquire`. The checkpoint requirements and fallbacks are unchanged.
+The previous mixed default was `rim`. Once the visual controller has selected ring pursuit and the estimated gap is between 0 and 1.1 m, it requests at least 1.2 m/s. Otherwise it follows `reacquire`. The checkpoint requirements and fallbacks are unchanged.
 
 On [seven development starts](timing-rim.csv) the original approaches hit four and the new approach hit six. This set deliberately includes three known failures. At 5.4 and 7.8 seconds per turn, the new approach hit in 5.45 and 5.42 seconds. At 7.6 seconds a timeout became an unpainted contact at 33.93°. The original recordings use several earlier controllers. The ring experiment was recorded as `carry`, which also changes solid timing. The final `rim` controller reproduced all 859 commands on those seven ring recordings.
 
@@ -355,7 +355,7 @@ We trained on 566 commands from the 16 solid swims of the 458112 tuning panel. T
 
 We chose the timing network after seeing these errors. On [the same starts in Unreal](timing-student-live.csv), it hit 12/16 compared with 13/16 for the original controller. Both hit all eight starts at 13.6 and 21.4 s per turn. The 7.6 s spiky sphere went from 23.03° to 26.05°, just outside the 25.71° limit. On the twelve shared hits both averaged 19.14 s. Including the misses at 67.75 s raised the average cost from 28.09 s to 31.29 s. The network controlled 588 of the 5,759 decisions. Exact replay checked every decision against the recorded student commands and required the original checkpoint hash.
 
-On [eight fresh starts](timing-student-fresh.csv) the frozen student and `rim` each hit 7/8 and averaged 17.74 s on the same seven hits. Both hit all four targets at 8.2 s per turn. At 15.8 s both touched the cube at 26.53° after 35.23 s. With the miss charged the full deadline, mean cost was 23.99 s for each. This checks only two new speeds and two initial orientations. The earlier loss on the spiky sphere and the small sample leave equal accuracy unproven. The default remains `rim`.
+On [eight fresh starts](timing-student-fresh.csv) the frozen student and `rim` each hit 7/8 and averaged 17.74 s on the same seven hits. Both hit all four targets at 8.2 s per turn. At 15.8 s both touched the cube at 26.53° after 35.23 s. With the miss charged the full deadline, mean cost was 23.99 s for each. This checks only two new speeds and two initial orientations. The earlier loss on the spiky sphere and the small sample leave equal accuracy unproven. We kept the original speed formula.
 
 In the result tables, `student_ticks` counts requests by the new network, `cross_ticks` counts all slow crossing requests, and `neural_ticks` counts the separate fast cube network. The torus is excluded because the new model never controls the ring approach.
 
@@ -374,6 +374,57 @@ foreach ($arm in 'student_speed','rim') {
     & $py -m autonomous.interception $dir --arm $arm
 }
 & $py -m autonomous.facet_report ../Local/fresh-new.csv ../Local/student-new-rim ../Local/student-new-student_speed --contacts-only
+```
+
+### Rechecking a launch after 300 ms
+
+**Installed mixed default** — `follow` keeps the speed formula and torus approach from `rim` and adds up to one course correction after launch. No new learned weights are required for this default. With the existing readers and fast speed head installed, omit `--variant` to use it. Choose `--variant rim` for the original comparison.
+
+The first forecast sometimes improves while the fish accelerates. In the 7.6 s octahedron recording the predicted angular gap grew from about 7° at launch to 44° just 300 ms later. A fish following the original plan touched 59.41° from the center. The revised controller estimates this gap from the difference between the remaining plan time and the nearest fitted paint crossing, multiplied by the observed rotation rate and wrapped to one turn. It can steer in the direction of rotation while advancing the speed request. It leaves the original steering deadline intact.
+
+We compared three rules on moving targets. The changes apply only to slow solid crossings with more than 550 ms left to steer. Each controller keeps the ring approach and fast cube network.
+
+* `revise` checks at 300 ms and acts when the projected paint has moved at least 0.16 radians past the desired contact. It shifts aim by up to 18 cm and advances acceleration by up to 220 ms.
+* `calibrated` uses a ridge regression trained on 28 contacts to predict the absolute contact error of the unchanged approach. Its inputs are signed angular gap, fitted spin rate, lateral speed estimate, forecast uncertainty and remaining crossing time. It intervenes on late approaches when predicted error reaches 0.41 radians. [Recorded predictions](launch-error.csv) include the two rules' proposed shifts.
+* `follow` allows a 22.5 cm correction if the projected gap exceeds half a radian. If the first check made no adjustment, it checks again at 700 ms. It never adds two corrections on the same approach.
+
+On [16 development starts](launch-calibrated.csv) the learned rule preserved all 13 hits and recovered the cube and cylinder at 9.4 s per turn. The octahedron improved from 59.41° to 27.51° at 7.6 s and still missed. Average cost with the 67.75 s miss penalty fell from 28.09 to 21.63 s. Replay reproduced all 5,768 commands. The 16 starts use periods and seeds outside training, but we examined the misses while designing the correction.
+
+On [the first eight starts](launch-follow.csv), `follow` improved from 5/8 to 8/8 and reduced mean cost from 36.68 to 16.49 s. The octahedron hit at 19.21° after 9.82 s. Replay reproduced 2,641 commands. Separate checks preserved the earlier 2,894 commands across 16 solid swims at 1.3, 2.1, 3.6 and 5.4 s and all 863 commands on eight ring swims.
+
+The [slower eight starts](launch-follow-slow.csv) at 13.6 and 21.4 s per turn retained all eight hits. The combined 16/16 is a development result on four moving solids. It excludes rings and uses the same initial conditions as the earlier 13/16 and 15/16 comparisons.
+
+The [balanced 8.9 s experiment](launch-balanced.csv) crossed horizontal and vertical motion with both spin signs. It used four starting phases and four tilt bands across five shapes. `rim` scored 16/20 and `revise` scored 17/20 in live swims. Both reproduced their commands on replay. We used the misses to design `follow`.
+
+We compared `follow` with the same 20 original recordings. For [17 unchanged swims](launch-changes.csv), every one of 5,934 commands was identical. These included 16 hits and one miss. At the first changed command we stopped using that recording and [ran the entire start again in Unreal](launch-retest.csv). All three reruns hit, including the vertical cylinder at 25.33°. Replay reproduced all 743 commands from the reruns. Combining unchanged trajectories with new runs gives 19/20 and a mean cost of 18.70 s against 27.01 s originally. This is a development comparison using mixed evidence. The remaining octahedron missed at 90.11° after swimming past the planned contact.
+
+In a separate [leave-one-period-out analysis](launch-periods.csv), 60 contacts span 12 periods. Each fit excludes the evaluated period and any matching physical starts on other shapes. Predicting the training mean gave 10.54° mean absolute error. Linear ridge gave 9.71° and a Gaussian kernel gave 9.62°. These are estimates of uncorrected contact error. Only the linear fit was used for live steering. The offline comparison includes the 8.9 s panel, which was excluded from the frozen live fit.
+
+From the python directory, use the original unmodified recordings and fresh output paths. The `stage` training panel has the same solid approach as `reacquire`. The fitter skips rings, timeouts and approaches without a usable observation at the decision tick.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.solid_trial ../Local/launch-balanced-rim --seed 517043 --balanced --periods 8.9 --shapes torus spiky cube octahedron cylinder --variant rim
+& $py -m autonomous.launch_error ../Local/estimates.csv runs/launch-error-1/model.pt --train ../Local/uncertainty-reacquire ../Local/rotation-830271-10.2-stage ../Local/student-fresh-rim --test ../Local/reacquire-validation ../Local/launch-balanced-rim --comparison ../Local/periods.csv
+& $py -m autonomous.solid_trial ../Local/launch-calibrated --seed 739253 --periods 7.6 9.4 13.6 21.4 --shapes spiky cube octahedron cylinder --variant calibrated
+& $py -m autonomous.interception ../Local/launch-calibrated --arm calibrated
+& $py -m autonomous.facet_report ../Local/learned.csv ../Local/reacquire-validation ../Local/launch-calibrated --contacts-only --shapes spiky cube octahedron cylinder
+& $py -m autonomous.solid_trial ../Local/launch-balanced-revise --seed 517043 --balanced --periods 8.9 --shapes torus spiky cube octahedron cylinder --variant revise
+& $py -m autonomous.facet_report ../Local/balanced.csv ../Local/launch-balanced-rim ../Local/launch-balanced-revise --contacts-only
+foreach ($arm in 'rim','revise') {
+    & $py -m autonomous.interception "../Local/launch-balanced-$arm" --arm $arm
+}
+& $py -m autonomous.changed_swims ../Local/launch-balanced-rim rim follow ../Local/changes.csv
+$seeds = Import-Csv ../Local/changes.csv | Where-Object first_change -ne '' | ForEach-Object { $_.seed }
+& $py -m autonomous.solid_trial ../Local/launch-follow-retest --seed 517043 --balanced --periods 8.9 --shapes torus spiky cube octahedron cylinder --variant follow --only-seeds $seeds
+& $py -m autonomous.interception ../Local/launch-follow-retest --arm follow
+foreach ($group in 'quick','slow') {
+    $periods = if ($group -eq 'quick') { 7.6,9.4 } else { 13.6,21.4 }
+    $dir = "../Local/follow-new-$group"
+    & $py -m autonomous.solid_trial $dir --seed 739253 --periods 7.6 9.4 13.6 21.4 --period-filter $periods --shapes spiky cube octahedron cylinder --variant follow
+    & $py -m autonomous.interception $dir --arm follow
+    & $py -m autonomous.facet_report "../Local/follow-new-$group.csv" ../Local/reacquire-validation $dir --contacts-only --period-filter $periods --shapes spiky cube octahedron cylinder
+}
 ```
 
 ### Reproducing the face experiments

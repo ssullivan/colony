@@ -80,11 +80,11 @@ def controller(variant=None,facets=None):
         return 'routed'
     if not POLAR_READER.is_file():
         return 'spikes'
-    return 'rim' if SPEED_MODELS['rim'].is_file() else 'guided'
+    return 'follow' if SPEED_MODELS['follow'].is_file() else 'guided'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
-          shapes=None,period_filter=None,balanced=False):
+          shapes=None,period_filter=None,balanced=False,only_seeds=None):
     if shapes and torus_only:
         raise ValueError('Choose either --shapes or --torus-only')
     if baseline and variant:
@@ -97,6 +97,10 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,vari
             tasks=[t for t in tasks if t['shape'] in SOLIDS]
     if torus_only:
         tasks=[t for t in tasks if t['shape']==193]
+    if only_seeds is not None:
+        tasks=[t for t in tasks if t['seed'] in only_seeds]
+        if not tasks or sorted(t['seed'] for t in tasks)!=sorted(only_seeds):
+            raise ValueError('Every selected seed must occur exactly once')
     visual=VisualSteering(TURN,STUDENT)
     clock=load_timing(CLOCK,visual)
     lead=load_pursuit(LEAD,visual)
@@ -141,6 +145,7 @@ if __name__=='__main__':
     parser.add_argument('--balanced',action='store_true',
                         help='Each period gets H and V crossings for both spin signs with stratified phase and tilt')
     parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
+    parser.add_argument('--only-seeds',type=int,nargs='+',help='Keep specific seeds in schedule order')
     parser.add_argument('--facets',type=Path,help='Reader checkpoint for cube, octahedron and cylinder trials')
     parser.add_argument('--variant',choices=['routed',*VARIANTS])
     trial(**vars(parser.parse_args()))

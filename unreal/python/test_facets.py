@@ -65,6 +65,44 @@ class TestFacets(unittest.TestCase):
         pace.crossing_model.assert_called_once_with(pace.gap,trace['phase_time'],trace)
         self.assertEqual(trace['mode_sync'],'cross')
 
+    def test_revise_uses_a_single_measurement_and_persists_during_occlusion(self):
+        from autonomous.launch_error import TICKS
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'revise'
+        drive.memory.axis = np.array([.8,-.6])
+        trace.update(rate=.5,side=.3,sigma=.1,window_s=.1)
+        for _ in range(TICKS):
+            pace.slow_request(drive,trace)
+            self.assertEqual(trace['shift_m'],0.)
+            drive.elapsed += DT
+        arrival = drive.arrival
+        pace.slow_request(drive,trace)
+        self.assertAlmostEqual(trace['shift_m'],.18)
+        self.assertAlmostEqual(trace['crossing_lead'],.22)
+        np.testing.assert_allclose(pace.transverse,[-.108,.144])
+        trace['window_s'] = None
+        drive.elapsed += DT
+        drive.memory.rate = None
+        pace.slow_request(drive,trace)
+        self.assertEqual(drive.arrival,arrival)
+        self.assertAlmostEqual(trace['shift_m'],.18)
+        drive.elapsed += 3.
+        self.assertIsNone(pace.slow_request(drive,trace))
+        self.assertIsNone(pace.transverse)
+
+    def test_follow_rechecks_a_late_sighting_after_the_first_clear_forecast(self):
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'follow'
+        drive.memory.axis = np.array([1.,0.])
+        trace.update(rate=.5,side=.3,sigma=.1,window_s=1.4)
+        for _ in range(14):
+            pace.slow_request(drive,trace)
+            self.assertEqual(trace['shift_m'],0.)
+            drive.elapsed += DT
+        trace['window_s'] = -.5
+        pace.slow_request(drive,trace)
+        self.assertAlmostEqual(trace['shift_m'],.225)
+
     def test_timing_margin_uses_forecast_and_freezes_at_launch(self):
         for spread,lead in ((.10,0.),(.28,.11),(.7,.25)):
             pace,drive,trace = self.slow_approach()
@@ -304,12 +342,13 @@ class TestFacets(unittest.TestCase):
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            with patch.dict(solid_trial.SPEED_MODELS,rim=Mock()) as models:
-                models['rim'].is_file.return_value = True
-                self.assertEqual(solid_trial.controller(),'rim')
+            with patch.dict(solid_trial.SPEED_MODELS,follow=Mock()) as models:
+                models['follow'].is_file.return_value = True
+                self.assertEqual(solid_trial.controller(),'follow')
+                self.assertEqual(solid_trial.controller('rim'),'rim')
                 self.assertEqual(solid_trial.controller('reacquire'),'reacquire')
                 self.assertEqual(solid_trial.controller('guided'),'guided')
-                models['rim'].is_file.return_value = False
+                models['follow'].is_file.return_value = False
                 self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False

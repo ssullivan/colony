@@ -47,7 +47,7 @@ def select(episodes,shapes=None,period_filter=None):
 
 
 def report(panels,out,contacts_only=False,shapes=None,period_filter=None):
-    from .facet_control import MARGIN_ARMS,SLOW_ARMS
+    from .facet_control import MARGIN_ARMS,SLOW_ARMS,REVISE_ARMS
     from .solid_trial import conditions
     if out.exists():
         raise FileExistsError(out)
@@ -81,6 +81,9 @@ def report(panels,out,contacts_only=False,shapes=None,period_filter=None):
                     row['neural_ticks'] = sum(z['mode_sync']=='neural' for z in trace)
                 if 'crossing_sha256' in e:
                     row['student_ticks'] = sum(z['mode_sync']=='cross' for z in trace)
+                if e['arm'] in REVISE_ARMS:
+                    row['shift_m'] = max((t.get('shift_m',0.) for t in trace),default=0.)
+                    row['advance_s'] = max((t.get('crossing_lead',0.) for t in trace),default=0.)
                 if e['arm'] in SLOW_ARMS:
                     row['wait_ticks'] = sum(z['mode_sync']=='stage' for z in trace)
                     row['cross_ticks'] = sum(z['mode_sync']=='cross' for z in trace)

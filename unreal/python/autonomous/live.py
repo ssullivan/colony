@@ -156,6 +156,8 @@ def collect(env, world, body, student, task, options):
             result['speed_sha256'] = fish.timing.speed_model.sha256
         if getattr(fish.timing,'crossing_model',None) is not None:
             result['crossing_sha256'] = fish.timing.crossing_model.sha256
+        if getattr(fish.timing,'error_model',None) is not None:
+            result['error_sha256'] = fish.timing.error_model.sha256
         result['track'] = fish.timing.track
         result['detections'] = fish.timing.detections
         if fish.timing.surface is not None:

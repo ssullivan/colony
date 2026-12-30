@@ -5,6 +5,7 @@ import torch
 from torch.nn import functional as F
 from .facets import FacetReader
 from .facet_memory import FaceTrack
+from .launch_error import TICKS as RECHECK_TICKS, correction, observation
 from .paint import RADIUS
 from .shape_intercept import ShapePace, ShapeMotion
 from .surface_reader import basis, load_reader
@@ -15,7 +16,8 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-RIM_ARMS = ('rim','student_speed')
+REVISE_ARMS = ('revise','calibrated','follow')
+RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -141,6 +143,9 @@ class FacetPace(ShapePace):
     guided = False
     speed_model = None
     crossing_model = None
+    error_model = None
+    revise_tick = 0
+    transverse = None
     lock_turn = False
     committed = None
     advance = 0.
@@ -191,6 +196,10 @@ class FacetPace(ShapePace):
                 reliable = reliable and not self.defer_crossing(m,span,(earliest-eta)*m.rate)
             if reliable and eta<=max(1.85,earliest+.3) and eta<drive.remaining:
                 self.crossing_time = float(now+max(eta,earliest))
+                if self.slow_arm in REVISE_ARMS:
+                    self.revise_tick = 0
+                    self.transverse = None
+                    self.crossing_lead = 0.
                 if self.slow_arm in MARGIN_ARMS:
                     # Convert angular uncertainty at the chosen crossing to
                     # seconds. Freeze the allowance through reacquisition.
@@ -208,10 +217,22 @@ class FacetPace(ShapePace):
         eta = float(self.crossing_time-now)
         if eta<-.45:
             self.crossing_time = None
+            self.transverse = None
             return None
         drive.arrival = self.crossing_time
         drive.holding = False
         trace.update(holding=False,phase_time=eta,mode_sync='cross')
+        if self.slow_arm in REVISE_ARMS:
+            extended = self.slow_arm=='follow'
+            retry = extended and self.transverse is None and self.revise_tick==14
+            if (self.revise_tick==RECHECK_TICKS or retry) and eta>.55:
+                shift,self.crossing_lead = correction(observation(trace),self.error_model,extended)
+                if shift:
+                    self.transverse = shift*m.axis[::-1].copy()
+            self.revise_tick += 1
+            trace['shift_m'] = float(np.linalg.norm(self.transverse)) if self.transverse is not None else 0.
+            trace['crossing_lead'] = self.crossing_lead
+            eta -= self.crossing_lead
         if self.crossing_model is not None:
             return self.crossing_model(self.gap,eta,trace)
         if close:
@@ -467,6 +488,10 @@ def experiment(visual,clock,lead,path,arm):
     if arm=='student_speed':
         from .crossing_student import load_crossing
         crossing_model = load_crossing(RUNS/'crossing-1/model.pt')
+    error_model = None
+    if arm=='calibrated':
+        from .launch_error import load_error
+        error_model = load_error(RUNS/'launch-error-1/model.pt')
     fast_cube = arm=='fast_cube' or slow_arm is not None
     lock_turn = fast_cube or arm in ('locked','advance','lateral')
     advance = DT if fast_cube or arm in ('advance','lateral') else 0.
@@ -496,6 +521,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.facet_sha256 = net.sha256
         timing.speed_model = speed_model
         timing.crossing_model = crossing_model
+        timing.error_model = error_model
         timing.slow_arm = slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn
