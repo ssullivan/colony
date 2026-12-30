@@ -113,9 +113,17 @@ This is one start per shape at each of four periods, with alternating horizontal
 
 ### Following one slow pass through a short gap
 
-With both readers installed, the mixed-shape default is now **continuous**. It combines selective control with the short gap check. On the 19 selective recordings other than the slow octahedron, continuous reproduced all 5,073 control commands exactly. Replay of the two live repeats matched all 720 commands.
+The **continuous** controller combines selective control with the short gap check. On the 19 selective recordings other than the slow octahedron, continuous reproduced all 5,073 control commands exactly. Replay of the two live repeats matched all 720 commands.
 
 The continuous variant adds a check for an interrupted face observation. It joins glimpses only after at least a second of motion slower than 0.65 rad/s, with a gap of at most 0.9 s and a phase residual below 0.3 rad. It never inserts a synthetic sighting. On two live repeats at 20.7 s per turn, the octahedron went from 58.82 to 18.25 s and the cube stayed at 17.75 s. Both hit. These are repeats of the selected cases above. They add no new independent starts.
+
+### Fast cylinders
+
+The current mixed-shape default with both readers installed is **trim**. It retains continuous control and adds up to 12 cm to the motor planner's remaining distance for fast, predominantly lateral cylinder crossings. This adjustment ramps in from 1.35 to 0.85 s before predicted contact. It uses the variation in the predicted camera trajectory and the estimated spin rate above 1.5 rad/s. Scoring and collision geometry are unchanged.
+
+On six [development cases](cylinder-approach.csv), continuous hit 4/6, repeat_arc 2/6 and three exploratory adjustments each hit 4/6. The latter were a 0.17 m/s increment near contact and two distance allowances of 6.5 and 12 cm on both axes. The 12 cm allowance recovered both horizontal misses but lost two vertical hits. That observation motivated the lateral check. The three exploratory settings are recorded as measurements only.
+
+On eight fresh matched starts, continuous hit 5/8 and trim **6/8**. Mean cost with misses charged at the deadline fell from 30.65 to 23.30 s. The change recovered 1.6 and 3.1 s, lost 2.6 s and left 2.9 s outside the paint. The 2.2 s horizontal miss from the five-shape panel hit on a separate repeat at 5.60° versus 31.99° originally. This repeat does not change the original panel score.
 
 ### Reproducing the face experiments
 
@@ -127,6 +135,9 @@ $py = '..\.venv\Scripts\python.exe'
 & $py -m autonomous.solid_trial ../Local/ring-match --torus-only --variant polar --seed 178347 --periods 1.3 1.9 2.7 3.8 5.6 7.2 9 11 14 17 21 25.4
 & $py -m autonomous.solid_trial ../Local/ring-fresh --torus-only --variant polar --seed 881337 --periods 1.4 1.7 2.5 3.1 4.2 6.1 8.2 10.1 13.2 16.4 20.4 24.3
 & $py -m autonomous.interception ../Local/ring-fresh --arm polar
+foreach ($arm in 'continuous','trim') {
+    & $py -m autonomous.solid_trial ../Local/cylinder-$arm --seed 471635 --periods 1.6 2.2 2.3 1.9 2.6 2.5 3.1 2.9 --shapes cylinder --variant $arm
+}
 & $py -m autonomous.solid_trial ../Local/slow-check --variant continuous --seed 657234 --periods 2.2 5.1 9.6 20.7 --period-filter 20.7 --shapes octahedron cube
 foreach ($arm in 'terminal','repeat_arc') {
     & $py -m autonomous.solid_trial ../Local/finish-$arm --variant $arm --seed 390517 --periods 2.4 5.7 10.3 --shapes spiky cube octahedron cylinder

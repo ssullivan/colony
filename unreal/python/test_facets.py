@@ -10,12 +10,23 @@ from autonomous.policy import DT
 
 
 class TestFacets(unittest.TestCase):
+    def test_cylinder_lead_only_on_lateral_crossings(self):
+        from autonomous.facet_control import cylinder_lead
+        line = torch.linspace(-.5,.5,7)
+        offsets = torch.stack((line*0,line))
+        self.assertEqual(cylinder_lead(None,.5),0.)
+        self.assertEqual(cylinder_lead((offsets,),1.4),0.)
+        self.assertEqual(cylinder_lead((offsets.flip(0),),.5),0.)
+        self.assertEqual(cylinder_lead((offsets*.01,),.5),0.)
+        self.assertAlmostEqual(cylinder_lead((offsets,),1.1),.06)
+        self.assertAlmostEqual(cylinder_lead((offsets,),.5),.12)
+
     def test_mixed_default_and_fallbacks(self):
         from unittest.mock import patch
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            self.assertEqual(solid_trial.controller(),'continuous')
+            self.assertEqual(solid_trial.controller(),'trim')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False
             self.assertEqual(solid_trial.controller(),'spikes')

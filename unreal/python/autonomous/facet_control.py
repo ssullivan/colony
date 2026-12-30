@@ -15,7 +15,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 VARIANTS = ('facets','stereo','fused','corner','through','spikes','confirm',
-            'terminal','repeat_arc','polar','selective','hybrid','continuous')
+            'terminal','repeat_arc','polar','selective','hybrid','continuous','trim')
 POLAR_READER = RUNS/'polar-1/reader.pt'
 
 
@@ -25,6 +25,16 @@ def finish_modes(shape,rate):
     thrust = shape in (cube,octahedron) or (shape==spiky and rate>1.5)
     confirm = shape!=octahedron and (shape!=cube or rate>.8)
     return thrust,confirm
+
+
+def cylinder_lead(crossing,eta):
+    """Reserve travel for a partial outline on a lateral crossing."""
+    if crossing is None or eta>=1.35:
+        return 0.
+    vertical,lateral = crossing[0].std(dim=1)
+    if lateral>max(.08,2*vertical):
+        return .12*min(1.,(1.35-eta)/.5)
+    return 0.
 
 
 def approach_speed(gap, eta, closing, lag, bias):
@@ -110,6 +120,7 @@ class FacetPace(ShapePace):
     terminal = False
     selective = False
     bridge = False
+    trim = False
 
     def request(self, original):
         speed, record = super().request(original)
@@ -163,7 +174,10 @@ class FacetPace(ShapePace):
         if (drive.memory.rate and drive.memory.rate>1.5 and eta is not None and
                 .025<eta<4. and not drive.holding and trace['mode_sync']=='synchronize'):
             lag = .20 + DT*trace['delay_ticks']
-            speed = speed.new_tensor(approach_speed(self.gap,eta,trace['closing'],lag,drive.feedback))
+            gap = self.gap
+            if self.trim and self.initial_shape==4:
+                gap += cylinder_lead(self.crossing,eta)
+            speed = speed.new_tensor(approach_speed(gap,eta,trace['closing'],lag,drive.feedback))
             drive.last_speed = float(speed)
             trace['mode_sync'] = 'corner'
         return speed,record
@@ -260,8 +274,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    polar = arm in ('polar','selective','hybrid','continuous')
-    solid = {'polar':'terminal','hybrid':'spikes','continuous':'selective'}.get(arm,arm)
+    polar = arm in ('polar','selective','hybrid','continuous','trim')
+    solid = {'polar':'terminal','hybrid':'spikes','continuous':'selective','trim':'selective'}.get(arm,arm)
     stereo = solid!='facets'
     fused = solid not in ('facets','stereo')
     reader = load_reader(RUNS/'reader-1/reader.pt',visual)
@@ -287,6 +301,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.confirm_turn = solid in ('confirm','repeat_arc')
         timing.terminal = solid in ('terminal','repeat_arc')
         timing.selective = solid=='selective'
-        timing.bridge = arm=='continuous'
+        timing.bridge = arm in ('continuous','trim')
+        timing.trim = arm=='trim'
         return dict(steering=visual,timing=timing,motion=FacetMotion(lead,spin))
     return new_swim

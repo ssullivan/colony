@@ -50,7 +50,7 @@ def controller(variant=None,facets=None):
         return variant
     if facets is None and not DEFAULT_READER.is_file():
         return 'routed'
-    return 'continuous' if POLAR_READER.is_file() else 'spikes'
+    return 'trim' if POLAR_READER.is_file() else 'spikes'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
