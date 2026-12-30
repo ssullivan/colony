@@ -1,0 +1,74 @@
+import math
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import torch
+
+from autonomous.face_speed import FaceSpeed,load_speed,protrusion,rollout,support
+from autonomous.paint import RADIUS
+from autonomous.policy import DT
+
+
+class TestFaceSpeed(unittest.TestCase):
+    def test_fast_cube_uses_visual_rate_and_keeps_committed_turn(self):
+        from autonomous.facet_control import FacetPace
+        pace = FacetPace.__new__(FacetPace)
+        pace.fast_cube = True
+        pace.initial_shape = 2
+        self.assertFalse(pace.use_speed_model(4.))
+        pace.speed_model = FaceSpeed()
+        self.assertFalse(pace.use_speed_model(math.pi))
+        self.assertTrue(pace.use_speed_model(math.pi+.01))
+        pace.committed = 7.
+        self.assertTrue(pace.use_speed_model(math.pi-.01))
+        for shape in (0,1,3,4):
+            pace.initial_shape = shape
+            self.assertFalse(pace.use_speed_model(4.))
+
+    def test_face_and_vertex(self):
+        angle = torch.tensor([0.,math.atan(math.sqrt(2))])
+        side = torch.tensor(1/math.sqrt(2))
+        expected = torch.tensor([0.,RADIUS*(math.sqrt(3)-1.)])
+        for fn in (protrusion,support):
+            torch.testing.assert_close(fn(angle,side),expected)
+            torch.testing.assert_close(fn(-angle,side),expected)
+        theta = torch.linspace(0.,math.pi,100)
+        self.assertTrue((support(theta,side)+1.e-6>=protrusion(theta,side)).all())
+
+    def test_bounded_feedback_and_gradients(self):
+        with torch.random.fork_rng():
+            torch.manual_seed(8)
+            net = FaceSpeed()
+            y = net(*torch.rand(5,100).unbind())
+            self.assertTrue(((y>=-.081)&(y<=1.601)).all())
+            for swept in (False,True):
+                net.zero_grad()
+                rollout(net,32,swept).backward()
+                for p in net.parameters():
+                    self.assertTrue(p.grad.isfinite().all())
+                    self.assertGreater(float(p.grad.abs().sum()),0.)
+
+    def test_wrong_scale(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'bad.pt'
+            torch.save(dict(dt=DT,radius=RADIUS*2),path)
+            with self.assertRaises(ValueError):
+                load_speed(path)
+
+    def test_speed_checkpoint_matches_experiment(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'speed.pt'
+            net = FaceSpeed()
+            torch.save(dict(dt=DT,radius=RADIUS,weights=net.state_dict(),swept=True),path)
+            with self.assertRaisesRegex(ValueError,'clearance'):
+                load_speed(path,swept=False)
+            restored = load_speed(path,swept=True)
+            self.assertFalse(restored.training)
+            self.assertEqual(len(restored.sha256),64)
+            features = torch.rand(5,8).unbind()
+            torch.testing.assert_close(net(*features),restored(*features))
+            torch.save(dict(dt=DT,radius=RADIUS,weights=net.state_dict()),path)
+            load_speed(path,swept=False)
+            with self.assertRaisesRegex(ValueError,'clearance'):
+                load_speed(path,swept=True)

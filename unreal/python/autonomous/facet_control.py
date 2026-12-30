@@ -16,7 +16,9 @@ from .benchmark import fingerprint
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 VARIANTS = ('facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
-            'anchored','sustained','profile','clearance','guided')
+            'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
+SPEED_MODELS = {arm:RUNS/'face-speed-2/model.pt' for arm in ('swept','locked','advance','lateral','fast_cube')}
+SPEED_MODELS['neural'] = RUNS/'face-speed-1/model.pt'
 POLAR_READER = RUNS/'polar-1/reader.pt'
 
 
@@ -134,6 +136,19 @@ class FacetPace(ShapePace):
     profile = False
     clearance = False
     guided = False
+    speed_model = None
+    lock_turn = False
+    committed = None
+    advance = 0.
+    lateral = False
+    fast_cube = False
+
+    def use_speed_model(self,rate):
+        if self.speed_model is None or self.initial_shape!=2:
+            return False
+        if self.fast_cube:
+            return self.committed is not None or rate>math.pi
+        return rate>2.
 
     def anchor_depth(self,rate):
         if self.guided and rate<=2.:
@@ -178,8 +193,26 @@ class FacetPace(ShapePace):
                 drive.last_speed = float(np.clip(.82*(self.gap-1.95)-.25*trace['closing'],-.16,1.1))
                 trace.update(holding=True,mode_sync='confirm')
                 return speed.new_tensor(drive.last_speed),record
+        if self.lock_turn and self.committed is not None:
+            remaining = self.committed-drive.elapsed+DT
+            if remaining<-.2:
+                self.committed = None
+            else:
+                drive.arrival = self.committed
+                drive.holding = False
+                trace.update(holding=False,phase_time=remaining)
         if self.terminal and drive.arrival is not None and not drive.holding:
             eta = drive.arrival-drive.elapsed+DT
+            if (self.use_speed_model(rate)
+                    and -.2<eta<=1.30 and self.gap<1.85):
+                side = float(np.max(np.abs(drive.memory.axis)))
+                if self.lock_turn:
+                    self.committed = drive.arrival
+                features = speed.new_tensor([self.gap,max(0.,eta-self.advance),trace['closing'],rate,side])
+                request = self.speed_model(*features.unbind())
+                drive.last_speed = float(request)
+                trace['mode_sync'] = 'neural'
+                return request,record
             if -.25<eta<1.35 and self.gap<1.85:
                 # The estimated gap contracts too fast as a corner fills
                 # the image. Keep thrust through the scheduled contact.
@@ -316,6 +349,15 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
+    speed_model = None
+    lateral = arm=='lateral'
+    fast_cube = arm=='fast_cube'
+    lock_turn = arm in ('locked','advance','lateral','fast_cube')
+    advance = DT if arm in ('advance','lateral','fast_cube') else 0.
+    if arm in SPEED_MODELS:
+        from .face_speed import load_speed
+        speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural')
+        arm='guided'
     advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
     polar = advanced or arm in ('polar','selective','hybrid')
     solid = 'selective' if advanced else {'polar':'terminal','hybrid':'spikes'}.get(arm,arm)
@@ -336,6 +378,11 @@ def experiment(visual,clock,lead,path,arm):
     def new_swim(*_):
         timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
         timing.facet_sha256 = net.sha256
+        timing.speed_model = speed_model
+        timing.fast_cube = fast_cube
+        timing.lock_turn = lock_turn
+        timing.advance = advance
+        timing.lateral = lateral
         if polar:
             timing.polar_sha256 = reader.polar_sha256
         timing.finish = fused and solid!='fused'

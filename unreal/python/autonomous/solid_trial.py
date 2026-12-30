@@ -7,7 +7,7 @@ from spiky import SOLIDS
 from .benchmark import ROOT
 from .interception import options
 from .shape_intercept import make_factory
-from .facet_control import DEFAULT_READER, POLAR_READER, VARIANTS, experiment
+from .facet_control import DEFAULT_READER, POLAR_READER, SPEED_MODELS, VARIANTS, experiment
 from .live import run
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
@@ -78,7 +78,9 @@ def controller(variant=None,facets=None):
         return variant
     if facets is None and not DEFAULT_READER.is_file():
         return 'routed'
-    return 'guided' if POLAR_READER.is_file() else 'spikes'
+    if not POLAR_READER.is_file():
+        return 'spikes'
+    return 'fast_cube' if SPEED_MODELS['fast_cube'].is_file() else 'guided'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,

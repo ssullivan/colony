@@ -88,11 +88,16 @@ class TestFacets(unittest.TestCase):
         self.assertAlmostEqual(cylinder_lead((offsets,),.5),.12)
 
     def test_mixed_default_and_fallbacks(self):
-        from unittest.mock import patch
+        from unittest.mock import Mock, patch
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            self.assertEqual(solid_trial.controller(),'guided')
+            with patch.dict(solid_trial.SPEED_MODELS,fast_cube=Mock()) as models:
+                models['fast_cube'].is_file.return_value = True
+                self.assertEqual(solid_trial.controller(),'fast_cube')
+                self.assertEqual(solid_trial.controller('guided'),'guided')
+                models['fast_cube'].is_file.return_value = False
+                self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False
             self.assertEqual(solid_trial.controller(),'spikes')

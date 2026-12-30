@@ -52,6 +52,12 @@ class LeadMotion(hold_control.HoldMotion):
                 aim=bearing(offsets.numpy(),lat.numpy(),pace.gap,eta)
             else:
                 aim=bearing(offsets.numpy(),lat.numpy(),pace.gap,eta,v,lag)
+            if (getattr(pace,'lateral',False) and pace.faceted and pace.initial_shape==2
+                    and (c.memory.rate or 0.)>2.):
+                # Build lateral velocity before the final acceleration.
+                # Taper the correction as the hull reaches the face.
+                gain = np.clip(min(2.6-eta,eta-.3)/.6,0.,1.)
+                aim += gain*np.clip(.32*aim,-.13,.13)
             weight=.5 if c.blend else 1.
             # Avoid discontinuous last-frame turns as the remaining distance vanishes.
             weight*=min(1.,eta/.35)

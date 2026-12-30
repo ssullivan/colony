@@ -61,6 +61,8 @@ def verify(root, arm='intercept', facets=None):
                     raise ValueError('Facet replay requires the original reader weights')
                 if 'polar_sha256' in e and fish.timing.polar_sha256!=e['polar_sha256']:
                     raise ValueError('Ring replay requires the original polar weights')
+                if e.get('speed_sha256')!=getattr(getattr(fish.timing,'speed_model',None),'sha256',None):
+                    raise ValueError('Speed replay requires the original terminal model')
             else:
                 fish = pilot.new_swim(limit)
             eyes = np.load(e['source'], mmap_mode='c')

@@ -152,7 +152,7 @@ The guided variant uses the short-sighting filter only for octahedrons and ancho
 
 ### Current mixed controller
 
-With both readers installed the mixed trial uses **guided**. Its [20 new matched starts](facet-guided.csv) at 1.7, 2.6, 8.5 and 22.7 seconds per turn gave 14 hits against 13 for trim. It recovered the fast cube and the slow octahedron, lost the fast cylinder and timed out on the same slow spiky sphere. Mean deadline cost fell from 30.10 to 29.18 seconds. Median error on physical contacts went from 21.63° to 13.42°. All 7,483 guided commands matched replay.
+The **guided** controller's [20 new matched starts](facet-guided.csv) at 1.7, 2.6, 8.5 and 22.7 seconds per turn gave 14 hits against 13 for trim. It recovered the fast cube and the slow octahedron, lost the fast cylinder and timed out on the same slow spiky sphere. Mean deadline cost fell from 30.10 to 29.18 seconds. Median error on physical contacts went from 21.63° to 13.42°. All 7,483 guided commands matched replay.
 
 Guided also reproduced the anchored controller's 2,550 decisions on the 16 balanced recordings and the depth controller's 1,370 decisions on the eight development cylinders. Those are replay checks of the same trajectories. The 19/20 result from the earlier selective panel is not a general success rate. The sphere launcher remains unchanged.
 
@@ -197,6 +197,46 @@ $models = '../Local/shape-student-new'
 & $py -m autonomous.imitation $data ../Local/delta-new --hidden 64 --epochs 45 --residual-speed
 & $py -m autonomous.observer_probe $data ../Local ../Local/observer-new.json
 & $py -m autonomous.student_trial $data $models ../Local/guided-mixed-1 ../Local/direct-new --periods 1.7
+```
+
+### Learning the last 1.30 seconds on a moving cube
+
+The direct students failed before contact. This experiment leaves pursuit and steering in place. A small network controls speed near a cube. Its five inputs are estimated gap, time to the selected face crossing, closing speed, spin rate and the largest transverse component of the spin tangent. The two hidden layers have 32 and 24 units. The network can ask for a speed between −0.08 and 1.60 m/s.
+
+Each fit uses 700 batches of 384 synthetic approaches. Gradients pass through 26 motor steps. The loss penalizes touching a corner early, missing the desired depth, arriving too slowly and changing speed abruptly. We vary depth bias, phase error, spin, tilt, motor gain and lag. Neither network sees recorded starts or teacher commands. Unreal supplies the independent first-contact test.
+
+| [Eight development starts](cube-speed-variants.csv) | 1.5 s/turn | 2.5 s/turn |
+| --- | ---: | ---: |
+| Anchored depth | 0/4 | 3/4 |
+| Learned with center ray | 1/4 | 2/4 |
+| Learned with corner clearance and adjusted motor ranges | 1/4 | 2/4 |
+| Keep the selected crossing | 2/4 | 2/4 |
+| Also allow one 50 ms control step for actuation | 4/4 | 2/4 |
+| Also steer harder toward the crossing | 2/4 | 4/4 |
+
+The last four rows share one set of weights. The additional steering helped at 2.5 s and hurt at 1.5 s. On [16 more starts](cube-speed-fresh.csv) at 1.4, 1.8, 2.4 and 2.9 s, the guided controller hit 11/16. Both versions with the 50 ms adjustment hit 14/16. Without extra steering, the fast group improved from 3/8 to 7/8 and the slower group fell from 8/8 to 7/8.
+
+We used that split to choose the `fast_cube` rule. The fish must identify a cube and estimate a rate above π rad/s before handing speed to the network. It holds the selected crossing through brief fluctuations in the estimate. The rule has no access to the test period, shape label or starting pose. The CSV column `neural_ticks` counts network commands. A blank means the controller had no speed network installed.
+
+The switch scored 15/16 on those same starts. It cut the mean cost from 26.31 to 11.33 s with each miss charged 67.75 s. Contact on the 11 starts both hit averaged 0.014 s later. The only miss was 25.97° from center with a 25.71° limit.
+
+We excluded the first confirmation panel (947215) in full. Unreal reported the first impact on start 950835841 at 41.340 cm along the cube's local face axis. That is 1.160 cm inside the 42.5 cm face. We kept the 1 cm tolerance and repeated the schedule with seed 947216.
+
+On the [independent confirmation](cube-speed-confirmation.csv), the switch hit 12/12 versus 10/12 for guided. The network ran on all eight starts at 1.6 and 1.9 s and none at 2.2 s. It recovered both horizontal crossings at 1.6 s. Mean deadline cost fell from 17.56 to 7.45 s. On the ten shared hits the switch averaged 0.020 s slower. Replay reproduced all 3,566 decisions. Twelve starts are too few to establish a near-perfect hit rate.
+
+The [five-shape check](cube-speed-mixed.csv) repeated the guided 1.7 s starts. Only the cube used the network, for 27 decisions. Both controllers hit the torus, spiky sphere, cube and octahedron and missed the cylinder. All 716 commands of the new run matched replay.
+
+The mixed trial defaults to **fast_cube** with both readers and the swept speed model installed. Without that model it uses **guided** when both readers are available. The sphere launcher is unchanged. From the python directory after installing the readers, use new output paths for each run. The two network files are local training outputs. Replay checks their SHA-256 hashes.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.face_speed runs/face-speed-1/model.pt
+& $py -m autonomous.face_speed runs/face-speed-2/model.pt --swept
+foreach ($arm in 'guided','fast_cube') {
+    & $py -m autonomous.solid_trial ../Local/check-$arm --balanced --seed 947216 --periods 1.6 1.9 2.2 --shapes cube --variant $arm
+    & $py -m autonomous.interception ../Local/check-$arm --arm $arm
+}
+& $py -m autonomous.facet_report ../Local/check.csv ../Local/check-guided ../Local/check-fast_cube --contacts-only --shapes cube
 ```
 
 ### Reproducing the face experiments

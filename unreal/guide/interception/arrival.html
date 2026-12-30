@@ -155,8 +155,8 @@
 <p>Each period included four starting angles and four tilt ranges. Saving depth helped the cylinder on <a href="https://github.com/ssullivan/colony/blob/main/unreal/cylinder-depth.csv">eight earlier starts</a> and all eight <a href="https://github.com/ssullivan/colony/blob/main/unreal/facet-balanced.csv">balanced starts</a>. At 1.5 seconds per turn, every cube hit an unpainted corner before the face arrived.</p></section>
 <section><small>Slow rotation · 25.5 seconds per turn</small><h2>When a glimpse looks like another revolution</h2>
 <p>Five false sightings between long views confused the octahedron tracker. Giving more weight to sustained views let the fish hit in 28.78 seconds, 1.79° from center, on a live repeat. Two larger development runs failed a separate collision check. Neither contributes a hit rate.</p></section>
-<section><small>Current controller · 20 new starts</small><h2>Do the gains carry over to new starts?</h2>
-<p>On a new set of starting angles and speeds, the previous controller scored 13/20. The new default scored <strong>14/20</strong>. The earlier 19/20 result came from a different set of swims.</p>
+<section><small>Guided approach · 20 new starts</small><h2>Do the gains carry over to new starts?</h2>
+<p>On a new set of starting angles and speeds, the previous controller scored 13/20. The guided controller scored <strong>14/20</strong>. The earlier 19/20 result came from a different set of swims.</p>
 <table><caption>Guided approach · seconds per turn and direction of travel</caption>
 <thead><tr><th>Shape</th><th>1.7 H</th><th>2.6 V</th><th>8.5 H</th><th>22.7 V</th></tr></thead>
 <tbody><tr><th>Torus</th><td>Hit</td><td>Hit</td><td>Hit</td><td>Hit</td></tr>
@@ -177,6 +177,24 @@
 <section><small>Unreal · students in control</small><h2>Could the students reach the paint?</h2>
 <p>We gave the two students trained to predict speed the same five moving targets at 1.7 seconds per turn. Both ran out of time on every approach. The guided controller hit four of the five.</p>
 <p>The recurrent student never got closer than 1.25 m to a target center. Neither student touched a target, so the first problem to solve is steering. The students trained to predict changes in speed have only been tested on recordings. <a href="https://github.com/ssullivan/colony/blob/main/unreal/shape-student-live.csv">See each approach →</a></p></section>
+<section><small>Moving cubes · the last 1.30 seconds</small><h2>What if the network only sets speed?</h2>
+<p>As the painted face turns toward the fish, a corner can reach the nose first. We let the fish keep steering and trained a small network to slow down or accelerate for the selected crossing. It practised on 268,800 simulated approaches with different motor delays and errors in the estimated distance.</p>
+<p>On <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-variants.csv">eight development starts</a>, the network did best on fast turns when the fish kept its chosen crossing and allowed 50 ms for the motor to respond. We then tried 16 more starts in Unreal.</p>
+<table><caption>First touch on paint · four starts at each speed</caption>
+<thead><tr><th>Controller</th><th>1.4–1.8 s</th><th>2.4–2.9 s</th><th>Total</th></tr></thead>
+<tbody><tr><th>Guided</th><td>3/8</td><td>8/8</td><td>11/16</td></tr>
+<tr><th>Learned speed</th><td>7/8</td><td>7/8</td><td>14/16</td></tr>
+<tr><th>Plus stronger steering</th><td>6/8</td><td>8/8</td><td>14/16</td></tr>
+<tr><th>Learned speed on fast turns only</th><td>7/8</td><td>8/8</td><td>15/16</td></tr></tbody></table>
+<p>We chose the two-second cutoff using these swims. The fish estimates rotation from its own observations. The switch recovered four misses. On the 11 starts both controllers hit, the fish took 0.014 s longer on average. <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-fresh.csv">Inspect the 16 paired starts →</a></p></section>
+<section><small>Independent check · moving cubes</small><h2>Does the cutoff work on new speeds?</h2>
+<p>The fish hit <strong>12/12</strong> with the switch and <strong>10/12</strong> with guided control. Both extra hits came at 1.6 seconds per turn. Each speed included horizontal and vertical travel in both rotation directions.</p>
+<table><caption>First touch on paint · new angles and starting positions</caption>
+<thead><tr><th>Controller</th><th>1.6 s</th><th>1.9 s</th><th>2.2 s</th></tr></thead>
+<tbody><tr><th>Guided</th><td>2/4</td><td>4/4</td><td>4/4</td></tr>
+<tr><th>Speed switch</th><td>4/4</td><td>4/4</td><td>4/4</td></tr></tbody></table>
+<p>We discarded the entire first attempt because one impact was 1.16 cm inside a cube face. The limit was 1 cm. Both controllers ran the replacement set with the same checks. <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-confirmation.csv">Compare the 12 starts →</a></p>
+<p>The mixed trial now uses the switch when the trained weights are installed. In a <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-mixed.csv">five-shape check</a> at 1.7 seconds per turn, only the cube triggered the network. As before, the fish hit four shapes and missed the cylinder. The cube results leave open how well this approach will work on other shapes.</p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>

@@ -152,6 +152,8 @@ def collect(env, world, body, student, task, options):
             result['facet_sha256'] = fish.timing.facet_sha256
         if getattr(fish.timing,'polar_sha256',None):
             result['polar_sha256'] = fish.timing.polar_sha256
+        if getattr(fish.timing,'speed_model',None) is not None:
+            result['speed_sha256'] = fish.timing.speed_model.sha256
         result['track'] = fish.timing.track
         result['detections'] = fish.timing.detections
         if fish.timing.surface is not None:

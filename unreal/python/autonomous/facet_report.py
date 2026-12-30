@@ -26,7 +26,7 @@ def forecast(episode, state, memory, horizon=1.5):
     return len(errors),round(float(np.median(errors)),2) if errors else None
 
 
-def report(panels,out,contacts_only=False):
+def report(panels,out,contacts_only=False,shapes=None):
     from .solid_trial import conditions
     if out.exists():
         raise FileExistsError(out)
@@ -34,6 +34,10 @@ def report(panels,out,contacts_only=False):
     reference = None
     for panel in panels:
         episodes = recordings(panel)
+        if shapes:
+            episodes = [e for e in episodes if e['task']['lesson'] in shapes]
+            if {e['task']['lesson'] for e in episodes}!=set(shapes):
+                raise ValueError('Missing requested shape in '+panel.name)
         tasks = [e['task'] for e in episodes]
         if reference is not None and tasks!=reference:
             raise ValueError('Panels must have identical tasks in the same order')
@@ -54,6 +58,8 @@ def report(panels,out,contacts_only=False):
                 raise ValueError('Missing first-contact time')
             if contacts_only:
                 row.update(conditions(task['seed'],task['lesson']))
+                if 'speed_sha256' in e:
+                    row['neural_ticks'] = sum(z['mode_sync']=='neural' for z in e.get('outer',[]))
             elif 'general' in e:
                 for label,model in [('plane',PlaneTrack()),('face',FaceTrack())]:
                     count,error = forecast(e,state,model)
@@ -68,6 +74,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
     parser.add_argument('panels',type=Path,nargs='+')
+    parser.add_argument('--shapes',nargs='+',help='Compare matching shape subsets in every panel')
     parser.add_argument('--contacts-only',action='store_true',
                         help='Report signed rotation and starting angles instead of fitting diagnostic forecasts')
     report(**vars(parser.parse_args()))
