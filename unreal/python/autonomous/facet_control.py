@@ -16,7 +16,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass')
+REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal')
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -126,6 +126,17 @@ def measure(net, image, box, stereo=None):
     return shapes[index].softmax(0), (*pixel.tolist(), float(size)), float(confidence[index,0]), normal[index].numpy()
 
 
+def diagonal_path(crossing,gap,eta):
+    """Length of the approach to the forecast center, compensating lateral drift."""
+    if crossing is None:
+        return float(gap)
+    offsets,velocity,_,_ = crossing
+    h = min(6.,max(0.,float(eta)*2))
+    i = min(5,int(h))
+    displacement = offsets[:,i].lerp(offsets[:,i+1],h-i)-.16*velocity
+    return math.hypot(float(gap)+.15,float(displacement.norm()))-.15
+
+
 class FacetPace(ShapePace):
     finish = False
     coast = False
@@ -154,6 +165,7 @@ class FacetPace(ShapePace):
     slow_arm = None
     crossing_time = None
     crossing_lead = 0.
+    diagonal = False
 
     def defer_crossing(self,m,span,late_angle):
         """Test a slow approach only when there is time for another turn."""
@@ -194,7 +206,17 @@ class FacetPace(ShapePace):
             if (self.slow_arm in MARGIN_ARMS and v<.3
                     and drive.remaining>earliest+math.tau/m.rate+1.):
                 reliable = reliable and not self.defer_crossing(m,span,(earliest-eta)*m.rate)
-            if reliable and eta<=max(1.85,earliest+.3) and eta<drive.remaining:
+            diagonal = False
+            if self.slow_arm=='diagonal' and 0.<eta<3. and m.rate<.55:
+                distance = diagonal_path(self.crossing,self.gap,eta)
+                if distance-self.gap>.5:
+                    # Start while a long observed arc still predicts the next
+                    # return. A fresh glimpse may come too late to accelerate.
+                    travel = distance/1.31+.22*max(0.,1.-float(v)/1.31)
+                    diagonal = eta<=travel+.45 and (reliable or
+                        (span>=3. and len(m.history)>=45 and m.sigma(eta)<1.1))
+            if (diagonal or (reliable and eta<=max(1.85,earliest+.3))) and eta<drive.remaining:
+                self.diagonal = diagonal
                 self.crossing_time = float(now+max(eta,earliest))
                 if self.slow_arm in REVISE_ARMS:
                     self.revise_tick = 0
@@ -215,7 +237,7 @@ class FacetPace(ShapePace):
             else:
                 return None
         eta = float(self.crossing_time-now)
-        if self.slow_arm=='finish_pass' and eta<.75 and self.gap>.03 and eta> -1.3:
+        if (self.slow_arm=='finish_pass' or self.diagonal) and eta<.75 and self.gap>.03 and eta> -1.3:
             # Keep aiming at the moving center when body rotation has
             # consumed the expected forward motion. Preserve forward thrust.
             drive.arrival = now+max(eta,min(.9,self.gap/max(.75,float(v))))
@@ -230,11 +252,11 @@ class FacetPace(ShapePace):
         drive.holding = False
         trace.update(holding=False,phase_time=eta,mode_sync='cross')
         if self.slow_arm in REVISE_ARMS:
-            extended = self.slow_arm in ('follow','retry','relock','finish_pass')
+            extended = self.slow_arm in ('follow','retry','relock','finish_pass','diagonal')
             retry = extended and self.transverse is None and self.revise_tick==14
             if (self.revise_tick==RECHECK_TICKS or retry) and eta>.55:
                 x = observation(trace)
-                if (self.slow_arm=='retry' and x and .78<x[0]<1.4 and x[1]>.85
+                if (self.slow_arm in ('retry','diagonal') and x and .78<x[0]<1.4 and x[1]>.85
                         and self.gap>1. and not getattr(self,'retried',False)
                         and drive.remaining>math.tau/x[1]+eta+2.):
                     self.retried = True
@@ -251,6 +273,11 @@ class FacetPace(ShapePace):
             trace['shift_m'] = float(np.linalg.norm(self.transverse)) if self.transverse is not None else 0.
             trace['crossing_lead'] = self.crossing_lead
             eta -= self.crossing_lead
+        if self.diagonal:
+            distance = diagonal_path(self.crossing,self.gap,eta)
+            return approach_speed(distance,eta,float(self.speed),.2+DT*trace['delay_ticks'],0.)
+        if self.slow_arm=='diagonal' and getattr(self,'retried',False):
+            eta -= .12
         if self.crossing_model is not None:
             return self.crossing_model(self.gap,eta,trace)
         if close:
@@ -424,8 +451,8 @@ class FacetPace(ShapePace):
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
                     self.correction.memory.bridge = self.bridge
-                    self.correction.memory.long_arc = self.slow_arm in ('retry','relock','finish_pass')
-                    self.correction.memory.relock = self.slow_arm in ('relock','finish_pass')
+                    self.correction.memory.long_arc = self.slow_arm in ('retry','relock','finish_pass','diagonal')
+                    self.correction.memory.relock = self.slow_arm in ('relock','finish_pass','diagonal')
                     self.correction.memory.sustained = self.sustained and (
                         not self.guided or self.initial_shape==3)
             use = self.faceted if self.faceted is not None else float(probs[start:5].sum())>.5

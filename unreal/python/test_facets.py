@@ -39,6 +39,29 @@ class TestFacets(unittest.TestCase):
         self.assertIsNone(pace.slow_request(drive,trace))
         self.assertIsNone(pace.crossing_time)
 
+    def test_diagonal_path_compensates_for_sideways_drift(self):
+        from autonomous.facet_control import diagonal_path
+        offsets = torch.zeros((2,7))
+        offsets[0,3:5] = torch.tensor([2.,3.])
+        lat = torch.tensor([1.,0.])
+        crossing = offsets,lat,None,None
+        self.assertAlmostEqual(diagonal_path(crossing,1.5,1.75),math.hypot(1.65,2.34)-.15,places=6)
+        self.assertEqual(diagonal_path(None,1.5,1.75),1.5)
+        self.assertAlmostEqual(diagonal_path(crossing,1.5,7.),math.hypot(1.65,.16)-.15,places=6)
+
+    def test_diagonal_launch_uses_anticipated_position(self):
+        for offset,mode in ((0.,'stage'),(2.5,'cross')):
+            pace,drive,trace = self.slow_approach()
+            pace.slow_arm = 'diagonal'
+            pace.speed = 0.
+            pace.crossing = torch.tensor([[0.]*7,[offset]*7]),torch.zeros(2),None,None
+            drive.memory.rate = .25
+            command = pace.slow_request(drive,trace)
+            self.assertEqual(trace['mode_sync'],mode)
+            self.assertEqual(pace.diagonal,mode=='cross')
+            if pace.diagonal:
+                self.assertGreater(command,.7)
+
     def test_slow_launch_waits_only_when_time_remains(self):
         pace,drive,trace = self.slow_approach()
         drive.memory.last -= 20

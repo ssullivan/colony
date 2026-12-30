@@ -452,6 +452,40 @@ foreach ($arm in 'relock','finish_pass') {
 
 In the [extended pursuit test](launch-finish_pass.csv), steering continued toward the estimated center while forward thrust stayed high. The octahedron made physical contact after 47.25 s at 65.99° from the paint. This remained a miss. All three follow-up strategies remain experimental.
 
+### How well does follow transfer to new angles?
+
+With seed 903177, each period had four starts per shape across the torus,
+spiky sphere, cube, octahedron and cylinder. Varying the axis, direction,
+phase and tilt gave **52 painted first contacts in 60 swims**. Replay
+matched all 16,052 decisions. The small samples per combination leave
+uncertainty about performance at other angles.
+
+| Seconds per turn | Painted | Remaining failures |
+| --- | --- | --- |
+| 1.9 | 20/20 | None |
+| 6.8 | 15/20 | Three cubes, one spiky sphere and one cylinder |
+| 22.1 | 17/20 | One cube timeout and two octahedra |
+
+In a separate diagnostic on two earlier failures, the experimental
+`diagonal` variant allows an earlier retry on a fast cube and counts
+lateral travel when planning a slow approach. The cube at 6.4 s per
+turn scored narrowly (25.08° at 18.27 s). The octahedron at 24.3 s
+changed from a timeout to a miss (65.63° at 46.77 s). These selected
+retries in [launch-diagonal.csv](launch-diagonal.csv) do not enter the
+60-swim score. Keep `follow` as the default.
+
+Run from `python` in PowerShell with the Unreal workers ready.
+
+```powershell
+foreach ($period in '1.9','6.8','22.1') {
+    $dir = "../Local/angle-follow-$period"
+    python -m autonomous.solid_trial $dir --seed 903177 --balanced --periods 1.9 6.8 22.1 --period-filter $period --shapes torus spiky cube octahedron cylinder --variant follow
+    python -m autonomous.facet_report "../angle-follow-$period.csv" $dir --contacts-only
+    python -m autonomous.interception $dir --arm follow
+}
+python -m autonomous.solid_trial ../Local/launch-diagonal --seed 634381 --periods 6.4 11.2 17.3 24.3 --shapes torus spiky cube octahedron cylinder --variant diagonal --only-seeds 1055148048 784024734
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.
