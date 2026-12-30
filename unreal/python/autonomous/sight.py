@@ -59,6 +59,7 @@ class Sight:
         self.focal = 128 / math.tan(math.radians(cfg.fov / 2))
         self.half_baseline_m = cfg.baseline_cm / 200
         self.grid = rectification(cfg)
+        self.calibration = cfg
         self.detector = load_detector(dict(model=weights))
         if folded:
             self.detector = fold_detector(self.detector)

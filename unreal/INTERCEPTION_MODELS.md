@@ -792,6 +792,49 @@ python -m autonomous.cube_approach ../cube-extremes.csv --group ../Local/glimpse
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/glimpse-independent-cube ../Local/aligned-415683 --speed-panels ../Local/entry-check-glimpse ../Local/aligned-503291 ../Local/glimpse-fresh-291735 ../Local/aligned-291735
 ```
 
+### Stereo outline refinement on fast cubes
+
+Arc SR passes native warped stereo samples and two proposed outlines to
+`ObjectSR(history=1)` before the frozen facet reader. Each eye retains its
+original proposal on rejection. The controller still estimates depth from
+stereo disparity. Refinement fits the object's outer boundary and cannot
+recover paint hidden behind the cube.
+
+In 975 scorable proposed views from the eight Arc swims (708533 and 291735),
+single-frame refinement changed 525 left proposals and up to eight frames
+of history changed 197. Median center errors in pixels were 0.689 original,
+0.724 single and 0.703 temporal. The reader accepted 237, 237 and 236 paint
+readings respectively. On the same 231 readings accepted by all three,
+median angular errors were 4.44°, 4.44° and 4.49°. Frames share trajectories.
+
+The [matched live runs](cube-outline.csv) scored 3/4 for both Arc and Arc SR
+at 1.1 s (291735) and 0/4 for both at 1.0 s (362913). The separate 708533
+SR run failed the surface check by 0.095 cm beyond tolerance. Its four
+swims are unscored. Only the single-frame method drove the fish.
+
+The first_touch experiment fine-tunes the swept speed network for 700 GPU
+updates using a soft first-entry probability at three samples per motor tick.
+It integrates over uncertain lateral motion and contact margins. The model
+does not observe the sampled lateral position. On 65,536 synthetic trials
+(seed 663245) mean loss fell from 0.505 to 0.230. In Unreal it arrived late
+on all four 708533 starts and scored 0/4. The 291735 panel failed the
+surface check at 1.018 cm. Glimpse remains the default.
+
+Run from `python` with the original camera and speed checkpoints.
+
+```sh
+python -m autonomous.outline_trial ../Local/outline-fast.csv ../Local/arc-708533 ../Local/arc-291735
+python -m autonomous.first_touch runs/face-speed-2/model.pt runs/first-touch-1/model.pt --device cuda
+python -m autonomous.solid_trial ../Local/sr-362913-arc_sr --seed 362913 --balanced --periods 1.0 --shapes cube --variant arc_sr
+python -m autonomous.interception ../Local/sr-362913-arc_sr --arm arc_sr
+python -m autonomous.cube_approach ../cube-outline.csv --group ../Local/arc-291735 ../Local/arc-sr-291735 --group ../Local/sr-362913-arc_cube ../Local/sr-362913-arc_sr
+```
+
+The [deadline comparison](cube-deadline.csv) advances Arc's speed request by
+up to one physics tick (16.7 ms) with `--variant arc_early`. At one turn
+per second it moved from 0/4 to 1/4 on 362913 and from 2/4 to 1/4 on
+708533. The requested advance does not guarantee an earlier impact.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

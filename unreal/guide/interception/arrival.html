@@ -345,6 +345,11 @@
 <tr><th>Edge · 16.5 cm</th><td>3 / 4</td><td>1 / 4</td></tr>
 <tr><th>Arc · 26 cm</th><td>3 / 4</td><td>2 / 4</td></tr></tbody></table>
 <p>The 1.1 s column uses the same four additional starts described above. Each speed used a different set of starts. The one-second Glimpse run failed the cube surface check, so we have no baseline score at that speed. Glimpse remains the default. <a href="data/cube-extremes.csv">Inspect the 36 scored swims</a>.</p></section>
+<section id="outline"><small>Stereo vision · fast cubes</small><h2>Can super-resolution help the fish see the paint?</h2>
+<p>We used the original camera samples to refine the cube’s outline before reading the paint. On the 231 frames where all three methods saw paint, median angle error was 4.44° with the original crop, 4.44° with a refined crop and 4.49° with up to eight frames of history.</p>
+<table><caption>First contact in matched Unreal swims</caption><thead><tr><th>Time per turn</th><th>Arc</th><th>Arc with refined outlines</th></tr></thead>
+<tbody><tr><th>1.1 s</th><td>3 / 4</td><td>3 / 4</td></tr><tr><th>1.0 s · fresh starts</th><td>0 / 4</td><td>0 / 4</td></tr></tbody></table>
+<p>Single-frame refinement left all eight outcomes unchanged. At one turn per second every contact was behind the paint. A separate four-swim refinement run failed the cube surface check and remains unscored. <a href="data/cube-outline.csv">Compare the contact angles and times</a>.</p></section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

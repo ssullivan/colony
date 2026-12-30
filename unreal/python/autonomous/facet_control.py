@@ -17,7 +17,8 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge','arc_cube')
+ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch')
+ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid',*ENTRY_ARMS)
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
@@ -191,6 +192,8 @@ class FacetPace(ShapePace):
     aligned = False
     edge = False
     arc_cube = False
+    arc_early = False
+    first_touch = False
 
     def defer_crossing(self,m,span,late_angle):
         """Test a slow approach only when there is time for another turn."""
@@ -425,13 +428,21 @@ class FacetPace(ShapePace):
                 if self.lock_turn:
                     self.committed = drive.arrival
                 advance = self.advance
-                if self.edge or self.arc_cube:
+                if self.first_touch and rate>5.4:
+                    # The training trajectory already includes the lateral shift.
+                    advance = 0.
+                elif self.edge or self.arc_cube:
                     # Leave the fish farther from the cube when the corner
                     # swings by. Keep the original steering deadline.
-                    advance -= (.025 if self.arc_cube else .04)*min(1.,max(0.,(rate-5.4)/.65))
+                    delay = .025 if self.arc_cube else .04
+                    if self.arc_early:
+                        delay -= DT/3
+                    advance -= delay*min(1.,max(0.,(rate-5.4)/.65))
                 features = speed.new_tensor([self.gap,max(0.,eta-advance),trace['closing'],rate,side])
                 if isinstance(self.speed_model,EntrySpeed):
-                    if self.entry_weight is None:
+                    if self.first_touch:
+                        self.entry_weight = float(rate>5.4)
+                    elif self.entry_weight is None:
                         self.entry_weight = self.speed_model.weight(rate,float(trace['closing']))
                         if self.tangent_cube:
                             self.entry_weight = min(.6,self.entry_weight)
@@ -440,7 +451,7 @@ class FacetPace(ShapePace):
                             # leading corner. Oblique approaches lose speed.
                             self.entry_weight = self.speed_model.limit(self.entry_weight,self.crossing[0])
                     request = self.speed_model(*features.unbind(),weight=self.entry_weight)
-                    trace['rapid_weight'] = self.entry_weight
+                    trace['first_touch_weight' if self.first_touch else 'rapid_weight'] = self.entry_weight
                 else:
                     request = self.speed_model(*features.unbind())
                 drive.last_speed = float(request)
@@ -493,6 +504,13 @@ class FacetPace(ShapePace):
         self.samples = 0
         self.vector = None
 
+    outline = None
+
+    def observe(self,eyes,*args,**kwargs):
+        if self.outline is not None:
+            self.raw_pair = np.asarray(eyes)
+        return super().observe(eyes,*args,**kwargs)
+
     def locate(self,rectified,pose,image):
         if self.faceted is False or self.ring_drive:
             result = super().locate(rectified,pose,image)
@@ -509,6 +527,10 @@ class FacetPace(ShapePace):
                 self.correction = None
             return result
         hint = proposal(image)
+        if self.outline is not None and hint is not None:
+            right = proposal(rectified[0,1].numpy())
+            if right is not None:
+                hint = self.outline.update(self.raw_pair,(hint,right))[0]
         if hint is not None:
             size = stereo_radius(rectified[0].numpy(),hint,2*self.optics.half_baseline_m) if self.stereo else None
             probs,box,conf,normal = measure(self.net,rectified[0,0],hint,size)
@@ -622,7 +644,10 @@ def experiment(visual,clock,lead,path,arm):
     if arm in SPEED_MODELS:
         from .face_speed import load_speed
         speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural',rapid=arm=='rapid')
-        if arm in ENTRY_ARMS:
+        if arm=='first_touch':
+            speed_model = EntrySpeed(speed_model,load_speed(RUNS/'first-touch-1/model.pt',
+                                                           swept=True,first_touch=True))
+        elif arm in ENTRY_ARMS:
             speed_model = EntrySpeed(speed_model,load_speed(SPEED_MODELS['rapid'],swept=True,rapid=True))
         arm='guided'
     advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
@@ -651,8 +676,13 @@ def experiment(visual,clock,lead,path,arm):
         timing.drift = slow_arm in ('drift','tangent')
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
-        timing.arc_cube = slow_arm=='arc_cube'
-        timing.sweep = slow_arm in ('sweep','edge','arc_cube')
+        timing.first_touch = slow_arm=='first_touch'
+        timing.arc_early = slow_arm=='arc_early'
+        if slow_arm=='arc_sr':
+            from object_sr import ObjectSR
+            timing.outline = ObjectSR(visual.sight.calibration,history=1)
+        timing.arc_cube = slow_arm in ARC_ARMS
+        timing.sweep = slow_arm in ('sweep','edge',*ARC_ARMS)
         timing.aligned = slow_arm=='aligned'
         timing.glimpse = slow_arm in ('glimpse','rapid',*ENTRY_ARMS)
         timing.tangent = slow_arm=='tangent' or timing.glimpse

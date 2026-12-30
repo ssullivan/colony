@@ -11,6 +11,28 @@ from autonomous.policy import DT
 
 
 class TestFaceSpeed(unittest.TestCase):
+    def test_first_touch_ignores_later_paint_and_backpropagates(self):
+        from autonomous.first_touch import contact_cost,rollout as first_rollout
+        radius = torch.full((2,3),RADIUS-.08)
+        theta = torch.tensor([[math.pi/2,0.,0.],[0.,math.pi/2,math.pi/2]])
+        costs = contact_cost(radius,torch.zeros_like(theta),theta,1.,0.)
+        self.assertGreater(float(costs[0]),1.)
+        self.assertLess(float(costs[1]),.01)
+        net = FaceSpeed()
+        first_rollout(net,64).backward()
+        for p in net.parameters():
+            self.assertTrue(p.grad.isfinite().all())
+            self.assertGreater(float(p.grad.abs().sum()),0.)
+
+    def test_first_touch_checkpoint_requires_explicit_objective(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/'speed.pt'
+            torch.save(dict(dt=DT,radius=RADIUS,weights=FaceSpeed().state_dict(),
+                            swept=True,first_touch=True),path)
+            with self.assertRaisesRegex(ValueError,'first-touch'):
+                load_speed(path,swept=True)
+            load_speed(path,swept=True,first_touch=True)
+
     def test_fast_cube_uses_visual_rate_and_keeps_committed_turn(self):
         from autonomous.facet_control import FacetPace
         pace = FacetPace.__new__(FacetPace)

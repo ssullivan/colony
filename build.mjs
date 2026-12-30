@@ -31,6 +31,7 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
     'launch-calibrated.csv', 'launch-follow.csv', 'launch-follow-slow.csv', 'launch-balanced.csv',
     'cube-directions.csv',
     'cube-extremes.csv',
+    'cube-outline.csv',
     'entry-cubes.csv', 'entry-fresh.csv',
     'glimpse-contact-audit.csv', 'glimpse-independent.csv', 'rapid-cubes.csv',
     'glimpse-matched.csv', 'glimpse-cubes.csv', 'tangent-cylinders.csv', 'glimpse-fast-check.csv',

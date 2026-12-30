@@ -131,7 +131,7 @@ def train(out,steps=700,swept=False,rapid=False,device='cpu'):
                     swept=swept,rapid=rapid,hardware=hardware),out)
 
 
-def load_speed(path,*,swept=None,rapid=False):
+def load_speed(path,*,swept=None,rapid=False,first_touch=False):
     data = torch.load(path,map_location='cpu',weights_only=True)
     if data['dt']!=DT or data['radius']!=RADIUS:
         raise ValueError('Speed head requires the calibrated time and distance scale')
@@ -140,6 +140,8 @@ def load_speed(path,*,swept=None,rapid=False):
         raise ValueError('Speed checkpoint uses the wrong cube clearance model')
     if data.get('rapid',False)!=rapid:
         raise ValueError('Speed checkpoint uses the wrong rate range')
+    if data.get('first_touch',False)!=first_touch:
+        raise ValueError('Speed checkpoint uses the wrong first-touch objective')
     model = FaceSpeed()
     model.load_state_dict(data['weights'])
     model.sha256 = fingerprint(path)
