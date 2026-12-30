@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -116,21 +116,17 @@ function show(t){
 function jump(t){pause();show(t)}
 function select(){
   pause()
-  const recovery=!!pairs[shape.value].follow
+  const streams=pairs[shape.value]
   const period=shape.selectedOptions[0].dataset.period||'1.7'
   el('period').textContent='Unreal · '+period+' s per turn'
-  const newer=shape.value.startsWith('new-')||shape.value.startsWith('entry-')
-  const candidate=pairs[shape.value].tangent?'tangent':'glimpse'
-  const streams=pairs[shape.value]
-  const names={glimpse:'Glimpse',rapid:'Rapid',entry:'Entry',follow:'Follow',horizon:'Horizon',
+  const names={glimpse:'Glimpse',rapid:'Rapid',entry:'Entry',aligned:'Aligned',follow:'Follow',horizon:'Horizon',
     tangent:'Tangent',guided:'Guided teacher',stereo_extended:'Stereo network · 60 epochs'}
-  const arms=streams.guided?['guided','stereo_extended']:
-    recovery?['follow','horizon']:streams.horizon?['horizon',candidate]:
-    ['glimpse',streams.entry?'entry':'rapid']
+  const first=['guided','follow','horizon','glimpse'].find(arm=>streams[arm])
+  const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
     lane.arm=arms[j]
-    lane.label=(recovery||newer)?names[lane.arm]:['Teacher','Network'][j]
+    lane.label=streams.guided?['Teacher','Network'][j]:names[lane.arm]
     document.querySelectorAll('#duel .split h3')[j].textContent=names[lane.arm]
     document.querySelectorAll('#duel .key span')[j].textContent='━ '+lane.label
     const s=lane.stream=pairs[shape.value][lane.arm]
@@ -168,7 +164,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -201,7 +197,7 @@ async function load(){
       corrections.append(option)
     }
     shape.append(corrections)
-    for(const [prefix,label,group] of [['new-','Rapid',files[4]],['entry-','Entry',files[5]]]){
+    for(const [prefix,label,group] of [['new-','Rapid',files[4]],['entry-','Entry',files[5]],['aligned-','Aligned',files[6]]]){
       const speed=document.createElement('optgroup')
       speed.label='Glimpse vs '+label+' · 1.1 s'
       for(const [key,s] of Object.entries(group)){
@@ -213,6 +209,9 @@ async function load(){
       shape.append(speed)
     }
     document.getElementById('watch-entry').onclick=()=>{shape.value='entry-cube-613294379';select()}
+    for(const link of document.querySelectorAll('[data-cube]')){
+      link.onclick=()=>{shape.value='aligned-cube-'+link.dataset.cube;select()}
+    }
     document.getElementById('watch-rapid').onclick=()=>{shape.value='new-cube-1150357397';select()}
     for(const [id,key] of [['inbound','cube-778428184'],['rim','cylinder-1518604590'],['early','cylinder-1097845537']]){
       el(id).onclick=()=>{shape.value='new-'+key;select()}

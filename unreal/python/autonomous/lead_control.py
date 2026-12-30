@@ -35,6 +35,11 @@ def paint_offset(memory,eta,lead):
     return reach*memory.axis[::-1].copy()
 
 
+def aligned_sweep(offsets,axis):
+    """Turn harder only if the projected intercept lies along paint travel."""
+    return float(offsets[:,3].numpy() @ axis[::-1])>0.
+
+
 class LeadMotion(hold_control.HoldMotion):
     def step(self,sight,pace):
         rates,pred=super().step(sight,pace)
@@ -52,6 +57,17 @@ class LeadMotion(hold_control.HoldMotion):
             if eta is None or eta<=0. or eta>3.:
                 return rates,pred
             lag=getattr(c,'coast_lag',None)
+            sweep = getattr(pace,'sweep',False)
+            if (getattr(pace,'aligned',False) and pace.faceted and pace.initial_shape==2
+                    and (c.memory.rate or 0.)>5.4):
+                sweep = aligned_sweep(offsets,c.memory.axis)
+            if ((getattr(pace,'tangent_cube',False) or sweep) and pace.faceted and pace.initial_shape==2
+                    and (c.memory.rate or 0.)>5.4 and eta<1.6):
+                distance = .165 if getattr(pace,'edge',False) else .11
+                if getattr(pace,'arc_cube',False):
+                    distance = .26
+                shift = distance*min(1.,(1.6-eta)/.5)*c.memory.axis[::-1].copy()
+                offsets = offsets+offsets.new_tensor(shift)[:,None]
             if (getattr(pace,'tangent',False) and pace.faceted and pace.initial_shape==4
                     and (c.memory.rate or 0.)>4. and eta<1.6):
                 # Move to the outgoing side before the rotating rim arrives.
@@ -73,6 +89,9 @@ class LeadMotion(hold_control.HoldMotion):
             # If a launch correction is already pending, adding a second
             # lateral correction can carry the hull past the painted face.
             ready = getattr(pace,'glimpse',False) and pace.revise_tick>6
+            if sweep and pace.faceted and pace.initial_shape==2 and (c.memory.rate or 0.)>5.4:
+                gain = np.clip(min(2.2-eta,eta-.25)/.55,0.,1.)
+                aim += gain*np.clip(.65*aim,-.20,.20)
             if ((getattr(pace,'drift',False) or ready) and pace.faceted and pace.initial_shape==2
                     and .7<(c.memory.rate or 0.)<1.15 and pace.crossing_time is not None
                     and pace.crossing_lead<=0.):

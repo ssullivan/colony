@@ -162,6 +162,19 @@ class TestFacets(unittest.TestCase):
             else:
                 self.assertIsNone(request)
 
+    def test_cube_angles_preserve_sign_and_recover_contact_error(self):
+        from autonomous.cube_approach import contact_angles
+        before = np.array([-math.cos(.5),-math.sin(.5),0.])
+        mark = np.array([-1.,0.,0.])
+        for along,across in [(-.2,.4),(.5,-.1),(0.,0.)]:
+            point = 42.5*np.array([-math.cos(along)*math.cos(across),
+                                   math.sin(along)*math.cos(across),-math.sin(across)])
+            np.testing.assert_allclose(contact_angles(before,mark,point),np.degrees([along,across]))
+            angle = np.arccos(mark@point/np.linalg.norm(point))
+            self.assertAlmostEqual(math.cos(angle),math.cos(along)*math.cos(across))
+        with self.assertRaises(ValueError):
+            contact_angles(mark,mark,point)
+
     def test_continuity_preserves_fast_reversals(self):
         m = FaceTrack()
         m.continuity = True

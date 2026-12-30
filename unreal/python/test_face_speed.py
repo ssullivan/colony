@@ -75,6 +75,27 @@ class TestFaceSpeed(unittest.TestCase):
         x = torch.tensor([1.2,1.1,.87,5.7,.82])
         torch.testing.assert_close(blend(*x,weight=.5),(original(*x)+rapid(*x))/2)
 
+    def test_speed_cap_is_symmetric_and_preserves_lower_weights(self):
+        from autonomous.face_speed import EntrySpeed
+        x = torch.zeros(2,7)
+        x[:,3] = 2.
+        self.assertAlmostEqual(EntrySpeed.limit(1.,x),.12)
+        self.assertEqual(EntrySpeed.limit(0.,x),0.)
+        x[:,2] = torch.tensor([.21,-.28])
+        self.assertAlmostEqual(EntrySpeed.limit(1.,x),.48,places=5)
+        self.assertAlmostEqual(EntrySpeed.limit(.31,-x.flip(0)),.31)
+        self.assertEqual(EntrySpeed.limit(1.,2*x),1.)
+
+    def test_alignment_matches_vertical_lateral_forecast_order(self):
+        from autonomous.lead_control import aligned_sweep
+        import numpy as np
+        x = torch.zeros(2,7)
+        x[:,3] = torch.tensor([.35,-.1])
+        self.assertTrue(aligned_sweep(x,np.array([0.,1.])))
+        self.assertFalse(aligned_sweep(x,np.array([1.,0.])))
+        self.assertTrue(aligned_sweep(-x,np.array([0.,-1.])))
+        self.assertFalse(aligned_sweep(x*0,np.array([1.,0.])))
+
     def test_wrong_scale(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'bad.pt'

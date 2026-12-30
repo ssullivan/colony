@@ -324,6 +324,27 @@
 <section><small>Combined speed models · 1.1 seconds per turn</small><h2>What if the fish is already moving quickly?</h2>
 <p>Entry uses the measured closing speed as the fish starts its final approach. A slower swimmer relies more on Rapid. A faster swimmer keeps more of the original speed command. Entry scored on <a href="data/entry-cubes.csv">all four tuning starts</a>, including <a href="#full" id="watch-entry">the cube that Glimpse missed by 0.24° ↑</a>.</p>
 <p>One new group of four starts failed the contact check and remains unscored. On <a href="data/entry-fresh.csv">a second group</a>, Entry scored twice and Glimpse once. Both missed the two horizontal crossings. Entry remains experimental.</p></section>
+<section id="crossing-direction"><small>Moving cubes · 1.1 seconds per turn</small><h2>When should the fish turn harder?</h2>
+<p>Aligned turns harder when the target is moving along the paint’s path. It also limits acceleration when the fish is approaching the center head-on. On eight development starts it hit seven painted faces. The other steering tests used exactly the same starts.</p>
+<table><caption>First touch on eight development starts</caption>
+<thead><tr><th>Controller</th><th>Paint</th><th>Near an edge</th></tr></thead>
+<tbody><tr><th>Glimpse</th><td>2 / 8</td><td>0</td></tr>
+<tr><th>Entry</th><td>6 / 8</td><td>1</td></tr>
+<tr><th>Fixed offset</th><td>4 / 8</td><td>3</td></tr>
+<tr><th>Sweep</th><td>6 / 8</td><td>2</td></tr>
+<tr><th>Aligned</th><td>7 / 8</td><td>0</td></tr></tbody></table>
+<p>“Near an edge” means within 1 cm of a second cube face. <a href="data/cube-directions.csv">See the impact angles and clearance</a>.</p>
+<p>On four additional starts, Glimpse scored four times and Aligned scored three. Compare <a href="#full" data-cube="796305197">a recovered horizontal crossing ↑</a> with <a href="#full" data-cube="610313406">the new miss ↑</a>. In the second swim the fish arrived 0.17 seconds earlier and struck a rotating edge.</p></section>
+<section id="cube-speed"><small>Moving cubes · one second per turn</small><h2>Does aiming farther ahead help?</h2>
+<p>At one turn per second, the paint travels 18° in a single 50 ms control interval. Aiming 26 cm ahead recovered two hits on four starts. Both the aim and the braking changed, so these swims cannot isolate the effect of either one.</p>
+<table><caption>Paint hits on four starts at each speed</caption>
+<thead><tr><th>Controller</th><th>1.1 s per turn</th><th>1.0 s per turn</th></tr></thead>
+<tbody><tr><th>Glimpse</th><td>4 / 4</td><td>Unscored</td></tr>
+<tr><th>Sweep</th><td>3 / 4</td><td>0 / 4</td></tr>
+<tr><th>Aligned</th><td>3 / 4</td><td>0 / 4</td></tr>
+<tr><th>Edge · 16.5 cm</th><td>3 / 4</td><td>1 / 4</td></tr>
+<tr><th>Arc · 26 cm</th><td>3 / 4</td><td>2 / 4</td></tr></tbody></table>
+<p>The 1.1 s column uses the same four additional starts described above. Each speed used a different set of starts. The one-second Glimpse run failed the cube surface check, so we have no baseline score at that speed. Glimpse remains the default. <a href="data/cube-extremes.csv">Inspect the 36 scored swims</a>.</p></section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

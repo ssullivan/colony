@@ -17,7 +17,9 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime','continuity','horizon','drift','tangent','glimpse','rapid','entry')
+ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge','arc_cube')
+REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
+               'continuity','horizon','drift','tangent','glimpse','rapid',*ENTRY_ARMS)
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -184,6 +186,11 @@ class FacetPace(ShapePace):
     tangent = False
     glimpse = False
     entry_weight = None
+    tangent_cube = False
+    sweep = False
+    aligned = False
+    edge = False
+    arc_cube = False
 
     def defer_crossing(self,m,span,late_angle):
         """Test a slow approach only when there is time for another turn."""
@@ -417,10 +424,21 @@ class FacetPace(ShapePace):
                 side = float(np.max(np.abs(drive.memory.axis)))
                 if self.lock_turn:
                     self.committed = drive.arrival
-                features = speed.new_tensor([self.gap,max(0.,eta-self.advance),trace['closing'],rate,side])
+                advance = self.advance
+                if self.edge or self.arc_cube:
+                    # Leave the fish farther from the cube when the corner
+                    # swings by. Keep the original steering deadline.
+                    advance -= (.025 if self.arc_cube else .04)*min(1.,max(0.,(rate-5.4)/.65))
+                features = speed.new_tensor([self.gap,max(0.,eta-advance),trace['closing'],rate,side])
                 if isinstance(self.speed_model,EntrySpeed):
                     if self.entry_weight is None:
                         self.entry_weight = self.speed_model.weight(rate,float(trace['closing']))
+                        if self.tangent_cube:
+                            self.entry_weight = min(.6,self.entry_weight)
+                        if (self.sweep or self.aligned) and self.crossing is not None:
+                            # Nearly axial arrivals need headroom against a
+                            # leading corner. Oblique approaches lose speed.
+                            self.entry_weight = self.speed_model.limit(self.entry_weight,self.crossing[0])
                     request = self.speed_model(*features.unbind(),weight=self.entry_weight)
                     trace['rapid_weight'] = self.entry_weight
                 else:
@@ -604,7 +622,7 @@ def experiment(visual,clock,lead,path,arm):
     if arm in SPEED_MODELS:
         from .face_speed import load_speed
         speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural',rapid=arm=='rapid')
-        if arm=='entry':
+        if arm in ENTRY_ARMS:
             speed_model = EntrySpeed(speed_model,load_speed(SPEED_MODELS['rapid'],swept=True,rapid=True))
         arm='guided'
     advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
@@ -631,8 +649,13 @@ def experiment(visual,clock,lead,path,arm):
         timing.crossing_model = crossing_model
         timing.error_model = error_model
         timing.drift = slow_arm in ('drift','tangent')
-        timing.tangent = slow_arm in ('tangent','glimpse','rapid','entry')
-        timing.glimpse = slow_arm in ('glimpse','rapid','entry')
+        timing.tangent_cube = slow_arm=='tangent_cube'
+        timing.edge = slow_arm=='edge'
+        timing.arc_cube = slow_arm=='arc_cube'
+        timing.sweep = slow_arm in ('sweep','edge','arc_cube')
+        timing.aligned = slow_arm=='aligned'
+        timing.glimpse = slow_arm in ('glimpse','rapid',*ENTRY_ARMS)
+        timing.tangent = slow_arm=='tangent' or timing.glimpse
         timing.slow_arm = 'horizon' if timing.drift or timing.glimpse else slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn

@@ -745,6 +745,53 @@ foreach ($arm in 'entry','glimpse') {
 python -m autonomous.facet_report ../entry-fresh.csv ../Local/entry-check-glimpse ../Local/entry-check-entry --contacts-only
 ```
 
+### Fast cube steering
+
+These experiments reuse the two trained speed heads in Entry. Steering and the
+limits on the Rapid blend are hand-written. Only first contact counts, with the
+same 25.71° paint limit throughout. Glimpse remains the default.
+
+| Controller | 1.1 s development | 1.1 s follow-up | 1.0 s |
+| --- | --- | --- | --- |
+| glimpse | 2/8 | 4/4 | rejected |
+| entry | 6/8 | — | — |
+| tangent_cube | 4/8 | — | — |
+| sweep | 6/8 | 3/4 | 0/4 |
+| aligned | 7/8 | 3/4 | 0/4 |
+| edge | — | 3/4 | 1/4 |
+| arc_cube | — | 3/4 | 2/4 |
+
+Tangent shifts the aim 11 cm along paint travel. Sweep adds steering for
+oblique approaches and limits the Rapid blend using predicted lateral offset.
+Aligned gates the steering and shift on agreement between that offset and
+paint travel. Edge and Arc change braking as well as increasing the shift
+to 16.5 and 26 cm. The follow-up includes tuning runs. Each column uses
+different starts, so avoid attributing differences across columns to speed alone.
+The one-second Glimpse panel failed the 1 cm surface tolerance and has no score.
+
+The [development](cube-directions.csv) and [follow-up](cube-extremes.csv)
+tables give signed impact angles. Positive along-track means ahead of the
+paint. Clearance measures distance to the second nearest face. On start
+610313406 Aligned touched an edge 0.17 s earlier than Glimpse and missed.
+
+From `python`, use balanced moving cube trials with seeds 415683 and 503291
+for development, 291735 for follow-up and 708533 for one second. Repeat with
+each tested variant in a separate directory. For example
+
+```sh
+python -m autonomous.solid_trial ../Local/arc-708533 --seed 708533 --balanced --periods 1.0 --shapes cube --variant arc_cube
+python -m autonomous.interception ../Local/arc-708533 --arm arc_cube
+```
+
+To rebuild both tables and the stereo comparisons from the original run
+directories, group only scored panels with identical ordered tasks.
+
+```sh
+python -m autonomous.cube_approach ../cube-directions.csv --group ../Local/glimpse-independent-cube ../Local/entry-cube-1 ../Local/tangent-cube-415683 ../Local/sweep-415683 ../Local/aligned-415683 --group ../Local/entry-check-glimpse ../Local/entry-check-entry ../Local/tangent-cube-503291 ../Local/sweep-503291 ../Local/aligned-503291
+python -m autonomous.cube_approach ../cube-extremes.csv --group ../Local/glimpse-fresh-291735 ../Local/sweep-fresh-291735 ../Local/aligned-291735 ../Local/edge-291735 ../Local/arc-291735 --group ../Local/sweep-fresh-708533 ../Local/aligned-708533 ../Local/edge-708533 ../Local/arc-708533
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/glimpse-independent-cube ../Local/aligned-415683 --speed-panels ../Local/entry-check-glimpse ../Local/aligned-503291 ../Local/glimpse-fresh-291735 ../Local/aligned-291735
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

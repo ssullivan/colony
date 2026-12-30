@@ -47,7 +47,7 @@ def comparisons(out, panels, *, speed=False):
         with (panel/'shapes.csv').open() as f:
             rows = {int(r['seed']):r for r in csv.DictReader(f)}
         arm, = {e['arm'] for e in recordings(panel)}
-        allowed = ('glimpse','rapid','entry') if speed else ('horizon','glimpse','tangent')
+        allowed = ('glimpse','rapid','entry','aligned') if speed else ('horizon','glimpse','tangent')
         if arm not in allowed:
             raise ValueError('Unexpected comparison arm')
         arms.append((arm,panel))
@@ -59,9 +59,11 @@ def comparisons(out, panels, *, speed=False):
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed:
-        if len(arms)!=2 or not matched or len(scores)!=2*len(matched):
+        models = {arm for arm,_ in arms} - {baseline}
+        if len(models)!=1 or not matched or len(scores)!=2*len(matched):
             raise ValueError('Speed models require identical starts')
-        filename = 'pairs-entry.json' if any(arm=='entry' for arm,_ in arms) else 'pairs-speed.json'
+        name = models.pop()
+        filename = 'pairs-speed.json' if name=='rapid' else f'pairs-{name}.json'
     publish(out,arms,{k:v for k,v in scores.items() if k[1] in matched},len(matched),
             filename,comparison=True)
 
@@ -116,8 +118,11 @@ if __name__=='__main__':
     mode.add_argument('--period',choices=['6.8','22.1'])
     mode.add_argument('--compare',type=Path,nargs='*')
     mode.add_argument('--speed',action='store_true')
+    mode.add_argument('--speed-panels',type=Path,nargs='+')
     args = parser.parse_args()
-    if args.speed:
+    if args.speed_panels:
+        comparisons(args.out,[args.reference,args.student,*args.speed_panels],speed=True)
+    elif args.speed:
         comparisons(args.out,[args.reference,args.student],speed=True)
     elif args.compare is not None:
         comparisons(args.out,[args.reference,args.student,*args.compare])

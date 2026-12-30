@@ -24,6 +24,12 @@ class EntrySpeed(nn.Module):
         # spin rates keep a margin against catching a rotating corner.
         return min(1.,max(0.,(rate-5.4)/.25))*min(1.,max(0.,(0.96-closing)/.18))
 
+    @staticmethod
+    def limit(weight,offsets):
+        # The third sample is the predicted displacement one second ahead.
+        side_m = float(offsets[:,2].norm())
+        return min(weight,max(.12,4*(side_m-.23)))
+
     def forward(self,*features,weight):
         if weight<=0.:
             return self.original(*features)
