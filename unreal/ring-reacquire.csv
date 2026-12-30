@@ -1,0 +1,7 @@
+arm,shape,period,axis,seed,terminal,angle_deg,seconds,cost_s,spin_sign,initial_phase_deg,tilt_deg,neural_ticks,wait_ticks,cross_ticks
+standoff,torus,7.8,H,60932069,miss,44.860812530057125,6.1333336,67.75,1,11.25,,0,0,0
+standoff,torus,16.4,V,68309309,miss,86.7782818794018,7.066667099999989,67.75,1,202.5,,0,0,0
+relay,torus,7.8,H,60932069,miss,44.860812530057125,6.1333336,67.75,1,11.25,,0,0,0
+relay,torus,16.4,V,68309309,timeout,,,67.75,1,202.5,,0,0,0
+reacquire,torus,7.8,H,60932069,miss,44.860812530057125,6.1333336,67.75,1,11.25,,0,0,0
+reacquire,torus,16.4,V,68309309,paint,20.8034250420178,5.8666670000000005,5.8666670000000005,1,202.5,,0,0,0

@@ -226,7 +226,7 @@ On the [independent confirmation](cube-speed-confirmation.csv), the switch hit 1
 
 The [five-shape check](cube-speed-mixed.csv) repeated the guided 1.7 s starts. Only the cube used the network, for 27 decisions. Both controllers hit the torus, spiky sphere, cube and octahedron and missed the cylinder. All 716 commands of the new run matched replay.
 
-The mixed trial defaults to **fast_cube** with both readers and the swept speed model installed. Without that model it uses **guided** when both readers are available. The sphere launcher is unchanged. From the python directory after installing the readers, use new output paths for each run. The two network files are local training outputs. Replay checks their SHA-256 hashes.
+The fast cube approach needs both readers and the swept speed model. Without that model the mixed trial uses **guided** when both readers are available. The sphere launcher is unchanged. From the python directory after installing the readers, use new output paths for each run. The two network files are local training outputs. Replay checks their SHA-256 hashes.
 
 ```powershell
 $py = '..\.venv\Scripts\python.exe'
@@ -238,6 +238,60 @@ foreach ($arm in 'guided','fast_cube') {
 }
 & $py -m autonomous.facet_report ../Local/check.csv ../Local/check-guided ../Local/check-fast_cube --contacts-only --shapes cube
 ```
+
+### Can the fish avoid waiting another turn?
+
+The fast cube model improved high spin rates. A different problem showed up at 8.5 and 22.7 seconds per turn. The fish could see a suitable crossing, hesitate, then spend a full revolution waiting for the next one. In one spiky sphere swim it exhausted the 67.75 s trial.
+
+We tested two ways to keep the next crossing within reach. Both use the camera's rotation estimate, with a ceiling of 1.15 rad/s and an estimated gap at most 3.3 m. A recent glimpse over a sufficient observation span or a longer history with low forecast uncertainty lets the fish choose a crossing. It then keeps the date even when it loses sight of the paint. The original controller can take over again after a missed crossing. Both variants retain the learned fast cube approach.
+
+| [Eight development starts](slow-face-development.csv) | 8.5 s/turn | 22.7 s/turn | Mean cost |
+| --- | ---: | ---: | ---: |
+| Guided | 1/4 | 2/4 | 55.30 s |
+| Wait at 1.48 m (`stage`) | 3/4 | 4/4 | 26.96 s |
+| Wait at 1.18 m and accelerate 0.14 s earlier (`close`) | 4/4 | 4/4 | 21.49 s |
+
+The 1.48 m approach missed the 8.5 s spiky sphere at 25.82°. The shorter approach hit at 25.31° after another turn. On the 22.7 s spiky sphere, both caught the first opening in about six seconds. Each miss or timeout costs 67.75 s. The CSV columns `wait_ticks` and `cross_ticks` count 50 ms commands from the new waiting and crossing logic. The existing controller can also spend time waiting outside those modes.
+
+On [12 fresh swims](slow-face-fresh.csv) the earlier fast cube controller hit 10/12. Both waiting distances hit 11/12. The 1.48 m approach recovered the 18.8 s octahedron and retained every earlier hit. The spiky sphere missed at 25.716° against a limit of 180/7°. The 1.18 m approach recovered the spiky sphere too, but lost a 6.7 s cube. Mean deadline costs were 27.56, 22.58 and 22.86 s respectively.
+
+We also tested choosing the shorter approach only for a visually recognized spiky sphere. On [ten separate swims](standoff-check.csv) at 7.8 and 16.4 s per turn, this variant hit seven targets. Both rings and one spiky sphere missed. [Repeating the spiky starts](stand-spiky.csv) from 1.48 m gave the same one hit in two attempts.
+
+### Two failures on the moving ring
+
+On the 16.4 s torus, the initial range estimate of 9.56 m caused the outline tracker to reject every plausible rim. Five stereo views already identified the torus. Forcing a switch to ring control without fixing range led to a timeout. Instead, when the summed torus probability exceeds 4.5 across those five observations and there is no fitted outline, the fish initializes the tracker from the image edges. This gave an estimated gap of 6.34 m and a hit after 5.87 s. The 7.8 s torus had a valid outline and still missed at 44.86°. [Compare all three approaches](ring-reacquire.csv).
+
+### Six rotation speeds across all five shapes
+
+The [five valid groups](rotation-six-speeds.csv) from seed 830271 scored 19/25 using `stage`. Each group was collected separately. The first 1.3 s group failed validation because the spiky impact was 1.54 cm inside the reconstructed surface. We excluded all five swims at that speed. The [replacement group](rotation-rapid-repeat.csv) used seed 830272 and scored 5/5. Each speed has one particular pose and travel direction. This design cannot separate the effect of spin from the effect of that crossing.
+
+| Seconds per turn | 1.3 repeat | 2.1 | 3.6 | 5.4 | 10.2 | 24.8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First touch on paint | 5/5 | 5/5 | 4/5 | 4/5 | 1/5 | 5/5 |
+
+The selected mixed controller, `reacquire`, combines the 1.48 m approach, fast cube network and stereo range recovery. It reproduced all 6,845 commands from those 30 swims exactly. This is a replay check on the same recordings. The 24.8 s spiky sphere needed 42.20 s to make contact.
+
+The [10.2 s comparison](slow-crossing.csv) is a regression. The earlier fast cube controller hit 4/5, missing the octahedron. The 1.48 m approach missed all four solids. Keeping the steering forecast and accelerating 0.25 s earlier (`surge`) restored the cube, octahedron and cylinder but still missed the spiky sphere.
+
+Across the 25 paired swims in the development, fresh and 10.2 s comparisons, the 1.48 m approach recovered six earlier misses and lost four hits. Its mean deadline cost fell from 36.19 to 30.52 s. On the 13 shared hits it was 2.92 s faster on average. These comparisons mix two earlier baselines and include starts used to choose the waiting position.
+
+Run the mixed trial from the python directory with the installed readers and speed network. Without the speed network the existing guided fallback remains available. Each trial needs a new output folder.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'fast_cube','stage','close','surge') {
+    & $py -m autonomous.solid_trial ../Local/slow-new-$arm --seed 561903 --periods 6.7 11.6 18.8 --shapes spiky cube octahedron cylinder --variant $arm
+    & $py -m autonomous.interception ../Local/slow-new-$arm --arm $arm
+}
+& $py -m autonomous.facet_report ../Local/slow-new.csv ../Local/slow-new-fast_cube ../Local/slow-new-stage ../Local/slow-new-close ../Local/slow-new-surge --contacts-only
+foreach ($period in '1.3','2.1','3.6','5.4','10.2','24.8') {
+    $seed = if ($period -eq '1.3') { 830272 } else { 830271 }
+    & $py -m autonomous.solid_trial ../Local/six-new-$period --seed $seed --periods 1.3 2.1 3.6 5.4 10.2 24.8 --period-filter $period --shapes torus spiky cube octahedron cylinder --variant stage
+    & $py -m autonomous.interception ../Local/six-new-$period --arm reacquire --recorded-arm stage
+}
+```
+
+Earlier acceleration dropped from 11/12 to 8/12 on the [same three slower periods](slow-surge.csv). It lost three of four hits at 6.7 s and is experimental. The installed mixed default is `reacquire`. Explicit `--variant fast_cube` selects the previous default.
 
 ### Reproducing the face experiments
 

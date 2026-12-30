@@ -26,18 +26,35 @@ def forecast(episode, state, memory, horizon=1.5):
     return len(errors),round(float(np.median(errors)),2) if errors else None
 
 
-def report(panels,out,contacts_only=False,shapes=None):
+def select(episodes,shapes=None,period_filter=None):
+    """Filter archived swims and reject incomplete shape-by-period comparisons."""
+    chosen = []
+    for episode in episodes:
+        task = episode['task']
+        if shapes and task['lesson'] not in shapes:
+            continue
+        if period_filter and task['spin'][0] not in period_filter:
+            continue
+        chosen.append(episode)
+    pairs = {(e['task']['lesson'],e['task']['spin'][0]) for e in chosen}
+    if shapes and {s for s,_ in pairs}!=set(shapes):
+        raise ValueError('Missing requested shape')
+    if period_filter and {p for _,p in pairs}!=set(period_filter):
+        raise ValueError('Missing requested period')
+    if shapes and period_filter and len(pairs)!=len(set(shapes))*len(set(period_filter)):
+        raise ValueError('Missing shape and period combination')
+    return chosen
+
+
+def report(panels,out,contacts_only=False,shapes=None,period_filter=None):
+    from .facet_control import SLOW_ARMS
     from .solid_trial import conditions
     if out.exists():
         raise FileExistsError(out)
     rows = []
     reference = None
     for panel in panels:
-        episodes = recordings(panel)
-        if shapes:
-            episodes = [e for e in episodes if e['task']['lesson'] in shapes]
-            if {e['task']['lesson'] for e in episodes}!=set(shapes):
-                raise ValueError('Missing requested shape in '+panel.name)
+        episodes = select(recordings(panel),shapes,period_filter)
         tasks = [e['task'] for e in episodes]
         if reference is not None and tasks!=reference:
             raise ValueError('Panels must have identical tasks in the same order')
@@ -58,8 +75,13 @@ def report(panels,out,contacts_only=False,shapes=None):
                 raise ValueError('Missing first-contact time')
             if contacts_only:
                 row.update(conditions(task['seed'],task['lesson']))
+                # The torus uses the ring reader and has no outer drive.
+                trace = e.get('outer',[])
                 if 'speed_sha256' in e:
-                    row['neural_ticks'] = sum(z['mode_sync']=='neural' for z in e.get('outer',[]))
+                    row['neural_ticks'] = sum(z['mode_sync']=='neural' for z in trace)
+                if e['arm'] in SLOW_ARMS:
+                    row['wait_ticks'] = sum(z['mode_sync']=='stage' for z in trace)
+                    row['cross_ticks'] = sum(z['mode_sync']=='cross' for z in trace)
             elif 'general' in e:
                 for label,model in [('plane',PlaneTrack()),('face',FaceTrack())]:
                     count,error = forecast(e,state,model)
@@ -75,6 +97,7 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('panels',type=Path,nargs='+')
     parser.add_argument('--shapes',nargs='+',help='Compare matching shape subsets in every panel')
+    parser.add_argument('--period-filter',type=float,nargs='+',help='Keep the same periods in every panel')
     parser.add_argument('--contacts-only',action='store_true',
                         help='Report signed rotation and starting angles instead of fitting diagnostic forecasts')
     report(**vars(parser.parse_args()))

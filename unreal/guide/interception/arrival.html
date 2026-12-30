@@ -195,6 +195,29 @@
 <tr><th>Speed switch</th><td>4/4</td><td>4/4</td><td>4/4</td></tr></tbody></table>
 <p>We discarded the entire first attempt because one impact was 1.16 cm inside a cube face. The limit was 1 cm. Both controllers ran the replacement set with the same checks. <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-confirmation.csv">Compare the 12 starts →</a></p>
 <p>The mixed trial now uses the switch when the trained weights are installed. In a <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-mixed.csv">five-shape check</a> at 1.7 seconds per turn, only the cube triggered the network. As before, the fish hit four shapes and missed the cylinder. The cube results leave open how well this approach will work on other shapes.</p></section>
+<section><small>Slow rotations · four moving shapes</small><h2>How close should the fish wait?</h2>
+<p>A brief hesitation can cost a whole turn. We tested waiting within a short swim of the paint and keeping the selected arrival time when the face turns out of view. The shorter approach also allowed an extra 0.14 s for acceleration.</p>
+<table><caption>Spiky sphere, cube, octahedron and cylinder · first touch on paint</caption>
+<thead><tr><th>Seconds per turn</th><th>Earlier</th><th>1.48 m</th><th>1.18 m</th></tr></thead>
+<tbody><tr><th>8.5 and 22.7</th><td>3/8</td><td>7/8</td><td>8/8</td></tr>
+<tr><th>6.7, 11.6 and 18.8</th><td>10/12</td><td>11/12</td><td>11/12</td></tr></tbody></table>
+<p>The first row compares against guided control. The second compares against the fast cube controller on new starts. Waiting at 1.48 m preserved all ten previous hits and recovered an octahedron. The shorter approach also recovered a spiky sphere but lost a cube. <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-face-development.csv">Development swims</a> · <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-face-fresh.csv">Fresh swims</a></p></section>
+<section><small>Five shapes · different starting angles</small><h2>Which crossings are still difficult?</h2>
+<table><caption>Waiting at 1.48 m · one start per shape and speed</caption>
+<thead><tr><th>Seconds per turn</th><th>Hits</th><th>Misses</th></tr></thead>
+<tbody><tr><th>1.3 · repeat</th><td>5/5</td><td>None</td></tr>
+<tr><th>2.1</th><td>5/5</td><td>None</td></tr>
+<tr><th>3.6</th><td>4/5</td><td>Octahedron</td></tr>
+<tr><th>5.4</th><td>4/5</td><td>Torus</td></tr>
+<tr><th>10.2</th><td>1/5</td><td>All except torus</td></tr>
+<tr><th>24.8</th><td>5/5</td><td>None</td></tr></tbody></table>
+<p>At 24.8 seconds per turn the spiky sphere took 42.2 seconds to catch. That swim would have timed out under a 30-second limit. All four misses at 10.2 seconds shared a horizontal crossing and a starting angle of 33.75°.</p>
+<p>The <a href="https://github.com/ssullivan/colony/blob/main/unreal/rotation-six-speeds.csv">five valid groups</a> scored 19/25. We excluded the entire first 1.3-second group when an impact was 1.54 cm inside the spiky mesh. The <a href="https://github.com/ssullivan/colony/blob/main/unreal/rotation-rapid-repeat.csv">replacement group</a> used a different seed and the same 1 cm limit.</p></section>
+<section><small>Reading a ring · 16.4 seconds per turn</small><h2>What if the first range estimate is wrong?</h2>
+<p>The fish placed the rim 9.56 m away and rejected closer outlines. Five stereo views agreed that it was looking at a ring. Using the visible rim to reset the estimated gap to 6.34 m let the fish hit in 5.87 s. A separate miss at 7.8 seconds per turn remained. <a href="https://github.com/ssullivan/colony/blob/main/unreal/ring-reacquire.csv">Compare the ring approaches →</a></p></section>
+<section><small>Time to contact · the mixed trial</small><h2>Should the fish accelerate earlier?</h2>
+<p>At <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-crossing.csv">10.2 seconds per turn</a>, accelerating a quarter-second earlier raised the score from 1/5 to 4/5, matching the earlier controller. But at 6.7 seconds per turn it lost three hits. <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-surge.csv">See the other 12 swims →</a></p>
+<p>The mixed trial now waits at 1.48 m for slow turns, keeps the learned speed control for fast cubes and uses stereo evidence to recover a missing ring outline. Across 25 paired starts, the waiting rule scored 19 hits against 17 for the earlier controllers. It recovered six misses and lost four hits. On the 13 starts both hit, it reached the paint 2.92 s sooner on average. These comparisons include the starts used to develop the controller.</p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>

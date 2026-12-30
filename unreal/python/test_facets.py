@@ -10,6 +10,103 @@ from autonomous.policy import DT
 
 
 class TestFacets(unittest.TestCase):
+    @staticmethod
+    def slow_approach():
+        from types import SimpleNamespace
+        from autonomous.facet_control import FacetPace
+        pace = FacetPace.__new__(FacetPace)
+        pace.gap = np.float64(1.48)
+        memory = FaceTrack()
+        memory.tick = memory.last = 40
+        memory.rate = .5
+        memory.history.extend([(10,), (40,)])
+        memory.phase = np.array([math.cos(.65),-math.sin(.65)])
+        drive = SimpleNamespace(memory=memory,remaining=40.,elapsed=2.+DT,feedback=.02)
+        return pace,drive,dict(closing=0.,delay_ticks=0)
+
+    def test_slow_launch_holds_crossing_through_occlusion(self):
+        pace,drive,trace = self.slow_approach()
+        self.assertGreater(pace.slow_request(drive,trace),0.)
+        self.assertEqual(trace['mode_sync'],'cross')
+        self.assertIs(type(trace['phase_time']),float)
+        arrival = drive.arrival
+        self.assertGreater(arrival,3.3)
+        drive.memory.rate = None
+        drive.elapsed += 1.2
+        self.assertGreater(pace.slow_request(drive,trace),1.)
+        self.assertEqual(arrival,drive.arrival)
+        drive.elapsed += 1.
+        self.assertIsNone(pace.slow_request(drive,trace))
+        self.assertIsNone(pace.crossing_time)
+
+    def test_slow_launch_waits_only_when_time_remains(self):
+        pace,drive,trace = self.slow_approach()
+        drive.memory.last -= 20
+        self.assertAlmostEqual(pace.slow_request(drive,trace),0.)
+        self.assertTrue(drive.holding)
+        self.assertIsNone(drive.arrival)
+        self.assertEqual(trace['mode_sync'],'stage')
+        drive.remaining = 2.
+        self.assertIsNone(pace.slow_request(drive,trace))
+        drive.remaining = 40.
+        drive.memory.rate = 2.
+        self.assertIsNone(pace.slow_request(drive,trace))
+
+    def test_standoff_uses_visual_shape_for_waiting_range(self):
+        pace,drive,trace = self.slow_approach()
+        drive.memory.last -= 20
+        pace.slow_arm = 'standoff'
+        pace.initial_shape = 1
+        self.assertGreater(pace.slow_request(drive,trace),.2)
+        pace.initial_shape = 2
+        self.assertAlmostEqual(pace.slow_request(drive,trace),0.)
+
+    def test_stereo_ring_requires_five_strong_votes_and_expired_window(self):
+        from unittest.mock import patch
+        from autonomous.facet_control import FacetPace,ShapePace
+        from autonomous.surface_reader import TORUS
+        pace = FacetPace.__new__(FacetPace)
+        pace.faceted = pace.ring_drive = pace.decided = False
+        pace.slow_arm = 'relay'
+        pace.reader = object()
+        pace.frames = 20
+        pace.samples = 5
+        pace.probabilities = torch.tensor([0.,0.,0.,0.,0.,4.9])
+        with patch.object(ShapePace,'locate',return_value=None):
+            pace.locate(None,None,None)
+            self.assertFalse(pace.ring_drive)
+            pace.decided = True
+            pace.probabilities[5] = 4.5
+            pace.locate(None,None,None)
+            self.assertFalse(pace.ring_drive)
+            pace.probabilities[5] = 4.9
+            pace.locate(None,None,None)
+            self.assertTrue(pace.ring_drive)
+            self.assertEqual(pace.surface.shape,TORUS)
+            self.assertEqual(len(pace.surface.rows),19)
+            self.assertIsNone(pace.correction)
+
+    def test_reacquire_only_resets_a_missing_torus_outline(self):
+        from unittest.mock import patch
+        from autonomous.facet_control import FacetPace, ShapePace
+        hint = (129.,113.,8.)
+        with patch('autonomous.facet_control.proposal',return_value=hint), \
+                patch('autonomous.facet_control.measure') as measure, \
+                patch.object(ShapePace,'locate',return_value=None):
+            for p,box,reset in ((1.,None,True),(.7,None,False),(1.,hint,False)):
+                pace = FacetPace.__new__(FacetPace)
+                pace.slow_arm = 'reacquire'
+                pace.box,pace.gap,pace.focal = box,9.5,140.
+                pace.ring_drive = pace.stereo = pace.include_spikes = False
+                pace.net = pace.faceted = None
+                pace.samples = 4
+                votes = torch.tensor([1.-p,0.,0.,0.,0.,p])
+                pace.probabilities = 4*votes
+                measure.return_value = (votes,hint,0.,None)
+                pace.locate(torch.zeros(1,1),None,None)
+                self.assertEqual(pace.gap,pace.distance(hint) if reset else 9.5)
+                self.assertEqual(pace.box,hint if reset else box)
+
     def test_guided_approach_uses_measured_rate(self):
         from autonomous.facet_control import FacetPace
         pace = FacetPace.__new__(FacetPace)
@@ -76,6 +173,19 @@ class TestFacets(unittest.TestCase):
             self.assertEqual(len({(t['seed']%(1<<22),(t['seed']>>6)%61)
                                   for t in full[j:j+6]}),1)
 
+    def test_report_selects_complete_shape_period_pairs(self):
+        from autonomous.facet_report import select
+        from autonomous.solid_trial import select_tasks
+        shapes, periods = ['cube','spiky'],[8.5,22.7]
+        swims = [dict(task=t) for t in select_tasks(716257,[1.7,2.6,*periods])]
+        filtered = select(swims,shapes,periods)
+        self.assertEqual([e['task'] for e in filtered],
+                         select_tasks(716257,[1.7,2.6,*periods],shapes,periods))
+        with self.assertRaisesRegex(ValueError,'combination'):
+            select(filtered[:-1],shapes,periods)
+        with self.assertRaisesRegex(ValueError,'period'):
+            select(swims,shapes,[8.5,25.5])
+
     def test_cylinder_lead_only_on_lateral_crossings(self):
         from autonomous.facet_control import cylinder_lead
         line = torch.linspace(-.5,.5,7)
@@ -92,11 +202,11 @@ class TestFacets(unittest.TestCase):
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            with patch.dict(solid_trial.SPEED_MODELS,fast_cube=Mock()) as models:
-                models['fast_cube'].is_file.return_value = True
-                self.assertEqual(solid_trial.controller(),'fast_cube')
+            with patch.dict(solid_trial.SPEED_MODELS,reacquire=Mock()) as models:
+                models['reacquire'].is_file.return_value = True
+                self.assertEqual(solid_trial.controller(),'reacquire')
                 self.assertEqual(solid_trial.controller('guided'),'guided')
-                models['fast_cube'].is_file.return_value = False
+                models['reacquire'].is_file.return_value = False
                 self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False

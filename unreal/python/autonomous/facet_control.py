@@ -14,10 +14,11 @@ from .policy import DT
 from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
-VARIANTS = ('facets','stereo','fused','corner','through','spikes','confirm',
+SLOW_ARMS = ('stage','close','standoff','relay','reacquire','surge')
+VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
-SPEED_MODELS = {arm:RUNS/'face-speed-2/model.pt' for arm in ('swept','locked','advance','lateral','fast_cube')}
+SPEED_MODELS = {arm:RUNS/'face-speed-2/model.pt' for arm in ('swept','locked','advance','lateral','fast_cube',*SLOW_ARMS)}
 SPEED_MODELS['neural'] = RUNS/'face-speed-1/model.pt'
 POLAR_READER = RUNS/'polar-1/reader.pt'
 
@@ -142,6 +143,59 @@ class FacetPace(ShapePace):
     advance = 0.
     lateral = False
     fast_cube = False
+    slow_arm = None
+    crossing_time = None
+
+    def slow_request(self,drive,trace):
+        """Wait within one short swim of the face, then hold the crossing date.
+
+        Use either a recent visible arc or a low-uncertainty fit spanning
+        most of a turn. Do not require another revolution when the remaining
+        time only allows a direct approach. All times below are seconds.
+        """
+        m = drive.memory
+        now = drive.elapsed-DT
+        v = trace['closing']
+        close = self.slow_arm=='close' or (self.slow_arm=='standoff' and self.initial_shape==1)
+        if self.crossing_time is None:
+            if not m.rate or m.rate>1.15 or self.gap>3.3:
+                return None
+            age = (m.tick-m.last)*DT
+            span = (m.history[-1][0]-m.history[0][0])*DT if m.history else 0.
+            angle = math.atan2(m.phase[1],m.phase[0])
+            eta = -angle/m.rate
+            earliest = float(self.gap)/1.26+.22*max(0.,1.-float(v)/1.26)
+            # Allow a slightly late approach within the central 0.22 rad.
+            if eta < earliest-.22/m.rate:
+                eta += math.tau/m.rate
+            reliable = (age<.35 and span>.45) or (span*m.rate>4. and m.sigma(1.)<.42)
+            if reliable and eta<=max(1.85,earliest+.3) and eta<drive.remaining:
+                self.crossing_time = float(now+max(eta,earliest))
+            elif drive.remaining>self.gap+2.:
+                drive.holding = True
+                drive.arrival = None
+                drive.feedback = 0.
+                trace.update(holding=True,phase_time=eta,mode_sync='stage')
+                reserve = 1.18 if close else 1.48
+                return float(np.clip(.88*(self.gap-reserve)-.2*v,-.17,1.1))
+            else:
+                return None
+        eta = float(self.crossing_time-now)
+        if eta<-.45:
+            self.crossing_time = None
+            return None
+        drive.arrival = self.crossing_time
+        drive.holding = False
+        trace.update(holding=False,phase_time=eta,mode_sync='cross')
+        if close:
+            eta -= .14
+        if self.slow_arm=='surge':
+            # Account for the slower forward response when turning toward
+            # a crossing. Keep steering tied to the original forecast.
+            eta -= .25
+        if eta<=.3:
+            return 1.25
+        return approach_speed(self.gap,eta,v,.2+DT*trace['delay_ticks'],drive.feedback)
 
     def use_speed_model(self,rate):
         if self.speed_model is None or self.initial_shape!=2:
@@ -175,6 +229,11 @@ class FacetPace(ShapePace):
         drive = self.correction
         trace = drive.trace[-1]
         rate = drive.memory.rate or 0.
+        if self.slow_arm and isinstance(drive.memory,FaceTrack):
+            target = self.slow_request(drive,trace)
+            if target is not None:
+                drive.last_speed = target
+                return speed.new_tensor(target),record
         if self.selective:
             # Five early stereo votes, frozen before the outline fills the eye.
             self.terminal,self.confirm_turn = finish_modes(self.initial_shape,rate)
@@ -260,7 +319,19 @@ class FacetPace(ShapePace):
 
     def locate(self,rectified,pose,image):
         if self.faceted is False or self.ring_drive:
-            return super().locate(rectified,pose,image)
+            result = super().locate(rectified,pose,image)
+            if (self.slow_arm=='relay' and self.decided and not self.ring_drive
+                    and self.samples==5 and self.probabilities[5]>4.5):
+                # A dark tube can give a unanimous stereo vote even when
+                # the smaller monocular crop does not identify the hole.
+                from .surface_reader import SurfaceTrack,TORUS
+                self.surface = SurfaceTrack(self.reader)
+                self.surface.rows.extend([(0.,0.,0.,0.)]*(self.frames-1))
+                self.surface.votes[TORUS] = self.frames
+                self.surface.shape = TORUS
+                self.ring_drive = True
+                self.correction = None
+            return result
         hint = proposal(image)
         if hint is not None:
             size = stereo_radius(rectified[0].numpy(),hint,2*self.optics.half_baseline_m) if self.stereo else None
@@ -271,6 +342,11 @@ class FacetPace(ShapePace):
             if self.samples==5:
                 self.initial_shape = self.probabilities.argmax().item()
                 self.faceted = float(self.probabilities[start:5].sum())>2.5
+                if self.slow_arm in ('reacquire','surge') and self.probabilities[5]>4.5 and self.box is None:
+                    # A poor initial range can veto every silhouette. Seed
+                    # the ordinary outline tracker with the observed rim.
+                    self.box = hint
+                    self.gap = self.distance(hint)
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
                     self.correction.memory.bridge = self.bridge
@@ -351,9 +427,10 @@ def experiment(visual,clock,lead,path,arm):
         raise ValueError('Choose a facet reader checkpoint and variant')
     speed_model = None
     lateral = arm=='lateral'
-    fast_cube = arm=='fast_cube'
-    lock_turn = arm in ('locked','advance','lateral','fast_cube')
-    advance = DT if arm in ('advance','lateral','fast_cube') else 0.
+    slow_arm = arm if arm in SLOW_ARMS else None
+    fast_cube = arm=='fast_cube' or slow_arm is not None
+    lock_turn = fast_cube or arm in ('locked','advance','lateral')
+    advance = DT if fast_cube or arm in ('advance','lateral') else 0.
     if arm in SPEED_MODELS:
         from .face_speed import load_speed
         speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural')
@@ -379,6 +456,7 @@ def experiment(visual,clock,lead,path,arm):
         timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
         timing.facet_sha256 = net.sha256
         timing.speed_model = speed_model
+        timing.slow_arm = slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn
         timing.advance = advance
