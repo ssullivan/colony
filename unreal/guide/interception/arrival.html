@@ -72,6 +72,11 @@
 <tr><th>Torus</th><td>0</td><td>0</td><td>4</td></tr></tbody></table>
 <p>The sphere detector accepted the torus outline in 4,131 of 5,420 frames but never identified its paint. On the cylinder the fish made contact every time, yet three touches landed outside the mark. These small samples show where the sphere controller struggles. The <a href="translation.html">earlier ring experiments</a> used a different controller.</p>
 <p><a href="https://github.com/ssullivan/colony/blob/main/unreal/shape-transfer.csv">Inspect all 24 outcomes →</a></p></section>
+<section><small>Moving torus · follow-up</small><h2>Where will the paint be at contact?</h2>
+<p>The camera now checks for a ring during the first second. Once it recognizes the hole, the fish tracks two motions separately. It follows the center across the tank and estimates how fast the painted sector moves around it.</p>
+<p>On the same four rings, the earlier ring network hit once. Fitting the rotation from successive sightings gave two hits. Steering toward the sector expected at contact gave three. The combined controller keeps the full predicted arc for slower turns and scored three hits with automatic recognition.</p>
+<p><strong>11 of 12 fresh first touches landed on paint.</strong> Turns took 1.3 to 25.4 seconds. Contact took 5.33 to 5.87 seconds. The miss came at 2.7 seconds per turn, 67.4° from the mark. These results cover moving rings in normal water. The solid shapes above still use the sphere controller.</p>
+<p><a href="https://github.com/ssullivan/colony/blob/main/unreal/ring-transfer.csv">Compare all 28 ring swims →</a></p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>

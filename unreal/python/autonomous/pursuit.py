@@ -191,6 +191,8 @@ class Motion:
             # acquire the sphere. Never extrapolate from an empty history.
             return None, sight.new_zeros(2, FUTURE)
         if orbit is not None:
+            if hasattr(self.ring_track, 'contact_offset'):
+                orbit = self.ring_track.contact_offset(orbit, pace.gap, self.track.velocity[0])
             prediction = prediction + RING_RADIUS * orbit
         offsets = prediction - sight.new_tensor(self.origin[[2, 1]])[:, None]
         forward = rotation[:, 0]

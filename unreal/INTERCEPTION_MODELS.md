@@ -27,6 +27,21 @@ The [matched shape test](python/autonomous/solid_trial.py) ran the same Intercep
 
 The [individual first touches](shape-transfer.csv) show the cube’s single hit took 62.77 s. The cylinder was touched every time but three touches missed the paint. The torus never produced a paint estimate. Neither the cube nor the octahedron produced an accepted paint reading on the two faster periods. Accepted readings are detector outputs, not verified sightings. These four cases per mesh reveal failure modes and do not establish population hit rates. Torus-specific models were not used.
 
+## Recognizing a moving ring
+
+The shape trial now selects a ring controller after three high-confidence torus readings in the first 20 frames. Other targets keep Intercept. The camera alone makes that choice. All 20 recorded solid approaches retained their original commands through the decision window. The sphere launcher remains unchanged.
+
+On the same four toruses the original ring network hit 1/4. Fitting a constant angular velocity to signed paint directions hit 2/4. Predicting one sector at the estimated time of contact hit 3/4. The combined controller uses this steering above 0.75 rad/s and follows the full predicted arc at lower rates. With automatic recognition it hit 3/4, missing at 6 s per turn by 2.25° beyond the sector boundary.
+
+On a fresh panel it hit **11/12** with first contacts in 5.33–5.87 s. The miss at 2.7 s per turn was 67.38° from the mark. Exact replay matched all 1,323 decisions. These are small samples in normal water with constant spin, alternating horizontal and vertical translation. [All 28 trials](ring-transfer.csv) separate development from fresh results.
+
+```powershell
+# Run from python with the calibrated reader-1, steering, timing and pursuit checkpoints.
+& ..\.venv\Scripts\python.exe -m autonomous.solid_trial ../Local/shapes-base --seed 897521 --baseline
+& ..\.venv\Scripts\python.exe -m autonomous.solid_trial ../Local/rings-new --torus-only --seed 178347 --periods 1.3 1.9 2.7 3.8 5.6 7.2 9 11 14 17 21 25.4
+& ..\.venv\Scripts\python.exe -m autonomous.interception ../Local/rings-new --arm routed
+```
+
 ## How the score works
 
 A swim ends on the first physical contact or at the deadline. The [time scorer](python/autonomous/intercept_time.py) measures from the first exposure to the physics substep of contact in simulated seconds. It reports hits by elapsed time, average successful time and mean time with each failure charged the full deadline. Lower is better on the last measure. A fast off-mark contact never earns time credit. Common-hit speedups compare only swims where both controllers hit and are reported alongside lost hits.

@@ -1,0 +1,38 @@
+import math
+from types import SimpleNamespace
+import unittest
+import torch
+
+from autonomous.ring_rate import CircularFit, ContactTrack
+from autonomous.ring_spin import SpinMemory
+from autonomous.policy import DT
+
+
+class TestRate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = CircularFit(SimpleNamespace(sha256='unit'))
+
+    def test_wrap_occlusion_and_outlier(self):
+        for rate in (-6.1, -.24, 0., .35, 4.8):
+            memory = SpinMemory(self.model)
+            self.assertIsNone(memory.step(None))
+            for i in range(161):
+                angle = 3. + i*DT*rate
+                direction = [math.cos(angle), math.sin(angle)]
+                if i == 62:
+                    direction = [1., 0.]
+                curve = memory.step(None if 25 <= i < 50 or i >= 85 else direction)
+            with self.subTest(rate=rate):
+                self.assertAlmostEqual(float(memory.rate), rate, delta=.012)
+                torch.testing.assert_close(curve[0], torch.tensor(direction), atol=.06, rtol=0)
+
+    def test_contact_lead_keeps_pitch_and_yaw_order(self):
+        track = ContactTrack(self.model)
+        track.spin.anchor = torch.tensor([1., 0.])
+        track.spin.rate = torch.tensor(math.pi/2)
+        orbit = torch.tensor([[0., 1.], [1., 0.]])
+        aim = track.contact_offset(orbit, 1.4, 1.4)
+        torch.testing.assert_close(aim, torch.tensor([[1., 1.], [0., 0.]]))
+        track.spin.rate = torch.tensor(.3)
+        self.assertIs(track.contact_offset(orbit, 1., 1.), orbit)

@@ -32,7 +32,7 @@ class Interceptor:
                            **options(self.visual, self.clock, self.lead))
 
 
-def verify(root):
+def verify(root, arm='intercept'):
     """Check the reusable API against the commands of a full recorded panel."""
     import numpy as np
     import torch
@@ -40,12 +40,19 @@ def verify(root):
     from .replay import recordings
     torch.set_num_threads(1)
     pilot = Interceptor()
+    if arm == 'routed':
+        from .shape_intercept import make_factory
+        factory = make_factory(pilot.visual, pilot.clock, pilot.lead)
     count = ticks = 0
     with torch.inference_mode():
         for e in recordings(root):
-            if e['arm'] != 'intercept':
+            if e['arm'] != arm:
                 continue
-            fish = pilot.new_swim(trial_limit(e['task']))
+            limit = trial_limit(e['task'])
+            if arm == 'routed':
+                fish = Independent(pilot.world, pilot.student, Body(pilot.paths), limit, True, **factory())
+            else:
+                fish = pilot.new_swim(limit)
             eyes = np.load(e['source'], mmap_mode='c')
             decisions = []
             for i, sensors in enumerate(e['sensors'][:-1].numpy()):
@@ -56,7 +63,7 @@ def verify(root):
             count += 1
             ticks += len(decisions)
     if count == 0:
-        raise ValueError('No intercept swims in this panel')
+        raise ValueError(f'No {arm} swims in this panel')
     print(f'Exact commands on {count} swims and {ticks} decisions')
 
 
@@ -65,4 +72,6 @@ if __name__ == '__main__':
     from pathlib import Path
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('panel', type=Path)
-    verify(parser.parse_args().panel)
+    parser.add_argument('--arm', choices=('intercept','routed'), default='intercept')
+    args = parser.parse_args()
+    verify(args.panel, args.arm)

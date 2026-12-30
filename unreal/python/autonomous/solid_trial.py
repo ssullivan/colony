@@ -6,6 +6,7 @@ from actuation_study import NORMAL, spin_token
 from spiky import SOLIDS
 from .benchmark import ROOT
 from .interception import options
+from .shape_intercept import make_factory
 from .live import run
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
@@ -32,13 +33,19 @@ def schedule(seed,periods):
     return rows
 
 
-def trial(out,seed,periods,slot):
+def trial(out,seed,periods,slot,baseline=False,torus_only=False):
     tasks=schedule(seed,periods)
+    if torus_only:
+        tasks=[t for t in tasks if t['shape']==193]
     visual=VisualSteering(TURN,STUDENT)
     clock=load_timing(CLOCK,visual)
     lead=load_pursuit(LEAD,visual)
+    if baseline:
+        arms={'intercept':(STUDENT,lambda *_:options(visual,clock,lead))}
+    else:
+        arms={'routed':(STUDENT,make_factory(visual,clock,lead))}
     with render_slot(ROOT/'Local'):
-        episodes=run(WORLD,out,tasks,{'intercept':(STUDENT,lambda *_:options(visual,clock,lead))},slot=slot)
+        episodes=run(WORLD,out,tasks,arms,slot=slot)
     frames,contacts=clocks(worker_log(out))
     rows=[]
     for e in episodes:
@@ -50,6 +57,8 @@ def trial(out,seed,periods,slot):
     write(out/'shapes.csv',rows)
     for name in SHAPES.values():
         block=[r for r in rows if r['shape']==name]
+        if not block:
+            continue
         print(name,sum(r['hit'] for r in block),len(block),[r['terminal'] for r in block])
 
 
@@ -59,4 +68,6 @@ if __name__=='__main__':
     parser.add_argument('--seed',type=int,default=622817)
     parser.add_argument('--periods',type=float,nargs='+',default=[6.,1.6,12.5,25.5])
     parser.add_argument('--slot',type=int,choices=[7,8],default=7)
+    parser.add_argument('--baseline',action='store_true',help='Replay the original sphere-only controller')
+    parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
     trial(**vars(parser.parse_args()))
