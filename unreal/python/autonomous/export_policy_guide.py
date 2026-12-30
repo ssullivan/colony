@@ -24,12 +24,21 @@ def motion(positions, times):
                 distance=np.linalg.norm(target-fish, axis=1).round(4).tolist())
 
 
-def export(out, reference, student):
-    with (ROOT/'full-policy-live.csv').open() as f:
-        scores = {(r['arm'], int(r['seed'])): r for r in csv.DictReader(f)}
+def export(out, reference, student, *, period=None):
+    if period:
+        with (ROOT/'horizon-matched.csv').open() as f:
+            selected = {int(r['seed']):r for r in csv.DictReader(f)
+                        if r['period']==period and r['evidence']=='live'}
+        arms = [('follow',reference),('horizon',student)]
+        scores = {(arm,seed):dict(shape=r['shape']+'-'+str(seed),seconds=r[arm+'_seconds'],
+                                 terminal=r[arm+'_terminal']) for seed,r in selected.items() for arm,_ in arms}
+    else:
+        with (ROOT/'full-policy-live.csv').open() as f:
+            scores = {(r['arm'], int(r['seed'])): r for r in csv.DictReader(f)}
+        arms = [('guided',reference),('stereo_extended',student)]
     scenes, tasks = {}, {}
     out.mkdir(parents=True, exist_ok=True)
-    for arm, panel in [('guided', reference), ('stereo_extended', student)]:
+    for arm, panel in arms:
         log = worker_log(panel)
         labels = events(log)[2]
         frames, contacts = clocks(log)
@@ -50,7 +59,7 @@ def export(out, reference, student):
             if end is not None and not np.isclose(duration, float(score['seconds'])):
                 raise ValueError('Incorrect first touch')
             eyes = np.load(e['source'], mmap_mode='r')
-            if len(keys) != int(score['ticks']) or eyes.shape != (len(keys)+1,2,256,256):
+            if len(keys) != int(score.get('ticks',len(keys))) or eyes.shape != (len(keys)+1,2,256,256):
                 raise ValueError('Camera stream mismatch')
             stream = motion(np.stack([labels[k] for k in keys]), times)
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
@@ -61,13 +70,15 @@ def export(out, reference, student):
                 for j,eye in enumerate(pair):
                     sheet.paste(Image.fromarray(np.hstack(eye)),(512*(j%4),256*(j//4)))
                 sheet.save(out/f'{shape}-{arm}-{start//32}.webp',quality=85,method=3)
-    if len(scenes)!=5 or any(len(s)!=2 for s in scenes.values()):
-        raise ValueError('Expected five complete pairs')
-    (out/'pairs.json').write_text(json.dumps(scenes,allow_nan=False,separators=(',',':')))
+    if len(scenes)!=(len(selected) if period else 5) or not scenes or any(len(s)!=2 for s in scenes.values()):
+        raise ValueError('Incomplete pairs')
+    filename = f'pairs-{period}.json' if period else 'pairs.json'
+    (out/filename).write_text(json.dumps(scenes,allow_nan=False,separators=(',',':')))
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('out','reference','student'):
         parser.add_argument(arg,type=Path)
+    parser.add_argument('--period',choices=['6.8','22.1'])
     export(**vars(parser.parse_args()))

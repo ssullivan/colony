@@ -4,6 +4,8 @@
 <title>Timing a moving mark · Colony Unreal Reef Lab</title>
 <link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
 <style>
+#duel-shape{max-width:100%}
+#duel .between label{max-width:100%}
 #duel input{flex:1;min-width:75px}
 #duel .panel canvas{background:#061721;border-radius:6px;margin:10px 0;aspect-ratio:2}
 #duel h3{margin:0;font-size:17px}
@@ -252,10 +254,12 @@
 <section id="full"><small>Learned steering and speed · five matched starts</small><h2>Can a network swim all the way to the paint?</h2>
 <div id="duel">
 <div class="between"><label>Matched target <select id="duel-shape" disabled>
-<option value="cube">Cube</option><option value="torus">Torus</option><option value="spiky">Spiky sphere</option><option value="octahedron">Octahedron</option><option value="cylinder">Cylinder</option>
-</select></label><small>Unreal · 1.7 s per turn</small></div>
+<optgroup label="Teacher vs network · 1.7 s">
+<option value="cube">Cube</option><option value="torus">Torus</option><option value="spiky">Spiky sphere</option><option value="octahedron">Octahedron</option><option value="cylinder">Cylinder</option></optgroup>
+</select></label><small id="duel-period">Unreal · 1.7 s per turn</small></div>
 <p id="duel-status" role="status">Loading the stereo recordings…</p>
 <div id="duel-view" hidden>
+<div class="key"><button id="duel-cube">Cube recovery · 6.8 s</button><button id="duel-slow">Octahedron recovery · 22.1 s</button><button id="duel-model">Learned controller · 1.7 s</button></div>
 <div class="bar"><button id="duel-play">Play</button><output id="duel-time"></output>
 <input type="range" id="duel-seek" min="0" step="0.001" aria-label="Elapsed swim time">
 <select id="duel-rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
@@ -284,16 +288,21 @@
 <tr><th>Stereo · shifted views</th><td>0</td><td>0</td><td>5</td></tr>
 </tbody></table>
 <p>Each controller faced the same torus, spiky sphere, cube, octahedron and cylinder. The 60-epoch model reached four shapes and scored only on the torus. The model trained with shifted views steered most accurately over the first two seconds of recorded swims, yet timed out on all five live starts. Each swim could last 67.75 seconds.</p>
-<p>The guided reference is the teacher from these recordings. The current default, Follow, has a separate test below. <a href="data/full-policy-live.csv">All 30 swims</a> · <a href="data/full-policy-test.csv">Recorded decisions</a> · <a href="data/full-vision-probe.csv">What if the view freezes?</a></p></section>
-<section><small>Current default · 60 new swims</small><h2>What happens when the starting angle changes?</h2>
-<p>The fish hit the paint on <strong>52 of 60</strong> first approaches. Each speed had four starts per shape. We varied the spin direction, axis, starting phase and tilt. The fastest set was perfect. The cube accounted for half of the eight failures.</p>
+<p>The guided reference is the teacher from these recordings. Follow and Horizon have a separate test below. <a href="data/full-policy-live.csv">All 30 swims</a> · <a href="data/full-policy-test.csv">Recorded decisions</a> · <a href="data/full-vision-probe.csv">What if the view freezes?</a></p></section>
+<section><small>Development set · 60 matched starts</small><h2>What happens when the starting angle changes?</h2>
+<p>Follow scored <strong>52 of 60</strong>. Horizon recovered six failures and kept all 52 hits. Each speed had four starts per shape. We varied the spin direction, axis, starting phase and tilt.</p>
+<p>Horizon checks the timing again near contact, allows a wider turn toward a cube and can treat two glimpses as part of the same slow pass. On the horizontal octahedron it turned a 67.75-second timeout into a hit at 9.68 seconds. <a href="#full" id="watch-slow">Watch both swims ↑</a></p>
+<p>We developed the changes on these starts. Of the 60 comparisons, 49 reproduced every command. The <a href="#full">viewer</a> includes all 11 that needed a new swim, including both remaining failures. <a href="data/horizon-matched.csv">Compare all 60 starts</a></p>
 <table><caption>Follow · select a period to download the swims</caption>
 <thead><tr><th>Seconds per turn</th><th>Paint</th><th>Off paint</th><th>Timeout</th></tr></thead>
 <tbody><tr><th><a href="data/angle-follow-1.9.csv">1.9</a></th><td>20</td><td>0</td><td>0</td></tr>
 <tr><th><a href="data/angle-follow-6.8.csv">6.8</a></th><td>15</td><td>5</td><td>0</td></tr>
 <tr><th><a href="data/angle-follow-22.1.csv">22.1</a></th><td>17</td><td>1</td><td>2</td></tr></tbody></table>
 <p>We also <a href="data/launch-diagonal.csv">retried two earlier failures</a> with different launch timing. The cube barely scored at 25.08°. The octahedron went from a timeout to a touch 65.63° off center. Those retries are separate from the 60 swims above.</p></section>
-<section id="launch"><small>Current default · moving solids</small><h2>Can the fish correct its course after launch?</h2>
+<section><small>Horizon · mixed-shape default · 20 fresh starts</small><h2>What happened on new rotations?</h2>
+<p>Follow made the same 5,641 decisions on these fresh swims. The improvement so far comes from the development starts above.</p>
+<p>The fish hit <strong>19 of 20</strong> painted targets. All five shapes scored at 6.5, 12.7 and 23.6 seconds per turn. At 1.4 seconds per turn the cylinder hit the hull 44.96° off center. Each shape had one start per speed. <a href="data/horizon-fresh.csv">Review the 20 first contacts</a></p></section>
+<section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>
 <div class="bar">

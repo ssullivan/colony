@@ -126,6 +126,41 @@ class TestFacets(unittest.TestCase):
         pace.slow_request(drive,trace)
         self.assertAlmostEqual(trace['shift_m'],.225)
 
+    def test_continuity_preserves_fast_reversals(self):
+        m = FaceTrack()
+        m.continuity = True
+        t = np.array([-1.,-.95,-.1,0.])
+        self.assertEqual(len(m.arcs(t,.28*t)),1)
+        self.assertEqual(len(m.arcs(t,np.array([.6,.75,-.7,-.55]))),2)
+        self.assertEqual(len(m.arcs(t*3,.28*t)),2)
+
+    def test_horizon_limits_late_cube_correction(self):
+        pace,drive,trace = self.slow_approach()
+        pace.initial_shape = 2
+        pace.slow_arm = 'horizon'
+        pace.crossing_time = 3.2
+        pace.revise_tick = 6
+        drive.memory.axis = np.array([0.,1.])
+        trace.update(rate=1.,side=.4,sigma=.1,window_s=.1)
+        pace.slow_request(drive,trace)
+        np.testing.assert_allclose(pace.transverse,[.51,0.])
+        self.assertAlmostEqual(trace['crossing_lead'],.34)
+
+    def test_horizon_delays_only_on_a_precise_early_forecast(self):
+        pace,drive,trace = self.slow_approach()
+        pace.initial_shape = 2
+        pace.slow_arm = 'horizon'
+        pace.crossing_time = 2.7
+        pace.revise_tick = 17
+        drive.memory.axis = np.array([0.,1.])
+        trace.update(rate=1.,side=.4,sigma=.3,window_s=.9)
+        pace.slow_request(drive,trace)
+        self.assertIsNone(pace.transverse)
+        trace['sigma'] = .1
+        pace.slow_request(drive,trace)
+        np.testing.assert_allclose(pace.transverse,[-.16,0.])
+        self.assertAlmostEqual(trace['crossing_lead'],-.12)
+
     def test_retry_limits_braking_to_one_unreachable_turn_with_budget(self):
         for used,remaining,expected in [(False,40.,'retry'),(False,9.,'cross'),(True,40.,'cross')]:
             pace,drive,trace = self.slow_approach()
@@ -412,13 +447,14 @@ class TestFacets(unittest.TestCase):
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            with patch.dict(solid_trial.SPEED_MODELS,follow=Mock()) as models:
-                models['follow'].is_file.return_value = True
-                self.assertEqual(solid_trial.controller(),'follow')
+            with patch.dict(solid_trial.SPEED_MODELS,horizon=Mock()) as models:
+                models['horizon'].is_file.return_value = True
+                self.assertEqual(solid_trial.controller(),'horizon')
+                self.assertEqual(solid_trial.controller('follow'),'follow')
                 self.assertEqual(solid_trial.controller('rim'),'rim')
                 self.assertEqual(solid_trial.controller('reacquire'),'reacquire')
                 self.assertEqual(solid_trial.controller('guided'),'guided')
-                models['follow'].is_file.return_value = False
+                models['horizon'].is_file.return_value = False
                 self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False

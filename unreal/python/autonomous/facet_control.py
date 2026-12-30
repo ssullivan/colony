@@ -16,7 +16,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal')
+REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime','continuity','horizon')
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -203,6 +203,12 @@ class FacetPace(ShapePace):
             if eta < earliest-.22/m.rate:
                 eta += math.tau/m.rate
             reliable = (age<.35 and span>.45) or (span*m.rate>4. and m.sigma(1.)<.42)
+            if self.slow_arm in ('continuity','horizon') and m.rate<.45 and span*m.rate>5.5 and len(m.history)>=50:
+                # The process-noise term grows cubically through a blackout.
+                # A repeated pass can still constrain a constant spin.
+                t = age+max(0.,eta)
+                variance = m.cov[0,0]+2*t*m.cov[0,1]+t*t*m.cov[1,1]
+                reliable |= variance<.2**2 and t*m.rate<math.tau
             if (self.slow_arm in MARGIN_ARMS and v<.3
                     and drive.remaining>earliest+math.tau/m.rate+1.):
                 reliable = reliable and not self.defer_crossing(m,span,(earliest-eta)*m.rate)
@@ -252,7 +258,7 @@ class FacetPace(ShapePace):
         drive.holding = False
         trace.update(holding=False,phase_time=eta,mode_sync='cross')
         if self.slow_arm in REVISE_ARMS:
-            extended = self.slow_arm in ('follow','retry','relock','finish_pass','diagonal')
+            extended = self.slow_arm in ('follow','retry','relock','finish_pass','diagonal','retime','horizon')
             retry = extended and self.transverse is None and self.revise_tick==14
             if (self.revise_tick==RECHECK_TICKS or retry) and eta>.55:
                 x = observation(trace)
@@ -267,8 +273,24 @@ class FacetPace(ShapePace):
                     trace.update(holding=True,mode_sync='retry')
                     return -.17
                 shift,self.crossing_lead = correction(x,self.error_model,extended)
+                if self.slow_arm in ('retime','horizon') and shift and x[0]>.5:
+                    shift = min(.34,.225+.32*(x[0]-.5))
+                    self.crossing_lead = min(.34,.22+.32*(x[0]-.5))
+                    if self.initial_shape==2:
+                        shift = min(.51 if self.slow_arm=='horizon' else .43,.54*x[0]+.045)
                 if shift:
                     self.transverse = shift*m.axis[::-1].copy()
+            if (self.slow_arm in ('retime','horizon') and self.transverse is None
+                    and .45<eta<.8 and self.revise_tick>14):
+                # A new glimpse can change phase after the launch checks.
+                # Only move the deadline if there is still room to respond.
+                x = observation(trace)
+                threshold = .07 if self.initial_shape==2 and x and x[0]<0 else .12
+                if x and .7<x[1]<=1.15 and threshold<abs(x[0])<.6 and x[3]<.2:
+                    self.crossing_lead = float(np.clip(.6*x[0]/x[1],-.16,.16))
+                    self.transverse = .34*x[0]*m.axis[::-1].copy()
+                    if self.slow_arm=='horizon' and self.initial_shape==2 and x[0]<0:
+                        self.transverse = max(-.16,1.65*x[0])*m.axis[::-1].copy()
             self.revise_tick += 1
             trace['shift_m'] = float(np.linalg.norm(self.transverse)) if self.transverse is not None else 0.
             trace['crossing_lead'] = self.crossing_lead
@@ -450,6 +472,8 @@ class FacetPace(ShapePace):
                     self.gap = self.distance(hint)
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
+                    self.correction.memory.continuity = (self.slow_arm=='continuity' or
+                        (self.slow_arm=='horizon' and self.initial_shape==3))
                     self.correction.memory.bridge = self.bridge
                     self.correction.memory.long_arc = self.slow_arm in ('retry','relock','finish_pass','diagonal')
                     self.correction.memory.relock = self.slow_arm in ('relock','finish_pass','diagonal')

@@ -12,9 +12,26 @@ class FaceTrack(AngularTrack):
     sustained = False
     long_arc = False
     relock = False
+    continuity = False
 
     def arcs(self,t,phi):
         cuts = np.flatnonzero(np.diff(t)>.45)+1
+        if self.continuity:
+            # A pair of short glimpses cannot establish a whole revolution.
+            # Reconsider the gap as more of the return becomes visible.
+            keep = []
+            for i in cuts:
+                before = np.flatnonzero((t>=t[i-1]-.8)&(t<=t[i-1]))
+                after = np.flatnonzero((t>=t[i])&(t<=t[i]+.8))
+                if t[i]-t[i-1]<=1.8:
+                    ids = np.r_[before,after]
+                    u = t[ids]-t[ids].mean()
+                    slope = (u@phi[ids])/(u@u)
+                    residual = phi[ids]-phi[ids].mean()-slope*u
+                    if abs(slope)<.55 and np.max(abs(residual))<.19:
+                        continue
+                keep.append(i)
+            cuts = keep
         if self.bridge:
             # A detector dropout on a slow traversal can split a single
             # visible face. Require both a sustained slow arc and a small

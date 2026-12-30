@@ -378,7 +378,10 @@ foreach ($arm in 'student_speed','rim') {
 
 ### Rechecking a launch after 300 ms
 
-**Installed mixed default** — `follow` keeps the speed formula and torus approach from `rim` and adds up to one course correction after launch. No new learned weights are required for this default. With the existing readers and fast speed head installed, omit `--variant` to use it. Choose `--variant rim` for the original comparison.
+**Installed mixed default** — With the existing readers and speed head installed,
+`autonomous.solid_trial` selects `horizon`. It builds on `follow`, which keeps
+the speed formula and torus approach from `rim` and adds a course correction
+after launch. Choose `--variant follow` for the preceding controller.
 
 The first forecast sometimes improves while the fish accelerates. In the 7.6 s octahedron recording the predicted angular gap grew from about 7° at launch to 44° just 300 ms later. A fish following the original plan touched 59.41° from the center. The revised controller estimates this gap from the difference between the remaining plan time and the nearest fitted paint crossing, multiplied by the observed rotation rate and wrapped to one turn. It can steer in the direction of rotation while advancing the speed request. It leaves the original steering deadline intact.
 
@@ -562,7 +565,7 @@ lateral travel when planning a slow approach. The cube at 6.4 s per
 turn scored narrowly (25.08° at 18.27 s). The octahedron at 24.3 s
 changed from a timeout to a miss (65.63° at 46.77 s). These selected
 retries in [launch-diagonal.csv](launch-diagonal.csv) do not enter the
-60-swim score. Keep `follow` as the default.
+60-swim score.
 
 Run from `python` in PowerShell with the Unreal workers ready.
 
@@ -574,6 +577,51 @@ foreach ($period in '1.9','6.8','22.1') {
     python -m autonomous.interception $dir --arm follow
 }
 python -m autonomous.solid_trial ../Local/launch-diagonal --seed 634381 --periods 6.4 11.2 17.3 24.3 --shapes torus spiky cube octahedron cylinder --variant diagonal --only-seeds 1055148048 784024734
+```
+
+### What changed with Horizon?
+
+Horizon keeps the existing speed network. A large phase error can move
+the aim by up to 34 cm (51 cm on a cube). If no correction was made,
+a low-uncertainty estimate with 0.45–0.8 s left can bring contact forward
+or delay it by up to 160 ms. For octahedra, a gap of up to 1.8 s between
+glimpses can belong to one slow pass if a single slope fits both sides.
+After a long observed arc the planner can also use the fitted constant
+rate uncertainty to attempt one return during a blackout.
+
+On the [60 development starts](horizon-matched.csv) Horizon scored
+20/20, 19/20 and 19/20 at 1.9, 6.8 and 22.1 seconds per turn. This
+recovered six misses without losing a hit. A cube still missed at 6.8
+and another timed out at 22.1. With misses and timeouts charged 67.75 s,
+mean cost fell from 18.78 to 13.28 s. Replay reproduced every command
+on 49 starts. We reran the other 11 in Unreal and verified all 3,844
+decisions. The paired viewer includes all 11, including both failures.
+
+The [fresh panel](horizon-fresh.csv) scored 19/20. The cylinder at 1.4 s
+missed at 44.96°. [Follow matched all 5,641 commands](horizon-fresh-changes.csv)
+on these swims. This checks for regressions but leaves the size of the
+improvement on new starts uncertain. The 60-start panel informed tuning.
+
+Run from `python` using fresh output paths. Use the original Follow panels
+above. For the matched table, join the original and rerun CSVs by seed,
+carrying forward only starts with an empty first_change field.
+
+```powershell
+foreach ($p in '1.9','6.8','22.1') {
+    $csv = "../Local/horizon-diff-$p.csv"
+    python -m autonomous.changed_swims "../Local/angle-follow-$p" follow horizon $csv
+    $ids = @(Import-Csv $csv | Where-Object first_change -ne '' | ForEach-Object { $_.seed })
+    if (!$ids.Count) { continue }
+    $dir = "../Local/horizon-run-$p"
+    python -m autonomous.solid_trial $dir --seed 903177 --balanced --periods 1.9 6.8 22.1 --period-filter $p --shapes torus spiky cube octahedron cylinder --variant horizon --only-seeds $ids
+    python -m autonomous.facet_report "../Local/horizon-results-$p.csv" $dir --contacts-only
+    python -m autonomous.interception $dir --arm horizon
+    python -m autonomous.export_policy_guide ../Local/pages-publish-e9490cb/unreal/guide/interception/data/policy "../Local/angle-follow-$p" $dir --period $p
+}
+python -m autonomous.solid_trial ../Local/horizon-fresh-1 --seed 392763 --periods 1.4 6.5 12.7 23.6 --shapes torus spiky cube octahedron cylinder --variant horizon
+python -m autonomous.facet_report ../horizon-fresh.csv ../Local/horizon-fresh-1 --contacts-only
+python -m autonomous.interception ../Local/horizon-fresh-1 --arm horizon
+python -m autonomous.changed_swims ../Local/horizon-fresh-1 horizon follow ../horizon-fresh-changes.csv
 ```
 
 ### Reproducing the face experiments

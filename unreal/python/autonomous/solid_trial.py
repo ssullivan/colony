@@ -80,7 +80,7 @@ def controller(variant=None,facets=None):
         return 'routed'
     if not POLAR_READER.is_file():
         return 'spikes'
-    return 'follow' if SPEED_MODELS['follow'].is_file() else 'guided'
+    return 'horizon' if SPEED_MODELS['horizon'].is_file() else 'guided'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,

@@ -116,11 +116,22 @@ function show(t){
 function jump(t){pause();show(t)}
 function select(){
   pause()
+  const recovery=!!pairs[shape.value].follow
+  const period=shape.selectedOptions[0].dataset.period||'1.7'
+  el('period').textContent='Unreal · '+period+' s per turn'
+  const names=recovery?['Follow','Horizon']:['Guided teacher','Stereo network · 60 epochs']
+  const arms=recovery?['follow','horizon']:['guided','stereo_extended']
   for(const lane of lanes){
+    const j=lanes.indexOf(lane)
+    lane.arm=arms[j]
+    lane.label=recovery?names[j]:['Teacher','Network'][j]
+    document.querySelectorAll('#duel .split h3')[j].textContent=names[j]
+    document.querySelectorAll('#duel .key span')[j].textContent='━ '+lane.label
     const s=lane.stream=pairs[shape.value][lane.arm]
     const result=s.terminal==='timeout'?'Timeout':(s.terminal==='paint'?'Hit':'Miss')+' · '+s.angle.toFixed(2)+'°'
     document.getElementById(lane.id+'-score').textContent=result
     lane.canvas=document.getElementById(lane.id+'-eyes')
+    lane.canvas.setAttribute('aria-label',lane.label+' left and right camera views')
     el(lane.id).textContent=lane.label+' · '+seconds(s.seconds)
     el(lane.id).onclick=()=>jump(s.seconds)
   }
@@ -151,9 +162,29 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const response=await fetch('data/policy/pairs.json')
-    if(!response.ok)throw Error(response.status)
-    pairs=await response.json()
+    const files=await Promise.all(['','-6.8','-22.1'].map(async suffix=>{
+      const response=await fetch('data/policy/pairs'+suffix+'.json')
+      if(!response.ok)throw Error(response.status)
+      return response.json()
+    }))
+    pairs=Object.assign({},...files)
+    const labels={spiky:'Spiky sphere',cube:'Cube',cylinder:'Cylinder',octahedron:'Octahedron'}
+    const result={paint:'hit',miss:'miss',timeout:'timeout'}
+    for(const [period,streams] of [['6.8',files[1]],['22.1',files[2]]]){
+      const group=document.createElement('optgroup')
+      group.label='Follow vs Horizon · '+period+' s'
+      for(const [key,s] of Object.entries(streams)){
+        const name=labels[key.split('-')[0]]
+        const option=new Option(name+' · '+result[s.follow.terminal]+' → '+result[s.horizon.terminal],key)
+        option.dataset.period=period
+        group.append(option)
+      }
+      shape.append(group)
+    }
+    for(const [id,key] of [['cube','cube-629481071'],['slow','octahedron-1135451862'],['model','cube']]){
+      el(id).onclick=()=>{shape.value=key;select()}
+    }
+    document.getElementById('watch-slow').onclick=()=>el('slow').click()
     el('view').hidden=false
     select()
     shape.disabled=false
