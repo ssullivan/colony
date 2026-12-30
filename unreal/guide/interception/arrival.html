@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timing a moving mark · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<style>
+#choices{grid-template-columns:repeat(3,1fr)}
+@media(min-width:651px){#choices.paired{grid-template-columns:repeat(2,1fr)}}
+#surface{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:16px auto}
+#surface canvas{max-width:170px;margin:6px auto}
+#surface div{font-size:14px}
+#surface div:first-child{color:var(--sea)}
+#surface div:nth-child(n+2){color:var(--sun)}
+#facts b{white-space:nowrap}
+@media(max-width:650px){#choices{grid-template-columns:1fr}#surface{grid-template-columns:1fr 1fr}#choices button{display:flex;justify-content:space-between;flex-wrap:wrap}}
+</style>
+<script type="module" src="arrival.js"></script></head>
+<body data-lab="arrival"><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html">Moving targets</a><a href="rotation.html">Rotating marks</a>
+<a href="pulses.html">Pulsating targets</a><a href="calibration.html">Timing calibration</a>
+<a href="translation.html">Moving marks</a><a href="arrival.html" aria-current="page">Arrival timing</a></nav>
+<header><small>Colony / Recorded Unreal swims</small>
+<h1>When should the fish arrive?</h1>
+<p>One turn takes 25.5 seconds. Intercept catches the paint in 10.08 seconds on the diagonal crossing. On the fixed sphere, it waits longer. Compare the camera views to see why.</p></header>
+<section class="console" aria-label="Interception replay">
+<div id="cases" role="group" aria-label="Target"></div>
+<div id="notice" role="status">Loading the recording…</div>
+<div id="viewer" hidden>
+<div id="choices" role="group" aria-label="Controller"></div>
+<div class="bar"><button id="play">Play</button><output id="time" for="slider"></output>
+<input type="range" min="0" step="1" id="slider" aria-label="Swim time">
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<div id="events" role="group" aria-label="Jump to event"></div>
+<div class="split">
+<figure class="panel"><div class="between"><h2>Left and right eyes</h2><small id="fix"></small></div>
+<canvas width="512" height="256" id="frame" aria-label="Recorded stereo camera images"></canvas>
+<figcaption id="sight"></figcaption></figure>
+<div class="panel"><div class="between"><h2 id="name"></h2><small id="phase"></small></div>
+<div id="facts"></div><p id="story"></p></div></div>
+<figure class="panel timeline"><div class="between"><h2>Where will the nose land?</h2><small>Sphere · front view</small></div>
+<div id="surface"></div>
+<figcaption>Teal shows what the fish estimates. Gold shows the recorded paint. A hollow dot means the paint faces away. The white cross marks first contact. The angle between the two surface directions must be at most 25.71°.</figcaption></figure>
+<figure class="panel timeline"><div class="between"><h2>When did the fish move?</h2><div class="key"><span>━ Fish estimate</span><span>━ Unreal</span><span>▧ Holding</span></div></div>
+<canvas id="plot" aria-label="Closing speed and angle of the mark from the front"></canvas>
+<figcaption>Top · Estimated forward speed in the starting direction. Bottom · Angle of the mark from the front pole. Above 90° the mark’s center is on the far side. Teal ticks show paint sightings. Click the chart to seek.</figcaption></figure>
+<p class="note">Each frame spans 50 ms. Touch time comes from the physics step and can fall between frames. The final view keeps the last camera exposure. Switch controllers to compare at the same elapsed time or use the arrow keys to step.</p></div></section>
+<section><small>06 / Arrival timing</small><h2>45 first touches on the paint</h2>
+<p>The default desktop sphere controller, Intercept, estimates how fast the paint rotates and where the sphere will cross its path. It can hold back for another sighting or swim toward the next crossing. In 48 matched Unreal tests, it hit 20 more targets than the experimental Adaptive controller.</p>
+<table><caption>Fresh targets · 24 periods in both directions</caption>
+<thead><tr><th>Path</th><th>Adaptive</th><th>Intercept</th></tr></thead>
+<tbody><tr><th>Fixed</th><td>6/12</td><td>12/12</td></tr>
+<tr><th>Horizontal</th><td>5/12</td><td>12/12</td></tr>
+<tr><th>Vertical</th><td>6/12</td><td>9/12</td></tr>
+<tr><th>Diagonal</th><td>8/12</td><td>12/12</td></tr>
+<tr><th>All paths</th><td>25/48</td><td>45/48</td></tr></tbody></table>
+<p>All three failures were vertical crossings. In the <a href="#miss">13.5-second case</a> both fish touched outside the paint. Intercept also missed at 4.5 seconds per turn and timed out at 19 seconds per turn.</p>
+<div class="notes"><div><h3>How fast was it?</h3><p>Counting each failure at the 67.75-second deadline, mean cost fell from 37.79 to 18.11 seconds. Among the 24 cases where both scored, Intercept took 4.06 seconds longer on average. Waiting for a better opportunity can cost time.</p></div>
+<div><h3>Why wait so long?</h3><p>Only 30 Intercept hits happened within 16.75 seconds. Fifteen came later. The longer test gives the slowest mark two full revolutions plus time to approach.</p></div></div>
+<p class="note">These tests used painted spheres in open water. Adaptive is the matched experimental baseline. The previous hybrid launcher and the browser swimmer are separate controllers.</p></section>
+<section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
+<p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
+<div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>
+<div><h3>Timing is only half the problem</h3><p>In the <a href="#vertical">vertical case</a>, Guard tracks the paint closely but strikes below it. Anchor scores. Watch the final half second to compare the actual contact points.</p></div></div></section>
+<section><small>Earlier comparison / 72 recorded swims</small><h2>How often did Guard score?</h2>
+<p>Each fish tried the same 24 targets, six each on fixed, horizontal, vertical and diagonal paths. Rotation periods ranged from 1.3 to 25.5 seconds. The fish had to estimate the rotation from its own images. Only its first physical contact counted.</p>
+<table><caption>Recorded comparison · 67.75 seconds per attempt</caption><thead><tr><th>Controller</th><th>Hits</th><th>Timeouts</th><th>Mean cost</th></tr></thead>
+<tbody><tr><th>Adaptive</th><td>13/24</td><td>2</td><td>36.46 s</td></tr><tr><th>Anchor</th><td>22/24</td><td>0</td><td>20.01 s</td></tr><tr><th>Guard</th><td>22/24</td><td>0</td><td>19.83 s</td></tr></tbody></table>
+<p>A miss or timeout costs the full 67.75 seconds. This gives even the slowest target two full turns plus 16.75 seconds for the approach. Anchor and Guard tied on hits. This sample is too small to establish a speed advantage between them.</p>
+<p class="note">These are experimental desktop controllers. The gold measurements come from Unreal after the swim. They never enter the controller. All 72 saved camera and sensor streams reproduced the recorded commands.</p></section>
+<footer><a href="translation.html">← Moving marks</a><a href="index.html">All interception studies →</a></footer>
+</main></body></html>
