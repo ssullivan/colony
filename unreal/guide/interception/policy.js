@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^new-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -119,17 +119,19 @@ function select(){
   const recovery=!!pairs[shape.value].follow
   const period=shape.selectedOptions[0].dataset.period||'1.7'
   el('period').textContent='Unreal · '+period+' s per turn'
-  const newer=shape.value.startsWith('new-')
+  const newer=shape.value.startsWith('new-')||shape.value.startsWith('entry-')
   const candidate=pairs[shape.value].tangent?'tangent':'glimpse'
-  const rapid=!!pairs[shape.value].rapid
-  const names=rapid?['Glimpse','Rapid']:newer?['Horizon',candidate==='tangent'?'Tangent':'Glimpse']:
-    recovery?['Follow','Horizon']:['Guided teacher','Stereo network · 60 epochs']
-  const arms=rapid?['glimpse','rapid']:newer?['horizon',candidate]:recovery?['follow','horizon']:['guided','stereo_extended']
+  const streams=pairs[shape.value]
+  const names={glimpse:'Glimpse',rapid:'Rapid',entry:'Entry',follow:'Follow',horizon:'Horizon',
+    tangent:'Tangent',guided:'Guided teacher',stereo_extended:'Stereo network · 60 epochs'}
+  const arms=streams.guided?['guided','stereo_extended']:
+    recovery?['follow','horizon']:streams.horizon?['horizon',candidate]:
+    ['glimpse',streams.entry?'entry':'rapid']
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
     lane.arm=arms[j]
-    lane.label=(recovery||newer)?names[j]:['Teacher','Network'][j]
-    document.querySelectorAll('#duel .split h3')[j].textContent=names[j]
+    lane.label=(recovery||newer)?names[lane.arm]:['Teacher','Network'][j]
+    document.querySelectorAll('#duel .split h3')[j].textContent=names[lane.arm]
     document.querySelectorAll('#duel .key span')[j].textContent='━ '+lane.label
     const s=lane.stream=pairs[shape.value][lane.arm]
     const result=s.terminal==='timeout'?'Timeout':(s.terminal==='paint'?'Hit':'Miss')+' · '+s.angle.toFixed(2)+'°'
@@ -166,7 +168,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -199,15 +201,18 @@ async function load(){
       corrections.append(option)
     }
     shape.append(corrections)
-    const speed=document.createElement('optgroup')
-    speed.label='Glimpse vs Rapid · 1.1 s'
-    for(const [key,s] of Object.entries(files[4])){
-      pairs['new-'+key]=s
-      const option=new Option('Cube · 1.1 s '+s.rapid.axis+' '+s.rapid.tilt+'°','new-'+key)
-      option.dataset.period='1.1'
-      speed.append(option)
+    for(const [prefix,label,group] of [['new-','Rapid',files[4]],['entry-','Entry',files[5]]]){
+      const speed=document.createElement('optgroup')
+      speed.label='Glimpse vs '+label+' · 1.1 s'
+      for(const [key,s] of Object.entries(group)){
+        pairs[prefix+key]=s
+        const option=new Option(label+' · 1.1 s '+s.glimpse.axis+' '+s.glimpse.tilt+'°',prefix+key)
+        option.dataset.period='1.1'
+        speed.append(option)
+      }
+      shape.append(speed)
     }
-    shape.append(speed)
+    document.getElementById('watch-entry').onclick=()=>{shape.value='entry-cube-613294379';select()}
     document.getElementById('watch-rapid').onclick=()=>{shape.value='new-cube-1150357397';select()}
     for(const [id,key] of [['inbound','cube-778428184'],['rim','cylinder-1518604590'],['early','cylinder-1097845537']]){
       el(id).onclick=()=>{shape.value='new-'+key;select()}

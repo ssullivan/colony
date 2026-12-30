@@ -1,5 +1,6 @@
 """Train terminal speed feedback by differentiating through a rotating cube approach."""
 import argparse
+import hashlib
 from pathlib import Path
 import torch
 from torch import nn
@@ -7,6 +8,28 @@ from torch import nn
 from .benchmark import fingerprint
 from .paint import RADIUS
 from .policy import DT
+
+
+class EntrySpeed(nn.Module):
+    """Blend speed heads once per approach, before late acceleration."""
+    def __init__(self, original, rapid):
+        super().__init__()
+        self.original = original
+        self.rapid = rapid
+        self.sha256 = hashlib.sha256((original.sha256+rapid.sha256).encode()).hexdigest()
+
+    @staticmethod
+    def weight(rate,closing):
+        # Use the original head within its calibrated range. At higher
+        # spin rates keep a margin against catching a rotating corner.
+        return min(1.,max(0.,(rate-5.4)/.25))*min(1.,max(0.,(0.96-closing)/.18))
+
+    def forward(self,*features,weight):
+        if weight<=0.:
+            return self.original(*features)
+        if weight>=1.:
+            return self.rapid(*features)
+        return self.original(*features).lerp(self.rapid(*features),weight)
 
 
 class FaceSpeed(nn.Module):

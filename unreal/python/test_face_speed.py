@@ -62,6 +62,19 @@ class TestFaceSpeed(unittest.TestCase):
                 load_speed(path,swept=True)
             load_speed(path,swept=True,rapid=True)
 
+    def test_entry_gate_uses_measured_rate_and_closing_speed(self):
+        from autonomous.face_speed import EntrySpeed
+        original,rapid = FaceSpeed(),FaceSpeed()
+        original.sha256,rapid.sha256 = 'a'*64,'b'*64
+        blend = EntrySpeed(original,rapid)
+        self.assertNotEqual(blend.sha256,EntrySpeed(rapid,original).sha256)
+        self.assertEqual(blend.weight(5.,.7),0.)
+        self.assertEqual(blend.weight(5.7,1.),0.)
+        self.assertEqual(blend.weight(5.7,.7),1.)
+        self.assertAlmostEqual(blend.weight(5.7,.87),.5)
+        x = torch.tensor([1.2,1.1,.87,5.7,.82])
+        torch.testing.assert_close(blend(*x,weight=.5),(original(*x)+rapid(*x))/2)
+
     def test_wrong_scale(self):
         with TemporaryDirectory() as folder:
             path = Path(folder)/'bad.pt'

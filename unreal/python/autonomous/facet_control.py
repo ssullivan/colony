@@ -4,6 +4,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 from .facets import FacetReader
+from .face_speed import EntrySpeed
 from .facet_memory import FaceTrack
 from .launch_error import TICKS as RECHECK_TICKS, correction, observation
 from .paint import RADIUS
@@ -16,7 +17,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime','continuity','horizon','drift','tangent','glimpse','rapid')
+REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime','continuity','horizon','drift','tangent','glimpse','rapid','entry')
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -182,6 +183,7 @@ class FacetPace(ShapePace):
     drift = False
     tangent = False
     glimpse = False
+    entry_weight = None
 
     def defer_crossing(self,m,span,late_angle):
         """Test a slow approach only when there is time for another turn."""
@@ -403,6 +405,7 @@ class FacetPace(ShapePace):
             remaining = self.committed-drive.elapsed+DT
             if remaining<-.2:
                 self.committed = None
+                self.entry_weight = None
             else:
                 drive.arrival = self.committed
                 drive.holding = False
@@ -415,7 +418,13 @@ class FacetPace(ShapePace):
                 if self.lock_turn:
                     self.committed = drive.arrival
                 features = speed.new_tensor([self.gap,max(0.,eta-self.advance),trace['closing'],rate,side])
-                request = self.speed_model(*features.unbind())
+                if isinstance(self.speed_model,EntrySpeed):
+                    if self.entry_weight is None:
+                        self.entry_weight = self.speed_model.weight(rate,float(trace['closing']))
+                    request = self.speed_model(*features.unbind(),weight=self.entry_weight)
+                    trace['rapid_weight'] = self.entry_weight
+                else:
+                    request = self.speed_model(*features.unbind())
                 drive.last_speed = float(request)
                 trace['mode_sync'] = 'neural'
                 return request,record
@@ -595,6 +604,8 @@ def experiment(visual,clock,lead,path,arm):
     if arm in SPEED_MODELS:
         from .face_speed import load_speed
         speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural',rapid=arm=='rapid')
+        if arm=='entry':
+            speed_model = EntrySpeed(speed_model,load_speed(SPEED_MODELS['rapid'],swept=True,rapid=True))
         arm='guided'
     advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
     polar = advanced or arm in ('polar','selective','hybrid')
@@ -620,8 +631,8 @@ def experiment(visual,clock,lead,path,arm):
         timing.crossing_model = crossing_model
         timing.error_model = error_model
         timing.drift = slow_arm in ('drift','tangent')
-        timing.tangent = slow_arm in ('tangent','glimpse','rapid')
-        timing.glimpse = slow_arm in ('glimpse','rapid')
+        timing.tangent = slow_arm in ('tangent','glimpse','rapid','entry')
+        timing.glimpse = slow_arm in ('glimpse','rapid','entry')
         timing.slow_arm = 'horizon' if timing.drift or timing.glimpse else slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn

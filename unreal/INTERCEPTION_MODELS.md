@@ -716,6 +716,35 @@ python -m autonomous.facet_report ../rapid-cubes.csv ../Local/glimpse-independen
 python -m autonomous.export_policy_guide ../Local/pages-publish-e9490cb/unreal/guide/interception/data/policy ../Local/glimpse-independent-cube ../Local/rapid-cube-1 --speed
 ```
 
+### Blending two trained speed models
+
+The experimental `entry` variant uses Glimpse for steering. It blends
+the two cube speed requests using measured closing speed and angular
+rate when the fish starts its final approach. At 5.65 rad/s or above,
+Rapid has full weight below 0.78 m/s, tapering to zero at 0.96 m/s.
+The weight also tapers to zero between 5.65 and 5.4 rad/s. The controller
+holds the weight through the approach to avoid switching during acceleration.
+
+On [the four tuning starts](entry-cubes.csv), Entry scored 4/4 versus
+1/4 for Glimpse and 2/4 for Rapid. A separate panel with seed 818417
+was rejected because cube 1198409064 had a surface residual of 1.015 cm.
+On [a second group](entry-fresh.csv), Entry scored 2/4 versus 1/4 for
+Glimpse. Both missed the two horizontal crossings. This small result
+leaves the reliability of the blend uncertain. Glimpse stays the default.
+
+With both speed checkpoints installed, run from `python`.
+
+```powershell
+python -m autonomous.solid_trial ../Local/entry-cube-1 --seed 415683 --balanced --periods 1.1 --shapes cube --variant entry
+python -m autonomous.facet_report ../entry-cubes.csv ../Local/glimpse-independent-cube ../Local/entry-cube-1 --contacts-only
+python -m autonomous.export_policy_guide ../Local/pages-publish-e9490cb/unreal/guide/interception/data/policy ../Local/glimpse-independent-cube ../Local/entry-cube-1 --speed
+foreach ($arm in 'entry','glimpse') {
+    python -m autonomous.solid_trial "../Local/entry-check-$arm" --seed 503291 --balanced --periods 1.1 --shapes cube --variant $arm
+    python -m autonomous.interception "../Local/entry-check-$arm" --arm $arm
+}
+python -m autonomous.facet_report ../entry-fresh.csv ../Local/entry-check-glimpse ../Local/entry-check-entry --contacts-only
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -47,7 +47,7 @@ def comparisons(out, panels, *, speed=False):
         with (panel/'shapes.csv').open() as f:
             rows = {int(r['seed']):r for r in csv.DictReader(f)}
         arm, = {e['arm'] for e in recordings(panel)}
-        allowed = ('glimpse','rapid') if speed else ('horizon','glimpse','tangent')
+        allowed = ('glimpse','rapid','entry') if speed else ('horizon','glimpse','tangent')
         if arm not in allowed:
             raise ValueError('Unexpected comparison arm')
         arms.append((arm,panel))
@@ -57,8 +57,13 @@ def comparisons(out, panels, *, speed=False):
             scores[arm,seed] = dict(r,shape=r['shape']+'-'+str(seed))
     baseline = 'glimpse' if speed else 'horizon'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
+    filename = 'pairs-corrections.json'
+    if speed:
+        if len(arms)!=2 or not matched or len(scores)!=2*len(matched):
+            raise ValueError('Speed models require identical starts')
+        filename = 'pairs-entry.json' if any(arm=='entry' for arm,_ in arms) else 'pairs-speed.json'
     publish(out,arms,{k:v for k,v in scores.items() if k[1] in matched},len(matched),
-            'pairs-speed.json' if speed else 'pairs-corrections.json',comparison=True)
+            filename,comparison=True)
 
 
 def publish(out,arms,scores,count,filename,comparison=False):
