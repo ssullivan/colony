@@ -12,6 +12,13 @@
 #surface div:first-child{color:var(--sea)}
 #surface div:nth-child(n+2){color:var(--sun)}
 #facts b{white-space:nowrap}
+#margin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
+#margin-cards h3{margin:0 0 12px;font-size:18px}
+.error-track{background:linear-gradient(to right,#164848 51.43%,#463e34 51.43%);height:12px;border-radius:8px;position:relative;margin:14px 0}
+.error-track::before{content:"";position:absolute;inset:-4px auto -4px 51.43%;width:1px;background:var(--ink)}
+.error-track i{position:absolute;width:14px;height:14px;border-radius:50%;background:currentColor;top:-1px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--night)}
+#margin-cards p{font-size:14px;margin:0}
+#margin-cards b{font-size:20px}
 @media(max-width:650px){#choices{grid-template-columns:1fr}#surface{grid-template-columns:1fr 1fr}#choices button{display:flex;justify-content:space-between;flex-wrap:wrap}}
 </style>
 <script type="module" src="arrival.js"></script></head>
@@ -24,7 +31,8 @@
 <a href="translation.html">Moving marks</a><a href="arrival.html" aria-current="page">Arrival timing</a></nav>
 <header><small>Colony / Recorded Unreal swims</small>
 <h1>When should the fish arrive?</h1>
-<p>One turn takes 25.5 seconds. Intercept catches the paint in 10.08 seconds on the diagonal crossing. On the fixed sphere, it waits longer. Compare the camera views to see why.</p></header>
+<p>One turn takes 25.5 seconds. Intercept catches the paint in 10.08 seconds on the diagonal crossing. On the fixed sphere, it waits longer. Compare the camera views to see why.</p>
+<a href="#margin">Compare acceleration timing on four moving shapes ↓</a></header>
 <section class="console" aria-label="Interception replay">
 <div id="cases" role="group" aria-label="Target"></div>
 <div id="notice" role="status">Loading the recording…</div>
@@ -218,6 +226,28 @@
 <section><small>Time to contact · the mixed trial</small><h2>Should the fish accelerate earlier?</h2>
 <p>At <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-crossing.csv">10.2 seconds per turn</a>, accelerating a quarter-second earlier raised the score from 1/5 to 4/5, matching the earlier controller. But at 6.7 seconds per turn it lost three hits. <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-surge.csv">See the other 12 swims →</a></p>
 <p>The mixed trial now waits at 1.48 m for slow turns, keeps the learned speed control for fast cubes and uses stereo evidence to recover a missing ring outline. Across 25 paired starts, the waiting rule scored 19 hits against 17 for the earlier controllers. It recovered six misses and lost four hits. On the 13 starts both hit, it reached the paint 2.92 s sooner on average. These comparisons include the starts used to develop the controller.</p></section>
+<section id="margin"><small>Recorded swims · contact angle</small><h2>When does an earlier start help?</h2>
+<p>The fish converts uncertainty about the paint’s angle into uncertainty about arrival time. If that exceeds 170 ms, it advances acceleration by the excess, up to 250 ms. It can also wait for another view when it has only seen a short arc.</p>
+<div class="bar">
+<label>Seconds per turn <select id="margin-period"><option>6.7</option><option selected>10.2</option><option>11.6</option><option>18.8</option></select></label>
+<label>Moving target <select id="margin-shape"><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="octahedron">Octahedron</option><option value="spiky">Spiky sphere</option></select></label>
+</div>
+<div id="margin-cards" aria-live="polite">Loading contact angles…</div>
+<p class="note">Each bar runs from 0° to 50° from the center of the paint. The white line marks the 25.71° limit. The numbers below each bar show total swim time and how much earlier the fish requested acceleration.</p>
+<p>Try the cube at 6.7 and 10.2 seconds per turn. The fish chose the original timing on the faster turn and the full 250 ms adjustment on the slower one. These starts helped us design the rule. <a href="data/timing-margin-fresh.csv">Three speeds</a> · <a href="data/timing-margin-development.csv">10.2-second crossing</a></p></section>
+<script type="module" src="margin.js"></script>
+<section><small>Five moving shapes · paired trials</small><h2>What did waiting cost?</h2>
+<p>When a cube or spiky sphere is already turning away, the fish can wait for another pass. That recovered four hits while we tuned the rule. On fresh starts, both controllers hit the same targets. Waiting added 3.62 seconds per successful swim on average.</p>
+<table><caption>Painted first touches and mean time on successful swims</caption>
+<thead><tr><th>Controller</th><th>Tuning</th><th>Fresh starts</th><th>Fresh hit time</th></tr></thead>
+<tbody><tr><th>Original timing</th><td>13/20</td><td>16/20</td><td>16.48 s</td></tr>
+<tr><th>Earlier acceleration and selective waiting</th><td>17/20</td><td>16/20</td><td>20.10 s</td></tr></tbody></table>
+<p>The faster controller remains the default. Both hit all five shapes at 13.6 and 21.4 seconds per turn. At 7.6 seconds the torus escaped and the octahedron touched outside the paint. At 9.4 seconds the cube and cylinder missed.</p>
+<p class="note">One start per shape and speed. With each miss charged the full 67.75 seconds, the average cost on fresh starts rose from 26.74 to 29.63 seconds. <a href="data/timing-matched-validation.csv">Download the paired results</a></p></section>
+<section><small>Moving torus · current default</small><h2>Keep swimming through the last meter</h2>
+<p>Braking can let the moving tube sweep past the fish. Once it recognizes a ring and estimates less than 1.1 m to go, the fish now requests at least 1.2 m/s. The other four shapes keep their original timing.</p>
+<p>We revisited seven starts including three known misses. The fish recovered the 5.4 and 7.8 second turns, improving from four hits to six. At 7.6 seconds it reached the ring but touched 33.93° from the paint center.</p>
+<p>On eight fresh starts from 1.6 to 22.6 seconds per turn, both approaches hit eight times and averaged 5.38 seconds. <a href="data/timing-rim.csv">Seven earlier starts</a> · <a href="data/timing-rim-validation.csv">Eight fresh starts</a></p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>

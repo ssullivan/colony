@@ -1,0 +1,3 @@
+arm,shape,period,axis,seed,terminal,angle_deg,seconds,cost_s,spin_sign,initial_phase_deg,tilt_deg,neural_ticks,wait_ticks,cross_ticks,first_lead_s
+margin,spiky,10.2,H,572761009,miss,26.115089986592615,10.2500005,67.75,1,33.75,-34,0,0,36,0.25
+pole,spiky,10.2,H,572761009,paint,20.290124225917126,19.0166676,19.0166676,1,33.75,-34,0,178,34,0.25

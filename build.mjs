@@ -26,6 +26,10 @@ await build({
 for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unreal/gallery', 'unreal/guide']) {
   cpSync(f, 'dist/' + f, { recursive: true })
 }
+  for (const file of ['timing-margin-development.csv', 'timing-margin-fresh.csv', 'timing-matched-validation.csv',
+    'timing-rim.csv', 'timing-rim-validation.csv']) {
+  cpSync('unreal/' + file, 'dist/unreal/guide/interception/data/' + file)
+}
 for (const ext of ['mjs', 'wasm']) {
   const f = 'ort-wasm-simd-threaded.' + ext
   cpSync('node_modules/onnxruntime-web/dist/' + f, 'dist/' + f)

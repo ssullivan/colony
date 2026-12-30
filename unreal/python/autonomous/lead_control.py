@@ -28,6 +28,13 @@ def bearing(offsets,lat,gap,eta,forward=0.,lag=.16):
     return np.array([math.atan2(up,math.hypot(right,depth)),math.atan2(right,depth)])
 
 
+def paint_offset(memory,eta,lead):
+    """Predict the transverse offset of the paint in vertical, lateral order."""
+    angle = math.atan2(memory.phase[1],memory.phase[0])+memory.rate*max(0.,eta-lead)
+    reach = RADIUS*math.sin(float(np.clip(angle,-.45,.45)))
+    return reach*memory.axis[::-1].copy()
+
+
 class LeadMotion(hold_control.HoldMotion):
     def step(self,sight,pace):
         rates,pred=super().step(sight,pace)
@@ -45,6 +52,10 @@ class LeadMotion(hold_control.HoldMotion):
             if eta is None or eta<=0. or eta>3.:
                 return rates,pred
             lag=getattr(c,'coast_lag',None)
+            if (getattr(pace,'slow_arm',None)=='paint_lead' and pace.crossing_time is not None
+                    and c.memory.rate is not None):
+                shift = paint_offset(c.memory,eta,pace.crossing_lead)
+                offsets = offsets+offsets.new_tensor(shift)[:,None]
             # At intermediate rates retain the reserve model's learned turn
             # correction. The forward drift term addresses slower crossings.
             if lag is None or (getattr(c,'strategy',None)=='intercept'

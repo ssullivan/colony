@@ -14,7 +14,8 @@ from .policy import DT
 from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
-SLOW_ARMS = ('stage','close','standoff','relay','reacquire','surge')
+MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
+SLOW_ARMS = ('stage','close','standoff','relay','reacquire','rim','surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
@@ -145,6 +146,20 @@ class FacetPace(ShapePace):
     fast_cube = False
     slow_arm = None
     crossing_time = None
+    crossing_lead = 0.
+
+    def defer_crossing(self,m,span,late_angle):
+        """Test a slow approach only when there is time for another turn."""
+        if self.slow_arm in ('inbound','carry'):
+            # Keep a reachable first opportunity. A cube corner or spike
+            # can arrive before the intended patch on a late approach.
+            return self.initial_shape in (1,2) and late_angle>.07
+        if span<1.:
+            return True
+        if self.slow_arm in ('pole','paint_lead') and self.initial_shape==1 and late_angle>.07:
+            samples = sum((m.tick-row[0])*DT<=1.5 for row in m.history)
+            return samples<20
+        return False
 
     def slow_request(self,drive,trace):
         """Wait within one short swim of the face, then hold the crossing date.
@@ -169,8 +184,16 @@ class FacetPace(ShapePace):
             if eta < earliest-.22/m.rate:
                 eta += math.tau/m.rate
             reliable = (age<.35 and span>.45) or (span*m.rate>4. and m.sigma(1.)<.42)
+            if (self.slow_arm in MARGIN_ARMS and v<.3
+                    and drive.remaining>earliest+math.tau/m.rate+1.):
+                reliable = reliable and not self.defer_crossing(m,span,(earliest-eta)*m.rate)
             if reliable and eta<=max(1.85,earliest+.3) and eta<drive.remaining:
                 self.crossing_time = float(now+max(eta,earliest))
+                if self.slow_arm in MARGIN_ARMS:
+                    # Convert angular uncertainty at the chosen crossing to
+                    # seconds. Freeze the allowance through reacquisition.
+                    spread = m.sigma(max(eta,earliest))/m.rate
+                    self.crossing_lead = min(.25,max(0.,spread-.17))
             elif drive.remaining>self.gap+2.:
                 drive.holding = True
                 drive.arrival = None
@@ -193,6 +216,9 @@ class FacetPace(ShapePace):
             # Account for the slower forward response when turning toward
             # a crossing. Keep steering tied to the original forecast.
             eta -= .25
+        if self.slow_arm in MARGIN_ARMS:
+            trace['crossing_lead'] = self.crossing_lead
+            eta -= self.crossing_lead
         if eta<=.3:
             return 1.25
         return approach_speed(self.gap,eta,v,.2+DT*trace['delay_ticks'],drive.feedback)
@@ -224,6 +250,11 @@ class FacetPace(ShapePace):
 
     def request(self, original):
         speed, record = super().request(original)
+        if (self.slow_arm in ('rim','carry') and self.ring_drive and self.surface.ring
+                and 0.<self.gap<1.1):
+            # A late brake makes the moving tube cross the nose before
+            # contact. Preserve the approach speed through the final meter.
+            return speed.clamp_min(1.2),record
         if not self.finish or not self.faceted or self.correction is None:
             return speed, record
         drive = self.correction
@@ -342,7 +373,7 @@ class FacetPace(ShapePace):
             if self.samples==5:
                 self.initial_shape = self.probabilities.argmax().item()
                 self.faceted = float(self.probabilities[start:5].sum())>2.5
-                if self.slow_arm in ('reacquire','surge') and self.probabilities[5]>4.5 and self.box is None:
+                if self.slow_arm in ('reacquire','rim','surge',*MARGIN_ARMS) and self.probabilities[5]>4.5 and self.box is None:
                     # A poor initial range can veto every silhouette. Seed
                     # the ordinary outline tracker with the observed rim.
                     self.box = hint

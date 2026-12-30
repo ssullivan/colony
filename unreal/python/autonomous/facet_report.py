@@ -47,7 +47,7 @@ def select(episodes,shapes=None,period_filter=None):
 
 
 def report(panels,out,contacts_only=False,shapes=None,period_filter=None):
-    from .facet_control import SLOW_ARMS
+    from .facet_control import MARGIN_ARMS,SLOW_ARMS
     from .solid_trial import conditions
     if out.exists():
         raise FileExistsError(out)
@@ -82,6 +82,8 @@ def report(panels,out,contacts_only=False,shapes=None,period_filter=None):
                 if e['arm'] in SLOW_ARMS:
                     row['wait_ticks'] = sum(z['mode_sync']=='stage' for z in trace)
                     row['cross_ticks'] = sum(z['mode_sync']=='cross' for z in trace)
+                if e['arm'] in MARGIN_ARMS:
+                    row['first_lead_s'] = next((z['crossing_lead'] for z in trace if 'crossing_lead' in z),None)
             elif 'general' in e:
                 for label,model in [('plane',PlaneTrack()),('face',FaceTrack())]:
                     count,error = forecast(e,state,model)

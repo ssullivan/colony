@@ -150,7 +150,7 @@ Adding a delay based on the maximum cube vertex radius recovered two of four pre
 
 The guided variant uses the short-sighting filter only for octahedrons and anchors cylinder and cube depth only when the measured spin exceeds 2 rad/s. It halves the extra travel allowance above 1.5 rad/s for spiky targets and above 3.5 rad/s for octahedrons.
 
-### Current mixed controller
+### Guided mixed controller
 
 The **guided** controller's [20 new matched starts](facet-guided.csv) at 1.7, 2.6, 8.5 and 22.7 seconds per turn gave 14 hits against 13 for trim. It recovered the fast cube and the slow octahedron, lost the fast cylinder and timed out on the same slow spiky sphere. Mean deadline cost fell from 30.10 to 29.18 seconds. Median error on physical contacts went from 21.63° to 13.42°. All 7,483 guided commands matched replay.
 
@@ -269,7 +269,7 @@ The [five valid groups](rotation-six-speeds.csv) from seed 830271 scored 19/25 u
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | First touch on paint | 5/5 | 5/5 | 4/5 | 4/5 | 1/5 | 5/5 |
 
-The selected mixed controller, `reacquire`, combines the 1.48 m approach, fast cube network and stereo range recovery. It reproduced all 6,845 commands from those 30 swims exactly. This is a replay check on the same recordings. The 24.8 s spiky sphere needed 42.20 s to make contact.
+The previous mixed controller, `reacquire`, combines the 1.48 m approach, fast cube network and stereo range recovery. It reproduced all 6,845 commands from those 30 swims exactly. This is a replay check on the same recordings. The 24.8 s spiky sphere needed 42.20 s to make contact.
 
 The [10.2 s comparison](slow-crossing.csv) is a regression. The earlier fast cube controller hit 4/5, missing the octahedron. The 1.48 m approach missed all four solids. Keeping the steering forecast and accelerating 0.25 s earlier (`surge`) restored the cube, octahedron and cylinder but still missed the spiky sphere.
 
@@ -291,7 +291,54 @@ foreach ($period in '1.3','2.1','3.6','5.4','10.2','24.8') {
 }
 ```
 
-Earlier acceleration dropped from 11/12 to 8/12 on the [same three slower periods](slow-surge.csv). It lost three of four hits at 6.7 s and is experimental. The installed mixed default is `reacquire`. Explicit `--variant fast_cube` selects the previous default.
+Earlier acceleration dropped from 11/12 to 8/12 on the [same three slower periods](slow-surge.csv). It lost three of four hits at 6.7 s and is experimental. Explicit `--variant reacquire` selects the earlier controller.
+
+### Timing uncertainty and late approaches
+
+**Solid timing.** Keep the timing from `reacquire` for the four solid shapes. On [20 matched validation starts](timing-matched-validation.csv) the two controllers hit the same 16 targets. Mean time on those hits was 16.48 s for `reacquire` and 20.10 s for `inbound`. Charging misses the full 67.75 s gave mean costs of 26.74 and 29.63 s respectively. The late approach rule delayed a spiky sphere by 25.68 s at 13.6 s per turn and by 20.42 s at 21.4 s per turn. These four periods each represent only one start per shape.
+
+On the [10.2 s development crossing](timing-margin-development.csv), a fixed 250 ms advance recovered three misses. On [three other periods](timing-margin-fresh.csv), applying that advance to every turn lost three hits at 6.7 s. The camera's fitted phase uncertainty offered a way to distinguish them.
+
+The `margin` variant converts the angular standard deviation at the chosen crossing to seconds by dividing by the estimated spin rate. It advances the speed request by the amount above 170 ms, capped at 250 ms. The allowance stays fixed during the approach. The steering model keeps the original arrival time. When nearly stationary with time for another turn, this variant also waits for at least one second of history. The 170 ms allowance and cap were chosen using the development examples.
+
+| Moving targets | Original timing | Always 250 ms | Uncertainty |
+| --- | ---: | ---: | ---: |
+| 6.7 s | 4/4 | 1/4 | 4/4 |
+| 10.2 s, including torus | 1/5 | 4/5 | 4/5 |
+| 11.6 s | 4/4 | 4/4 | 4/4 |
+| 18.8 s | 3/4 | 3/4 | 3/4 |
+
+The ring uses a separate steering path. The `first_lead_s` column gives the allowance at the first committed slow crossing. A blank means no such crossing. A zero means a crossing with no timing adjustment.
+
+On [20 additional starts](timing-inbound.csv), the previous default scored 13/20 and `margin` scored 14/20. Its extra waiting delayed two hits by almost 20 seconds each. We then used these starts to develop `inbound`. It keeps the uncertainty adjustment but restricts extra waiting to visually identified cubes and spiky spheres. Below 0.3 m/s closing speed, when another turn fits the remaining budget and the earliest forecast already puts the paint over 0.07 radians past center, the fish waits for a better crossing.
+
+On those same 20 starts, `inbound` scored 17/20 and kept every earlier hit. Three recovered hits took 8.8–18.0 s longer than the original misses. The 13 common hits averaged 0.03 s faster. Mean cost, counting each miss as 67.75 s, fell from 33.11 to 25.15 s. This was a tuning comparison. On the [10.2 s repeat](timing-inbound-turn.csv), the spiky sphere hit in 19.02 s, bringing the total to 5/5. Replay matched all 1,669 decisions.
+
+Two alternatives informed this choice. The `pole` variant counted recent sightings before committing on a late spiky sphere. It recovered the [10.2 s miss](timing-spikes-turn.csv), [16.4 s miss](timing-spikes-pair.csv) and [18.8 s miss](timing-spikes-fresh.csv), sometimes waiting almost a full extra turn. The `paint_lead` variant also steered toward the projected paint instead of the center. It hit [two of four solids at 12.4 s](timing-paint-lead.csv). Both the cube and octahedron still missed.
+
+On fresh starts with seed 739253, `inbound` scored 3/5 at 7.6 s, 3/5 at 9.4 s and 5/5 at both 13.6 and 21.4 s. At 7.6 s the torus timed out and the octahedron made contact outside the paint. At 9.4 s the cube and cylinder touched just outside the 25.71° limit. Replay reproduced all 8,796 commands. The `first_lead_s` column reports the first acceleration adjustment on a solid. The ring has a separate controller.
+
+On 25 earlier swims at 1.3, 1.7, 2.1, 3.6 and 5.4 s per turn, `inbound` reproduced all 4,058 commands. Replay checks that a change preserves those trajectories. It supplies no additional independent starts.
+
+Run from the python directory with the installed readers and speed model. To repeat the tuning panel, substitute seed 458112 and periods 7.2, 9.6, 12.4 and 19.6 in fresh directories.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'reacquire','inbound') {
+    $out = "../Local/validation-new-$arm"
+    & $py -m autonomous.solid_trial $out --seed 739253 --periods 7.6 9.4 13.6 21.4 --shapes torus spiky cube octahedron cylinder --variant $arm
+    & $py -m autonomous.interception $out --arm $arm
+}
+& $py -m autonomous.facet_report ../Local/validation-new.csv ../Local/validation-new-reacquire ../Local/validation-new-inbound --contacts-only
+```
+
+### Carrying speed through the ring
+
+The installed mixed default is now `rim`. Once the visual controller has selected ring pursuit and the estimated gap is between 0 and 1.1 m, it requests at least 1.2 m/s. Otherwise it follows `reacquire`. The checkpoint requirements and fallbacks are unchanged.
+
+On [seven development starts](timing-rim.csv) the original approaches hit four and the new approach hit six. This set deliberately includes three known failures. At 5.4 and 7.8 seconds per turn, the new approach hit in 5.45 and 5.42 seconds. At 7.6 seconds a timeout became an unpainted contact at 33.93°. The original recordings use several earlier controllers. The ring experiment was recorded as `carry`, which also changes solid timing. The final `rim` controller reproduced all 859 commands on those seven ring recordings.
+
+On [eight fresh torus starts](timing-rim-validation.csv) both controllers hit 8/8 in 5.38 s on average. Both reproduced all 863 commands each. This small sample shows no gain on fresh starts. To repeat, use the previous comparison commands with `reacquire` and `rim`, fresh output directories, seed 613417, periods 1.6 2.7 4.9 6.3 7.4 8.6 12.9 22.6 and `--shapes torus`.
 
 ### Reproducing the face experiments
 

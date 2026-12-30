@@ -33,7 +33,7 @@ class Interceptor:
                            **options(self.visual, self.clock, self.lead))
 
 
-def verify(root, arm='intercept', facets=None, recorded_arm=None):
+def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, period_filter=None):
     """Check the reusable API against the commands of a full recorded panel."""
     import numpy as np
     import torch
@@ -51,10 +51,12 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None):
         factory = make_factory(pilot.visual, pilot.clock, pilot.lead)
     source = recorded_arm or arm
     count = ticks = 0
+    swims = [e for e in recordings(root) if e['arm']==source]
+    if shapes or period_filter:
+        from .facet_report import select
+        swims = select(swims,shapes,period_filter)
     with torch.inference_mode():
-        for e in recordings(root):
-            if e['arm'] != source:
-                continue
+        for e in swims:
             limit = trial_limit(e['task'])
             if factory is not None:
                 fish = Independent(pilot.world, pilot.student, Body(pilot.paths), limit, True, **factory())
@@ -89,5 +91,7 @@ if __name__ == '__main__':
     parser.add_argument('--facets',type=Path,help='Faceted reader checkpoint used during collection')
     parser.add_argument('--recorded-arm',choices=VARIANTS,
                         help='Require exact agreement on a different recorded variant with the same weights')
+    parser.add_argument('--shapes',nargs='+',help='Check only the requested shape recordings')
+    parser.add_argument('--period-filter',type=float,nargs='+',help='Check only the requested periods')
     args = parser.parse_args()
-    verify(args.panel, args.arm, args.facets, args.recorded_arm)
+    verify(args.panel,args.arm,args.facets,args.recorded_arm,args.shapes,args.period_filter)

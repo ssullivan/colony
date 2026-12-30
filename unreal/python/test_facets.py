@@ -52,6 +52,95 @@ class TestFacets(unittest.TestCase):
         drive.memory.rate = 2.
         self.assertIsNone(pace.slow_request(drive,trace))
 
+    def test_timing_margin_uses_forecast_and_freezes_at_launch(self):
+        for spread,lead in ((.10,0.),(.28,.11),(.7,.25)):
+            pace,drive,trace = self.slow_approach()
+            pace.slow_arm = 'margin'
+            drive.memory.sigma = lambda t: spread*drive.memory.rate
+            pace.slow_request(drive,trace)
+            self.assertAlmostEqual(trace['crossing_lead'],lead)
+            original = drive.arrival
+            drive.memory.sigma = lambda t: 1.
+            drive.elapsed += DT
+            pace.slow_request(drive,trace)
+            self.assertAlmostEqual(trace['crossing_lead'],lead)
+            self.assertEqual(original,drive.arrival)
+
+    def test_short_first_arc_defers_only_with_time_for_another_turn(self):
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'margin'
+        drive.memory.history.popleft()
+        drive.memory.history.appendleft((27,))
+        self.assertAlmostEqual(pace.slow_request(drive,trace),0.)
+        self.assertTrue(drive.holding)
+        drive.remaining = 6.
+        pace.slow_request(drive,trace)
+        self.assertEqual(trace['mode_sync'],'cross')
+
+    def test_late_spike_needs_a_dense_view(self):
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'pole'
+        pace.initial_shape = 1
+        drive.memory.phase = np.array([math.cos(.54),-math.sin(.54)])
+        pace.slow_request(drive,trace)
+        self.assertEqual(trace['mode_sync'],'stage')
+        drive.memory.history.clear()
+        drive.memory.history.extend((i,) for i in range(18,41))
+        pace.slow_request(drive,trace)
+        self.assertEqual(trace['mode_sync'],'cross')
+
+    def test_paint_lead_in_camera_axis_order(self):
+        from autonomous.lead_control import paint_offset
+        pace,drive,_ = self.slow_approach()
+        m = drive.memory
+        m.axis = np.array([.6,-.8])
+        np.testing.assert_allclose(paint_offset(m,1.5,.2),[0.,0.],atol=1.e-7)
+        expected = np.array([-.8,.6])*RADIUS
+        np.testing.assert_allclose(paint_offset(m,1.7,.2),expected*math.sin(.1))
+        np.testing.assert_allclose(paint_offset(m,.1,.2),-expected*math.sin(.45))
+
+    def test_inbound_late_launch_uses_shape_speed_and_budget(self):
+        for shape,speed,remaining,mode in (
+            (1,0.,40.,'stage'),(2,0.,40.,'stage'),
+            (3,0.,40.,'cross'),(4,0.,40.,'cross'),
+            (2,.4,40.,'cross'),(1,0.,4.,'cross'),
+        ):
+            with self.subTest(shape=shape,speed=speed,remaining=remaining):
+                pace,drive,trace = self.slow_approach()
+                pace.slow_arm = 'inbound'
+                pace.initial_shape = shape
+                drive.memory.phase = np.array([math.cos(.54),-math.sin(.54)])
+                drive.remaining = remaining
+                trace['closing'] = speed
+                pace.slow_request(drive,trace)
+                self.assertEqual(trace['mode_sync'],mode)
+
+    def test_inbound_keeps_a_reachable_first_opening(self):
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'inbound'
+        pace.initial_shape = 2
+        drive.memory.history.popleft()
+        drive.memory.history.appendleft((27,))
+        pace.slow_request(drive,trace)
+        self.assertEqual(trace['mode_sync'],'cross')
+
+    def test_ring_carry_is_confined_to_last_meter(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from autonomous.facet_control import FacetPace,ShapePace
+        pace = FacetPace.__new__(FacetPace)
+        pace.slow_arm = 'rim'
+        pace.ring_drive = True
+        pace.surface = SimpleNamespace(ring=True)
+        for raw,gap,expected in ((.2,.65,1.2),(1.4,.65,1.4),(.2,1.1,.2),(.2,0.,.2)):
+            pace.gap = gap
+            with patch.object(ShapePace,'request',return_value=(torch.tensor(raw),None)):
+                self.assertAlmostEqual(float(pace.request(None)[0]),expected,places=6)
+        pace.ring_drive = False
+        pace.gap = .55
+        with patch.object(ShapePace,'request',return_value=(torch.tensor(.4),None)):
+            self.assertAlmostEqual(float(pace.request(None)[0]),.4)
+
     def test_standoff_uses_visual_shape_for_waiting_range(self):
         pace,drive,trace = self.slow_approach()
         drive.memory.last -= 20
@@ -202,11 +291,12 @@ class TestFacets(unittest.TestCase):
         from autonomous import solid_trial
         with patch.object(solid_trial,'DEFAULT_READER') as faces, patch.object(solid_trial,'POLAR_READER') as ring:
             faces.is_file.return_value = ring.is_file.return_value = True
-            with patch.dict(solid_trial.SPEED_MODELS,reacquire=Mock()) as models:
-                models['reacquire'].is_file.return_value = True
-                self.assertEqual(solid_trial.controller(),'reacquire')
+            with patch.dict(solid_trial.SPEED_MODELS,rim=Mock()) as models:
+                models['rim'].is_file.return_value = True
+                self.assertEqual(solid_trial.controller(),'rim')
+                self.assertEqual(solid_trial.controller('reacquire'),'reacquire')
                 self.assertEqual(solid_trial.controller('guided'),'guided')
-                models['reacquire'].is_file.return_value = False
+                models['rim'].is_file.return_value = False
                 self.assertEqual(solid_trial.controller(),'guided')
             self.assertEqual(solid_trial.controller('spikes'),'spikes')
             ring.is_file.return_value = False
