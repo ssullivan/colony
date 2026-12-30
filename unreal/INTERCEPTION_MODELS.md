@@ -340,6 +340,42 @@ On [seven development starts](timing-rim.csv) the original approaches hit four a
 
 On [eight fresh torus starts](timing-rim-validation.csv) both controllers hit 8/8 in 5.38 s on average. Both reproduced all 863 commands each. This small sample shows no gain on fresh starts. To repeat, use the previous comparison commands with `reacquire` and `rim`, fresh output directories, seed 613417, periods 1.6 2.7 4.9 6.3 7.4 8.6 12.9 22.6 and `--shapes torus`.
 
+### Learning speed after launch
+
+The `student_speed` experiment keeps the `rim` camera tracking, steering, launch decision, ring pursuit and fast cube network. A small network replaces the final speed formula on slow solid crossings. It reads estimated gap, time to the selected crossing, closing speed, motor delay and speed feedback. It has no input for the simulator's shape, period or pose. The timing version also gets the gap left after traveling at 1.32 m/s for the remaining time and a flag for the last 300 ms. Those features encode two choices from the original controller.
+
+We trained on 566 commands from the 16 solid swims of the 458112 tuning panel. The 739253 comparison used 589 commands from separate starts and periods. Both panels included misses. Training excludes forced commands and the initial tick. Each fit used seed 73, 600 full passes over the training set, AdamW and a learning rate of 0.01. Each nonlinear network has two layers of 32 units with SiLU activations.
+
+| [Recorded command error](timing-student.csv) | Mean absolute error (m/s) | On 54 changes of at least 0.1 m/s |
+| --- | ---: | ---: |
+| Repeat previous proposal | 0.060 | 0.468 |
+| Linear regression | 0.105 | 0.070 |
+| Five-input network | 0.043 | 0.083 |
+| Seven-input timing network | 0.029 | 0.056 |
+
+We chose the timing network after seeing these errors. On [the same starts in Unreal](timing-student-live.csv), it hit 12/16 compared with 13/16 for the original controller. Both hit all eight starts at 13.6 and 21.4 s per turn. The 7.6 s spiky sphere went from 23.03° to 26.05°, just outside the 25.71° limit. On the twelve shared hits both averaged 19.14 s. Including the misses at 67.75 s raised the average cost from 28.09 s to 31.29 s. The network controlled 588 of the 5,759 decisions. Exact replay checked every decision against the recorded student commands and required the original checkpoint hash.
+
+On [eight fresh starts](timing-student-fresh.csv) the frozen student and `rim` each hit 7/8 and averaged 17.74 s on the same seven hits. Both hit all four targets at 8.2 s per turn. At 15.8 s both touched the cube at 26.53° after 35.23 s. With the miss charged the full deadline, mean cost was 23.99 s for each. This checks only two new speeds and two initial orientations. The earlier loss on the spiky sphere and the small sample leave equal accuracy unproven. The default remains `rim`.
+
+In the result tables, `student_ticks` counts requests by the new network, `cross_ticks` counts all slow crossing requests, and `neural_ticks` counts the separate fast cube network. The torus is excluded because the new model never controls the ring approach.
+
+Run from the python directory. Use the two original `reacquire` recordings described above, with the same shape order. The checkpoint is local and training refuses to overwrite it.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.crossing_student ../Local/uncertainty-reacquire ../Local/reacquire-validation ../Local/errors-new.csv --checkpoint runs/crossing-1/model.pt
+$out = '../Local/student-new'
+& $py -m autonomous.solid_trial $out --seed 739253 --periods 7.6 9.4 13.6 21.4 --shapes spiky cube octahedron cylinder --variant student_speed
+& $py -m autonomous.interception $out --arm student_speed
+& $py -m autonomous.facet_report ../Local/live-new.csv ../Local/reacquire-validation $out --contacts-only --shapes spiky cube octahedron cylinder
+foreach ($arm in 'student_speed','rim') {
+    $dir = "../Local/student-new-$arm"
+    & $py -m autonomous.solid_trial $dir --seed 843921 --periods 8.2 15.8 --shapes spiky cube octahedron cylinder --variant $arm
+    & $py -m autonomous.interception $dir --arm $arm
+}
+& $py -m autonomous.facet_report ../Local/fresh-new.csv ../Local/student-new-rim ../Local/student-new-student_speed --contacts-only
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

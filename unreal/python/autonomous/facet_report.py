@@ -79,6 +79,8 @@ def report(panels,out,contacts_only=False,shapes=None,period_filter=None):
                 trace = e.get('outer',[])
                 if 'speed_sha256' in e:
                     row['neural_ticks'] = sum(z['mode_sync']=='neural' for z in trace)
+                if 'crossing_sha256' in e:
+                    row['student_ticks'] = sum(z['mode_sync']=='cross' for z in trace)
                 if e['arm'] in SLOW_ARMS:
                     row['wait_ticks'] = sum(z['mode_sync']=='stage' for z in trace)
                     row['cross_ticks'] = sum(z['mode_sync']=='cross' for z in trace)

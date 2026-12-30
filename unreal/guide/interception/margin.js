@@ -3,7 +3,7 @@ const period = document.querySelector('#margin-period')
 const shape = document.querySelector('#margin-shape')
 
 async function read(series) {
-  const response = await fetch('data/timing-margin-' + series + '.csv')
+  const response = await fetch('data/timing-' + series + '.csv')
   if (!response.ok) throw new Error('Missing contact results')
   // The report contains only numbers and short unquoted identifiers.
   const [header, ...lines] = (await response.text()).trim().split(/\r?\n/)
@@ -15,7 +15,7 @@ async function read(series) {
   })
 }
 
-function card(title, row) {
+function card(title, row, student = false) {
   const hit = row.terminal === 'paint'
   const angle = Number(row.angle_deg)
   const lead = row.arm === 'margin' ? Number(row.first_lead_s) : row.arm === 'surge' ? .25 : 0
@@ -23,6 +23,13 @@ function card(title, row) {
   panel.className = 'panel'
   const heading = document.createElement('h3')
   heading.textContent = title
+  if (row.terminal === 'timeout') {
+    const timeout = document.createElement('b')
+    timeout.className = 'warm'
+    timeout.textContent = 'Timeout · No contact'
+    panel.append(heading, timeout)
+    return panel
+  }
   const score = document.createElement('b')
   score.className = hit ? 'good' : 'warm'
   score.textContent = (hit ? 'Hit' : 'Miss') + ' · ' + angle.toFixed(3) + '°'
@@ -34,13 +41,13 @@ function card(title, row) {
   track.append(marker)
   const timing = document.createElement('p')
   timing.textContent = Number(row.seconds).toFixed(2) + ' s to contact · ' +
-    (lead ? Math.round(lead * 1000) + ' ms earlier' : 'No advance')
+    (student ? row.cross_ticks + ' crossing commands' : lead ? Math.round(lead * 1000) + ' ms earlier' : 'No advance')
   panel.append(heading, score, track, timing)
   return panel
 }
 
 try {
-  const rows = (await Promise.all(['development', 'fresh'].map(read))).flat()
+  const rows = (await Promise.all(['margin-development', 'margin-fresh'].map(read))).flat()
   const variants = [['stage', 'Original timing'], ['surge', 'Fixed advance'], ['margin', 'Based on uncertainty']]
   function update() {
     const selected = rows.filter(r => r.shape === shape.value && r.period === period.value)
@@ -56,4 +63,26 @@ try {
   update()
 } catch {
   cards.textContent = 'Could not load the results. The recordings are listed in the two CSV files below.'
+}
+
+const pair = document.querySelector('#student-cards')
+const turn = document.querySelector('#student-period')
+const solid = document.querySelector('#student-shape')
+try {
+  const rows = (await Promise.all(['student-live', 'student-fresh'].map(read))).flat()
+  function compare() {
+    const selected = rows.filter(r => r.shape === solid.value && r.period === turn.value)
+    const original = selected.find(r => ['rim', 'reacquire'].includes(r.arm))
+    const student = selected.find(r => r.arm === 'student_speed')
+    if (selected.length !== 2 || !original || !student || original.seed !== student.seed) {
+      pair.textContent = 'No matched comparison for this start.'
+      return
+    }
+    pair.replaceChildren(card('Original controller', original, true), card('Trained speed model', student, true))
+  }
+  turn.addEventListener('change', compare)
+  solid.addEventListener('change', compare)
+  compare()
+} catch {
+  pair.textContent = 'Could not load the results. See the CSV files below.'
 }

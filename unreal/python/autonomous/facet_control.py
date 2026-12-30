@@ -15,7 +15,8 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-SLOW_ARMS = ('stage','close','standoff','relay','reacquire','rim','surge',*MARGIN_ARMS)
+RIM_ARMS = ('rim','student_speed')
+SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
@@ -139,6 +140,7 @@ class FacetPace(ShapePace):
     clearance = False
     guided = False
     speed_model = None
+    crossing_model = None
     lock_turn = False
     committed = None
     advance = 0.
@@ -210,6 +212,8 @@ class FacetPace(ShapePace):
         drive.arrival = self.crossing_time
         drive.holding = False
         trace.update(holding=False,phase_time=eta,mode_sync='cross')
+        if self.crossing_model is not None:
+            return self.crossing_model(self.gap,eta,trace)
         if close:
             eta -= .14
         if self.slow_arm=='surge':
@@ -250,7 +254,7 @@ class FacetPace(ShapePace):
 
     def request(self, original):
         speed, record = super().request(original)
-        if (self.slow_arm in ('rim','carry') and self.ring_drive and self.surface.ring
+        if (self.slow_arm in (*RIM_ARMS,'carry') and self.ring_drive and self.surface.ring
                 and 0.<self.gap<1.1):
             # A late brake makes the moving tube cross the nose before
             # contact. Preserve the approach speed through the final meter.
@@ -373,7 +377,7 @@ class FacetPace(ShapePace):
             if self.samples==5:
                 self.initial_shape = self.probabilities.argmax().item()
                 self.faceted = float(self.probabilities[start:5].sum())>2.5
-                if self.slow_arm in ('reacquire','rim','surge',*MARGIN_ARMS) and self.probabilities[5]>4.5 and self.box is None:
+                if self.slow_arm in ('reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS) and self.probabilities[5]>4.5 and self.box is None:
                     # A poor initial range can veto every silhouette. Seed
                     # the ordinary outline tracker with the observed rim.
                     self.box = hint
@@ -459,6 +463,10 @@ def experiment(visual,clock,lead,path,arm):
     speed_model = None
     lateral = arm=='lateral'
     slow_arm = arm if arm in SLOW_ARMS else None
+    crossing_model = None
+    if arm=='student_speed':
+        from .crossing_student import load_crossing
+        crossing_model = load_crossing(RUNS/'crossing-1/model.pt')
     fast_cube = arm=='fast_cube' or slow_arm is not None
     lock_turn = fast_cube or arm in ('locked','advance','lateral')
     advance = DT if fast_cube or arm in ('advance','lateral') else 0.
@@ -487,6 +495,7 @@ def experiment(visual,clock,lead,path,arm):
         timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
         timing.facet_sha256 = net.sha256
         timing.speed_model = speed_model
+        timing.crossing_model = crossing_model
         timing.slow_arm = slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn

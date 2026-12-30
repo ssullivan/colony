@@ -66,6 +66,8 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     raise ValueError('Ring replay requires the original polar weights')
                 if e.get('speed_sha256')!=getattr(getattr(fish.timing,'speed_model',None),'sha256',None):
                     raise ValueError('Speed replay requires the original terminal model')
+                if e.get('crossing_sha256')!=getattr(getattr(fish.timing,'crossing_model',None),'sha256',None):
+                    raise ValueError('Crossing replay requires the original student weights')
             else:
                 fish = pilot.new_swim(limit)
             eyes = np.load(e['source'], mmap_mode='c')

@@ -12,13 +12,13 @@
 #surface div:first-child{color:var(--sea)}
 #surface div:nth-child(n+2){color:var(--sun)}
 #facts b{white-space:nowrap}
-#margin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
-#margin-cards h3{margin:0 0 12px;font-size:18px}
+.angle-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
+.angle-cards h3{margin:0 0 12px;font-size:18px}
 .error-track{background:linear-gradient(to right,#164848 51.43%,#463e34 51.43%);height:12px;border-radius:8px;position:relative;margin:14px 0}
 .error-track::before{content:"";position:absolute;inset:-4px auto -4px 51.43%;width:1px;background:var(--ink)}
 .error-track i{position:absolute;width:14px;height:14px;border-radius:50%;background:currentColor;top:-1px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--night)}
-#margin-cards p{font-size:14px;margin:0}
-#margin-cards b{font-size:20px}
+.angle-cards p{font-size:14px;margin:0}
+.angle-cards b{font-size:20px}
 @media(max-width:650px){#choices{grid-template-columns:1fr}#surface{grid-template-columns:1fr 1fr}#choices button{display:flex;justify-content:space-between;flex-wrap:wrap}}
 </style>
 <script type="module" src="arrival.js"></script></head>
@@ -32,7 +32,7 @@
 <header><small>Colony / Recorded Unreal swims</small>
 <h1>When should the fish arrive?</h1>
 <p>One turn takes 25.5 seconds. Intercept catches the paint in 10.08 seconds on the diagonal crossing. On the fixed sphere, it waits longer. Compare the camera views to see why.</p>
-<a href="#margin">Compare acceleration timing on four moving shapes ↓</a></header>
+<a href="#margin">Compare acceleration timing ↓</a> · <a href="#student">Test the trained speed model ↓</a></header>
 <section class="console" aria-label="Interception replay">
 <div id="cases" role="group" aria-label="Target"></div>
 <div id="notice" role="status">Loading the recording…</div>
@@ -185,6 +185,15 @@
 <section><small>Unreal · students in control</small><h2>Could the students reach the paint?</h2>
 <p>We gave the two students trained to predict speed the same five moving targets at 1.7 seconds per turn. Both ran out of time on every approach. The guided controller hit four of the five.</p>
 <p>The recurrent student never got closer than 1.25 m to a target center. Neither student touched a target, so the first problem to solve is steering. The students trained to predict changes in speed have only been tested on recordings. <a href="https://github.com/ssullivan/colony/blob/main/unreal/shape-student-live.csv">See each approach →</a></p></section>
+<section id="student"><small>Learned speed · moving solids</small><h2>Can a network match the final approach?</h2>
+<p>We kept the cameras, steering and launch decision in place. After launch a network trained on 566 speed requests took over the throttle. Its average error on 589 other recorded commands was 0.029 m/s. Repeating the previous request gave 0.060 m/s.</p>
+<p>In Unreal the network hit 12 of the 16 targets used to compare models. The original controller hit 13. Try the spiky sphere at 7.6 seconds per turn. The student touched 17 ms later and just outside the paint.</p>
+<p>On eight fresh starts both hit the same seven targets and averaged 17.74 seconds on those hits. Both missed the cube at 15.8 seconds per turn. Two fresh speeds are too few to establish equal accuracy, so the original speed controller remains in use.</p>
+<div class="bar">
+<label>Seconds per turn <select id="student-period"><optgroup label="Model comparison"><option>7.6</option><option>9.4</option><option>13.6</option><option>21.4</option></optgroup><optgroup label="Fresh starts"><option>8.2</option><option>15.8</option></optgroup></select></label>
+<label>Moving target <select id="student-shape"><option value="spiky">Spiky sphere</option><option value="cube">Cube</option><option value="octahedron">Octahedron</option><option value="cylinder">Cylinder</option></select></label></div>
+<div class="angle-cards" id="student-cards" aria-live="polite">Loading paired approaches…</div>
+<p class="note">The bars show how far the first touch landed from the paint center, from 0° to 50°. The white line marks the 25.71° limit. Each pair starts with the same motion and orientation. <a href="data/timing-student-live.csv">Model comparison</a> · <a href="data/timing-student-fresh.csv">Fresh starts</a></p></section>
 <section><small>Moving cubes · the last 1.30 seconds</small><h2>What if the network only sets speed?</h2>
 <p>As the painted face turns toward the fish, a corner can reach the nose first. We let the fish keep steering and trained a small network to slow down or accelerate for the selected crossing. It practised on 268,800 simulated approaches with different motor delays and errors in the estimated distance.</p>
 <p>On <a href="https://github.com/ssullivan/colony/blob/main/unreal/cube-speed-variants.csv">eight development starts</a>, the network did best on fast turns when the fish kept its chosen crossing and allowed 50 ms for the motor to respond. We then tried 16 more starts in Unreal.</p>
@@ -232,7 +241,7 @@
 <label>Seconds per turn <select id="margin-period"><option>6.7</option><option selected>10.2</option><option>11.6</option><option>18.8</option></select></label>
 <label>Moving target <select id="margin-shape"><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="octahedron">Octahedron</option><option value="spiky">Spiky sphere</option></select></label>
 </div>
-<div id="margin-cards" aria-live="polite">Loading contact angles…</div>
+<div id="margin-cards" class="angle-cards" aria-live="polite">Loading contact angles…</div>
 <p class="note">Each bar runs from 0° to 50° from the center of the paint. The white line marks the 25.71° limit. The numbers below each bar show total swim time and how much earlier the fish requested acceleration.</p>
 <p>Try the cube at 6.7 and 10.2 seconds per turn. The fish chose the original timing on the faster turn and the full 250 ms adjustment on the slower one. These starts helped us design the rule. <a href="data/timing-margin-fresh.csv">Three speeds</a> · <a href="data/timing-margin-development.csv">10.2-second crossing</a></p></section>
 <script type="module" src="margin.js"></script>

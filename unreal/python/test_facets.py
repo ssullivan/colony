@@ -52,6 +52,19 @@ class TestFacets(unittest.TestCase):
         drive.memory.rate = 2.
         self.assertIsNone(pace.slow_request(drive,trace))
 
+    def test_speed_student_only_takes_control_at_launch(self):
+        from unittest.mock import Mock
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'student_speed'
+        pace.crossing_model = Mock(return_value=.81)
+        drive.memory.last -= 20
+        self.assertAlmostEqual(pace.slow_request(drive,trace),0.)
+        pace.crossing_model.assert_not_called()
+        drive.memory.last += 20
+        self.assertEqual(pace.slow_request(drive,trace),.81)
+        pace.crossing_model.assert_called_once_with(pace.gap,trace['phase_time'],trace)
+        self.assertEqual(trace['mode_sync'],'cross')
+
     def test_timing_margin_uses_forecast_and_freezes_at_launch(self):
         for spread,lead in ((.10,0.),(.28,.11),(.7,.25)):
             pace,drive,trace = self.slow_approach()
