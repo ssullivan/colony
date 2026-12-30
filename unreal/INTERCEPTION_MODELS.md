@@ -526,6 +526,22 @@ python -u -m autonomous.student_trial ../Local/pilot-data-1 ../Local/pilot-stere
 python -m autonomous.full_report ../full-policy-live.csv ../Local/guided-mixed-1 ../Local/full-live-1 ../Local/full-stereo-1 ../Local/full-stereo-gpu-1 ../Local/full-stereo-recover-1 --errors ../full-policy-test.csv ../Local/pilot-full-1 ../Local/pilot-stereo-2 --extended ../Local/pilot-stereo-gpu-1 --recovery ../Local/pilot-stereo-recover-1
 ```
 
+#### Replay both camera pairs
+
+The [paired viewer](https://ssullivan.github.io/colony/unreal/guide/interception/arrival.html#full)
+uses the same simulation clock for both swims. The graph shows the distance
+between centers and the magnitude of fish displacement per 50 ms, derived
+from Unreal positions for scoring only. The controller sees the original
+camera samples. The guide uses compressed copies of the two eyes, holding
+the last decision frame after each swim ends.
+
+From `python`, regenerate the published assets with the original panels
+and the guide checkout as the destination.
+
+```powershell
+python -m autonomous.export_policy_guide ../Local/pages-publish-e9490cb/unreal/guide/interception/data/policy ../Local/guided-mixed-1 ../Local/full-stereo-gpu-1
+```
+
 ### How well does follow transfer to new angles?
 
 With seed 903177, each period had four starts per shape across the torus,

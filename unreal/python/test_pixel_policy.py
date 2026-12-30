@@ -12,6 +12,15 @@ from autonomous.policy_probe import freeze
 
 
 class TestPixelPolicy(unittest.TestCase):
+    def test_guide_uses_measured_speed_and_rejects_gaps(self):
+        from autonomous.export_policy_guide import motion
+        import numpy as np
+        xyz = np.array([[0,0,0,100,0,0],[3,4,0,103,4,0]])
+        result = motion(xyz, np.array([5.,5.05]))
+        self.assertEqual(result,dict(speed=[None,1.],distance=[1.,1.]))
+        with self.assertRaises(ValueError):
+            motion(xyz, np.array([5.,5.1]))
+
     def test_shift_changes_both_eyes_and_preserves_disparity(self):
         frames = torch.zeros(1,1,2,32,32)
         frames[0,0,0,16,15] = frames[0,0,1,16,17] = 1.

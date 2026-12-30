@@ -1,0 +1,170 @@
+const el = id => document.getElementById('duel-'+id)
+const plot = el('plot'), seek = el('seek'), shape = el('shape')
+const lanes = [
+  {id:'teacher', arm:'guided', label:'Teacher', color:'#75ead4'},
+  {id:'network', arm:'stereo_extended', label:'Network', color:'#ffca82'}
+]
+const seconds = t => t.toFixed(2)+' s'
+let pairs, time, duration, previous, animation
+const images = new Map()
+function pause(){
+  cancelAnimationFrame(animation)
+  animation = null
+  el('play').textContent = 'Play'
+}
+function tile(url){
+  if(!images.has(url)){
+    if(images.size>=10) images.delete(images.keys().next().value)
+    const img = new Image()
+    images.set(url,img)
+    img.src = url
+  }
+  return images.get(url)
+}
+function picture(lane,i){
+  const {canvas,arm,stream} = lane
+  const n = Math.floor(i/32)
+  const url = j=>'data/policy/'+shape.value+'-'+arm+'-'+j+'.webp'
+  const img = tile(url(n))
+  if((n+1)*32<stream.speed.length) tile(url(n+1))
+  const c = canvas.getContext('2d')
+  if(lane.sheet!==img) c.clearRect(0,0,512,256)
+  lane.sheet = img
+  function draw(){
+    if(lane.sheet!==img) return
+    if(img.naturalWidth){
+      c.drawImage(img,512*(i%4),256*Math.floor(i%32/4),512,256,0,0,512,256)
+      c.fillStyle='#081f2a'
+      c.fillRect(255,0,2,256)
+    }else{
+      c.fillStyle=lane.color
+      c.font='18px system-ui'
+      c.fillText('Camera frame unavailable',24,128)
+    }
+  }
+  if(img.complete) draw()
+  else img.onload=img.onerror=draw
+}
+const left = 43, right = 14
+function chart(){
+  const width=plot.clientWidth, height=plot.clientHeight
+  const ratio=window.devicePixelRatio||1
+  if(!width || !duration) return
+  if(plot.width!==Math.round(width*ratio)||plot.height!==Math.round(height*ratio)){
+    plot.width=Math.round(width*ratio)
+    plot.height=Math.round(height*ratio)
+  }
+  const c=plot.getContext('2d')
+  c.setTransform(ratio,0,0,ratio,0,0)
+  c.clearRect(0,0,width,height)
+  const x=t=>left+(width-left-right)*t/duration
+  function line(x1,y1,x2,y2,color){
+    c.strokeStyle=color
+    c.lineWidth=1
+    c.beginPath()
+    c.moveTo(x1,y1)
+    c.lineTo(x2,y2)
+    c.stroke()
+  }
+  c.font='12px system-ui'
+  for(const [field,title,top,max] of [['speed','Swim speed · m/s',29,1.6],['distance','Distance to target center · m',143,Math.ceil(Math.max(...lanes.map(l=>Math.max(...l.stream.distance))))]]){
+    const y=v=>top+73*(1-v/max)
+    c.textAlign='left'
+    c.fillStyle='#dbedf1'
+    c.fillText(title,0,top-12)
+    for(const v of [0,max/2,max]){
+      c.textAlign='right'
+      c.fillStyle='#b8d2d7'
+      c.fillText(String(v),left-8,y(v)+4)
+      line(left,y(v),x(duration),y(v),'#294551')
+    }
+    for(const {stream,color,index} of lanes){
+      c.beginPath()
+      c.strokeStyle=color
+      c.lineWidth=2
+      stream[field].forEach((v,i)=>{if(v!==null)c.lineTo(x(i/20),y(v))})
+      c.stroke()
+      const v=stream[field][index]
+      if(v!==null){
+        c.fillStyle=color
+        c.beginPath()
+        c.arc(x(index/20),y(v),3.5,0,2*Math.PI)
+        c.fill()
+      }
+    }
+    line(x(time),top,x(time),top+73,'#edf7fa')
+  }
+  c.textAlign='center'
+  c.fillStyle='#b8d2d7'
+  const step=duration>10?(width<500?20:10):(width<500?2:1)
+  for(let t=0;x(t)<width-16;t+=step)c.fillText(t+' s',x(t),237)
+}
+function show(t){
+  time=Math.max(0,Math.min(t,duration))
+  seek.value=time
+  el('time').textContent=seconds(time)
+  for(const lane of lanes){
+    const {stream:s,id}=lane
+    const i=lane.index=Math.min(Math.floor(time*20+1e-6),s.speed.length-1)
+    picture(lane,i)
+    const state=time>=s.seconds?'Stopped':'L / R'
+    const speed=i?s.speed[i].toFixed(2)+' m/s':'—'
+    document.getElementById(id+'-data').textContent=state+' · '+speed+' · '+s.distance[i].toFixed(2)+' m to center'
+  }
+  chart()
+}
+function jump(t){pause();show(t)}
+function select(){
+  pause()
+  for(const lane of lanes){
+    const s=lane.stream=pairs[shape.value][lane.arm]
+    const result=s.terminal==='timeout'?'Timeout':(s.terminal==='paint'?'Hit':'Miss')+' · '+s.angle.toFixed(2)+'°'
+    document.getElementById(lane.id+'-score').textContent=result
+    lane.canvas=document.getElementById(lane.id+'-eyes')
+    el(lane.id).textContent=lane.label+' · '+seconds(s.seconds)
+    el(lane.id).onclick=()=>jump(s.seconds)
+  }
+  const times=lanes.map(l=>l.stream.seconds)
+  duration=Math.max(...times)
+  seek.max=duration
+  el('approach').onclick=()=>jump(Math.min(...times)-1)
+  show(Math.min(...times)-2)
+}
+function tick(now){
+  show(time+(now-previous)*Number(el('rate').value)/1000)
+  previous=now
+  if(time>=duration) pause()
+  else animation=requestAnimationFrame(tick)
+}
+el('play').onclick=()=>{
+  if(animation!=null)return pause()
+  if(time>=duration)show(0)
+  previous=performance.now()
+  el('play').textContent='Pause'
+  animation=requestAnimationFrame(tick)
+}
+el('start').onclick=()=>jump(0)
+seek.oninput=()=>jump(Number(seek.value))
+plot.onclick=e=>jump(duration*(e.offsetX-left)/(plot.clientWidth-left-right))
+shape.onchange=select
+new ResizeObserver(chart).observe(plot)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+async function load(){
+  try{
+    const response=await fetch('data/policy/pairs.json')
+    if(!response.ok)throw Error(response.status)
+    pairs=await response.json()
+    el('view').hidden=false
+    select()
+    shape.disabled=false
+    el('status').hidden=true
+  }catch{
+    el('view').hidden=true
+    el('status').textContent='Could not load the paired swims. '
+    const retry=document.createElement('button')
+    retry.textContent='Try again'
+    retry.onclick=load
+    el('status').append(retry)
+  }
+}
+load()

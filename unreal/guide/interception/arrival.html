@@ -4,6 +4,17 @@
 <title>Timing a moving mark · Colony Unreal Reef Lab</title>
 <link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
 <style>
+#duel input{flex:1;min-width:75px}
+#duel .panel canvas{background:#061721;border-radius:6px;margin:10px 0;aspect-ratio:2}
+#duel h3{margin:0;font-size:17px}
+#duel .split small{letter-spacing:normal;text-transform:none;font-size:14px;color:var(--muted)}
+#duel .panel{padding:12px}
+#duel button:disabled{opacity:.55}
+#duel-play{background:var(--sea);color:var(--night);width:76px}
+#duel-time{min-width:64px}
+#duel-plot{height:244px;cursor:crosshair;touch-action:pan-y}
+#duel .key{margin:12px 0 4px}
+#duel .key button{font-size:13px;min-height:32px;padding:5px 9px}
 #choices{grid-template-columns:repeat(3,1fr)}
 @media(min-width:651px){#choices.paired{grid-template-columns:repeat(2,1fr)}}
 #surface{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:16px auto}
@@ -239,6 +250,27 @@
 <p>At <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-crossing.csv">10.2 seconds per turn</a>, accelerating a quarter-second earlier raised the score from 1/5 to 4/5, matching the earlier controller. But at 6.7 seconds per turn it lost three hits. <a href="https://github.com/ssullivan/colony/blob/main/unreal/slow-surge.csv">See the other 12 swims →</a></p>
 <p>The mixed trial now waits at 1.48 m for slow turns, keeps the learned speed control for fast cubes and uses stereo evidence to recover a missing ring outline. Across 25 paired starts, the waiting rule scored 19 hits against 17 for the earlier controllers. It recovered six misses and lost four hits. On the 13 starts both hit, it reached the paint 2.92 s sooner on average. These comparisons include the starts used to develop the controller.</p></section>
 <section id="full"><small>Learned steering and speed · five matched starts</small><h2>Can a network swim all the way to the paint?</h2>
+<div id="duel">
+<div class="between"><label>Matched target <select id="duel-shape" disabled>
+<option value="cube">Cube</option><option value="torus">Torus</option><option value="spiky">Spiky sphere</option><option value="octahedron">Octahedron</option><option value="cylinder">Cylinder</option>
+</select></label><small>Unreal · 1.7 s per turn</small></div>
+<p id="duel-status" role="status">Loading the stereo recordings…</p>
+<div id="duel-view" hidden>
+<div class="bar"><button id="duel-play">Play</button><output id="duel-time"></output>
+<input type="range" id="duel-seek" min="0" step="0.001" aria-label="Elapsed swim time">
+<select id="duel-rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
+<div class="split">
+<div class="panel"><div class="between"><h3 class="good">Guided teacher</h3><b id="teacher-score"></b></div>
+<canvas id="teacher-eyes" width="512" height="256" aria-label="Guided teacher left and right camera views"></canvas><small id="teacher-data"></small></div>
+<div class="panel"><div class="between"><h3 class="warm">Stereo network · 60 epochs</h3><b id="network-score"></b></div>
+<canvas id="network-eyes" width="512" height="256" aria-label="Stereo network left and right camera views"></canvas><small id="network-data"></small></div>
+</div>
+<div class="key"><button id="duel-start">Start</button><button id="duel-approach">Last second before first touch</button><button id="duel-teacher"></button><button id="duel-network"></button></div>
+<div class="panel"><div class="between"><h3>How did the fish move?</h3><div class="key"><span>━ Teacher</span><span>━ Network</span></div></div>
+<canvas id="duel-plot" aria-label="Measured swim speed and distance to target center over elapsed seconds"></canvas>
+<figcaption>Each pair shows the left and right eye at 20 frames per second. Drag the time slider or select a point on the graph. Each camera stops on its last exposure before contact or timeout. The lines use Unreal positions measured every 50 ms.</figcaption></div>
+</div></div>
+<script type="module" src="policy.js"></script>
 <p>On the torus, the network and its teacher both scored at <strong>5.37 seconds</strong>. On the cube the network arrived 1.68 seconds earlier, but its first touch was 41.54° off center. The paint ends at 25.71°.</p>
 <p>We trained on 152 recorded swims. Two networks read features from the existing World model. Three learned to read both eyes while learning to steer, accelerate and glide. All used the same low-level pilot. The two longer stereo runs trained on an RTX 3070.</p>
 <table><caption>One turn every 1.7 seconds · first hull contact</caption>
