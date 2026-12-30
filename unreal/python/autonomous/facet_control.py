@@ -16,7 +16,7 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-REVISE_ARMS = ('revise','calibrated','follow')
+REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass')
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -215,6 +215,13 @@ class FacetPace(ShapePace):
             else:
                 return None
         eta = float(self.crossing_time-now)
+        if self.slow_arm=='finish_pass' and eta<.75 and self.gap>.03 and eta> -1.3:
+            # Keep aiming at the moving center when body rotation has
+            # consumed the expected forward motion. Preserve forward thrust.
+            drive.arrival = now+max(eta,min(.9,self.gap/max(.75,float(v))))
+            drive.holding = False
+            trace.update(holding=False,phase_time=eta,mode_sync='cross')
+            return 1.4
         if eta<-.45:
             self.crossing_time = None
             self.transverse = None
@@ -223,10 +230,21 @@ class FacetPace(ShapePace):
         drive.holding = False
         trace.update(holding=False,phase_time=eta,mode_sync='cross')
         if self.slow_arm in REVISE_ARMS:
-            extended = self.slow_arm=='follow'
+            extended = self.slow_arm in ('follow','retry','relock','finish_pass')
             retry = extended and self.transverse is None and self.revise_tick==14
             if (self.revise_tick==RECHECK_TICKS or retry) and eta>.55:
-                shift,self.crossing_lead = correction(observation(trace),self.error_model,extended)
+                x = observation(trace)
+                if (self.slow_arm=='retry' and x and .78<x[0]<1.4 and x[1]>.85
+                        and self.gap>1. and not getattr(self,'retried',False)
+                        and drive.remaining>math.tau/x[1]+eta+2.):
+                    self.retried = True
+                    self.crossing_time = None
+                    drive.arrival = None
+                    drive.holding = True
+                    drive.feedback = 0.
+                    trace.update(holding=True,mode_sync='retry')
+                    return -.17
+                shift,self.crossing_lead = correction(x,self.error_model,extended)
                 if shift:
                     self.transverse = shift*m.axis[::-1].copy()
             self.revise_tick += 1
@@ -406,6 +424,8 @@ class FacetPace(ShapePace):
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
                     self.correction.memory.bridge = self.bridge
+                    self.correction.memory.long_arc = self.slow_arm in ('retry','relock','finish_pass')
+                    self.correction.memory.relock = self.slow_arm in ('relock','finish_pass')
                     self.correction.memory.sustained = self.sustained and (
                         not self.guided or self.initial_shape==3)
             use = self.faceted if self.faceted is not None else float(probs[start:5].sum())>.5

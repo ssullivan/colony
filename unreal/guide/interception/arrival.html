@@ -246,6 +246,15 @@
 <div id="launch-cards" class="angle-cards" aria-live="polite">Loading contact angles…</div>
 <p>The original approach hit 13 of 16 targets. The learned correction hit 15. The wider correction hit all 16 and is now the default. These starts helped us design the controllers, so the result measures progress on known cases.</p>
 <p class="note">The bars span 0° to 65° from the paint center. The white line marks the 25.71° limit. The shift is the requested change in aim, measured across the target. <a href="data/launch-calibrated.csv">Learned correction</a> · <a href="data/launch-follow.csv">Wider correction</a> · <a href="data/launch-follow-slow.csv">Slower turns</a></p></section>
+<section><small>New starts · wider correction</small><h2>Did it work at other speeds?</h2>
+<p>The fish hit 18 of 20 new moving targets, averaging 14.45 seconds on the 18 hits. We used one start per shape and speed, so these results cover only four starting orientations. With each miss charged 67.75 seconds, the average cost was 19.78 seconds.</p>
+<table><caption>First contact with the paint in Unreal</caption>
+<thead><tr><th>Seconds per turn</th><th>Hits</th><th>Outcome</th></tr></thead>
+<tbody><tr><td>6.4</td><td>4/5</td><td>Cube touched at 37.80°</td></tr>
+<tr><td>11.2</td><td>5/5</td><td>All five hit</td></tr>
+<tr><td>17.3</td><td>5/5</td><td>All five hit</td></tr>
+<tr><td>24.3</td><td>4/5</td><td>Octahedron timed out</td></tr></tbody></table>
+<p>We reran the two misses with the previous controller. It missed the cube at 47.08° and also timed out on the octahedron. <a href="data/launch-fresh.csv">All 20 new swims</a> · <a href="data/launch-original-misses.csv">Two baseline checks</a></p></section>
 <section><small>Five shapes · both spin directions</small><h2>What changed at 8.9 seconds per turn?</h2>
 <p>We tested four starts per shape, varying starting angle, tilt and direction of travel. The original controller hit 16 of 20. Checking once after launch recovered a cube. One cylinder still missed by just 0.26°.</p>
 <p>We used those misses to develop the wider correction. On 17 recorded swims it repeated every command exactly, keeping 16 hits and one miss. We reran the three changed starts in Unreal. All three hit, bringing the combined result to 19/20. The remaining octahedron slipped past the nose and touched the hull much later.</p>

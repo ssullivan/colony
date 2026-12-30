@@ -1,0 +1,5 @@
+arm,shape,period,axis,seed,terminal,angle_deg,seconds,cost_s,spin_sign,initial_phase_deg,tilt_deg,neural_ticks,shift_m,advance_s,wait_ticks,cross_ticks
+retry,cube,6.4,H,1055148048,miss,29.170543584834615,18.400000900000002,67.75,1,45.0,50,0,0.0,0.0,220,43
+retry,octahedron,24.3,V,784024734,timeout,,,67.75,-1,303.75,15,0,0.0,0.0,866,0
+rim,cube,6.4,H,1055148048,miss,47.082336533369,12.933334,67.75,1,45.0,50,0,,,123,32
+rim,octahedron,24.3,V,784024734,timeout,,,67.75,-1,303.75,15,0,,,350,46

@@ -1,0 +1,2 @@
+arm,shape,period,axis,seed,terminal,angle_deg,seconds,cost_s,spin_sign,initial_phase_deg,tilt_deg,neural_ticks,shift_m,advance_s,wait_ticks,cross_ticks
+finish_pass,octahedron,24.3,V,784024734,miss,65.98532253701148,47.2500024,67.75,-1,303.75,15,0,0.0,0.0,474,49

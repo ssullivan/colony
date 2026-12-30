@@ -10,6 +10,8 @@ from .policy import DT
 class FaceTrack(AngularTrack):
     bridge = False
     sustained = False
+    long_arc = False
+    relock = False
 
     def arcs(self,t,phi):
         cuts = np.flatnonzero(np.diff(t)>.45)+1
@@ -62,6 +64,26 @@ class FaceTrack(AngularTrack):
         # passes so rapid spins can still use short arcs.
         minimum = max(2,max(map(len,groups))*.12) if self.sustained else 2
         groups = [g for g in groups if len(g)>=minimum]
+        if self.long_arc and self.sustained:
+            # On a slow face, a brief false sighting halfway between two
+            # long passes can invent a second revolution. Require comparable
+            # spans once a well sampled traversal has established the scale.
+            strong = [g for g in groups if len(g)>=25 and np.ptp(t[g])>=1.5 and np.ptp(phi[g])>=.35]
+            if strong:
+                groups = strong
+                if self.relock and self.rate and strong[-1][-1]!=len(t)-1:
+                    # A partial return can confirm a full turn before another
+                    # long arc is visible. Do not accept a half-turn outlier.
+                    tail = np.split(np.arange(len(t)),np.flatnonzero(np.diff(t)>.45)+1)[-1]
+                    elapsed = (data[tail,0]-self.last)*DT
+                    measured = np.arctan2(xy[tail]@self.axis,-data[tail,1])
+                    error = np.angle(np.exp(1j*(measured-self.angle-self.rate*elapsed)))
+                    if (len(tail)>=4 and tail[0]>strong[-1][-1] and
+                            np.max(np.abs(error))<.45 and t[tail[0]]-t[strong[-1][-1]]>2.):
+                        groups = strong+[tail]
+                good = xy[np.concatenate(groups)]
+                axis = np.linalg.eigh(good.T@good)[1][:,-1]
+                phi = np.arctan2(xy@axis,-data[:,1])
         if not groups or groups[-1][-1]!=len(t)-1 or sum(map(len,groups))<4:
             return
         centered = np.concatenate([t[g]-t[g].mean() for g in groups])

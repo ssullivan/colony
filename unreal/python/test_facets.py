@@ -103,6 +103,53 @@ class TestFacets(unittest.TestCase):
         pace.slow_request(drive,trace)
         self.assertAlmostEqual(trace['shift_m'],.225)
 
+    def test_retry_limits_braking_to_one_unreachable_turn_with_budget(self):
+        for used,remaining,expected in [(False,40.,'retry'),(False,9.,'cross'),(True,40.,'cross')]:
+            pace,drive,trace = self.slow_approach()
+            pace.slow_arm = 'retry'
+            pace.crossing_time = 3.2
+            pace.retried = used
+            pace.revise_tick = 6
+            drive.memory.axis = np.array([0.,1.])
+            drive.remaining = remaining
+            trace.update(rate=1.,side=.3,sigma=.1,window_s=.3)
+            speed = pace.slow_request(drive,trace)
+            self.assertEqual(trace['mode_sync'],expected)
+            if expected=='retry':
+                self.assertTrue(pace.retried)
+                self.assertIsNone(pace.crossing_time)
+                self.assertLess(speed,0.)
+
+    def test_long_arc_rejects_brief_false_half_turn(self):
+        m = FaceTrack()
+        m.sustained = m.long_arc = m.relock = True
+        for i in range(270):
+            phi = .25*(i if i<100 else i-240)*DT-.5
+            m.advance(np.array([-math.cos(phi),math.sin(phi),0.]) if i<80 or 240<=i<254 else None)
+        self.assertEqual(m.last,79)
+        self.assertAlmostEqual(m.rate,.25)
+
+    def test_short_consistent_return_can_confirm_a_long_turn(self):
+        m = FaceTrack()
+        m.sustained = m.long_arc = m.relock = True
+        for i in range(506):
+            phi = math.tau*i/500-.5
+            m.advance(np.array([-math.cos(phi),math.sin(phi),0.]) if i<80 or i>=500 else None)
+        self.assertEqual(m.last,505)
+        self.assertAlmostEqual(m.rate,math.tau/(500*DT))
+        self.assertLess(m.sigma(1.),.1)
+
+    def test_lagging_approach_can_keep_steering_for_a_bounded_time(self):
+        pace,drive,trace = self.slow_approach()
+        pace.slow_arm = 'finish_pass'
+        pace.crossing_time = 1.4
+        pace.gap = .6
+        self.assertAlmostEqual(pace.slow_request(drive,trace),1.4)
+        self.assertGreater(drive.arrival,drive.elapsed)
+        drive.elapsed += 1.
+        self.assertIsNone(pace.slow_request(drive,trace))
+        self.assertIsNone(pace.crossing_time)
+
     def test_timing_margin_uses_forecast_and_freezes_at_launch(self):
         for spread,lead in ((.10,0.),(.28,.11),(.7,.25)):
             pace,drive,trace = self.slow_approach()

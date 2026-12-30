@@ -427,6 +427,31 @@ foreach ($group in 'quick','slow') {
 }
 ```
 
+### Fresh starts for the wider correction
+
+On [20 new moving starts](launch-fresh.csv) the installed `follow` controller hit 18/20. It hit 4/5 at 6.4 s per turn, 5/5 at 11.2 and 17.3 s, and 4/5 at 24.3 s. Mean time on hits was 14.45 s. Charging both failures the full 67.75 s gave a mean cost of 19.78 s. Replay matched 6,825 commands. With only one start per shape at each speed, this panel cannot establish reliability at every orientation.
+
+The only two failures were a cube at 6.4 s and an octahedron at 24.3 s. We ran [the previous controller on those two starts](launch-original-misses.csv). Its cube touched at 47.08° compared with 37.80° for `follow`. Both timed out on the octahedron. The original controller did not run the other 18 new starts.
+
+We then treated the two failures as development cases. The [retry experiment](launch-retry.csv) allows one brake and another pass if the forecast shifts too far during a fast launch. On the cube, time to contact increased from 13.02 to 18.40 s and error fell to 29.17°. Both were misses. For the slow octahedron, the original fit placed the spin rate near 0.51 rad/s. The actual rate was 0.259 rad/s. Using only sustained views brought the estimate to 0.238 rad/s, but the tracker never became confident enough to commit. The [short return experiment](launch-relock.csv) accepted a partial view consistent with that arc. It committed near 0.245 rad/s, but at the scheduled time the fish still estimated 0.75 m to go. The swim timed out.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+$panel = @('--seed','634381','--periods','6.4','11.2','17.3','24.3','--shapes','torus','spiky','cube','octahedron','cylinder')
+& $py -m autonomous.solid_trial ../Local/fresh-all @panel --variant follow
+& $py -m autonomous.interception ../Local/fresh-all --arm follow
+foreach ($arm in 'rim','retry') {
+    & $py -m autonomous.solid_trial "../Local/fresh-$arm" @panel --variant $arm --only-seeds 1055148048 784024734
+    & $py -m autonomous.interception "../Local/fresh-$arm" --arm $arm
+}
+foreach ($arm in 'relock','finish_pass') {
+    & $py -m autonomous.solid_trial "../Local/fresh-$arm" @panel --variant $arm --only-seeds 784024734
+    & $py -m autonomous.interception "../Local/fresh-$arm" --arm $arm
+}
+```
+
+In the [extended pursuit test](launch-finish_pass.csv), steering continued toward the estimated center while forward thrust stayed high. The octahedron made physical contact after 47.25 s at 65.99° from the paint. This remained a miss. All three follow-up strategies remain experimental.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.
