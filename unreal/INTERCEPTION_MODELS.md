@@ -12,6 +12,21 @@ The [Linux CPU screen](Local/rotation_v5/integrated-intercept.csv) used 768 sepa
 
 During development the [guard comparison](Local/mixed-guard-1/scores.json) scored 22/24 each for Guard and Anchor versus Adaptive 13/24. The [eight-case repeat](Local/mixed-reserve-1/scores.json) scored 8/8 each for Reserve and Repeat versus Guard 6/8. On [another 24 cases](Local/mixed-stride-1/scores.json), Guard scored 22 and Stride 21. [Forward travel compensation](Local/mixed-inertia-1/scores.json) brought hits to 11/12 on the slow subset of the first panel. Those comparisons passed replay and informed the combined controller.
 
+## What transferred to other shapes?
+
+The [matched shape test](python/autonomous/solid_trial.py) ran the same Intercept controller on six meshes. The four scenarios were horizontal at 6.0 s, vertical at 1.6 s, horizontal at 12.5 s and vertical at 25.5 s per turn. Each used normal water and a 67.75 s deadline. The first pair turned in one direction and the second pair reversed. The torus rotates about its hole and uses an angular sector. The other meshes rotate a polar cap around a tilted axis. The controller received no shape code. A separate six-swim smoke test is excluded.
+
+| Target | Hits | Off paint | Timeout | Frames with outline | Frames with paint estimate | All frames |
+|---|---:|---:|---:|---:|---:|---:|
+| Sphere | 4 | 0 | 0 | 1,325 | 202 | 1,348 |
+| Spiky sphere | 3 | 0 | 1 | 2,088 | 607 | 2,496 |
+| Cube | 1 | 0 | 3 | 1,185 | 145 | 5,321 |
+| Octahedron | 2 | 0 | 2 | 498 | 122 | 3,692 |
+| Cylinder | 1 | 3 | 0 | 1,422 | 288 | 3,841 |
+| Torus | 0 | 0 | 4 | 4,131 | 0 | 5,420 |
+
+The [individual first touches](shape-transfer.csv) show the cube’s single hit took 62.77 s. The cylinder was touched every time but three touches missed the paint. The torus never produced a paint estimate. Neither the cube nor the octahedron produced an accepted paint reading on the two faster periods. Accepted readings are detector outputs, not verified sightings. These four cases per mesh reveal failure modes and do not establish population hit rates. Torus-specific models were not used.
+
 ## How the score works
 
 A swim ends on the first physical contact or at the deadline. The [time scorer](python/autonomous/intercept_time.py) measures from the first exposure to the physics substep of contact in simulated seconds. It reports hits by elapsed time, average successful time and mean time with each failure charged the full deadline. Lower is better on the last measure. A fast off-mark contact never earns time credit. Common-hit speedups compare only swims where both controllers hit and are reported alongside lost hits.

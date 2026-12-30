@@ -60,6 +60,18 @@
 <div class="notes"><div><h3>How fast was it?</h3><p>Counting each failure at the 67.75-second deadline, mean cost fell from 37.79 to 18.11 seconds. Among the 24 cases where both scored, Intercept took 4.06 seconds longer on average. Waiting for a better opportunity can cost time.</p></div>
 <div><h3>Why wait so long?</h3><p>Only 30 Intercept hits happened within 16.75 seconds. Fifteen came later. The longer test gives the slowest mark two full revolutions plus time to approach.</p></div></div>
 <p class="note">These tests used painted spheres in open water. Adaptive is the matched experimental baseline. The previous hybrid launcher and the browser swimmer are separate controllers.</p></section>
+<section><small>Shape transfer / 24 more swims</small><h2>Does the same fish recognize other shapes?</h2>
+<p>We kept Intercept unchanged and swapped the mesh. Each shape followed two horizontal crossings at 6 and 12.5 seconds per turn and two vertical crossings at 1.6 and 25.5 seconds per turn. The torus carries a painted sector around its hole. The other shapes carry a cap.</p>
+<table><caption>Four attempts per shape · first physical contact</caption>
+<thead><tr><th>Shape</th><th>Hits</th><th>Off paint</th><th>Timeouts</th></tr></thead>
+<tbody><tr><th>Sphere</th><td>4</td><td>0</td><td>0</td></tr>
+<tr><th>Spiky sphere</th><td>3</td><td>0</td><td>1</td></tr>
+<tr><th>Cube</th><td>1</td><td>0</td><td>3</td></tr>
+<tr><th>Octahedron</th><td>2</td><td>0</td><td>2</td></tr>
+<tr><th>Cylinder</th><td>1</td><td>3</td><td>0</td></tr>
+<tr><th>Torus</th><td>0</td><td>0</td><td>4</td></tr></tbody></table>
+<p>The sphere detector accepted the torus outline in 4,131 of 5,420 frames but never identified its paint. On the cylinder the fish made contact every time, yet three touches landed outside the mark. These small samples show where the sphere controller struggles. The <a href="translation.html">earlier ring experiments</a> used a different controller.</p>
+<p><a href="https://github.com/ssullivan/colony/blob/main/unreal/shape-transfer.csv">Inspect all 24 outcomes →</a></p></section>
 <section><small>Earlier experiments</small><h2>One glimpse can give the wrong speed</h2>
 <p>On the <a href="#diagonal">earlier diagonal crossing</a>, Adaptive reaches the sphere in 14.73 seconds and misses. Guard takes almost nine seconds longer and lands on the paint.</p>
 <div class="notes"><div><h3>Wait for a better estimate</h3><p>In the <a href="#fixed">fixed case</a>, both early attempts miss. Guard keeps room to swim while the estimated time of return is uncertain. It hits on a later pass. On the <a href="#horizontal">fast crossing</a>, all three hit on their first touch.</p></div>
