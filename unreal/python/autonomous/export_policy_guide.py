@@ -161,7 +161,9 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
-        if any(arm=='surface_burst' for arm,_ in arms):
+        if any(arm=='surface_slant' for arm,_ in arms):
+            baseline = 'surface_burst'
+        elif any(arm=='surface_burst' for arm,_ in arms):
             baseline = 'surface_polish'
         elif any(arm in ('surface_range','surface_polish') for arm,_ in arms):
             baseline = 'surface_peak'
@@ -295,7 +297,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if 'route' in final:
                             routes = [trace[start]['hull_plan']['route']]
                             routes.extend(row['hull_revision']['route'] for row in trace if 'hull_revision' in row)
-                            stream.update(route=final['route'],choiceTick=start+min(len(routes)-1,18),
+                            choice = 0 if final['route']=='slant' else min(len(routes)-1,18)
+                            stream.update(route=final['route'],choiceTick=start+choice,
                                           routeChanges=[start+i for i in range(1,len(routes)) if routes[i]!=routes[i-1]])
                         if advance:
                             stream['advanceSeconds'] = advance

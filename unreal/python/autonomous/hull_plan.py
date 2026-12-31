@@ -179,7 +179,10 @@ class Approach:
                                                        backend=self.backend,cross=pace.cross,
                                                        duel=getattr(pace,'duel',False))
                 if peak:
-                    self.search = peak_search(self.search,*args,track=track,backend=self.backend,original=earlier)
+                    if refine and getattr(pace,'slant',False) and use_slant(track):
+                        self.search = slant_search(*args,track=track,backend=self.backend)
+                    else:
+                        self.search = peak_search(self.search,*args,track=track,backend=self.backend,original=earlier)
                     if refine:
                         self.search = refine_route(self.search,state,track,self.backend)
             elif self.pose_study:
@@ -460,6 +463,30 @@ def peak_window(track,eta):
     goal = np.zeros(2)
     goal[j] = -sign
     return float(t),(goal,1-j if along else j)
+
+
+def use_slant(track):
+    """Prefer a diagonal approach when translation is nearly across the spin tangent."""
+    j = np.linalg.norm(track.coefficients[1:],axis=0).argmax()
+    return track.rate>=13.5 and 0.<abs(track.axis[j])<.5
+
+
+def slant_search(*args,track,backend):
+    """Steer against translation and along the transverse paint motion together."""
+    from copy import copy
+    eta,(direction,pick) = peak_window(track,args[-1])
+    j = np.argmax(abs(direction))
+    direction[1-j] = np.sign(track.axis[1-j])
+    direction /= np.linalg.norm(direction)
+    fitted = copy(track)
+    fitted.depth -= track.range_correction
+    search = proposals(*args[:-1],eta,backend=backend,track=fitted,rounds=2,count=96,
+                       rolling=True,tangent=True,returning=True,turns=0,finish=1.85,
+                       position_margin=.005,nominal_weight=4.,revisions_limit=38,
+                       cross_goal=(direction,pick))
+    for seq,info in search:
+        info.update(route='slant',advance_s=args[-1]-eta)
+        yield seq,info
 
 
 def peak_search(active,*args,track,backend,original):

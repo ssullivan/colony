@@ -89,7 +89,7 @@ def controller(variant=None,facets=None):
     if FINE_WORKER.is_file() and surface_ready():
         if not BLIND_WEIGHTS.is_file():
             return 'surface_turn'
-        return 'surface_burst' if RANGE_WEIGHTS.is_file() else 'surface_peak'
+        return 'surface_slant' if RANGE_WEIGHTS.is_file() else 'surface_peak'
     return 'glimpse'
 
 

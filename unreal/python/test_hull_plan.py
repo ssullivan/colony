@@ -9,6 +9,66 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_slant_only_on_fast_transverse_approaches(self):
+        from autonomous.hull_plan import use_slant
+        track = SimpleNamespace(coefficients=np.array([[0.,0.],[1.,0.],[0.,.03]]),
+                                rate=15.7,axis=np.array([.4,.9165]))
+        self.assertTrue(use_slant(track))
+        track.rate = 12.57
+        self.assertFalse(use_slant(track))
+        track.rate = 15.7
+        track.coefficients = track.coefficients[:,::-1]
+        self.assertFalse(use_slant(track))
+        track.axis = np.array([1.,0.])
+        self.assertFalse(use_slant(track))
+
+    def test_slant_uses_corrected_range_once_and_preserves_track(self):
+        from unittest.mock import patch
+        from autonomous import hull_plan
+        track = SimpleNamespace(depth=3.,axis=np.array([.4,-.9165]),range_correction=.004)
+        with patch.object(hull_plan,'peak_window',return_value=(4.,(np.array([1.,0.]),0))), \
+             patch.object(hull_plan,'proposals',return_value=[(None,{})]) as search:
+            _,info = next(hull_plan.slant_search(3.,track=track,backend=None))
+        inputs = search.call_args.kwargs
+        self.assertAlmostEqual(inputs['track'].depth,2.996)
+        self.assertEqual(track.depth,3.)
+        np.testing.assert_allclose(inputs['cross_goal'][0],np.array([1.,-1.])/math.sqrt(2))
+        self.assertEqual(info['route'],'slant')
+        self.assertEqual(info['advance_s'],-1.)
+
+    def test_clearance_checks_earlier_hull_extent(self):
+        from autonomous.clearance_study import residual
+        poses = np.broadcast_to(np.eye(3),(2,24,3,3))
+        path = np.zeros((2,24,3))
+        path[:,:,0] = -.65
+        path[:,-1,0] = -.421-HULL[0]
+        path[1,0,0] = -.425-HULL[0]+.01
+        loss = residual(path,poses,np.zeros((24,3)),poses[0],np.array([23,23]),2,.005)
+        np.testing.assert_allclose(loss[0],0.,atol=1e-12)
+        np.testing.assert_allclose(loss[1,:-1],0.,atol=1e-12)
+        self.assertAlmostEqual(loss[1,-1],-.06)
+
+    @unittest.skipUnless(DLL.is_file(),'Build the native hull kernel')
+    def test_clearance_keeps_issued_commands_and_skips_short_windows(self):
+        from autonomous.clearance_study import evaluate,corrections
+        backend = Native()
+        if not backend.can_resume:
+            self.skipTest('Rebuild the kernel to enable checkpoints')
+        state = np.eye(3),np.array([1.,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        seq = np.zeros((22,5))
+        seq[:,0] = 1.
+        center = np.tile([1.4,.15,.14],(132,1))
+        rot = cube_rotation(np.array([.6,.8]),np.arange(132)*math.pi/24)
+        args = backend,state,seq,center,rot,6
+        self.assertEqual(list(corrections(*args,58)),[])
+        with self.assertRaises(ValueError):
+            list(corrections(*args,132))
+        cmd,loss,angle,tick = evaluate(*args,84,axis=np.array([.6,.8]),rounds=3)
+        np.testing.assert_array_equal(cmd[:6],seq[:6])
+        np.testing.assert_array_equal(cmd[:,0],seq[:,0])
+        self.assertTrue(np.isfinite(loss) and np.isfinite(angle))
+        self.assertTrue(np.all(abs(cmd)<=1))
+
     @unittest.skipUnless(DLL.is_file(),'Build the native hull kernel')
     def test_resume_reproduces_every_substep(self):
         backend = Native()
@@ -727,7 +787,7 @@ class TestHullPlan(unittest.TestCase):
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
                      'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
                      'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak','surface_range',
-                     'surface_polish','surface_burst')
+                     'surface_polish','surface_burst','surface_slant')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -755,11 +815,12 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.cadence,name in retry[16:])
                 self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
                 self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
-                self.assertEqual(timing.diagonal,name in ('surface_diagonal','surface_peak','surface_range','surface_polish','surface_burst'))
-                self.assertEqual(timing.peak,name in ('surface_peak','surface_range','surface_polish','surface_burst'))
-                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in ('surface_range','surface_polish','surface_burst'))
-                self.assertEqual(timing.refine_route,name in ('surface_polish','surface_burst'))
-                self.assertEqual(timing.burst,name=='surface_burst')
+                self.assertEqual(timing.diagonal,name in ('surface_diagonal',*retry[-5:]))
+                self.assertEqual(timing.peak,name in retry[-5:])
+                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in retry[-4:])
+                self.assertEqual(timing.refine_route,name in retry[-3:])
+                self.assertEqual(timing.burst,name in retry[-2:])
+                self.assertEqual(timing.slant,name=='surface_slant')
                 self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)

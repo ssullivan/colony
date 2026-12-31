@@ -2996,7 +2996,7 @@ pre-change build as in the table, append `--previous-kernel ../Local/pre58_hull.
 
 ### Eight exposures per turn
 
-The calibrated default is now `surface_burst`. It extends the cube tracker
+At this checkpoint the calibrated default was `surface_burst`. It extends the cube tracker
 and planning ceiling to 17 rad/s. Starting at 13.5 rad/s the tracker requires
 at least three passes spanning 0.65 s, consistent motion between adjacent
 exposures and a small fit residual. A regular series of single sightings
@@ -3035,6 +3035,87 @@ foreach ($arm in 'surface_polish','surface_burst') {
 foreach ($panel in '../Local/half','../Local/six','../Local/valid57-387153-surface_polish') {
   & $py -m autonomous.interception $panel --arm surface_burst --recorded-arm surface_polish --shapes cube
 }
+```
+
+### Turning across a fast cube
+
+At 0.4 seconds per turn, a cube can strike the side of the fish before
+its nose reaches the paint. We compared three ways to revise the approach
+on the [eight earlier recordings](clearance-study.csv). The study replays
+every motor command to recover each final plan and scores alternatives
+against an independent fit to the recorded target motion. The measured
+track is used only for scoring.
+
+* A damped least squares solver adjusts four groups of steering commands.
+  It tries ten nearby impact times, pulling the leading hull vertex toward
+  the paint while penalizing overlap in the preceding 23 physics steps.
+  The full hull simulation then ranks the proposals under eight position
+  shifts of ±3 mm. Tail thrust stays fixed.
+* The early comparison allows changes from command 42 of the planned route.
+  It can revise already executed actions, so it only measures sensitivity.
+  The late version preserves every issued command. The guarded version
+  also checks ±0.015 rad of phase error and penalizes the worst outcome.
+* All three scored 3/8 on the recorded motion. On start 679940658 the early
+  adjustment forecast 23.93° but scored 42.37°. A small timing change let
+  an earlier corner interrupt the approach. None of these adjustments ships
+  in the controller.
+
+We then [screened 36 routes per predicted miss](crossing-grid.csv) at peak
+translation. The choices included three steering durations, timing offsets
+of −20, 0 and +20 ms, two directions and two ways to apply the range
+correction. The screen uses 25 revisions and no final steering search.
+Its forecasts are not Unreal outcomes.
+
+The diagonal candidate (`surface_slant`) uses a 1.85 s final turn. When
+the estimated cube spin reaches 13.5 rad/s and the spin tangent is more
+than 60° from the dominant line of travel, it combines steering against
+translation with steering along the transverse component of paint motion.
+The candidate applies the range correction during both route search and
+steering, once per forecast. A zero projection keeps the original planner.
+This compares a complete approach against the previous controller. It
+does not isolate the contribution of the direction change.
+
+The calibrated default now selects `surface_slant`. We prioritized first
+contact on paint over a faster miss. On [14 matched Unreal starts](surface-slant.csv)
+at 0.4 s per turn, both controllers had stereo through 3.85 s and no
+further images from 3.90 s. The five changed swims had identical pre-blackout
+images and commands. The other nine command sequences matched throughout.
+
+| Starts | Earlier tracker | Diagonal controller | Changed swims |
+| --- | ---: | ---: | ---: |
+| Eight development starts | 3/8 | 5/8 | 3 |
+| Four new balanced starts | 0/4 | 0/4 | 0 |
+| Two new transverse starts selected by geometry | 0/2 | 0/2 | 2 |
+
+The −67° crossing gained a hit at 8.925 s, 2.333 s after the earlier miss.
+The +22° crossing gained a hit at 9.233 s, 0.017 s sooner. All three shared
+hits kept their original times. The two new transverse starts still missed
+at 28.20° and 28.75° and took 1.55 and 3.625 s longer. These results do
+not establish a gain on unseen starts. The new controller also reproduced
+all 2,793 commands on 18 earlier successful 0.5 and 0.6 s swims.
+
+Unreal used lockstep. Decisions over 85 ms rose from 216/2,077 to 375/2,228
+under concurrent test workloads. The worst new decision took 517 ms. This
+comparison is not an isolated latency benchmark.
+
+To reproduce the comparison, run these commands from the Python directory
+with a rebuilt hull kernel and the calibration weights installed.
+
+```powershell
+$pairs = @()
+foreach ($seed in 671498,831903,526091,302814) {
+  $selection = @()
+  if ($seed -eq 302814) { $selection = @('--only-seeds','661763673','1082637598') }
+  foreach ($arm in 'surface_burst','surface_slant') {
+    $panel = "../Local/cube-$seed-$arm"
+    & $py -m autonomous.solid_trial $panel --seed $seed --balanced --periods 0.4 --shapes cube --blackout 78 1277 --fine-spin --variant $arm @selection
+    if ($LASTEXITCODE) { throw "Invalid panel $panel" }
+    $pairs += $panel
+  }
+}
+& $py -m autonomous.surface_report ../Local/slant.csv @pairs
+& $py -m autonomous.clearance_study ../Local/clearance.csv $pairs[0] $pairs[2]
+& $py -m autonomous.clearance_study ../Local/routes.csv $pairs[0] $pairs[2] --screen
 ```
 
 ### Reproducing the face experiments

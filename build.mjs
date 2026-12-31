@@ -58,7 +58,7 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
     'crossing-risk.csv', 'surface-half-recovery.csv', 'surface-risk-recovery.csv', 'surface-risk-fresh.csv', 'surface-half-fresh.csv', 'surface-contest.csv',
     'surface-peak.csv', 'surface-peak-fresh.csv',
     'surface-range.csv', 'surface-range-paired.csv', 'range-splits.csv', 'surface-polish.csv', 'surface-polish-paired.csv', 'surface-polish-new.csv', 'steering-study.csv', 'surface-rings.csv', 'surface-blackout.csv', 'surface-blackout-fast.csv',
-    'surface-burst.csv', 'surface-burst-new.csv', 'surface-burst-regression.csv', 'steering-cache.csv',
+    'surface-burst.csv', 'surface-burst-new.csv', 'surface-burst-regression.csv', 'steering-cache.csv', 'surface-slant.csv', 'clearance-study.csv', 'crossing-grid.csv',
     'cube-pose-models.csv', 'cube-ranked-all.csv', 'cube-pose-ranked.csv',
     'cube-pose-development.csv', 'cube-pose-live.csv', 'cube-pose-new.csv', 'cube-history.csv',
     'motion-inputs.csv', 'motion-compact.csv', 'motion-screen.csv',
