@@ -161,7 +161,9 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
-        if any(arm=='surface_entry' for arm,_ in arms):
+        if any(arm=='surface_inverse' for arm,_ in arms):
+            baseline = 'surface_entry'
+        elif any(arm=='surface_entry' for arm,_ in arms):
             baseline = 'surface_slant'
         elif any(arm=='surface_slant' for arm,_ in arms):
             baseline = 'surface_burst'
@@ -291,7 +293,7 @@ def publish(out,arms,scores,count,filename,comparison=False):
                     start = stream['planTick']
                     final = next((row['hull_revision'] for row in reversed(trace)
                                   if 'hull_revision' in row),trace[start]['hull_plan'])
-                    if len(final['params'])==10 or 'refine_tick' in final:
+                    if len(final['params'])==10 or 'refine_tick' in final or 'inverse_tick' in final:
                         delay = final['delay_s']
                         retry = arm=='surface_reconsider' and stream.get('turnTick')==start+5
                         lead = final.get('finish_s',.85 if retry else .55)
@@ -317,6 +319,10 @@ def publish(out,arms,scores,count,filename,comparison=False):
                             switch = start+final['refine_tick']
                             stream.update(finishTick=switch,refined=True,
                                           correctionMm=1000*trace[start]['hull_plan']['range_correction_m'])
+                            if 'inverse_tick' in final:
+                                stream.update(choiceTick=start+final['inverse_tick'],inverse=True)
+                        elif 'inverse_tick' in final:
+                            stream.update(finishTick=start+final['inverse_tick'],inverse=True)
                         elif switch<len(keys):
                             # Revisions after the switch cannot change a command already sent.
                             active = trace[switch].get('hull_revision',final)

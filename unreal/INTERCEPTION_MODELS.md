@@ -3163,7 +3163,7 @@ less than 0.04. These thresholds were selected on development data.
 The winner continues from the first command. No commands from the other
 route are spliced into it.
 
-The calibrated trial default is now `surface_entry`. On [16 paired Unreal
+The previous calibrated trial default was `surface_entry`. On [16 paired Unreal
 starts](surface-entry.csv) at 0.4 seconds per turn, the selector changed
 five approaches. The camera inputs and motor commands matched before
 blackout at 3.90 s in those pairs. The other eleven command sequences
@@ -3205,6 +3205,119 @@ foreach ($seed in 526091,831903,671498,954031) {
   }
 }
 & $py -m autonomous.surface_report ../Local/choice.csv @matched
+```
+
+### Recovering a missed crossing with inverse dynamics
+
+The calibrated solid-trial default, `surface_inverse`, retains the entry
+selector. When a vertically moving cube spins at least 13.5 rad/s, it
+also evaluates a late crossing if the absolute projection of the spin
+tangent onto the translation direction exceeds 0.7071. The crossing must
+be at least five seconds away. The planner uses the fitted outline and
+the fish's motion at blackout. No simulator poses enter its decisions.
+
+The [solver](python/autonomous/inverse_entry.py) buffers the first 15
+plans using the same frozen observation. It sends the original commands
+in order. If the 15th plan predicts an error above 30°, it fits a brake duration
+and four sets of four fin demands. All six candidate approaches preserve
+the first 14 commands. The first 15 optimization steps match an arrival
+point and velocity. The next 35 penalize paint error and contact with a
+corner during the preceding 23 physics steps. The planner then checks
+first contact over the whole trajectory, including the earlier commands,
+at the estimated position and eight offsets of ±3 mm per axis.
+
+A switch at 4.60 s requires an estimated angle below 25.3° and mean loss
+below 1. The remaining steering search checks additional displacements
+along individual axes and phase errors. A final correction of at most
+0.01 per fin aims for 12 mm of predicted overlap on the contact step.
+It must preserve the first contact step and predict an angle below 25°.
+This is a planning margin. Unreal still determines first touch and the
+same surface and paint checks apply to both controllers.
+
+During development, three earlier attempts on start 632482987 produced
+a contact outside the allowed surface band. All three panels were
+rejected. The comparison uses a full rerun after the steering correction.
+The four starts in draw 954031 were held out for the entry study and
+are now part of the development set.
+
+The initial rule tried to replace every forecast outside the 25.71°
+paint limit when the geometry and loss checks passed. On draw 103322
+that changed two approaches. One still hit and the other missed at
+25.84° instead of hitting at 25.23°. Both original plans had forecast
+angles under 30° at the decision point. That draw informed the new
+cutoff. With it, replay matched all 740 baseline commands over the four
+starts, and a fresh live rerun confirmed all three hits. The comparison
+includes only the guarded rerun for this draw.
+
+Before fitting motor commands, we tested [186 more approach plans](inverse-alternatives.csv)
+on eight difficult starts, including two additional stress cases.
+The 90 `turns` plans aimed one turn earlier or later, varying final
+steering duration and direction. The 96 `bisect` plans sampled contact
+points across both face axes and varied landing time by up to 25 ms.
+Each family predicted one hit. Neither produced a hit when the same
+motor plans were simulated against the recorded target path. The best
+errors were 26.39° and 26.13° respectively. These are model replays,
+separate from the Unreal trials.
+
+On the first four balanced draws at 0.4 s per turn, hits rose from
+10/16 to 13/16. The three recovered starts are listed below. Time is
+measured from reset to first contact in simulation. The previous times
+are times to a miss.
+
+| Tilt | Previous error | New error | Previous time | New time |
+| ---: | ---: | ---: | ---: | ---: |
+| −73° | 30.65° | 25.21° | 6.63 s | 9.93 s |
+| 49° | 30.63° | 25.51° | 7.55 s | 10.49 s |
+| 67° | 28.31° | 24.75° | 9.64 s | 9.71 s |
+
+The controller also reproduced the earlier 18 successful swims at
+0.5 and 0.6 s per turn in sensor replay (2,793 matching commands).
+
+The full [paired results](surface-inverse.csv) include five development
+draws, one untouched draw (103323) and a separate diagnostic draw
+(103329). The latter was selected for motion along the spin tangent.
+The earlier controller produced an invalid first contact on 977765275
+(41.31 cm, outside 41.5–43.5 cm). The experimental controller also
+produced an invalid contact on 986932745 (41.26 cm). Both panels were
+rejected. That additional failure on horizontal motion prompted a
+restriction to vertical motion inferred from the fitted track. We reran
+both controllers on the three starts with valid baseline geometry.
+This draw is no longer independent evidence of generalization.
+
+| Matched Unreal starts | Entry choice | Inverse approach |
+| --- | ---: | ---: |
+| Five development draws | 13/20 | 16/20 |
+| Untouched draw 103323 | 1/4 | 1/4 |
+| Diagnostic rerun 103329 | 0/3 | 0/3 |
+| All valid pairs | 14/27 | 17/27 |
+
+All 14 previous hits kept the same interception time. The three new hits
+increased median time across successful swims from 8.429 to 8.925 s.
+On those three starts the camera frames before blackout and first 92
+commands matched. All other pairs matched for the entire swim. No
+gain has yet been demonstrated on independent starts.
+
+Unreal waited for decisions. The recorded inverse runs exceeded 85 ms
+on 708 of 4,575 decisions, with a peak of 722 ms. Entry choice exceeded
+85 ms on 567 of 4,448 decisions. Workloads varied and the panels were
+collected during development. Replay checks command equality only.
+
+Run this comparison from the Python directory with the calibrated
+weights, native hull library and 120 Hz worker installed.
+
+```powershell
+$panels = @()
+foreach ($seed in 526091,831903,671498,954031,103322,103323,103329) {
+  $selection = @()
+  if ($seed -eq 103329) { $selection = @('--only-seeds',986932745,1181313740,962460391) }
+  foreach ($arm in 'surface_entry','surface_inverse') {
+    $panel = "../Local/inverse-$seed-$arm"
+    & $py -m autonomous.solid_trial $panel --seed $seed --balanced --periods 0.4 --shapes cube --blackout 78 1277 --fine-spin --variant $arm @selection
+    if ($LASTEXITCODE) { throw "Invalid panel $panel" }
+    $panels += $panel
+  }
+}
+& $py -m autonomous.surface_report ../Local/inverse.csv @panels
 ```
 
 ### Reproducing the face experiments

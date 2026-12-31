@@ -9,6 +9,86 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_settle_rechecks_first_touch_and_preserves_thrust_and_history(self):
+        from autonomous.inverse_entry import settle
+
+        class Model:
+            def rollout(self,R,v,w,m,u,P):
+                path = np.zeros((len(u),u.shape[1]*6,3))
+                path[:,:,0] = .44+u[:,-1,1,None]
+                return path,np.broadcast_to(np.eye(3),(*path.shape[:2],3,3))
+
+            def contact(self,*args,edges):
+                return [self.tick],[self.angle],None
+
+        def predict(t):
+            return np.tile([1.,0.,0.],(len(t),1)),np.tile(np.eye(3),(len(t),1,1))
+
+        track = SimpleNamespace(range_correction=0.,predict=predict)
+        seq = np.zeros((100,5))
+        info = dict(refine_tick=45,seconds=4.,angle=24.)
+        backend = Model()
+        for tick,angle,ok in [(479,24.,True),(478,24.,False),(479,26.,False)]:
+            backend.tick,backend.angle = tick,angle
+            out,stats = settle(backend,range(5),track,seq,info)
+            self.assertEqual(stats.get('settled',False),ok)
+            np.testing.assert_array_equal(out[:45],seq[:45])
+            np.testing.assert_array_equal(out[:,0],seq[:,0])
+            np.testing.assert_allclose(out[45:,1],.007 if ok else 0.,atol=1.e-9)
+        self.assertFalse(seq.any())
+
+    @unittest.skipUnless(DLL.is_file(),'Native hull kernel unavailable')
+    def test_inverse_fit_keeps_the_committed_prefix_in_every_rollout(self):
+        from autonomous.inverse_entry import iterations,LOCK
+        from autonomous.cube_outline import Track
+        track = Track(3.5,np.array([.8,.6]),1.,5*np.pi,1.,np.zeros((3,2)),0.,0.)
+        track.range_correction = .005
+        state = np.eye(3),np.zeros(3),np.zeros(3),np.zeros(5),np.zeros(3)
+        prefix = np.full((LOCK,5),.1)
+        class Checked(Native):
+            def rollout(self,R,v,w,m,u,P):
+                np.testing.assert_array_equal(u[:,:LOCK],np.broadcast_to(prefix,u[:,:LOCK].shape))
+                return super().rollout(R,v,w,m,u,P)
+        rows = list(iterations(state,track,Checked(),prefix,5.,(np.array([-1.,0.]),1),
+                               count=2,rounds=18))
+        self.assertEqual(len(rows),18)
+        self.assertEqual(track.depth,3.5)
+
+    def test_inverse_buffers_commands_and_vetoes_uncertain_recoveries(self):
+        from unittest.mock import patch
+        from autonomous.inverse_entry import recover,LOCK
+        track = SimpleNamespace(axis=np.array([.31,.95]))
+        goal = (np.array([0.,-1.]),0)
+        commands = np.arange(100).reshape(20,5)/100.
+        plans = [(commands.copy(),dict(angle=31.,revision=i)) for i in range(20)]
+        candidate = commands.copy()
+        candidate[LOCK:] *= -1
+        for angle,cost,accepted in [(24.,.8,True),(26.,.7,False),(24.,1.,False)]:
+            answer = candidate,dict(angle=angle,cost=cost)
+            with patch('autonomous.hull_plan.peak_window',return_value=(6.,goal)), \
+                 patch('autonomous.inverse_entry.iterations',return_value=iter([None]*49+[answer])) as fit:
+                rows = list(recover(iter(plans),(),track,None,7.))
+                np.testing.assert_array_equal(fit.call_args.args[3],commands[:LOCK])
+                self.assertEqual([p['revision'] for _,p in rows[:LOCK]],list(range(LOCK)))
+                if accepted:
+                    self.assertEqual(len(rows),LOCK+1)
+                    self.assertIs(rows[-1][0],candidate)
+                    self.assertEqual(rows[-1][1]['advance_s'],1.)
+                else:
+                    self.assertEqual(rows,plans)
+
+    def test_inverse_skips_short_transverse_or_already_successful_approaches(self):
+        from unittest.mock import patch
+        from autonomous.inverse_entry import recover
+        for eta,axis,angle,n,j in [(4.,.9,31.,18,1),(6.,.4,31.,18,1),(6.,.9,29.,18,1),
+                                   (6.,.9,31.,9,1),(6.,.9,31.,18,0)]:
+            plans = [(None,dict(angle=angle)) for _ in range(n)]
+            goal = (np.eye(2)[j],1-j)
+            with patch('autonomous.hull_plan.peak_window',return_value=(eta,goal)), \
+                 patch('autonomous.inverse_entry.iterations') as fit:
+                self.assertEqual(list(recover(iter(plans),(),SimpleNamespace(axis=[axis,axis]),None,7.)),plans)
+                fit.assert_not_called()
+
     def test_entry_rejects_an_earlier_corner_or_missing_contact(self):
         from autonomous.hull_plan import prefer_entry
         current = dict(route='original',cost=1.8,seconds=3.)
@@ -839,7 +919,7 @@ class TestHullPlan(unittest.TestCase):
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
                      'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
                      'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak','surface_range',
-                     'surface_polish','surface_burst','surface_slant','surface_entry')
+                     'surface_polish','surface_burst','surface_slant','surface_entry','surface_inverse')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -867,13 +947,14 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.cadence,name in retry[16:])
                 self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
                 self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
-                self.assertEqual(timing.diagonal,name in ('surface_diagonal',*retry[-6:]))
-                self.assertEqual(timing.peak,name in retry[-6:])
-                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in retry[-5:])
-                self.assertEqual(timing.refine_route,name in retry[-4:])
-                self.assertEqual(timing.burst,name in retry[-3:])
-                self.assertEqual(timing.slant,name in retry[-2:])
-                self.assertEqual(timing.entry_choice,name=='surface_entry')
+                self.assertEqual(timing.diagonal,name in ('surface_diagonal',*retry[-7:]))
+                self.assertEqual(timing.peak,name in retry[-7:])
+                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in retry[-6:])
+                self.assertEqual(timing.refine_route,name in retry[-5:])
+                self.assertEqual(timing.burst,name in retry[-4:])
+                self.assertEqual(timing.slant,name in retry[-3:])
+                self.assertEqual(timing.entry_choice,name in retry[-2:])
+                self.assertEqual(timing.inverse_entry,name=='surface_inverse')
                 self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)

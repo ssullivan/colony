@@ -543,7 +543,7 @@ class TestFacets(unittest.TestCase):
                         weights.is_file.return_value = True
                         with patch.object(solid_trial,'RANGE_WEIGHTS') as distance:
                             distance.is_file.return_value = True
-                            self.assertEqual(solid_trial.controller(),'surface_entry')
+                            self.assertEqual(solid_trial.controller(),'surface_inverse')
                             self.assertEqual(solid_trial.controller('surface_slant'),'surface_slant')
                             self.assertEqual(solid_trial.controller('surface_burst'),'surface_burst')
                             self.assertEqual(solid_trial.controller('surface_polish'),'surface_polish')

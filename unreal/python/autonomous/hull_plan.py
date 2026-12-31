@@ -186,6 +186,9 @@ class Approach:
                         if refine and getattr(pace,'entry_choice',False) and track.rate>=13.5:
                             self.search = entry_search(self.search,*args,track=track,backend=self.backend)
                     if refine:
+                        if getattr(pace,'inverse_entry',False) and track.rate>=13.5:
+                            from .inverse_entry import recover
+                            self.search = recover(self.search,state,track,self.backend,args[-1])
                         self.search = refine_route(self.search,state,track,self.backend)
             elif self.pose_study:
                 from .pose_study import choose
@@ -404,6 +407,13 @@ def refine_route(search,state,track,backend):
         cases.append((target+(2*np.array(off)-1)*.004,cube))
     for turn in (-.012,.012):
         cases.append((target,cube_rotation(track.axis,track.phase+times*track.rate+turn)))
+    inverse = 'inverse_tick' in info
+    if inverse:
+        # A two millimetre shift in just one axis can change the first touching vertex.
+        for off in np.vstack((np.eye(3),-np.eye(3))):
+            cases.append((target+off*.002,cube))
+    spread = [.035,.01,.01,.035]*2 if inverse else [.15,.05,.05,.15]*2
+    limit = 25.35 if inverse else 24.8
     checkpoint = None
     cut = start*SUBSTEPS
     if getattr(backend,'can_resume',False):
@@ -422,7 +432,7 @@ def refine_route(search,state,track,backend):
     for it in range(24):
         if it:
             pop = pop[np.argsort(loss)[:8]][np.arange(n)%8]
-        pop[8:] += rng.normal(size=(n-8,8))*[.15,.05,.05,.15,.15,.05,.05,.15]*np.exp(-it/8)
+        pop[8:] += rng.normal(size=(n-8,8))*spread*np.exp(-it/(6 if inverse else 8))
         tail = np.broadcast_to(seq[start:],(n,len(seq)-start,5)).copy()
         tail[:,:,1:] += pop[:,None,:4]+taper[None,:,None]*pop[:,None,4:]
         if checkpoint is None:
@@ -436,16 +446,32 @@ def refine_route(search,state,track,backend):
             tick,angle,_ = backend.contact(path,pose,center,rotation,edges=True)
             if not j:
                 nominal = tick,angle
-            loss += (4 if j==0 else 1)*((angle>24.8)+.6*np.minimum(angle/30,3)**2)
+            loss += (4 if j==0 else 1)*((angle>limit)+.6*np.minimum(angle/30,3)**2)
+        if inverse:
+            # The face sweeps several centimetres per physics step. Avoid
+            # relying on a grazing overlap at the predicted contact sample.
+            from .hull_rollout import HULL
+            idx = nominal[0].clip(0)
+            rows = np.arange(n)
+            normal = cases[0][1][idx,:,0]
+            q = path[rows,idx]-cases[0][0][idx]
+            reach = abs(np.einsum('bi,bij->bj',normal,pose[rows,idx]))@HULL
+            distance = -(q*normal).sum(1)-reach-.425
+            loss += np.minimum(30.,abs(distance+.012)*650.)
         if (it+1)%batch==0 or it==23:
             best = loss.argmin()
             hit = nominal[0][best]
             if checkpoint is not None and hit>=0:
                 hit += cut
             chosen = np.vstack((seq[:start],tail[best])).clip(-1.,1.)
-            yield chosen,dict(info,angle=float(nominal[1][best]),
-                seconds=float((hit+1)*STEP),cost=float(loss[best]/14),
+            revision = dict(info,angle=float(nominal[1][best]),
+                seconds=float((hit+1)*STEP),cost=float(loss[best]/(len(cases)+3)),
                 refine_tick=start,params=info['params']+pop[best].tolist())
+            if inverse and it==23:
+                from .inverse_entry import settle
+                yield settle(backend,(R,v,w,m,P),track,chosen,revision)
+            else:
+                yield chosen,revision
 
 
 def peak_window(track,eta):
