@@ -20,7 +20,7 @@ def attitude(frame):
     return np.eye(3)+2*(w*s+s@s)
 
 
-def audit(panel,plans=False,backend=None,rounds=1,outline=False):
+def audit(panel,plans=False,backend=None,rounds=1,outline=False,correction=None):
     log = worker_log(panel)
     states,touches,labels,_ = events(log)
     frames,times = clocks(log)
@@ -31,12 +31,14 @@ def audit(panel,plans=False,backend=None,rounds=1,outline=False):
         body = InertialTrack()
         origin = np.zeros(3)
         memory = FaceTrack()
+        from .facet_control import FAST_HULL_ARMS
+        memory.fast = e['arm'] in FAST_HULL_ARMS
         if outline:
             from .cube_outline import Outline
             from projection import Vision
             calibration = Vision('warped','matched',1024,.25,3.)
             images = np.load(e['source'],mmap_mode='r')
-            tracker = Outline()
+            tracker = Outline(correction)
         for j,s in enumerate(e['sensors'][:i+1]):
             body.update(s.numpy())
             origin += body.velocity*.05

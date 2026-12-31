@@ -8,6 +8,7 @@ from .policy import DT
 
 
 class FaceTrack(AngularTrack):
+    fast = False
     bridge = False
     sustained = False
     long_arc = False
@@ -15,7 +16,10 @@ class FaceTrack(AngularTrack):
     continuity = False
 
     def arcs(self,t,phi):
-        cuts = np.flatnonzero(np.diff(t)>.45)+1
+        gap = np.diff(t)
+        # At 20 Hz the visible part of a fast turn can last only three
+        # frames. Allow a shorter gap if the face jumps back across the eye.
+        cuts = np.flatnonzero((gap>.45) | (self.fast & (gap>.24) & (abs(np.diff(phi))>.55)))+1
         if self.continuity:
             # A pair of short glimpses cannot establish a whole revolution.
             # Reconsider the gap as more of the return becomes visible.
@@ -114,10 +118,11 @@ class FaceTrack(AngularTrack):
         # turn counts as well, since a whole pass can be lost to occlusion.
         if len(groups)>1:
             period = np.median(np.diff([data[g,0].mean()*DT for g in groups]))
-            period = max(period,.65)
+            minimum_period = .42 if self.fast else .65
+            period = max(period,minimum_period)
             # Score nearby periods too. A partial appearance shifts the
             # measured midpoint, especially in the first and last arcs.
-            turns = np.arange(1, min(8,int(period/.65))+1)
+            turns = np.arange(1, min(8,int(period/minimum_period))+1)
             candidates = (turns[:,None]*math.tau/period *
                           np.linspace(.84,1.16,33)).flatten()
             residual = phi[None,:]-candidates[:,None]*t
@@ -134,7 +139,7 @@ class FaceTrack(AngularTrack):
             error = phi-angle-rate*t
             weights = .10/np.maximum(.10,abs(error))
         rms = math.sqrt(np.average(error**2,weights=weights))
-        if not .15<rate<9.5 or rms>.22 or abs(error[-1])>.38:
+        if not .15<rate<(14.5 if self.fast else 9.5) or rms>.22 or abs(error[-1])>.38:
             return
         self.angle,self.rate,self.axis = float(angle),float(rate),axis
         self.cov = cov*max(.065,rms)**2 + np.diag([.04**2,(.008*rate)**2])

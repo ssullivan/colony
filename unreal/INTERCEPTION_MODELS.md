@@ -2029,6 +2029,106 @@ period and for `hull_refine`. Supply one `--pair BASE OUT` per period to
 `python -m autonomous.hull_report NEW.csv`. For the recorded audit add
 `--outline` to the three-round hull audit.
 
+### Revising the motor path after commitment
+
+On moving cubes the fastest face can travel several centimetres during
+a single physics step. We tested steering the nose in the paint's
+direction of travel. Projecting the velocity gradient into the null
+space of the position Jacobian preserves the intended arrival position
+to first order. Two more simulated passes correct for nonlinear motion.
+The same 120 Hz first-overlap check ranks the resulting paths.
+
+| Arm | 0.7 s | 0.8 s | Total | Median initial planning tick |
+| --- | --- | --- | --- | --- |
+| Stereo outline | 4/8 | 8/8 | 12/16 | |
+| [Tangent, five rounds](cube-tangent.csv) | 3/8 | 7/8 | 10/16 | 64.7 ms |
+| [Rolling search](cube-rolling.csv) | 6/8 | 8/8 | 14/16 | 57.3 ms |
+
+These are development comparisons on the same 16 starts. The fixed
+tangent search predicted 16 hits, but two swims in the second batch
+touched a corner about 142 ms early. The rolling version tests two
+additional sideways offsets, uses three initial rounds, then revises
+the unsent commands once every 50 ms for up to 18 ticks. It preserves
+the original optical estimate. This comparison changes several things
+together and cannot isolate the contribution of any single change.
+
+Three baseline misses turned into hits and one hit became a miss.
+Mean time to contact on 11 shared hits fell by 14 ms. The paired
+bootstrap interval for the hit-rate change spans −12.5 to +31.25
+percentage points. The slowest control step from planning through
+contact took 64.4 ms. Seed 626864890 hit the wrong corner and
+694788975 missed the cap by 0.21°. All 32 new swims replayed exactly.
+
+Repeat the stereo trials with seeds 309684 and 532716, using the
+original five periods and filtering to 0.7 and 0.8. Compare each of
+`hull_tangent` and `hull_rolling` against `hull_outline` with
+`autonomous.hull_report`. The verifier reconstructs the commands from
+each saved plan, checks the unchanged prefix and reruns the search.
+
+### Learning to correct stereo edges
+
+We trained a linear layer, a 32-unit network, and a 64/32-unit
+network with tanh activations on an RTX 3070. Training used 1,160
+stereo pairs from the 40 earlier clearance swims. Each network
+predicts a subpixel correction in 32 directions per eye using only
+the measured outline and its neighbours. The labels project known
+cube corners through the measured camera poses. No worker labels
+enter the deployed policy. The weights in `python/autonomous/edge36.npz`
+include the training family IDs for the evaluation overlap check.
+
+On [28 separate starts](cube-edge-models.csv), the larger network
+reduced median edge error from 0.212 to 0.141 pixels, depth error
+from 2.56 to 1.85 mm, sideways error from 8.17 to 5.05 mm and angular
+error from 0.217° to 0.147°. The 99th percentile edge error remained
+over 30 pixels. The baseline and larger network both classified 25/28
+recorded first contacts correctly. The smaller models each got 24/28.
+
+The [four new 0.7 s swims](cube-calibrated.csv) used seed 376179,
+periods 0.7 and 0.6, balanced directions and fine spin. Both
+`hull_rolling` and `hull_calibrated` hit the same two targets. Fit
+accuracy alone has yet to establish a live advantage.
+
+Run `python -m autonomous.edge_calibration NEW.npz PANELS...` on the
+clearance panels used for the outline audit. Use `--evaluate` with a
+new CSV path and the seven stereo outline panels to compare the
+bundled models. The 40 training starts are excluded from evaluation.
+
+### Crossing the fast tracker limit
+
+At 0.6 s per turn, the cube rotates at 10.47 rad/s. The original tracker
+discarded rates above 9.5 rad/s and none of the four rolling searches
+started. Three 1,355-tick swims timed out. The fourth hit unpainted
+material after 67.29 s. An initial attempt to raise the ceiling still
+used the old rate gate because the controller had already switched
+to its shared approach mode. It repeated the four outcomes and is
+excluded as a duplicate.
+
+The corrected `hull_fast` stores the tracker choice separately. It
+tests periods down to 0.42 s, accepts rates below 14.5 rad/s and splits
+visible arcs on shorter gaps when the paint jumps across the view.
+The changes apply only after visual cube recognition. All four starts
+produced fitted rates within 0.001 rad/s of the simulated speed.
+
+The [fast tracker](cube-fast.csv) hit 2/4 with contacts at 7.28–7.50 s.
+All 593 decisions replayed exactly. The first swim exceeded 85 ms twice,
+including a 94 ms planning step and a 152 ms peak over the whole swim.
+On seed 1063611842, even the measured target path gave a 27.7° estimate
+at the correct time while Unreal reported 46.9°. The contact model
+checks box overlap but estimates the location using a hull vertex.
+Compare actual edge intersections before relying on this approximation
+for near-corner contacts.
+
+Using [two initial rounds](cube-fast2.csv) instead of three preserved
+the same two hits. Median initial control time fell from 66 to 56 ms
+and all four swims stayed under 65 ms per control step. These are
+single runs on the desktop and cannot establish a worst-case latency.
+For both comparisons, use `--seed 376179 --balanced --periods 0.7 0.6
+--period-filter 0.6 --shapes cube --fine-spin` with the three variants
+`hull_calibrated`, `hull_fast`, `hull_fast2` in order. Compare each
+consecutive pair with `autonomous.hull_report`. The tracker change can
+alter steering before commitment, so the equal-command prefix check
+applies only to the second comparison.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

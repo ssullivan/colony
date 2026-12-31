@@ -124,7 +124,8 @@ class Track:
 
 
 class Outline:
-    def __init__(self):
+    def __init__(self,correction=None):
+        self.correction = correction
         self.frames = deque(maxlen=30)
         self.tick = -1
 
@@ -134,9 +135,10 @@ class Outline:
             return
         edge = outline(eyes,calibration.scale,calibration.exponent)
         if edge is not None:
+            dilation = .30 if self.correction is None else self.correction(edge)
             # Correct the outer edge's subpixel dilation and end-sampled IMU integration.
             self.frames.append((self.tick*.05,origin.copy()-body.velocity/48,body.R.copy(),
-                                motion[:,0].numpy()[::-1]-origin[1:],edge-.30))
+                                motion[:,0].numpy()[::-1]-origin[1:],edge-dilation))
 
     def estimate(self,depth,axis,phase,rate,calibration):
         frames = [f for f in self.frames if self.tick*.05-f[0]<=4.201]

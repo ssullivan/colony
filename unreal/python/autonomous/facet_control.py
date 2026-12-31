@@ -18,7 +18,8 @@ from .benchmark import fingerprint
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
-HULL_ARMS = ('hull_plan','hull_refine','hull_outline')
+FAST_HULL_ARMS = ('hull_fast','hull_fast2')
+HULL_ARMS = ('hull_plan','hull_refine','hull_outline','hull_tangent','hull_rolling','hull_calibrated',*FAST_HULL_ARMS)
 CLEARANCE_ARMS = ('rim_entry','joint','landing','corner','return_arc','flight',*HULL_ARMS)
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
             'bevel','arc_38','velocity_arc','rate_arc','radial_entry',*CLEARANCE_ARMS,'deadline','deadline_wait',*END_RATES)
@@ -638,6 +639,7 @@ class FacetPace(ShapePace):
                     self.gap = self.distance(hint)
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
+                    self.correction.memory.fast = getattr(self,'fast_tracker',False) and self.initial_shape==2
                     self.correction.memory.continuity = (self.slow_arm=='continuity' or
                         (self.slow_arm=='horizon' and self.initial_shape==3))
                     self.correction.memory.bridge = self.bridge
@@ -857,7 +859,12 @@ def experiment(visual,clock,lead,path,arm):
         timing.flight_model = flight_model
         if slow_arm in HULL_ARMS:
             from .hull_plan import Approach as HullPlan
-            timing.hull_plan = HullPlan(1 if slow_arm=='hull_plan' else 3,slow_arm=='hull_outline')
+            timing.hull_plan = HullPlan(
+                {'hull_plan':1,'hull_tangent':5,'hull_fast2':2}.get(slow_arm,3),
+                outline=slow_arm not in ('hull_plan','hull_refine'),
+                tangent=slow_arm not in ('hull_plan','hull_refine','hull_outline'),
+                rolling=slow_arm in ('hull_rolling','hull_calibrated',*FAST_HULL_ARMS),
+                calibrated=slow_arm in ('hull_calibrated',*FAST_HULL_ARMS))
         timing.radial_entry = slow_arm in ('radial_entry',*CLEARANCE_ARMS)
         timing.rim_entry = slow_arm in CLEARANCE_ARMS
         timing.landing_model = landing_model
@@ -873,6 +880,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.aligned = slow_arm=='aligned'
         timing.glimpse = slow_arm in ('glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
         timing.tangent = slow_arm=='tangent' or timing.glimpse
+        timing.fast_tracker = slow_arm in FAST_HULL_ARMS
         timing.slow_arm = 'horizon' if timing.drift or timing.glimpse else slow_arm
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn

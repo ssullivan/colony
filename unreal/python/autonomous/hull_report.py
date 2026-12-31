@@ -1,4 +1,4 @@
-"""Verify the motor sequence chosen under the same pre-commit observations."""
+"""Audit paired approaches, including each revision of the motor sequence."""
 import argparse
 from pathlib import Path
 import json
@@ -12,19 +12,27 @@ from .landing_report import summary
 from .outer_audit import write
 from .replay import recordings
 from .hull_native import Native,DLL
+from .facet_control import FAST_HULL_ARMS
 
 
-def replay_search(a,i,backend,rounds,outline=False):
+def replay_search(a,i,backend,rounds,outline=False,tangent=False,rolling=False):
     from course_hold import InertialTrack
     from .facet_memory import FaceTrack
     from .hull_rollout import motor_state
-    from .hull_plan import plan
+    from .hull_plan import proposals
     memory,body = FaceTrack(),InertialTrack()
+    memory.fast = a['arm'] in FAST_HULL_ARMS
     origin = np.zeros(3)
     if outline:
         from .cube_outline import Outline
         from projection import Vision
-        tracker = Outline()
+        from .edge_calibration import Calibration
+        calibration_model = Calibration() if a['arm'] in ('hull_calibrated',*FAST_HULL_ARMS) else None
+        if 'edge_sha256' in a and a['edge_sha256']!=getattr(calibration_model,'sha256',None):
+            raise ValueError('Different stereo calibration')
+        if calibration_model and a['seed']%(61<<22) in calibration_model.families:
+            raise ValueError('Start used to train edge calibration')
+        tracker = Outline(calibration_model)
         calibration = Vision('warped','matched',1024,.25,3.)
         images = np.load(a['source'],mmap_mode='r')
     for j,s in enumerate(a['sensors'][:i+1]):
@@ -43,21 +51,41 @@ def replay_search(a,i,backend,rounds,outline=False):
     if outline:
         track = tracker.estimate(t['gap']+.425+.15*body.R[0,0]-.04,memory.axis,
                                  np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,calibration)
-    return plan(state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
-                memory.rate,t['phase_time'],backend=backend,rounds=rounds,track=track)
+    search = proposals(state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
+                       memory.rate,t['phase_time'],backend=backend,rounds=rounds,track=track,
+                       tangent=tangent,rolling=rolling)
+    result = next(search)
+    if rolling:
+        for j,update in enumerate(search,i+1):
+            if j>=len(a['sent']):
+                break
+            saved = a['outer'][j]['hull_revision']
+            for key in update[1]:
+                np.testing.assert_allclose(saved[key],update[1][key],rtol=0,atol=1.e-6)
+            result = update
+    return result
 
 
 def verify_plan(a,b):
-    baseline = 'hull_refine' if b['arm']=='hull_outline' else 'rim_entry'
-    if a['task']!=b['task'] or a['arm']!=baseline or b['arm'] not in ('hull_plan','hull_refine','hull_outline'):
+    baseline = {'hull_plan':'rim_entry','hull_refine':'rim_entry','hull_outline':'hull_refine',
+                'hull_tangent':'hull_outline','hull_rolling':'hull_outline',
+                'hull_calibrated':'hull_rolling','hull_fast':'hull_calibrated',
+                'hull_fast2':'hull_fast'}.get(b['arm'])
+    if a['task']!=b['task'] or not baseline or a['arm']!=baseline:
         raise ValueError('Require matched baseline and planned swims')
     (i,plan), = [(i,t['hull_plan']) for i,t in enumerate(b['outer']) if 'hull_plan' in t]
-    for key in ('sent','applied'):
-        torch.testing.assert_close(a[key][:i],b[key][:i],rtol=0,atol=0)
+    # Fast tracking changes the route before the motor search begins.
+    if b['arm']!='hull_fast':
+        for key in ('sent','applied'):
+            torch.testing.assert_close(a[key][:i],b[key][:i],rtol=0,atol=0)
     if b['forced'][i:].any():
         raise ValueError('Escape replaced motor plan')
     sent = b['sent'][i:].numpy()
     expected = commands(np.array([plan['params']]),len(sent))[0]
+    for j,t in enumerate(b['outer'][i+1:],1):
+        if 'hull_revision' in t:
+            plan = t['hull_revision']
+            expected[j:] = commands(np.array([plan['params']]),len(sent))[0,j:]
     np.testing.assert_allclose(sent,expected,atol=1.e-7,rtol=0)
     return i,plan
 
@@ -75,10 +103,13 @@ def paired(pairs):
                 raise ValueError('Repeated start')
             seen.add(family)
             tick,plan = verify_plan(a,b)
-            rounds = 1 if b['arm']=='hull_plan' else 3
-            if plan.get('rounds',1)!=rounds:
+            rounds = {'hull_plan':1,'hull_tangent':5,'hull_fast2':2}.get(b['arm'],3)
+            if b['outer'][tick]['hull_plan'].get('rounds',1)!=rounds:
                 raise ValueError('Unexpected search configuration')
-            commands,info = replay_search(b,tick,backend,rounds,b['arm']=='hull_outline')
+            rolling = b['arm'] in ('hull_rolling','hull_calibrated',*FAST_HULL_ARMS)
+            first = b['outer'][tick]['hull_plan']
+            outline = rolling or b['arm'] in ('hull_outline','hull_tangent')
+            commands,info = replay_search(b,tick,backend,rounds,outline,rolling or b['arm']=='hull_tangent',rolling)
             np.testing.assert_allclose(info['params'],plan['params'],rtol=0,atol=1.e-6)
             np.testing.assert_allclose(commands[:len(b['sent'])-tick],b['sent'][tick:].numpy(),rtol=0,atol=1.e-6)
             old = scores[a['arm'],a['seed']]
@@ -86,9 +117,12 @@ def paired(pairs):
                        **scores[b['arm'],b['seed']],tick=tick,planned_deg=plan['angle'],
                        planned_s=tick*.05+plan['seconds'],plan_ms=float(b['control_ms'][tick]),
                        p95_ms=float(np.percentile(b['control_ms'].numpy(),95)))
-            if b['arm']=='hull_outline':
-                row.update(fit_px=plan.get('outline_px'),fit_rate=plan.get('rate'),
-                           depth_m=plan.get('depth_m'),center_residual_m=plan.get('center_error'))
+            if outline:
+                row.update(fit_px=first.get('outline_px'),fit_rate=first.get('rate'),
+                           depth_m=first.get('depth_m'),center_residual_m=first.get('center_error'))
+            if rolling:
+                row.update(initial_deg=first['angle'],revisions=sum('hull_revision' in t for t in b['outer']),
+                           peak_ms=float(b['control_ms'][tick:].max()))
             yield row
 
 

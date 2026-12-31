@@ -6,14 +6,18 @@ from .landing import axes
 
 
 class Approach:
-    def __init__(self,rounds=1,outline=False):
+    def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False):
+        self.rolling = rolling
+        self.search = None
+        self.tangent = tangent
         from .hull_native import Native,DLL
         self.backend = Native() if DLL.is_file() else None
         self.rounds = rounds
         self.outline = None
         if outline:
             from .cube_outline import Outline
-            self.outline = Outline()
+            from .edge_calibration import Calibration
+            self.outline = Outline(Calibration() if calibrated else None)
         self.fin = 0.
         self.sequence = None
         self.cursor = 0
@@ -39,13 +43,24 @@ class Approach:
             if self.outline is not None:
                 depth = pace.gap+.425+.15*body.R[0,0]-.04
                 track = self.outline.estimate(depth,memory.axis,phase,memory.rate,pace.optics.calibration)
-            self.sequence,info = plan(state,pace.crossing[0].numpy(),pace.gap,memory.axis,
-                phase,memory.rate,trace['phase_time'],backend=self.backend,rounds=self.rounds,track=track)
+            self.search = proposals(state,pace.crossing[0].numpy(),pace.gap,memory.axis,
+                phase,memory.rate,trace['phase_time'],backend=self.backend,rounds=self.rounds,track=track,
+                tangent=self.tangent,rolling=self.rolling)
+            self.sequence,info = next(self.search)
+            if not self.rolling:
+                self.search = None
             if track is not None:
                 info.update(outline_px=track.pixels,depth_m=track.depth,axis=track.axis.tolist(),
                             phase=track.phase,rate=track.rate,center_error=track.residual)
             info.update(native=self.backend is not None,rounds=self.rounds)
             trace['hull_plan'] = info
+        elif self.search is not None:
+            update = next(self.search,None)
+            if update is None:
+                self.search = None
+            else:
+                self.sequence,info = update
+                pace.correction.trace[-1]['hull_revision'] = info
         if self.cursor>=len(self.sequence):
             return None
         command = self.sequence[self.cursor]
@@ -63,10 +78,17 @@ def commands(params,ticks):
                      sway*np.clip((24.-age)/6.,0.,1.)],-1).clip(-1.,1.)
 
 
-def plan(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None):
+def plan(*args,**kwargs):
+    return next(proposals(*args,**kwargs))
+
+
+def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
+              tangent=False,rolling=False):
+    """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
-    R,v,w,m,origin = state
+    R,v,w,m,origin = (np.array(x,copy=True) for x in state)
+    axis = np.array(axis,copy=True)
     ticks = int(np.ceil((eta+.38)/.05))
     t = STEP*np.arange(ticks*SUBSTEPS)
     if track is None:
@@ -77,9 +99,15 @@ def plan(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,t
         target,cube = track.predict(t)
         dx_m,rad = .009,.02
     at = int(round(eta/STEP))-1
+    locked = []
+    def sequence(params):
+        seq = commands(params,ticks)
+        if locked:
+            seq[:,:len(locked)] = locked
+        return seq
     def simulate(params):
         integrate = rollout if backend is None else backend.rollout
-        return integrate(R,v,w,m,commands(params,ticks),origin)
+        return integrate(R,v,w,m,sequence(params),origin)
     # Estimate the local effect of braking and turning on nose position.
     reference = np.array([3.5,0.,0.,0.,0.,0.])
     steps = np.array([1.,.15,.15,.4,.2,.2])
@@ -90,32 +118,63 @@ def plan(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,t
     rng = np.random.default_rng(29517)
     basis = axes(axis)
     # Explore many paths through the same estimated arrival region.
-    desired = rng.uniform([-.61,-.09,-.09],[-.46,.31,.17],(count,3))
-    desired[:,1:] = (desired[:,1:]@basis)[:,::-1]
-    delta = rng.standard_normal((count,6))*.8
+    tangent = tangent and track is not None and at>=6
+    if tangent:
+        # Project the gradient of tangential nose speed into the null space
+        # of the position Jacobian so the nose still reaches the desired point.
+        prev = path[:,at-6]+.14*pose[:,at-6,:,0]
+        speed = (nose-prev)/.05
+        velocity = (speed[1:,1:]-speed[0,1:])@axis
+        gradient = velocity-inverse@(jacobian@velocity)
+        gradient /= max(1.e-8,np.linalg.norm(gradient))
+        desired = rng.uniform([-.57,.03,-.15],[-.49,.24,.15],(count,3))
+        desired[:,1:] = desired[:,1:]@np.array([axis,[-axis[1],axis[0]]])
+        delta = rng.standard_normal((count,6))*1.5+rng.uniform(0.,7.,(count,1))*gradient
+    else:
+        desired = rng.uniform([-.61,-.09,-.09],[-.46,.31,.17],(count,3))
+        desired[:,1:] = (desired[:,1:]@basis)[:,::-1]
+        delta = rng.standard_normal((count,6))*.8
     delta += (target[at]+desired-nose[0]-delta@jacobian.T)@inverse.T
     params = reference+delta*steps
     params[:,0] = np.clip(params[:,0],0.,8.)
+    if tangent:
+        # Correct the nonlinear displacement after strong steering and clipping.
+        for _ in range(2):
+            path,pose = simulate(params)
+            diff = target[at]+desired-path[:,at]-.14*pose[:,at,:,0]
+            params += (diff@inverse.T)*steps
+            params[:,0] = np.clip(params[:,0],0.,8.)
     # Reject plans that hit a previous corner under small range and phase
     # perturbations. Misses cost more than any difference in arrival time.
-    for generation in range(rounds):
+    cases = [(0.,0.,0.),(-dx_m,0.,0.),(dx_m,0.,0.),(0.,-rad,0.),(0.,rad,0.)]
+    if rolling:
+        cases.extend([(-.004,0.,-.01),(-.004,0.,.01)])
+    revisions = min(18,ticks-1) if rolling else 0
+    for generation in range(rounds+revisions):
         if generation:
             # Retain the best paths and refine timing and heading locally.
             elite = params[np.argsort(loss)[:8]]
             params = elite[np.arange(count)%len(elite)]
             noise = rng.standard_normal(params[8:].shape)
-            params[8:] += noise*np.array([.24,.03,.03,.14,.06,.06])/generation
+            perturb = noise*np.array([.24,.03,.03,.14,.06,.06])
+            if rolling:
+                params[8:] += perturb*1.2/max(1,generation/3)**.65
+            else:
+                params[8:] += perturb*1.2/generation**.75 if tangent else perturb/generation
             params[:,0] = np.clip(params[:,0],0.,8.)
         path,pose = simulate(params)
         loss = np.zeros(count)
         nominal = None
-        for dx,angle in ((0.,0.),(-dx_m,0.),(dx_m,0.),(0.,-rad),(0.,rad)):
+        for dx,angle,side in cases:
             orientation = cube if not angle else cube_rotation(axis,phase+rate*t+angle)
             contact = first_contact if backend is None else backend.contact
-            tick,error,_ = contact(path,pose,target+[dx,0.,0.],orientation)
+            tick,error,_ = contact(path,pose,target+[dx,side*axis[0],side*axis[1]],orientation)
             if nominal is None:
                 nominal = tick,error
             loss += (error>180/7)+.4*np.minimum(error/30.,3.)**2+.08*np.where(tick<0,2.,tick*STEP)
-    j = int(loss.argmin())
-    return commands(params[j:j+1],ticks)[0],dict(seconds=float((nominal[0][j]+1)*STEP),
-        angle=float(nominal[1][j]),cost=float(loss[j]/5),params=params[j].tolist())
+        if generation+1>=rounds:
+            j = int(loss.argmin())
+            chosen = sequence(params[j:j+1])[0]
+            locked.append(chosen[len(locked)].copy())
+            yield chosen,dict(seconds=float((nominal[0][j]+1)*STEP),
+                angle=float(nominal[1][j]),cost=float(loss[j]/len(cases)),params=params[j].tolist())

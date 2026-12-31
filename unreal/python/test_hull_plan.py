@@ -43,6 +43,66 @@ class TestHullPlan(unittest.TestCase):
         _,after = plan(*args,count=16,rounds=2)
         self.assertLessEqual(after['cost'],before['cost'])
 
+    def test_tangential_search(self):
+        from autonomous.hull_plan import plan, commands
+        from autonomous.hull_native import Native, DLL
+        state = np.eye(3),np.array([.85,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        axis = np.array([.8,.6])
+        args = state,np.zeros((2,7)),1.3,axis,-11.25,9.,1.25
+        base,_ = plan(*args,count=16)
+        fallback,_ = plan(*args,count=16,tangent=True)
+        np.testing.assert_array_equal(base,fallback)
+        def predict(t):
+            return np.column_stack((1.85+0*t,.15*t,-.09*t)),cube_rotation(axis,9*t-11.25)
+        track = SimpleNamespace(axis=axis,phase=-11.25,rate=9.,predict=predict)
+        options = dict(count=32,tangent=True,track=track,rounds=5)
+        seq,info = plan(*args,**options)
+        np.testing.assert_array_equal(seq,commands(np.array([info['params']]),len(seq))[0])
+        self.assertTrue(np.all(np.abs(seq)<=1.))
+        if DLL.is_file():
+            fast,other = plan(*args,backend=Native(),**options)
+            np.testing.assert_allclose(fast,seq,atol=1.e-7)
+            self.assertAlmostEqual(other['angle'],info['angle'],places=6)
+
+    def test_rolling_search_preserves_sent_commands(self):
+        from autonomous.hull_plan import proposals
+        state = np.eye(3),np.array([.85,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        args = state,np.zeros((2,7)),1.3,np.array([.8,.6]),-7.5,6.,1.25
+        search = proposals(*args,count=16,rounds=3,rolling=True)
+        prior,score = next(search)
+        for j,(seq,info) in enumerate(search,1):
+            np.testing.assert_array_equal(seq[:j],prior[:j])
+            self.assertLessEqual(info['cost'],score['cost']+1.e-9)
+            prior,score = seq,info
+        self.assertEqual(j,18)
+
+    def test_short_glimpses_at_fast_rotation(self):
+        from autonomous.facet_memory import FaceTrack
+        for period in (.5,.6,.7,1.1,6.8):
+            for sign in (-1,1):
+                memory = FaceTrack()
+                memory.fast = True
+                for i in range(100):
+                    p = sign*math.tau*i*.05/period
+                    normal = np.array([-math.cos(p),.6*math.sin(p),.8*math.sin(p)])
+                    memory.advance(normal if math.cos(p)>.62 else None)
+                self.assertAlmostEqual(memory.rate,math.tau/period,places=5)
+                np.testing.assert_allclose(memory.axis,sign*np.array([.6,.8]),atol=1.e-6)
+
+    def test_fast_tracker_factory(self):
+        from autonomous.facet_control import DEFAULT_READER, experiment
+        from autonomous.interception import Interceptor, WORLD
+        if not (WORLD.exists() and DEFAULT_READER.exists()):
+            self.skipTest('Requires the recorded visual and timing checkpoints')
+        pilot = Interceptor()
+        for arm in ('hull_calibrated','hull_fast','hull_fast2'):
+            create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,arm)
+            timing = create()['timing']
+            self.assertEqual(timing.slow_arm,'horizon')
+            self.assertEqual(timing.fast_tracker,arm!='hull_calibrated')
+            self.assertEqual(timing.hull_plan.rounds,2 if arm=='hull_fast2' else 3)
+            self.assertTrue(timing.hull_plan.rolling)
+
     def test_wait_for_recognition(self):
         planner = Approach()
         self.assertIsNone(planner.request(SimpleNamespace(correction=None),None,None,.5))

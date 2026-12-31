@@ -60,7 +60,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if radial:
             allowed = ('glimpse','radial_entry','rim_entry')
         if transfer:
-            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan','hull_refine','hull_outline')
+            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan',
+                       'hull_refine','hull_outline','hull_rolling','hull_calibrated')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -109,6 +110,10 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'hull_plan'
         if any(arm=='hull_outline' for arm,_ in arms):
             baseline = 'hull_refine'
+        if any(arm=='hull_rolling' for arm,_ in arms):
+            baseline = 'hull_outline'
+        if any(arm=='hull_calibrated' for arm,_ in arms):
+            baseline = 'hull_rolling'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -136,7 +141,10 @@ def publish(out,arms,scores,count,filename,comparison=False):
     reference = out/'pairs-transfer-hull_fresh.json'
     if filename=='pairs-transfer-hull_outline.json':
         reference = out/'pairs-transfer-hull_refine.json'
-    reuse = json.loads(reference.read_text()) if filename in ('pairs-transfer-hull_refine.json','pairs-transfer-hull_outline.json') and reference.exists() else {}
+    if filename=='pairs-transfer-hull_rolling.json':
+        reference = out/'pairs-transfer-hull_outline.json'
+    reusable = ('pairs-transfer-hull_refine.json','pairs-transfer-hull_outline.json','pairs-transfer-hull_rolling.json')
+    reuse = json.loads(reference.read_text()) if filename in reusable and reference.exists() else {}
     out.mkdir(parents=True, exist_ok=True)
     for arm, panel in arms:
         log = worker_log(panel)
@@ -167,11 +175,16 @@ def publish(out,arms,scores,count,filename,comparison=False):
                 stream.update(clock=e.get('clock_event'),tail=e['sent'][:,0].tolist())
             if filename in ('pairs-transfer-landing.json','pairs-transfer-corner.json','pairs-transfer-flight.json',
                             'pairs-transfer-hull_plan.json','pairs-transfer-hull_fresh.json','pairs-transfer-hull_refine.json',
-                            'pairs-transfer-hull_outline.json'):
+                            'pairs-transfer-hull_outline.json','pairs-transfer-hull_rolling.json',
+                            'pairs-transfer-hull_calibrated.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
-            if arm in ('hull_plan','hull_refine','hull_outline'):
+            if arm in ('hull_plan','hull_refine','hull_outline','hull_rolling','hull_calibrated'):
                 i,plan = next((i,t['hull_plan']) for i,t in enumerate(e['outer']) if 'hull_plan' in t)
                 stream['hull'] = dict(tick=i,angle=plan['angle'],time=plan['seconds'],ms=float(e['control_ms'][i]))
+                revisions = [r['hull_revision'] for r in e['outer'] if 'hull_revision' in r]
+                if revisions:
+                    stream['hull'].update(initial=plan['angle'],angle=revisions[-1]['angle'],
+                                          time=revisions[-1]['seconds'],revisions=len(revisions))
             if arm=='flight':
                 stream['flight'] = [dict(tick=i,point=row['flight_point'],shift=row['flight_shift'])
                                     for i,row in enumerate(e['outer']) if 'flight_point' in row]
@@ -190,7 +203,7 @@ def publish(out,arms,scores,count,filename,comparison=False):
                 stream.update(period=float(score['period']),axis=score['axis'],
                               tilt=int(score['tilt_deg']) if score['tilt_deg'] else None)
             scenes[shape][arm] = stream
-            if arm in ('hull_plan','hull_refine') and reuse.get(shape,{}).get(arm)==stream and all(
+            if arm in ('hull_plan','hull_refine','hull_outline') and reuse.get(shape,{}).get(arm)==stream and all(
                     (out/f'{shape}-{arm}-{j//32}.webp').is_file() for j in range(0,len(keys),32)):
                 continue
             for start in range(0,len(keys),32):

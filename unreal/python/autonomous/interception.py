@@ -5,7 +5,7 @@ from .policy import load_student
 from .outer_split import MOTION
 from .spin_trial import CLOCK, TURN, STUDENT, WORLD, LEAD, VisualSteering, load_timing, load_pursuit, Pace
 from . import phase_guard
-from .facet_control import VARIANTS
+from .facet_control import VARIANTS, HULL_ARMS
 
 
 def options(visual, clock, lead, name='intercept', path=MOTION):
@@ -84,6 +84,10 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     raise ValueError('Speed replay requires the original terminal model')
                 if e.get('flight_sha256')!=getattr(getattr(fish.timing,'flight_model',None),'sha256',None):
                     raise ValueError('Feedback replay requires the original contact model')
+                if 'edge_sha256' in e:
+                    outline = getattr(getattr(fish.timing,'hull_plan',None),'outline',None)
+                    if e['edge_sha256']!=getattr(getattr(outline,'correction',None),'sha256',None):
+                        raise ValueError('Replay requires the original stereo calibration')
                 if e.get('landing_sha256')!=getattr(getattr(fish.timing,'landing_model',None),'sha256',None):
                     raise ValueError('Landing replay requires its original weights')
                 if e.get('crossing_sha256')!=getattr(getattr(fish.timing,'crossing_model',None),'sha256',None):
@@ -112,11 +116,11 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
             if collect_changes and e['task']['seed'] in changes:
                 continue
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
-            if e['arm'] in ('hull_plan','hull_refine','hull_outline'):
+            if e['arm'] in HULL_ARMS:
                 def search(trace):
-                    return [(i,*r['hull_plan']['params'],r['hull_plan']['angle'],
-                             r['hull_plan']['seconds'],r['hull_plan']['cost'])
-                            for i,r in enumerate(trace) if 'hull_plan' in r]
+                    return [(i,*p['params'],p['angle'],p['seconds'],p['cost'])
+                            for i,r in enumerate(trace) for key in ('hull_plan','hull_revision')
+                            if (p:=r.get(key)) is not None]
                 np.testing.assert_allclose(search(e['outer']),search(fish.timing.correction.trace),
                                            atol=1.e-7,rtol=0)
             if 'clock_event' in e and e['clock_event']!=fish.timing.recurrent.approach.event:
