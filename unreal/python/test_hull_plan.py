@@ -34,6 +34,30 @@ class TestHullPlan(unittest.TestCase):
                 np.testing.assert_array_equal(seq[0],np.zeros(5))
                 np.testing.assert_array_equal(seq[1],np.full(5,chosen))
 
+    def test_reconsider_only_replaces_risky_direct_crossings(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import reconsider_cube
+        for delay,cost,brake in ((.6,1.,True),(0.,.8,True),(0.,1.,False),(0.,1.,True)):
+            state = [np.ones(3)]
+            seq = np.arange(60,dtype=float).reshape(12,5)
+            seq[4,0] = -1. if brake else 1.
+            direct = [(seq,dict(delay_s=delay,cost=cost))]*6
+            with patch('autonomous.hull_plan.finish_cube',return_value=iter(direct)), \
+                 patch('autonomous.hull_plan.proposals',return_value=iter([])) as proposals:
+                search = reconsider_cube(state,track=None,backend=None,position_margin=.012)
+                next(search)
+                state[0][:] = 3.
+                rest = list(search)
+                if delay or cost<.9:
+                    proposals.assert_not_called()
+                    self.assertEqual(len(rest),5)
+                    continue
+                args,opts = proposals.call_args
+                np.testing.assert_array_equal(args[0][0],np.ones(3))
+                np.testing.assert_array_equal(opts['prefix'],seq[:5])
+                self.assertEqual(opts['turns'],1)
+                self.assertEqual(opts['position_margin'],.006 if brake else .012)
+
     def test_sparse_spin_uses_single_sightings_and_pair_direction(self):
         from autonomous.facet_memory import FaceTrack
         for sign in (-1,1):
@@ -399,7 +423,7 @@ class TestHullPlan(unittest.TestCase):
         from autonomous.hull_native import surface_ready
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
-                     'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish')
+                     'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -417,7 +441,8 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.axes_margin,name in retry[6:])
                 self.assertEqual(timing.sparse_spin,name in retry[7:])
                 self.assertEqual(timing.rapid_surfaces,name in retry[8:])
-                self.assertEqual(timing.finish_cube,name=='surface_finish')
+                self.assertEqual(timing.finish_cube,name in retry[9:])
+                self.assertEqual(timing.reconsider_cube,name=='surface_reconsider')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_finish` with the five-shape calibration
+The mixed-shape trial selects `surface_reconsider` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2671,7 +2671,7 @@ foreach ($arm in 'surface_sparse','surface_rapid') {
 
 ### Final steering on fast cubes
 
-The calibrated mixed-shape default `surface_finish` inherits Fast rotation. Only a cube with a fitted rate above 9.5 rad/s gets a second steering segment. The planner can change bank, pitch, yaw and lateral thrust about 0.55 seconds before predicted contact. After sending the first command, it compares a risky approach with braking for two more turns (five for costs above 1.5). Both candidates keep the command already sent. Planned delay describes the aim time. A corner can touch the hull earlier.
+The `surface_finish` controller inherits Fast rotation. Only a cube with a fitted rate above 9.5 rad/s gets a second steering segment. The planner can change bank, pitch, yaw and lateral thrust about 0.55 seconds before predicted contact. After sending the first command, it compares a risky approach with braking for two more turns (five for costs above 1.5). Both candidates keep the command already sent. Planned delay describes the aim time. A corner can touch the hull earlier.
 
 All rows below use 0.6 seconds per turn. The first hull contact must land within 25.71° of the paint center. Blackouts run from 3.90 seconds to the end.
 
@@ -2691,6 +2691,28 @@ foreach ($arm in 'surface_rapid','surface_finish') {
   & $py -m autonomous.solid_trial ../Local/check-$arm --seed 350162 --balanced --periods 0.6 0.6 0.6 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
 }
 & $py -m autonomous.surface_report ../Local/check.csv ../Local/check-surface_rapid ../Local/check-surface_finish
+```
+
+### Reconsidering a direct crossing
+
+The calibrated default `surface_reconsider` runs the same final steering search for cubes above 9.5 rad/s. After five commands it keeps any existing delay and any direct plan with cost below 0.9. Otherwise it tries the next revolution. The new trajectory must preserve the five commanded motor vectors. Final steering starts 0.85 seconds before the new projected contact, with up to 25 revisions from the original planning tick. If still braking at command five, the nominal forecast gets six extra votes and the position margin is halved. The timing choice is a heuristic. The controller receives no simulator measurements.
+
+| Paired cube starts at 0.6 s per turn | Final steering | Reconsider |
+| --- | ---: | ---: |
+| [Development, 350162](surface-reconsider-dev.csv) | 5/12 | 8/12 |
+| [Fresh, 652491](surface-reconsider-fresh.csv) | 2/8 | 5/8 |
+
+Both eyes went dark at 3.90 s through first contact. In the fresh panel five swims changed at command six. Three gained hits, two still missed and both previous hits kept their times. On development starts two shared hits took about 0.6 s longer. Across both panels 17 of 3,109 decisions exceeded 85 ms with a peak of 118.7 ms. The worker pauses while the controller thinks.
+
+As a regression check, replay produced identical commands on 10 of 13 earlier swims. The other three ran live. Seed 808540443 still hit after waiting longer. Seeds 628628715 and 829047546 still missed with continuous vision, leaving that panel at 2/4. The original development quartet stayed at 4/4. These checks reuse starts and are separate from the fresh score.
+
+Reproduce the fresh comparison from the Python directory. For development use seed 350162 with three copies of 0.6 in the period list. Repeated periods generate distinct combinations of tilt, phase, direction of spin and crossing.
+
+```powershell
+foreach ($arm in 'surface_finish','surface_reconsider') {
+  & $py -m autonomous.solid_trial ../Local/retry-$arm --seed 652491 --balanced --periods 0.6 0.6 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/retry.csv ../Local/retry-surface_finish ../Local/retry-surface_reconsider
 ```
 
 ### Reproducing the face experiments

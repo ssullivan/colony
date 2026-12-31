@@ -129,7 +129,8 @@ class Approach:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
             elif (self.solid and shape==2 and getattr(pace,'finish_cube',False)
                   and track.rate>9.5):
-                self.search = finish_cube(*args,backend=self.backend,track=track,position_margin=margin)
+                planner = reconsider_cube if getattr(pace,'reconsider_cube',False) else finish_cube
+                self.search = planner(*args,backend=self.backend,track=track,position_margin=margin)
             elif self.solid and shape==2 and getattr(pace,'retry_cube',False) and track.rate>8.5:
                 self.search = retry_cube(*args,backend=self.backend,track=track,tangent=clearance,
                                          refine=clearance and getattr(pace,'refine_retry',False),
@@ -208,7 +209,7 @@ def return_delay(track,eta):
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
               tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.,
-              near_margin=0.,position_margin=0.,finish=0.):
+              near_margin=0.,position_margin=0.,finish=0.,nominal_weight=0.,revisions_limit=18):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
@@ -321,7 +322,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         elif angle:
             orientation = cube_rotation(axis,phase+rate*t+angle)
         scenarios.append((target+[dx,dy,dz],orientation))
-    revisions = min(18,ticks-1)-len(locked) if rolling else 0
+    revisions = min(revisions_limit,ticks-1)-len(locked) if rolling else 0
     for generation in range(rounds+revisions):
         if generation:
             # Retain the best paths and refine timing and heading locally.
@@ -340,7 +341,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         path,pose = simulate(params)
         loss = np.zeros(count)
         nominal = None
-        for center,orientation in scenarios:
+        for scenario,(center,orientation) in enumerate(scenarios):
             contact = first_contact if backend is None else backend.contact
             if returning and backend is not None:
                 hit = contact(path,pose,center,orientation,edges=True)
@@ -360,13 +361,14 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
                     local = ((tip-path[rows,tick])[:,None,:]@pose[rows,tick])[:,0]
                     margin = np.max(np.abs(local[:,1:])/[.036,.045],axis=1)
                     loss += len(cases)*.04*np.minimum(margin,2.)**2
-            loss += (error>180/7)+.4*np.minimum(error/30.,3.)**2+.08*np.where(tick<0,2.,tick*STEP)
+            weight = 1.+nominal_weight if scenario==0 else 1.
+            loss += weight*((error>180/7)+.4*np.minimum(error/30.,3.)**2+.08*np.where(tick<0,2.,tick*STEP))
         if generation+1>=rounds:
             j = int(loss.argmin())
             chosen = sequence(params[j:j+1])[0]
             locked.append(chosen[len(locked)].copy())
             info = dict(seconds=float((nominal[0][j]+1)*STEP),
-                        angle=float(nominal[1][j]),cost=float(loss[j]/len(cases)),params=params[j].tolist())
+                        angle=float(nominal[1][j]),cost=float(loss[j]/(len(cases)+nominal_weight)),params=params[j].tolist())
             if returning:
                 info['delay_s'] = delay
             sent = yield chosen,info
@@ -396,6 +398,25 @@ def finish_cube(*args,track,backend,position_margin):
     else:
         yield a
         yield from direct
+
+
+def reconsider_cube(*args,track,backend,position_margin):
+    """After 250 ms, allow one more revolution on uncertain direct approaches."""
+    args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
+    first = finish_cube(*args,track=track,backend=backend,position_margin=position_margin)
+    for _ in range(5):
+        seq,info = next(first)
+        yield seq,info
+    if info['delay_s'] or info['cost']<.9:
+        yield from first
+        return
+    # When already accelerating the bow may skim a corner. Keep the full
+    # position envelope in that case, even for an apparent nominal hit.
+    braking = seq[4,0]<0.
+    yield from proposals(*args,track=track,backend=backend,rounds=2,rolling=True,tangent=True,
+                         returning=True,turns=1,prefix=seq[:5],finish=.85,revisions_limit=25,
+                         position_margin=position_margin*.5 if braking else position_margin,
+                         nominal_weight=6. if braking else 0.)
 
 
 def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.,probe=False):

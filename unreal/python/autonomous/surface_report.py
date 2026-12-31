@@ -12,9 +12,10 @@ from .replay import recordings
 PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','surface_turn':'turn_',
           'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_',
           'surface_clearance':'clearance_','surface_patient':'patient_','surface_axes':'axes_',
-          'surface_sparse':'sparse_','surface_rapid':'rapid_','surface_finish':'finish_'}
+          'surface_sparse':'sparse_','surface_rapid':'rapid_','surface_finish':'finish_',
+          'surface_reconsider':'reconsider_'}
 BLIND_MODELS = ('surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
-                'surface_sparse','surface_rapid','surface_finish')
+                'surface_sparse','surface_rapid','surface_finish','surface_reconsider')
 
 
 def check_blackout(eyes,visible,start,duration):
@@ -88,9 +89,9 @@ def collect(panels,shapes=None):
                 prefix = PREFIX[arm]
                 if arm in ('surface_memory',*BLIND_MODELS):
                     stats['blind_s'] = trace[plan[0]]['hull_plan'].get('blind_s') if plan else None
-                    if arm in ('surface_sparse','surface_rapid','surface_finish'):
+                    if arm in ('surface_sparse','surface_rapid','surface_finish','surface_reconsider'):
                         stats['recovered_rate'] = trace[plan[0]]['hull_plan'].get('sparse_rate') if plan else None
-                    if arm=='surface_finish':
+                    if arm in ('surface_finish','surface_reconsider'):
                         stats['delay_s'] = max((r.get('hull_revision',{}).get('delay_s',0.) for r in trace),default=0.)
                     stats.update(range_error_mm=None,paint_error_deg=None)
                     if plan:
@@ -133,7 +134,8 @@ def report(rows,arms):
                 ('surface_fit','surface_dense'),('surface_turn','surface_dense'),
                 ('surface_dense','surface_clearance'),('surface_clearance','surface_patient'),
                 ('surface_clearance','surface_axes'),('surface_axes','surface_sparse'),
-                ('surface_sparse','surface_rapid'),('surface_rapid','surface_finish')]:
+                ('surface_sparse','surface_rapid'),('surface_rapid','surface_finish'),
+                ('surface_finish','surface_reconsider')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

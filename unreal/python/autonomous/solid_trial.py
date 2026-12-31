@@ -86,7 +86,7 @@ def controller(variant=None,facets=None):
     if not SPEED_MODELS['glimpse'].is_file():
         return 'guided'
     if FINE_WORKER.is_file() and surface_ready():
-        return 'surface_finish' if BLIND_WEIGHTS.is_file() else 'surface_turn'
+        return 'surface_reconsider' if BLIND_WEIGHTS.is_file() else 'surface_turn'
     return 'glimpse'
 
 

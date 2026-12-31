@@ -34,7 +34,7 @@ MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery'
                'clock_motor','clock_limited','clock_risk')
 SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
                 'surface_memory','surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
-                'surface_sparse','surface_rapid','surface_finish')
+                'surface_sparse','surface_rapid','surface_finish','surface_reconsider')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -754,7 +754,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    finish_cube = arm=='surface_finish'
+    reconsider = arm=='surface_reconsider'
+    finish_cube = arm=='surface_finish' or reconsider
     rapid_surfaces = arm=='surface_rapid' or finish_cube
     sparse = arm=='surface_sparse' or rapid_surfaces
     axes_margin = arm=='surface_axes' or sparse
@@ -887,6 +888,7 @@ def experiment(visual,clock,lead,path,arm):
             timing.refresh_arrival = refresh
             timing.rapid_surfaces = rapid_surfaces
             timing.finish_cube = finish_cube
+            timing.reconsider_cube = reconsider
             timing.surface_max_rate = 11.5 if rapid_surfaces else 9.5 if quick else 8.5
             timing.retry_cube = next_turn
             timing.blind_outline = blind
