@@ -1409,6 +1409,74 @@ foreach ($s in 291735,415683,503291,639153) {
 python -m autonomous.clock_report ../clock-live.csv --pair ../Local/memory22-glimpse-1.1 ../Local/clock25-clock_guided-1.1 --pair ../Local/memory22-glimpse-6.8 ../Local/clock25-clock_guided-6.8 --pair ../Local/memory22-glimpse-22.1 ../Local/clock25-clock_guided-22.1 --pair ../Local/recovery24-memory_recovery-1.1 ../Local/clock25-clock_actor-1.1 --pair ../Local/recovery24-memory_recovery-6.8 ../Local/clock25-clock_actor-6.8 --pair ../Local/recovery24-memory_recovery-22.1 ../Local/clock25-clock_actor-22.1 --pair ../Local/memory22-glimpse-6.8 ../Local/clock25-clock_early-6.8 --pair ../Local/memory22-glimpse-22.1 ../Local/clock25-clock_early-22.1 --pair ../Local/new25-glimpse ../Local/new25-clock_early --pair ../Local/glimpse-fresh-291735 ../Local/clock25-extra-291735 --pair ../Local/compact21-glimpse-11 ../Local/clock25-extra-639153
 ```
 
+### Steering with the full predicted phase
+
+The 1.5 s clock normally turns toward the remaining phase error after
+allowing for a speed change. When the tail is saturated the fish cannot
+necessarily make that change. `clock_turn` uses the original predicted
+phase for steering, preserving the speed request, trigger, caps and taper.
+This tests the steering assumption with the existing learned clock and
+Glimpse. No weights were retrained.
+
+On five previously studied groups of four moving cubes at 1.1 s per
+turn, the controller intervened on 19/20. Both it and Glimpse scored
+9/20. It recovered 1154580105 and lost 610313406. Mean paired time
+difference on the eight shared hits was zero, with individual differences
+within one 60 Hz tick. On the 12 starts also valid for the original
+early clock, the counts were 7 Glimpse, 8 early clock, 7 full phase.
+All 20 new swims replayed exactly. See [paired results](clock-turn.csv).
+
+### Finer sampling of rotating collisions
+
+The original worker advances the target transform at 60 Hz even when
+the physics solver substeps at 120 Hz. At 1.1 s per turn each update
+moves the mark 5.45°. The first rejected cube in group 415683 logged
+a face coordinate of −41.467 cm against a half extent of 42.5 cm.
+The discrepancy exceeded the existing 1 cm limit. The original three
+rejected groups remain unscored.
+
+Build the isolated worker from the repository root with
+`./build-school.ps1 -FineSpin`. It runs the whole Unreal tick at 120 Hz,
+halving the angular step. The harness checks the logged rate and every
+50 ms exposure interval. Tasks include the rate so the comparison rejects
+mismatched simulations. This changes simulation dynamics and can change
+the sensor frames. Compare both arms within the new run only. The geometry
+checks and first contact rule are unchanged.
+
+All 26 new swims passed geometry and exact replay. The early clock
+scored 8/13 against Glimpse at 6/13. Both hit the four non-cube shapes
+once each. The clock gained two cube hits, reaching 4/9 on cubes. Both
+gains came with contact one 120 Hz tick sooner. Times on the six shared
+hits agreed to the millisecond. This is a diagnostic sample selected
+for earlier validation problems. It cannot establish a population
+success rate or isolate the cause of the original rejections.
+See [paired results at 120 Hz](clock-fine.csv).
+
+Run from `python` with fresh output paths and the earlier Glimpse
+recordings referenced below. Use the same project build for both arms.
+
+```powershell
+foreach($s in 639153,519804,291735,415683,503291){
+ $dir="../Local/turn26-$s"
+ python -u -m autonomous.solid_trial $dir --seed $s --balanced --periods 1.1 --shapes cube --variant clock_turn
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $s";continue};throw 'trial'}
+}
+python -m autonomous.clock_report ../clock-turn.csv --pair ../Local/glimpse-fresh-291735 ../Local/turn26-291735 --pair ../Local/glimpse-independent-cube ../Local/turn26-415683 --pair ../Local/entry-check-glimpse ../Local/turn26-503291 --pair ../Local/new25-glimpse ../Local/turn26-519804 --pair ../Local/compact21-glimpse-11 ../Local/turn26-639153
+if($LASTEXITCODE){throw 'audit'}
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/glimpse-fresh-291735 ../Local/turn26-291735 --clock-panels ../Local/glimpse-independent-cube ../Local/turn26-415683 ../Local/entry-check-glimpse ../Local/turn26-503291 ../Local/new25-glimpse ../Local/turn26-519804 ../Local/compact21-glimpse-11 ../Local/turn26-639153
+foreach($s in 415683,503291){foreach($arm in 'clock_early','glimpse'){
+ $dir="../Local/fine26-$arm-$s"
+ python -u -m autonomous.solid_trial $dir --seed $s --balanced --periods 1.1 --shapes cube --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $arm $s";continue};throw 'trial'}
+}}
+foreach($arm in 'glimpse','clock_early'){
+ $dir="../Local/fine26-$arm-mixed"
+ python -u -m autonomous.solid_trial $dir --seed 771083 --periods 1.1 6.8 22.1 --period-filter 1.1 --shapes torus spiky cube octahedron cylinder --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $arm";continue};throw 'trial'}
+}
+python -m autonomous.clock_report ../clock-fine.csv --pair ../Local/fine26-glimpse-415683 ../Local/fine26-clock_early-415683 --pair ../Local/fine26-glimpse-503291 ../Local/fine26-clock_early-503291 --pair ../Local/fine26-glimpse-mixed ../Local/fine26-clock_early-mixed
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

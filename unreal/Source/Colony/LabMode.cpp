@@ -280,7 +280,15 @@ void ALabMode::BeginPlay()
         UnmapViewOfFile(Config);
     }
     if(Bus) { FMemory::Memzero(Bus,131328); if(School>=0) FMemory::Memcpy(Bus+80,"SCH2",4); if(Study) FMemory::Memcpy(Bus+80,"STU1",4); if(Watching) FMemory::Memcpy(Bus+76,"TRN1",4); FMemory::Memcpy(Bus,"COL1",4); }
-    if(Lockstep) { FApp::SetFixedDeltaTime(1./60); FApp::SetUseFixedTimeStep(true); }
+    if(Lockstep)
+    {
+        // Physics already substeps at 120 Hz. In this comparison update
+        // the kinematic target every substep, retaining 50 ms exposures.
+        const int32 Rate=FParse::Param(FCommandLine::Get(),TEXT("FineSpin")) ? 120 : 60;
+        FApp::SetFixedDeltaTime(1./Rate);
+        FApp::SetUseFixedTimeStep(true);
+        UE_LOG(LogTemp,Display,TEXT("COLONY_LOCKSTEP_HZ %d"),Rate);
+    }
     Start=FPlatformTime::Seconds();
     UE_LOG(LogTemp,Display,TEXT("Colony ready seed=%d shared=%d"),Seed,Bus!=nullptr);
 }

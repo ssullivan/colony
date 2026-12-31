@@ -13,7 +13,8 @@ from .replay import recordings
 from .rotation_prior import degrees
 
 
-BASES = {'clock_guided':'glimpse','clock_early':'glimpse','clock_actor':'memory_recovery'}
+BASES = {'clock_guided':'glimpse','clock_early':'glimpse','clock_turn':'glimpse',
+         'clock_actor':'memory_recovery'}
 
 
 def trigger_windows(root,files):
@@ -94,6 +95,8 @@ def audit(base,panel):
                    control_p95_ms=report['control']['p95_ms'],
                    over_budget=report['control']['over_budget'],
                    base_angle_deg=s['angle_deg'],base_s=s['seconds'],**t,**compare(a,b))
+        if 'worker_hz' in b['task']:
+            row['worker_hz'] = b['task']['worker_hz']
         event = b['clock_event']
         if event:
             row['trigger_control_ms'] = float(b['control_ms'][event['tick']])

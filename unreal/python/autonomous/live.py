@@ -206,8 +206,32 @@ def collect(env, world, body, student, task, options):
     return result, images[:n+1]
 
 
+def worker_rate(tasks):
+    rates = {t.get('worker_hz',60) for t in tasks}
+    if len(rates)!=1 or not rates.issubset({60,120}):
+        raise ValueError('Expected one supported worker rate per panel')
+    return rates.pop()
+
+
+def check_fine_spin(text, episodes):
+    if 'COLONY_LOCKSTEP_HZ 120' not in text:
+        raise ValueError('Unverified FineSpin worker')
+    frames = {}
+    for line in text.splitlines():
+        if 'PATCH_FRAME ' in line:
+            key,stamp,*_ = line.split('PATCH_FRAME ')[1].split()
+            frames[int(key)] = float(stamp)
+    for episode in episodes:
+        times = [frames.get(int(k),np.nan) for k in episode['ack']]
+        if not np.isfinite(times).all() or not np.allclose(np.diff(times),DT,rtol=0,atol=1e-4):
+            raise ValueError('Expected 20 Hz FineSpin exposures')
+
+
 def score(out, episodes, slot=8):
     text = verify(out, [s for e in episodes for s in e['settings']],slot)
+    rate = worker_rate(e['task'] for e in episodes)
+    if rate==120:
+        check_fine_spin(text,episodes)
     state, patches, labels, _ = events(text)
     spikes = spiky.contacts(text) if 'PATCH_SPIKE ' in text else {}
     solids = spiky.contacts(text,'PATCH_SOLID ') if 'PATCH_SOLID ' in text else {}
@@ -276,14 +300,16 @@ def run(bundle_file, out, tasks, arms, reef=False,slot=8):
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     hashes = {k: fingerprint(path) for k, (path, _) in arms.items()}
+    fine_spin = worker_rate(tasks)==120
+    project = 'FineSpin' if fine_spin else 'SchoolV2'
     spec = dict(schema=1, bundle=fingerprint(bundle_file), arms=hashes, reef=reef,slot=slot,
                 tasks=[[t['seed'], t] for t in tasks], code=code_version(), threads=torch.get_num_threads(),
                 torch=str(torch.__version__), world=bundle['world'], vision=bundle['vision'],
                 python=sys.version, command=sys.argv, numpy=np.__version__,
-                worker=fingerprint(ROOT / 'Local/SchoolV2/Binaries/Win64/UnrealEditor-Colony.dll'))
+                worker=fingerprint(ROOT / 'Local'/project/'Binaries/Win64/UnrealEditor-Colony.dll'))
     (out / 'experiment.json').write_text(json.dumps(spec, indent=2))
     episodes = []
-    with worker(out, Vision(**bundle['vision']), reef=reef,slot=slot) as env:
+    with worker(out, Vision(**bundle['vision']), reef=reef,slot=slot,fine_spin=fine_spin) as env:
         spec['startup_s'] = perf_counter() - before
         for i, task in enumerate(tasks):
             for name in (list(arms) if i % 2 == 0 else list(reversed(arms))):

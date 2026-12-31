@@ -451,6 +451,16 @@
 <p>Adding eight earlier cube starts brings the total to 8 of 12 for the early clock and 7 of 12 for Glimpse. Both controllers hit the same seven marks. Two more groups of four cubes and one fast five-shape group failed the surface check. All thirteen swims are excluded.</p>
 <p>On the original fifteen swims the 1 s clock kept Glimpse at 14 hits and the recovery network at 5. The early clock left the ten slower Glimpse swims unchanged. Glimpse remains the default. <a href="data/clock-live.csv">Compare the live commands and contacts</a>.</p>
 </section>
+<section id="turn"><small>Steering · 1.1 s per turn</small><h2>What if the fish aims farther into the turn?</h2>
+<p>The earlier clock assumes the fish can change its arrival time. When the tail is already at full thrust, that can leave the fish aiming behind the paint. We kept the same speed request and aimed toward the paint’s predicted position before accounting for any acceleration.</p>
+<p>Glimpse and the new controller each hit <strong>9 of 20</strong> moving cubes. Watch <a href="#duel" data-turn="cube-1154580105">the recovered hit</a> move from 30.34° to 21.58°, then compare <a href="#duel" data-turn="cube-610313406">the lost hit</a> at 19.36° versus 46.07°. The paint ends at 25.71°. Select the forecast marker and switch between tail command and distance to see how the approach changed.</p>
+<p>These are five previously studied groups. On the 12 starts with valid results for all three controllers, the earlier clock scored 8 hits and each of the others scored 7. <a href="data/clock-turn.csv">Download all 20 paired results</a>.</p>
+</section>
+<section id="fine"><small>Collision checks · 120 Hz</small><h2>What changed when the simulator took smaller steps?</h2>
+<p>At 1.1 seconds per turn, the target rotated 5.45° between updates. Three earlier groups had contacts outside the geometry tolerance. We reran both controllers with the simulator updating twice as often. The fish still saw 20 stereo frames per second. All 26 swims passed the original checks.</p>
+<p>The earlier clock hit <strong>8 of 13</strong> marks and Glimpse hit <strong>6 of 13</strong>. Both hit the torus, spiky sphere, octahedron and cylinder once each. On nine cubes the clock hit four and Glimpse hit two. The six shared hits took the same time to the nearest millisecond.</p>
+<p>These starts were selected because the earlier groups failed validation. The finer simulation can change the trajectory, so these results stand separately from the 60 Hz replays. <a href="data/clock-fine.csv">Inspect the 13 paired swims</a>.</p>
+</section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

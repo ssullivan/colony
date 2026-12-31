@@ -10,7 +10,7 @@ from .policy import DT
 from .rotation_prior import extrapolate
 
 
-def correction(mark,axis,rate,eta):
+def correction(mark,axis,rate,eta,*,full_phase=False):
     # Positive phase means the mark has passed the nearest point by the
     # estimated contact time. Allow some travel in the direction of spin.
     phase = math.atan2(float(mark[1:]@axis),-float(mark[0]))
@@ -19,15 +19,18 @@ def correction(mark,axis,rate,eta):
     # Keep a steering correction for the residual lateral displacement.
     dv = max(-.22,min(.22,2.4*shift/eta))
     direction = axis.flip(0)
-    turn = .45*math.sin(phase-rate*shift)*direction
+    # Near full thrust, the requested arrival advance may never happen.
+    # Aim along the original forecast in the steering experiment.
+    turn = .45*math.sin(phase if full_phase else phase-rate*shift)*direction
     return torch.cat((turn.clamp(-.12,.12),mark.new_tensor([dv])))
 
 
 class Approach:
-    def __init__(self,path,parent,guided):
+    def __init__(self,path,parent,guided,*,full_phase=False):
         self.predict = restore(path,parent)
         self.sha256 = fingerprint(path)
         self.guided = guided
+        self.full_phase = full_phase
         self.history = deque(maxlen=80)
         self.event = None
         self.delta = None
@@ -49,7 +52,8 @@ class Approach:
         if (not valid[-1] or not pace.faceted or memory is None or memory.axis is None
                 or x[55]<.2 or not .35<=eta<=self.predict.horizon+.35 or mark[0]>-.5):
             return
-        self.delta = correction(mark,x.new_tensor(memory.axis),float(x[55]),float(eta))
+        self.delta = correction(mark,x.new_tensor(memory.axis),float(x[55]),float(eta),
+                                full_phase=self.full_phase)
         self.event['delta'] = self.delta.tolist()
 
     def apply(self,tick,base):

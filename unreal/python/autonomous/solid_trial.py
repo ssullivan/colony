@@ -84,7 +84,7 @@ def controller(variant=None,facets=None):
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
-          shapes=None,period_filter=None,balanced=False,only_seeds=None):
+          shapes=None,period_filter=None,balanced=False,only_seeds=None,fine_spin=False):
     if shapes and torus_only:
         raise ValueError('Choose either --shapes or --torus-only')
     if baseline and variant:
@@ -101,6 +101,9 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,vari
         tasks=[t for t in tasks if t['seed'] in only_seeds]
         if not tasks or sorted(t['seed'] for t in tasks)!=sorted(only_seeds):
             raise ValueError('Every selected seed must occur exactly once')
+    if fine_spin:
+        for task in tasks:
+            task['worker_hz']=120
     visual=VisualSteering(TURN,STUDENT)
     clock=load_timing(CLOCK,visual)
     lead=load_pursuit(LEAD,visual)
@@ -144,6 +147,7 @@ if __name__=='__main__':
     parser.add_argument('--baseline',action='store_true',help='Replay the original sphere-only controller')
     parser.add_argument('--balanced',action='store_true',
                         help='Each period gets H and V crossings for both spin signs with stratified phase and tilt')
+    parser.add_argument('--fine-spin',action='store_true',help='Use isolated 120 Hz worker with 20 Hz control')
     parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
     parser.add_argument('--only-seeds',type=int,nargs='+',help='Keep specific seeds in schedule order')
     parser.add_argument('--facets',type=Path,help='Reader checkpoint for cube, octahedron and cylinder trials')

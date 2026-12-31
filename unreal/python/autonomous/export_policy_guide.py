@@ -62,7 +62,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
-            allowed = ('glimpse','clock_guided','clock_early')
+            allowed = ('glimpse','clock_guided','clock_early','clock_turn')
         if capacity:
             allowed = ('rapid','wide_rapid','wide_lead')
         if arm not in allowed:

@@ -9,9 +9,22 @@ from autonomous.clock_control import Approach,correction
 from autonomous.clock_report import compare
 from autonomous.contact_clock import history_features,features,network
 from autonomous.policy import DT
+from autonomous.live import check_fine_spin,worker_rate
 
 
 class TestClockControl(unittest.TestCase):
+    def test_fine_spin_requires_verified_rate_and_unmodified_exposure_cadence(self):
+        self.assertEqual(worker_rate([{}]),60)
+        self.assertEqual(worker_rate([{'worker_hz':120}]),120)
+        with self.assertRaises(ValueError):
+            worker_rate([{}, {'worker_hz':120}])
+        episodes = [{'ack':[2,4]}]
+        log = 'COLONY_LOCKSTEP_HZ 120\nPATCH_FRAME 2 0.1\nPATCH_FRAME 4 0.15'
+        check_fine_spin(log,episodes)
+        for bad in (log.replace('120','60'),log.replace('0.15','0.125'),log.splitlines()[0]):
+            with self.assertRaises(ValueError):
+                check_fine_spin(bad,episodes)
+
     def test_temporal_features_match_latest_observation(self):
         x = torch.randn(36,81)
         eta = torch.tensor(1.4)
@@ -54,6 +67,17 @@ class TestClockControl(unittest.TestCase):
             self.assertLessEqual(abs(float(delta[2])),.22)
             self.assertLessEqual(float(delta[:2].abs().max()),.12)
             self.assertEqual(float(delta[0]),0.)
+
+    def test_full_phase_keeps_lateral_aim_when_speed_cannot_increase(self):
+        for sign in (-1.,1.):
+            axis = torch.tensor([0.,sign])
+            mark = torch.tensor([-math.cos(.32),0.,sign*math.sin(.32)])
+            original = correction(mark,axis,5.,1.)
+            turn = correction(mark,axis,5.,1.,full_phase=True)
+            torch.testing.assert_close(turn[2],original[2])
+            self.assertGreater(sign*float(turn[0]),sign*float(original[0]))
+            self.assertAlmostEqual(float(turn[0]),sign*.12)
+            self.assertEqual(float(turn[1]),0.)
 
     def plan(self,horizon):
         def predict(history,estimate):

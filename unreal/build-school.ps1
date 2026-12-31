@@ -1,8 +1,12 @@
-param([switch]$ContactAudit)
+param([switch]$ContactAudit,[switch]$FineSpin)
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $dst = Join-Path $PSScriptRoot "Local\SchoolV2"
 if ($ContactAudit) { $dst = Join-Path $PSScriptRoot "Local\ContactAudit" }
+if ($FineSpin) {
+    if ($ContactAudit) { throw "Choose one isolated worker" }
+    $dst = Join-Path $PSScriptRoot "Local\FineSpin"
+}
 New-Item -ItemType Directory -Path $dst -Force | Out-Null
 foreach ($item in 'Content','Shaders','Source','Config','Colony.uproject','build.cmd','env.cmd','run.cmd') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $item) -Destination $dst -Recurse -Force

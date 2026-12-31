@@ -70,7 +70,7 @@ class Study(Colony):
 
 
 @contextmanager
-def worker(out,vision,reef=False,slot=8):
+def worker(out,vision,reef=False,slot=8,*,fine_spin=False):
     if slot not in (7,8,9):
         raise ValueError('The isolated propulsion harness requires school slot 7, 8 or 9')
     mem = mmap.mmap(-1,SIZE,tagname=rf"Local\ColonySchoolV2_{slot}")
@@ -78,6 +78,8 @@ def worker(out,vision,reef=False,slot=8):
         mem.close()
         raise RuntimeError('School slot busy')
     flags = ['-DirectionalReefs','-EightRoutes','-MultiReef','-PropulsionStudy','-ReefPath=crossings']
+    if fine_spin:
+        flags.append('-FineSpin')
     if not reef:
         flags.append('-OpenWater')
     proc = start(slot,out,swim_crossing=True,vision=vision,extra_flags=flags)

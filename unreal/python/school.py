@@ -46,6 +46,10 @@ PANEL = struct.Struct("<7I3f12I")
 
 def start(slot,folder,calibrate=False,crossing=False,swim_crossing=False,stereo=False,audit=False,contact_replay=False,recognition=False,surface=False,identity_study=False,vision=None,extra_flags=(),headless=False,main_project=False):
     project = ROOT.parent/"Local"/"SchoolV2"
+    if "-FineSpin" in extra_flags:
+        if main_project or contact_replay or not swim_crossing or slot not in (7,8):
+            raise ValueError("FineSpin requires an isolated crossing worker")
+        project = ROOT.parent/"Local"/"FineSpin"
     if main_project:
         project = ROOT.parent
     if contact_replay:
