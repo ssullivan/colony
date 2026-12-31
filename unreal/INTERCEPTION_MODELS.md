@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_cadence` with the five-shape calibration
+The mixed-shape trial selects `surface_diagonal` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2820,6 +2820,52 @@ foreach ($arm in 'surface_flank','surface_stride','surface_cadence') {
 & $py -m autonomous.surface_report ../Local/wider.csv ../Local/wider-surface_flank ../Local/wider-surface_stride ../Local/wider-surface_cadence
 & $py -m autonomous.cadence_study ../Local/center.csv ../Local/wider-surface_stride
 ```
+
+### Timing a diagonal crossing and recovering from a predicted miss
+
+The calibrated default `surface_diagonal` changes fast cube approaches during stereo blackout. For a fitted spin above 11.5 rad/s and a sweep axis with both absolute components below 0.84, the fish estimates the dominant direction of center movement. It uses the guarded translation fit and compares crossing times one turn earlier through six turns later. A strong sideways sweep can favor the earlier approach. When the sweep follows the direction of travel, the fish can aim one turn later. Otherwise it selects the strongest opposing velocity from the current through the sixth later turn.
+
+The fish targets a paint phase near 1.43 rad when the center moves with the sweep and −0.04 rad otherwise. The search samples nose positions on the moving face, biases the approach velocity against translation and refines steering over 35 revisions. All positions and rates at decision time come from the sensor history.
+
+| Half-second moving cubes | Previous | Diagonal timing |
+| --- | ---: | ---: |
+| [Seven changed starts](surface-half-recovery.csv) | 1/7 | 5/7 |
+| All 15 previous starts including eight exact replays | 8/15 | 12/15 |
+| [New draw 217549](surface-half-fresh.csv) | 2/12 | 3/12 |
+
+The three previous draws used `surface_flank`, which matches `surface_cadence` at this speed. The seven selected starts changed at tick 78. All 1,069 commands on the other eight matched. On seed 845803398 the fish hit at 6.675 s. On 915392838 it waited six more turns and hit at 10.20 s. The one shared development hit took 25 ms longer. Both shared hits on the fresh draw kept their original timing. On the fresh draw only three starts used diagonal timing. One cube never received a hull plan. There were 10 decisions over 85 ms out of 1,725 on the new draw, peaking at 113.38 ms.
+
+#### Can a neural network predict failure before contact?
+
+We used the four 0.6 s draws from the preceding study. Each fold held out a whole draw, with 52 distinct families across the four folds. Each input contains the initial plan and first four revisions through 4.10 s. The 17 values per step include forecast cost, angle, time, ten motor parameters, absolute sweep components, depth and fit residual. None use future simulator measurements. The target is an eventual miss. We trained on CUDA for 60 full-batch updates per fold, standardizing from training data alone. We averaged the five output logits before computing the probability. The bidirectional GRU sees only these five already available plans.
+
+| Risk score | Pooled held-out ROC AUC | Misses in seven highest risks |
+| --- | ---: | ---: |
+| Fifth planner cost | 0.930 | 6 |
+| Linear | 0.724 | 4 |
+| 48 and 24 hidden units | 0.674 | 4 |
+| Bidirectional GRU with 24 units per direction | 0.651 | 3 |
+| Mean of three probabilities | 0.708 | 4 |
+
+The [held-out predictions](crossing-risk.csv) contain only nine misses. This small comparison supports retaining the existing risk score. It does not resolve the value of a recurrent controller with more training data.
+
+#### Comparing corrective commands
+
+When the fifth cost reached 1.5, we locked the first five commands and restarted at 4.15 s. The [seven selected starts](surface-risk-recovery.csv) went from 1/7 to 2/7 with a shorter final steering segment (`surface_restart`) and 3/7 when aiming against translation (`surface_cross`). The other 45 swims replayed exactly. On [16 new starts](surface-risk-fresh.csv) switching unconditionally to the second route dropped the score from 15/16 to 14/16. The default keeps the previous 0.6 s approach.
+
+The [two-route experiment](surface-contest.csv) kept both searches alive for twelve further decisions on the ten triggered starts from those 68 swims. The alternate route took control when its predicted cost beat the original by over 0.04. Both searches received each executed command before refining again. At the end the lower-cost route continued alone. This recovered three misses and kept all three shared hits, improving from 3/10 to 6/10. The shared hits took a median 8 ms longer. Decisions over 85 ms rose from 9/1,358 to 20/1,362 and the worst swim's 95th percentile increased from 43.17 ms to 94.43 ms. These cases informed development of the rule. Use `surface_duel` for further validation.
+
+From `python`, rerun the fresh half-second comparison with the FineSpin worker and calibrated weights. For the 0.6 s comparison use seed 584172 with four copies of 0.6 and `surface_cross` as the second controller.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'surface_cadence','surface_diagonal') {
+    & $py -m autonomous.solid_trial ../Local/slant-$arm --seed 217549 --balanced --periods 0.5 0.5 0.5 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/slant.csv ../Local/slant-surface_cadence ../Local/slant-surface_diagonal
+```
+
+For risk prediction run `python -m autonomous.crossing_risk OUTPUT.csv PANELS --device cuda` with the original `surface_cadence` recordings in draw order 286149, 376245, 653891 and 917613. The saved CSV gives the exact family seeds. For selected comparisons use `--only-seeds` on both the trial and report commands.
 
 ### Reproducing the face experiments
 

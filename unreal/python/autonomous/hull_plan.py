@@ -117,6 +117,7 @@ class Approach:
                 options = dict(blind_origin=motion.origin-body.velocity/48) if blind else {}
                 if early and getattr(pace,'cadence',False):
                     options['cadence'] = True
+                    options['diagonal'] = getattr(pace,'diagonal',False)
                 track = self.outline.estimate(depth,axis,phase,rate,pace.optics.calibration,**options)
             if self.solid:
                 from .cube_outline import correct_depth
@@ -138,15 +139,27 @@ class Approach:
             if early:
                 self.checked_early = True
                 earlier = early_crossing(track,args[-1],stride)
+                diagonal = (getattr(pace,'diagonal',False) and track.rate>11.5
+                            and np.max(abs(track.axis))<.84)
+                if diagonal:
+                    earlier = diagonal_window(track,args[-1])
                 if earlier is None:
                     return None
-                flank = flank_direction(track.axis) if getattr(pace,'flank',False) else 0.
-                self.search = proposals(*args[:-1],earlier,backend=self.backend,track=track,rounds=2,
-                                        rolling=True,tangent=True,returning=True,turns=0,
-                                        finish=1.4 if flank else .65,flank=flank,
-                                        position_margin=.006 if flank else .005,
-                                        nominal_weight=4. if flank else 6.,
-                                        revisions_limit=38 if getattr(pace,'flank',False) else 25)
+                if diagonal:
+                    flank = 0.
+                    self.search = diagonal_search(*args[:-1],earlier,track=track,backend=self.backend)
+                else:
+                    flank = flank_direction(track.axis) if getattr(pace,'flank',False) else 0.
+                    self.search = proposals(*args[:-1],earlier,backend=self.backend,track=track,rounds=2,
+                                            rolling=True,tangent=True,returning=True,turns=0,
+                                            finish=1.4 if flank else .65,flank=flank,
+                                            position_margin=.006 if flank else .005,
+                                            nominal_weight=4. if flank else 6.,
+                                            revisions_limit=38 if getattr(pace,'flank',False) else 25)
+                    if getattr(pace,'restart',False) and 10.<track.rate<=11.5:
+                        self.search = recover_crossing(self.search,*args[:-1],earlier,track=track,
+                                                       backend=self.backend,cross=pace.cross,
+                                                       duel=getattr(pace,'duel',False))
             elif self.pose_study:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
@@ -252,11 +265,102 @@ def return_delay(track,eta):
     return float(delays[favorable[0]]) if len(favorable) else 0.
 
 
+def diagonal_window(track,eta):
+    """Look for opposing translation before the leading corner blocks the paint."""
+    j = np.linalg.norm(track.coefficients[1:],axis=0).argmax()
+    _,s,k = track.coefficients
+    windows = eta+np.arange(-1,7)*2*np.pi/track.rate
+    a = windows*track.frequency
+    speed = (s[j]*np.cos(a)-k[j]*np.sin(a))*np.sign(track.axis[j])*track.frequency
+    # A sweep mostly along the direction of travel can be met just after reversal.
+    if abs(track.axis[j])>.78 and speed[2]>.15:
+        choice = 2
+    elif speed[0]>.5:
+        choice = 0
+    else:
+        choice = 1+np.argmin(speed[1:])
+    return float(windows[choice])
+
+
+def diagonal_search(*args,track,backend):
+    eta,direction,pick = crossing_goal(track,args[-1])
+    j = np.linalg.norm(track.coefficients[1:],axis=0).argmax()
+    # Longer steering allows the fish to reach the side of a translating face.
+    finish = 1.25 if eta>5. or (pick!=j and abs(track.axis[j])<=.78) else .55
+    for seq,info in proposals(*args[:-1],eta,backend=backend,track=track,rounds=2,rolling=True,
+                              tangent=True,returning=True,turns=0,finish=finish,position_margin=.004,
+                              nominal_weight=6.,revisions_limit=35,cross_goal=(direction,pick)):
+        info.update(diagonal=True,phase_shift_s=eta-args[-1])
+        yield seq,info
+
+
+def crossing_goal(track,eta):
+    """Aim across the dominant direction of translation at a nearby paint phase."""
+    j = np.linalg.norm(track.coefficients[1:],axis=0).argmax()
+    sign = np.sign(track.axis[j])
+    _,s,k = track.coefficients
+    angle = track.frequency*eta
+    along = (s[j]*np.cos(angle)-k[j]*np.sin(angle))*sign>0
+    phase = 1.43 if along else -.04
+    eta += (phase-(track.phase+eta*track.rate+np.pi)%(2*np.pi)+np.pi)/track.rate
+    goal = np.zeros(2)
+    goal[j] = sign*(-1 if along else 1)
+    return eta,goal,1-j if along else j
+
+
+def compete_crossings(active,alternate):
+    """Give the challenger twelve ticks to improve without undoing sent commands."""
+    a,b = next(active),next(alternate)
+    for tick in range(5,17):
+        choice = b if b[1]['cost']+.04<a[1]['cost'] else a
+        yield choice
+        sent = choice[0][tick]
+        a,b = active.send(sent),alternate.send(sent)
+    if b[1]['cost']<a[1]['cost']:
+        yield b
+        yield from alternate
+    else:
+        yield a
+        yield from active
+
+
+def recover_crossing(active,*args,track,backend,cross,duel=False):
+    """After five commands restart a high-risk search from the executed prefix."""
+    args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
+    for _ in range(5):
+        seq,info = next(active)
+        yield seq,info
+    if info['cost']<1.5:
+        yield from active
+        return
+    eta = args[-1]
+    goal = None
+    if cross:
+        eta,direction,pick = crossing_goal(track,eta)
+        goal = direction,pick
+    alternate = proposals(*args[:-1],eta,track=track,backend=backend,rounds=2,rolling=True,
+                          tangent=True,returning=True,turns=0,prefix=seq[:5],finish=.6 if cross else .45,
+                          position_margin=.005,nominal_weight=4. if cross else 6.,revisions_limit=38,
+                          cross_goal=goal)
+    def challenger():
+        plan = next(alternate,None)
+        while plan is not None:
+            plan[1].update(restart=True,cross=cross,phase_shift_s=eta-args[-1])
+            sent = yield plan
+            plan = alternate.send(sent) if sent is not None else next(alternate,None)
+    if duel:
+        yield from compete_crossings(active,challenger())
+    else:
+        yield from challenger()
+
+
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
               tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.,
-              near_margin=0.,position_margin=0.,finish=0.,nominal_weight=0.,revisions_limit=18,flank=0.):
+              near_margin=0.,position_margin=0.,finish=0.,nominal_weight=0.,revisions_limit=18,flank=0.,
+              cross_goal=None):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
-    if rounds<1 or count<8 or not .05<=eta<=(3.4 if finish else 2.):
+    horizon = 7.5 if cross_goal is not None else 3.4 if finish else 2.
+    if rounds<1 or count<8 or not .05<=eta<=horizon:
         raise ValueError('Invalid search size or planning horizon')
     if finish and (not tangent or track is None or getattr(track,'ring',False) or not 0.<finish<eta):
         raise ValueError('A final steering segment requires a fitted solid and a tangent approach')
@@ -267,7 +371,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             raise ValueError('Explicit turn search requires a fitted fast target and zero to five turns')
         delay = turns*2*np.pi/track.rate
     eta += delay
-    max_brake = 55. if delay else 8.
+    max_brake = 55. if delay or cross_goal is not None else 8.
     axis = np.array(axis,copy=True)
     ticks = int(np.ceil((eta+.38)/.05))
     t = STEP*np.arange(ticks*SUBSTEPS)
@@ -296,6 +400,8 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     # Estimate the local effect of braking and turning on nose position.
     ring = getattr(track,'ring',False)
     reference = np.array([.5 if ring else 3.5+8.5*delay,0.,0.,0.,0.,0.])
+    if cross_goal is not None:
+        reference[0] = max(0.,(eta-2.6)*10.)
     steps = np.array([1.,.15,.15,.4,.2,.2])
     if finish:
         reference = np.r_[reference,np.zeros(4)]
@@ -320,16 +426,25 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         prev = path[:,at-6]+.14*pose[:,at-6,:,0]
         speed = (nose-prev)/.05
         across = np.array([-axis[1],axis[0]])
-        velocity = (speed[1:,1:]-speed[0,1:])@(axis-1.5*flank*across)
+        direction = cross_goal[0] if cross_goal is not None else axis-1.5*flank*across
+        velocity = (speed[1:,1:]-speed[0,1:])@direction
         gradient = velocity-inverse@(jacobian@velocity)
         gradient /= max(1.e-8,np.linalg.norm(gradient))
-        if flank:
+        if cross_goal is not None:
+            # Sample in the moving face frame, then turn the nose back across its path.
+            pick = cross_goal[1]
+            desired = rng.uniform([-.5,-.08,-.08],[-.422,.08,.08],(count,3))
+            desired[:,pick+1] = -np.sign(axis[pick])*rng.uniform(.12,.23,count)
+            desired = desired@cube[at].T
+            delta = rng.standard_normal((count,len(steps)))*1.4+rng.uniform(3.,12.,(count,1))*gradient
+        elif flank:
             desired = rng.uniform([-.57,-.12,.13],[-.43,.13,.26],(count,3))
             desired[:,2] *= flank
         else:
             desired = rng.uniform([-.57,.03,-.15],[-.49,.24,.15],(count,3))
-        desired[:,1:] = desired[:,1:]@np.array([axis,across])
-        delta = rng.standard_normal((count,len(steps)))*1.5+rng.uniform(0.,7.,(count,1))*gradient
+        if cross_goal is None:
+            desired[:,1:] = desired[:,1:]@np.array([axis,across])
+            delta = rng.standard_normal((count,len(steps)))*1.5+rng.uniform(0.,7.,(count,1))*gradient
     else:
         desired = rng.uniform([-.61,-.09,-.09],[-.46,.31,.17],(count,3))
         desired[:,1:] = (desired[:,1:]@basis)[:,::-1]

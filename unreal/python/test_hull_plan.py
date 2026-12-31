@@ -94,6 +94,82 @@ class TestHullPlan(unittest.TestCase):
             track.rate = 2*math.pi/period
             self.assertIsNone(early_crossing(track,3.25,True))
 
+    def test_diagonal_window_considers_early_and_late_motion(self):
+        from types import SimpleNamespace
+        from autonomous.hull_plan import diagonal_window
+        track = SimpleNamespace(axis=np.sqrt(.5)*np.ones(2),rate=4*np.pi,frequency=1.,
+                                coefficients=np.zeros((3,2)))
+        # At pi the center moves against the paint. Reversing the motion
+        # makes the previous turn reachable with a fast crossing.
+        track.coefficients[1,0] = .7
+        self.assertAlmostEqual(diagonal_window(track,np.pi),np.pi)
+        track.coefficients[1,0] = -.7
+        self.assertAlmostEqual(diagonal_window(track,np.pi),np.pi-.5)
+        track.coefficients[1,0] = -.4
+        self.assertAlmostEqual(diagonal_window(track,np.pi),np.pi+3.)
+        track.axis = np.array([.8,.6])
+        self.assertAlmostEqual(diagonal_window(track,np.pi),np.pi+.5)
+
+    def test_crossing_goal_opposes_translation_and_uses_nearest_turn(self):
+        from types import SimpleNamespace
+        from autonomous.hull_plan import crossing_goal
+        track = SimpleNamespace(axis=np.array([.8,-.6]),phase=.3,rate=10.5,
+                                frequency=1.,coefficients=np.zeros((3,2)))
+        for j in range(2):
+            for sign in (-1,1):
+                track.coefficients[:] = 0.
+                track.coefficients[1,j] = sign
+                t,direction,pick = crossing_goal(track,np.pi)
+                self.assertLess(abs(t-np.pi),np.pi/track.rate)
+                self.assertEqual(direction[j],sign)
+                along = -sign*track.axis[j]>0
+                self.assertEqual(pick,1-j if along else j)
+                phase = track.phase+t*track.rate
+                self.assertAlmostEqual(np.cos(phase-(1.43 if along else -.04)),1.)
+
+    def test_contest_both_routes_receive_the_command_that_was_sent(self):
+        from autonomous.hull_plan import compete_crossings
+        history = [[],[]]
+        def route(index):
+            for tick in range(5,20):
+                cost = .5 if tick%2==index else 1.
+                sent = yield np.full((22,5),index),dict(cost=cost)
+                if sent is not None:
+                    history[index].append(sent[0])
+        result = list(compete_crossings(route(0),route(1)))
+        self.assertEqual(len(result),15)
+        self.assertEqual(history[0],[i%2 for i in range(5,17)])
+        self.assertEqual(history[0],history[1])
+        self.assertEqual(result[-1][0][0,0],1)
+
+    def test_recovery_preserves_initial_state_and_first_five_commands(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import recover_crossing
+        original = np.arange(50.).reshape(10,5)
+        def probe(state,eta,**options):
+            np.testing.assert_array_equal(state[0],[1.,2.])
+            np.testing.assert_array_equal(options['prefix'],original[:5])
+            yield original,{}
+        with patch('autonomous.hull_plan.proposals',side_effect=probe) as search:
+            for cost in (1.49,1.5):
+                state = [np.array([1.,2.])]
+                plans = iter([(original,dict(cost=cost))]*6)
+                result = recover_crossing(plans,state,2.5,track=None,backend=None,cross=False)
+                next(result)
+                state[0][:] = 0.
+                last = list(result)[-1][1]
+                self.assertEqual(last.get('restart',False),cost>=1.5)
+            search.assert_called_once()
+
+    def test_risk_probe_only_reads_first_five_plans(self):
+        from autonomous.crossing_risk import features
+        plan = dict(cost=1.,angle=23.,seconds=2.5,params=[0.]*10,advance_s=.6,shape_vote=2,
+                    axis=[.8,.6],depth_m=3.,center_error=.004)
+        trace = [{}]*78+[dict(hull_plan=plan)]+[dict(hull_revision=plan)]*4
+        before = features(trace)
+        self.assertEqual(before.shape,(5,17))
+        np.testing.assert_array_equal(before,features(trace+[dict(hull_revision={})]))
+
     def test_compare_turns_preserves_commands_across_multiple_switches(self):
         from unittest.mock import patch
         from autonomous.hull_plan import compare_turns
@@ -493,7 +569,8 @@ class TestHullPlan(unittest.TestCase):
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
-                     'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence')
+                     'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
+                     'surface_restart','surface_cross','surface_diagonal','surface_duel')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -516,9 +593,13 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.compare_turns,name in retry[11:])
                 self.assertEqual(timing.pair_glimpses,name in retry[12:])
                 self.assertEqual(timing.early_crossing,name in retry[13:])
-                self.assertEqual(timing.flank,name in ('surface_flank','surface_stride','surface_cadence'))
-                self.assertEqual(timing.stride,name in ('surface_stride','surface_cadence'))
-                self.assertEqual(timing.cadence,name=='surface_cadence')
+                self.assertEqual(timing.flank,name in retry[14:])
+                self.assertEqual(timing.stride,name in retry[15:])
+                self.assertEqual(timing.cadence,name in retry[16:])
+                self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
+                self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
+                self.assertEqual(timing.diagonal,name=='surface_diagonal')
+                self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

@@ -274,7 +274,7 @@ class Outline:
             # Correct the outer edge's subpixel dilation and end-sampled IMU integration.
             self.frames.append((*row,edge-dilation))
 
-    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5,blind_origin=None,cadence=False):
+    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5,blind_origin=None,cadence=False,diagonal=False):
         extended = self.extended and rate>min_rate
         horizon = 7.001 if extended else 4.201
         now = self.tick*.05
@@ -303,7 +303,8 @@ class Outline:
         depth,angle,phase,rate = map(float,params)
         time = np.array([f[0] for f in frames])-frames[-1][0]
         estimate = harmonic(time,center,refine=extended or age>0.)
-        if cadence and 10.<rate<=11.5:
+        if cadence and (10.<rate<=11.5 or (diagonal and rate>11.5 and
+                                           max(abs(np.cos(angle)),abs(np.sin(angle)))<.84)):
             estimate = cadence_fit(time,center,estimate)
         frequency,co,residual = estimate
         if residual>.014 or not np.isfinite(co).all():

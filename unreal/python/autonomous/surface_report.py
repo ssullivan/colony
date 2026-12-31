@@ -15,8 +15,10 @@ PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','su
           'surface_sparse':'sparse_','surface_rapid':'rapid_','surface_finish':'finish_',
           'surface_reconsider':'reconsider_','surface_windows':'windows_','surface_pairs':'pairs_',
           'surface_early':'early_','surface_flank':'flank_','surface_stride':'stride_',
-          'surface_cadence':'cadence_'}
-FLANK_MODELS = ('surface_flank','surface_stride','surface_cadence')
+          'surface_cadence':'cadence_','surface_restart':'restart_','surface_cross':'cross_',
+          'surface_diagonal':'diagonal_','surface_duel':'duel_'}
+RECOVERY_MODELS = ('surface_restart','surface_cross','surface_diagonal','surface_duel')
+FLANK_MODELS = ('surface_flank','surface_stride','surface_cadence',*RECOVERY_MODELS)
 EARLY_MODELS = ('surface_early',*FLANK_MODELS)
 WINDOW_MODELS = ('surface_windows','surface_pairs',*EARLY_MODELS)
 FINISH_MODELS = ('surface_finish','surface_reconsider',*WINDOW_MODELS)
@@ -111,6 +113,12 @@ def collect(panels,shapes=None):
                         stats['advance_s'] = trace[plan[0]]['hull_plan'].get('advance_s',0.) if plan else None
                     if arm in FLANK_MODELS:
                         stats['offset_sign'] = trace[plan[0]]['hull_plan'].get('flank',0.) if plan else None
+                    if arm in ('surface_cadence',*RECOVERY_MODELS):
+                        revisions = [r['hull_revision'] for r in trace if 'hull_revision' in r]
+                        stats['used_diagonal'] = int(bool(plan and trace[plan[0]]['hull_plan'].get('diagonal')))
+                        stats['fifth_cost'] = revisions[3]['cost'] if len(revisions)>=4 else None
+                        stats['restarted'] = int(any(r.get('restart') for r in revisions))
+                        stats['phase_shift_s'] = revisions[-1].get('phase_shift_s',0.) if revisions else None
                     if arm in FINISH_MODELS:
                         stats['delay_s'] = max((r.get('hull_revision',{}).get('delay_s',0.) for r in trace),default=0.)
                         if arm in WINDOW_MODELS:
@@ -166,7 +174,9 @@ def report(rows,arms):
                 ('surface_early','surface_flank'),('surface_pairs','surface_flank'),
                 ('surface_windows','surface_stride'),('surface_flank','surface_stride'),
                 ('surface_windows','surface_cadence'),('surface_flank','surface_cadence'),
-                ('surface_stride','surface_cadence')]:
+                ('surface_stride','surface_cadence'),('surface_cadence','surface_restart'),
+                ('surface_cadence','surface_cross'),('surface_flank','surface_diagonal'),
+                ('surface_cadence','surface_diagonal'),('surface_cadence','surface_duel')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows
@@ -180,10 +190,15 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('panels',type=Path,nargs='+')
     parser.add_argument('--shapes',nargs='+')
+    parser.add_argument('--only-seeds',type=int,nargs='+',help='Score an explicit matched rerun subset')
     parser.add_argument('--exclude-seed',type=int,action='append',default=[],
                         help='Exclude an explicitly identified invalid start for all arms')
     args = parser.parse_args()
     rows = collect(args.panels,args.shapes)
+    if args.only_seeds:
+        rows = [r for r in rows if int(r['seed']) in args.only_seeds]
+        if sorted(int(r['seed']) for r in rows)!=sorted(args.only_seeds):
+            raise ValueError('Every requested seed must occur once')
     for seed in args.exclude_seed:
         if not any(int(row['seed'])==seed for row in rows):
             raise ValueError('Excluded seed not in panel')

@@ -161,7 +161,11 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
-        if any(arm=='surface_cadence' for arm,_ in arms):
+        if any(arm=='surface_diagonal' for arm,_ in arms):
+            baseline = 'surface_flank' if any(arm=='surface_flank' for arm,_ in arms) else 'surface_cadence'
+        elif any(arm in ('surface_cross','surface_restart') for arm,_ in arms):
+            baseline = 'surface_cadence'
+        elif any(arm=='surface_cadence' for arm,_ in arms):
             baseline = 'surface_stride' if any(arm=='surface_stride' for arm,_ in arms) else 'surface_flank'
         elif any(arm=='surface_stride' for arm,_ in arms):
             baseline = 'surface_flank' if any(arm=='surface_flank' for arm,_ in arms) else 'surface_windows'
@@ -285,7 +289,12 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if advance:
                             stream['advanceSeconds'] = advance
                             stream['flank'] = trace[start]['hull_plan'].get('flank',0.)
-                        switch = start+round((trace[start]['phase_time']-advance+delay-lead)/.05)
+                        shift = final.get('phase_shift_s',0.)
+                        if final.get('diagonal'):
+                            stream.update(diagonal=True,phaseShift=shift)
+                        if final.get('restart'):
+                            stream.update(restartTick=start+5,cross=final['cross'],phaseShift=shift)
+                        switch = start+round((trace[start]['phase_time']-advance+delay+shift-lead)/.05)
                         if switch<len(keys):
                             # Revisions after the switch cannot change a command already sent.
                             active = trace[switch].get('hull_revision',final)
