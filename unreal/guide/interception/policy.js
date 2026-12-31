@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -88,8 +88,8 @@ function chart(){
       line(left,y(v),x(duration),y(v),'#294551')
     }
     for(const {stream,color,index} of lanes){
-      if(stream.clock||stream.landing){
-        const trigger=x((stream.clock||stream.landing).tick/20)
+      if(stream.clock||stream.landing||stream.corner){
+        const trigger=x((stream.clock||stream.landing||stream.corner).tick/20)
         c.setLineDash([4,3])
         line(trigger,top,trigger,top+73,color)
         c.setLineDash([])
@@ -153,6 +153,7 @@ function select(){
   names.rim_entry='Edge clearance'
   names.landing='Learned aim'
   names.joint='Earlier approach'
+  names.corner='Corner timing'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry'].find(arm=>streams[arm])
@@ -183,7 +184,17 @@ function select(){
     el('metric').onclick=()=>{showTail=!showTail;metric();chart()}
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
-      b.hidden=!(s.clock||s.landing)
+      b.hidden=!(s.clock||s.landing||s.corner)
+      if(streams.corner){
+        if(i===0)return 'Reference swim with the original speed target.'
+        if(!s.corner)return 'Steering changed at this spin rate. The timing adjustment was inactive.'
+        const t=s.corner.tick/20
+        b.textContent='Corner forecast · '+seconds(t)
+        b.onclick=()=>jump(t)
+        const ms=s.corner.advance*1000
+        const change=ms===0?'unchanged':Math.abs(ms).toFixed(1)+' ms '+(ms>0?'earlier':'later')
+        return 'Estimated gap needed when the face turns forward '+(100*s.corner.gap).toFixed(1)+' cm. Requested arrival '+change+'.'
+      }
       if(s.landing){
         const t=s.landing.tick/20
         b.textContent='Aim forecast · '+seconds(t)
@@ -235,7 +246,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -298,7 +309,8 @@ async function load(){
       ['check','Edge clearance vs Glimpse','rim_entry',files[22]],
       ['transfer','New starts · clearance vs Glimpse','rim_entry',files[23]],
       ['landing','New starts · learned aim','landing',files[24]],
-      ['joint','Earlier approach · wider clearance','joint',files[25]]]){
+      ['joint','Earlier approach · wider clearance','joint',files[25]],
+      ['corner','Timing from predicted corner clearance','corner',files[26]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -317,7 +329,7 @@ async function load(){
     const modelControl=document.getElementById('transfer-model')
     function renderTransfer(){
       const prefix=modelControl.value
-      const [group,a,b]=prefix==='joint'?[files[25],'rim_entry','joint']:prefix==='landing'?[files[24],'rim_entry','landing']:[files[23],'glimpse','rim_entry']
+      const [group,a,b]=prefix==='corner'?[files[26],'rim_entry','corner']:prefix==='joint'?[files[25],'rim_entry','joint']:prefix==='landing'?[files[24],'rim_entry','landing']:[files[23],'glimpse','rim_entry']
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
       let before=0,after=0

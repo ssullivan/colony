@@ -87,7 +87,7 @@ class LeadMotion(hold_control.HoldMotion):
             lag=getattr(c,'coast_lag',None)
             sweep = getattr(pace,'sweep',False)
             joint = getattr(pace,'joint',False)
-            sweep_rate = 5. if joint else 5.4
+            sweep_rate = 5. if joint or getattr(pace,'corner',False) else 5.4
             if (getattr(pace,'aligned',False) and pace.faceted and pace.initial_shape==2
                     and (c.memory.rate or 0.)>5.4):
                 sweep = aligned_sweep(offsets,c.memory.axis)

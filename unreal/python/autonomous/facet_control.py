@@ -19,7 +19,7 @@ DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
-            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','joint','landing','deadline','deadline_wait',*END_RATES)
+            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','joint','landing','corner','deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -453,6 +453,14 @@ class FacetPace(ShapePace):
                     obs = inputs(self.crossing,drive.memory.axis,eta,rate)
                     forecast = self.landing_model(obs)
                     self.landing_shift = adjustment(forecast,drive.memory.axis)
+                    if getattr(self,'corner',False):
+                        from .landing import corner_gap,corner_advance
+                        gap = corner_gap(forecast,drive.memory.axis,rate)
+                        w = self.speed_model.weight(rate,float(trace['closing']))
+                        w = self.speed_model.limit(w,self.crossing[0])
+                        self.corner_seconds = corner_advance(gap,w)
+                        trace.update(corner_gap_m=gap,corner_advance_s=self.corner_seconds)
+                        self.landing_shift *= 0.
                     trace.update(landing_inputs=obs.tolist(),landing_m=float(forecast[0]),
                                  landing_shift=self.landing_shift.tolist())
                 advance = self.advance
@@ -500,6 +508,8 @@ class FacetPace(ShapePace):
                     advance -= delay*min(1.,max(0.,(rate-5.4)/.65))
                     if getattr(self,'joint',False) and self.initial_shape==2 and rate>5.:
                         advance += .035
+                    if getattr(self,'corner',False) and rate>5.4:
+                        advance += self.corner_seconds
                 features = speed.new_tensor([self.gap,max(0.,eta-advance),trace['closing'],rate,side])
                 if isinstance(self.speed_model,EntrySpeed):
                     if self.first_touch:
@@ -755,7 +765,7 @@ def experiment(visual,clock,lead,path,arm):
     if arm=='wide_lead':
         advance += .08
     landing_model = None
-    if arm=='landing':
+    if arm in ('landing','corner'):
         from .landing import load as load_landing
         landing_model = load_landing(RUNS/'landing-along-1/model.pt')
     if arm in SPEED_MODELS:
@@ -816,7 +826,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
-        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','joint','landing')
+        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','joint','landing','corner')
         if slow_arm=='paint_detail':
             from .paint_detail import PaintDetail
             timing.detail = PaintDetail(temporal=True)
@@ -826,8 +836,10 @@ def experiment(visual,clock,lead,path,arm):
         timing.arc_cube = slow_arm in ARC_ARMS
         timing.arc_distance = .46 if slow_arm in ('wide_arc','wide_dash') else .26
         timing.joint = slow_arm=='joint'
-        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','joint','landing')
-        timing.rim_entry = slow_arm in ('rim_entry','joint','landing')
+        timing.corner = slow_arm=='corner'
+        timing.corner_seconds = 0.
+        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','joint','landing','corner')
+        timing.rim_entry = slow_arm in ('rim_entry','joint','landing','corner')
         timing.landing_model = landing_model
         timing.landing_shift = None
         timing.late_turn = slow_arm=='late_turn'

@@ -111,6 +111,28 @@ def predictor(data):
     return predict
 
 
+def corner_gap(predicted,axis,rate,speed=1.28):
+    """Estimate the gap needed at face-on time to clear the preceding edge."""
+    side = max(abs(np.asarray(axis)))
+    other = math.sqrt(max(0.,1.-side**2))
+    along,across = np.clip(np.asarray(predicted,dtype=float),[-.35,-.15],[.35,.15])
+    from .paint import RADIUS
+    # At the edge, the painted normal coordinate and the dominant
+    # transverse cube coordinate both equal the half width.
+    tangent = (RADIUS-other*across)/side
+    depth = math.sqrt(RADIUS**2+tangent**2-along**2)
+    lead = math.atan2(tangent,RADIUS)-math.atan2(along,depth)
+    return depth-RADIUS-speed*lead/rate
+
+
+def corner_advance(gap,weight):
+    # A large contribution from the rapid speed head can bring the hull
+    # to a projecting edge too early. Keep a dead band in between.
+    delay = .045*np.clip((gap-.095)/.025,0.,1.)*np.clip(weight/.45,0.,1.)
+    advance = .017*np.clip((.085-gap)/.025,0.,1.)
+    return float(advance-delay)
+
+
 def adjustment(predicted,axis):
     # Aim for about 22 degrees of travel at the near face. Leave the
     # transverse clearance unchanged and avoid chasing small differences.

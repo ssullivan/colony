@@ -114,7 +114,8 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                 raise ValueError('Contact forecast differs on replay')
             if 'landing_sha256' in e:
                 def shifts(trace):
-                    return [(i,r['landing_m'],r['landing_shift'],r['landing_inputs'])
+                    return [(i,r['landing_m'],r['landing_shift'],r['landing_inputs'],
+                             r.get('corner_gap_m'),r.get('corner_advance_s'))
                             for i,r in enumerate(trace) if 'landing_m' in r]
                 if shifts(e['outer'])!=shifts(fish.timing.correction.trace):
                     raise ValueError('Landing forecast differs on replay')

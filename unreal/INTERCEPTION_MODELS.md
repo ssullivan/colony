@@ -1775,6 +1775,53 @@ and the transfer panels with the following command.
 python -m autonomous.axis_study ../cube-axis.csv --train ../Local/risk28-rim_entry-0.9 ../Local/risk28-rim_entry-1.0 ../Local/risk28-rim_entry-1.1 ../Local/edge28-415683 ../Local/edge28-503291 ../Local/edge28-519804 --test ../Local/sweep29-rim_entry-1.1 ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-rim_entry-0.9 ../Local/sweep29-rim_entry-1.2
 ```
 
+### Predicting the passing corner
+
+The corner controller uses the frozen landing network to estimate both
+transverse coordinates at first contact. It projects those coordinates
+onto the intersection of the painted plane and its adjacent side. Assuming
+1.28 m/s forward travel, it subtracts the distance the fish would swim
+between that intersection and the face turning forward. This estimates
+the required gap at the planned crossing. Below 8.5 cm it requests up to
+17 ms earlier arrival. Above 9.5 cm it delays up to 45 ms, scaled by the
+rapid speed head's weight. The prediction stays fixed during the approach.
+
+On the [same development starts](cube-corner.csv), timing changed the
+score from 7/16 to 5/16 at periods 0.8–1.1 s. Two of the three original
+early misses became late misses. A 17 ms advance rescued a late miss but
+also caused a new early collision. At 1.2 s the lower steering threshold
+alone changed the result from 2/4 to 3/4. The controller finished 8/20
+with three gains, four losses and five shared hits averaging 13 ms slower.
+All 2,962 decisions replayed exactly. The paired audit recomputes the 16
+timing forecasts from the reference trajectories and checks commands
+before the intervention. No training families were reused, but the
+controller design used these results, so this is not a holdout estimate.
+
+An independent straight-path calculation in `autonomous.corner_window`
+clips a moving ray against all six cube planes and keeps only the first
+reachable depth for each approach. At 45° tilt and 1.28 m/s forward speed,
+the width of the interval of successful depths at face-on time is shown
+below. The offset path lies 18 cm along paint travel and 12 cm across.
+
+| Seconds per turn | Center path | Offset path |
+| --- | ---: | ---: |
+| 0.8 | 0 cm | 2.17 cm |
+| 1.0 | 2.18 cm | 7.60 cm |
+| 1.2 | 7.90 cm | 13.08 cm |
+
+These values use a 0.1 ms time step and a point swimmer. Direct collision
+sampling in 1 mm increments checked the result across 18 combinations of
+speed, tilt and offset. Turning, lateral motion and the hull can change
+the accessible interval. A future model should track the remaining depth
+and transverse velocity through braking instead of keeping one prediction
+for the final 1.3 s.
+
+To audit recorded panels from the Python directory, run
+
+```sh
+python -m autonomous.landing_report runs/landing-along-1/model.pt ../Local/corner-audit.csv --arm corner --pair ../Local/sweep29-rim_entry-1.1 ../Local/sweep31-corner-1.1 --pair ../Local/sweep29-rim_entry-0.8 ../Local/sweep31-corner-0.8 --pair ../Local/sweep29-rim_entry-1.0 ../Local/sweep31-corner-1.0 --pair ../Local/sweep29-rim_entry-0.9 ../Local/sweep31-corner-0.9 --pair ../Local/sweep29-rim_entry-1.2 ../Local/sweep31-corner-1.2
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

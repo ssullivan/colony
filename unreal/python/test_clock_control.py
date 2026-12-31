@@ -19,6 +19,60 @@ import numpy as np
 
 
 class TestClockControl(unittest.TestCase):
+    def test_diagonal_window_matches_direct_first_contacts(self):
+        from autonomous.corner_window import window
+        rate = math.tau/.8
+        side = math.sqrt(.5)
+        center,width = window(rate,side,[0.,.18],[0.,.12],dt=.0001)
+        self.assertEqual(width[0],0.)
+        self.assertTrue(np.isnan(center[0]))
+        # Independent forward collision check for each proposed start.
+        t = np.arange(-.5,.5,.0001)
+        c,s = np.cos(rate*t),np.sin(rate*t)
+        hits = []
+        for start in np.arange(.4,.7,.001):
+            depth = start-1.28*t
+            normal = depth*c+.18*s
+            tangent = -depth*s+.18*c
+            extent = np.maximum(abs(normal),side*(abs(tangent)+.12))
+            i = np.flatnonzero(extent<=.425)[0]
+            if normal[i]>=math.cos(math.pi/7)*math.sqrt(depth[i]**2+.18**2+.12**2):
+                hits.append(start)
+        self.assertAlmostEqual(width[1],len(hits)*.001,delta=.002)
+        self.assertAlmostEqual(center[1],np.mean(hits),delta=.002)
+
+    def test_axial_window_is_symmetric(self):
+        from autonomous.corner_window import window
+        center,width = window(6.,1.,.16,[.08,-.08])
+        self.assertAlmostEqual(center[0],center[1])
+        self.assertAlmostEqual(width[0],width[1])
+
+    def test_corner_depth_at_face_on_and_spin_symmetry(self):
+        from autonomous.landing import corner_gap
+        axis = np.array([1.,0.])
+        expected = .425*(math.sqrt(2)-1)-1.28*math.pi/4/6.
+        self.assertAlmostEqual(corner_gap([0.,0.],axis,6.),expected)
+        diagonal = np.array([.8,-.6])
+        gap = corner_gap([.2,.05],diagonal,7.)
+        self.assertAlmostEqual(gap,corner_gap([.2,.05],-diagonal,7.))
+        self.assertGreater(gap,corner_gap([.2,.05],diagonal,6.))
+        self.assertGreater(gap,corner_gap([.2,.1],diagonal,7.))
+
+    def test_corner_timing_bounds_and_dead_band(self):
+        from autonomous.landing import corner_advance
+        self.assertEqual(corner_advance(.09,.8),0.)
+        self.assertAlmostEqual(corner_advance(0.,1.),.017)
+        self.assertAlmostEqual(corner_advance(.2,1.),-.045)
+        self.assertAlmostEqual(corner_advance(.2,0.),0.)
+
+    def test_corner_audit_rejects_earlier_control_changes(self):
+        a = dict(arm='rim_entry',task={},sent=torch.zeros(3),applied=torch.zeros(3))
+        b = dict(a,arm='corner',outer=[{},dict(landing_m=.17)],sent=torch.tensor([0.,1.,1.]))
+        self.assertEqual(compare_aim(a,b,'corner')[0],1)
+        b['sent'][0] = 1.
+        with self.assertRaises(AssertionError):
+            compare_aim(a,b,'corner')
+
     def test_tilt_steps_ignore_gaps_and_constant_offsets(self):
         from autonomous.axis_study import estimates
         axis = np.array([.6,-.8])

@@ -12,13 +12,23 @@ from .outer_audit import write
 from .replay import recordings
 
 
-def compare(a,b):
-    if (a['arm']!='rim_entry' or b['arm']!='landing' or a['task']!=b['task']):
+def compare(a,b,arm='landing'):
+    if (a['arm']!='rim_entry' or b['arm']!=arm or a['task']!=b['task']):
         raise ValueError('Expected matched clearance and learned swims')
     triggers = [(i,t) for i,t in enumerate(b['outer']) if 'landing_m' in t]
     if len(triggers)>1:
         raise ValueError('Expected at most one adjustment')
     i,t = triggers[0] if triggers else (None,None)
+    if arm=='corner':
+        if t is None:
+            # The lower steering threshold can change the approach before
+            # the timing model is active. Do not count this as a speed test.
+            if any(r['mode_sync']=='neural' and r['rate']>5.4 for r in b['outer']):
+                raise ValueError('Missing corner forecast')
+        else:
+            for key in ('sent','applied'):
+                torch.testing.assert_close(a[key][:i],b[key][:i],rtol=0,atol=0)
+        return i,t
     moved = t is not None and any(t['landing_shift'])
     end = i+1 if moved else None
     for key in ('sent','applied'):
@@ -28,7 +38,7 @@ def compare(a,b):
     return i,t
 
 
-def paired(pairs,checkpoint):
+def paired(pairs,checkpoint,arm='landing'):
     model = load(checkpoint)
     training = set(torch.load(checkpoint,map_location='cpu',weights_only=True)['families'])
     seen = set()
@@ -38,7 +48,7 @@ def paired(pairs,checkpoint):
         scores = {(r['arm'],r['seed']):r for r in audit([base,panel],hull=True)}
         samples = {seed:(x,y) for _,seed,x,y in examples([base])}
         for a,b in zip(recordings(base),recordings(panel),strict=True):
-            i,t = compare(a,b)
+            i,t = compare(a,b,arm)
             if b['landing_sha256']!=model.sha256:
                 raise ValueError('Different landing checkpoint')
             seed = a['seed']
@@ -54,6 +64,14 @@ def paired(pairs,checkpoint):
                 torch.testing.assert_close(x,torch.tensor(t['landing_inputs']),rtol=0,atol=1e-6)
                 if not np.isclose(float(model(x)[0]),t['landing_m'],rtol=0,atol=1e-6):
                     raise ValueError('Observation replay disagrees with live forecast')
+                if arm=='corner':
+                    from .landing import corner_advance,corner_gap
+                    side = float(x[0,8])
+                    gap = corner_gap(model(x),[side,np.sqrt(1.-side**2)],t['rate'])
+                    advance = corner_advance(gap,t['rapid_weight'])
+                    if not np.allclose([gap,advance],[t['corner_gap_m'],t['corner_advance_s']],rtol=0,atol=1.e-6):
+                        raise ValueError('Timing forecast disagrees with live decision')
+                    row.update(gap_cm=100*gap,advance_ms=1000*advance)
                 row.update(tick=i,aim_cm=100*float(x[0,5]),predicted_cm=100*t['landing_m'],
                            baseline_contact_cm=100*float(y[0]),
                            adjustment_cm=100*float(np.linalg.norm(t['landing_shift'])))
@@ -81,10 +99,11 @@ if __name__=='__main__':
     parser.add_argument('checkpoint',type=Path)
     parser.add_argument('out',type=Path)
     parser.add_argument('--pair',type=Path,nargs=2,action='append',required=True)
+    parser.add_argument('--arm',choices=['landing','corner'],default='landing')
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
     torch.set_num_threads(1)
-    rows = list(paired(args.pair,args.checkpoint))
+    rows = list(paired(args.pair,args.checkpoint,args.arm))
     print(summary(rows))
     write(args.out,rows)

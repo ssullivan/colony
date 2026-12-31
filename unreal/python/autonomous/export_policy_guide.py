@@ -60,7 +60,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if radial:
             allowed = ('glimpse','radial_entry','rim_entry')
         if transfer:
-            allowed = ('glimpse','rim_entry','landing','joint')
+            allowed = ('glimpse','rim_entry','landing','joint','corner')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -104,7 +104,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
     if clocks:
         baseline = 'glimpse'
     if transfer:
-        baseline = 'rim_entry' if any(arm in ('landing','joint') for arm,_ in arms) else 'glimpse'
+        baseline = 'rim_entry' if any(arm in ('landing','joint','corner') for arm,_ in arms) else 'glimpse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -153,8 +153,13 @@ def publish(out,arms,scores,count,filename,comparison=False):
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
             if filename.startswith('pairs-clock_'):
                 stream.update(clock=e.get('clock_event'),tail=e['sent'][:,0].tolist())
-            if filename=='pairs-transfer-landing.json':
+            if filename in ('pairs-transfer-landing.json','pairs-transfer-corner.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
+            if arm=='corner':
+                for i,row in enumerate(e['outer']):
+                    if 'corner_gap_m' in row:
+                        stream['corner'] = dict(tick=i,gap=row['corner_gap_m'],advance=row['corner_advance_s'])
+                        break
             if arm=='landing':
                 for i,row in enumerate(e['outer']):
                     if 'landing_m' in row:
