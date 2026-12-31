@@ -1732,6 +1732,49 @@ python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Lo
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/sweep29-rim_entry-1.1 ../Local/sweep29-landing-1.1 --transfer-panels ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-landing-0.8 ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-landing-1.0 ../Local/sweep29-rim_entry-0.9 ../Local/sweep29-landing-0.9 ../Local/sweep29-rim_entry-1.2 ../Local/sweep29-landing-1.2
 ```
 
+### Earlier speed request and wider clearance
+
+After inspecting the 20 transfer starts, we reused them for development.
+The joint controller targets arrival 35 ms earlier through the speed model,
+doubles the transverse clearance offset to at most 12 cm and enables the
+sweep above 5 rad/s instead of 5.4. These changes were tested together.
+Actual arrival depends on the motor response and first hull contact.
+
+| Seconds per turn | Clearance | Joint |
+| --- | --- | --- |
+| 0.8 | 1/4 | 0/4 |
+| 0.9 | 1/4 | 0/4 |
+| 1.0 | 2/4 | 1/4 |
+| 1.1 | 3/4 | 2/4 |
+| 1.2 | 2/4 | 3/4 |
+
+The change gained two hits and lost five. Misses with positive along-track
+error rose from three to seven. All four new losses below 1.2 s were
+46–50° early. The gain at 1.2 s needs separate testing of the lower
+threshold alone. Glimpse remains the default. See [paired contacts](cube-joint.csv).
+All 2,944 decisions replayed exactly on the 20 joint swims.
+
+We also reconstructed tilt at the first neural speed request. Using 24
+earlier clearance swims for calibration, we compared absolute tilt error
+and wrong edge choices on the 20 transfer starts. The estimates use only
+past visible normals. Simulator tilt supplies the training and scoring labels.
+
+| Estimate | Mean error | Wrong side of 45° |
+| --- | ---: | ---: |
+| Original | 2.26° | 2 |
+| Centered | 2.29° | 2 |
+| Consecutive differences | 2.74° | 1 |
+| Constant bias correction | 1.99° | 2 |
+| Ridge residual | 2.02° | 2 |
+
+These [offline estimates](cube-axis.csv) did not change the live policy.
+To repeat from the Python directory, use the earlier clearance panels
+and the transfer panels with the following command.
+
+```sh
+python -m autonomous.axis_study ../cube-axis.csv --train ../Local/risk28-rim_entry-0.9 ../Local/risk28-rim_entry-1.0 ../Local/risk28-rim_entry-1.1 ../Local/edge28-415683 ../Local/edge28-503291 ../Local/edge28-519804 --test ../Local/sweep29-rim_entry-1.1 ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-rim_entry-0.9 ../Local/sweep29-rim_entry-1.2
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -152,6 +152,7 @@ function select(){
   names.clock_risk='Contact risk'
   names.rim_entry='Edge clearance'
   names.landing='Learned aim'
+  names.joint='Earlier approach'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry'].find(arm=>streams[arm])
@@ -234,7 +235,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -296,7 +297,8 @@ async function load(){
       ['rim','Fast cubes · edge clearance','rim_entry',files[21]],
       ['check','Edge clearance vs Glimpse','rim_entry',files[22]],
       ['transfer','New starts · clearance vs Glimpse','rim_entry',files[23]],
-      ['landing','New starts · learned aim','landing',files[24]]]){
+      ['landing','New starts · learned aim','landing',files[24]],
+      ['joint','Earlier approach · wider clearance','joint',files[25]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -315,7 +317,7 @@ async function load(){
     const modelControl=document.getElementById('transfer-model')
     function renderTransfer(){
       const prefix=modelControl.value
-      const [group,a,b]=prefix==='landing'?[files[24],'rim_entry','landing']:[files[23],'glimpse','rim_entry']
+      const [group,a,b]=prefix==='joint'?[files[25],'rim_entry','joint']:prefix==='landing'?[files[24],'rim_entry','landing']:[files[23],'glimpse','rim_entry']
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
       let before=0,after=0

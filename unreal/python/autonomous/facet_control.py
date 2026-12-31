@@ -19,7 +19,7 @@ DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
-            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','landing','deadline','deadline_wait',*END_RATES)
+            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','joint','landing','deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -498,6 +498,8 @@ class FacetPace(ShapePace):
                                 self.crossing,drive.memory.axis,rate if self.rate_arc else 0.)
                         delay -= self.frozen_advance
                     advance -= delay*min(1.,max(0.,(rate-5.4)/.65))
+                    if getattr(self,'joint',False) and self.initial_shape==2 and rate>5.:
+                        advance += .035
                 features = speed.new_tensor([self.gap,max(0.,eta-advance),trace['closing'],rate,side])
                 if isinstance(self.speed_model,EntrySpeed):
                     if self.first_touch:
@@ -814,7 +816,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
-        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','landing')
+        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','joint','landing')
         if slow_arm=='paint_detail':
             from .paint_detail import PaintDetail
             timing.detail = PaintDetail(temporal=True)
@@ -823,8 +825,9 @@ def experiment(visual,clock,lead,path,arm):
             timing.outline = ObjectSR(visual.sight.calibration,history=1)
         timing.arc_cube = slow_arm in ARC_ARMS
         timing.arc_distance = .46 if slow_arm in ('wide_arc','wide_dash') else .26
-        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','landing')
-        timing.rim_entry = slow_arm in ('rim_entry','landing')
+        timing.joint = slow_arm=='joint'
+        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','joint','landing')
+        timing.rim_entry = slow_arm in ('rim_entry','joint','landing')
         timing.landing_model = landing_model
         timing.landing_shift = None
         timing.late_turn = slow_arm=='late_turn'

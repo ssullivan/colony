@@ -86,11 +86,13 @@ class LeadMotion(hold_control.HoldMotion):
                 return rates,pred
             lag=getattr(c,'coast_lag',None)
             sweep = getattr(pace,'sweep',False)
+            joint = getattr(pace,'joint',False)
+            sweep_rate = 5. if joint else 5.4
             if (getattr(pace,'aligned',False) and pace.faceted and pace.initial_shape==2
                     and (c.memory.rate or 0.)>5.4):
                 sweep = aligned_sweep(offsets,c.memory.axis)
             if ((getattr(pace,'tangent_cube',False) or sweep) and pace.faceted and pace.initial_shape==2
-                    and (c.memory.rate or 0.)>5.4 and eta<1.6):
+                    and (c.memory.rate or 0.)>sweep_rate and eta<1.6):
                 distance = .165 if getattr(pace,'edge',False) else .11
                 if getattr(pace,'arc_cube',False):
                     distance = getattr(pace,'arc_distance',.26)
@@ -98,7 +100,7 @@ class LeadMotion(hold_control.HoldMotion):
                 if getattr(pace,'radial_entry',False):
                     shift = radial_shift(offsets,c.memory.axis,eta,c.memory.rate)
                     if getattr(pace,'rim_entry',False):
-                        shift += rim_shift(c.memory.axis,eta)
+                        shift += (2. if joint else 1.)*rim_shift(c.memory.axis,eta)
                         if getattr(pace,'landing_shift',None) is not None:
                             shift += pace.landing_shift
                 if getattr(pace,'bevel',False):
@@ -131,7 +133,7 @@ class LeadMotion(hold_control.HoldMotion):
             # If a launch correction is already pending, adding a second
             # lateral correction can carry the hull past the painted face.
             ready = getattr(pace,'glimpse',False) and pace.revise_tick>6
-            if sweep and pace.faceted and pace.initial_shape==2 and (c.memory.rate or 0.)>5.4:
+            if sweep and pace.faceted and pace.initial_shape==2 and (c.memory.rate or 0.)>sweep_rate:
                 gain = np.clip(min(2.2-eta,eta-.25)/.55,0.,1.)
                 aim += gain*np.clip(.65*aim,-.20,.20)
             if ((getattr(pace,'drift',False) or ready) and pace.faceted and pace.initial_shape==2

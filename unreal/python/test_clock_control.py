@@ -19,6 +19,27 @@ import numpy as np
 
 
 class TestClockControl(unittest.TestCase):
+    def test_tilt_steps_ignore_gaps_and_constant_offsets(self):
+        from autonomous.axis_study import estimates
+        axis = np.array([.6,-.8])
+        history = [(i,-.8,*(v*axis+[b,0.]))
+                   for i,v,b in [(1,.2,.3),(2,.3,.3),(10,.1,-.4),(11,.4,-.4)]]
+        base,_,steps = estimates(SimpleNamespace(history=history,axis=axis))
+        self.assertAlmostEqual(steps,base)
+        self.assertGreater(base,45)
+
+    def test_tilt_calibration_uses_only_training_labels(self):
+        from autonomous.axis_study import compare
+        train = [[1,50,46,47,45],[2,54,50,51,49]]
+        test = [[3,40,42,44,41]]
+        result = compare(train,test)
+        np.testing.assert_allclose(result[0,-2:],[46,46])
+        test[0][1] = 57
+        np.testing.assert_allclose(compare(train,test)[0,2:],result[0,2:])
+        test[0][0] = 1+(61<<22)
+        with self.assertRaises(ValueError):
+            compare(train,test)
+
     def test_landing_pair_checks_identical_commands_until_the_next_tick(self):
         a = dict(arm='rim_entry',task=dict(seed=123),terminal='miss',
                  applied=torch.zeros(5,4),sent=torch.zeros(5,4))
