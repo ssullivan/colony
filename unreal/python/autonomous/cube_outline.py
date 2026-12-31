@@ -183,6 +183,27 @@ def harmonic(time,center,*,refine=False):
     return _fit_motion(time,center,fine.clip(.62,1.45))
 
 
+def cadence_fit(time,center,estimate):
+    """Use translation periods measured on the 24 calibration families near a known mode."""
+    frequency = estimate[0]
+    modes = 2*np.pi/np.array([5.2,6.,6.8,7.6])
+    nearest = modes[np.argmin(abs(modes-frequency))]
+    if abs(nearest-frequency)>.02:
+        return estimate
+    candidate = _fit_motion(time,center,np.array([[nearest]]))
+    # A nearby, unfamiliar period can still have strong stereo evidence.
+    # Compare both fits on the same observations, clipping outlying edges.
+    def residual(fit):
+        rate,co,_ = fit
+        angle = rate*time
+        predicted = co[0]+np.sin(angle)[:,None]*co[1]+np.cos(angle)[:,None]*co[2]
+        error = np.linalg.norm(predicted-center,axis=1)
+        return np.sqrt(np.mean(np.minimum(.008,error)**2))
+    if residual(candidate)>1.1*residual(estimate)+1.e-10:
+        return estimate
+    return candidate
+
+
 def _fit_motion(time,center,omega):
     angle = omega*time
     X = np.stack([np.ones_like(angle),np.sin(angle),np.cos(angle)],-1)
@@ -253,7 +274,7 @@ class Outline:
             # Correct the outer edge's subpixel dilation and end-sampled IMU integration.
             self.frames.append((*row,edge-dilation))
 
-    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5,blind_origin=None):
+    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5,blind_origin=None,cadence=False):
         extended = self.extended and rate>min_rate
         horizon = 7.001 if extended else 4.201
         now = self.tick*.05
@@ -281,7 +302,10 @@ class Outline:
         params,center,err = result
         depth,angle,phase,rate = map(float,params)
         time = np.array([f[0] for f in frames])-frames[-1][0]
-        frequency,co,residual = harmonic(time,center,refine=extended or age>0.)
+        estimate = harmonic(time,center,refine=extended or age>0.)
+        if cadence and 10.<rate<=11.5:
+            estimate = cadence_fit(time,center,estimate)
+        frequency,co,residual = estimate
         if residual>.014 or not np.isfinite(co).all():
             return None
         result = Track(depth,np.array([np.cos(angle),np.sin(angle)]),phase,rate,frequency,co,err,residual,

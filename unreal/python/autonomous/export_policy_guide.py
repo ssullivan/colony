@@ -11,7 +11,7 @@ from propulsion_report import events
 from .benchmark import ROOT
 from .outer_audit import clocks, worker_log
 from .replay import recordings
-from .surface_report import BLIND_MODELS, check_blackout
+from .surface_report import BLIND_MODELS, FINISH_MODELS, check_blackout
 
 BLACKOUT_PAIRS = tuple(f'pairs-transfer-{arm}.json' for arm in BLIND_MODELS[1:])
 
@@ -161,6 +161,10 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
+        if any(arm=='surface_cadence' for arm,_ in arms):
+            baseline = 'surface_stride' if any(arm=='surface_stride' for arm,_ in arms) else 'surface_flank'
+        elif any(arm=='surface_stride' for arm,_ in arms):
+            baseline = 'surface_flank' if any(arm=='surface_flank' for arm,_ in arms) else 'surface_windows'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     if seeds is not None and matched!=set(seeds):
         raise ValueError('Missing requested comparison pair')
@@ -269,8 +273,7 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if row.get('hull_revision',{}).get('delay_s'):
                             stream['turnTick'] = i
                             break
-                if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs',
-                           'surface_early','surface_flank') and 'planTick' in stream:
+                if arm in FINISH_MODELS and 'planTick' in stream:
                     start = stream['planTick']
                     final = next((row['hull_revision'] for row in reversed(trace)
                                   if 'hull_revision' in row),trace[start]['hull_plan'])

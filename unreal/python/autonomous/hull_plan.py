@@ -5,12 +5,13 @@ from .hull_rollout import STEP, SUBSTEPS, rollout, first_contact, forecast, cube
 from .landing import axes
 
 
-def early_crossing(track,eta):
+def early_crossing(track,eta,stride=False):
     """Check the required forward speed one revolution before the planned crossing."""
-    if track.rate<=11.5 or np.max(np.abs(track.axis))<.84:
+    moderate = stride and 10.<track.rate<=11.5
+    if not moderate and (track.rate<=11.5 or np.max(np.abs(track.axis))<.84):
         return None
     earlier = eta-2*np.pi/track.rate
-    if 2.<earlier<=3.4 and 1.<(track.depth-.565)/earlier<1.2:
+    if 2.<earlier<=3.4 and 1.<(track.depth-.565)/earlier<(1.25 if moderate else 1.2):
         return earlier
     return None
 
@@ -70,8 +71,9 @@ class Approach:
                 shape = getattr(pace,'initial_shape',None)
                 trace = drive.trace[-1] if getattr(drive,'trace',None) else {}
                 eta = trace.get('phase_time') or 0.
+                stride = getattr(pace,'stride',False)
                 early = (shape==2 and getattr(pace,'early_crossing',False) and not self.checked_early and 2.5<eta<3.85
-                         and 2.5<pace.gap<3.6 and not np.any(eyes) and (drive.memory.rate or 0.)>11.5)
+                         and 2.5<pace.gap<3.6 and not np.any(eyes) and (drive.memory.rate or 0.)>(10. if stride else 11.5))
                 ready = (shape in PROJECTORS and shape!=5 and self.backend is not None
                          and getattr(pace,'crossing',None) is not None
                          and trace.get('mode_sync') in ('corner','terminal','neural')
@@ -113,6 +115,8 @@ class Approach:
             blind = getattr(pace,'blind_outline',False) and not np.any(eyes)
             if self.outline is not None:
                 options = dict(blind_origin=motion.origin-body.velocity/48) if blind else {}
+                if early and getattr(pace,'cadence',False):
+                    options['cadence'] = True
                 track = self.outline.estimate(depth,axis,phase,rate,pace.optics.calibration,**options)
             if self.solid:
                 from .cube_outline import correct_depth
@@ -133,7 +137,7 @@ class Approach:
             margin = .012 if clearance and getattr(pace,'axes_margin',False) and track.rate>8.5 else 0.
             if early:
                 self.checked_early = True
-                earlier = early_crossing(track,args[-1])
+                earlier = early_crossing(track,args[-1],stride)
                 if earlier is None:
                     return None
                 flank = flank_direction(track.axis) if getattr(pace,'flank',False) else 0.

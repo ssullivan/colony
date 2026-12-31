@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_flank` with the five-shape calibration
+The mixed-shape trial selects `surface_cadence` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2762,7 +2762,7 @@ Reproduce from the Python directory with the calibrated checkpoints and FineSpin
 
 ### One turn earlier on half-second cubes
 
-The calibrated default `surface_flank` combines the learned sensor correction with a trajectory search. Glimpse supplies the initial approach. When both cameras go dark, the fish can plan one revolution earlier using its fitted motion. The first contact must fall within 25.71° of the paint. The trials below blank both cameras from 3.90 s through contact.
+The previous calibrated default `surface_flank` combines the learned sensor correction with a trajectory search. Glimpse supplies the initial approach. When both cameras go dark, the fish can plan one revolution earlier using its fitted motion. The first contact must fall within 25.71° of the paint. The trials below blank both cameras from 3.90 s through contact.
 
 | Matched starts | Previous | Earlier turn | Earlier turn with longer search and optional sideways approach |
 | --- | ---: | ---: | ---: |
@@ -2786,6 +2786,39 @@ foreach ($arm in 'surface_pairs','surface_early','surface_flank') {
     & $py -m autonomous.solid_trial ../Local/early-$arm --seed 592358 --balanced --periods 0.5 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
 }
 & $py -m autonomous.surface_report ../Local/early.csv ../Local/early-surface_pairs ../Local/early-surface_early ../Local/early-surface_flank
+```
+
+### Earlier crossings across a wider range of cube tilts
+
+We tested moving cubes rotating once every 0.6 s. Each block of four starts crosses spin direction with the axis of translation. Phase quadrants and tilt bands are shuffled. The controller gets stereo and body sensors, with both images blank from tick 78 (3.90 s) to contact. The worker uses 120 Hz physics and 20 Hz decisions.
+
+| Matched starts | Previous | Wider angles | Wider angles with a translation prior |
+| --- | ---: | ---: | ---: |
+| [Development 917613](surface-stride.csv) | 8/12 | 11/12 | 11/12 |
+| [Fresh 653891](surface-stride-fresh.csv) | 6/12 | 9/12 | 9/12 |
+| [Fresh 286149](surface-stride-hold.csv) | 10/16 | 12/16 | 14/16 |
+
+The first comparison uses the recorded `surface_windows` baseline. The later `surface_flank` uses the same cube logic at this speed and supplied the other two baselines. The wider approach, `surface_stride`, allows all tilts when the fitted spin exceeds 10 and is at most 11.5 rad/s. It raises the required mean speed ceiling from 1.20 to 1.25 m/s in that interval. Faster cubes retain the previous angle and speed restrictions. This is a change to the trajectory search in the hybrid controller.
+
+For `surface_cadence`, we measured the periods of center movement in 24 stereo calibration families from draws 564320, 418621 and 718031. The four modes rounded to 5.2, 6.0, 6.8 and 7.6 seconds. The fish fits the center from stereo first. If the estimated translation frequency lies within 0.02 rad/s of a mode, it refits the offset and sine and cosine coefficients at that frequency. A fit that raises the root mean square error by over 10% keeps the continuous estimate. The comparison caps individual errors at 8 mm. The continuous fit also stands outside those neighborhoods. Use `autonomous.cadence_study.training_periods` on the six calibration panels to recover the modes. A different distribution of center movement needs separate evaluation.
+
+[Paired center predictions](surface-motion.csv) use identical observations through the first dark exposure. We replayed the original wider approach and scored both fits at its final pre-contact exposure. Simulator positions enter only after replay. Mean transverse error fell from 7.22 to 3.37 mm, and maximum error fell from 39.59 to 6.76 mm. The motion prior was evaluated after inspecting errors on these panels. Its results are exploratory.
+
+The combined controller hit 34/40 versus 24/40. For absolute tilts between 33° and 57° inclusive the score rose from 4/16 to 11/16. All 22 common hits were earlier, with a median saving of 0.608 s. The two lost hits matter. On seed 537932629 the previous controller hit at 24.95° and both earlier approaches missed. The other lost hit was seed 760048850, from 25.30° to 28.65°. Separately, on seed 582744098 adding the prior turned a 24.90° hit into a 25.80° miss. Of 5,344 decisions, 40 exceeded 85 ms, peaking at 147.98 ms in lockstep.
+
+The [separate test on 12 new starts](surface-stride-test.csv) used seed 376245 with three copies of 0.6. The combined controller scored 9/12 versus 8/12 and saved a median 0.625 s on the eight shared hits. The residual check reproduced all 1,588 commands. Across all 52 swims the combined controller hit 43 versus 32, including 14/21 versus 6/21 on the near-diagonal subset. All 30 shared hits came earlier, by a median of 0.613 s. Of 6,932 decisions, 53 exceeded 85 ms and the peak was 160.09 ms. These results include development cases.
+
+We added the residual check after a synthetic 6.1 s center period was mistaken for 6.0 s. With 65 cm amplitude and 32 starting phases the unrestricted prior produced a mean 42.3 mm prediction error at 2.65 s. The check retained the continuous fit for every synthetic 6.05 and 6.1 s case. All 40 original stereo fits remained identical. The adjacent-speed replay checks matched 15 half-second swims and four 0.7 s swims exactly.
+
+Reproduce the 12 fresh comparisons from `python`. For the other fresh set use seed 286149 with four copies of 0.6. For the development set use seed 917613 and replace `surface_flank` with `surface_windows`.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'surface_flank','surface_stride','surface_cadence') {
+    & $py -m autonomous.solid_trial ../Local/wider-$arm --seed 653891 --balanced --periods 0.6 0.6 0.6 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/wider.csv ../Local/wider-surface_flank ../Local/wider-surface_stride ../Local/wider-surface_cadence
+& $py -m autonomous.cadence_study ../Local/center.csv ../Local/wider-surface_stride
 ```
 
 ### Reproducing the face experiments

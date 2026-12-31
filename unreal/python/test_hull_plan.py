@@ -84,6 +84,16 @@ class TestHullPlan(unittest.TestCase):
         track.rate = 2*math.pi/.6
         self.assertIsNone(early_crossing(track,3.25))
 
+    def test_stride_relaxes_diagonal_and_speed_limits_only_in_middle_band(self):
+        from types import SimpleNamespace
+        from autonomous.hull_plan import early_crossing
+        track = SimpleNamespace(axis=np.sqrt(.5)*np.ones(2),rate=2*math.pi/.6,depth=3.64)
+        self.assertAlmostEqual(early_crossing(track,3.1,True),2.5)
+        self.assertIsNone(early_crossing(track,3.0,True))
+        for period in [.5,.7]:
+            track.rate = 2*math.pi/period
+            self.assertIsNone(early_crossing(track,3.25,True))
+
     def test_compare_turns_preserves_commands_across_multiple_switches(self):
         from unittest.mock import patch
         from autonomous.hull_plan import compare_turns
@@ -483,7 +493,7 @@ class TestHullPlan(unittest.TestCase):
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
-                     'surface_windows','surface_pairs','surface_early','surface_flank')
+                     'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -506,7 +516,9 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.compare_turns,name in retry[11:])
                 self.assertEqual(timing.pair_glimpses,name in retry[12:])
                 self.assertEqual(timing.early_crossing,name in retry[13:])
-                self.assertEqual(timing.flank,name=='surface_flank')
+                self.assertEqual(timing.flank,name in ('surface_flank','surface_stride','surface_cadence'))
+                self.assertEqual(timing.stride,name in ('surface_stride','surface_cadence'))
+                self.assertEqual(timing.cadence,name=='surface_cadence')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

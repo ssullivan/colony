@@ -6,6 +6,29 @@ from projection import Vision
 
 
 class TestOutline(unittest.TestCase):
+    def test_cadence_refits_nearby_modes_and_leaves_unfamiliar_motion_free(self):
+        from autonomous.cube_outline import cadence_fit
+        t = np.arange(-77,1)*.05
+        for period in (5.2,6.,6.8,7.6):
+            rate = 2*np.pi/period
+            y = np.stack([.55*np.sin(rate*t),.3*np.cos(rate*t)],axis=1)
+            freq,co,residual = cadence_fit(t,y,(rate+.012,np.array([[0.,0.],[.55,0.],[0.,.3]]),0.))
+            self.assertAlmostEqual(freq,rate)
+            np.testing.assert_allclose(co,[[0.,0.],[.55,0.],[0.,.3]],atol=1.e-10)
+            self.assertLess(residual,1.e-10)
+        other = (1.12,np.ones((3,2)),.002)
+        self.assertIs(cadence_fit(t,y,other),other)
+
+    def test_strong_motion_evidence_overrides_nearby_period(self):
+        from autonomous.cube_outline import cadence_fit,harmonic
+        t = np.arange(-77,1)*.05
+        for period in (6.05,6.1):
+            for phase in np.arange(32)*np.pi/16:
+                y = .65*np.sin(2*np.pi*t/period+phase)
+                center = np.stack([y,np.zeros_like(y)],axis=1)
+                estimate = harmonic(t,center,refine=True)
+                self.assertIs(cadence_fit(t,center,estimate),estimate)
+
     def test_stereo_heads_and_reserved_families(self):
         from autonomous.surface_calibration import SurfaceCalibration,WEIGHTS,features
         model = SurfaceCalibration()
