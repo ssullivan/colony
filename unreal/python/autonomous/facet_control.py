@@ -19,7 +19,7 @@ DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
-            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','deadline','deadline_wait',*END_RATES)
+            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -27,7 +27,7 @@ RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
                'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
-               'clock_motor','clock_limited')
+               'clock_motor','clock_limited','clock_risk')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -459,6 +459,9 @@ class FacetPace(ShapePace):
                     delay = .025 if self.arc_cube else .04
                     if self.arc_early:
                         delay -= DT/3
+                    if getattr(self,'rim_entry',False):
+                        # Recover up to six degrees of sweep at high rates.
+                        delay -= min(1.,max(0.,(rate-5.8)/.5))*math.radians(6.)/max(1.,rate)
                     if getattr(self,'advance_38',False):
                         delay -= .038
                     if (getattr(self,'deadline_model',None) is not None and rate>5.4
@@ -784,11 +787,12 @@ def experiment(visual,clock,lead,path,arm):
             if clock_arm:
                 from .clock_control import Approach
                 clock_dir = 'contact-clock-1' if clock_arm in ('clock_guided','clock_actor') else 'contact-clock-early-1'
-                response = RUNS/'motor-response-1/model.pt' if clock_arm in ('clock_motor','clock_limited') else None
+                response = RUNS/'motor-response-1/model.pt' if clock_arm in ('clock_motor','clock_limited','clock_risk') else None
+                risk = RUNS/'contact-risk-1/model.pt' if clock_arm=='clock_risk' else None
                 timing.recurrent.approach = Approach(RUNS/clock_dir/'model.pt',
                                                      memory_net.sha256,clock_arm!='clock_actor',
                                                      full_phase=clock_arm=='clock_turn',response=response,
-                                                     limited=clock_arm=='clock_limited')
+                                                     limited=clock_arm=='clock_limited',risk=risk)
         timing.deadline_model = deadline_model
         timing.allow_skip = slow_arm=='deadline_wait'
         timing.skipped_turn = False
@@ -798,7 +802,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
-        timing.arc_early = slow_arm in ('arc_early','radial_entry')
+        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry')
         if slow_arm=='paint_detail':
             from .paint_detail import PaintDetail
             timing.detail = PaintDetail(temporal=True)
@@ -807,7 +811,8 @@ def experiment(visual,clock,lead,path,arm):
             timing.outline = ObjectSR(visual.sight.calibration,history=1)
         timing.arc_cube = slow_arm in ARC_ARMS
         timing.arc_distance = .46 if slow_arm in ('wide_arc','wide_dash') else .26
-        timing.radial_entry = slow_arm=='radial_entry'
+        timing.radial_entry = slow_arm in ('radial_entry','rim_entry')
+        timing.rim_entry = slow_arm=='rim_entry'
         timing.late_turn = slow_arm=='late_turn'
         timing.end_rate = END_RATES.get(slow_arm)
         timing.bevel = slow_arm=='bevel'

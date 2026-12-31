@@ -14,7 +14,7 @@ from .rotation_prior import degrees
 
 
 BASES = {'clock_guided':'glimpse','clock_early':'glimpse','clock_turn':'glimpse',
-         'clock_actor':'memory_recovery','clock_motor':'glimpse','clock_limited':'glimpse'}
+         'clock_actor':'memory_recovery','clock_motor':'glimpse','clock_limited':'glimpse','clock_risk':'glimpse'}
 
 
 def trigger_windows(root,files):
@@ -56,8 +56,9 @@ def compare(before,after):
     if before['task']!=after['task'] or before['arm']!=BASES[after['arm']]:
         raise ValueError('Different starts or wrong base controller')
     event = after['clock_event']
-    stop = event['tick'] if event and 'delta' in event else len(after['ack'])
-    if not event or 'delta' not in event:
+    adjusted = bool(event and any(event.get('delta',())))
+    stop = event['tick'] if adjusted else len(after['ack'])
+    if not adjusted:
         if len(before['ack'])!=stop or before['terminal']!=after['terminal']:
             raise ValueError('Different outcomes without intervention')
     for key in ('sent','applied'):
@@ -69,11 +70,11 @@ def compare(before,after):
     if end<=i:
         raise ValueError('Trigger after terminal frame')
     tail = before['sent'][i:end,0]
-    adjusted = after['sent'][i:end,0]
+    tail_after = after['sent'][i:end,0]
     return dict(triggered=1,tick=i,clock_s=event['eta'],ready=int(event['ready']),
-                intervention=int('delta' in event),requested_delta_m_s=event.get('delta',[0.]*3)[2],
+                intervention=int(adjusted),requested_delta_m_s=event.get('delta',[0.]*3)[2],
                 tail_ticks=len(tail),base_full=int((tail>=.999).sum()),
-                mean_abs_tail_change=float((tail-adjusted).abs().mean()))
+                mean_abs_tail_change=float((tail-tail_after).abs().mean()))
 
 
 def response_change(a,b,event):
@@ -117,6 +118,11 @@ def audit(base,panel):
         event = b['clock_event']
         if event and 'response' in event:
             row.update(response_change(a,b,event))
+        if event and 'choice' in event:
+            from .contact_risk import NAMES
+            row['choice'] = event['choice']
+            for key in ('hit_probability','early_probability'):
+                row.update({key+'_'+arm:p for arm,p in zip(NAMES,event[key],strict=True)})
         if event:
             row['trigger_control_ms'] = float(b['control_ms'][event['tick']])
         if event and b['terminal'] in ('paint','miss'):

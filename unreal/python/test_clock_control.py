@@ -11,9 +11,46 @@ from autonomous.motor_response import Feedback,choose,windows
 from autonomous.contact_clock import history_features,features,network
 from autonomous.policy import DT
 from autonomous.live import check_fine_spin,worker_rate
+from autonomous.contact_risk import features as risk_features,score,select
+from autonomous.lead_control import rim_shift
+import numpy as np
 
 
 class TestClockControl(unittest.TestCase):
+    def test_rim_shift_is_transverse_and_bounded(self):
+        for angle in np.linspace(0.,2*math.pi,91):
+            axis = np.array([math.cos(angle),math.sin(angle)])
+            shift = rim_shift(axis,.9)
+            self.assertLessEqual(np.linalg.norm(shift),.060001)
+            self.assertAlmostEqual(float(shift@axis[::-1]),0.)
+            np.testing.assert_allclose(rim_shift(-axis,.9),-shift)
+            np.testing.assert_allclose(rim_shift(axis,1.6),0.)
+
+    def test_contact_risk_ignores_labels_and_has_neutral_reference(self):
+        x = torch.randn(10,81)
+        event = dict(eta=1.,mark=[-1.,0.,0.])
+        def motor(history,commands):
+            return commands.mean(1)*.1
+        delta = torch.tensor([[0.,0.,0.],[.1,0.,.1],[0.,.1,.1]])
+        obs,change = risk_features(x,torch.zeros(3),event,delta,motor)
+        self.assertEqual(obs.shape,(3,16))
+        self.assertTrue(obs.isfinite().all())
+        torch.testing.assert_close(change[0],torch.zeros(3))
+        event.update(terminal='paint',seed=123)
+        other,_ = risk_features(x,torch.zeros(3),event,delta,motor)
+        torch.testing.assert_close(other,obs)
+        def predict(values):
+            return torch.zeros(3,4)
+        action,_ = select(predict,motor,x,torch.zeros(3),event,*delta[1:])
+        torch.testing.assert_close(action,delta[0])
+        self.assertEqual(event['choice'],'glimpse')
+
+    def test_risk_scores_penalize_early_contact_and_respect_larger_hit_gain(self):
+        pred = torch.tensor([[0.,4.,1.,0.],[0.,-4.,1.,0.],[0.,4.,1.,0.]])
+        self.assertEqual(int(score(pred).argmax()),1)
+        pred[2,0] = 3.
+        self.assertEqual(int(score(pred).argmax()),2)
+
     def test_feedback_does_not_read_future_commands(self):
         model = Feedback().eval()
         x = torch.randn(5,43)
@@ -91,6 +128,9 @@ class TestClockControl(unittest.TestCase):
         after = dict(before,arm='clock_early',sent=before['sent'].clone(),
                      clock_event=dict(tick=5,delta=[0.,0.,-.1],eta=1.,ready=True))
         after['sent'][5:,0] = .75
+        unchanged = dict(after,clock_event=dict(after['clock_event'],delta=[0.,0.,0.]))
+        with self.assertRaises(AssertionError):
+            compare(before,unchanged)
         row = compare(before,after)
         self.assertEqual((row['base_full'],row['mean_abs_tail_change']),(9,.25))
         after['sent'][3,0] = .75

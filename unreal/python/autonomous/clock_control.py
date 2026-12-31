@@ -26,7 +26,7 @@ def correction(mark,axis,rate,eta,*,full_phase=False):
 
 
 class Approach:
-    def __init__(self,path,parent,guided,*,full_phase=False,response=None,limited=False):
+    def __init__(self,path,parent,guided,*,full_phase=False,response=None,limited=False,risk=None):
         self.predict = restore(path,parent)
         self.sha256 = fingerprint(path)
         self.guided = guided
@@ -34,10 +34,15 @@ class Approach:
         self.response = None
         self.pending = None
         self.limited = limited
+        self.risk = None
         if response is not None:
             from .motor_response import restore as load_response
             self.response = load_response(response)
             self.response_sha256 = fingerprint(response)
+        if risk is not None:
+            from .contact_risk import restore as load_risk
+            self.risk = load_risk(risk,self.response_sha256)
+            self.risk_sha256 = fingerprint(risk)
         self.history = deque(maxlen=80)
         self.event = None
         self.delta = None
@@ -75,6 +80,11 @@ class Approach:
             history,*args = self.pending
             self.pending = None
             self.delta,change = choose(self.response,history,base,*args,limited=self.limited)
+            if self.risk is not None:
+                from .contact_risk import select
+                axis,eta,phase,rate = args
+                turn = correction(history.new_tensor(self.event['mark']),axis,rate,eta,full_phase=True)
+                self.delta,change = select(self.risk,self.response,history,base,self.event,turn,self.delta)
             self.event.update(delta=self.delta.tolist(),response=change.tolist())
         if self.delta is None:
             return base

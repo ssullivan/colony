@@ -468,6 +468,18 @@
 <p>One unrestricted swim exceeded the 85 ms decision budget on 18 ticks. Inspect <a href="data/clock-motor.csv">all 20 motor forecasts</a> and <a href="data/clock-limit.csv">12 bounded comparisons</a>.</p>
 <p>We repeated the two rejected groups separately at 120 Hz. The motor forecast hit five of eight cubes, gaining two and losing one. Glimpse and the bounded forecast hit the same four. <a href="data/motor-fine.csv">Compare the 120 Hz reruns</a>.</p>
 </section>
+<section id="clearance"><small>Fast cubes · 120 Hz simulation</small><h2>Can the nose clear the corner?</h2>
+<p>On a diagonal spin, the cube’s corner can reach the fish before the painted face arrives. Watch <a href="#duel" data-sweep="cube-783281478">the radial approach touch the edge</a> at 54.75° from the paint center. The contact was just 0.12 mm from the edge. In <a href="#duel" data-rim="cube-783281478">the sideways correction</a>, the fish cleared that corner and touched the face 283 ms later at 20.37°. The paint extends to 25.71°.</p>
+<p>We shifted the aim up to 6 cm across the paint’s path and advanced the speed target by up to 6° of rotation on faster turns. We designed this change after watching the radial swims, so the table shows development results.</p>
+<table><caption>Painted first contacts · seconds per turn</caption><thead><tr><th>Turn</th><th>Glimpse</th><th>Risk model</th><th>Radial</th><th>Edge clearance</th></tr></thead><tbody>
+<tr><td>1.1</td><td>1/4</td><td>1/4</td><td>2/4</td><td>4/4</td></tr>
+<tr><td>1.0</td><td>0/4</td><td>0/4</td><td>2/4</td><td>3/4</td></tr>
+<tr><td>0.9</td><td>0/4</td><td>0/4</td><td>2/4</td><td>2/4</td></tr>
+</tbody><tfoot><tr><th>Total</th><td>1/12</td><td>1/12</td><td>6/12</td><td>9/12</td></tr></tfoot></table>
+<p>On three other previously studied groups at 1.1 s per turn, edge clearance hit <strong>11/12</strong> and Glimpse hit <strong>5/12</strong>. It recovered seven misses, including <a href="#duel" data-check="cube-1128171893-check">this horizontal crossing</a>, and <a href="#duel" data-check="cube-940067388-check">lost one hit</a>. The four shared hits took 73 ms longer on average. <a href="data/cube-clearance-check.csv">Compare the 12 starts</a>.</p>
+<p>At 0.9 s the new approach <a href="#duel" data-rim="cube-909095119">gained one hit</a> and <a href="#duel" data-rim="cube-960008557">lost one to the corner</a>. At 1.0 s <a href="#duel" data-rim="cube-812667665">this miss</a> reached the face after the paint passed. The replays compare Glimpse with radial steering, then radial steering with the sideways correction.</p>
+<p>The risk model learned from 19 earlier starts with three command choices each. It <a href="#duel" data-risk="cube-584359364">chose the original command</a> on eight swims. On four others the predicted contact time exceeded its decision window. All 12 swims reproduced Glimpse’s commands. <a href="data/cube-risk.csv">Inspect the decisions</a> or <a href="data/cube-clearance.csv">download all 48 contacts</a>.</p>
+</section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

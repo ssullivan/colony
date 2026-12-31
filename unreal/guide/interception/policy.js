@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -149,9 +149,11 @@ function select(){
   names.clock_turn='Full phase steering'
   names.clock_motor='Motor forecast'
   names.clock_limited='Bounded forecast'
+  names.clock_risk='Contact risk'
+  names.rim_entry='Edge clearance'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -191,6 +193,10 @@ function select(){
         const cm=value=>(value>0?'+':'')+value.toFixed(2)+' cm'
         note+=' Shaded 0.45 s · predicted forward change '+cm(100*s.clock.response[2])+' · measured path change vs Glimpse '+cm(travel(s)-travel(streams.glimpse))+'.'
       }
+      if(s.clock.choice){
+        const choices={glimpse:'Glimpse',clock_turn:'full steering',clock_motor:'motor forecast'}
+        note+=' Selected '+choices[s.clock.choice]+'.'
+      }
       return note
     }).join(' ')
   }
@@ -220,7 +226,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -276,7 +282,11 @@ async function load(){
       ['earlier','Earlier forecast','clock_early',files[15]],
       ['turn','Full phase steering','clock_turn',files[16]],
       ['motor','Motor forecast','clock_motor',files[17]],
-      ['limited','Bounded forecast','clock_limited',files[18]]]){
+      ['limited','Bounded forecast','clock_limited',files[18]],
+      ['risk','Contact risk','clock_risk',files[19]],
+      ['sweep','Fast cubes · radial approach','radial_entry',files[20]],
+      ['rim','Fast cubes · edge clearance','rim_entry',files[21]],
+      ['check','Edge clearance vs Glimpse','rim_entry',files[22]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){

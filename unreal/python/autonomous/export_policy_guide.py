@@ -58,11 +58,11 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if memory:
             allowed = ('glimpse','memory_split')
         if radial:
-            allowed = ('glimpse','radial_entry')
+            allowed = ('glimpse','radial_entry','rim_entry')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
-            allowed = ('glimpse','clock_guided','clock_early','clock_turn','clock_motor','clock_limited')
+            allowed = ('glimpse','clock_guided','clock_early','clock_turn','clock_motor','clock_limited','clock_risk')
         if capacity:
             allowed = ('rapid','wide_rapid','wide_lead')
         if arm not in allowed:
@@ -92,6 +92,13 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         baseline = 'arc_cube'
     if recovery:
         baseline = 'memory_split'
+    edge_check = radial and {arm for arm,_ in arms}=={'rim_entry','glimpse'}
+    if edge_check:
+        # The same starts have 60 Hz replays. Keep their textures intact.
+        for row in scores.values():
+            row['shape'] += '-check'
+    elif radial and any(arm=='rim_entry' for arm,_ in arms):
+        baseline = 'radial_entry'
     if clocks:
         baseline = 'glimpse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
@@ -102,6 +109,10 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             raise ValueError('Compared models require identical starts')
         name = models.pop()
         filename = 'pairs-speed.json' if name=='rapid' else f'pairs-{name}.json'
+        if edge_check:
+            filename = 'pairs-edge_check.json'
+        if radial and name=='radial_entry' and recordings(panels[0])[0]['task'].get('worker_hz')==120:
+            filename = 'pairs-radial_fine.json'
     publish(out,arms,{k:v for k,v in scores.items() if k[1] in matched},len(matched),
             filename,comparison=True)
 

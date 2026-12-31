@@ -1570,6 +1570,89 @@ python -m autonomous.clock_report ../motor-fine.csv --pair ../Local/fine27-glimp
 python -m autonomous.motor_response runs/motor-feedback-1/model.pt --pair ../Local/glimpse-fresh-291735 ../Local/motor27-291735 --pair ../Local/glimpse-independent-cube ../Local/motor27-415683 --pair ../Local/entry-check-glimpse ../Local/motor27-503291 --pair ../Local/new25-glimpse ../Local/motor27-519804 --pair ../Local/compact21-glimpse-11 ../Local/motor27-639153
 ```
 
+### First-contact risk and edge clearance
+
+The motor experiments provide three matched choices at the same
+decision on 19 eligible cube starts. Maintain Glimpse, apply full phase
+steering or apply the motor forecast. The contact risk model scores
+these actions using the observed motion, forecast mark, estimated
+response and command deltas. Only the training labels see the final
+angle, hit, remaining time and whether touch preceded the forecast by
+more than 100 ms. Early touch is a proxy and does not prove a corner
+collision. The existing geometry check still decides whether a trial
+can be scored.
+
+We trained linear and 32/16-unit nonlinear heads on GPU with four
+initializations per fold, holding out each of five groups in turn.
+Each fixed choice hit 8/19. The linear selector hit 6/19 and the
+nonlinear one 8/19. The nonlinear model had worse probability predictions
+by Brier score (hit 0.400 vs 0.282 and early 0.330 vs 0.266). We chose
+it by hit count for a live test. Its extreme probabilities are unreliable.
+
+On new balanced starts from seed 883267 the nonlinear model retained
+Glimpse all eight times it chose an action. On the four 1.0 s starts,
+contact time estimates exceeded the 1.85 s gate. The [recorded decisions](cube-risk.csv)
+and full command comparisons confirm no intervention on any of the 12.
+All starting families were absent from the risk, motor response and
+contact clock training sets. These runs use FineSpin with 20 Hz control.
+
+The next change followed inspection of those starts. The radial approach
+had two failures within 1 mm of a cube edge. For visually recognized
+cubes above 5.4 rad/s, `rim_entry` adds up to 6 cm of transverse aim to
+the existing radial shift, perpendicular to the estimated paint track.
+The shift is strongest for diagonal spins. Above 5.8 rad/s it also
+advances the speed schedule by up to six degrees of rotation. This tests
+the two changes together. The controller uses the existing learned speed
+heads and the new steering rule independently of the risk model.
+
+| Seconds per rotation | Glimpse | Risk | Radial | Edge clearance |
+| --- | ---: | ---: | ---: | ---: |
+| 1.1 | 1/4 | 1/4 | 2/4 | 4/4 |
+| 1.0 | 0/4 | 0/4 | 2/4 | 3/4 |
+| 0.9 | 0/4 | 0/4 | 2/4 | 2/4 |
+
+On these [development starts](cube-clearance.csv) edge clearance gained
+four and lost one against radial steering. The five shared hits averaged
+8 ms faster. Two decisions in the 1.0 s clearance group and one in the
+0.9 s Glimpse group exceeded 85 ms during concurrent work.
+
+On [three additional historical groups](cube-clearance-check.csv) at
+1.1 s, edge clearance scored 11/12 versus 5/12 for Glimpse. Seven
+recoveries came with one regression (940067388) and the four shared
+hits averaged 73 ms slower. All 60 new swims replayed exactly. These
+checks use previously studied starts with the same 120 Hz simulator.
+A larger independent speed and tilt sweep is needed before promotion.
+
+Run from `python` with the preceding checkpoints, FineSpin worker,
+archived panels and fresh output paths. The 60 Hz training panels and
+120 Hz evaluations are separate.
+
+```powershell
+$previousPath=$env:PYTHONPATH
+$env:PYTHONPATH=(Resolve-Path ../Local/gpu-torch).Path
+python -u -m autonomous.contact_risk ../Local runs/motor-response-1/model.pt runs/contact-risk-1/model.pt --groups glimpse-fresh-291735 turn26-291735 motor27-291735 --groups glimpse-independent-cube turn26-415683 motor27-415683 --groups entry-check-glimpse turn26-503291 motor27-503291 --groups new25-glimpse turn26-519804 motor27-519804 --groups compact21-glimpse-11 turn26-639153 motor27-639153
+$env:PYTHONPATH=$previousPath
+foreach($arm in 'glimpse','clock_risk','radial_entry','rim_entry'){
+foreach($p in '1.1','1.0','0.9'){
+ $dir="../Local/risk28-$arm-$p"
+ python -u -m autonomous.solid_trial $dir --seed 883267 --balanced --periods 1.1 1.0 0.9 --period-filter $p --shapes cube --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $p";continue};throw 'trial'}
+}
+}
+foreach($s in 415683,503291,519804){
+ $dir="../Local/edge28-$s"
+ python -u -m autonomous.solid_trial $dir --seed $s --balanced --periods 1.1 --shapes cube --variant rim_entry --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $s";continue};throw 'trial'}
+}
+python -m autonomous.clock_report ../cube-risk.csv --pair ../Local/risk28-glimpse-1.1 ../Local/risk28-clock_risk-1.1 --pair ../Local/risk28-glimpse-1.0 ../Local/risk28-clock_risk-1.0 --pair ../Local/risk28-glimpse-0.9 ../Local/risk28-clock_risk-0.9
+python -m autonomous.cube_approach ../cube-clearance.csv --hull --group ../Local/risk28-glimpse-1.1 ../Local/risk28-radial_entry-1.1 ../Local/risk28-clock_risk-1.1 ../Local/risk28-rim_entry-1.1 --group ../Local/risk28-glimpse-1.0 ../Local/risk28-radial_entry-1.0 ../Local/risk28-clock_risk-1.0 ../Local/risk28-rim_entry-1.0 --group ../Local/risk28-glimpse-0.9 ../Local/risk28-radial_entry-0.9 ../Local/risk28-clock_risk-0.9 ../Local/risk28-rim_entry-0.9
+python -m autonomous.cube_approach ../cube-clearance-check.csv --hull --group ../Local/fine26-glimpse-415683 ../Local/edge28-415683 --group ../Local/fine26-glimpse-503291 ../Local/edge28-503291 --group ../Local/fine27-glimpse ../Local/edge28-519804
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/risk28-glimpse-1.1 ../Local/risk28-clock_risk-1.1 --clock-panels ../Local/risk28-glimpse-1.0 ../Local/risk28-clock_risk-1.0 ../Local/risk28-glimpse-0.9 ../Local/risk28-clock_risk-0.9
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/risk28-glimpse-1.1 ../Local/risk28-radial_entry-1.1 --radial-panels ../Local/risk28-glimpse-1.0 ../Local/risk28-radial_entry-1.0 ../Local/risk28-glimpse-0.9 ../Local/risk28-radial_entry-0.9
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/risk28-radial_entry-1.1 ../Local/risk28-rim_entry-1.1 --radial-panels ../Local/risk28-radial_entry-1.0 ../Local/risk28-rim_entry-1.0 ../Local/risk28-radial_entry-0.9 ../Local/risk28-rim_entry-0.9
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/fine26-glimpse-415683 ../Local/edge28-415683 --radial-panels ../Local/fine26-glimpse-503291 ../Local/edge28-503291 ../Local/fine27-glimpse ../Local/edge28-519804
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -58,6 +58,16 @@ def radial_shift(offsets,axis,eta,rate):
     return shift*np.clip((1.6-eta)/.5,0.,1.)*axis[::-1].copy()
 
 
+def rim_shift(axis,eta):
+    """Cross the spin track toward the nearest edge of the approaching face."""
+    j = int(np.argmax(np.abs(axis)))
+    across = np.eye(2)[j]*np.sign(axis[j])-abs(axis[j])*axis
+    # Ramp near diagonal spins, where the projecting corner is longest.
+    # Bound transverse displacement to about eight degrees of the face.
+    weight = np.clip((.97-abs(axis[j]))/.18,0.,1.)
+    return .06*weight*np.clip((1.6-eta)/.5,0.,1.)*across[::-1].copy()/max(.1,np.linalg.norm(across))
+
+
 class LeadMotion(hold_control.HoldMotion):
     def step(self,sight,pace):
         rates,pred=super().step(sight,pace)
@@ -87,6 +97,8 @@ class LeadMotion(hold_control.HoldMotion):
                 shift = distance*min(1.,(1.6-eta)/.5)*c.memory.axis[::-1].copy()
                 if getattr(pace,'radial_entry',False):
                     shift = radial_shift(offsets,c.memory.axis,eta,c.memory.rate)
+                    if getattr(pace,'rim_entry',False):
+                        shift += rim_shift(c.memory.axis,eta)
                 if getattr(pace,'bevel',False):
                     if not hasattr(self,'edge_offset'):
                         self.edge_offset = short_edge(c.memory.axis)[::-1].copy()
