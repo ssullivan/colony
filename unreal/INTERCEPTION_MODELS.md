@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_sparse` with the five-shape calibration
+The mixed-shape trial selects `surface_rapid` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2632,7 +2632,7 @@ $py = '..\.venv\Scripts\python.exe'
 
 ### Recovering angular speed from sparse sightings
 
-The mixed-shape trial uses `surface_sparse` by default with the calibrated planner. Its two changes affect approaches during total visual loss.
+The `surface_sparse` controller introduced two changes for total visual loss.
 
 * If the ordinary face tracker reports at most 4 rad/s or has no estimate, try recovering a fast rotation from isolated sightings. At least three nearby pairs must agree on a fast direction and speed. The search scores phase consistency across the full history with a capped error per sample and a penalty for departing from the local speed estimate. At least 80% of sightings must agree within 0.20 radians and span at least 1.5 seconds. The stereo silhouette fit must still succeed. In a separate screening check on 77 archived slow swims, no fallback triggered at any of 5,141 sampled points. Those are correlated observations, not independent live trials.
 * When the initial fast cube plan and its first revision both predict a high-risk miss, evaluate braking for another turn with the first motor command fixed. Switch early only for a predicted hit with lower cost. Otherwise retain the previous five-update refinement.
@@ -2649,6 +2649,24 @@ foreach ($seed in 485179,218337) {
     & $py -m autonomous.solid_trial "../Local/sparse-$seed" --seed $seed --balanced --periods 0.7 --shapes torus spiky cube octahedron cylinder --blackout 78 1277 --fine-spin --variant surface_sparse
     & $py -m autonomous.surface_report "../Local/sparse-$seed.csv" "../Local/sparse-$seed"
 }
+```
+
+### Six tenths of a second per turn
+
+The mixed-shape default `surface_rapid` uses the short-arc face tracker on all faceted targets. The torus estimator searches up to 12 rad/s in either direction. The hull planner accepts measured speeds above 4 and below 11.5 rad/s. The normal visible approach can also change because speed estimation starts before the blackout.
+
+* [Initial comparison](surface-rapid.csv) with both cameras dark from 3.90 s through first contact. At 10.47 rad/s, the previous torus estimate saturated at 10 rad/s and the four solids had no speed estimate. The ring missed, and all four solids timed out at 67.75 s. The new controller hit 5/5 on those starts.
+* [Twenty other starts](surface-rapid-wide.csv) with both crossing axes and spin signs. The new controller hit 17/20 with a median successful interception of 7.20 s. All three misses were cubes at −32°, −26° and −54° tilt. The final paint direction errors were under 0.8°. The largest control time was 190.7 ms and 18 of 2,878 decisions exceeded 85 ms. Timing is measured in lockstep simulation.
+* [Slower reruns](surface-rapid-regression.csv) at periods of 0.7 to 1.4 s. Across the two short-sighting panels and the mixed-speed panel, 53/60 swims reproduced every command. Six rings and one octahedron changed. All 12 rings and that octahedron hit in live reruns, so six of the 13 reruns also have exact replay evidence.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'surface_sparse','surface_rapid') {
+    & $py -m autonomous.solid_trial "../Local/limit-$arm" --seed 418953 --periods 0.6 --shapes torus spiky cube octahedron cylinder --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/limit.csv ../Local/limit-surface_sparse ../Local/limit-surface_rapid
+& $py -m autonomous.solid_trial ../Local/wide --seed 761403 --balanced --periods 0.6 --shapes torus spiky cube octahedron cylinder --variant surface_rapid --blackout 78 1277 --fine-spin
+& $py -m autonomous.surface_report ../Local/wide.csv ../Local/wide
 ```
 
 ### Reproducing the face experiments

@@ -9,6 +9,19 @@ from autonomous.policy import DT
 
 
 class TestRate(unittest.TestCase):
+    def test_rapid_fit_survives_six_tenths_period_dropout(self):
+        reader = SimpleNamespace(sha256='unit')
+        rapid = CircularFit(reader,rapid=True)
+        self.assertNotEqual(rapid.sha256,CircularFit(reader,extended=True).sha256)
+        for rate in (-math.tau/.6,math.tau/.6):
+            memory = SpinMemory(rapid)
+            for i in range(141):
+                angle = 2.9+i*DT*rate
+                direction = [math.cos(angle),math.sin(angle)]
+                forecast = memory.step(direction if i<78 else None)
+            self.assertAlmostEqual(float(memory.rate),rate,delta=.001)
+            torch.testing.assert_close(forecast[0],torch.tensor(direction),atol=.005,rtol=0)
+
     @classmethod
     def setUpClass(cls):
         cls.model = CircularFit(SimpleNamespace(sha256='unit'))

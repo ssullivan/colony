@@ -374,14 +374,15 @@ class TestHullPlan(unittest.TestCase):
         from autonomous.hull_native import surface_ready
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
-                     'surface_patient','surface_axes','surface_sparse')
+                     'surface_patient','surface_axes','surface_sparse','surface_rapid')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
                 self.assertTrue(timing.glimpse)
                 self.assertEqual(timing.refresh_arrival,name not in ('solid_contact','surface_plan'))
                 self.assertEqual(timing.spike_spread,.065 if name in ('spike_margin','surface_quick',*retry) else 0.)
-                self.assertEqual(timing.surface_max_rate,9.5 if name in ('surface_quick',*retry) else 8.5)
+                limit = 9.5 if name in ('surface_quick',*retry) else 8.5
+                self.assertEqual(timing.surface_max_rate,11.5 if name=='surface_rapid' else limit)
                 self.assertEqual(timing.retry_cube,name in retry)
                 self.assertEqual(timing.blind_outline,name in retry[1:])
                 self.assertEqual(timing.hull_plan.outline.blind_model is not None,name in retry[2:])
@@ -389,7 +390,8 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.blind_clearance,name in retry[4:])
                 self.assertEqual(timing.refine_retry,name in retry[5:])
                 self.assertEqual(timing.axes_margin,name in retry[6:])
-                self.assertEqual(timing.sparse_spin,name=='surface_sparse')
+                self.assertEqual(timing.sparse_spin,name in retry[7:])
+                self.assertEqual(timing.rapid_surfaces,name=='surface_rapid')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

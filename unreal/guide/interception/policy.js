@@ -24,10 +24,19 @@ function tile(url){
 }
 function picture(lane,i){
   const {canvas,arm,stream} = lane
+  if(stream.blankTail&&i>=stream.blackoutTick){
+    lane.sheet=null
+    const c=canvas.getContext('2d')
+    c.fillStyle='#000'
+    c.fillRect(0,0,512,256)
+    c.fillStyle='#081f2a'
+    c.fillRect(255,0,2,256)
+    return
+  }
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse|rapidspin)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
-  if((n+1)*32<stream.speed.length) tile(url(n+1))
+  if((n+1)*32<(stream.blankTail?stream.blackoutTick:stream.speed.length)) tile(url(n+1))
   const c = canvas.getContext('2d')
   if(lane.sheet!==img) c.clearRect(0,0,512,256)
   lane.sheet = img
@@ -207,9 +216,10 @@ function select(){
   names.surface_patient='Five more updates'
   names.surface_axes='Two crossing axes'
   names.surface_sparse='Short sightings'
+  names.surface_rapid='Fast rotation'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes','surface_sparse'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -353,7 +363,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse','-transfer-surface_rapid'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -443,7 +453,8 @@ async function load(){
       ['clearance','Blackout · extra clearance','surface_clearance',files[49]],
       ['patient','Blackout · five more updates','surface_patient',files[50]],
       ['bothaxes','Blackout · two crossing axes','surface_axes',files[51]],
-      ['sparse','Blackout · short sightings','surface_sparse',files[52]]]){
+      ['sparse','Blackout · short sightings','surface_sparse',files[52]],
+      ['rapidspin','Blackout · 0.6 seconds per turn','surface_rapid',files[53]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -492,14 +503,15 @@ async function load(){
         clearance:[files[49],'surface_dense','surface_clearance'],
         patient:[files[50],'surface_clearance','surface_patient'],
         bothaxes:[files[51],'surface_clearance','surface_axes'],
-        sparse:[files[52],'surface_axes','surface_sparse']
+        sparse:[files[52],'surface_axes','surface_sparse'],
+        rapidspin:[files[53],'surface_sparse','surface_rapid']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))
       if(!periods.has(Number(periodControl.value)))periodControl.value=periods.has(1.1)?'1.1':Math.max(...periods).toFixed(1)
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
-      const mixed=prefix==='surfaces'||prefix==='profiles'||prefix==='rapidturn'||prefix==='blinddense'||prefix==='clearance'||prefix==='bothaxes'||prefix==='sparse'
+      const mixed=prefix==='surfaces'||prefix==='profiles'||prefix==='rapidturn'||prefix==='blinddense'||prefix==='clearance'||prefix==='bothaxes'||prefix==='sparse'||prefix==='rapidspin'
       const plot=rows.closest('.transfer-plot')
       plot.classList.toggle('mixed',mixed)
       plot.querySelector('.transfer-line span').textContent=mixed?'Target':'Tilt'
@@ -526,15 +538,17 @@ async function load(){
         const line=document.createElement('i')
         line.style.left=percent(Math.min(from.angle,to.angle))
         line.style.width=percent(Math.abs(Math.min(from.angle,60)-Math.min(to.angle,60)))
-        track.append(line)
+        if(from.angle!=null&&to.angle!=null)track.append(line)
         for(const run of [from,to]){
+          if(run.angle==null)continue
           const marker=document.createElement('span')
           marker.style.left=percent(run.angle)
           marker.className=run.terminal==='paint'?'hit':'miss'
           track.append(marker)
         }
         const score=document.createElement('span')
-        score.textContent=from.angle.toFixed(2)+'° → '+to.angle.toFixed(2)+'°'
+        const result=run=>run.terminal==='timeout'?'Timeout':run.angle.toFixed(2)+'°'
+        score.textContent=result(from)+' → '+result(to)
         link.setAttribute('aria-label','Replay '+label.textContent+', '+score.textContent+', '+(to.terminal==='paint'?'hit':'miss'))
         link.append(label,track,score)
         rows.append(link)

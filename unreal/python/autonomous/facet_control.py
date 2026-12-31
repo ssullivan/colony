@@ -34,7 +34,7 @@ MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery'
                'clock_motor','clock_limited','clock_risk')
 SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
                 'surface_memory','surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
-                'surface_sparse')
+                'surface_sparse','surface_rapid')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -643,7 +643,8 @@ class FacetPace(ShapePace):
                     self.gap = self.distance(hint)
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
-                    self.correction.memory.fast = getattr(self,'fast_tracker',False) and self.initial_shape==2
+                    self.correction.memory.fast = (getattr(self,'rapid_surfaces',False) or
+                        (getattr(self,'fast_tracker',False) and self.initial_shape==2))
                     self.correction.memory.continuity = (self.slow_arm=='continuity' or
                         (self.slow_arm=='horizon' and self.initial_shape==3))
                     self.correction.memory.bridge = self.bridge
@@ -753,7 +754,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    sparse = arm=='surface_sparse'
+    rapid_surfaces = arm=='surface_rapid'
+    sparse = arm=='surface_sparse' or rapid_surfaces
     axes_margin = arm=='surface_axes' or sparse
     patient = arm=='surface_patient' or axes_margin
     clearance = arm=='surface_clearance' or patient
@@ -832,7 +834,7 @@ def experiment(visual,clock,lead,path,arm):
     if polar:
         from .polar_reader import SectorReader
         reader = SectorReader(reader,POLAR_READER,visual)
-    spin = CircularFit(reader,extended=quick)
+    spin = CircularFit(reader,extended=quick,rapid=rapid_surfaces)
     data = torch.load(path,map_location='cpu',weights_only=True)
     if data['steering']!=visual.sha256:
         raise ValueError('Mismatched facet optics')
@@ -882,7 +884,8 @@ def experiment(visual,clock,lead,path,arm):
         if solid_contact:
             from .hull_plan import Approach
             timing.refresh_arrival = refresh
-            timing.surface_max_rate = 9.5 if quick else 8.5
+            timing.rapid_surfaces = rapid_surfaces
+            timing.surface_max_rate = 11.5 if rapid_surfaces else 9.5 if quick else 8.5
             timing.retry_cube = next_turn
             timing.blind_outline = blind
             timing.blind_clearance = clearance

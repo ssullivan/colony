@@ -147,6 +147,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_clearance'
         if any(arm=='surface_sparse' for arm,_ in arms):
             baseline = 'surface_axes'
+        if any(arm=='surface_rapid' for arm,_ in arms):
+            baseline = 'surface_sparse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -236,6 +238,9 @@ def publish(out,arms,scores,count,filename,comparison=False):
                     raise ValueError('Expected blackout through first touch')
                 check_blackout(eyes,np.asarray(e['visible']),start,len(keys)-start)
                 stream.update(blackoutTick=start)
+                # The verified zero frames in long timeouts need no image sheets.
+                if e['terminal']=='timeout':
+                    stream['blankTail'] = True
             if arm in ('surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
                        *BLIND_MODELS):
                 trace = e.get('ring_plan',e.get('outer',[]))
@@ -293,6 +298,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
                     (out/f'{shape}-{arm}-{j//32}.webp').is_file() for j in range(0,len(keys),32)):
                 continue
             for start in range(0,len(keys),32):
+                if stream.get('blankTail') and start>=stream['blackoutTick']:
+                    break
                 pair = eyes[start:min(start+32,len(keys))]
                 sheet = Image.new('L',(2048,256*((len(pair)+3)//4)))
                 for j,eye in enumerate(pair):
