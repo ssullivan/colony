@@ -95,12 +95,13 @@ class TestHullPlan(unittest.TestCase):
         if not (WORLD.exists() and DEFAULT_READER.exists()):
             self.skipTest('Requires the recorded visual and timing checkpoints')
         pilot = Interceptor()
-        for arm in ('hull_calibrated','hull_fast','hull_fast2'):
+        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows'):
             create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,arm)
             timing = create()['timing']
             self.assertEqual(timing.slow_arm,'horizon')
             self.assertEqual(timing.fast_tracker,arm!='hull_calibrated')
-            self.assertEqual(timing.hull_plan.rounds,2 if arm=='hull_fast2' else 3)
+            self.assertEqual(timing.hull_plan.rounds,2 if arm in ('hull_fast2','hull_windows') else 3)
+            self.assertEqual(timing.hull_plan.policy is not None,arm=='hull_windows')
             self.assertTrue(timing.hull_plan.rolling)
 
     def test_edge_without_vertex_inside_cube(self):
@@ -150,6 +151,53 @@ class TestHullPlan(unittest.TestCase):
         self.assertIsNone(planner.request(SimpleNamespace(correction=None),None,None,.5))
         self.assertGreater(planner.fin,0.)
         self.assertEqual(planner.cursor,0)
+
+    def test_terminal_pose_sampling(self):
+        from autonomous.window_geometry import sample
+        center,rot,direction,error = sample(np.random.default_rng(13),np.array([.6,.8]),64)
+        np.testing.assert_allclose(np.linalg.det(rot),1.)
+        np.testing.assert_allclose(np.linalg.norm(direction,axis=1),1.)
+        vertex = HULL*np.where(rot[:,0,:]>=0,1.,-1.)
+        point = center+(rot@vertex[...,None])[...,0]
+        np.testing.assert_allclose(point[:,0],-.4249)
+        self.assertTrue((abs(point[:,1:])<.425).all())
+        np.testing.assert_allclose(np.cos(np.radians(error)),.4249/np.linalg.norm(point,axis=1))
+
+    def test_window_policy(self):
+        from autonomous.window_policy import WindowPolicy, features
+        from autonomous.cube_outline import Track
+        track = Track(1.8,np.array([1.,0.]),0.,math.tau/.6,1.,
+                      np.array([[0.,0.],[.6,0.],[0.,0.]]),0.,0.)
+        state = np.eye(3),np.array([.8,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        x = features(state,track,1.25)
+        np.testing.assert_allclose(x[:,0],.6*np.arange(6))
+        for name in ('linear','mlp','context'):
+            model = WindowPolicy(model=name)
+            pred = model.predict(x)
+            self.assertEqual(pred.shape,(6,))
+            self.assertEqual(model.choose(state,track,1.25),pred.argmin())
+            np.testing.assert_allclose(model.predict(np.stack([x,x]))[1],pred)
+        self.assertIsNone(model.choose(state,None,1.25))
+        track.rate = 9.
+        self.assertIsNone(model.choose(state,track,1.25))
+
+    @unittest.skipUnless(DLL.is_file(),'Requires batched native rollout')
+    def test_competing_paths_obey_actual_commands(self):
+        from autonomous.hull_plan import compete
+        from autonomous.cube_outline import Track
+        from autonomous.window_policy import WindowPolicy
+        axis = np.array([.8,.6])
+        state = np.eye(3),np.array([.8,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        track = Track(1.85,axis,-13.,10.4,1.,np.array([[0.,0.],[.6,0.],[0.,0.]]),0.,0.)
+        sent = []
+        for i,(cmd,info) in enumerate(compete(state,np.zeros((2,7)),1.3,axis,-13.,10.4,1.25,
+                                              track=track,backend=Native(),policy=WindowPolicy())):
+            if i:
+                np.testing.assert_array_equal(cmd[:i],sent)
+            else:
+                self.assertGreaterEqual(info['cost'],.8)
+            sent.append(cmd[i])
+        self.assertEqual(len(sent),19)
 
     def test_cross_axis_rejects_false_face_overlap(self):
         # Independent separating axis check using projected vertices.

@@ -44,6 +44,7 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
     'cube-flight.csv', 'cube-flight-fresh.csv', 'cube-hull.csv', 'cube-hull-fresh.csv', 'cube-hull-refine.csv', 'hull-audit.csv', 'hull-refine.csv', 'cube-stereo-fit.csv', 'cube-outline-audit.csv', 'cube-stereo-new.csv',
     'cube-tangent.csv', 'cube-rolling.csv', 'cube-edge-models.csv', 'cube-calibrated.csv', 'cube-fast.csv', 'cube-fast2.csv',
     'cube-edge-contact.csv', 'cube-return-window.csv', 'cube-return-fresh.csv',
+    'cube-window-models.csv', 'cube-window-policy.csv', 'cube-window-fresh.csv',
     'motion-inputs.csv', 'motion-compact.csv', 'motion-screen.csv',
     'entry-cubes.csv', 'entry-fresh.csv',
     'glimpse-contact-audit.csv', 'glimpse-independent.csv', 'rapid-cubes.csv',

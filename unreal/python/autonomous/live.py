@@ -178,6 +178,9 @@ def collect(env, world, body, student, task, options):
         if getattr(fish.timing,'flight_model',None) is not None:
             result['flight_sha256'] = fish.timing.flight_model.sha256
         outline = getattr(getattr(fish.timing,'hull_plan',None),'outline',None)
+        window_policy = getattr(getattr(fish.timing,'hull_plan',None),'policy',None)
+        if window_policy is not None:
+            result['window_sha256'] = window_policy.sha256
         if getattr(outline,'correction',None) is not None:
             result['edge_sha256'] = outline.correction.sha256
         if getattr(fish.timing,'crossing_model',None) is not None:

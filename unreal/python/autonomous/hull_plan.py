@@ -6,7 +6,12 @@ from .landing import axes
 
 
 class Approach:
-    def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False):
+    def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False,
+                 windows=False):
+        self.policy = None
+        if windows:
+            from .window_policy import WindowPolicy
+            self.policy = WindowPolicy()
         self.returning = returning
         self.rolling = rolling
         self.search = None
@@ -44,9 +49,12 @@ class Approach:
             if self.outline is not None:
                 depth = pace.gap+.425+.15*body.R[0,0]-.04
                 track = self.outline.estimate(depth,memory.axis,phase,memory.rate,pace.optics.calibration)
-            self.search = proposals(state,pace.crossing[0].numpy(),pace.gap,memory.axis,
-                phase,memory.rate,trace['phase_time'],backend=self.backend,rounds=self.rounds,track=track,
-                tangent=self.tangent,rolling=self.rolling,returning=self.returning)
+            args = state,pace.crossing[0].numpy(),pace.gap,memory.axis,phase,memory.rate,trace['phase_time']
+            if self.policy is not None:
+                self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
+            else:
+                self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
+                    tangent=self.tangent,rolling=self.rolling,returning=self.returning)
             self.sequence,info = next(self.search)
             if not self.rolling:
                 self.search = None
@@ -97,7 +105,7 @@ def return_delay(track,eta):
 
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
-              tangent=False,rolling=False,returning=False,turns=None):
+              tangent=False,rolling=False,returning=False,turns=None,prefix=()):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
@@ -120,7 +128,9 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         target,cube = track.predict(t)
         dx_m,rad = .009,.02
     at = int(round(eta/STEP))-1
-    locked = []
+    locked = [np.array(row,copy=True) for row in prefix]
+    if len(locked)>=ticks:
+        raise ValueError('Command prefix covers the entire search horizon')
     def sequence(params):
         seq = commands(params,ticks)
         if locked:
@@ -170,7 +180,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     cases = [(0.,0.,0.),(-dx_m,0.,0.),(dx_m,0.,0.),(0.,-rad,0.),(0.,rad,0.)]
     if rolling:
         cases.extend([(-.004,0.,-.01),(-.004,0.,.01)])
-    revisions = min(18,ticks-1) if rolling else 0
+    revisions = min(18,ticks-1)-len(locked) if rolling else 0
     for generation in range(rounds+revisions):
         if generation:
             # Retain the best paths and refine timing and heading locally.
@@ -209,4 +219,39 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
                         angle=float(nominal[1][j]),cost=float(loss[j]/len(cases)),params=params[j].tolist())
             if returning:
                 info['delay_s'] = delay
-            yield chosen,info
+            sent = yield chosen,info
+            if sent is not None:
+                locked[-1] = sent.copy()
+
+
+def compete(state,offsets,gap,axis,phase,rate,eta,*,track,backend,policy=None):
+    """Compare later windows while all candidates obey the same executed prefix."""
+    args = tuple(np.array(x,copy=True) for x in state),offsets,gap,axis,phase,rate,eta
+    options = dict(track=track,backend=backend,rounds=2,tangent=True,rolling=True,returning=True)
+    primary = proposals(*args,**options)
+    seq,info = next(primary)
+    yield seq,info
+    if track is None or track.rate<=9.5 or info['cost']<.8 or len(seq)<19:
+        yield from primary
+        return
+    period = 2*np.pi/track.rate
+    initial = round(info['delay_s']/period)
+    order = [initial+1,initial-1,1,3,5]
+    if policy is not None:
+        order.insert(0,policy.choose(args[0],track,eta))
+    choices = [k for k in dict.fromkeys(order) if 0<=k<=5 and k!=initial]
+    active = [primary]
+    for j in range(1,min(19,len(seq))):
+        candidates = []
+        for branch in active:
+            update = branch.send(seq[j-1])
+            candidates.append(update)
+        if j<=2 and choices:
+            extra = proposals(*args,**options,turns=choices.pop(0),prefix=seq[:j])
+            active.append(extra)
+            candidates.append(next(extra))
+        best = min(range(len(active)),key=lambda k:candidates[k][1]['cost'])
+        seq,info = candidates[best]
+        yield seq,info
+        if j>=6:
+            active = [active[best]]

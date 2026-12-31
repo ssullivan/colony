@@ -84,6 +84,10 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     raise ValueError('Speed replay requires the original terminal model')
                 if e.get('flight_sha256')!=getattr(getattr(fish.timing,'flight_model',None),'sha256',None):
                     raise ValueError('Feedback replay requires the original contact model')
+                if 'window_sha256' in e:
+                    policy = getattr(getattr(fish.timing,'hull_plan',None),'policy',None)
+                    if e['window_sha256']!=getattr(policy,'sha256',None):
+                        raise ValueError('Replay requires the original window policy')
                 if 'edge_sha256' in e:
                     outline = getattr(getattr(fish.timing,'hull_plan',None),'outline',None)
                     if e['edge_sha256']!=getattr(getattr(outline,'correction',None),'sha256',None):

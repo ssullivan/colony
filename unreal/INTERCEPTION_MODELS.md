@@ -2184,6 +2184,68 @@ Only the selected path has a live angle. For seed 655236293, waiting
 one turn predicts a 21.8° contact instead of 28.6°, but this extends
 0.63 seconds beyond the recorded observations and needs a live test.
 
+### Learning to propose a different turn
+
+The `hull_windows` controller starts with the return-window plan. If its
+initial cost is at least 0.8 and the fitted rate exceeds 9.5 rad/s, it
+compares up to three paths. A learned model proposes a return from six
+choices. Nearby turns fill any remaining slots. The fish adds one path
+on each of the next two ticks and retains the best after six revisions.
+Every simulation uses the commands already sent. The physical search
+ranks paths and produces motor commands. The model only proposes timing.
+
+Training replayed 40 earlier clearance approaches, using eight random
+spin rates and axes per approach and six turn choices per draw. The
+resulting 1,920 simulations used periods from 0.53 to 0.655 s. We held
+out eight entire starting families for model selection. Inputs include
+the estimated center, relative transverse velocity, acceleration,
+phase, spin axis, body attitude and motor state. The loss penalizes
+predicted misses, low clearance, forecast sensitivity and time.
+
+On the [64 selection examples](cube-window-models.csv), the first
+turn gave 42 predicted hits. A linear model scored 50, a 48/24-unit
+network 49 and the same network with features relative to the average
+across windows 45. The linear model had the lowest mean cost. Training
+ran on CUDA and the exported CPU weights reproduced those scores.
+These counts describe simulated choices before the live motor search.
+
+| Paired live swims | Return window | Competing paths | Time difference on shared hits |
+| --- | --- | --- | --- |
+| [Development at 0.6 s](cube-window-policy.csv) | 8/12 | 9/12 | 1 ms slower |
+| [Fresh at 0.6 s](cube-window-fresh.csv) | 5/8 | 5/8 | 450 ms faster |
+| [Fresh at 0.5 s](cube-window-fresh.csv) | 0/8 | 0/8 | No shared hits |
+
+Seed 655236293 switched to the following turn during the swim and hit
+at 24.46°. The new comparisons preserved the same five successes and
+eleven misses. The largest step from initial planning to contact on
+the fresh starts was 92.2 ms, over the 85 ms budget. The faster mean
+on five shared hits is too little evidence to promote the controller.
+All 44 live recordings replayed exactly.
+
+The [geometry experiment](cube-window-geometry.csv) pairs the same
+120,000 sampled final poses and relative directions across speeds
+and tilts. Of these, 59,048 place a hull vertex inside the paint.
+At 45° tilt and 0.5 s per turn, zero samples reached a painted
+endpoint without earlier contact at 1.35 m/s relative speed, 77 did
+at 1.65 m/s and 2,367 did at 1.95 m/s. These are geometric counts
+over the final 20 physics intervals at constant velocity and fixed
+heading. The experiment ignores earlier collisions, discrete motor
+limits and the path needed to reach that state. It cannot establish
+the maximum achievable success rate.
+
+To reproduce from the Python directory with native kernels built,
+run `python -m autonomous.window_policy DATA.npz PANELS...` on the
+same ten clearance panels as the outline audit. Run
+`python -m autonomous.window_policy NEW.npz DATA.npz --train` to fit
+new weights, or `python -m autonomous.window_policy NEW.csv DATA.npz --evaluate`
+to evaluate the bundled weights. Run
+`python -m autonomous.window_geometry NEW.csv` for the geometry table.
+For development, repeat the previous three draws using `hull_windows`
+on the same starts. For fresh runs use both `hull_return` and
+`hull_windows` with schedule seeds 387432 and 704673, `--periods 0.6 0.5`,
+each period filter separately and `--balanced --shapes cube --fine-spin`.
+Pass each baseline and candidate pair to `autonomous.hull_report`.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.
