@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -206,9 +206,10 @@ function select(){
   names.surface_clearance='Extra clearance'
   names.surface_patient='Five more updates'
   names.surface_axes='Two crossing axes'
+  names.surface_sparse='Short sightings'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -255,7 +256,7 @@ function select(){
         const t=s.planTick/20
         b.textContent=label+' · '+seconds(t)
         b.onclick=()=>jump(t)
-        return label+' takes over at '+seconds(t)+'.'
+        return label+' takes over at '+seconds(t)+'.'+(s.recoveredRate?' Sightings suggest '+s.recoveredRate.toFixed(2)+' rad/s.':'')
       }
       if(streams.hull_refine||streams.hull_rolling||streams.hull_return||streams.hull_history||streams.hull_ranked){
         const t=s.hull.tick/20
@@ -352,7 +353,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -441,7 +442,8 @@ async function load(){
       ['blinddense','Blackout · every frame','surface_dense',files[48]],
       ['clearance','Blackout · extra clearance','surface_clearance',files[49]],
       ['patient','Blackout · five more updates','surface_patient',files[50]],
-      ['bothaxes','Blackout · two crossing axes','surface_axes',files[51]]]){
+      ['bothaxes','Blackout · two crossing axes','surface_axes',files[51]],
+      ['sparse','Blackout · short sightings','surface_sparse',files[52]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -489,14 +491,15 @@ async function load(){
         blinddense:[files[48],'surface_fit','surface_dense'],
         clearance:[files[49],'surface_dense','surface_clearance'],
         patient:[files[50],'surface_clearance','surface_patient'],
-        bothaxes:[files[51],'surface_clearance','surface_axes']
+        bothaxes:[files[51],'surface_clearance','surface_axes'],
+        sparse:[files[52],'surface_axes','surface_sparse']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))
       if(!periods.has(Number(periodControl.value)))periodControl.value=periods.has(1.1)?'1.1':Math.max(...periods).toFixed(1)
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
-      const mixed=prefix==='surfaces'||prefix==='profiles'||prefix==='rapidturn'||prefix==='blinddense'||prefix==='clearance'||prefix==='bothaxes'
+      const mixed=prefix==='surfaces'||prefix==='profiles'||prefix==='rapidturn'||prefix==='blinddense'||prefix==='clearance'||prefix==='bothaxes'||prefix==='sparse'
       const plot=rows.closest('.transfer-plot')
       plot.classList.toggle('mixed',mixed)
       plot.querySelector('.transfer-line span').textContent=mixed?'Target':'Tilt'

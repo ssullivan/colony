@@ -9,6 +9,53 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_sparse_spin_uses_single_sightings_and_pair_direction(self):
+        from autonomous.facet_memory import FaceTrack
+        for sign in (-1,1):
+            memory = FaceTrack()
+            memory.tick = 94
+            memory.rate = 3.
+            axis = np.array([.8,.6])*sign
+            for tick in (5,6,20,35,50,51,57,65,66):
+                angle = .42*(tick-5)% (2*math.pi)
+                if tick==57:
+                    angle = -.1
+                memory.history.append((tick,-math.cos(angle),*(axis*math.sin(angle))))
+            direction,phase,speed = memory.sparse_spin()
+            np.testing.assert_allclose(direction,axis,atol=1.e-6)
+            self.assertAlmostEqual(speed,8.4,delta=.03)
+            self.assertLess(abs(np.angle(np.exp(1j*(phase-.42*89)))),.12)
+            memory.tick += 60
+            self.assertIsNone(memory.sparse_spin())
+
+    def test_sparse_spin_leaves_slow_and_established_tracks_alone(self):
+        from autonomous.facet_memory import FaceTrack
+        memory = FaceTrack()
+        memory.tick = 61
+        for tick in range(61):
+            angle = (tick-30)*.02
+            memory.history.append((tick,-math.cos(angle),math.sin(angle),0.))
+        self.assertIsNone(memory.sparse_spin())
+        memory.rate = 8.
+        self.assertIsNone(memory.sparse_spin())
+
+    def test_early_braking_requires_a_better_predicted_hit(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import retry_cube
+        for angle,cost,chosen in [(25.,1.1,True),(30.,.6,False),(24.,1.4,False)]:
+            seq = np.arange(40).reshape(8,5)
+            def search(snapshot,**opts):
+                if opts.get('returning'):
+                    np.testing.assert_array_equal(opts['prefix'],seq[:1])
+                    yield seq,dict(angle=angle,cost=cost,late=True)
+                else:
+                    for _ in range(2):
+                        yield seq,dict(angle=30.,cost=1.3,late=False)
+            with patch('autonomous.hull_plan.proposals',search):
+                options = retry_cube([np.ones(3)],track=None,backend=None,refine=True,probe=True)
+                next(options)
+                self.assertEqual(next(options)[1]['late'],chosen)
+
     def test_combined_position_checks_follow_world_axes(self):
         from autonomous.hull_plan import proposals
         state = np.eye(3),np.array([1.,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
@@ -327,7 +374,7 @@ class TestHullPlan(unittest.TestCase):
         from autonomous.hull_native import surface_ready
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
-                     'surface_patient','surface_axes')
+                     'surface_patient','surface_axes','surface_sparse')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -341,7 +388,8 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.hull_plan.outline.dense,name in retry[3:])
                 self.assertEqual(timing.blind_clearance,name in retry[4:])
                 self.assertEqual(timing.refine_retry,name in retry[5:])
-                self.assertEqual(timing.axes_margin,name=='surface_axes')
+                self.assertEqual(timing.axes_margin,name in retry[6:])
+                self.assertEqual(timing.sparse_spin,name=='surface_sparse')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

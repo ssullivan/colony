@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_axes` with the five-shape calibration
+The mixed-shape trial selects `surface_sparse` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2601,7 +2601,7 @@ For GPU training, pass paths to the mixed 1.2/0.8, 1.3/0.9 and 1.0/1.5 second re
 
 ### Crossing direction during camera loss
 
-The mixed-shape default with the five-shape calibration is now `surface_axes`. It uses the previous visible approach. The extra checks require both eyes to be blank at the start of hull planning. Without the five-shape weights the trial falls back to `surface_turn`.
+The two-axis controller `surface_axes` uses the previous visible approach. The extra checks require both eyes to be blank at the start of hull planning. Without the five-shape weights the trial falls back to `surface_turn`.
 
 * `surface_clearance` tests a 16 mm nearer surface at three paint angles for spiky spheres and cylinders. It steers tangentially on spiky spheres and the immediate fast cube approach.
 * `surface_patient` gives a high-risk cube approach five more 20 Hz steering updates before braking for another turn. The later plan must keep the six commands already sent.
@@ -2628,6 +2628,27 @@ $py = '..\.venv\Scripts\python.exe'
 & $py -m autonomous.surface_report ../Local/axes-hold.csv ../Local/axes-hold
 & $py -m autonomous.solid_trial ../Local/axes-mixed --seed 629018 --periods 0.8 0.9 1.1 1.4 --shapes torus spiky cube octahedron cylinder --variant surface_clearance --blackout 78 1277 --fine-spin
 & $py -m autonomous.interception ../Local/axes-mixed --arm surface_axes --recorded-arm surface_clearance
+```
+
+### Recovering angular speed from sparse sightings
+
+The mixed-shape trial uses `surface_sparse` by default with the calibrated planner. Its two changes affect approaches during total visual loss.
+
+* If the ordinary face tracker reports at most 4 rad/s or has no estimate, try recovering a fast rotation from isolated sightings. At least three nearby pairs must agree on a fast direction and speed. The search scores phase consistency across the full history with a capped error per sample and a penalty for departing from the local speed estimate. At least 80% of sightings must agree within 0.20 radians and span at least 1.5 seconds. The stereo silhouette fit must still succeed. In a separate screening check on 77 archived slow swims, no fallback triggered at any of 5,141 sampled points. Those are correlated observations, not independent live trials.
+* When the initial fast cube plan and its first revision both predict a high-risk miss, evaluate braking for another turn with the first motor command fixed. Switch early only for a predicted hit with lower cost. Otherwise retain the previous five-update refinement.
+
+On the [20 reruns](surface-sparse.csv) at 0.7 s per turn, both eyes went dark at 3.90 s until contact. The 62° octahedron estimate recovered from 3.13 to 8.98 rad/s. First contact improved from 89.69° to 2.58°. On the 46° cube, committing to the later turn sooner moved first contact inside the paint at 23.75°. The controller hit 20/20 compared with 18/20 previously. Median time change on the 18 shared hits was zero. All 2,336 commands on the previous 16 fast cube and octahedron trials replayed unchanged. These are development results.
+
+[Independent starts](surface-sparse-fresh.csv) used seed 218337 with the same blackout. All 20 first contacts were on paint, four per shape. The median successful time was 7.333 seconds. The largest angular error was 22.62° on a cylinder. There were 14 decisions over 85 ms out of 2,808, peaking at 180.5 ms.
+
+The worker advances in lockstep. On the development rerun 17 of 2,805 control decisions exceeded 85 ms, with a peak of 173.1 ms. This is a simulation result. Four independent starting conditions per shape at a single speed do not establish reliability across all angles, faster spins or longer blackouts.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($seed in 485179,218337) {
+    & $py -m autonomous.solid_trial "../Local/sparse-$seed" --seed $seed --balanced --periods 0.7 --shapes torus spiky cube octahedron cylinder --blackout 78 1277 --fine-spin --variant surface_sparse
+    & $py -m autonomous.surface_report "../Local/sparse-$seed.csv" "../Local/sparse-$seed"
+}
 ```
 
 ### Reproducing the face experiments

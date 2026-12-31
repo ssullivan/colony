@@ -541,7 +541,8 @@ class TestFacets(unittest.TestCase):
                     worker.is_file.return_value = ready.return_value = True
                     with patch.object(solid_trial,'BLIND_WEIGHTS') as weights:
                         weights.is_file.return_value = True
-                        self.assertEqual(solid_trial.controller(),'surface_axes')
+                        self.assertEqual(solid_trial.controller(),'surface_sparse')
+                        self.assertEqual(solid_trial.controller('surface_axes'),'surface_axes')
                         self.assertEqual(solid_trial.controller('surface_dense'),'surface_dense')
                         weights.is_file.return_value = False
                         self.assertEqual(solid_trial.controller(),'surface_turn')

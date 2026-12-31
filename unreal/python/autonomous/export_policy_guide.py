@@ -143,10 +143,10 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_fit'
         if any(arm=='surface_clearance' for arm,_ in arms):
             baseline = 'surface_dense'
-        if any(arm=='surface_patient' for arm,_ in arms):
+        if any(arm in ('surface_patient','surface_axes') for arm,_ in arms):
             baseline = 'surface_clearance'
-        if any(arm=='surface_axes' for arm,_ in arms):
-            baseline = 'surface_clearance'
+        if any(arm=='surface_sparse' for arm,_ in arms):
+            baseline = 'surface_axes'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -242,6 +242,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
                 for i,row in enumerate(trace):
                     if 'hull_plan' in row:
                         stream['planTick'] = i
+                        if 'sparse_rate' in row['hull_plan']:
+                            stream['recoveredRate'] = row['hull_plan']['sparse_rate']
                         break
                 if arm in ('surface_turn',*BLIND_MODELS):
                     for i,row in enumerate(trace):

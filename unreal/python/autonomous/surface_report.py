@@ -11,8 +11,9 @@ from .replay import recordings
 
 PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','surface_turn':'turn_',
           'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_',
-          'surface_clearance':'clearance_','surface_patient':'patient_','surface_axes':'axes_'}
-BLIND_MODELS = ('surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes')
+          'surface_clearance':'clearance_','surface_patient':'patient_','surface_axes':'axes_',
+          'surface_sparse':'sparse_'}
+BLIND_MODELS = ('surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes','surface_sparse')
 
 
 def check_blackout(eyes,visible,start,duration):
@@ -86,6 +87,8 @@ def collect(panels,shapes=None):
                 prefix = PREFIX[arm]
                 if arm in ('surface_memory',*BLIND_MODELS):
                     stats['blind_s'] = trace[plan[0]]['hull_plan'].get('blind_s') if plan else None
+                    if arm=='surface_sparse':
+                        stats['recovered_rate'] = trace[plan[0]]['hull_plan'].get('sparse_rate') if plan else None
                     stats.update(range_error_mm=None,paint_error_deg=None)
                     if plan:
                         # Read simulator labels only after the recorded swim has ended.
@@ -126,7 +129,7 @@ def report(rows,arms):
                 ('surface_quick','surface_turn'),('surface_turn','surface_memory'),('surface_turn','surface_fit'),
                 ('surface_fit','surface_dense'),('surface_turn','surface_dense'),
                 ('surface_dense','surface_clearance'),('surface_clearance','surface_patient'),
-                ('surface_clearance','surface_axes')]:
+                ('surface_clearance','surface_axes'),('surface_axes','surface_sparse')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

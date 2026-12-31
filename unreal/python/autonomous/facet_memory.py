@@ -58,6 +58,40 @@ class FaceTrack(AngularTrack):
         super().__init__()
         self.history = deque(maxlen=400)
 
+    def sparse_spin(self):
+        """Check short arcs and isolated sightings for a missed fast rotation."""
+        if len(self.history)<7 or (self.rate or 0.)>4.:
+            return None
+        data = np.asarray(self.history)
+        t = (data[:,0]-self.tick)*DT
+        if t[-1]-t[0]<1.5 or -t[-1]>3.:
+            return None
+        xy = data[:,2:]
+        axis = np.linalg.eigh(xy.T@xy)[1][:,-1]
+        phi = np.arctan2(xy@axis,-data[:,1])
+        close = np.diff(t)<=2*DT+1.e-6
+        slopes = np.diff(phi)[close]/np.diff(t)[close]
+        if len(slopes)<3:
+            return None
+        speed = np.median(slopes)
+        if abs(speed)<5. or np.sum(np.abs(slopes-speed)<3.)<3:
+            return None
+        if speed<0:
+            axis,phi,speed = -axis,-phi,-speed
+        # Look for a phase shared across returns. An isolated false detection
+        # on the far side should not outweigh several consistent passes.
+        rates = np.linspace(0.,12.,1201)
+        phase = phi-rates[:,None]*t
+        offset = np.angle(np.exp(1j*phase).mean(axis=1))
+        err = np.abs(np.angle(np.exp(1j*(phase-offset[:,None]))))
+        score = np.minimum(err,.4).mean(axis=1)+.01*abs(rates-speed)
+        best = score.argmin()
+        good = err[best]<.20
+        if (not 4.<rates[best]<9.5 or good.mean()<.8 or
+                np.ptp(t[good])<1.5 or abs(rates[best]-speed)>2.5):
+            return None
+        return axis,float(offset[best]),float(rates[best])
+
     def advance(self, normal):
         self.tick += 1
         if normal is not None and normal[0]<-.62 and np.isfinite(normal).all():

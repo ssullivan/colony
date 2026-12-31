@@ -48,6 +48,7 @@ class Approach:
         self.fin += (1.-(1.-RESPONSE)**SUBSTEPS)*(previous-self.fin)
         if self.sequence is None:
             drive = pace.correction
+            alternate = None
             ready = (getattr(pace,'initial_shape',None)==2 and getattr(pace,'crossing',None) is not None
                      and bool(getattr(drive,'trace',None)) and drive.trace[-1].get('mode_sync')=='neural'
                      and (drive.memory.rate or 0.)>5.4)
@@ -59,8 +60,13 @@ class Approach:
                 ready = (shape in PROJECTORS and shape!=5 and self.backend is not None
                          and getattr(pace,'crossing',None) is not None
                          and trace.get('mode_sync') in ('corner','terminal','neural')
-                         and .9<(trace.get('phase_time') or 0)<1.45 and pace.gap<1.8
-                         and 4.<(drive.memory.rate or 0.)<max_rate)
+                         and .9<(trace.get('phase_time') or 0)<1.45 and pace.gap<1.8)
+                if ready and not ring:
+                    if (getattr(pace,'sparse_spin',False) and not np.any(eyes)
+                            and hasattr(drive.memory,'sparse_spin')):
+                        alternate = drive.memory.sparse_spin()
+                    estimated_rate = alternate[2] if alternate else drive.memory.rate
+                    ready = 4.<(estimated_rate or 0.)<max_rate
                 if ring:
                     shape = 5
                     trace = self.ring_log[-1]
@@ -85,6 +91,8 @@ class Approach:
                 memory = drive.memory
                 axis,rate = memory.axis,memory.rate
                 phase = np.arctan2(memory.phase[1],memory.phase[0])
+                if alternate:
+                    axis,phase,rate = alternate
                 depth = pace.gap+.425+.15*body.R[0,0]-.04
             track = None
             blind = getattr(pace,'blind_outline',False) and not np.any(eyes)
@@ -122,6 +130,7 @@ class Approach:
             elif self.solid and shape==2 and getattr(pace,'retry_cube',False) and track.rate>8.5:
                 self.search = retry_cube(*args,backend=self.backend,track=track,tangent=clearance,
                                          refine=clearance and getattr(pace,'refine_retry',False),
+                                         probe=clearance and getattr(pace,'sparse_spin',False),
                                          position_margin=margin)
             else:
                 self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
@@ -140,6 +149,8 @@ class Approach:
             info.update(native=self.backend is not None,rounds=self.rounds)
             if self.solid:
                 info['shape_vote'] = shape
+                if alternate:
+                    info['sparse_rate'] = rate
                 if blind:
                     history = self.outline.blind_frames if self.outline.dense else self.outline.frames
                     info['blind_s'] = self.outline.tick*.05-history[-1][0]
@@ -349,7 +360,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
                 locked[-1] = sent.copy()
 
 
-def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.):
+def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.,probe=False):
     """Keep a promising immediate crossing. Otherwise brake for one extra turn."""
     # IMU velocity and origin are updated in place between yields.
     args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
@@ -364,8 +375,17 @@ def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.
     # Give it another quarter second while still committing one action per tick.
     locked = 1
     if refine:
-        for _ in range(5):
+        for step in range(5):
             seq,info = next(direct)
+            if probe and step==0 and info['angle']>180/7 and info['cost']>=1.:
+                # A few more immediate commands can make braking infeasible.
+                # Compare both windows after the same first motor command.
+                later = proposals(*args,**options,returning=True,turns=1,prefix=seq[:1])
+                alt,other = next(later)
+                if other['angle']<=180/7 and other['cost']<info['cost']:
+                    yield alt,other
+                    yield from later
+                    return
             locked += 1
             yield seq,info
         if info['angle']<=180/7 or info['cost']<1.:
