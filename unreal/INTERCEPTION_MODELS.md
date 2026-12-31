@@ -1895,6 +1895,101 @@ python -m autonomous.flight_report runs/flight-1/model.pt ../Local/flight-audit.
 python -m autonomous.flight_report runs/flight-1/model.pt ../Local/flight-fresh-audit.csv --pair ../Local/fresh33-rim_entry-0.8 ../Local/fresh33-flight-0.8
 ```
 
+### Searching hull trajectories for painted first contact
+
+The experimental hull planner takes over the motors when the clearance
+controller first commits to a rapid cube crossing. It uses the motion
+forecast, observed spin axis and phase, estimated range, and inertial and
+motor history available on that exposure. The range estimate subtracts
+4 cm for the optical bias seen during development. The planner has no
+access to the task seed, prescribed tilt, collision pose or future frames.
+Its physical assumptions are the neutral water configuration, a cube of
+known size translating across the tank, and 120 Hz physics. The current
+field varies with the fish's estimated position, even in neutral water.
+
+The fish simulates 128 sequences with different brake release times,
+pitch, yaw and lateral fin commands. It uses the predicted displacement of
+the nose under six motor perturbations to generate candidates. Each path
+gets five first-contact checks using the forecast, depth offsets of ±2.5 cm
+and phase offsets of ±0.075 radians. The objective penalizes an unpainted
+first touch, angular error and elapsed time. Hull contact uses the 15
+separating axes of two boxes. The closest hull vertex approximates the
+impact point. Once it selects a path, the fish executes the sequence
+without replanning. Escape overrides retain priority. Glimpse remains
+the default.
+
+#### What the model reproduced
+
+On [40 archived approaches](hull-audit.csv), replaying the measured
+motor commands from the first speed request to the last camera exposure
+gave a median position error of 1.33 mm over a median 1.35 seconds.
+With measured target motion, the model classified all 40 hits and misses
+correctly and the maximum timing error was one physics step. With a single
+visual forecast it classified 27/40 correctly, including four unresolved
+predictions counted as failures. Median absolute depth, transverse and
+paint direction errors at touch were 1.10 cm, 2.47 cm and 3.27°.
+
+In simulation the selected plans predicted 39/40 hits. Checking the
+chosen motor sequences with the recorded target trajectory gave 32/40.
+[Two extra rounds](hull-refine.csv) predicted 40/40 and gave 33/40
+with the recorded trajectory. These estimates extrapolate target position
+at its final observed velocity beyond the recording. Positive extra_s
+means simulated touch occurred after the original contact. Only live
+Unreal results below count toward policy evaluation.
+
+#### Live results
+
+On [16 development starts](cube-hull.csv), one round improved clearance
+from 7/16 to 11/16, adding four hits and losing none. The seven shared
+hits averaged 3.6 ms slower. A separate balanced schedule with seed 309684
+had 20 start families absent from the 4,943 archived task entries checked.
+Each speed crossed spin direction and translation axis and varied tilt and
+initial phase. The three-round follow-up reused these 20 starts after
+the single-round comparison.
+
+| Seconds per turn | Clearance | One round | Three rounds |
+| --- | ---: | ---: | ---: |
+| 1.1 | 4/4 | 3/4 | 3/4 |
+| 1.0 | 3/4 | 4/4 | 4/4 |
+| 0.9 | 1/4 | 2/4 | 3/4 |
+| 0.8 | 0/4 | 1/4 | 0/4 |
+| 0.7 | 0/4 | 0/4 | 1/4 |
+| Total | 8/20 | 10/20 | 11/20 |
+
+[One round](cube-hull-fresh.csv) gained three hits and lost one against
+clearance. A paired bootstrap stratified by period gave a 95% interval of
+−5 to +25 percentage points for the change. [Three rounds](cube-hull-refine.csv)
+gained four and lost one against clearance, with a 0 to +35 point interval.
+The seven shared hits with clearance averaged 32 ms faster for one round
+and 19 ms faster for three. Comparing three rounds directly with one,
+four hits were gained and three lost. Four swims per speed cannot establish
+a reliable advantage. In particular the fastest conditions remain unsolved.
+
+The one-round live runs used NumPy and took a median 184 ms for the
+commitment tick on the new starts. The optional compiled kernels
+reproduced the selected controls in the recorded trials. On the same 40
+archived inputs, median single-round search time dropped from 169 to
+6.3 ms, excluding camera processing. Three rounds kept the best eight
+candidates and perturbed their controls twice. The live compiled
+commitment tick including perception took a median 37.4 ms and a maximum
+65.7 ms. Timing depends on hardware and competing workloads.
+
+#### Reproduction
+
+Run `build-hull.cmd` in the repository root on Windows for the optional
+CPU kernels. The planner uses the local library when present and otherwise
+uses NumPy. From the Python directory, use `autonomous.solid_trial` with
+`--balanced --fine-spin --shapes cube --seed 309684 --periods 1.1 1.0 0.9 0.8 0.7`.
+Use a separate output directory for each `--period-filter` and each
+`--variant` from `rim_entry`, `hull_plan` and `hull_refine`. To check
+the original panels, run the following with their local logs and recordings.
+
+```sh
+python -m autonomous.hull_audit ../Local/physics-check.csv ../Local/risk28-rim_entry-0.9 ../Local/risk28-rim_entry-1.0 ../Local/risk28-rim_entry-1.1 ../Local/edge28-415683 ../Local/edge28-503291 ../Local/edge28-519804 ../Local/sweep29-rim_entry-1.1 ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-rim_entry-0.9 --plans --native
+python -m autonomous.hull_report ../Local/one-round-check.csv --pair ../Local/fresh34-rim_entry-1.1 ../Local/fresh34-hull_plan-1.1 --pair ../Local/fresh34-rim_entry-1.0 ../Local/fresh34-hull_plan-1.0 --pair ../Local/fresh34-rim_entry-0.9 ../Local/fresh34-hull_plan-0.9 --pair ../Local/fresh34-rim_entry-0.8 ../Local/fresh34-hull_plan-0.8 --pair ../Local/fresh34-rim_entry-0.7 ../Local/fresh34-hull_plan-0.7
+python -m autonomous.hull_report ../Local/three-round-check.csv --pair ../Local/fresh34-rim_entry-1.1 ../Local/fresh34-hull_refine-1.1 --pair ../Local/fresh34-rim_entry-1.0 ../Local/fresh34-hull_refine-1.0 --pair ../Local/fresh34-rim_entry-0.9 ../Local/fresh34-hull_refine-0.9 --pair ../Local/fresh34-rim_entry-0.8 ../Local/fresh34-hull_refine-0.8 --pair ../Local/fresh34-rim_entry-0.7 ../Local/fresh34-hull_refine-0.7
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

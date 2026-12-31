@@ -18,8 +18,10 @@ from .benchmark import fingerprint
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
+HULL_ARMS = ('hull_plan','hull_refine')
+CLEARANCE_ARMS = ('rim_entry','joint','landing','corner','return_arc','flight',*HULL_ARMS)
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
-            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','joint','landing','corner','return_arc','flight','deadline','deadline_wait',*END_RATES)
+            'bevel','arc_38','velocity_arc','rate_arc','radial_entry',*CLEARANCE_ARMS,'deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -839,7 +841,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
-        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','joint','landing','corner','return_arc','flight')
+        timing.arc_early = slow_arm in ('arc_early','radial_entry',*CLEARANCE_ARMS)
         if slow_arm=='paint_detail':
             from .paint_detail import PaintDetail
             timing.detail = PaintDetail(temporal=True)
@@ -853,8 +855,11 @@ def experiment(visual,clock,lead,path,arm):
         timing.corner_seconds = 0.
         timing.return_arc = slow_arm=='return_arc'
         timing.flight_model = flight_model
-        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','joint','landing','corner','return_arc','flight')
-        timing.rim_entry = slow_arm in ('rim_entry','joint','landing','corner','return_arc','flight')
+        if slow_arm in HULL_ARMS:
+            from .hull_plan import Approach as HullPlan
+            timing.hull_plan = HullPlan(3 if slow_arm=='hull_refine' else 1)
+        timing.radial_entry = slow_arm in ('radial_entry',*CLEARANCE_ARMS)
+        timing.rim_entry = slow_arm in CLEARANCE_ARMS
         timing.landing_model = landing_model
         timing.landing_shift = None
         timing.late_turn = slow_arm=='late_turn'

@@ -41,7 +41,7 @@ class Body:
         pilot.reset()
         pilot.envelope = pilot.speed_estimate = Envelope(pilot, self.surge, True)
 
-    def execute(self, sensors, selected):
+    def execute(self, sensors, selected, plan=None):
         pilot = self.pilot
         pilot.envelope.observe(sensors)
         override = self.escape.step(sensors, pilot, escape_direction(sensors))
@@ -51,6 +51,9 @@ class Body:
         # No future route is available to the motor delay compensator.
         # Giving it even a single teacher turn here would steer the fish.
         motors = self.escape.guard(pilot.command(sensors, applied.pilot_command(), glide=applied.glide))
+        if plan is not None and not forced:
+            motors = self.escape.guard(plan[:4].astype('float32'))
+            fin = float(plan[4])
         pilot.envelope.sent(motors[0], fin)
         return applied, motors, fin, forced
 
@@ -169,7 +172,12 @@ class Independent:
             selected, sample = self.choose(row, belief, movement, glide)
         aim = (0., 0.) if self.gaze is None else self.gaze(belief).tolist()
         actor_ms = (perf_counter() - started) * 1000
-        applied, motors, fin, forced = self.body.execute(sensors, selected)
+        planner = vars(self.timing).get('hull_plan') if self.timing is not None else None
+        if planner is None:
+            applied, motors, fin, forced = self.body.execute(sensors, selected)
+        else:
+            plan = planner.request(self.timing,self.motion,sensors,float(self.previous[-1]))
+            applied, motors, fin, forced = self.body.execute(sensors,selected,plan)
         history = torch.tensor((*request_values(applied), *motors, fin), dtype=torch.float32)
         self.previous = history
         self.remaining -= 1
