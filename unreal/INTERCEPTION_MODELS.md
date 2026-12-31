@@ -1849,6 +1849,52 @@ feedback on actual relative velocity during the turn.
 python -m autonomous.return_report ../Local/return-audit.csv --pair ../Local/sweep29-rim_entry-0.8 ../Local/sweep32-return_arc-0.8 --pair ../Local/sweep29-rim_entry-1.0 ../Local/sweep32-return_arc-1.0 --pair ../Local/sweep29-rim_entry-0.9 ../Local/sweep32-return_arc-0.9 --pair ../Local/sweep29-rim_entry-1.1 ../Local/sweep32-return_arc-1.1
 ```
 
+### Continuous contact feedback
+
+The flight controller updates both steering axes every 50 ms from 1.1 to
+0.2 seconds before the planned crossing. It uses relative position and
+velocity, target acceleration, lateral velocity, gyro, a short coasting
+projection, time remaining, forward speed, estimated gap and an axis
+indicator. The same network predicts each coordinate separately. The
+controller aims for 17 cm along the paint path and 3.5–10.5 cm across,
+with a 2 cm dead band and a 10 cm correction limit per coordinate. The
+speed policy is unchanged. Simulator contact points supply labels only.
+
+Training used the GPU and 432 observations from 24 earlier clearance
+swims. Each validation fold excluded one complete four-swim panel.
+The 24 and 12 unit hidden layers use SiLU. Both learned models average
+three fits. Scores are absolute contact errors averaged over observations.
+
+| Predictor | Along the paint path | Across the path |
+| --- | ---: | ---: |
+| Coast up to 400 ms | 11.92 cm | 8.62 cm |
+| Linear residual | 5.62 cm | 3.86 cm |
+| Neural residual | 4.82 cm | 3.77 cm |
+
+On the [12 matched development swims](cube-flight.csv) at 0.9–1.1 s,
+each controller hit 6/12. Feedback gained one hit at 1.1 s and lost one
+at 1.0 s. Its five shared hits averaged 13 ms faster. The original 0.8 s
+group failed surface validation. The first local contact had a maximum
+absolute coordinate of 41.478 cm, outside the 42.5 ± 1 cm acceptance
+range. No episode from that group was included. On [four separate
+0.8 s starts](cube-flight-fresh.csv), the controllers hit the same two.
+Those start families did not overlap 4,919 archived task entries. The
+paired audit reconstructed the observations, predictions and steering
+changes for all 288 accepted feedback updates. A more precise contact
+prediction alone did not improve first-touch success.
+
+The recorded checkpoint has SHA-256
+`c8a0c1d335b89c91245f42614192bbc6da8764577b948ae1cc340231c6d6456d`.
+To retrain from the Python directory, use the original clearance panels
+and CUDA-enabled PyTorch. Use a fresh directory for the new weights.
+Auditing archived swims requires the original checkpoint and worker logs.
+
+```sh
+python -u -m autonomous.flight runs/flight-retrained/model.pt ../Local/risk28-rim_entry-0.9 ../Local/risk28-rim_entry-1.0 ../Local/risk28-rim_entry-1.1 ../Local/edge28-415683 ../Local/edge28-503291 ../Local/edge28-519804
+python -m autonomous.flight_report runs/flight-1/model.pt ../Local/flight-audit.csv --pair ../Local/sweep29-rim_entry-1.0 ../Local/sweep33-flight-1.0 --pair ../Local/sweep29-rim_entry-0.9 ../Local/sweep33-flight-0.9 --pair ../Local/sweep29-rim_entry-1.1 ../Local/sweep33-flight-1.1
+python -m autonomous.flight_report runs/flight-1/model.pt ../Local/flight-fresh-audit.csv --pair ../Local/fresh33-rim_entry-0.8 ../Local/fresh33-flight-0.8
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -88,6 +88,12 @@ function chart(){
       line(left,y(v),x(duration),y(v),'#294551')
     }
     for(const {stream,color,index} of lanes){
+      if(stream.flight){
+        const left=x(stream.flight[0].tick/20),right=x((stream.flight.at(-1).tick+1)/20)
+        c.fillStyle='rgba(255,202,130,.11)'
+        c.fillRect(left,top,right-left,73)
+        for(const step of stream.flight)line(x(step.tick/20),top,x(step.tick/20),top+4,color)
+      }
       if(stream.clock||stream.landing||stream.corner){
         const trigger=x((stream.clock||stream.landing||stream.corner).tick/20)
         c.setLineDash([4,3])
@@ -122,6 +128,13 @@ function show(t){
     const {stream:s,id}=lane
     const i=lane.index=Math.min(Math.floor(time*20+1e-6),s.speed.length-1)
     picture(lane,i)
+    if(s.flight){
+      const update=s.flight.find(u=>u.tick===i)
+      const cm=v=>(100*v).toFixed(1)+' cm'
+      el('clock-note').textContent=update
+        ? 'Predicted contact '+cm(update.point[0])+' along the paint path, '+cm(update.point[1])+' across. Aim adjustment '+cm(Math.hypot(...update.shift))+'.'
+        : (i<s.flight[0].tick?'Feedback starts at '+seconds(s.flight[0].tick/20)+'.':'Feedback ended at '+seconds(s.flight.at(-1).tick/20)+'.')+' The shaded interval shows the steering updates.'
+    }
     const state=time>=s.seconds?'Stopped':'L / R'
     const speed=i?s.speed[i].toFixed(2)+' m/s':'—'
     document.getElementById(id+'-data').textContent=state+' · '+speed+' · '+s.distance[i].toFixed(2)+' m to center'
@@ -155,6 +168,7 @@ function select(){
   names.joint='Earlier approach'
   names.corner='Corner timing'
   names.return_arc='Return path'
+  names.flight='Steering feedback'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry'].find(arm=>streams[arm])
@@ -185,7 +199,14 @@ function select(){
     el('metric').onclick=()=>{showTail=!showTail;metric();chart()}
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
-      b.hidden=!(s.clock||s.landing||s.corner)
+      b.hidden=!(s.clock||s.landing||s.corner||streams.flight)
+      if(streams.flight){
+        const updates=streams.flight.flight
+        const tick=i?updates[0].tick:updates.at(-1).tick
+        b.textContent=(i?'First':'Last')+' update · '+seconds(tick/20)
+        b.onclick=()=>jump(tick/20)
+        return ''
+      }
       if(streams.corner){
         if(i===0)return 'Reference swim with the original speed target.'
         if(!s.corner)return 'Steering changed at this spin rate. The timing adjustment was inactive.'
@@ -247,7 +268,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -312,7 +333,8 @@ async function load(){
       ['landing','New starts · learned aim','landing',files[24]],
       ['joint','Earlier approach · wider clearance','joint',files[25]],
       ['corner','Timing from predicted corner clearance','corner',files[26]],
-      ['arcback','Turn back toward the paint','return_arc',files[27]]]){
+      ['arcback','Turn back toward the paint','return_arc',files[27]],
+      ['flight','Continuous contact feedback','flight',files[28]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -336,7 +358,8 @@ async function load(){
         landing:[files[24],'rim_entry','landing'],
         joint:[files[25],'rim_entry','joint'],
         corner:[files[26],'rim_entry','corner'],
-        arcback:[files[27],'rim_entry','return_arc']
+        arcback:[files[27],'rim_entry','return_arc'],
+        flight:[files[28],'rim_entry','flight']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))
@@ -375,7 +398,8 @@ async function load(){
         rows.append(link)
       }
       const n=rows.children.length
-      document.getElementById('transfer-tally').textContent='Painted first touches · '+before+'/'+n+' → '+after+'/'+n
+      const fresh=prefix==='flight'&&Number(periodControl.value)===.8
+      document.getElementById('transfer-tally').textContent=(fresh?'Separate starts · ':'Painted first touches · ')+before+'/'+n+' → '+after+'/'+n
     }
     if(periodControl&&modelControl){
       periodControl.onchange=modelControl.onchange=renderTransfer

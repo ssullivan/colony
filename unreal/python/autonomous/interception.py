@@ -82,6 +82,8 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     raise ValueError('Ring replay requires the original polar weights')
                 if e.get('speed_sha256')!=getattr(getattr(fish.timing,'speed_model',None),'sha256',None):
                     raise ValueError('Speed replay requires the original terminal model')
+                if e.get('flight_sha256')!=getattr(getattr(fish.timing,'flight_model',None),'sha256',None):
+                    raise ValueError('Feedback replay requires the original contact model')
                 if e.get('landing_sha256')!=getattr(getattr(fish.timing,'landing_model',None),'sha256',None):
                     raise ValueError('Landing replay requires its original weights')
                 if e.get('crossing_sha256')!=getattr(getattr(fish.timing,'crossing_model',None),'sha256',None):
@@ -112,6 +114,12 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
             if 'clock_event' in e and e['clock_event']!=fish.timing.recurrent.approach.event:
                 raise ValueError('Contact forecast differs on replay')
+            if 'flight_sha256' in e:
+                def updates(trace):
+                    return [(i,r['flight_inputs'],r['flight_point'],r['flight_shift'])
+                            for i,r in enumerate(trace) if 'flight_point' in r]
+                if updates(e['outer'])!=updates(fish.timing.correction.trace):
+                    raise ValueError('Contact feedback differs on replay')
             if 'landing_sha256' in e:
                 def shifts(trace):
                     return [(i,r['landing_m'],r['landing_shift'],r['landing_inputs'],

@@ -60,7 +60,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if radial:
             allowed = ('glimpse','radial_entry','rim_entry')
         if transfer:
-            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc')
+            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -104,7 +104,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
     if clocks:
         baseline = 'glimpse'
     if transfer:
-        baseline = 'rim_entry' if any(arm in ('landing','joint','corner','return_arc') for arm,_ in arms) else 'glimpse'
+        baseline = 'rim_entry' if any(arm in ('landing','joint','corner','return_arc','flight') for arm,_ in arms) else 'glimpse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -153,8 +153,11 @@ def publish(out,arms,scores,count,filename,comparison=False):
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
             if filename.startswith('pairs-clock_'):
                 stream.update(clock=e.get('clock_event'),tail=e['sent'][:,0].tolist())
-            if filename in ('pairs-transfer-landing.json','pairs-transfer-corner.json'):
+            if filename in ('pairs-transfer-landing.json','pairs-transfer-corner.json','pairs-transfer-flight.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
+            if arm=='flight':
+                stream['flight'] = [dict(tick=i,point=row['flight_point'],shift=row['flight_shift'])
+                                    for i,row in enumerate(e['outer']) if 'flight_point' in row]
             if arm=='corner':
                 for i,row in enumerate(e['outer']):
                     if 'corner_gap_m' in row:

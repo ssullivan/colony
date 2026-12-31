@@ -19,7 +19,7 @@ DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
-            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','joint','landing','corner','return_arc','deadline','deadline_wait',*END_RATES)
+            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','rim_entry','joint','landing','corner','return_arc','flight','deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -463,6 +463,15 @@ class FacetPace(ShapePace):
                         self.landing_shift *= 0.
                     trace.update(landing_inputs=obs.tolist(),landing_m=float(forecast[0]),
                                  landing_shift=self.landing_shift.tolist())
+                if getattr(self,'flight_model',None) is not None:
+                    self.landing_shift = None
+                    if self.crossing is not None and rate>5.4 and .2<=eta<=1.1:
+                        from .flight import features,correction
+                        obs = features(self.crossing,drive.memory.axis,eta,self.gap)
+                        point = self.flight_model(obs)
+                        self.landing_shift = correction(point,drive.memory.axis,eta)
+                        trace.update(flight_inputs=obs.tolist(),flight_point=point.tolist(),
+                                     flight_shift=self.landing_shift.tolist())
                 advance = self.advance
                 if rate>5.4:
                     advance += getattr(self,'dash_advance',0.)
@@ -765,6 +774,10 @@ def experiment(visual,clock,lead,path,arm):
     if arm=='wide_lead':
         advance += .08
     landing_model = None
+    flight_model = None
+    if arm=='flight':
+        from .flight import load as load_flight
+        flight_model = load_flight(RUNS/'flight-1/model.pt')
     if arm in ('landing','corner'):
         from .landing import load as load_landing
         landing_model = load_landing(RUNS/'landing-along-1/model.pt')
@@ -826,7 +839,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
-        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','joint','landing','corner','return_arc')
+        timing.arc_early = slow_arm in ('arc_early','radial_entry','rim_entry','joint','landing','corner','return_arc','flight')
         if slow_arm=='paint_detail':
             from .paint_detail import PaintDetail
             timing.detail = PaintDetail(temporal=True)
@@ -839,8 +852,9 @@ def experiment(visual,clock,lead,path,arm):
         timing.corner = slow_arm=='corner'
         timing.corner_seconds = 0.
         timing.return_arc = slow_arm=='return_arc'
-        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','joint','landing','corner','return_arc')
-        timing.rim_entry = slow_arm in ('rim_entry','joint','landing','corner','return_arc')
+        timing.flight_model = flight_model
+        timing.radial_entry = slow_arm in ('radial_entry','rim_entry','joint','landing','corner','return_arc','flight')
+        timing.rim_entry = slow_arm in ('rim_entry','joint','landing','corner','return_arc','flight')
         timing.landing_model = landing_model
         timing.landing_shift = None
         timing.late_turn = slow_arm=='late_turn'

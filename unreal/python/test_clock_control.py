@@ -19,6 +19,31 @@ import numpy as np
 
 
 class TestClockControl(unittest.TestCase):
+    def test_flight_inputs_remove_shared_sideways_motion(self):
+        from autonomous.flight import features
+        velocity = torch.tensor([.2,-.4])
+        offsets = velocity[:,None]*torch.arange(7)*.5
+        x = features((offsets,velocity,torch.zeros(2),1.),np.array([1.,0.]),.8,.9)
+        torch.testing.assert_close(x[:,1],torch.zeros(2))
+        torch.testing.assert_close(x[:,5],torch.zeros(2))
+
+    def test_flight_correction_limits_and_basis(self):
+        from autonomous.flight import correction
+        axis = np.array([1.,0.])
+        for eta in (.2,1.1):
+            np.testing.assert_allclose(correction([1.,1.],axis,eta),0.)
+        np.testing.assert_allclose(correction([.17,.035],axis,.6),0.)
+        np.testing.assert_allclose(correction([1.,-1.],axis,.6),[.1,-.1])
+
+    def test_flight_rejects_different_motor_prefix(self):
+        from autonomous.flight_report import compare
+        a = dict(arm='rim_entry',task={},sent=torch.zeros(3),applied=torch.zeros(3))
+        b = dict(a,arm='flight',outer=[{},dict(flight_point=[.2,.1])],sent=torch.tensor([0.,0.,1.]))
+        self.assertEqual(len(compare(a,b)),1)
+        b['sent'][1] = 1.
+        with self.assertRaises(AssertionError):
+            compare(a,b)
+
     def test_return_arc_builds_then_reverses_cross_track_aim(self):
         from autonomous.lead_control import return_shift
         from autonomous.return_report import transverse
