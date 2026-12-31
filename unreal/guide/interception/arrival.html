@@ -480,6 +480,19 @@
 <p>At 0.9 s the new approach <a href="#duel" data-rim="cube-909095119">gained one hit</a> and <a href="#duel" data-rim="cube-960008557">lost one to the corner</a>. At 1.0 s <a href="#duel" data-rim="cube-812667665">this miss</a> reached the face after the paint passed. The replays compare Glimpse with radial steering, then radial steering with the sideways correction.</p>
 <p>The risk model learned from 19 earlier starts with three command choices each. It <a href="#duel" data-risk="cube-584359364">chose the original command</a> on eight swims. On four others the predicted contact time exceeded its decision window. All 12 swims reproduced Glimpse’s commands. <a href="data/cube-risk.csv">Inspect the decisions</a> or <a href="data/cube-clearance.csv">download all 48 contacts</a>.</p>
 </section>
+<section id="transfer"><small>New starts · horizontal and vertical crossings</small><h2>Which approaches crossed the paint boundary?</h2>
+<p>We froze the clearance controller and tested 20 new moving cubes. It hit <strong>9/20</strong> and Glimpse hit <strong>4/20</strong>. The earlier 20/24 result included examples used to develop the controller. These starts were drawn separately, with four combinations of travel direction and spin per period.</p>
+<div class="bar"><label>Seconds per turn <select id="transfer-period"><option>0.8</option><option>0.9</option><option>1.0</option><option selected>1.1</option><option>1.2</option></select></label>
+<label>Compare <select id="transfer-model"><option value="transfer">Glimpse to clearance</option><option value="landing">Clearance to learned aim</option></select></label></div>
+<div class="transfer-plot">
+<div id="transfer-tally" aria-live="polite"></div>
+<div class="transfer-line"><span>Tilt</span><div class="transfer-axis"><span>0°</span><b>25.71°</b><span>60°</span></div><span>First touch</span></div>
+<div id="transfer-rows"></div></div>
+<p>Each row follows one moving cube. The open circle shows the first controller and the solid dot shows the second. The shaded region counts as a hit. H and V denote horizontal and vertical motion. Select a row to replay both camera views and compare speeds.</p>
+<p>We trained a network on 24 earlier clearance swims to predict contact along the paint’s path. It can shift the aim up to 5.5 cm. Watch it <a href="#duel" data-landing="cube-584056900">recover a miss at 1.1 s</a> or <a href="#duel" data-landing="cube-1012078692">lose a narrow hit at 1.0 s</a>. Select the forecast marker to see when the model acted.</p>
+<p>The learned controller also hit 9/20. It gained one hit and lost one. The eight shared hits averaged 8 ms faster. All four starts at 1.2 seconds per turn stayed below the steering adjustment’s spin threshold.</p>
+<p><a href="data/cube-transfer.csv">Download the original comparisons</a> · <a href="data/cube-landing.csv">Inspect the forecasts and outcomes</a></p>
+</section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

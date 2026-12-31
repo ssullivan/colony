@@ -41,7 +41,7 @@ def export(out, reference, student, *, period=None):
 
 
 def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False,
-                deadline=False, memory=False, radial=False, recovery=False, clocks=False):
+                deadline=False, memory=False, radial=False, recovery=False, clocks=False,transfer=False):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -59,6 +59,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('glimpse','memory_split')
         if radial:
             allowed = ('glimpse','radial_entry','rim_entry')
+        if transfer:
+            allowed = ('glimpse','rim_entry','landing')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -101,9 +103,11 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         baseline = 'radial_entry'
     if clocks:
         baseline = 'glimpse'
+    if transfer:
+        baseline = 'rim_entry' if any(arm=='landing' for arm,_ in arms) else 'glimpse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
-    if speed or velocity or deadline or memory or radial or recovery or clocks:
+    if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
         models = {arm for arm,_ in arms} - {baseline}
         if len(models)!=1 or not matched or len(scores)!=2*len(matched):
             raise ValueError('Compared models require identical starts')
@@ -111,6 +115,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         filename = 'pairs-speed.json' if name=='rapid' else f'pairs-{name}.json'
         if edge_check:
             filename = 'pairs-edge_check.json'
+        if transfer:
+            filename = f'pairs-transfer-{name}.json'
         if radial and name=='radial_entry' and recordings(panels[0])[0]['task'].get('worker_hz')==120:
             filename = 'pairs-radial_fine.json'
     publish(out,arms,{k:v for k,v in scores.items() if k[1] in matched},len(matched),
@@ -147,6 +153,14 @@ def publish(out,arms,scores,count,filename,comparison=False):
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
             if filename.startswith('pairs-clock_'):
                 stream.update(clock=e.get('clock_event'),tail=e['sent'][:,0].tolist())
+            if filename=='pairs-transfer-landing.json':
+                stream.update(tail=e['sent'][:,0].tolist())
+            if arm=='landing':
+                for i,row in enumerate(e['outer']):
+                    if 'landing_m' in row:
+                        stream['landing'] = dict(tick=i,along=row['landing_m'],
+                                                 shift=float(np.linalg.norm(row['landing_shift'])))
+                        break
             if comparison:
                 stream.update(period=float(score['period']),axis=score['axis'],
                               tilt=int(score['tilt_deg']) if score['tilt_deg'] else None)
@@ -179,8 +193,11 @@ if __name__=='__main__':
     mode.add_argument('--radial-panels',type=Path,nargs='*')
     mode.add_argument('--recovery-panels',type=Path,nargs='*')
     mode.add_argument('--clock-panels',type=Path,nargs='*')
+    mode.add_argument('--transfer-panels',type=Path,nargs='*')
     args = parser.parse_args()
-    if args.clock_panels is not None:
+    if args.transfer_panels is not None:
+        comparisons(args.out,[args.reference,args.student,*args.transfer_panels],transfer=True)
+    elif args.clock_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.clock_panels],clocks=True)
     elif args.recovery_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.recovery_panels],recovery=True)

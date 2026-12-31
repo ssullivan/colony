@@ -1653,6 +1653,85 @@ python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Lo
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/fine26-glimpse-415683 ../Local/edge28-415683 --radial-panels ../Local/fine26-glimpse-503291 ../Local/edge28-503291 ../Local/fine27-glimpse ../Local/edge28-519804
 ```
 
+### Independent fast-cube sweep and learned aim
+
+Before the sweep we checked seed 748912 against 4,787 archived task
+entries using the shape-offset family key. All 20 families were new.
+Each period combines two directions of translation and both spin signs
+with stratified phase and tilt. We kept 120 Hz simulation, 20 Hz stereo
+exposures and the same 67.75 s deadline. These are new starts. Several
+periods were used previously. The learned aim was developed during the
+sweep, so its results are exploratory.
+
+| Seconds per turn | Glimpse | Edge clearance | Learned aim |
+| --- | ---: | ---: | ---: |
+| 0.8 | 0/4 | 1/4 | 1/4 |
+| 0.9 | 0/4 | 1/4 | 1/4 |
+| 1.0 | 1/4 | 2/4 | 1/4 |
+| 1.1 | 1/4 | 3/4 | 4/4 |
+| 1.2 | 2/4 | 2/4 | 2/4 |
+| Total | 4/20 | 9/20 | 9/20 |
+
+The [frozen clearance comparison](cube-transfer.csv) gained five hits
+and lost none. On the four shared hits it averaged 50 ms slower. Charging
+each failure the episode limit gives 40.57 s versus Glimpse's 55.64 s.
+Only five pairs differed in outcome. An exact two-sided sign test gives
+p = 0.0625. This small sweep does not establish deployment reliability.
+
+The new network learns the difference between commanded aim and first
+contact projected along and across the moving mark. Inputs at the first
+neural speed request include the predicted center trajectory, gyro,
+velocity, requested offset, spin and tilt estimate. The two axes share
+weights. Only the labels use the Unreal impact. Compare a linear model
+and a 24/12-unit SiLU network with three initializations on GPU. Each
+fold holds out one of the six earlier groups (24 swims total).
+
+| Held group mean absolute error | Along | Across |
+| --- | ---: | ---: |
+| Aim alone | 6.49 cm | 4.08 cm |
+| Linear | 5.62 cm | 4.57 cm |
+| Nonlinear | 5.35 cm | 6.22 cm |
+
+We chose the nonlinear prediction along the track only. The cross-track
+prediction was worse than the geometric aim in both models. The new arm
+nudges the existing aim toward a projected 17 cm offset with a 2.5 cm
+deadband and a 5.5 cm cap. The 5.4 rad/s activation threshold excludes
+the 1.2 s group. On all 16 triggered starts the reconstructed inputs
+agreed with live observations to 1e-6. The [paired audit](cube-landing.csv)
+compares forecasts to the unmodified hull contact on that same start.
+Mean absolute error fell from 9.24 to 6.66 cm. Thirteen adjustments
+gained one hit and lost one. Mean time across eight shared hits fell
+8 ms. The period-stratified 95% paired bootstrap interval for hit-rate
+change was −10 to +10 percentage points. All 60 new swims replayed
+exactly. Keep Glimpse as the default.
+
+Reproduce from `python` with the previous 24 clearance swims and clean
+output paths. Run `python -m autonomous.interception PANEL --arm ARM`
+on each panel to verify motor replay.
+
+```powershell
+foreach($p in '1.1','0.8','1.0','0.9','1.2'){
+ foreach($arm in 'rim_entry','glimpse'){
+ $dir="../Local/sweep29-$arm-$p"
+ python -u -m autonomous.solid_trial $dir --seed 748912 --balanced --periods 1.1 0.8 1.0 0.9 1.2 --period-filter $p --shapes cube --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $p $arm";continue};throw 'trial'}
+}}
+$previousPath=$env:PYTHONPATH
+$env:PYTHONPATH=(Resolve-Path ../Local/gpu-torch).Path
+python -u -m autonomous.landing runs/landing-along-1/model.pt ../Local/edge28-415683 ../Local/edge28-503291 ../Local/edge28-519804 ../Local/risk28-rim_entry-1.1 ../Local/risk28-rim_entry-1.0 ../Local/risk28-rim_entry-0.9
+$env:PYTHONPATH=$previousPath
+foreach($p in '1.1','0.8','1.0','0.9','1.2'){
+ foreach($arm in 'landing'){
+ $dir="../Local/sweep29-$arm-$p"
+ python -u -m autonomous.solid_trial $dir --seed 748912 --balanced --periods 1.1 0.8 1.0 0.9 1.2 --period-filter $p --shapes cube --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $p $arm";continue};throw 'trial'}
+}}
+python -m autonomous.cube_approach ../cube-transfer.csv --hull --group ../Local/sweep29-glimpse-1.1 ../Local/sweep29-rim_entry-1.1 --group ../Local/sweep29-glimpse-0.8 ../Local/sweep29-rim_entry-0.8 --group ../Local/sweep29-glimpse-1.0 ../Local/sweep29-rim_entry-1.0 --group ../Local/sweep29-glimpse-0.9 ../Local/sweep29-rim_entry-0.9 --group ../Local/sweep29-glimpse-1.2 ../Local/sweep29-rim_entry-1.2
+python -m autonomous.landing_report runs/landing-along-1/model.pt ../cube-landing.csv --pair ../Local/sweep29-rim_entry-1.1 ../Local/sweep29-landing-1.1 --pair ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-landing-0.8 --pair ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-landing-1.0 --pair ../Local/sweep29-rim_entry-0.9 ../Local/sweep29-landing-0.9 --pair ../Local/sweep29-rim_entry-1.2 ../Local/sweep29-landing-1.2
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/sweep29-glimpse-1.1 ../Local/sweep29-rim_entry-1.1 --transfer-panels ../Local/sweep29-glimpse-0.8 ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-glimpse-1.0 ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-glimpse-0.9 ../Local/sweep29-rim_entry-0.9 ../Local/sweep29-glimpse-1.2 ../Local/sweep29-rim_entry-1.2
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/sweep29-rim_entry-1.1 ../Local/sweep29-landing-1.1 --transfer-panels ../Local/sweep29-rim_entry-0.8 ../Local/sweep29-landing-0.8 ../Local/sweep29-rim_entry-1.0 ../Local/sweep29-landing-1.0 ../Local/sweep29-rim_entry-0.9 ../Local/sweep29-landing-0.9 ../Local/sweep29-rim_entry-1.2 ../Local/sweep29-landing-1.2
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

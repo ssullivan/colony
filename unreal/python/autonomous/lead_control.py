@@ -99,6 +99,8 @@ class LeadMotion(hold_control.HoldMotion):
                     shift = radial_shift(offsets,c.memory.axis,eta,c.memory.rate)
                     if getattr(pace,'rim_entry',False):
                         shift += rim_shift(c.memory.axis,eta)
+                        if getattr(pace,'landing_shift',None) is not None:
+                            shift += pace.landing_shift
                 if getattr(pace,'bevel',False):
                     if not hasattr(self,'edge_offset'):
                         self.edge_offset = short_edge(c.memory.axis)[::-1].copy()

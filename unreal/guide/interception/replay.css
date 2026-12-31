@@ -21,6 +21,21 @@ th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child{text-align:left;color:var(--ink)}
 table:not(:has(tfoot)) tbody tr:last-child,tfoot{background:var(--panel)}
 .console{margin-bottom:36px}
+.transfer-plot{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;max-width:840px;font-size:14px}
+#transfer-tally{color:var(--sea);font-weight:650;padding-bottom:8px}
+.transfer-line{display:grid;grid-template-columns:58px minmax(0,1fr) 104px;align-items:center;gap:14px;padding:10px 0;color:var(--muted)}
+.transfer-line>:last-child{text-align:right}
+a.transfer-line{border-top:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:45px}
+a.transfer-line:hover,a.transfer-line:focus-visible{color:var(--sea);background:#112e3c}
+.transfer-axis,.transfer-range{position:relative;display:flex;justify-content:space-between}
+.transfer-axis b{position:absolute;left:42.857%;transform:translateX(-50%);color:var(--sea)}
+.transfer-range{height:28px;background:linear-gradient(90deg,#164447 42.857%,#0a202c 42.857%)}
+.transfer-range:before{content:"";position:absolute;left:42.857%;height:100%;border-left:1px dashed var(--sea)}
+.transfer-range i{position:absolute;height:2px;background:var(--muted);top:13px}
+.transfer-range span{position:absolute;top:14px;transform:translate(-50%,-50%);border-radius:50%;width:14px;height:14px;background:#0a202c;border:2px solid var(--ink)}
+.transfer-range span:last-child{width:8px;height:8px;background:var(--sun);border:none}
+.transfer-range span.hit:last-child{background:var(--sea)}
+@media(max-width:520px){.transfer-plot{padding:9px;font-size:12px}.transfer-line{grid-template-columns:46px minmax(0,1fr) 87px;gap:7px}}
 #notice{color:var(--sun);padding:8px}
 #cases,.bar,#events,.between,.key{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
 #cases{margin-bottom:14px}

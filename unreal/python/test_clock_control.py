@@ -13,10 +13,57 @@ from autonomous.policy import DT
 from autonomous.live import check_fine_spin,worker_rate
 from autonomous.contact_risk import features as risk_features,score,select
 from autonomous.lead_control import rim_shift
+from autonomous.landing import axes,adjustment,inputs as landing_inputs
+from autonomous.landing_report import compare as compare_aim,summary as aim_summary
 import numpy as np
 
 
 class TestClockControl(unittest.TestCase):
+    def test_landing_pair_checks_identical_commands_until_the_next_tick(self):
+        a = dict(arm='rim_entry',task=dict(seed=123),terminal='miss',
+                 applied=torch.zeros(5,4),sent=torch.zeros(5,4))
+        b = dict(a,arm='landing',terminal='paint',sent=a['sent'].clone(),
+                 outer=[{},{},dict(landing_m=.3,landing_shift=[.01,0.])])
+        b['sent'][3,0] = 1.
+        self.assertEqual(compare_aim(a,b)[0],2)
+        b['sent'][2,0] = 1.
+        with self.assertRaises(AssertionError):
+            compare_aim(a,b)
+        b['sent'][2,0] = 0.
+        b['outer'][2]['landing_shift'] = [0.,0.]
+        with self.assertRaises(AssertionError):
+            compare_aim(a,b)
+
+    def test_paired_summary_keeps_misses_and_times_only_mutual_hits(self):
+        rows = [dict(base=a,terminal=b,base_s=7.,seconds=7.25,period=p)
+                for a,b,p in [('paint','paint',.8),('miss','paint',.8),
+                              ('paint','timeout',1.1),('miss','miss',1.1)]]
+        result = aim_summary(rows)
+        self.assertEqual([result[k] for k in ('n','won','lost','shared')],[4,1,1,1])
+        self.assertEqual(result['mean_shared_s'],.25)
+        self.assertEqual(result,aim_summary(rows))
+
+    def test_landing_changes_only_along_track(self):
+        for angle in np.linspace(0.,2*math.pi,81):
+            axis = np.array([math.cos(angle),math.sin(angle)])
+            frame = axes(axis)
+            np.testing.assert_allclose(frame@frame.T,np.eye(2),atol=1.e-6)
+            for value in (-.2,.12,.17,.22,.5):
+                shift = adjustment([value,10.],axis)
+                self.assertAlmostEqual(float(shift@frame[1]),0.)
+                self.assertLessEqual(float(np.linalg.norm(shift)),.055001)
+                self.assertEqual(np.sign(float(shift@frame[0])),np.sign(.17-value))
+            np.testing.assert_allclose(adjustment([.18,1.],axis),0.)
+
+    def test_landing_features_use_pitch_yaw_order(self):
+        offsets = torch.zeros(2,7)
+        offsets[1,3] = .25
+        crossing = (offsets,torch.tensor([.15,.05]),torch.zeros(2),.95)
+        x = landing_inputs(crossing,np.array([1.,0.]),1.3,6.)
+        self.assertEqual(x.shape,(2,10))
+        torch.testing.assert_close(x[0,:4],torch.tensor([.25,.5,-2.,.05]))
+        self.assertTrue(x.isfinite().all())
+
     def test_rim_shift_is_transverse_and_bounded(self):
         for angle in np.linspace(0.,2*math.pi,91):
             axis = np.array([math.cos(angle),math.sin(angle)])

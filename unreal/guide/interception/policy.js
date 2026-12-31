@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -88,8 +88,8 @@ function chart(){
       line(left,y(v),x(duration),y(v),'#294551')
     }
     for(const {stream,color,index} of lanes){
-      if(stream.clock){
-        const trigger=x(stream.clock.tick/20)
+      if(stream.clock||stream.landing){
+        const trigger=x((stream.clock||stream.landing).tick/20)
         c.setLineDash([4,3])
         line(trigger,top,trigger,top+73,color)
         c.setLineDash([])
@@ -151,9 +151,10 @@ function select(){
   names.clock_limited='Bounded forecast'
   names.clock_risk='Contact risk'
   names.rim_entry='Edge clearance'
+  names.landing='Learned aim'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -181,7 +182,14 @@ function select(){
     el('metric').onclick=()=>{showTail=!showTail;metric();chart()}
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
-      b.hidden=!s.clock
+      b.hidden=!(s.clock||s.landing)
+      if(s.landing){
+        const t=s.landing.tick/20
+        b.textContent='Aim forecast · '+seconds(t)
+        b.onclick=()=>jump(t)
+        return 'Predicted impact along the paint path '+(100*s.landing.along).toFixed(1)+' cm from center. Aim adjustment '+(100*s.landing.shift).toFixed(1)+' cm.'
+      }
+      if(streams.landing&&i===0)return 'Edge clearance used the original aim.'
       if(!s.clock)return label==='Glimpse'?'Glimpse used its original controls.':label+' did not trigger.'
       const t=s.clock.tick/20
       b.textContent=label+' forecast · '+seconds(t)
@@ -226,7 +234,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -286,7 +294,9 @@ async function load(){
       ['risk','Contact risk','clock_risk',files[19]],
       ['sweep','Fast cubes · radial approach','radial_entry',files[20]],
       ['rim','Fast cubes · edge clearance','rim_entry',files[21]],
-      ['check','Edge clearance vs Glimpse','rim_entry',files[22]]]){
+      ['check','Edge clearance vs Glimpse','rim_entry',files[22]],
+      ['transfer','New starts · clearance vs Glimpse','rim_entry',files[23]],
+      ['landing','New starts · learned aim','landing',files[24]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -300,6 +310,51 @@ async function load(){
       for(const link of document.querySelectorAll('[data-'+prefix+']')){
         link.onclick=()=>{shape.value=prefix+'-'+link.dataset[prefix];select()}
       }
+    }
+    const periodControl=document.getElementById('transfer-period')
+    const modelControl=document.getElementById('transfer-model')
+    function renderTransfer(){
+      const prefix=modelControl.value
+      const [group,a,b]=prefix==='landing'?[files[24],'rim_entry','landing']:[files[23],'glimpse','rim_entry']
+      const rows=document.getElementById('transfer-rows')
+      rows.replaceChildren()
+      let before=0,after=0
+      const percent=v=>(v*100/60)+'%'
+      for(const [key,pair] of Object.entries(group)){
+        const from=pair[a],to=pair[b]
+        if(to.period!==Number(periodControl.value))continue
+        before+=Number(from.terminal==='paint')
+        after+=Number(to.terminal==='paint')
+        const link=document.createElement('a')
+        link.className='transfer-line'
+        link.href='#duel'
+        link.onclick=()=>{shape.value=prefix+'-'+key;select()}
+        const label=document.createElement('span')
+        label.textContent=to.axis+' '+to.tilt+'°'
+        const track=document.createElement('div')
+        track.className='transfer-range'
+        const line=document.createElement('i')
+        line.style.left=percent(Math.min(from.angle,to.angle))
+        line.style.width=percent(Math.abs(from.angle-to.angle))
+        track.append(line)
+        for(const run of [from,to]){
+          const marker=document.createElement('span')
+          marker.style.left=percent(run.angle)
+          marker.className=run.terminal==='paint'?'hit':'miss'
+          track.append(marker)
+        }
+        const score=document.createElement('span')
+        score.textContent=from.angle.toFixed(2)+'° → '+to.angle.toFixed(2)+'°'
+        link.setAttribute('aria-label','Replay '+label.textContent+', '+score.textContent+', '+(to.terminal==='paint'?'hit':'miss'))
+        link.append(label,track,score)
+        rows.append(link)
+      }
+      const n=rows.children.length
+      document.getElementById('transfer-tally').textContent='Painted first touches · '+before+'/'+n+' → '+after+'/'+n
+    }
+    if(periodControl&&modelControl){
+      periodControl.onchange=modelControl.onchange=renderTransfer
+      renderTransfer()
     }
     document.getElementById('watch-entry').onclick=()=>{shape.value='entry-cube-613294379';select()}
     for(const link of document.querySelectorAll('[data-cube]')){
