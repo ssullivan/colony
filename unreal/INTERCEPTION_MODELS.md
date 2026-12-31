@@ -1136,6 +1136,58 @@ foreach ($arm in 'glimpse','memory_split','memory_single') {
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/memory22-glimpse-6.8 ../Local/memory22-memory_split-6.8 --memory-panels
 ```
 
+### Balancing sideways and forward speed on fast cubes
+
+The [recurrent controller plan](RECURRENT_CONTROLLER_PLAN.md) covers
+recovery, rotation forecasts, reinforcement learning and capacity tests.
+The following separate experiment changes steering while retaining the
+two learned speed heads from Arc.
+
+For estimated spin above 5.4 rad/s, steer toward the moving face with
+a transverse offset. For idealized constant speed v at radius r, radial
+travel per radian of relative rotation is proportional to
+`v cos(h) / (rate - v sin(h) / r)`. Its maximum occurs at
+`r sin(h) = v / rate` when the paint outruns the fish. Use 1.3 m/s
+as a cruise estimate. Subtract 22% of predicted transverse displacement
+along the paint tangent at 1.5 s, clamp the lead to 12–30 cm and ramp
+it in between 1.6 and 1.1 s before arrival. Retain Arc Early's speed
+timing. The geometry is a steering heuristic. The comparison with
+Glimpse changes speed and steering together.
+
+| Matched starts | Period | Glimpse | Radial |
+| --- | --- | ---: | ---: |
+| Development 374801 | 1.1 s | 1/4 | 2/4 |
+| Development 374801 | 1.0 s | 0/4 | 3/4 |
+| Fresh 626833 | 1.1 s | 2/4 | 3/4 |
+| Four historical groups | 1.1 s | 7/16 | 10/16 |
+
+Across [28 matched starts](cube-radial.csv) the radial approach
+recovered 14 misses and lost six hits. Only four starts succeeded
+under both controllers. Radial averaged 0.133 s slower on those four.
+The historical 291735 group fell from 4/4 to 2/4. Keep Glimpse as
+the default. The fresh 1.0 s radial group scored 1/4, but the Glimpse
+group failed the solid contact check. A fixed 46 cm offset scored 0/4
+at 1.1 s, and adding a 100 ms advance scored 0/4 at 1.0 s. Their
+respective other periods failed the same geometry check. No rejected
+group is included in the CSV.
+
+Run from `python` with the existing speed, perception and motor weights.
+For the fresh starts substitute 626833 and use a fresh directory. The
+historical schedules each use only 1.1 s and seeds 291735, 415683,
+503291 and 639153.
+
+```powershell
+foreach ($arm in 'glimpse','wide_arc','wide_dash','radial_entry') {
+    foreach ($p in '1.1','1.0') {
+        $dir = "../Local/reg23-$arm-$p"
+        python -m autonomous.solid_trial $dir --seed 374801 --balanced --periods 1.1 1.0 --period-filter $p --shapes cube --variant $arm
+        if (Test-Path "$dir/shapes.csv") { python -m autonomous.interception $dir --arm $arm }
+    }
+}
+python -m autonomous.cube_approach ../cube-radial.csv --hull --group ../Local/reg23-glimpse-1.1 ../Local/reg23-radial_entry-1.1 --group ../Local/reg23-glimpse-1.0 ../Local/reg23-radial_entry-1.0 --group ../Local/fresh23-glimpse-1.1 ../Local/fresh23-radial_entry-1.1 --group ../Local/glimpse-fresh-291735 ../Local/radial23-291735 --group ../Local/glimpse-independent-cube ../Local/radial23-415683 --group ../Local/entry-check-glimpse ../Local/radial23-503291 --group ../Local/compact21-glimpse-11 ../Local/radial23-639153
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/reg23-glimpse-1.1 ../Local/reg23-radial_entry-1.1 --radial-panels ../Local/reg23-glimpse-1.0 ../Local/reg23-radial_entry-1.0 ../Local/fresh23-glimpse-1.1 ../Local/fresh23-radial_entry-1.1
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

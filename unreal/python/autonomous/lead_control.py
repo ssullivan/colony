@@ -47,6 +47,17 @@ def aligned_sweep(offsets,axis):
     return float(offsets[:,3].numpy() @ axis[::-1])>0.
 
 
+def radial_shift(offsets,axis,eta,rate):
+    """Aim for moderate transverse velocity while retaining radial speed."""
+    # For speed v and contact radius r, maximizing radial distance per
+    # radian of relative rotation gives sin(heading) = v / (r * rate).
+    # Convert that heading to an offset at the near side. Reduce it when
+    # the moving target already demands a turn in the same direction.
+    along = float(offsets[:,3].numpy() @ axis[::-1])
+    shift = np.clip(1.3/rate-.22*along,.12,.30)
+    return shift*np.clip((1.6-eta)/.5,0.,1.)*axis[::-1].copy()
+
+
 class LeadMotion(hold_control.HoldMotion):
     def step(self,sight,pace):
         rates,pred=super().step(sight,pace)
@@ -72,8 +83,10 @@ class LeadMotion(hold_control.HoldMotion):
                     and (c.memory.rate or 0.)>5.4 and eta<1.6):
                 distance = .165 if getattr(pace,'edge',False) else .11
                 if getattr(pace,'arc_cube',False):
-                    distance = .26
+                    distance = getattr(pace,'arc_distance',.26)
                 shift = distance*min(1.,(1.6-eta)/.5)*c.memory.axis[::-1].copy()
+                if getattr(pace,'radial_entry',False):
+                    shift = radial_shift(offsets,c.memory.axis,eta,c.memory.rate)
                 if getattr(pace,'bevel',False):
                     if not hasattr(self,'edge_offset'):
                         self.edge_offset = short_edge(c.memory.axis)[::-1].copy()

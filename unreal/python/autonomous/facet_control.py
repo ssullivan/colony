@@ -18,8 +18,8 @@ from .benchmark import fingerprint
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
-ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn',
-            'bevel','arc_38','velocity_arc','rate_arc','deadline','deadline_wait',*END_RATES)
+ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
+            'bevel','arc_38','velocity_arc','rate_arc','radial_entry','deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -444,6 +444,8 @@ class FacetPace(ShapePace):
                 if self.lock_turn:
                     self.committed = drive.arrival
                 advance = self.advance
+                if rate>5.4:
+                    advance += getattr(self,'dash_advance',0.)
                 if self.first_touch and rate>5.4:
                     # The training trajectory already includes the lateral shift.
                     advance = 0.
@@ -779,7 +781,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.tangent_cube = slow_arm=='tangent_cube'
         timing.edge = slow_arm=='edge'
         timing.first_touch = slow_arm=='first_touch'
-        timing.arc_early = slow_arm=='arc_early'
+        timing.arc_early = slow_arm in ('arc_early','radial_entry')
         if slow_arm=='paint_detail':
             from .paint_detail import PaintDetail
             timing.detail = PaintDetail(temporal=True)
@@ -787,6 +789,8 @@ def experiment(visual,clock,lead,path,arm):
             from object_sr import ObjectSR
             timing.outline = ObjectSR(visual.sight.calibration,history=1)
         timing.arc_cube = slow_arm in ARC_ARMS
+        timing.arc_distance = .46 if slow_arm in ('wide_arc','wide_dash') else .26
+        timing.radial_entry = slow_arm=='radial_entry'
         timing.late_turn = slow_arm=='late_turn'
         timing.end_rate = END_RATES.get(slow_arm)
         timing.bevel = slow_arm=='bevel'
@@ -802,6 +806,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.fast_cube = fast_cube
         timing.lock_turn = lock_turn
         timing.advance = advance
+        timing.dash_advance = .10 if slow_arm=='wide_dash' else 0.
         timing.lateral = lateral
         if polar:
             timing.polar_sha256 = reader.polar_sha256

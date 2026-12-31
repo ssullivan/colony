@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -127,6 +127,7 @@ function select(){
   names.velocity_arc='Velocity-based advance'
   names.deadline='Learned deadline'
   names.memory_split='Three memories'
+  names.radial_entry='Radial approach'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid'].find(arm=>streams[arm])
@@ -172,7 +173,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -221,7 +222,8 @@ async function load(){
       ['velocity','Terminal speed timing','velocity_arc',files[8]],
       ['capacity','Larger speed network','wide_rapid',files[9]],
       ['deadline','Learned deadline','deadline',files[10]],
-      ['memory','Three recurrent streams','memory_split',files[11]]]){
+      ['memory','Three recurrent streams','memory_split',files[11]],
+      ['radial','Radial approach','radial_entry',files[12]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){

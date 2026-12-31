@@ -11,6 +11,21 @@ from autonomous.policy import DT
 
 
 class TestFaceSpeed(unittest.TestCase):
+    def test_radial_shift_accounts_for_translation_and_spin(self):
+        import numpy as np
+        from autonomous.lead_control import radial_shift
+        axis = np.array([.6,-.8])
+        offsets = torch.zeros(2,7)
+        base = radial_shift(offsets,axis,1.,6.5)
+        np.testing.assert_allclose(base,.2*axis[::-1])
+        np.testing.assert_allclose(radial_shift(offsets,-axis,1.,6.5),-base)
+        np.testing.assert_allclose(radial_shift(offsets,axis,1.35,6.5),base/2)
+        np.testing.assert_allclose(radial_shift(offsets,axis,1.6,6.5),0.)
+        self.assertGreater(np.linalg.norm(radial_shift(offsets,axis,1.,5.5)),.2)
+        offsets[:,3] = torch.tensor(axis[::-1].copy())
+        np.testing.assert_allclose(radial_shift(offsets,axis,1.,6.5),.12*axis[::-1])
+        np.testing.assert_allclose(radial_shift(-offsets,axis,1.,6.5),.30*axis[::-1])
+
     def test_first_touch_ignores_later_paint_and_backpropagates(self):
         from autonomous.first_touch import contact_cost,rollout as first_rollout
         radius = torch.full((2,3),RADIUS-.08)

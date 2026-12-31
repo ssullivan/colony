@@ -393,6 +393,17 @@
 <tr><th>1.0 s</th><td>1 / 4</td><td>1 / 4</td></tr></tbody></table>
 <p>Both controllers hit the same three targets. Compare <a href="#full" data-deadline="cube-801094304">a smaller miss ↑</a> with <a href="#full" data-deadline="cube-544015596">an earlier corner strike ↑</a>. In the second swim, the networks estimated 96% risk for the chosen action. Every option required attempting this pass.</p>
 <p>A separate trial allowed the fish to wait one turn. Its contact failed the surface check, as did the learned controller’s 0.9 s group. Those runs remain unscored. <a href="data/cube-deadline-live.csv">Inspect the 16 matched contacts</a>.</p></section>
+<section id="radial"><small>Fast cubes · steering and speed</small><h2>How far should the fish follow the paint?</h2>
+<p>The fish needs enough sideways speed to stay with the paint while it closes the gap. Aim too far around the cube and the fish swims past the face. A 46 cm offset missed all four cubes in the first valid group. The radial approach aims 12 to 30 cm along the paint’s path. It reduces the offset when the target’s own motion already pulls the fish that way. Two trained networks control speed.</p>
+<table><caption>Painted first contacts on matched moving cubes</caption>
+<thead><tr><th>Starts</th><th>Turn</th><th>Glimpse</th><th>Radial</th></tr></thead>
+<tbody><tr><th>Development</th><td>1.1 s</td><td>1 / 4</td><td>2 / 4</td></tr>
+<tr><th>Development</th><td>1.0 s</td><td>0 / 4</td><td>3 / 4</td></tr>
+<tr><th>New</th><td>1.1 s</td><td>2 / 4</td><td>3 / 4</td></tr></tbody></table>
+<p>Watch the <a href="#duel" data-radial="cube-541543014">70° tilt</a> at one second per turn. The two touches are only 17 ms apart, but the angle improves from 32.4° to 10.3°. On new starts the fish <a href="#duel" data-radial="cube-1005348588">recovers a miss</a> and <a href="#duel" data-radial="cube-559393838">loses an earlier hit</a>. Select any of the twelve pairs in the player.</p>
+<p>The new one-second group yielded one radial hit in four. Glimpse failed the surface check for that group, so there is no paired result. One group for each 46 cm experiment also failed that check.</p>
+<p>On sixteen earlier starts, radial scored 10 hits and Glimpse scored 7. Across <a href="data/cube-radial.csv">all 28 matched starts</a>, radial recovered 14 misses and lost 6 hits. Only four swims hit under both controllers. Radial took 0.13 s longer on average on those four. Glimpse remains the default.</p>
+</section>
 <section id="recurrent"><small>Full controller · five moving shapes</small><h2>What happens when the network takes the wheel?</h2>
 <p>Every 50 milliseconds, three recurrent networks update their memories of the object, the paint and the fish. They share two layers that choose how to turn and how fast to swim. The fish still uses Glimpse to read stereo images and estimate motion.</p>
 <table><caption>Prediction errors on 162 recorded swims at held-out rotation speeds. Lower is better.</caption>
