@@ -6,6 +6,27 @@ from projection import Vision
 
 
 class TestOutline(unittest.TestCase):
+    def test_motion_refinement(self):
+        from autonomous.cube_outline import harmonic
+        time = np.linspace(-6.9,0.,47)
+        center = np.column_stack([.6*np.sin(.8331*time),.2*np.cos(.8331*time)])
+        center[8] += .1
+        coarse = harmonic(time,center)[0]
+        fine = harmonic(time,center,refine=True)[0]
+        self.assertLess(abs(fine-.8331),abs(coarse-.8331))
+        self.assertAlmostEqual(fine,.8331,delta=(1.45-.62)/89/20)
+
+    def test_history_gate(self):
+        from unittest.mock import patch
+        cam = Vision('warped','matched',1024,.25,3.)
+        tracker = Outline(extended=True)
+        tracker.tick = 138
+        tracker.frames.extend((i*.05,) for i in range(0,139,3))
+        with patch('autonomous.cube_outline.fit',return_value=None) as fit:
+            for rate,n in [(11.5,29),(11.51,47)]:
+                tracker.estimate(2.,[1.,0.],0.,rate,cam)
+                self.assertEqual(len(fit.call_args.args[0]),n)
+
     def test_calibration_matches_torch(self):
         import torch
         from autonomous.edge_calibration import WEIGHTS, Calibration, features

@@ -89,9 +89,18 @@ def fit(frames,depth,axis,phase,rate,focal,baseline):
     return param,center[:,1:]+origin[:,1:]-origin[-1,1:],err
 
 
-def harmonic(time,center):
+def harmonic(time,center,*,refine=False):
     """Fit a shared frequency to the observed YZ track, trimming bad edges."""
     omega = np.linspace(.62,1.45,90)[:,None]
+    coarse = _fit_motion(time,center,omega)
+    if not refine:
+        return coarse
+    step = float(omega[1,0]-omega[0,0])
+    fine = coarse[0]+step*np.linspace(-1.,1.,21)[:,None]
+    return _fit_motion(time,center,fine.clip(.62,1.45))
+
+
+def _fit_motion(time,center,omega):
     angle = omega*time
     X = np.stack([np.ones_like(angle),np.sin(angle),np.cos(angle)],-1)
     co = np.linalg.pinv(X)@center
@@ -124,9 +133,10 @@ class Track:
 
 
 class Outline:
-    def __init__(self,correction=None):
+    def __init__(self,correction=None,*,extended=False):
         self.correction = correction
-        self.frames = deque(maxlen=30)
+        self.extended = extended
+        self.frames = deque(maxlen=50 if extended else 30)
         self.tick = -1
 
     def observe(self,eyes,body,origin,motion,commit,calibration):
@@ -140,8 +150,10 @@ class Outline:
             self.frames.append((self.tick*.05,origin.copy()-body.velocity/48,body.R.copy(),
                                 motion[:,0].numpy()[::-1]-origin[1:],edge-dilation))
 
-    def estimate(self,depth,axis,phase,rate,calibration):
-        frames = [f for f in self.frames if self.tick*.05-f[0]<=4.201]
+    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5):
+        extended = self.extended and rate>min_rate
+        horizon = 7.001 if extended else 4.201
+        frames = [f for f in self.frames if self.tick*.05-f[0]<=horizon]
         if len(frames)<16 or frames[-1][0]!=self.tick*.05 or frames[-1][0]-frames[0][0]<3.:
             return None
         focal = 128/np.tan(np.radians(calibration.fov/2))
@@ -151,7 +163,7 @@ class Outline:
         params,center,err = result
         depth,angle,phase,rate = map(float,params)
         time = np.array([f[0] for f in frames])-frames[-1][0]
-        frequency,co,residual = harmonic(time,center)
+        frequency,co,residual = harmonic(time,center,refine=extended)
         if residual>.014 or not np.isfinite(co).all():
             return None
         return Track(depth,np.array([np.cos(angle),np.sin(angle)]),phase,rate,frequency,co,err,residual)

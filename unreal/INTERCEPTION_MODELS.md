@@ -2246,6 +2246,62 @@ on the same starts. For fresh runs use both `hull_return` and
 each period filter separately and `--balanced --shapes cube --fine-spin`.
 Pass each baseline and candidate pair to `autonomous.hull_report`.
 
+### Choosing a reachable hull pose
+
+At half a second per revolution, contact can shift to the previous
+corner with a small change in depth or phase. We tried two changes.
+
+1. Fit up to seven seconds of stereo outlines and refine the frequency
+   around the best of 90 coarse guesses. Across [28 sensor histories](cube-history.csv)
+   the mean center error from 1 to 5.5 seconds ahead dropped from
+   13.54 to 8.99 mm against a sinusoid fitted to recorded positions.
+   Simulated hits rose from 0/8 to 3/8 at 0.5 seconds per turn and fell
+   from 16/20 to 14/20 at 0.6. The live history experiment therefore
+   uses the longer fit only above 11.5 rad/s.
+2. Use that estimate to work backward from a painted first contact.
+   The pose solver samples 40,000 endpoints, screening the preceding
+   20 physics steps at a relative speed of 1.7 m/s. For each of eight
+   turns it tries 24 poses, adjusting nine motor parameters with damped
+   least squares. The first seven iterations target position, heading
+   and velocity. Fourteen more penalize early overlap on the three
+   cube axes and distance from the paint. Full hull collision checks
+   then rank the commands under 13 forecast variations including nominal.
+
+| Half-second cubes | Development | New starts |
+| --- | --- | --- |
+| [Longer history, Unreal](cube-history-live.csv) | 2/8 | 0/8 |
+| Pose solver, fitted motion | [4/8](cube-pose-study.csv) | [7/8](cube-pose-new.csv) |
+| Pose solver, synchronous Unreal | [3/8](cube-pose-development.csv) | [6/8](cube-pose-live.csv) |
+
+The two history panels used schedule seeds 387432 and 704673 for
+development and 614583 and 927231 for evaluation. The original
+window controller scored 0/8 on development and 1/4 on draw 927231.
+Its 614583 panel failed the existing surface check (41.4702 cm
+against a minimum of 41.5 cm). The [four longer-history swims](cube-history-unpaired.csv)
+remain in the history total. Both new draws have valid matched
+history and pose recordings. All eight pairs shared motor commands
+until the decision. Replaying the pose search reproduced all eight
+command sequences.
+
+The simulated comparison extrapolates the target past the recorded
+swim when necessary. Five predicted successes on new starts used over
+two seconds of extrapolation. Unreal verified four of those five.
+Seed 1008185142 missed at 25.90° against a 25.71° limit. Seed
+1139727364 struck early at 47.92°. The six hits occurred between
+7.39 and 9.39 seconds of simulated time. The simulator waited for
+the calculation, which took a median 3.61 seconds on the planning tick.
+This exceeds the 85 ms budget. Use the solver as a training reference
+and keep Glimpse as the live default.
+
+To reproduce, use the preceding balanced cube command with
+`--period-filter 0.5` and variants `hull_history` and `hull_pose`.
+Run `python -m autonomous.pose_report NEW.csv --pair HISTORY POSE`
+for each pair, repeating the pair argument to combine draws.
+Use `python -m autonomous.pose_study NEW.csv PANELS...` on the earlier
+window recordings for development and new history recordings for evaluation.
+Run `python -m autonomous.history_audit NEW.csv PANELS...` on the
+28 earlier window recordings to compare stereo fits at both speeds.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

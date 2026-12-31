@@ -15,7 +15,7 @@ from .hull_native import Native,DLL
 from .facet_control import FAST_HULL_ARMS
 
 
-def search_inputs(a,i,outline=False):
+def search_inputs(a,i,outline=False,*,extended=False,min_rate=11.5):
     """Build a planning state using only the sensor history through tick i."""
     from course_hold import InertialTrack
     from .facet_memory import FaceTrack
@@ -32,7 +32,7 @@ def search_inputs(a,i,outline=False):
             raise ValueError('Different stereo calibration')
         if calibration_model and a['seed']%(61<<22) in calibration_model.families:
             raise ValueError('Start used to train edge calibration')
-        tracker = Outline(calibration_model)
+        tracker = Outline(calibration_model,extended=extended)
         calibration = Vision('warped','matched',1024,.25,3.)
         images = np.load(a['source'],mmap_mode='r')
     for j,s in enumerate(a['sensors'][:i+1]):
@@ -50,15 +50,15 @@ def search_inputs(a,i,outline=False):
     track = None
     if outline:
         track = tracker.estimate(t['gap']+.425+.15*body.R[0,0]-.04,memory.axis,
-                                 np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,calibration)
+                                 np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,calibration,min_rate=min_rate)
     return (state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
             memory.rate,t['phase_time']),track
 
 
 def replay_search(a,i,backend,rounds,outline=False,tangent=False,rolling=False):
     from .hull_plan import proposals
-    args,track = search_inputs(a,i,outline)
-    if a['arm']=='hull_windows':
+    args,track = search_inputs(a,i,outline,extended=a['arm']=='hull_history')
+    if a['arm'] in ('hull_windows','hull_history'):
         from .window_policy import WindowPolicy
         from .hull_plan import compete
         policy = WindowPolicy()
@@ -84,7 +84,8 @@ def verify_plan(a,b):
     baseline = {'hull_plan':'rim_entry','hull_refine':'rim_entry','hull_outline':'hull_refine',
                 'hull_tangent':'hull_outline','hull_rolling':'hull_outline',
                 'hull_calibrated':'hull_rolling','hull_fast':'hull_calibrated',
-                'hull_fast2':'hull_fast','hull_return':'hull_fast2','hull_windows':'hull_return'}.get(b['arm'])
+                'hull_fast2':'hull_fast','hull_return':'hull_fast2','hull_windows':'hull_return',
+                'hull_history':'hull_windows'}.get(b['arm'])
     if a['task']!=b['task'] or not baseline or a['arm']!=baseline:
         raise ValueError('Require matched baseline and planned swims')
     (i,plan), = [(i,t['hull_plan']) for i,t in enumerate(b['outer']) if 'hull_plan' in t]
@@ -117,7 +118,7 @@ def paired(pairs):
                 raise ValueError('Repeated start')
             seen.add(family)
             tick,plan = verify_plan(a,b)
-            rounds = {'hull_plan':1,'hull_tangent':5,'hull_fast2':2,'hull_return':2,'hull_windows':2}.get(b['arm'],3)
+            rounds = {'hull_plan':1,'hull_tangent':5,'hull_fast2':2,'hull_return':2,'hull_windows':2,'hull_history':2}.get(b['arm'],3)
             if b['outer'][tick]['hull_plan'].get('rounds',1)!=rounds:
                 raise ValueError('Unexpected search configuration')
             rolling = b['arm'] in ('hull_rolling','hull_calibrated',*FAST_HULL_ARMS)
@@ -139,7 +140,7 @@ def paired(pairs):
                            peak_ms=float(b['control_ms'][tick:].max()))
             if 'delay_s' in first:
                 row.update(delay_s=plan['delay_s'])
-                if b['arm']=='hull_windows':
+                if b['arm'] in ('hull_windows','hull_history'):
                     row.update(initial_delay_s=first['delay_s'])
             yield row
 

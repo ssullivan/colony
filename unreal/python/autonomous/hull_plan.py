@@ -7,7 +7,8 @@ from .landing import axes
 
 class Approach:
     def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False,
-                 windows=False):
+                 windows=False,history=False,pose_study=False):
+        self.pose_study = pose_study
         self.policy = None
         if windows:
             from .window_policy import WindowPolicy
@@ -23,7 +24,7 @@ class Approach:
         if outline:
             from .cube_outline import Outline
             from .edge_calibration import Calibration
-            self.outline = Outline(Calibration() if calibrated else None)
+            self.outline = Outline(Calibration() if calibrated else None,extended=history)
         self.fin = 0.
         self.sequence = None
         self.cursor = 0
@@ -50,12 +51,18 @@ class Approach:
                 depth = pace.gap+.425+.15*body.R[0,0]-.04
                 track = self.outline.estimate(depth,memory.axis,phase,memory.rate,pace.optics.calibration)
             args = state,pace.crossing[0].numpy(),pace.gap,memory.axis,phase,memory.rate,trace['phase_time']
-            if self.policy is not None:
+            if self.pose_study:
+                from .pose_study import choose
+                if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
+                    raise ValueError('Pose study requires a native backend and a half-second cube fit')
+                self.sequence,info = choose(self.backend,state,track,args[-1])
+            elif self.policy is not None:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
             else:
                 self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
                     tangent=self.tangent,rolling=self.rolling,returning=self.returning)
-            self.sequence,info = next(self.search)
+            if self.search is not None:
+                self.sequence,info = next(self.search)
             if not self.rolling:
                 self.search = None
             if track is not None:

@@ -9,6 +9,22 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    @unittest.skipUnless(DLL.is_file(),'Requires native hull kernels')
+    def test_pose_solver_returns_scored_motor_sequence(self):
+        from autonomous.pose_study import pool,shoot
+        from autonomous.cube_outline import Track
+        backend = Native()
+        state = np.eye(3),np.array([.85,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        track = Track(1.82,np.array([.8,.6]),np.pi,4*np.pi,1.,np.zeros((3,2)),0.,0.)
+        cost,angle,cmd,params,seconds = shoot(backend,state,track,1.25,0,pool(backend,track.axis),count=4)
+        self.assertEqual(params.shape,(9,))
+        self.assertTrue(np.isfinite(cost) and (abs(cmd)<=1).all())
+        path,pose = backend.rollout(*state[:4],cmd[None],state[-1])
+        tick,error,_ = backend.contact(path,pose,*track.predict(np.arange(path.shape[1])/120.),edges=True)
+        self.assertGreaterEqual(tick[0],0)
+        self.assertAlmostEqual(angle,error[0])
+        self.assertAlmostEqual(seconds,(tick[0]+1)/120.)
+
     @unittest.skipUnless(DLL.is_file(),'Build the optional CPU kernel with build-hull.cmd')
     def test_native_matches_numpy_under_rotating_contacts(self):
         native = Native()
@@ -95,13 +111,15 @@ class TestHullPlan(unittest.TestCase):
         if not (WORLD.exists() and DEFAULT_READER.exists()):
             self.skipTest('Requires the recorded visual and timing checkpoints')
         pilot = Interceptor()
-        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows'):
+        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows','hull_history','hull_pose'):
             create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,arm)
             timing = create()['timing']
             self.assertEqual(timing.slow_arm,'horizon')
             self.assertEqual(timing.fast_tracker,arm!='hull_calibrated')
-            self.assertEqual(timing.hull_plan.rounds,2 if arm in ('hull_fast2','hull_windows') else 3)
-            self.assertEqual(timing.hull_plan.policy is not None,arm=='hull_windows')
+            self.assertEqual(timing.hull_plan.rounds,2 if arm in ('hull_fast2','hull_windows','hull_history') else 3)
+            self.assertEqual(timing.hull_plan.policy is not None,arm in ('hull_windows','hull_history'))
+            self.assertEqual(timing.hull_plan.outline.extended,arm in ('hull_history','hull_pose'))
+            self.assertEqual(timing.hull_plan.pose_study,arm=='hull_pose')
             self.assertTrue(timing.hull_plan.rolling)
 
     def test_edge_without_vertex_inside_cube(self):

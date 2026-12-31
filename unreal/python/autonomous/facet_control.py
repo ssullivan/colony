@@ -18,7 +18,7 @@ from .benchmark import fingerprint
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
-FAST_HULL_ARMS = ('hull_fast','hull_fast2','hull_return','hull_windows')
+FAST_HULL_ARMS = ('hull_fast','hull_fast2','hull_return','hull_windows','hull_history','hull_pose')
 HULL_ARMS = ('hull_plan','hull_refine','hull_outline','hull_tangent','hull_rolling','hull_calibrated',*FAST_HULL_ARMS)
 CLEARANCE_ARMS = ('rim_entry','joint','landing','corner','return_arc','flight',*HULL_ARMS)
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
@@ -860,12 +860,13 @@ def experiment(visual,clock,lead,path,arm):
         if slow_arm in HULL_ARMS:
             from .hull_plan import Approach as HullPlan
             timing.hull_plan = HullPlan(
-                {'hull_plan':1,'hull_tangent':5,'hull_fast2':2,'hull_return':2,'hull_windows':2}.get(slow_arm,3),
+                {'hull_plan':1,'hull_tangent':5,'hull_fast2':2,'hull_return':2,'hull_windows':2,'hull_history':2}.get(slow_arm,3),
                 outline=slow_arm not in ('hull_plan','hull_refine'),
                 tangent=slow_arm not in ('hull_plan','hull_refine','hull_outline'),
                 rolling=slow_arm in ('hull_rolling','hull_calibrated',*FAST_HULL_ARMS),
                 calibrated=slow_arm in ('hull_calibrated',*FAST_HULL_ARMS),returning=slow_arm=='hull_return',
-                windows=slow_arm=='hull_windows')
+                windows=slow_arm in ('hull_windows','hull_history'),
+                history=slow_arm in ('hull_history','hull_pose'),pose_study=slow_arm=='hull_pose')
         timing.radial_entry = slow_arm in ('radial_entry',*CLEARANCE_ARMS)
         timing.rim_entry = slow_arm in CLEARANCE_ARMS
         timing.landing_model = landing_model
