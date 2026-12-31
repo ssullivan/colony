@@ -24,6 +24,8 @@ table:not(:has(tfoot)) tbody tr:last-child,tfoot{background:var(--panel)}
 .transfer-plot{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;max-width:840px;font-size:14px}
 #transfer-tally{color:var(--sea);font-weight:650;padding-bottom:8px}
 .transfer-line{display:grid;grid-template-columns:58px minmax(0,1fr) 104px;align-items:center;gap:14px;padding:10px 0;color:var(--muted)}
+.transfer-plot.mixed .transfer-line{grid-template-columns:clamp(80px,12vw,135px) minmax(0,1fr) clamp(90px,12vw,126px)}
+.transfer-plot.mixed strong{font-size:.93em}
 .transfer-line>:last-child{text-align:right}
 a.transfer-line{border-top:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:45px}
 a.transfer-line:hover,a.transfer-line:focus-visible{color:var(--sea);background:#112e3c}

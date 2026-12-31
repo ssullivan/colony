@@ -9,11 +9,14 @@ from .interception import options
 from .shape_intercept import make_factory
 from .facet_control import DEFAULT_READER, POLAR_READER, SPEED_MODELS, VARIANTS, experiment
 from .live import run
+from .hull_native import surface_ready
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
 from .spin_trial import WORLD, STUDENT, TURN, CLOCK, LEAD, VisualSteering, load_timing, load_pursuit
 
 SHAPES={193:'torus',196:'spiky',**SOLIDS,0:'sphere'}
+FINE_WORKER = ROOT/'Local/FineSpin/Binaries/Win64/UnrealEditor-Colony.dll'
+SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync')
 
 
 def starts(rng,periods,balanced):
@@ -80,7 +83,9 @@ def controller(variant=None,facets=None):
         return 'routed'
     if not POLAR_READER.is_file():
         return 'spikes'
-    return 'glimpse' if SPEED_MODELS['glimpse'].is_file() else 'guided'
+    if not SPEED_MODELS['glimpse'].is_file():
+        return 'guided'
+    return 'surface_sync' if FINE_WORKER.is_file() and surface_ready() else 'glimpse'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
@@ -101,13 +106,14 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,vari
         tasks=[t for t in tasks if t['seed'] in only_seeds]
         if not tasks or sorted(t['seed'] for t in tasks)!=sorted(only_seeds):
             raise ValueError('Every selected seed must occur exactly once')
-    if fine_spin:
+    variant=controller(variant,facets) if not baseline else None
+    # Keep the contact rollout and the worker on the same substep clock.
+    if fine_spin or variant in SURFACE_ARMS:
         for task in tasks:
             task['worker_hz']=120
     visual=VisualSteering(TURN,STUDENT)
     clock=load_timing(CLOCK,visual)
     lead=load_pursuit(LEAD,visual)
-    variant=controller(variant,facets)
     if baseline:
         arms={'intercept':(STUDENT,lambda *_:options(visual,clock,lead))}
     elif variant!='routed':

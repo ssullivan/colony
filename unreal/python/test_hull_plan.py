@@ -9,6 +9,50 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_legacy_cube_library_is_not_surface_ready(self):
+        from unittest.mock import patch
+        from autonomous.hull_native import surface_ready
+        with patch('ctypes.CDLL',return_value=SimpleNamespace(hull_path=True,hull_touch=True)):
+            self.assertFalse(surface_ready(SimpleNamespace(is_file=lambda:True)))
+
+    def test_ring_tube_contact_angle(self):
+        from autonomous.hull_native import surface_ready
+        from autonomous.cube_outline import ring_rotation
+        if not surface_ready():
+            self.skipTest('Requires the multi-shape CPU kernel')
+        p = np.array([[[-.2,.3315,0.]]])
+        for phase,expected in [(0.,0.),(math.pi/2,90.),(-math.pi,180.)]:
+            tick,a,_ = Native(shape=5).contact(p,np.eye(3)[None,None],np.zeros((1,3)),
+                                              ring_rotation(np.array([phase])))
+            self.assertEqual(tick[0],0)
+            self.assertAlmostEqual(a[0],expected)
+
+    def test_release_stale_early_turn(self):
+        from autonomous.sync_drive import stale_arrival
+        self.assertTrue(stale_arrival(34.8,6.2,1.3,5.16))
+        self.assertFalse(stale_arrival(7.5,6.2,1.3,5.16))
+        self.assertFalse(stale_arrival(34.8,6.2,14.,5.16))
+        self.assertFalse(stale_arrival(6.,1.,1.3,1.1))
+
+    @unittest.skipUnless(DLL.is_file(),'Build the CPU kernel with build-hull.cmd')
+    def test_solid_profiles_distinguish_early_contact(self):
+        def first(shape,p):
+            return Native(shape=shape).contact(np.array(p,dtype=float)[None],
+                      np.tile(np.eye(3),(1,len(p),1,1)),np.zeros((len(p),3)),
+                      np.tile(np.eye(3),(len(p),1,1)))[0][0]
+        path = [[-.55,.32,.39],[-.55,.32,0],[-.55,0,0]]
+        self.assertEqual(first(2,path),0)
+        self.assertEqual(first(4,path),1)
+        self.assertEqual(first(3,path),2)
+        # Neither vertex of a vertical edge reaches the curved side.
+        self.assertEqual(first(4,[[0,.460,0]]),0)
+        self.assertEqual(first(4,[[0,.462,0]]),-1)
+        from autonomous.cube_outline import TIPS
+        self.assertEqual(first(1,[TIPS[0]+[-.135,0.,0.]]),0)
+        self.assertEqual(first(1,[[-.59,0.,0.],[-.56,0.,0.]]),1)
+        # The nose passes through the empty middle but clips the tube off-axis.
+        self.assertEqual(first(5,[[-.2,0.,0.],[0.,0.,0.],[-.2,.3315,0.]]),2)
+
     def test_protect_predicted_hit(self):
         from autonomous.pose_feedback import protect_hit
         self.assertTrue(protect_hit(24.3,24.5))
@@ -179,6 +223,16 @@ class TestHullPlan(unittest.TestCase):
         if not (WORLD.exists() and DEFAULT_READER.exists()):
             self.skipTest('Requires the recorded visual and timing checkpoints')
         pilot = Interceptor()
+        from autonomous.hull_native import surface_ready
+        if surface_ready():
+            for name in ('solid_contact','surface_plan','surface_sync'):
+                create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
+                timing = create()['timing']
+                self.assertTrue(timing.glimpse)
+                self.assertEqual(timing.refresh_arrival,name=='surface_sync')
+                self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
+                self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
+                self.assertEqual(timing.hull_plan.rounds,2)
         for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded'):
             create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,arm)
             timing = create()['timing']

@@ -2400,6 +2400,85 @@ Run `autonomous.pose_report` on each group with the ranked panels
 first. All 16 pairs matched through the tick before the update and
 replaying the updated controllers reproduced all issued commands.
 
+### Planning first contact on five moving shapes
+
+The mixed-shape trial now selects `surface_sync` when the Glimpse
+checkpoints, calibrated stereo edges, multi-shape CPU kernel and
+FineSpin worker are available. It uses 120 Hz physics and 20 Hz
+commands. Run `build-hull.cmd` from the repository root to update an
+older cube-only kernel. Without the new components the trial falls
+back to Glimpse or the existing reader fallbacks. Use
+`--variant glimpse --fine-spin` for a matched control.
+
+Glimpse still provides the learned visual classification, motion and
+speed estimates. This is a hybrid controller. No model was retrained
+for this comparison. Only the scoring code knows the requested mesh,
+initial phase, tilt and period. The controller uses the stereo vote,
+observed paint phase, angular rate, inertial state and motor history.
+For estimated rates between 4 and 8.5 radians per second it fits the
+recent stereo silhouettes and predicts the center and paint at future
+physics steps. The torus silhouette determines range but carries no
+information about paint phase. The visible paint supplies that angle.
+A failed fit leaves the original commands in place.
+
+For each of 128 motor sequences the planner scores the first contact
+under seven combinations of range, transverse and phase error.
+It starts with two generations and revises the unsent commands up to
+18 times. The torus uses the tube centerline. The spiky sphere uses
+a spherical core and tapered samples of its 76 spikes. The cylinder
+uses the end planes and curved side. The octahedron uses clipped edges.
+These contact models are approximations. Only the worker scores hits.
+
+The initial development runs used schedule 564320 at 1.2 and 0.8 s.
+Range corrections were fixed at −17 mm for spikes, +14 mm for the
+cylinder and +28 mm for the ring. The 32 solid and eight torus
+development hits include calibration examples. The Glimpse cube
+group at 0.8 s failed the independent surface check and was excluded.
+
+On schedule 418621 the first five-shape planner (`surface_plan`)
+hit 39/40. Two swims motivated changes. With ample distance left,
+the revised planner drops a stale arrival more than two revolutions
+beyond the earliest feasible window. It also prefers an octahedron
+tip near the middle of the bow face. That avoids treating an almost
+tangential brush as equivalent to a centered impact. The [1.3 s
+comparison](surface-paired.csv) includes Glimpse, the original
+planner and the revision. The [0.9 s retest](surface-retest.csv)
+compares the two planners. The 0.9 s Glimpse panel failed the surface
+check. No rejected panel contributes to the scores.
+
+The revision reached 40/40 on these retests. The 61.94 s octahedron
+swim took 7.94 s after the change. Glimpse took 36.61 s on that start.
+The median paired change from Glimpse was −0.021 s on 18 shared hits.
+The missed 0.9 s octahedron went from 72.87° to 0.014°. All 5,596
+retest decisions met 85 ms. Lockstep results do not guarantee a
+real-time deadline.
+
+On [separate starts](surface-holdout.csv) with schedule 718031,
+the revised controller hit 20/20 at 1.0 s and 19/20 at 1.5 s.
+Median successful time was 7.125 s. The miss was the vertical
+spiky sphere at −65° tilt, seed 309352297. Its 25.779° contact was
+outside the 25.714° limit. The slowest per-swim 95th percentile
+was 53.273 ms. One of 5,665 steps took 96.330 ms on a cylinder.
+These starts were separate from the calibration and retest sets.
+All three schedules used the same physics rate and paint tolerance.
+
+Reproduce from `python` with fresh output directories. Each period
+uses the horizontal and vertical paths with both spin signs. Within
+a period the five shapes share the same four phase and tilt draws.
+The ring spins about its fixed axis. The scores therefore represent
+eight start families across two periods. These trials use normal
+visibility and do not establish performance during prolonged blackouts
+or on half-second turns.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($p in '1.0','1.5') {
+    & $py -m autonomous.solid_trial "../Local/hold-$p" --seed 718031 --balanced --periods 1.0 1.5 --period-filter $p --shapes torus spiky cube octahedron cylinder --fine-spin --variant surface_sync
+    & $py -m autonomous.interception "../Local/hold-$p" --arm surface_sync
+}
+& $py -m autonomous.surface_report ../Local/hold.csv ../Local/hold-1.0 ../Local/hold-1.5
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

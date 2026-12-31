@@ -1,4 +1,4 @@
-"""Rank short motor sequences by predicted first contact on a spinning cube."""
+"""Rank short motor sequences by predicted first contact on rotating surfaces."""
 import numpy as np
 
 from .hull_rollout import STEP, SUBSTEPS, rollout, first_contact, forecast, cube_rotation
@@ -7,7 +7,10 @@ from .landing import axes
 
 class Approach:
     def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False,
-                 windows=False,history=False,pose_study=False,ranked=False,feedback=False,guarded=False):
+                 windows=False,history=False,pose_study=False,ranked=False,feedback=False,guarded=False,solid=False,rings=False):
+        self.rings = rings
+        self.ring_log = []
+        self.solid = solid
         self.feedback = feedback or guarded
         self.guarded = guarded
         self.recheck = None
@@ -39,26 +42,65 @@ class Approach:
 
     def request(self,pace,motion,sensors,previous,eyes=None,prediction=None):
         from .hull_rollout import RESPONSE
+        if self.rings:
+            self.ring_log.append({})
+        ring = self.rings and pace.ring_drive
         self.fin += (1.-(1.-RESPONSE)**SUBSTEPS)*(previous-self.fin)
         if self.sequence is None:
             drive = pace.correction
             ready = (getattr(pace,'initial_shape',None)==2 and getattr(pace,'crossing',None) is not None
                      and bool(getattr(drive,'trace',None)) and drive.trace[-1].get('mode_sync')=='neural'
                      and (drive.memory.rate or 0.)>5.4)
+            if self.solid:
+                from .cube_outline import PROJECTORS
+                shape = getattr(pace,'initial_shape',None)
+                trace = drive.trace[-1] if getattr(drive,'trace',None) else {}
+                ready = (shape in PROJECTORS and shape!=5 and self.backend is not None
+                         and getattr(pace,'crossing',None) is not None
+                         and trace.get('mode_sync') in ('corner','terminal','neural')
+                         and .9<(trace.get('phase_time') or 0)<1.45 and pace.gap<1.8
+                         and 4.<(drive.memory.rate or 0.)<8.5)
+                if ring:
+                    shape = 5
+                    trace = self.ring_log[-1]
+                    orbit = getattr(motion.ring_track,'log',None)
+                    y,z,rate = orbit[-1] if orbit else (0.,0.,0.)
+                    depth = motion.depth-motion.origin[0] if motion.depth is not None else np.inf
+                    ready = (self.backend is not None and .9<depth<=2. and np.hypot(y,z)>.5
+                             and 4.<abs(rate)<8.5 and motion.track.velocity[0]>.9)
+                if ready:
+                    self.outline.projector = PROJECTORS[shape]
             if self.outline is not None:
                 self.outline.observe(eyes,motion.track,motion.origin,prediction,ready,pace.optics.calibration)
             if not ready:
                 return None
-            trace = drive.trace[-1]
-            memory = drive.memory
             body = motion.track
             state = body.R,body.velocity,body.gyro,np.r_[sensors[11:15],self.fin],motion.origin
-            phase = np.arctan2(memory.phase[1],memory.phase[0])
+            if ring:
+                axis,phase = [1.,0.],np.arctan2(z,y)
+            else:
+                trace = drive.trace[-1]
+                memory = drive.memory
+                axis,rate = memory.axis,memory.rate
+                phase = np.arctan2(memory.phase[1],memory.phase[0])
+                depth = pace.gap+.425+.15*body.R[0,0]-.04
             track = None
             if self.outline is not None:
-                depth = pace.gap+.425+.15*body.R[0,0]-.04
-                track = self.outline.estimate(depth,memory.axis,phase,memory.rate,pace.optics.calibration)
-            args = state,pace.crossing[0].numpy(),pace.gap,memory.axis,phase,memory.rate,trace['phase_time']
+                track = self.outline.estimate(depth,axis,phase,rate,pace.optics.calibration)
+            if self.solid:
+                from .cube_outline import correct_depth
+                from .hull_native import Native
+                if track is None:
+                    return None
+                correct_depth(track,shape)
+                self.backend = Native(shape=shape)
+            if ring:
+                eta = (track.depth-.23)/body.velocity[0]
+                if not .4<eta<=2.:
+                    return None
+                args = state,None,pace.gap,axis,phase,rate,eta
+            else:
+                args = state,pace.crossing[0].numpy(),pace.gap,axis,phase,rate,trace['phase_time']
             if self.pose_study:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
@@ -72,7 +114,8 @@ class Approach:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
             else:
                 self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
-                    tangent=self.tangent,rolling=self.rolling,returning=self.returning)
+                      tangent=self.tangent,rolling=self.rolling,returning=self.returning,
+                      center_tip=self.solid and shape==3 and getattr(pace,'refresh_arrival',False))
             if self.search is not None:
                 self.sequence,info = next(self.search)
             if not self.rolling:
@@ -81,6 +124,8 @@ class Approach:
                 info.update(outline_px=track.pixels,depth_m=track.depth,axis=track.axis.tolist(),
                             phase=track.phase,rate=track.rate,center_error=track.residual)
             info.update(native=self.backend is not None,rounds=self.rounds)
+            if self.solid:
+                info['shape_vote'] = shape
             trace['hull_plan'] = info
         elif self.recheck is not None:
             result = self.recheck.observe(self.outline,self.sequence,self.cursor,eyes,prediction,pace.optics.calibration)
@@ -94,7 +139,8 @@ class Approach:
                 self.search = None
             else:
                 self.sequence,info = update
-                pace.correction.trace[-1]['hull_revision'] = info
+                trace = self.ring_log[-1] if ring else pace.correction.trace[-1]
+                trace['hull_revision'] = info
         if self.cursor>=len(self.sequence):
             return None
         command = self.sequence[self.cursor]
@@ -130,7 +176,7 @@ def return_delay(track,eta):
 
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
-              tangent=False,rolling=False,returning=False,turns=None,prefix=()):
+              tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
@@ -165,7 +211,8 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         integrate = rollout if backend is None else backend.rollout
         return integrate(R,v,w,m,sequence(params),origin)
     # Estimate the local effect of braking and turning on nose position.
-    reference = np.array([3.5+8.5*delay,0.,0.,0.,0.,0.])
+    ring = getattr(track,'ring',False)
+    reference = np.array([.5 if ring else 3.5+8.5*delay,0.,0.,0.,0.,0.])
     steps = np.array([1.,.15,.15,.4,.2,.2])
     path,pose = simulate(np.vstack([reference,reference+np.diag(steps)]))
     nose = path[:,at]+.14*pose[:,at,:,0]
@@ -175,7 +222,13 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     basis = axes(axis)
     # Explore many paths through the same estimated arrival region.
     tangent = tangent and track is not None and at>=6
-    if tangent:
+    if ring:
+        planned = phase+rate*(t[at]+rng.uniform(-.04,.12,count))
+        radii = rng.uniform(.27,.37,count)
+        desired = np.column_stack((rng.uniform(-.10,-.05,count),
+                                   radii*np.cos(planned),radii*np.sin(planned)))
+        delta = rng.standard_normal((count,6))*.65
+    elif tangent:
         # Project the gradient of tangential nose speed into the null space
         # of the position Jacobian so the nose still reaches the desired point.
         prev = path[:,at-6]+.14*pose[:,at-6,:,0]
@@ -193,7 +246,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     delta += (target[at]+desired-nose[0]-delta@jacobian.T)@inverse.T
     params = reference+delta*steps
     params[:,0] = np.clip(params[:,0],0.,max_brake)
-    if tangent:
+    if tangent or ring:
         # Correct the nonlinear displacement after strong steering and clipping.
         for _ in range(2):
             path,pose = simulate(params)
@@ -223,6 +276,9 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         nominal = None
         for dx,angle,side in cases:
             orientation = cube if not angle else cube_rotation(axis,phase+rate*t+angle)
+            if ring and angle:
+                from .cube_outline import ring_rotation
+                orientation = ring_rotation(phase+rate*t+angle)
             contact = first_contact if backend is None else backend.contact
             center = target+[dx,side*axis[0],side*axis[1]]
             if returning and backend is not None:
@@ -235,6 +291,14 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             tick,error,_ = hit
             if nominal is None:
                 nominal = tick,error
+                if center_tip:
+                    # A grazing pass and a centered impact can both score zero
+                    # degrees at a sharp apex. Favor margin on the bow face.
+                    rows = np.arange(count)
+                    tip = center[tick]-.425*orientation[tick,:,0]
+                    local = ((tip-path[rows,tick])[:,None,:]@pose[rows,tick])[:,0]
+                    margin = np.max(np.abs(local[:,1:])/[.036,.045],axis=1)
+                    loss += len(cases)*.04*np.minimum(margin,2.)**2
             loss += (error>180/7)+.4*np.minimum(error/30.,3.)**2+.08*np.where(tick<0,2.,tick*STEP)
         if generation+1>=rounds:
             j = int(loss.argmin())

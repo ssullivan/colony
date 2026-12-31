@@ -537,7 +537,15 @@ class TestFacets(unittest.TestCase):
             faces.is_file.return_value = ring.is_file.return_value = True
             with patch.dict(solid_trial.SPEED_MODELS,glimpse=Mock()) as models:
                 models['glimpse'].is_file.return_value = True
-                self.assertEqual(solid_trial.controller(),'glimpse')
+                with patch.object(solid_trial,'FINE_WORKER') as worker, patch.object(solid_trial,'surface_ready') as ready:
+                    worker.is_file.return_value = ready.return_value = True
+                    self.assertEqual(solid_trial.controller(),'surface_sync')
+                    self.assertEqual(solid_trial.controller('glimpse'),'glimpse')
+                    ready.return_value = False
+                    self.assertEqual(solid_trial.controller(),'glimpse')
+                    ready.return_value = True
+                    worker.is_file.return_value = False
+                    self.assertEqual(solid_trial.controller(),'glimpse')
                 self.assertEqual(solid_trial.controller('horizon'),'horizon')
                 self.assertEqual(solid_trial.controller('follow'),'follow')
                 self.assertEqual(solid_trial.controller('rim'),'rim')

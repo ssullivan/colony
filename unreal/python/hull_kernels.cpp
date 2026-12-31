@@ -1,6 +1,29 @@
 // CPU implementation of hull_rollout for the bounded commitment search.
 #include <algorithm>
 #include <cmath>
+#include <emmintrin.h>
+
+// Reduce projected spike tips directly into the 32 support directions.
+// Avoid writing a dense frames x eyes x tips x directions scratch array.
+extern "C" __declspec(dllexport) void hull_support(int n,int tips,const double* uv,
+    const double* rays,double* output) {
+    for(int i=0;i<n;++i,output+=32,uv+=2*tips) {
+        for(int j=0;j<32;j+=8) {
+            __m128d best[4],x[4],y[4];
+            for(int k=0;k<4;++k) {
+                x[k]=_mm_loadu_pd(rays+j+2*k);
+                y[k]=_mm_loadu_pd(rays+32+j+2*k);
+                best[k]=_mm_set1_pd(-INFINITY);
+            }
+            for(int m=0;m<tips;++m) {
+                __m128d u=_mm_set1_pd(uv[2*m]),v=_mm_set1_pd(uv[2*m+1]);
+                for(int k=0;k<4;++k)
+                    best[k]=_mm_max_pd(best[k],_mm_add_pd(_mm_mul_pd(u,x[k]),_mm_mul_pd(v,y[k])));
+            }
+            for(int k=0;k<4;++k) _mm_storeu_pd(output+j+2*k,best[k]);
+        }
+    }
+}
 
 namespace {
 constexpr double dt=1./120., half[3]={.14,.036,.045};
@@ -113,8 +136,189 @@ static double edge_angle(const double* p,const double* a,double fallback) {
     return fallback;
 }
 
+// Clip the box to the end planes. Project the resulting vertices into
+// the radial disk and check the segments of their convex hull. The box
+// diameter is smaller than the cylinder radius, so a projection containing
+// the center must already have a vertex inside the disk.
+static bool cylinder_hit(const double* p,const double* a,double& angle) {
+    constexpr double radius=.425;
+    double box[8][3], clipped[32][3];
+    int count=0;
+    double best=radius*radius;
+    bool found=false;
+    auto consider=[&](double x,double y,double z) {
+        const double d=y*y+z*z;
+        if(d<=best) {
+            best=d;
+            found=true;
+            angle=std::atan2(std::sqrt(d),-x)*57.29577951308232;
+        }
+    };
+    for(int k=0;k<8;++k) {
+        for(int i=0;i<3;++i) {
+            box[k][i]=p[i];
+            for(int j=0;j<3;++j)
+                box[k][i]+=a[i*3+j]*half[j]*((k&(4>>j))?1.:-1.);
+        }
+        if(std::abs(box[k][0])<=radius) {
+            std::copy_n(box[k],3,clipped[count++]);
+            consider(box[k][0],box[k][1],box[k][2]);
+        }
+    }
+    if(found) return true;
+    for(int k=0;k<8;++k) for(int bit=1;bit<=4;bit*=2) {
+        if(k&bit) continue;
+        const double *u=box[k],*v=box[k|bit];
+        for(double x:{-radius,radius}) {
+            if((u[0]-x)*(v[0]-x)>=0.) continue;
+            double t=(x-u[0])/(v[0]-u[0]);
+            double* q=clipped[count++];
+            for(int i=0;i<3;++i) q[i]=u[i]+t*(v[i]-u[i]);
+            consider(q[0],q[1],q[2]);
+        }
+    }
+    for(int i=0;i<count;++i) for(int j=0;j<i;++j) {
+        const double *u=clipped[i],*v=clipped[j];
+        double y=v[1]-u[1],z=v[2]-u[2],d=y*y+z*z;
+        if(d<1.e-16) continue;
+        double t=-(u[1]*y+u[2]*z)/d;
+        if(t>0. && t<1.) consider(u[0]+t*(v[0]-u[0]),u[1]+t*y,u[2]+t*z);
+    }
+    return found;
+}
+
+static bool octahedron_hit(const double* p,const double* a,double& angle) {
+    // First test the separating plane in the octant of the hull center.
+    double extent=.425;
+    for(int j=0;j<3;++j) {
+        double projection=0.;
+        for(int i=0;i<3;++i) projection+=(p[i]<0.?-1.:1.)*a[i*3+j];
+        extent+=half[j]*std::abs(projection);
+    }
+    if(std::abs(p[0])+std::abs(p[1])+std::abs(p[2])>extent+1.e-12) return false;
+    // Both convex polyhedra are small. Clip every edge against the
+    // other polyhedron and use the longest segment to estimate contact.
+    double best=-1.;
+    auto clip=[&](const double* u,const double* v,bool hull) {
+        double lo=0.,hi=1.;
+        for(int i=0;i<(hull?8:6);++i) {
+            double f=0.,g=0.,limit=hull?.425:half[i/2];
+            for(int j=0;j<3;++j) {
+                double n=hull?((i&(1<<j))?1.:-1.):a[j*3+i/2]*((i&1)?1.:-1.);
+                f+=n*(u[j]-(hull?0.:p[j]));
+                g+=n*(v[j]-u[j]);
+            }
+            if(std::abs(g)<1.e-12) {
+                if(f>limit) return;
+            } else if(g>0) hi=std::min(hi,(limit-f)/g);
+            else lo=std::max(lo,(limit-f)/g);
+            if(hi<lo) return;
+        }
+        double d=0.,q[3];
+        for(int j=0;j<3;++j) {
+            d+=(v[j]-u[j])*(v[j]-u[j]);
+            q[j]=u[j]+(v[j]-u[j])*.5*(lo+hi);
+        }
+        double length=std::sqrt(d)*(hi-lo);
+        if(length>best) {
+            best=length;
+            angle=std::atan2(std::hypot(q[1],q[2]),-q[0])*57.29577951308232;
+        }
+    };
+    double verts[8][3];
+    for(int k=0;k<8;++k) for(int i=0;i<3;++i) {
+        verts[k][i]=p[i];
+        for(int j=0;j<3;++j) verts[k][i]+=a[3*i+j]*half[j]*((k&(1<<j))?1.:-1.);
+    }
+    for(int k=0;k<8;++k) for(int bit=1;bit<=4;bit*=2)
+        if(!(k&bit)) clip(verts[k],verts[k|bit],true);
+    for(int i=0;i<6;++i) for(int j=0;j<i;++j) if(i/2!=j/2) {
+        double u[3]={},v[3]={};
+        u[i/2]=(i&1)?.425:-.425;
+        v[j/2]=(j&1)?.425:-.425;
+        clip(u,v,false);
+    }
+    return best>=0.;
+}
+
+struct SpikeDirs {
+    double dirs[76][3];
+    SpikeDirs() {
+        constexpr double pi=3.141592653589793;
+        const int counts[]={8,14,16,16,14,8};
+        int k=0;
+        for(int row=0;row<6;++row) for(int j=0;j<counts[row];++j) {
+            const double t=(row+1)*pi/7.,s=j*2*pi/counts[row];
+            dirs[k][0]=-std::cos(t);
+            dirs[k][1]=std::sin(t)*std::cos(s);
+            dirs[k++][2]=std::sin(t)*std::sin(s);
+        }
+    }
+};
+
+static bool spiky_hit(const double* p,const double* a,double& angle) {
+    static const SpikeDirs tips;
+    const double norm=p[0]*p[0]+p[1]*p[1]+p[2]*p[2];
+    if(norm>.666*.666) return false;
+    // Sphere against box, with tapered balls approximating the raised grid.
+    double best=0.;
+    bool found=false;
+    auto test=[&](const double* d,double dist,double radius) {
+        double q[3]={p[0],p[1],p[2]};
+        for(int j=0;j<3;++j) {
+            double u=0.;
+            for(int i=0;i<3;++i) u+=a[3*i+j]*(dist*d[i]-p[i]);
+            u=std::clamp(u,-half[j],half[j]);
+            for(int i=0;i<3;++i) q[i]+=a[3*i+j]*u;
+        }
+        double r2=0.;
+        for(int i=0;i<3;++i) r2+=(q[i]-dist*d[i])*(q[i]-dist*d[i]);
+        if(r2>radius*radius) return;
+        double depth=radius-std::sqrt(r2);
+        if(!found || depth>best) {
+            best=depth;
+            found=true;
+            angle=std::atan2(std::hypot(q[1],q[2]),-q[0])*57.29577951308232;
+        }
+    };
+    test(p,0.,.425);
+    for(const auto& d:tips.dirs) {
+        const double axial=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];
+        if(axial<.20 || norm-axial*axial>.22*.22) continue;
+        for(int k=0;k<=5;++k) test(d,.425+.016*k,.056-.0102*k);
+    }
+    return found;
+}
+
+static bool ring_hit(const double* p,const double* a,double& angle) {
+    constexpr double major=.3315, minor=.0935;
+    if(std::abs(p[0])>.25) return false;
+    double y=p[1],z=p[2];
+    // Alternate closest points on the tube centerline and oriented hull.
+    // The contact angle is azimuth on the ring, measured from local +Y.
+    for(int n=0;n<6;++n) {
+        double radius=std::sqrt(y*y+z*z);
+        if(radius<1.e-10 || (n==0 && std::abs(radius-major)>.25)) return false;
+        double v[3]={0.,major*y/radius,major*z/radius},q[3]={p[0],p[1],p[2]};
+        for(int j=0;j<3;++j) {
+            double u=0.;
+            for(int i=0;i<3;++i) u+=a[3*i+j]*(v[i]-p[i]);
+            u=std::clamp(u,-half[j],half[j]);
+            for(int i=0;i<3;++i) q[i]+=a[3*i+j]*u;
+        }
+        double r2=0.;
+        for(int i=0;i<3;++i) r2+=(q[i]-v[i])*(q[i]-v[i]);
+        y=q[1]; z=q[2];
+        if(r2<=minor*minor) {
+            angle=std::abs(std::atan2(z,y))*57.29577951308232;
+            return true;
+        }
+    }
+    return false;
+}
+
 static void touch(int n,int steps,const double* path,
-    const double* poses,const double* target,const double* cube,double* output,bool edges) {
+    const double* poses,const double* target,const double* cube,double* output,bool edges,int shape=2) {
     for(int h=0;h<n;++h) {
         output[0]=-1.; output[1]=180.;
         for(int t=0;t<steps;++t) {
@@ -122,12 +326,28 @@ static void touch(int n,int steps,const double* path,
             double v[3],p[3],a[9];
             for(int i=0;i<3;++i) v[i]=path[3*t+i]-target[3*t+i];
             if(std::abs(v[0])>.90) continue;
+              if(shape==3 && v[0]*v[0]+v[1]*v[1]+v[2]*v[2]>.58*.58) continue;
             for(int i=0;i<3;++i) {
                 p[i]=q[i]*v[0]+q[i+3]*v[1]+q[i+6]*v[2];
                 for(int j=0;j<3;++j)
                     a[i*3+j]=q[i]*r[j]+q[i+3]*r[j+3]+q[i+6]*r[j+6];
             }
+            if(shape==5) {
+                if(!ring_hit(p,a,output[1])) continue;
+                output[0]=t;
+                break;
+            }
+            if(shape==1) {
+                if(!spiky_hit(p,a,output[1])) continue;
+                output[0]=t;
+                break;
+            }
             if(!overlap(p,a)) continue;
+            if(shape==3 || shape==4) {
+                if(shape==4 ? !cylinder_hit(p,a,output[1]) : !octahedron_hit(p,a,output[1])) continue;
+                output[0]=t;
+                break;
+            }
             output[0]=t;
             double best=1.e9;
             for(int k=0;k<8;++k) {
@@ -158,4 +378,24 @@ extern "C" __declspec(dllexport) void hull_touch(int n,int steps,const double* p
 extern "C" __declspec(dllexport) void hull_edges(int n,int steps,const double* path,
     const double* poses,const double* target,const double* cube,double* output) {
     touch(n,steps,path,poses,target,cube,output,true);
+}
+
+extern "C" __declspec(dllexport) void hull_cylinder(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output) {
+    touch(n,steps,path,poses,target,cube,output,false,4);
+}
+
+extern "C" __declspec(dllexport) void hull_octahedron(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output) {
+    touch(n,steps,path,poses,target,cube,output,false,3);
+}
+
+extern "C" __declspec(dllexport) void hull_spiky(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output) {
+    touch(n,steps,path,poses,target,cube,output,false,1);
+}
+
+extern "C" __declspec(dllexport) void hull_ring(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output) {
+    touch(n,steps,path,poses,target,cube,output,false,5);
 }

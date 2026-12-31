@@ -196,6 +196,9 @@ def collect(env, world, body, student, task, options):
             result['surface'] = torch.tensor(fish.timing.surface.rows, dtype=torch.float32)
             result['reader_sha256'] = fish.timing.surface.reader.sha256
             result['ring_drive'] = fish.timing.ring_drive
+            plans = getattr(getattr(fish.timing,'hull_plan',None),'ring_log',[])
+            if fish.timing.ring_drive and any(plans):
+                result['ring_plan'] = plans
             result['paint_frames'] = fish.timing.surface.paint_frames
         if fish.timing.correction is not None:
             correction = fish.timing.correction

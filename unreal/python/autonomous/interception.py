@@ -123,13 +123,18 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
             if collect_changes and e['task']['seed'] in changes:
                 continue
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
-            if e['arm'] in HULL_ARMS:
+            if e['arm'] in HULL_ARMS or (arm==source and arm in ('solid_contact','surface_plan','surface_sync')):
                 def search(trace):
                     return [(i,*p['params'],p['angle'],p['seconds'],p['cost'])
                             for i,r in enumerate(trace) for key in ('hull_plan','hull_revision')
                             if (p:=r.get(key)) is not None]
-                np.testing.assert_allclose(search(e['outer']),search(fish.timing.correction.trace),
-                                           atol=1.e-7,rtol=0)
+                if e.get('ring_drive'):
+                    recorded = e.get('ring_plan',[])
+                    actual = fish.timing.hull_plan.ring_log
+                else:
+                    recorded = e['outer']
+                    actual = fish.timing.correction.trace
+                np.testing.assert_allclose(search(recorded),search(actual),atol=1.e-7,rtol=0)
             if 'clock_event' in e and e['clock_event']!=fish.timing.recurrent.approach.event:
                 raise ValueError('Contact forecast differs on replay')
             if 'flight_sha256' in e:

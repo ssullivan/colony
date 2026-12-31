@@ -8,6 +8,11 @@ from .paint import RADIUS,NOSE
 from .intercept_models import HarmonicMotion
 
 
+def stale_arrival(old,center,period,gap):
+    """A false slow spin can leave the approach locked many turns too late."""
+    return gap>2. and 4.<math.tau/period<8.5 and old-center>2.*period
+
+
 class Synchronizer(Slow):
     def __init__(self,clock,name,path,mask=0):
         super().__init__(clock,'windows',path,mask)
@@ -64,7 +69,9 @@ class Synchronizer(Slow):
                 old=self.arrival-now
                 aligned=center+period*round((old-center)/period)
                 attainable=aligned+tolerance>=z['earliest'] or gap<.55
-                if attainable and abs(old-aligned)<.30*period:
+                if getattr(pace,'refresh_arrival',False) and stale_arrival(old,center,period,gap):
+                    z['discarded_arrival_s']=old
+                elif attainable and abs(old-aligned)<.30*period:
                     center=aligned+.20*(old-aligned)
             if .02<center<self.remaining-.04:
                 until=center

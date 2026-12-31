@@ -32,7 +32,7 @@ SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*M
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
                'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
                'clock_motor','clock_limited','clock_risk')
-VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,
+VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,'solid_contact','surface_plan','surface_sync',
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
@@ -750,6 +750,14 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
+    refresh = arm=='surface_sync'
+    rings = arm=='surface_plan' or refresh
+    solid_contact = arm=='solid_contact' or rings
+    if solid_contact:
+        from .hull_native import surface_ready
+        if not surface_ready():
+            raise RuntimeError('Surface planning requires edge36.npz and a current build-hull.cmd build')
+        arm = 'glimpse'
     memory_net = None
     clock_arm = arm if arm in MEMORY_ARMS and arm.startswith('clock_') else None
     collect_recovery = arm=='memory_collect'
@@ -858,7 +866,11 @@ def experiment(visual,clock,lead,path,arm):
         timing.corner_seconds = 0.
         timing.return_arc = slow_arm=='return_arc'
         timing.flight_model = flight_model
-        if slow_arm in HULL_ARMS:
+        if solid_contact:
+            from .hull_plan import Approach
+            timing.refresh_arrival = refresh
+            timing.hull_plan = Approach(2,outline=True,rolling=True,calibrated=True,solid=True,rings=rings)
+        elif slow_arm in HULL_ARMS:
             from .hull_plan import Approach as HullPlan
             timing.hull_plan = HullPlan(
                 {'hull_plan':1,'hull_tangent':5,'hull_fast2':2,'hull_return':2,'hull_windows':2,'hull_history':2}.get(slow_arm,3),

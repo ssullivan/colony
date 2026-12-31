@@ -6,6 +6,42 @@ from projection import Vision
 
 
 class TestOutline(unittest.TestCase):
+    def test_tip_support_matches_dense_projection(self):
+        from autonomous.cube_outline import RAYS
+        from autonomous.hull_native import support
+        uv = np.random.default_rng(2).normal(size=(29,2,76,2))[:,::-1]
+        np.testing.assert_allclose(support(uv,RAYS),(uv@RAYS).max(2),atol=1.e-12)
+
+    def test_torus_silhouette(self):
+        from autonomous.cube_outline import project_torus,ring_rotation
+        a,b = np.meshgrid(np.arange(512)*np.pi/256,np.arange(128)*np.pi/64)
+        radius = .3315+.0935*np.cos(b)
+        mesh = np.stack([.0935*np.sin(b),radius*np.cos(a),radius*np.sin(a)],-1).reshape(-1,3)
+        args = (np.array([[1.6,.1,-.3]]),ring_rotation(np.array([.37])),[1.,0.],
+                np.array([0.]),138.,.045)
+        np.testing.assert_allclose(project_torus(*args),project(*args,vertices=mesh),atol=.005)
+        np.testing.assert_allclose(project_torus(*args),project_torus(*args[:3],np.array([2.]),*args[4:]))
+
+    def test_project_cylinder_matches_dense_rims(self):
+        from autonomous.cube_outline import project_cylinder
+        from autonomous.hull_rollout import cube_rotation
+        angle = np.arange(4096)*(2*np.pi/4096)
+        rims = np.vstack([np.column_stack([np.full_like(angle,x),np.cos(angle),np.sin(angle)])
+                          for x in (-1,1)])*.425
+        args = (np.array([[2.,-.4,.3],[1.6,.5,-.5],[2.4,.2,.4]]),
+                cube_rotation([.8,.6],np.array([.42,-.35,.04])),[.6,-.8],
+                np.array([0.,1.23,3.4]),138.,.045)
+        np.testing.assert_allclose(project_cylinder(*args),project(*args,vertices=rims),atol=.0001)
+
+    def test_project_solid_profiles(self):
+        from autonomous.cube_outline import project_spiky,project_octahedron,TIPS
+        self.assertEqual(TIPS.shape,(76,3))
+        np.testing.assert_allclose(np.linalg.norm(TIPS,axis=1),.51)
+        args = (np.array([[2.12,0.,.02]]),np.eye(3)[None],[1.,0.],np.array([0.]),100.,0.)
+        okt = project_octahedron(*args)
+        self.assertAlmostEqual(okt[0,0,0],21.25)
+        self.assertTrue(np.all(project_spiky(*args)>=100*.425/np.sqrt(4-.425**2)-1.e-7))
+
     def test_motion_refinement(self):
         from autonomous.cube_outline import harmonic
         time = np.linspace(-6.9,0.,47)

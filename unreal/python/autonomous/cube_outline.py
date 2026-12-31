@@ -36,16 +36,99 @@ def outline(pair,scale=.25,exponent=3.):
     return np.stack(result)
 
 
-def project(center,rotation,axis,phase,focal,baseline):
-    points = CORNERS@cube_rotation(axis,phase).swapaxes(-1,-2)
+def project(center,rotation,axis,phase,focal,baseline,vertices=CORNERS):
+    points = vertices@cube_rotation(axis,phase).swapaxes(-1,-2)
     local = (points+center[:,None])@rotation
     cameras = np.array([[.12,-baseline,.02],[.12,baseline,.02]])
     view = local[:,None]-cameras[:,None]
     uv = view[...,1:]*[focal,-focal]/view[...,:1].clip(.1)
+    if vertices is TIPS:
+        from .hull_native import support
+        return support(uv,RAYS)
     return (uv@RAYS).max(2)
 
 
-def fit(frames,depth,axis,phase,rate,focal,baseline):
+def project_octahedron(*args):
+    return project(*args,vertices=np.vstack([np.eye(3),-np.eye(3)])*.425)
+
+
+def spike_tips():
+    tips = []
+    for i,n in enumerate((8,14,16,16,14,8),1):
+        phi = i*np.pi/7
+        for angle in np.arange(n)*2*np.pi/n:
+            tips.append([-np.cos(phi),np.sin(phi)*np.cos(angle),np.sin(phi)*np.sin(angle)])
+    return np.array(tips)*.51
+
+
+TIPS = spike_tips()
+
+
+def project_spiky(center,rotation,axis,phase,focal,baseline):
+    tips = project(center,rotation,axis,phase,focal,baseline,TIPS)
+    cameras = np.array([[.12,-baseline,.02],[.12,baseline,.02]])
+    local = center[:,None]@rotation-cameras
+    x = local[...,0:1]
+    q = local[...,1:]@(RAYS*np.array([[1.],[-1.]]))
+    a = x*x-.425**2
+    sphere = focal*(x*q+.425*np.sqrt((a+q*q).clip(0.)))/a.clip(.01)
+    return np.maximum(tips,sphere)
+
+
+def project_cylinder(center,rotation,axis,phase,focal,baseline):
+    """Project both end disks by solving for the tangent in each image direction."""
+    spin = cube_rotation(axis,phase)
+    u = (rotation.swapaxes(1,2)@spin)[:,:,0]
+    cameras = np.array([[.12,-baseline,.02],[.12,baseline,.02]])
+    mid = (center[:,None]@rotation)[:,0]
+    ends = mid[:,None,:]+np.array([-.425,.425])[:,None]*u[:,None,:]
+    relative = ends[:,None]-cameras[:,None]
+    rays = RAYS*np.array([[1.],[-1.]])
+    x = relative[...,0:1]
+    q = relative[...,1:]@rays
+    ux = u[:,None,None,:1]
+    uq = (u[:,1:]@rays)[:,None,None,:]
+    # For support s, max(q - s*x) over a disk is zero.
+    a = x*x-.425**2*(1-ux*ux)
+    b = x*q+.425**2*ux*uq
+    c = q*q-.425**2*(1-uq*uq)
+    return focal*((b+np.sqrt(np.maximum(0.,b*b-a*c)))/a.clip(.01)).max(2)
+
+
+def project_torus(center,rotation,axis,phase,focal,baseline):
+    """The outer support of a rotating ring is independent of paint phase."""
+    cameras = np.array([[.12,-baseline,.02],[.12,baseline,.02]])
+    local = center[:,None]@rotation-cameras
+    rays = RAYS*np.array([[1.],[-1.]])
+    x = local[...,0:1].clip(.4)
+    q = local[...,1:]@rays
+    ux = rotation[:,None,0,:1]
+    uq = rotation[:,None,0,1:]@rays
+    s = (q+.425)/x
+    for _ in range(3):
+        length = np.sqrt(1+s*s)
+        axial = uq-s*ux
+        radial = np.sqrt((1+s*s-axial*axial).clip(1.e-10))
+        residual = q-s*x+.3315*radial+.0935*length
+        s += residual/(x-.3315*(s+ux*axial)/radial-.0935*s/length).clip(.1)
+    return s*focal
+
+
+def ring_rotation(phase):
+    c,s = np.cos(phase),np.sin(phase)
+    z = np.zeros_like(c)
+    return np.stack((1+z,z,z,z,c,-s,z,s,c),-1).reshape(c.shape+(3,3))
+
+
+PROJECTORS = {1:project_spiky,2:project,3:project_octahedron,4:project_cylinder,5:project_torus}
+
+
+def correct_depth(track,shape):
+    # Residual range bias with the shared learned edge calibration, in meters.
+    track.depth += {1:-.017,4:.014,5:.028}.get(shape,0.)
+
+
+def fit(frames,depth,axis,phase,rate,focal,baseline,projector=project):
     """Solve for range, spin angle, spin rate and tangent, plus per-frame YZ."""
     time,origin,rot,yz,obs = map(np.stack,zip(*frames))
     n = len(time)
@@ -58,7 +141,7 @@ def fit(frames,depth,axis,phase,rate,focal,baseline):
         center[:,0] = param[0]+origin[-1,0]-origin[:,0]
         def render(offset=0.,angle=0.,turn=0.):
             theta = param[1]+angle
-            return project(center+offset,rot,[np.cos(theta),np.sin(theta)],
+            return projector(center+offset,rot,[np.cos(theta),np.sin(theta)],
                            param[2]+turn+time*param[3],focal,baseline).reshape(n,-1)
         base = render()
         epsilon = .0002
@@ -124,16 +207,18 @@ class Track:
     coefficients: np.ndarray
     pixels: float
     residual: float
+    ring: bool = False
 
     def predict(self,t):
         angle = self.frequency*t
         yz = np.column_stack((np.ones_like(t),np.sin(angle),np.cos(angle)))@self.coefficients
         return (np.column_stack((np.full_like(t,self.depth,dtype=float),yz)),
-                cube_rotation(self.axis,self.phase+self.rate*t))
+                ring_rotation(self.phase+self.rate*t) if self.ring else cube_rotation(self.axis,self.phase+self.rate*t))
 
 
 class Outline:
-    def __init__(self,correction=None,*,extended=False):
+    def __init__(self,correction=None,*,extended=False,projector=project):
+        self.projector = projector
         self.correction = correction
         self.extended = extended
         self.frames = deque(maxlen=50 if extended else 30)
@@ -157,7 +242,7 @@ class Outline:
         if len(frames)<16 or frames[-1][0]!=self.tick*.05 or frames[-1][0]-frames[0][0]<3.:
             return None
         focal = 128/np.tan(np.radians(calibration.fov/2))
-        result = fit(frames,depth,axis,phase,rate,focal,calibration.baseline_cm/200)
+        result = fit(frames,depth,axis,phase,rate,focal,calibration.baseline_cm/200,self.projector)
         if result is None:
             return None
         params,center,err = result
@@ -166,4 +251,5 @@ class Outline:
         frequency,co,residual = harmonic(time,center,refine=extended)
         if residual>.014 or not np.isfinite(co).all():
             return None
-        return Track(depth,np.array([np.cos(angle),np.sin(angle)]),phase,rate,frequency,co,err,residual)
+        return Track(depth,np.array([np.cos(angle),np.sin(angle)]),phase,rate,frequency,co,err,residual,
+                     self.projector is project_torus)

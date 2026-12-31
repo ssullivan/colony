@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -103,8 +103,8 @@ function chart(){
         c.fillRect(left,top,right-left,73)
         for(const step of stream.flight)line(x(step.tick/20),top,x(step.tick/20),top+4,color)
       }
-      if(stream.clock||stream.landing||stream.corner){
-        const trigger=x((stream.clock||stream.landing||stream.corner).tick/20)
+      if(stream.planTick!=null||stream.clock||stream.landing||stream.corner){
+        const trigger=x((stream.planTick??(stream.clock||stream.landing||stream.corner).tick)/20)
         c.setLineDash([4,3])
         line(trigger,top,trigger,top+73,color)
         c.setLineDash([])
@@ -191,9 +191,11 @@ function select(){
   names.hull_ranked='Ranked turns'
   names.hull_update='Late correction'
   names.hull_guarded='Protected approach'
+  names.surface_plan='Surface planner'
+  names.surface_sync='Revised approach'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -221,7 +223,14 @@ function select(){
     el('metric').onclick=()=>{showTail=!showTail;metric();chart()}
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
-      b.hidden=!(s.clock||s.landing||s.corner||streams.flight||streams.hull_plan||streams.hull_outline||streams.hull_rolling||streams.hull_return||streams.hull_history||streams.hull_ranked)
+      b.hidden=!(s.planTick!=null||s.clock||s.landing||s.corner||streams.flight||streams.hull_plan||streams.hull_outline||streams.hull_rolling||streams.hull_return||streams.hull_history||streams.hull_ranked)
+      if(streams.surface_plan){
+        if(s.planTick==null)return i?'Used Glimpse through contact.':''
+        const t=s.planTick/20
+        b.textContent=label+' · '+seconds(t)
+        b.onclick=()=>jump(t)
+        return label+' takes over at '+seconds(t)+'.'
+      }
       if(streams.hull_refine||streams.hull_rolling||streams.hull_return||streams.hull_history||streams.hull_ranked){
         const t=s.hull.tick/20
         b.textContent=label+' touch · '+seconds(s.seconds)
@@ -317,7 +326,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -397,7 +406,9 @@ async function load(){
       ['pose','Pose solver · half-second turns','hull_pose',files[39]],
       ['ranked','Ranked turns · half-second turns','hull_ranked',files[40]],
       ['recheck','Late correction · development','hull_update',files[41]],
-      ['guarded','Protected approach · new starts','hull_guarded',files[42]]]){
+      ['guarded','Protected approach · new starts','hull_guarded',files[42]],
+      ['surfaces','Five moving shapes','surface_sync',files[43]],
+      ['profiles','Glimpse and five shapes','surface_plan',files[44]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -436,15 +447,21 @@ async function load(){
         pose:[files[39],'hull_history','hull_pose'],
         ranked:[files[40],'hull_pose','hull_ranked'],
         recheck:[files[41],'hull_ranked','hull_update'],
-        guarded:[files[42],'hull_ranked','hull_guarded']
+        guarded:[files[42],'hull_ranked','hull_guarded'],
+        surfaces:[files[43],'surface_plan','surface_sync'],
+        profiles:[files[44],'glimpse','surface_plan']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))
       if(!periods.has(Number(periodControl.value)))periodControl.value=periods.has(1.1)?'1.1':Math.max(...periods).toFixed(1)
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
+      const mixed=prefix==='surfaces'||prefix==='profiles'
+      const plot=rows.closest('.transfer-plot')
+      plot.classList.toggle('mixed',mixed)
+      plot.querySelector('.transfer-line span').textContent=mixed?'Target':'Tilt'
       let before=0,after=0
-      const percent=v=>(v*100/60)+'%'
+      const percent=v=>(Math.min(v,60)*100/60)+'%'
       for(const [key,pair] of Object.entries(group)){
         const from=pair[a],to=pair[b]
         if(to.period!==Number(periodControl.value))continue
@@ -455,12 +472,17 @@ async function load(){
         link.href='#duel'
         link.onclick=()=>{shape.value=prefix+'-'+key;select()}
         const label=document.createElement('span')
-        label.textContent=to.axis+' '+to.tilt+'°'
+        label.textContent=to.axis+(to.tilt==null?'':' '+to.tilt+'°')
+        if(mixed){
+          const mesh=document.createElement('strong')
+          mesh.textContent=labels[key.split('-')[0]]
+          label.prepend(mesh,document.createElement('br'))
+        }
         const track=document.createElement('div')
         track.className='transfer-range'
         const line=document.createElement('i')
         line.style.left=percent(Math.min(from.angle,to.angle))
-        line.style.width=percent(Math.abs(from.angle-to.angle))
+        line.style.width=percent(Math.abs(Math.min(from.angle,60)-Math.min(to.angle,60)))
         track.append(line)
         for(const run of [from,to]){
           const marker=document.createElement('span')
@@ -480,6 +502,13 @@ async function load(){
     }
     if(periodControl&&modelControl){
       periodControl.onchange=modelControl.onchange=renderTransfer
+      for(const button of document.querySelectorAll('[data-compare-shapes]')){
+        button.onclick=()=>{
+          modelControl.value=button.dataset.compareShapes
+          periodControl.value=button.dataset.seconds
+          renderTransfer()
+        }
+      }
       renderTransfer()
     }
     document.getElementById('watch-entry').onclick=()=>{shape.value='entry-cube-613294379';select()}
