@@ -72,6 +72,8 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                 approach = control.approach if control else None
                 if e.get('clock_sha256')!=(approach.sha256 if approach else None):
                     raise ValueError('Replay requires the original contact clock')
+                if e.get('response_sha256')!=getattr(approach,'response_sha256',None):
+                    raise ValueError('Replay requires the original motor response model')
                 if 'facet_sha256' in e and fish.timing.facet_sha256!=e['facet_sha256']:
                     raise ValueError('Facet replay requires the original reader weights')
                 if 'polar_sha256' in e and fish.timing.polar_sha256!=e['polar_sha256']:

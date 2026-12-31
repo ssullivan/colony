@@ -1477,6 +1477,99 @@ foreach($arm in 'glimpse','clock_early'){
 python -m autonomous.clock_report ../clock-fine.csv --pair ../Local/fine26-glimpse-415683 ../Local/fine26-clock_early-415683 --pair ../Local/fine26-glimpse-503291 ../Local/fine26-clock_early-503291 --pair ../Local/fine26-glimpse-mixed ../Local/fine26-clock_early-mixed
 ```
 
+### Learning the effect of a motor request
+
+Can the pilot actually change the arrival time? Train a small forward model
+on four observations of pitch rate, yaw rate, forward acceleration and
+estimated speed plus nine proposed pitch, yaw and speed commands. Predict
+integrated rate and travel changes over 450 ms relative to coasting.
+Exclude windows with forced overrides. Sensor estimates are the training
+targets. Neither network receives Unreal positions or future images.
+
+The GPU run used 259,759 overlapping windows from 1,082 training swims,
+with 30,370 windows from 162 swims at held periods and disjoint starting
+families. The feedforward network has hidden widths 96 and 64. The
+alternative encodes the observations with a 48-unit GRU and uses only
+the first request. Both trained for 2,400 updates with batches of 1,024.
+
+| Held window mean absolute error | Pitch (mrad) | Yaw (mrad) | Travel (mm) |
+| --- | ---: | ---: | ---: |
+| Constant rates and speed | 26.3 | 21.1 | 29.3 |
+| Instantly follow all recorded commands | 21.8 | 16.2 | 41.1 |
+| Feedforward with all recorded commands | 0.95 | 0.58 | 1.77 |
+| Feedforward holding the first command | 13.1 | 13.1 | 6.4 |
+| Recurrent with the first command | 10.8 | 9.8 | 6.6 |
+
+Only the final two learned forecasts can run before future commands are
+known. In live control, `clock_motor` uses the feedforward network at the
+early clock's trigger for visually identified fast cubes. It compares 63
+tapered, bounded changes relative to holding Glimpse's current command.
+A phase cost trades estimated heading and travel changes against command
+size. The pilot continues to react. `clock_limited` additionally requires
+predicted changes within 1.3/60 m and 0.015 rad. This limit was chosen
+after inspecting failures and is a development experiment.
+
+At 60 Hz and 1.1 s per turn, [motor forecasts](clock-motor.csv) scored
+9/20, matching Glimpse, with three gains and three losses. The six shared
+hits averaged 2.8 ms slower. One swim had 18 over-budget decisions during
+concurrent work, including the forecast at 141 ms. On 19 interventions
+the logged model overpredicted extra estimated travel every time. The GRU
+also overpredicted every time when given the two actual initial requests
+offline. Mean absolute errors on paired differences were 3.79 vs 3.52
+mrad pitch, 4.48 vs 2.95 mrad yaw and 8.40 vs 8.87 mm travel respectively.
+A more accurate turn prediction alone does not resolve the speed bias.
+
+Two [bounded](clock-limit.csv) groups failed geometry (519804 and
+503291). Across the 12 remaining starts all three controllers scored
+6/12. The bounded controller preserved all six Glimpse hits and averaged
+5.6 ms faster on those hits. The unrestricted controller traded two for
+two. The guide's shaded intervals compare predicted forward changes with
+path length differences from Unreal. CSV observations integrate the
+fish's own speed estimates and angular rates instead.
+
+The [120 Hz comparison](motor-fine.csv) repeats both rejected groups
+under the finer simulation. Glimpse scored 4/8 and bounded made the
+same hits. The unrestricted forecast gained two and lost one for 5/8.
+These matched rechecks cannot establish a general accuracy gain. The
+503291 reference uses the earlier FineSpin recording with the identical
+worker hash. Repeat from `python` with the prior recordings and clean
+output paths. Verify each new panel with
+`python -m autonomous.interception PANEL --arm ARM`.
+
+```powershell
+$previousPath=$env:PYTHONPATH
+$env:PYTHONPATH=(Resolve-Path ../Local/gpu-torch).Path
+python -u -m autonomous.motor_response ../Local/swim-memory-1.pt runs/motor-response-1/model.pt
+python -u -m autonomous.motor_response ../Local/swim-memory-1.pt runs/motor-feedback-1/model.pt --feedback
+$env:PYTHONPATH=$previousPath
+foreach($s in 639153,519804,291735,415683,503291){
+ $dir="../Local/motor27-$s"
+ python -u -m autonomous.solid_trial $dir --seed $s --balanced --periods 1.1 --shapes cube --variant clock_motor
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $s";continue};throw 'trial'}
+}
+foreach($s in 291735,519804,639153,415683,503291){
+ $dir="../Local/limit27-$s"
+ python -u -m autonomous.solid_trial $dir --seed $s --balanced --periods 1.1 --shapes cube --variant clock_limited
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $s";continue};throw 'trial'}
+}
+foreach($arm in 'glimpse','clock_motor','clock_limited'){
+ $dir="../Local/fine27-$arm"
+ python -u -m autonomous.solid_trial $dir --seed 519804 --balanced --periods 1.1 --shapes cube --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $arm";continue};throw 'trial'}
+}
+foreach($arm in 'clock_motor','clock_limited'){
+ $dir="../Local/fine27b-$arm"
+ python -u -m autonomous.solid_trial $dir --seed 503291 --balanced --periods 1.1 --shapes cube --variant $arm --fine-spin
+ if($LASTEXITCODE){if(Test-Path "$dir/rejected-episodes.pt"){Write-Output "Rejected $arm";continue};throw 'trial'}
+}
+python -m autonomous.clock_report ../clock-motor.csv --pair ../Local/glimpse-fresh-291735 ../Local/motor27-291735 --pair ../Local/glimpse-independent-cube ../Local/motor27-415683 --pair ../Local/entry-check-glimpse ../Local/motor27-503291 --pair ../Local/new25-glimpse ../Local/motor27-519804 --pair ../Local/compact21-glimpse-11 ../Local/motor27-639153
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/glimpse-fresh-291735 ../Local/motor27-291735 --clock-panels ../Local/glimpse-independent-cube ../Local/motor27-415683 ../Local/entry-check-glimpse ../Local/motor27-503291 ../Local/new25-glimpse ../Local/motor27-519804 ../Local/compact21-glimpse-11 ../Local/motor27-639153
+python -m autonomous.clock_report ../clock-limit.csv --pair ../Local/glimpse-fresh-291735 ../Local/limit27-291735 --pair ../Local/glimpse-independent-cube ../Local/limit27-415683 --pair ../Local/compact21-glimpse-11 ../Local/limit27-639153
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/glimpse-fresh-291735 ../Local/limit27-291735 --clock-panels ../Local/glimpse-independent-cube ../Local/limit27-415683 ../Local/compact21-glimpse-11 ../Local/limit27-639153
+python -m autonomous.clock_report ../motor-fine.csv --pair ../Local/fine27-glimpse ../Local/fine27-clock_motor --pair ../Local/fine27-glimpse ../Local/fine27-clock_limited --pair ../Local/fine26-glimpse-503291 ../Local/fine27b-clock_motor --pair ../Local/fine26-glimpse-503291 ../Local/fine27b-clock_limited
+python -m autonomous.motor_response runs/motor-feedback-1/model.pt --pair ../Local/glimpse-fresh-291735 ../Local/motor27-291735 --pair ../Local/glimpse-independent-cube ../Local/motor27-415683 --pair ../Local/entry-check-glimpse ../Local/motor27-503291 --pair ../Local/new25-glimpse ../Local/motor27-519804 --pair ../Local/compact21-glimpse-11 ../Local/motor27-639153
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -14,7 +14,7 @@ from .rotation_prior import degrees
 
 
 BASES = {'clock_guided':'glimpse','clock_early':'glimpse','clock_turn':'glimpse',
-         'clock_actor':'memory_recovery'}
+         'clock_actor':'memory_recovery','clock_motor':'glimpse','clock_limited':'glimpse'}
 
 
 def trigger_windows(root,files):
@@ -76,6 +76,23 @@ def compare(before,after):
                 mean_abs_tail_change=float((tail-adjusted).abs().mean()))
 
 
+def response_change(a,b,event):
+    """Compare integrated gyro and estimated forward travel on paired swims."""
+    from .motor_response import STEPS
+    from .policy import DT
+    i = event['tick']
+    def motion(e):
+        if i+STEPS>=len(e['ack']):
+            raise ValueError('Incomplete motor response window')
+        sl = slice(i+1,i+STEPS+1)
+        gyro = e['sensors'][sl,5:8]
+        return DT*torch.stack((-gyro[:,1],gyro[:,2],e['timing'][sl,4])).sum(1)
+    measured = motion(b)-motion(a)
+    return {prefix+key:float(value)
+            for prefix,values in [('predicted_',event['response']),('observed_',measured)]
+            for key,value in zip(('pitch_rad','yaw_rad','travel_m'),values,strict=True)}
+
+
 def audit(base,panel):
     with (base/'shapes.csv').open() as f:
         old = list(csv.DictReader(f))
@@ -98,6 +115,8 @@ def audit(base,panel):
         if 'worker_hz' in b['task']:
             row['worker_hz'] = b['task']['worker_hz']
         event = b['clock_event']
+        if event and 'response' in event:
+            row.update(response_change(a,b,event))
         if event:
             row['trigger_control_ms'] = float(b['control_ms'][event['tick']])
         if event and b['terminal'] in ('paint','miss'):

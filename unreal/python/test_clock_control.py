@@ -6,13 +6,62 @@ from unittest.mock import patch
 import torch
 
 from autonomous.clock_control import Approach,correction
-from autonomous.clock_report import compare
+from autonomous.clock_report import compare,response_change
+from autonomous.motor_response import Feedback,choose,windows
 from autonomous.contact_clock import history_features,features,network
 from autonomous.policy import DT
 from autonomous.live import check_fine_spin,worker_rate
 
 
 class TestClockControl(unittest.TestCase):
+    def test_feedback_does_not_read_future_commands(self):
+        model = Feedback().eval()
+        x = torch.randn(5,43)
+        changed = x.clone()
+        changed[:,19:] = torch.randn(5,24)
+        torch.testing.assert_close(model(x),model(changed),rtol=0,atol=0)
+
+    def test_response_training_uses_only_past_observations(self):
+        x = torch.zeros(14,81)
+        y = torch.zeros(14,3)
+        x[4:,80] = 1.
+        y[3,2] = 1.6
+        row = dict(x=x,y=y,valid=torch.ones(14,dtype=torch.bool))
+        row['valid'][12] = False
+        inputs,outputs = windows([row])
+        self.assertEqual(inputs.shape,(1,43))
+        self.assertEqual(inputs[0,:16].abs().sum(),0.)
+        self.assertAlmostEqual(float(inputs[0,18]),1.6)
+        torch.testing.assert_close(outputs[0],torch.tensor([0.,0.,.45]))
+
+    def test_response_respects_saturation_and_can_abstain(self):
+        def predict(past,commands):
+            self.assertEqual(past.shape,(4,4))
+            self.assertLessEqual(float(commands[...,2].max()),1.60001)
+            return commands.mean(1)*.25
+        x = torch.zeros(4,81)
+        base = torch.tensor([0.,0.,1.6])
+        axis = torch.tensor([1.,0.])
+        delta,change = choose(predict,x,base,axis,1.,.4,5.7)
+        self.assertGreater(float(delta[1]),0.)
+        self.assertEqual(float(delta[2]),0.)
+        self.assertEqual(float(change[2]),0.)
+        neutral,_ = choose(predict,x,base,axis,1.,.08,5.7)
+        torch.testing.assert_close(neutral,torch.zeros(3))
+        _,limited = choose(predict,x,base,axis,1.,-.5,5.7,limited=True)
+        self.assertLessEqual(float(limited[:2].norm()),.015)
+        self.assertLessEqual(abs(float(limited[2])),1.3/60)
+        self.assertLess(float(limited[2]),0.)
+
+    def test_response_report_aligns_first_and_last_affected_ticks(self):
+        a = dict(ack=list(range(12)),sensors=torch.zeros(12,15),timing=torch.zeros(12,6))
+        b = dict(a,sensors=a['sensors'].clone(),timing=a['timing'].clone())
+        b['sensors'][1:3,6] = -1.
+        b['timing'][10:,4] = 1.
+        row = response_change(a,b,dict(tick=1,response=[.1,0.,.1]))
+        self.assertAlmostEqual(row['observed_pitch_rad'],DT)
+        self.assertAlmostEqual(row['observed_travel_m'],DT)
+
     def test_fine_spin_requires_verified_rate_and_unmodified_exposure_cadence(self):
         self.assertEqual(worker_rate([{}]),60)
         self.assertEqual(worker_rate([{'worker_hz':120}]),120)

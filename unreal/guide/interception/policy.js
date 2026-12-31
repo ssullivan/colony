@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -59,6 +59,12 @@ function chart(){
   c.setTransform(ratio,0,0,ratio,0,0)
   c.clearRect(0,0,width,height)
   const x=t=>left+(width-left-right)*t/duration
+  const response=lanes.find(l=>l.stream.clock?.response)?.stream.clock
+  if(response){
+    const start=response.tick/20
+    c.fillStyle='rgba(102,234,209,.13)'
+    for(const top of [29,143])c.fillRect(x(start),top,x(start+.45)-x(start),73)
+  }
   function line(x1,y1,x2,y2,color){
     c.strokeStyle=color
     c.lineWidth=1
@@ -141,6 +147,8 @@ function select(){
   names.clock_guided='1 s clock'
   names.clock_early='1.5 s clock'
   names.clock_turn='Full phase steering'
+  names.clock_motor='Motor forecast'
+  names.clock_limited='Bounded forecast'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided'].find(arm=>streams[arm])
@@ -176,7 +184,14 @@ function select(){
       const t=s.clock.tick/20
       b.textContent=label+' forecast · '+seconds(t)
       b.onclick=()=>jump(t)
-      return label+' predicted touch at '+seconds(t+s.clock.eta)+(s.clock.delta?' and adjusted the approach.':' and kept the original commands.')
+      const adjusted=s.clock.delta?.some(v=>v!==0)
+      let note=label+' predicted touch at '+seconds(t+s.clock.eta)+(adjusted?' and adjusted the approach.':' and kept the original commands.')
+      if(s.clock.response){
+        const travel=stream=>stream.speed.slice(s.clock.tick+1,s.clock.tick+10).reduce((a,b)=>a+b,0)*5
+        const cm=value=>(value>0?'+':'')+value.toFixed(2)+' cm'
+        note+=' Shaded 0.45 s · predicted forward change '+cm(100*s.clock.response[2])+' · measured path change vs Glimpse '+cm(travel(s)-travel(streams.glimpse))+'.'
+      }
+      return note
     }).join(' ')
   }
   duration=Math.max(...times)
@@ -205,7 +220,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -259,7 +274,9 @@ async function load(){
       ['recovery','Recovery training','memory_recovery',files[13]],
       ['clock','Clock timing','clock_guided',files[14]],
       ['earlier','Earlier forecast','clock_early',files[15]],
-      ['turn','Full phase steering','clock_turn',files[16]]]){
+      ['turn','Full phase steering','clock_turn',files[16]],
+      ['motor','Motor forecast','clock_motor',files[17]],
+      ['limited','Bounded forecast','clock_limited',files[18]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){

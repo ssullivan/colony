@@ -38,6 +38,7 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
     'cube-radial.csv',
     'recovery-live.csv', 'recovery-clock.csv',
     'clock-windows.csv', 'clock-live.csv', 'clock-turn.csv', 'clock-fine.csv',
+    'clock-motor.csv', 'clock-limit.csv', 'motor-fine.csv',
     'motion-inputs.csv', 'motion-compact.csv', 'motion-screen.csv',
     'entry-cubes.csv', 'entry-fresh.csv',
     'glimpse-contact-audit.csv', 'glimpse-independent.csv', 'rapid-cubes.csv',

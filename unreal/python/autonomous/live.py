@@ -154,6 +154,8 @@ def collect(env, world, body, student, task, options):
             approach = fish.timing.recurrent.approach
             if approach is not None:
                 result['clock_sha256'] = approach.sha256
+                if approach.response is not None:
+                    result['response_sha256'] = approach.response_sha256
                 result['clock_event'] = approach.event
             result['mentor'] = torch.stack([r['mentor'] for r in rows])
             result['learner'] = torch.stack([r['learner'] for r in rows])

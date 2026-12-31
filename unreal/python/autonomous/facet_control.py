@@ -26,7 +26,8 @@ REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','di
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
-               'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn')
+               'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
+               'clock_motor','clock_limited')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -713,7 +714,7 @@ def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
     memory_net = None
-    clock_arm = arm if arm in ('clock_guided','clock_actor','clock_early','clock_turn') else None
+    clock_arm = arm if arm in MEMORY_ARMS and arm.startswith('clock_') else None
     collect_recovery = arm=='memory_collect'
     if arm in MEMORY_ARMS:
         from .swim_memory import load
@@ -782,10 +783,12 @@ def experiment(visual,clock,lead,path,arm):
             timing.recurrent = Control(memory_net,collect_recovery)
             if clock_arm:
                 from .clock_control import Approach
-                clock_dir = 'contact-clock-early-1' if clock_arm in ('clock_early','clock_turn') else 'contact-clock-1'
+                clock_dir = 'contact-clock-1' if clock_arm in ('clock_guided','clock_actor') else 'contact-clock-early-1'
+                response = RUNS/'motor-response-1/model.pt' if clock_arm in ('clock_motor','clock_limited') else None
                 timing.recurrent.approach = Approach(RUNS/clock_dir/'model.pt',
                                                      memory_net.sha256,clock_arm!='clock_actor',
-                                                     full_phase=clock_arm=='clock_turn')
+                                                     full_phase=clock_arm=='clock_turn',response=response,
+                                                     limited=clock_arm=='clock_limited')
         timing.deadline_model = deadline_model
         timing.allow_skip = slow_arm=='deadline_wait'
         timing.skipped_turn = False

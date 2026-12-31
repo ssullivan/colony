@@ -26,11 +26,18 @@ def correction(mark,axis,rate,eta,*,full_phase=False):
 
 
 class Approach:
-    def __init__(self,path,parent,guided,*,full_phase=False):
+    def __init__(self,path,parent,guided,*,full_phase=False,response=None,limited=False):
         self.predict = restore(path,parent)
         self.sha256 = fingerprint(path)
         self.guided = guided
         self.full_phase = full_phase
+        self.response = None
+        self.pending = None
+        self.limited = limited
+        if response is not None:
+            from .motor_response import restore as load_response
+            self.response = load_response(response)
+            self.response_sha256 = fingerprint(response)
         self.history = deque(maxlen=80)
         self.event = None
         self.delta = None
@@ -52,11 +59,23 @@ class Approach:
         if (not valid[-1] or not pace.faceted or memory is None or memory.axis is None
                 or x[55]<.2 or not .35<=eta<=self.predict.horizon+.35 or mark[0]>-.5):
             return
+        if self.response is not None:
+            if len(history)>=4 and eta>=.7 and pace.initial_shape==2 and x[55]>5.4:
+                axis = x.new_tensor(memory.axis)
+                phase = math.atan2(float(mark[1:]@axis),-float(mark[0]))
+                self.pending = history,axis,float(eta),phase,float(x[55])
+            return
         self.delta = correction(mark,x.new_tensor(memory.axis),float(x[55]),float(eta),
                                 full_phase=self.full_phase)
         self.event['delta'] = self.delta.tolist()
 
     def apply(self,tick,base):
+        if self.pending is not None:
+            from .motor_response import choose
+            history,*args = self.pending
+            self.pending = None
+            self.delta,change = choose(self.response,history,base,*args,limited=self.limited)
+            self.event.update(delta=self.delta.tolist(),response=change.tolist())
         if self.delta is None:
             return base
         age = (tick-self.event['tick'])*DT
