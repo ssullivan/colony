@@ -393,6 +393,21 @@
 <tr><th>1.0 s</th><td>1 / 4</td><td>1 / 4</td></tr></tbody></table>
 <p>Both controllers hit the same three targets. Compare <a href="#full" data-deadline="cube-801094304">a smaller miss ↑</a> with <a href="#full" data-deadline="cube-544015596">an earlier corner strike ↑</a>. In the second swim, the networks estimated 96% risk for the chosen action. Every option required attempting this pass.</p>
 <p>A separate trial allowed the fish to wait one turn. Its contact failed the surface check, as did the learned controller’s 0.9 s group. Those runs remain unscored. <a href="data/cube-deadline-live.csv">Inspect the 16 matched contacts</a>.</p></section>
+<section id="recurrent"><small>Full controller · five moving shapes</small><h2>What happens when the network takes the wheel?</h2>
+<p>Every 50 milliseconds, three recurrent networks update their memories of the object, the paint and the fish. They share two layers that choose how to turn and how fast to swim. The fish still uses Glimpse to read stereo images and estimate motion.</p>
+<table><caption>Prediction errors on 162 recorded swims at held-out rotation speeds. Lower is better.</caption>
+<thead><tr><th>Memory</th><th>Yaw error</th><th>Target at 1 s</th><th>Paint at 1 s</th></tr></thead>
+<tbody><tr><th>Shared</th><td>0.034 rad/s</td><td>12.8 cm</td><td>48.6°</td></tr>
+<tr><th>Separate</th><td>0.026 rad/s</td><td>10.3 cm</td><td>46.4°</td></tr></tbody></table>
+<p>In the recordings, the network sees the view the demonstrator created. In Unreal, every small steering error changes the next view. At 6.8 seconds per turn the three memories missed twice and ran out of time three times.</p>
+<table><caption>Painted first contacts in Unreal, one new start per shape and speed</caption>
+<thead><tr><th>Turn</th><th>Glimpse</th><th>Shared</th><th>Separate</th></tr></thead>
+<tbody><tr><th>1.1 s</th><td>4 / 5</td><td>0 / 5</td><td>Excluded</td></tr>
+<tr><th>6.8 s</th><td>5 / 5</td><td>0 / 5</td><td>0 / 5</td></tr>
+<tr><th>22.1 s</th><td>5 / 5</td><td>0 / 5</td><td>0 / 5</td></tr></tbody></table>
+<p>One solid contact failed the geometry check, so the entire fast separate-memory group is excluded. Glimpse remains the default. On the slow cube it waited until 22.30 s to hit. The separate memories reached the surface at 5.97 s, still 113° away from the paint.</p>
+<p>Compare the cameras and movement graph on the <a href="#duel" data-memory="cube-850503348">cube</a> and <a href="#duel" data-memory="cylinder-1362208436">cylinder</a>. The cylinder swims ended at the same time, but the contact angle changed from 7.3° to 42.9°. Follow the full 67.75 seconds on the <a href="#duel" data-memory="torus-338798260">torus</a>, <a href="#duel" data-memory="spiky-594650804">spiky sphere</a> or <a href="#duel" data-memory="octahedron-1106355892">octahedron</a>.</p>
+</section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

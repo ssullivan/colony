@@ -25,7 +25,7 @@ REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','di
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
-VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
+VARIANTS = (*SLOW_ARMS,'memory_split','memory_single','facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
 SPEED_MODELS = {arm:RUNS/'face-speed-2/model.pt' for arm in ('swept','locked','advance','lateral','fast_cube',*SLOW_ARMS)}
@@ -707,6 +707,12 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
+    memory_net = None
+    if arm in ('memory_split','memory_single'):
+        from .swim_memory import load
+        kind = arm.split('_')[1]
+        memory_net = load(RUNS/f'swim-memory-{kind}-1/model.pt',kind=='split')
+        arm = 'glimpse'
     speed_model = None
     lateral = arm=='lateral'
     deadline_model = None
@@ -761,6 +767,9 @@ def experiment(visual,clock,lead,path,arm):
         timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
         timing.facet_sha256 = net.sha256
         timing.speed_model = speed_model
+        if memory_net is not None:
+            from .swim_memory import Control
+            timing.recurrent = Control(memory_net)
         timing.deadline_model = deadline_model
         timing.allow_skip = slow_arm=='deadline_wait'
         timing.skipped_turn = False

@@ -1045,6 +1045,97 @@ python -m autonomous.cube_approach ../cube-deadline-live.csv --hull --group ../L
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/compact21-arc_cube-11 ../Local/compact21-deadline-11 --deadline-panels ../Local/compact21-arc_cube-10 ../Local/compact21-deadline-10
 ```
 
+### Learning high-level steering and speed together
+
+Every 50 ms, the recurrent controller receives 81 measurements derived
+from this exposure and previous observations. The split network uses
+three GRUs.
+
+| Stream | Inputs | Memory units |
+| --- | --- | ---: |
+| Target (23) | Stereo sight, gap, seven forecast positions in two axes, radial and centering cues, loss duration and side | 64 |
+| Paint (44) | Paint timing and forecasts, rate, uncertainty, confidence, window and phase estimates, ring orbit and estimated normal | 64 |
+| Fish (14) | Thirteen body channels and forward speed estimate | 32 |
+
+Two 128-unit SiLU layers fuse the memories. The actor requests pitch
+rate, yaw rate and speed. A sigmoid gate interpolates between two speed
+outputs for advancing and holding. The comparison uses one 128-unit GRU
+and the same heads. These networks have different parameter counts.
+Glimpse still computes perception and planning features, and the motor
+pilot and escape override remain active. Neither network receives the
+simulator's actual rotation period, contact results or future observations.
+
+Both models used 1,800 AdamW updates on an RTX 3070 with 48 sequences
+of up to 128 ticks per batch. The dataset contains 305,281 ticks in
+1,244 swims from 164 panels. Training used 1,082 swims. We reserved 162
+at 1.1, 6.8 and 22.1 seconds per turn and excluded their related starts
+from training. Misses receive a quarter of the imitation weight. Forced
+actions are masked. Auxiliary supervision covers success, contact angle,
+remaining time and forecasts at 0.5 and 1 second.
+
+| Model | Pitch MAE (rad/s) | Yaw MAE (rad/s) | Speed MAE (m/s) | Transverse displacement error at 1 s | Paint direction error at 1 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single | 0.0317 | 0.0343 | 0.0427 | 12.8 cm | 48.6° |
+| Split | 0.0281 | 0.0263 | 0.0411 | 10.3 cm | 46.4° |
+
+These are averages over recorded swims. Small command errors can
+accumulate when the network controls its next camera view.
+
+The first live comparison uses one new start per period, shared by
+torus, spiky sphere, cube, octahedron and cylinder. Per-condition
+counts are too small to estimate reliability. The 67.75 s limit
+allows just over three turns at the slowest speed. Rotation direction,
+phase and tilt also vary across periods, so speed alone cannot explain
+differences between rows.
+
+| Seconds per turn | Glimpse | Single | Split |
+| --- | ---: | ---: | ---: |
+| 1.1 | 4/5 | 0/5 | Rejected |
+| 6.8 | 5/5 | 0/5 | 0/5 |
+| 22.1 | 5/5 | 0/5 | 0/5 |
+
+The fast split panel failed a solid surface contact check. All five
+swims from that panel are excluded from scores and guide replays.
+Across the two fully matched periods Glimpse hit 10/10, while each
+learned controller hit 0/10. Five of those ten split attempts timed
+out, as did four shared-memory attempts. Glimpse remains the default.
+
+The split controller reached the slow cube at 5.97 s with 112.68°
+error. Glimpse reached it at 22.30 s with 11.31° error. On 80 of the
+120 frames in the learned swim, it requested over 1 m/s while the
+Glimpse command computed on the same observations was below 0.5 m/s.
+At 6.8 s per turn both controllers touched the cylinder at 16.83 s,
+but their errors were 42.89° and 7.29° respectively. Steering and
+timing both need work.
+
+Earlier recordings lost the first few solid estimates when a torus
+was recognized. The training loader pads missing inputs with zeros.
+New recordings preserve that prefix. On all five slow split swims the
+saved features reproduce the bounded network outputs within 0.000001.
+New recurrent recordings also retain Glimpse commands on the learned
+trajectory for later recovery training. For timeouts with those labels,
+contact time and angle losses are masked. The initial training set
+excluded timeouts and used imitation only, without reinforcement learning.
+
+From `python` with the local panel archive, motion study manifest and
+existing visual and motor weights, run the following commands. Checkpoints
+and original camera recordings stay local. Use a fresh output path per run.
+
+```powershell
+python -m autonomous.swim_memory ../Local ../Local/motion-inputs20.json ../Local/swim-memory-1.pt
+foreach ($kind in 'split','single') {
+    python -m autonomous.swim_memory ../Local/swim-memory-1.pt "runs/swim-memory-$kind-1/model.pt" --train $kind
+}
+foreach ($arm in 'glimpse','memory_split','memory_single') {
+    foreach ($period in '1.1','6.8','22.1') {
+        $dir = "../Local/memory22-$arm-$period"
+        python -m autonomous.solid_trial $dir --seed 771083 --periods 1.1 6.8 22.1 --period-filter $period --shapes torus spiky cube octahedron cylinder --variant $arm
+        if (Test-Path "$dir/shapes.csv") { python -m autonomous.interception $dir --arm $arm }
+    }
+}
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/memory22-glimpse-6.8 ../Local/memory22-memory_split-6.8 --memory-panels
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -143,11 +143,16 @@ class Independent:
                 rates = correction.redirect(rates)
             movement = torch.cat((rates, movement[2:]))
         timing_record = None
+        mentor = None
         if self.timing is not None:
             # The timing head was trained on speed-controlled approaches.
             # Keep feedback engaged so slowing down can command reverse
             # thrust. Cutting power instead would let the fish coast.
             movement[2], timing_record = self.timing.request(movement[2])
+            if vars(self.timing).get('recurrent') is not None:
+                mentor = bounded(movement).clone()
+                movement,value = self.timing.recurrent.step(
+                    sight,timing_record,motion_record,row[64:79],self.timing,self.motion)
             glide = glide.new_tensor(-1.)
         sample = None
         if self.choose is None:
@@ -165,4 +170,4 @@ class Independent:
             probability = value.new_tensor(self.choose.prediction)
         return dict(x=row, proposed=request_values(selected), executed=history, forced=forced,
                     value=probability, sample=sample, aim=aim, actor_ms=actor_ms,
-                    sight=sight, timing=timing_record, motion=motion_record)
+                    sight=sight, timing=timing_record, motion=motion_record, mentor=mentor)

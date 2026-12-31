@@ -40,7 +40,7 @@ def export(out, reference, student, *, period=None):
             f'pairs-{period}.json' if period else 'pairs.json')
 
 
-def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False, deadline=False):
+def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False, deadline=False, memory=False):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -54,6 +54,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('arc_38','velocity_arc')
         if deadline:
             allowed = ('arc_cube','deadline')
+        if memory:
+            allowed = ('glimpse','memory_split')
         if capacity:
             allowed = ('rapid','wide_rapid','wide_lead')
         if arm not in allowed:
@@ -78,12 +80,12 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if not seeds or len(scores)!=2*len(seeds):
             raise ValueError('Detail models require identical starts')
         return publish(out,arms,scores,len(seeds),'pairs-detail.json',comparison=True)
-    baseline = 'arc_38' if velocity else 'glimpse' if speed else 'horizon'
+    baseline = 'arc_38' if velocity else 'glimpse' if speed or memory else 'horizon'
     if deadline:
         baseline = 'arc_cube'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
-    if speed or velocity or deadline:
+    if speed or velocity or deadline or memory:
         models = {arm for arm,_ in arms} - {baseline}
         if len(models)!=1 or not matched or len(scores)!=2*len(matched):
             raise ValueError('Speed models require identical starts')
@@ -122,7 +124,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
             stream = motion(np.stack([labels[k] for k in keys]), times)
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
             if comparison:
-                stream.update(period=float(score['period']),axis=score['axis'],tilt=int(score['tilt_deg']))
+                stream.update(period=float(score['period']),axis=score['axis'],
+                              tilt=int(score['tilt_deg']) if score['tilt_deg'] else None)
             scenes[shape][arm] = stream
             for start in range(0,len(keys),32):
                 pair = eyes[start:min(start+32,len(keys))]
@@ -148,8 +151,11 @@ if __name__=='__main__':
     mode.add_argument('--velocity-panels',type=Path,nargs='*')
     mode.add_argument('--capacity-panels',type=Path,nargs='*')
     mode.add_argument('--deadline-panels',type=Path,nargs='*')
+    mode.add_argument('--memory-panels',type=Path,nargs='*')
     args = parser.parse_args()
-    if args.deadline_panels is not None:
+    if args.memory_panels is not None:
+        comparisons(args.out,[args.reference,args.student,*args.memory_panels],memory=True)
+    elif args.deadline_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.deadline_panels],deadline=True)
     elif args.capacity_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.capacity_panels],capacity=True)
@@ -164,4 +170,4 @@ if __name__=='__main__':
     elif args.compare is not None:
         comparisons(args.out,[args.reference,args.student,*args.compare])
     else:
-        export(**vars(args))
+        export(args.out,args.reference,args.student,period=args.period)

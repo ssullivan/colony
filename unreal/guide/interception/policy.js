@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -126,6 +126,7 @@ function select(){
   names.arc_38='Fixed advance'
   names.velocity_arc='Velocity-based advance'
   names.deadline='Learned deadline'
+  names.memory_split='Three memories'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid'].find(arm=>streams[arm])
@@ -171,13 +172,13 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
     }))
     pairs=Object.assign({},...files.slice(0,3))
-    const labels={spiky:'Spiky sphere',cube:'Cube',cylinder:'Cylinder',octahedron:'Octahedron'}
+    const labels={torus:'Torus',spiky:'Spiky sphere',cube:'Cube',cylinder:'Cylinder',octahedron:'Octahedron'}
     const result={paint:'hit',miss:'miss',timeout:'timeout'}
     for(const [period,streams] of [['6.8',files[1]],['22.1',files[2]]]){
       const group=document.createElement('optgroup')
@@ -219,13 +220,14 @@ async function load(){
       ['detail','Stereo paint refinement','paint_detail',files[7]],
       ['velocity','Terminal speed timing','velocity_arc',files[8]],
       ['capacity','Larger speed network','wide_rapid',files[9]],
-      ['deadline','Learned deadline','deadline',files[10]]]){
+      ['deadline','Learned deadline','deadline',files[10]],
+      ['memory','Three recurrent streams','memory_split',files[11]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
         const run=s[arm], id=prefix+'-'+key
         pairs[id]=s
-        const option=new Option(labels[key.split('-')[0]]+' · '+run.period+' s '+run.axis+' '+run.tilt+'°',id)
+        const option=new Option(labels[key.split('-')[0]]+' · '+run.period+' s '+run.axis+(run.tilt==null?'':' '+run.tilt+'°'),id)
         option.dataset.period=run.period
         group.append(option)
       }

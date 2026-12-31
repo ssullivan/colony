@@ -103,6 +103,7 @@ def collect(env, world, body, student, task, options):
         from .outer_control import PaintMask
         options['timing'].correction.mask = PaintMask(task['mask_s'],task.get('mask_channel','paint'))
     fish = Independent(world, student, body, limit, task['painted'], **options)
+    initial_correction = getattr(fish.timing,'correction',None)
     rows = []
     start, duration = task['blackout']
     # A brief high-contrast decoy tests whether a false visual cue leaves
@@ -148,6 +149,14 @@ def collect(env, world, body, student, task, options):
     if rows[0]['timing'] is not None:
         result['timing'] = torch.stack([r['timing'] for r in rows])
         result['timing_sha256'] = fish.timing.model.sha256
+        if vars(fish.timing).get('recurrent') is not None:
+            result['recurrent_sha256'] = fish.timing.recurrent.net.sha256
+            result['mentor'] = torch.stack([r['mentor'] for r in rows])
+        # On recognizing a torus the tracker discards its solid-shape
+        # correction. Preserve only the prefix that actually ran.
+        if fish.timing.correction is None and hasattr(initial_correction,'variant'):
+            result['early_outer'] = initial_correction.trace
+            result['early_general'] = initial_correction.diagnostics
         if getattr(fish.timing,'facet_sha256',None):
             result['facet_sha256'] = fish.timing.facet_sha256
         if getattr(fish.timing,'polar_sha256',None):
