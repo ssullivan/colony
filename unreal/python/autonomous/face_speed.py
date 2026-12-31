@@ -39,9 +39,15 @@ class EntrySpeed(nn.Module):
 
 
 class FaceSpeed(nn.Module):
-    def __init__(self):
+    def __init__(self,wide=False):
         super().__init__()
-        self.net = nn.Sequential(nn.Linear(5,32),nn.SiLU(),nn.Linear(32,24),nn.SiLU(),nn.Linear(24,1))
+        widths = (128,96,64) if wide else (32,24)
+        layers = []
+        previous = 5
+        for width in widths:
+            layers.extend((nn.Linear(previous,width),nn.SiLU()))
+            previous = width
+        self.net = nn.Sequential(*layers,nn.Linear(previous,1))
 
     def forward(self,gap,eta,closing,rate,side):
         # Side is the largest absolute transverse component of the spin
@@ -104,7 +110,7 @@ def rollout(model,n,swept=False,rapid=False):
     return (cost+gap.square()+.08*(1.34-v).relu().square()).mean()
 
 
-def train(out,steps=700,swept=False,rapid=False,device='cpu'):
+def train(out,steps=700,swept=False,rapid=False,device='cpu',wide=False):
     if rapid and not swept:
         raise ValueError('Rapid training requires swept clearance')
     if out.exists():
@@ -113,7 +119,7 @@ def train(out,steps=700,swept=False,rapid=False,device='cpu'):
         raise ValueError('Training requires positive steps')
     torch.manual_seed(6413)
     torch.set_num_threads(1)
-    model = FaceSpeed().to(device)
+    model = FaceSpeed(wide).to(device)
     hardware = torch.cuda.get_device_name() if device=='cuda' else 'CPU'
     print('Training on',hardware,flush=True)
     opt = torch.optim.AdamW(model.parameters(),lr=.006)
@@ -128,10 +134,10 @@ def train(out,steps=700,swept=False,rapid=False,device='cpu'):
             print(i+1,float(loss.detach()),flush=True)
     out.parent.mkdir(parents=True,exist_ok=True)
     torch.save(dict(weights=model.cpu().state_dict(),dt=DT,radius=RADIUS,steps=steps,
-                    swept=swept,rapid=rapid,hardware=hardware),out)
+                    swept=swept,rapid=rapid,hardware=hardware,wide=wide),out)
 
 
-def load_speed(path,*,swept=None,rapid=False,first_touch=False):
+def load_speed(path,*,swept=None,rapid=False,first_touch=False,wide=False):
     data = torch.load(path,map_location='cpu',weights_only=True)
     if data['dt']!=DT or data['radius']!=RADIUS:
         raise ValueError('Speed head requires the calibrated time and distance scale')
@@ -142,7 +148,9 @@ def load_speed(path,*,swept=None,rapid=False,first_touch=False):
         raise ValueError('Speed checkpoint uses the wrong rate range')
     if data.get('first_touch',False)!=first_touch:
         raise ValueError('Speed checkpoint uses the wrong first-touch objective')
-    model = FaceSpeed()
+    if data.get('wide',False)!=wide:
+        raise ValueError('Speed checkpoint uses the wrong network width')
+    model = FaceSpeed(wide)
     model.load_state_dict(data['weights'])
     model.sha256 = fingerprint(path)
     return model.eval().requires_grad_(False)
@@ -154,5 +162,6 @@ if __name__=='__main__':
     parser.add_argument('--steps',type=int,default=700)
     parser.add_argument('--swept',action='store_true')
     parser.add_argument('--rapid',action='store_true')
+    parser.add_argument('--wide',action='store_true')
     parser.add_argument('--device',choices=['cpu','cuda'],default='cpu')
     train(**vars(parser.parse_args()))

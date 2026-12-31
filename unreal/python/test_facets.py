@@ -10,6 +10,45 @@ from autonomous.policy import DT
 
 
 class TestFacets(unittest.TestCase):
+    def test_advance_uses_lateral_velocity_in_paint_direction(self):
+        from autonomous.facet_control import velocity_advance
+        axis = np.array([1.,0.])
+        self.assertEqual(velocity_advance(None,axis),0.)
+        for speed,expected in [(-.2,0.),(.08,.019),(.3,.038)]:
+            crossing = (None,torch.tensor([.45,speed]))
+            self.assertAlmostEqual(velocity_advance(crossing,axis),expected)
+            self.assertAlmostEqual(velocity_advance(crossing,axis,7.),.075)
+            self.assertAlmostEqual(velocity_advance(crossing,axis,6.65),(.075+expected)/2)
+
+    def test_first_contact_in_swimmer_frame(self):
+        from autonomous.cube_approach import hull_position
+        s = math.sqrt(.5)
+        pose = np.array([1.,10.,20.,5.,8.,10.,5.,0.,0.,s,s])
+        np.testing.assert_allclose(hull_position(np.array([-2.,4.,0.]),pose),
+                                   [14.,0.,0.],atol=1.e-6)
+        pose[-1] = 0.
+        with self.assertRaises(ValueError):
+            hull_position(np.zeros(3),pose)
+
+    def test_terminal_turn_preserves_cross_axis(self):
+        from autonomous.facet_control import terminal_turn
+        rates = torch.tensor([.6,-.2])
+        axis = np.array([1.,0.])
+        for t in (.5,-.21):
+            self.assertIs(terminal_turn(rates,axis,t,.95),rates)
+        torch.testing.assert_close(terminal_turn(rates,axis,.1,-1.15),torch.tensor([.6,-1.15]))
+        torch.testing.assert_close(terminal_turn(rates,-axis,.325,.8),torch.tensor([.6,-.5]))
+
+    def test_edge_offset_preserves_lead_and_shortens_corner(self):
+        from autonomous.lead_control import short_edge
+        for axis in (np.array([.6,.8]),np.array([-.8,.6]),np.array([0.,-1.])):
+            offset = short_edge(axis)
+            self.assertAlmostEqual(offset@axis,.22)
+            cross = offset-.22*axis
+            self.assertLessEqual(np.linalg.norm(cross),.100001)
+            self.assertGreaterEqual(abs(.42*axis+cross).max(),abs(.42*axis).max())
+            np.testing.assert_allclose(short_edge(-axis),-offset)
+
     @staticmethod
     def slow_approach():
         from types import SimpleNamespace

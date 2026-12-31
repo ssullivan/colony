@@ -25,7 +25,17 @@ def contact_angles(before, mark, point):
     return np.degrees([along,across])
 
 
-def audit(panels):
+def hull_position(point,pose):
+    """Transform a target-relative hit to swimmer coordinates at first contact."""
+    if np.shape(pose)!=(11,) or not np.isfinite(pose).all() or not np.isclose(
+            np.linalg.norm(pose[7:]),1.,atol=1.e-5):
+        raise ValueError('Invalid swimmer collision pose')
+    relative = point+pose[1:4]-pose[4:7]
+    q = pose[7:10]
+    return relative+2*np.cross(q,np.cross(q,relative)-pose[10]*relative)
+
+
+def audit(panels,*,hull=False):
     reference = None
     arms = set()
     for panel in panels:
@@ -43,6 +53,7 @@ def audit(panels):
         log = worker_log(panel)
         state,touches,_,_ = events(log)
         local = contacts(log,'PATCH_SOLID ')
+        poses = contacts(log,'PATCH_POSE ') if hull else {}
         frames,times = clocks(log)
         for e in episodes:
             task = e['task']
@@ -53,6 +64,8 @@ def audit(panels):
             row = dict(arm=arm,seed=task['seed'],period=task['spin'][0],axis=task['mode'][-1],
                        **conditions(task['seed'],'cube'),terminal=e['terminal'],seconds=None,
                        angle_deg=None,along_deg=None,across_deg=None,edge_clearance_cm=None)
+            if hull:
+                row.update(hull_x_cm=None,hull_y_cm=None,hull_z_cm=None)
             if e['terminal']=='timeout':
                 if k in touches or k in times:
                     raise ValueError('Contact on timeout')
@@ -61,6 +74,12 @@ def audit(panels):
             _,*values = touches[k]
             point,mark = np.array(values).reshape(2,3)
             validate_solid(197,local[k],point,mark)
+            if hull:
+                pose = poses[k]
+                x,y,z = hull_position(point,pose)
+                if abs(pose[0]-times[k])>1.e-5:
+                    raise ValueError('Mismatched collision time')
+                row.update(hull_x_cm=round(x,3),hull_y_cm=round(y,3),hull_z_cm=round(z,3))
             # A short chord identifies the rotation direction without using
             # the commanded spin sign or tilt to construct either angle.
             along,across = contact_angles(state[keys[-3]][:3],mark,point)
@@ -77,10 +96,11 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
     parser.add_argument('--group',type=Path,nargs='+',action='append',required=True)
+    parser.add_argument('--hull',action='store_true')
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError(args.out)
-    rows = [row for panels in args.group for row in audit(panels)]
+    rows = [row for panels in args.group for row in audit(panels,hull=args.hull)]
     if len({(r['arm'],r['seed']) for r in rows})!=len(rows):
         raise ValueError('Repeated start across panels')
     write(args.out,rows)

@@ -880,6 +880,131 @@ python -m autonomous.interception ../Local/detail-live-362913 --arm paint_detail
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/arc-708533 ../Local/detail-live-708533 --detail-panels ../Local/sr-362913-arc_cube ../Local/detail-live-362913 ../Local/glimpse-independent-cylinder ../Local/detail-live-415683
 ```
 
+### First contact along the hull
+
+The optional `--hull` audit uses the simulator's collision pose to transform
+the first hit into swimmer coordinates. Positive X is toward the nose.
+These logged poses are used for scoring only. The pressure hull extends
+14 cm either side of the center along X. The logged point can differ from
+the ideal box surface during solver penetration.
+
+On eight [one-second development starts](cube-turns.csv), Arc scored 2/8.
+Directing the last 0.4 seconds of turns along the painted patch at 0.95 rad/s
+scored 1/8, with five hits on the rear half of the hull including misses.
+Turning against it at 1.15 rad/s scored 2/8. Aiming 22 cm along paint motion
+and up to 10 cm across it while advancing the speed request 38 ms scored
+4/8. Advancing speed alone with the original Arc steering also scored 4/8,
+all on seed group 362913. The advance changes a network input, so the
+actual contact time can shift by a different amount.
+
+Velocity Arc projects inertial lateral velocity onto the observed direction
+of paint travel when the speed network takes control. It freezes a linear
+advance from zero at 0.04 m/s to 38 ms at 0.12 m/s. Both speed experiments
+scale the adjustment from zero to full over 5.4 to 6.05 rad/s. On the
+development starts this rule reproduced all commands of the fixed advance
+on 362913 and Arc on 708533, equivalent to 6/8 in replay.
+
+In the [separate live comparisons](cube-velocity.csv) the fixed advance
+scored 1/12 and Velocity Arc scored 4/12. Both missed all four 0.9 s starts.
+Each period used a different balanced group. The fixed results were seen
+before testing Velocity Arc, so these are exploratory comparisons. A further
+0.9 s test, Rate Arc, raised the maximum advance to 75 ms by 6.9 rad/s.
+It missed twice ahead and twice behind the paint. Glimpse remains the default.
+
+From `python`, run both `arc_38` and `velocity_arc` with the same seed at
+each period (482360 at 0.9 s, 482361 at 1.0 s, 482362 at 1.1 s).
+
+```sh
+python -m autonomous.solid_trial ../Local/velocity19-10 --seed 482361 --balanced --periods 1.0 --shapes cube --variant velocity_arc
+python -m autonomous.interception ../Local/velocity19-10 --arm velocity_arc
+python -m autonomous.cube_approach ../cube-turns.csv --hull --group ../Local/sr-362913-arc_cube ../Local/follow_through-362913 ../Local/cut_back-362913 ../Local/bevel-362913 ../Local/arc_38-362913 --group ../Local/arc-708533 ../Local/follow_through-708533 ../Local/cut_back-708533 ../Local/bevel-708533 ../Local/arc_38-708533
+python -m autonomous.cube_approach ../cube-velocity.csv --hull --group ../Local/check38-10 ../Local/velocity19-10 --group ../Local/check38-11 ../Local/velocity19-11 --group ../Local/check38-9 ../Local/velocity19-9
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/check38-10 ../Local/velocity19-10 --velocity-panels ../Local/check38-11 ../Local/velocity19-11 ../Local/check38-9 ../Local/velocity19-9
+```
+
+### Which motion inputs predict contact?
+
+We measured one snapshot per recorded swim, beginning at tick 10 and
+taking the first positive gap at or below 1.6 m. This is a predictive
+study across existing controllers. It cannot establish the consequences
+of changing their actions. Labels were paint at first touch, angle in
+degrees and seconds to first contact. We excluded 27 timeouts and one swim
+without a qualifying observation, so hit probability is conditional on
+recorded contact. The 1,243 retained swims include 505 cubes, 277 cylinders,
+159 octahedra, 153 spiky spheres, 136 tori and 13 spheres at 89 periods.
+
+| Group | Count | Measurements available by the decision tick |
+| --- | ---: | --- |
+| Timing | 5 | Gap, planned time or distance estimate, closing speed, absolute spin, largest transverse component of fitted axis |
+| Object | 25 | Lateral position and three seconds of forecasts, finite differences for velocity and acceleration, range, bearing, miss distance and closest approach |
+| Paint | 46 | Spin estimate, fitted axis, phase, tangent, predicted mark, contact window and 29 forecasts spaced by 250 ms |
+| Quality | 18 | Age, visibility, uncertainty, confidence, outline tracking and recent detections |
+| Body | 17 | Inertial velocity, heading, angular rates, motor state, estimated delay and bias |
+| Relative | 14 | Projected offsets, relative velocity along and across paint travel, residual closing distance |
+| History | 44 | Recent observations, speed, bearing and changes in target estimates |
+
+The first five are reconstructed timing features. For solids, recent visible
+normals determine a principal axis whose sign comes from observed motion.
+Tori use the ring track. Missing quantities use zeros or the defined
+fallback estimates. The relative paint displacement uses a nominal 42.5 cm
+radius. The pursuit forecast can include a ring contact offset. These are
+sensor-derived proxies. Neither object metadata, future frames, simulator
+positions nor the result of the swim are model inputs.
+
+We used five folds with equal total weight per start group. Start IDs are
+reduced modulo the shape offset to group related scenarios. The speed test
+withholds complete periods and also removes matching starts from training.
+Each fold fits its own normalization. [Individual rankings](motion-screen.csv)
+add one channel at a time to a ridge regression with penalty 0.25.
+[Group comparisons](motion-inputs.csv) add and remove groups using 80 AdamW
+updates. [Regularized comparisons](motion-compact.csv) average three networks
+trained for 45 updates with 25% dropout. The neural loss combines binary
+cross entropy, smooth L1 on angle divided by 30 and smooth L1 on log(1+time).
+
+| Larger regularized predictor on unseen speeds | Brier score | Angle MAE | Time MAE |
+| --- | ---: | ---: | ---: |
+| Five timing inputs | 0.15511 | 9.678° | 0.785 s |
+| Ten selected inputs | 0.15048 | 9.359° | 0.831 s |
+| All 169 inputs | 0.21444 | 10.538° | 0.841 s |
+
+The compact set adds paint uncertainty, gap minus closing speed times planned
+time, estimated forward component of paint direction, horizontal bearing and
+yaw rate. Selection followed the individual screen on these folds. Treat
+the compact results as exploratory. On held-out starts the larger five-input
+predictor had a slightly better Brier score (0.14837 versus 0.15049).
+
+### Wider terminal speed policy
+
+Separately, Rapid grew from 32 and 24 hidden units to 128, 96 and 64.
+Both runs used the same five live features, swept clearance objective,
+training seed, 700 updates and RTX 3070. Mean synthetic loss on the same
+131,072 examples (seed 48831) fell from 0.02450 to 0.01963. In Unreal the
+larger speed policy arrived late. The calibrated variant advances its
+speed deadline by another 80 ms, based on the observed 1.6 s misses.
+
+| Period and start group | Rapid | Wide | Wide with advance |
+| --- | --- | --- | --- |
+| 1.6 s · 482367 | 4/4 | 0/4 | 4/4 |
+| 1.3 s · 482364 | 3/4 | rejected | — |
+| 1.1 s · 415683 | 2/4 | rejected | — |
+| 1.1 s · 482362 | rejected | 0/4 | 1/4 |
+| 1.0 s · 482361 | rejected | rejected | — |
+| 0.9 s · 482360 | rejected | rejected | — |
+
+Rejected groups failed the surface tolerance and remain unscored. Only
+one group supports a direct comparison of the two network sizes. The
+timing adjustment recovered hits without outperforming the original.
+
+```sh
+python -m autonomous.face_speed runs/face-speed-wide-rapid-1/model.pt --swept --rapid --wide --device cuda
+python -m autonomous.solid_trial ../Local/size20-wide_rapid-482367 --seed 482367 --balanced --periods 1.6 --shapes cube --variant wide_rapid
+python -m autonomous.motion_study ../Local ../Local/motion-inputs20.json
+python -m autonomous.motion_study ../Local/motion-inputs20.json ../motion-inputs.csv --evaluate cuda
+python -m autonomous.motion_study ../Local/motion-inputs20.json ../motion-compact.csv --evaluate cuda --regularize
+python -m autonomous.motion_screen ../Local/motion-inputs20.json ../motion-screen.csv
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/size20-rapid-482367 ../Local/size20-wide_rapid-482367 --capacity-panels ../Local/size20-wide_rapid-482362 ../Local/size20-wide_lead-482362
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

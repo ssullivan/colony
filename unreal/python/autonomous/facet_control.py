@@ -17,10 +17,12 @@ from .benchmark import fingerprint
 
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
-ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn')
+END_RATES = {'follow_through':.95,'cut_back':-1.15}
+ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn',
+            'bevel','arc_38','velocity_arc','rate_arc',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
-               'continuity','horizon','drift','tangent','glimpse','rapid',*ENTRY_ARMS)
+               'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','confirm',
@@ -29,7 +31,18 @@ VARIANTS = (*SLOW_ARMS,'facets','stereo','fused','corner','through','spikes','co
 SPEED_MODELS = {arm:RUNS/'face-speed-2/model.pt' for arm in ('swept','locked','advance','lateral','fast_cube',*SLOW_ARMS)}
 SPEED_MODELS['neural'] = RUNS/'face-speed-1/model.pt'
 SPEED_MODELS['rapid'] = RUNS/'face-speed-rapid-1/model.pt'
+SPEED_MODELS['wide_rapid'] = RUNS/'face-speed-wide-rapid-1/model.pt'
+SPEED_MODELS['wide_lead'] = SPEED_MODELS['wide_rapid']
 POLAR_READER = RUNS/'polar-1/reader.pt'
+
+
+def velocity_advance(crossing,axis,rate=0.):
+    """Reserve more time to accelerate if already moving along the paint path."""
+    along = 0. if crossing is None else crossing[1].numpy()[::-1]@axis
+    base = .038*float(np.clip((along-.04)/.08,0.,1.))
+    # Test whether a faster sweep needs earlier acceleration even when
+    # the hull enters the approach with little transverse speed.
+    return base+(.075-base)*float(np.clip((rate-6.4)/.5,0.,1.))
 
 
 def finish_modes(shape,rate):
@@ -416,6 +429,7 @@ class FacetPace(ShapePace):
             if remaining<-.2:
                 self.committed = None
                 self.entry_weight = None
+                self.frozen_advance = None
             else:
                 drive.arrival = self.committed
                 drive.holding = False
@@ -437,6 +451,13 @@ class FacetPace(ShapePace):
                     delay = .025 if self.arc_cube else .04
                     if self.arc_early:
                         delay -= DT/3
+                    if getattr(self,'advance_38',False):
+                        delay -= .038
+                    if getattr(self,'velocity_arc',False):
+                        if self.frozen_advance is None:
+                            self.frozen_advance = velocity_advance(
+                                self.crossing,drive.memory.axis,rate if self.rate_arc else 0.)
+                        delay -= self.frozen_advance
                     advance -= delay*min(1.,max(0.,(rate-5.4)/.65))
                 features = speed.new_tensor([self.gap,max(0.,eta-advance),trace['closing'],rate,side])
                 if isinstance(self.speed_model,EntrySpeed):
@@ -593,8 +614,26 @@ class FacetPace(ShapePace):
         return super().cap_direction(image,rotation)
 
 
+def terminal_turn(rates,axis,remaining,goal):
+    """Keep the cross-axis request and steer the nose along paint travel."""
+    if remaining>=.4 or remaining<-.2:
+        return rates
+    direction = rates.new_tensor(axis[::-1].copy())
+    mix = min(1.,(.4-remaining)/.15)
+    return (rates+direction*(goal-direction@rates)*mix).clamp(-1.2,1.2)
+
+
 class FacetMotion(ShapeMotion):
     def step(self,sight,pace):
+        rates,pred = self.pursue(sight,pace)
+        if (rates is not None and getattr(pace,'end_rate',None) is not None
+                and pace.committed is not None and pace.initial_shape==2
+                and (pace.correction.memory.rate or 0.)>5.4):
+            rates = terminal_turn(rates,pace.correction.memory.axis,
+                                  pace.committed-pace.correction.elapsed,pace.end_rate)
+        return rates,pred
+
+    def pursue(self,sight,pace):
         if pace.fused and pace.faceted and pace.box is not None:
             from .pursuit import sphere_center
             # Translation is in a plane perpendicular to the launch axis.
@@ -650,9 +689,13 @@ def experiment(visual,clock,lead,path,arm):
     fast_cube = arm=='fast_cube' or slow_arm is not None
     lock_turn = fast_cube or arm in ('locked','advance','lateral')
     advance = DT if fast_cube or arm in ('advance','lateral') else 0.
+    if arm=='wide_lead':
+        advance += .08
     if arm in SPEED_MODELS:
         from .face_speed import load_speed
-        speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural',rapid=arm=='rapid')
+        wide = arm in ('wide_rapid','wide_lead')
+        speed_model = load_speed(SPEED_MODELS[arm],swept=arm!='neural',
+                                 rapid=arm=='rapid' or wide,wide=wide)
         if arm=='first_touch':
             speed_model = EntrySpeed(speed_model,load_speed(RUNS/'first-touch-1/model.pt',
                                                            swept=True,first_touch=True))
@@ -695,9 +738,15 @@ def experiment(visual,clock,lead,path,arm):
             timing.outline = ObjectSR(visual.sight.calibration,history=1)
         timing.arc_cube = slow_arm in ARC_ARMS
         timing.late_turn = slow_arm=='late_turn'
+        timing.end_rate = END_RATES.get(slow_arm)
+        timing.bevel = slow_arm=='bevel'
+        timing.advance_38 = slow_arm in ('bevel','arc_38')
+        timing.velocity_arc = slow_arm in ('velocity_arc','rate_arc')
+        timing.rate_arc = slow_arm=='rate_arc'
+        timing.frozen_advance = None
         timing.sweep = slow_arm in ('sweep','edge',*ARC_ARMS)
         timing.aligned = slow_arm=='aligned'
-        timing.glimpse = slow_arm in ('glimpse','rapid',*ENTRY_ARMS)
+        timing.glimpse = slow_arm in ('glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
         timing.tangent = slow_arm=='tangent' or timing.glimpse
         timing.slow_arm = 'horizon' if timing.drift or timing.glimpse else slow_arm
         timing.fast_cube = fast_cube

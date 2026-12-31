@@ -24,7 +24,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -123,7 +123,11 @@ function select(){
     tangent:'Tangent',guided:'Guided teacher',stereo_extended:'Stereo network · 60 epochs'}
   names.arc_cube='Arc'
   names.paint_detail='Refined paint'
-  const first=['guided','follow','horizon','glimpse','arc_cube'].find(arm=>streams[arm])
+  names.arc_38='Fixed advance'
+  names.velocity_arc='Velocity-based advance'
+  names.wide_rapid='Larger network'
+  names.wide_lead='Larger · 80 ms earlier'
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -166,7 +170,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -210,18 +214,23 @@ async function load(){
       }
       shape.append(speed)
     }
-    const detail=document.createElement('optgroup')
-    detail.label='Stereo paint refinement'
-    for(const [key,s] of Object.entries(files[7])){
-      const run=s.paint_detail
-      pairs['detail-'+key]=s
-      const option=new Option(labels[key.split('-')[0]]+' · '+run.period+' s '+run.axis+' '+run.tilt+'°','detail-'+key)
-      option.dataset.period=run.period
-      detail.append(option)
-    }
-    shape.append(detail)
-    for(const link of document.querySelectorAll('[data-detail]')){
-      link.onclick=()=>{shape.value='detail-'+link.dataset.detail;select()}
+    for(const [prefix,label,arm,streams] of [
+      ['detail','Stereo paint refinement','paint_detail',files[7]],
+      ['velocity','Terminal speed timing','velocity_arc',files[8]],
+      ['capacity','Larger speed network','wide_rapid',files[9]]]){
+      const group=document.createElement('optgroup')
+      group.label=label
+      for(const [key,s] of Object.entries(streams)){
+        const run=s[arm], id=prefix+'-'+key
+        pairs[id]=s
+        const option=new Option(labels[key.split('-')[0]]+' · '+run.period+' s '+run.axis+' '+run.tilt+'°',id)
+        option.dataset.period=run.period
+        group.append(option)
+      }
+      shape.append(group)
+      for(const link of document.querySelectorAll('[data-'+prefix+']')){
+        link.onclick=()=>{shape.value=prefix+'-'+link.dataset[prefix];select()}
+      }
     }
     document.getElementById('watch-entry').onclick=()=>{shape.value='entry-cube-613294379';select()}
     for(const link of document.querySelectorAll('[data-cube]')){

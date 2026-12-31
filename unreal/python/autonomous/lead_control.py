@@ -35,6 +35,13 @@ def paint_offset(memory,eta,lead):
     return reach*memory.axis[::-1].copy()
 
 
+def short_edge(axis):
+    """Offset the approach along the spin axis to shorten the leading corner."""
+    j = int(np.argmax(np.abs(axis)))
+    across = np.eye(2)[j]*np.sign(axis[j])-abs(axis[j])*axis
+    return .22*axis+.10*across/max(.4,np.linalg.norm(across))
+
+
 def aligned_sweep(offsets,axis):
     """Turn harder only if the projected intercept lies along paint travel."""
     return float(offsets[:,3].numpy() @ axis[::-1])>0.
@@ -67,6 +74,10 @@ class LeadMotion(hold_control.HoldMotion):
                 if getattr(pace,'arc_cube',False):
                     distance = .26
                 shift = distance*min(1.,(1.6-eta)/.5)*c.memory.axis[::-1].copy()
+                if getattr(pace,'bevel',False):
+                    if not hasattr(self,'edge_offset'):
+                        self.edge_offset = short_edge(c.memory.axis)[::-1].copy()
+                    shift = self.edge_offset*min(1.,(1.6-eta)/.5)
                 if getattr(pace,'late_turn',False):
                     # Build sideways velocity closer to impact so the hull
                     # follows the patch through the last fraction of a turn.

@@ -5,6 +5,10 @@
 <link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
 <style>
 #duel-shape{max-width:100%}
+#inputs select{max-width:100%}
+#inputs label{display:inline-block;margin:5px 12px 5px 0}
+#inputs td:first-child{overflow-wrap:anywhere}
+#inputs .gain{color:var(--sea)}
 #duel .between label{max-width:100%}
 #duel input{flex:1;min-width:75px}
 #duel .panel canvas{background:#061721;border-radius:6px;margin:10px 0;aspect-ratio:2}
@@ -358,6 +362,29 @@
 <tr><th>Four cubes and four cylinders</th><td>4.13° → 3.79°</td><td>2.70° → 2.52°</td></tr></tbody></table>
 <p>Forecasts use only images available at the prediction time. The three-second test measures where the paint will be, without steering the fish through a blackout. On the first group the 95th percentile error rose from 9.16° to 9.32°.</p>
 <p>In live swims the fish hit the same two of eight cubes and two of four cylinders. Watch <a href="#full" data-detail="cylinder-1124999467">a cylinder miss narrow from 28.97° to 26.08° ↑</a> or <a href="#full" data-detail="cube-958602842">a cube hit move closer to center ↑</a>. The paint limit is 25.71°.</p></section>
+<section id="velocity"><small>Moving cubes · terminal speed</small><h2>When does an earlier push help?</h2>
+<p>At one turn per second the paint moves nearly 14° in 38 milliseconds. We gave the speed controller an earlier deadline while keeping the steering plan unchanged. A second version looks at how fast the fish is already moving along the paint’s path and reduces the advance when that speed is low.</p>
+<table><caption>First touch on four separate starts per speed</caption>
+<thead><tr><th>Time per turn</th><th>Fixed advance</th><th>Velocity-based advance</th></tr></thead>
+<tbody><tr><th>1.1 s</th><td>1 / 4</td><td>3 / 4</td></tr>
+<tr><th>1.0 s</th><td>0 / 4</td><td>1 / 4</td></tr>
+<tr><th>0.9 s</th><td>0 / 4</td><td>0 / 4</td></tr></tbody></table>
+<p>Watch the fish <a href="#full" data-velocity="cube-1177883691">clear an early corner and score 0.20 s later ↑</a>. In <a href="#full" data-velocity="cube-986571580">a different crossing ↑</a> the back of the hull still touched first. At 0.9 s all eight contacts fell behind the paint. <a href="data/cube-velocity.csv">Compare all 24 swims</a>.</p>
+<p>We also tried turning with the paint during the last 0.4 s. In five of eight development swims the back half of the hull touched first. In the <a href="data/cube-turns.csv">development records</a>, negative hull X means contact behind the fish’s center. Glimpse remains the default.</p></section>
+<section id="inputs"><small>Motion · 1,243 recorded contacts</small><h2>What should the network know?</h2>
+<p>At the first measured gap of 1.6 m or less, we asked a network to predict a hit, the angle of first touch and time to contact. Five inputs describe the gap, planned arrival, closing speed, spin speed and rotation axis. We screened 164 extra measurements one at a time.</p>
+<div class="panel">
+<label>Hold out <select id="test-split"><option value="period">Rotation speeds</option><option value="start">Starting conditions</option></select></label>
+<label>Predict <select id="test-metric"><option value="brier">Hit probability</option><option value="angle_mae">Contact angle</option><option value="seconds_mae">Contact time</option></select></label>
+<label>Signal <select id="test-group"><option value="">All groups</option><option value="object">Target motion</option><option value="paint">Paint motion</option><option value="quality">Tracking quality</option><option value="body">Fish motion</option><option value="relative">Relative motion</option><option value="history">Recent history</option></select></label>
+<table><caption id="feature-caption">Five lowest errors · regularized linear model</caption>
+<thead><tr><th>Extra input</th><th>Error</th><th>Change</th></tr></thead><tbody id="feature-rows"></tbody></table>
+<p id="feature-note" aria-live="polite"></p></div>
+<p>On held-out speeds, adding paint uncertainty helped predict hits. We combined it with projected paint direction, target bearing, yaw rate and the distance left after projected travel. The larger network with these ten inputs scored 0.1505 for hit probability, compared with 0.1551 using five inputs and 0.2144 using all 169. The five-input version was better at predicting contact time.</p>
+<p>These are predictions from recorded swims. Related starts stayed together across shapes and controllers. We chose the ten inputs after seeing these tests, so they need independent validation. The study excluded 27 timeouts and one swim without an approach sample. Download the <a href="data/motion-screen.csv">individual rankings</a>, <a href="data/motion-inputs.csv">group comparisons</a> or <a href="data/motion-compact.csv">regularized networks</a>.</p>
+<h3>Does a larger speed network steer better?</h3>
+<p>In a separate Unreal test, we expanded Rapid from 1,009 to 19,425 parameters. At 1.6 seconds per turn, <a href="#full" data-capacity="cube-1057017001">Rapid hit all four starts and the larger network missed all four ↑</a>. Asking for speed 80 ms earlier recovered all four. At 1.1 seconds the adjustment recovered <a href="#full" data-capacity="cube-925473712">one hit in four ↑</a>. Several other runs failed the surface check, leaving only one valid four-start comparison of both network sizes.</p></section>
+<script src="inputs.js" defer></script>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>
