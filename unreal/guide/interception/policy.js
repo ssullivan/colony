@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -189,9 +189,11 @@ function select(){
   names.hull_history='Longer history'
   names.hull_pose='Pose solver'
   names.hull_ranked='Ranked turns'
+  names.hull_update='Late correction'
+  names.hull_guarded='Protected approach'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -228,6 +230,14 @@ function select(){
         const delay=s.hull.initialDelay!=null&&s.hull.initialDelay!==s.hull.delay
           ?' Planned wait changed from '+seconds(s.hull.initialDelay)+' to '+seconds(s.hull.delay)+'.'
           :s.hull.delay?' Target window shifted by '+seconds(s.hull.delay)+'.':''
+        const update=s.hull.update
+        if(update){
+          b.textContent='Recheck · '+seconds(update.tick/20)
+          b.onclick=()=>jump(update.tick/20)
+          const action=update.candidate<0?'No new fit. Kept the original commands.':
+            'Updated estimate '+update.updated_deg.toFixed(2)+'°. '+(update.candidate===0?'Kept the original commands.':'Revised path '+update.revised_deg.toFixed(2)+'°.')
+          return label+' at '+seconds(update.tick/20)+' · '+action+' Recheck took '+update.ms.toFixed(1)+' ms.'
+        }
         const checks=s.hull.checks?' Checked '+s.hull.checks+' turns in '+(s.hull.ms/1000).toFixed(2)+' s of computation.':''
         return label+change+' predicted '+s.hull.angle.toFixed(2)+'° at '+seconds(t+s.hull.time)+'.'+delay+checks
       }
@@ -307,7 +317,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -385,7 +395,9 @@ async function load(){
       ['choice','Competing paths · development','hull_windows',files[37]],
       ['stress','Competing paths · new starts','hull_windows',files[38]],
       ['pose','Pose solver · half-second turns','hull_pose',files[39]],
-      ['ranked','Ranked turns · half-second turns','hull_ranked',files[40]]]){
+      ['ranked','Ranked turns · half-second turns','hull_ranked',files[40]],
+      ['recheck','Late correction · development','hull_update',files[41]],
+      ['guarded','Protected approach · new starts','hull_guarded',files[42]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -422,7 +434,9 @@ async function load(){
         choice:[files[37],'hull_return','hull_windows'],
         stress:[files[38],'hull_return','hull_windows'],
         pose:[files[39],'hull_history','hull_pose'],
-        ranked:[files[40],'hull_pose','hull_ranked']
+        ranked:[files[40],'hull_pose','hull_ranked'],
+        recheck:[files[41],'hull_ranked','hull_update'],
+        guarded:[files[42],'hull_ranked','hull_guarded']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))

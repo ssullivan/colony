@@ -7,7 +7,10 @@ from .landing import axes
 
 class Approach:
     def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False,
-                 windows=False,history=False,pose_study=False,ranked=False):
+                 windows=False,history=False,pose_study=False,ranked=False,feedback=False,guarded=False):
+        self.feedback = feedback or guarded
+        self.guarded = guarded
+        self.recheck = None
         self.ranker = None
         if ranked:
             from .pose_student import Ranker
@@ -62,6 +65,9 @@ class Approach:
                     raise ValueError('Pose study requires a native backend and a half-second cube fit')
                 solve = choose if self.ranker is None else self.ranker.choose
                 self.sequence,info = solve(self.backend,state,track,args[-1])
+                if self.feedback and info['seconds']>1.:
+                    from .pose_feedback import Recheck
+                    self.recheck = Recheck(self.backend,state,self.sequence,track,info['seconds'],guarded=self.guarded)
             elif self.policy is not None:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
             else:
@@ -76,6 +82,12 @@ class Approach:
                             phase=track.phase,rate=track.rate,center_error=track.residual)
             info.update(native=self.backend is not None,rounds=self.rounds)
             trace['hull_plan'] = info
+        elif self.recheck is not None:
+            result = self.recheck.observe(self.outline,self.sequence,self.cursor,eyes,prediction,pace.optics.calibration)
+            if result is not None:
+                self.sequence,info = result
+                pace.correction.trace[-1]['hull_update'] = info
+                self.recheck = None
         elif self.search is not None:
             update = next(self.search,None)
             if update is None:

@@ -9,6 +9,43 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_protect_predicted_hit(self):
+        from autonomous.pose_feedback import protect_hit
+        self.assertTrue(protect_hit(24.3,24.5))
+        self.assertTrue(protect_hit(24.3,24.05))
+        self.assertFalse(protect_hit(24.3,24.0))
+        self.assertFalse(protect_hit(46.,25.))
+
+    def test_correction_respects_prefix_and_risk(self):
+        from autonomous.pose_feedback import adjust
+        state = np.eye(3),np.zeros(3),np.zeros(3),np.zeros(5),np.zeros(3)
+        cmd = np.zeros((12,5))
+        def contact(path,pose,c,r,edges):
+            a = np.full(len(path),40.)
+            a[1] = 24.
+            return None,a,None
+        engine = SimpleNamespace(rollout=lambda *a:(a[4],None),contact=contact)
+        tr = SimpleNamespace(predict=lambda t:(np.zeros((len(t),3)),None))
+        result,info = adjust(engine,state,cmd,6,tr,tr,np.zeros(3),guarded=True)
+        self.assertEqual(info['candidate'],1)
+        np.testing.assert_array_equal(result[:6],cmd[:6])
+        self.assertTrue(np.any(result[6:]!=cmd[6:]))
+        self.assertFalse(cmd.any())
+
+    def test_recheck_keeps_commands_without_fit(self):
+        from autonomous.pose_feedback import Recheck
+        state = np.eye(3),np.zeros(3),np.zeros(3),np.zeros(5),np.zeros(3)
+        cmd = np.zeros((30,5))
+        engine = SimpleNamespace(rollout=rollout)
+        tr = SimpleNamespace(phase=0.,axis=np.array([1.,0.]),rate=4*np.pi,depth=2.)
+        tracker = SimpleNamespace(observe=lambda *a:None,estimate=lambda *a:None)
+        recheck = Recheck(engine,state,cmd,tr,1.25)
+        self.assertEqual(recheck.at,5)
+        self.assertIsNone(recheck.observe(tracker,cmd,4,None,None,None))
+        seq,info = recheck.observe(tracker,cmd,5,None,None,None)
+        self.assertIs(seq,cmd)
+        self.assertEqual(info['candidate'],-1)
+
     def test_pose_student_export(self):
         import torch
         from autonomous.pose_student import Ranker,inputs,predict,offset
@@ -142,16 +179,18 @@ class TestHullPlan(unittest.TestCase):
         if not (WORLD.exists() and DEFAULT_READER.exists()):
             self.skipTest('Requires the recorded visual and timing checkpoints')
         pilot = Interceptor()
-        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows','hull_history','hull_pose','hull_ranked'):
+        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded'):
             create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,arm)
             timing = create()['timing']
             self.assertEqual(timing.slow_arm,'horizon')
             self.assertEqual(timing.fast_tracker,arm!='hull_calibrated')
             self.assertEqual(timing.hull_plan.rounds,2 if arm in ('hull_fast2','hull_windows','hull_history') else 3)
             self.assertEqual(timing.hull_plan.policy is not None,arm in ('hull_windows','hull_history'))
-            self.assertEqual(timing.hull_plan.outline.extended,arm in ('hull_history','hull_pose','hull_ranked'))
-            self.assertEqual(timing.hull_plan.pose_study,arm in ('hull_pose','hull_ranked'))
-            self.assertEqual(timing.hull_plan.ranker is not None,arm=='hull_ranked')
+            self.assertEqual(timing.hull_plan.outline.extended,arm in ('hull_history','hull_pose','hull_ranked','hull_update','hull_guarded'))
+            self.assertEqual(timing.hull_plan.pose_study,arm in ('hull_pose','hull_ranked','hull_update','hull_guarded'))
+            self.assertEqual(timing.hull_plan.ranker is not None,arm in ('hull_ranked','hull_update','hull_guarded'))
+            self.assertEqual(timing.hull_plan.feedback,arm in ('hull_update','hull_guarded'))
+            self.assertEqual(timing.hull_plan.guarded,arm=='hull_guarded')
             self.assertTrue(timing.hull_plan.rolling)
 
     def test_edge_without_vertex_inside_cube(self):

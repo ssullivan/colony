@@ -62,7 +62,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if transfer:
             allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan',
                        'hull_refine','hull_outline','hull_rolling','hull_calibrated','hull_fast2','hull_return',
-                       'hull_windows','hull_history','hull_pose','hull_ranked')
+                       'hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -123,6 +123,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'hull_history'
         if any(arm=='hull_ranked' for arm,_ in arms):
             baseline = 'hull_pose'
+        if any(arm in ('hull_update','hull_guarded') for arm,_ in arms):
+            baseline = 'hull_ranked'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -192,14 +194,20 @@ def publish(out,arms,scores,count,filename,comparison=False):
                             'pairs-transfer-hull_calibrated.json','pairs-transfer-hull_return.json',
                             'pairs-transfer-hull_return_fresh.json','pairs-transfer-hull_windows.json',
                             'pairs-transfer-hull_windows_fresh.json','pairs-transfer-hull_pose.json',
-                            'pairs-transfer-hull_ranked.json'):
+                            'pairs-transfer-hull_ranked.json','pairs-transfer-hull_update.json',
+                            'pairs-transfer-hull_guarded.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
             if arm in ('hull_plan','hull_refine','hull_outline','hull_rolling','hull_calibrated',
-                       'hull_fast2','hull_return','hull_windows','hull_history','hull_pose','hull_ranked'):
+                       'hull_fast2','hull_return','hull_windows','hull_history','hull_pose','hull_ranked',
+                       'hull_update','hull_guarded'):
                 i,plan = next((i,t['hull_plan']) for i,t in enumerate(e['outer']) if 'hull_plan' in t)
                 stream['hull'] = dict(tick=i,angle=plan['angle'],time=plan['seconds'],ms=float(e['control_ms'][i]))
-                if arm in ('hull_pose','hull_ranked'):
+                if arm in ('hull_pose','hull_ranked','hull_update','hull_guarded'):
                     stream['hull']['checks'] = plan.get('checks',8)
+                if arm in ('hull_update','hull_guarded'):
+                    j, = [j for j,t in enumerate(e['outer']) if 'hull_update' in t]
+                    stream['hull']['update'] = dict(tick=j,ms=float(e['control_ms'][j]),
+                                                    **e['outer'][j]['hull_update'])
                 if 'delay_s' in plan:
                     stream['hull']['delay'] = plan['delay_s']
                 revisions = [r['hull_revision'] for r in e['outer'] if 'hull_revision' in r]

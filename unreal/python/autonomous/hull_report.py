@@ -15,7 +15,7 @@ from .hull_native import Native,DLL
 from .facet_control import FAST_HULL_ARMS
 
 
-def search_inputs(a,i,outline=False,*,extended=False,min_rate=11.5):
+def search_inputs(a,i,outline=False,*,extended=False,min_rate=11.5,history=None):
     """Build a planning state using only the sensor history through tick i."""
     from course_hold import InertialTrack
     from .facet_memory import FaceTrack
@@ -51,6 +51,8 @@ def search_inputs(a,i,outline=False,*,extended=False,min_rate=11.5):
     if outline:
         track = tracker.estimate(t['gap']+.425+.15*body.R[0,0]-.04,memory.axis,
                                  np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,calibration,min_rate=min_rate)
+        if history is not None:
+            history.extend((tracker,calibration))
     return (state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
             memory.rate,t['phase_time']),track
 

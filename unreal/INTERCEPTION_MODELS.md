@@ -2357,6 +2357,49 @@ half-second command and variants `hull_pose` and `hull_ranked`. The matched
 repeat for 852703 adds `--only-seeds 576026157 703434526 972915783`.
 Pass the full solver first in each pair to `autonomous.pose_report`.
 
+### Rechecking the approach before touch
+
+The ranked controller commits to a motor sequence that can last several
+seconds. A small forecast error can bring the preceding corner into the
+hull. The feedback experiment continues collecting stereo outlines during
+that sequence. It uses the predicted motor path to express each observation
+in the original coordinate system. One second before predicted first
+contact, it fits a new trajectory using only observations so far.
+
+The fish compares staying on course with 255 perturbations of the remaining
+commands. Each is tested at the nominal center and six offsets (±3 mm in
+depth and ±6 mm along each transverse axis). The score combines the fraction
+of misses and mean angular error capped at 60°, weighted by 0.007 per degree.
+The recent fit gets 75% of the weight and the original gets 25%. A change
+costs 0.04. If the new fit fails, the original sequence continues.
+
+| Live half-second cubes | Ranked | With feedback | Recovered | Lost |
+| --- | --- | --- | --- | --- |
+| [Development](cube-update-live.csv) | 4/8 | 5/8 | 2 | 1 |
+| [New starts with protection](cube-update-fresh.csv) | 5/8 | 6/8 | 1 | 0 |
+
+The two development recoveries moved first contact from 46.15° and
+48.76° to 24.40° and 24.63°. The loss moved 25.65° to 25.82° even
+though the fresh estimate had favored keeping the original course.
+For new starts we therefore required over 0.25° of angular improvement
+if the fresh estimate predicted a hit. These groups test different
+versions and cannot isolate the benefit of that rule.
+
+On new starts, four swims changed course. Seed 526120296 hit at 24.19°
+instead of missing at 27.50°. The five shared hits kept the same contact
+times. Seed 1042356198 still hit a corner. Seed 682846212 missed despite
+both forecasts predicting success. The feedback tick took 48.3–79.4 ms.
+Initial planning took 0.75–6.99 seconds, exceeding the 85 ms budget.
+The simulator waits for commands. These results do not establish
+real-time control or performance on other shapes.
+
+Use the same balanced half-second cube command with `hull_ranked`
+as the baseline. For development run `hull_update` with seeds 852703
+and 309182. For new starts run `hull_guarded` with 137092 and 668904.
+Run `autonomous.pose_report` on each group with the ranked panels
+first. All 16 pairs matched through the tick before the update and
+replaying the updated controllers reproduced all issued commands.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.
