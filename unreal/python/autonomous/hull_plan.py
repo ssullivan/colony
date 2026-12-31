@@ -5,6 +5,16 @@ from .hull_rollout import STEP, SUBSTEPS, rollout, first_contact, forecast, cube
 from .landing import axes
 
 
+def early_crossing(track,eta):
+    """Check the required forward speed one revolution before the planned crossing."""
+    if track.rate<=11.5 or np.max(np.abs(track.axis))<.84:
+        return None
+    earlier = eta-2*np.pi/track.rate
+    if 2.<earlier<=3.4 and 1.<(track.depth-.565)/earlier<1.2:
+        return earlier
+    return None
+
+
 class Approach:
     def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False,
                  windows=False,history=False,pose_study=False,ranked=False,feedback=False,guarded=False,solid=False,rings=False):
@@ -39,6 +49,7 @@ class Approach:
         self.fin = 0.
         self.sequence = None
         self.cursor = 0
+        self.checked_early = False
 
     def request(self,pace,motion,sensors,previous,eyes=None,prediction=None):
         from .hull_rollout import RESPONSE
@@ -49,6 +60,7 @@ class Approach:
         if self.sequence is None:
             drive = pace.correction
             alternate = None
+            early = False
             ready = (getattr(pace,'initial_shape',None)==2 and getattr(pace,'crossing',None) is not None
                      and bool(getattr(drive,'trace',None)) and drive.trace[-1].get('mode_sync')=='neural'
                      and (drive.memory.rate or 0.)>5.4)
@@ -57,10 +69,13 @@ class Approach:
                 max_rate = getattr(pace,'surface_max_rate',8.5)
                 shape = getattr(pace,'initial_shape',None)
                 trace = drive.trace[-1] if getattr(drive,'trace',None) else {}
+                eta = trace.get('phase_time') or 0.
+                early = (shape==2 and getattr(pace,'early_crossing',False) and not self.checked_early and 2.5<eta<3.85
+                         and 2.5<pace.gap<3.6 and not np.any(eyes) and (drive.memory.rate or 0.)>11.5)
                 ready = (shape in PROJECTORS and shape!=5 and self.backend is not None
                          and getattr(pace,'crossing',None) is not None
                          and trace.get('mode_sync') in ('corner','terminal','neural')
-                         and .9<(trace.get('phase_time') or 0)<1.45 and pace.gap<1.8)
+                         and (early or (.9<eta<1.45 and pace.gap<1.8)))
                 if ready and not ring:
                     if (getattr(pace,'sparse_spin',False) and not np.any(eyes)
                             and hasattr(drive.memory,'sparse_spin')):
@@ -116,7 +131,19 @@ class Approach:
                 args = state,pace.crossing[0].numpy(),pace.gap,axis,phase,rate,trace['phase_time']
             clearance = blind and getattr(pace,'blind_clearance',False)
             margin = .012 if clearance and getattr(pace,'axes_margin',False) and track.rate>8.5 else 0.
-            if self.pose_study:
+            if early:
+                self.checked_early = True
+                earlier = early_crossing(track,args[-1])
+                if earlier is None:
+                    return None
+                flank = flank_direction(track.axis) if getattr(pace,'flank',False) else 0.
+                self.search = proposals(*args[:-1],earlier,backend=self.backend,track=track,rounds=2,
+                                        rolling=True,tangent=True,returning=True,turns=0,
+                                        finish=1.4 if flank else .65,flank=flank,
+                                        position_margin=.006 if flank else .005,
+                                        nominal_weight=4. if flank else 6.,
+                                        revisions_limit=38 if getattr(pace,'flank',False) else 25)
+            elif self.pose_study:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
                     raise ValueError('Pose study requires a native backend and a half-second cube fit')
@@ -156,6 +183,9 @@ class Approach:
                 info.update(outline_px=track.pixels,depth_m=track.depth,axis=track.axis.tolist(),
                             phase=track.phase,rate=track.rate,center_error=track.residual)
             info.update(native=self.backend is not None,rounds=self.rounds)
+            if early:
+                info['advance_s'] = args[-1]-earlier
+                info['flank'] = flank
             if self.solid:
                 info['shape_vote'] = shape
                 if alternate:
@@ -183,6 +213,12 @@ class Approach:
         command = self.sequence[self.cursor]
         self.cursor += 1
         return command
+
+
+def flank_direction(axis):
+    """Offset against the horizontal component of a mostly vertical sweep."""
+    y,z = axis
+    return float(np.sign(y*z)) if abs(z)>abs(y) else 0.
 
 
 def commands(params,ticks):
@@ -214,9 +250,9 @@ def return_delay(track,eta):
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
               tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.,
-              near_margin=0.,position_margin=0.,finish=0.,nominal_weight=0.,revisions_limit=18):
+              near_margin=0.,position_margin=0.,finish=0.,nominal_weight=0.,revisions_limit=18,flank=0.):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
-    if rounds<1 or count<8 or not .05<=eta<=2.:
+    if rounds<1 or count<8 or not .05<=eta<=(3.4 if finish else 2.):
         raise ValueError('Invalid search size or planning horizon')
     if finish and (not tangent or track is None or getattr(track,'ring',False) or not 0.<finish<eta):
         raise ValueError('A final steering segment requires a fitted solid and a tangent approach')
@@ -279,11 +315,16 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         # of the position Jacobian so the nose still reaches the desired point.
         prev = path[:,at-6]+.14*pose[:,at-6,:,0]
         speed = (nose-prev)/.05
-        velocity = (speed[1:,1:]-speed[0,1:])@axis
+        across = np.array([-axis[1],axis[0]])
+        velocity = (speed[1:,1:]-speed[0,1:])@(axis-1.5*flank*across)
         gradient = velocity-inverse@(jacobian@velocity)
         gradient /= max(1.e-8,np.linalg.norm(gradient))
-        desired = rng.uniform([-.57,.03,-.15],[-.49,.24,.15],(count,3))
-        desired[:,1:] = desired[:,1:]@np.array([axis,[-axis[1],axis[0]]])
+        if flank:
+            desired = rng.uniform([-.57,-.12,.13],[-.43,.13,.26],(count,3))
+            desired[:,2] *= flank
+        else:
+            desired = rng.uniform([-.57,.03,-.15],[-.49,.24,.15],(count,3))
+        desired[:,1:] = desired[:,1:]@np.array([axis,across])
         delta = rng.standard_normal((count,len(steps)))*1.5+rng.uniform(0.,7.,(count,1))*gradient
     else:
         desired = rng.uniform([-.61,-.09,-.09],[-.46,.31,.17],(count,3))

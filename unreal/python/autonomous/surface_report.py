@@ -13,9 +13,21 @@ PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','su
           'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_',
           'surface_clearance':'clearance_','surface_patient':'patient_','surface_axes':'axes_',
           'surface_sparse':'sparse_','surface_rapid':'rapid_','surface_finish':'finish_',
-          'surface_reconsider':'reconsider_','surface_windows':'windows_','surface_pairs':'pairs_'}
+          'surface_reconsider':'reconsider_','surface_windows':'windows_','surface_pairs':'pairs_',
+          'surface_early':'early_','surface_flank':'flank_'}
 BLIND_MODELS = ('surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
-                'surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs')
+                'surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs',
+                'surface_early','surface_flank')
+
+
+def approach_speeds(positions,ack):
+    """Average over 100 ms ending at the final pre-contact exposure."""
+    a,b = positions[int(ack[-4])],positions[int(ack[-2])]
+    fish,target = ((b-a)/10.).reshape(2,3)  # cm per 0.1 s to m/s
+    radial = (np.linalg.norm(a[3:]-a[:3])-np.linalg.norm(b[3:]-b[:3]))/10.
+    return dict(fish_mps=round(float(np.linalg.norm(fish)),4),
+                relative_mps=round(float(np.linalg.norm(fish-target)),4),
+                closing_mps=round(float(radial),4))
 
 
 def check_blackout(eyes,visible,start,duration):
@@ -89,14 +101,20 @@ def collect(panels,shapes=None):
                 prefix = PREFIX[arm]
                 if arm in ('surface_memory',*BLIND_MODELS):
                     stats['blind_s'] = trace[plan[0]]['hull_plan'].get('blind_s') if plan else None
-                    if arm in ('surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs'):
+                    if arm in ('surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows',
+                               'surface_pairs','surface_early','surface_flank'):
                         stats['recovered_rate'] = trace[plan[0]]['hull_plan'].get('sparse_rate') if plan else None
-                    if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs'):
+                    if arm in ('surface_early','surface_flank'):
+                        stats['advance_s'] = trace[plan[0]]['hull_plan'].get('advance_s',0.) if plan else None
+                    if arm=='surface_flank':
+                        stats['offset_sign'] = trace[plan[0]]['hull_plan'].get('flank',0.) if plan else None
+                    if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs','surface_early','surface_flank'):
                         stats['delay_s'] = max((r.get('hull_revision',{}).get('delay_s',0.) for r in trace),default=0.)
-                        if arm in ('surface_windows','surface_pairs'):
+                        if arm in ('surface_windows','surface_pairs','surface_early','surface_flank'):
                             stats['final_delay_s'] = next((r['hull_revision']['delay_s'] for r in reversed(trace)
                                                           if 'delay_s' in r.get('hull_revision',{})),0.)
                     stats.update(range_error_mm=None,paint_error_deg=None)
+                    stats.update(fish_mps=None,relative_mps=None,closing_mps=None)
                     if plan:
                         # Read simulator labels only after the recorded swim has ended.
                         from .hull_audit import events,worker_log
@@ -107,6 +125,8 @@ def collect(panels,shapes=None):
                         i = plan[0]
                         fit = trace[i]['hull_plan']
                         xyz = positions[int(e['ack'][i])]
+                        if e['terminal'] in ('paint','miss') and len(e['ack'])>=4:
+                            stats.update(approach_speeds(positions,e['ack']))
                         stats['range_error_mm'] = round(1000*fit['depth_m']-10*(xyz[3]-xyz[0]),3)
                         if score['shape']!='torus':
                             elapsed = .05*(len(e['sent'])-1-i)
@@ -139,7 +159,8 @@ def report(rows,arms):
                 ('surface_clearance','surface_axes'),('surface_axes','surface_sparse'),
                 ('surface_sparse','surface_rapid'),('surface_rapid','surface_finish'),
                 ('surface_finish','surface_reconsider'),('surface_reconsider','surface_windows'),
-                ('surface_windows','surface_pairs')]:
+                ('surface_windows','surface_pairs'),('surface_pairs','surface_early'),
+                ('surface_early','surface_flank'),('surface_pairs','surface_flank')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

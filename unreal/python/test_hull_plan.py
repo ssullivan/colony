@@ -58,6 +58,32 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(opts['turns'],1)
                 self.assertEqual(opts['position_margin'],.006 if brake else .012)
 
+    def test_approach_speeds_use_precontact_relative_motion(self):
+        from autonomous.surface_report import approach_speeds
+        positions = {12:np.array([0.,0.,0.,100.,0.,0.]),16:np.array([10.,0.,0.,95.,-8.,0.])}
+        speeds = approach_speeds(positions,[12,14,16,18])
+        self.assertEqual(speeds['fish_mps'],1.)
+        self.assertEqual(speeds['relative_mps'],1.7)
+        self.assertAlmostEqual(speeds['closing_mps'],(100.-math.hypot(85,8))/10.,places=4)
+
+    def test_flank_opposes_horizontal_component(self):
+        from autonomous.hull_plan import flank_direction
+        for y,z in ((-.3,.95),(.3,.95),(-.3,-.95),(.3,-.95)):
+            self.assertLess(-z*flank_direction([y,z])*y,0.)
+            self.assertEqual(flank_direction([z,y]),0.)
+
+    def test_early_crossing_requires_speed_and_tilt_clearance(self):
+        from types import SimpleNamespace
+        from autonomous.hull_plan import early_crossing
+        track = SimpleNamespace(axis=np.array([-.6,.8]),rate=4*math.pi,depth=3.59)
+        self.assertIsNone(early_crossing(track,3.25))
+        track.axis = np.array([-.5,-math.sqrt(.75)])
+        self.assertAlmostEqual(early_crossing(track,3.25),2.75)
+        for eta in [2.4,2.9,3.6,4.]:
+            self.assertIsNone(early_crossing(track,eta))
+        track.rate = 2*math.pi/.6
+        self.assertIsNone(early_crossing(track,3.25))
+
     def test_compare_turns_preserves_commands_across_multiple_switches(self):
         from unittest.mock import patch
         from autonomous.hull_plan import compare_turns
@@ -457,7 +483,7 @@ class TestHullPlan(unittest.TestCase):
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
-                     'surface_windows','surface_pairs')
+                     'surface_windows','surface_pairs','surface_early','surface_flank')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -478,7 +504,9 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.finish_cube,name in retry[9:])
                 self.assertEqual(timing.reconsider_cube,name in retry[10:])
                 self.assertEqual(timing.compare_turns,name in retry[11:])
-                self.assertEqual(timing.pair_glimpses,name=='surface_pairs')
+                self.assertEqual(timing.pair_glimpses,name in retry[12:])
+                self.assertEqual(timing.early_crossing,name in retry[13:])
+                self.assertEqual(timing.flank,name=='surface_flank')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

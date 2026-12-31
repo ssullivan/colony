@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_pairs` with the five-shape calibration
+The mixed-shape trial selects `surface_flank` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2723,7 +2723,7 @@ At 0.6 s per turn, [12 new cube starts](surface-windows-fresh.csv) gave the same
 
 At 0.5 s per turn the [first five swims](surface-windows-half.csv) produced 4/5. The [balanced panel](surface-windows-wide.csv) produced 11/20. The octahedron timeout had seven strong observations spaced ten ticks apart. The updated reader allows one weaker adjacent reading after three sightings spaced 9 to 11 ticks apart with gaps differing by at most one tick. A second weak reading cannot follow the first. This supplies a local direction for the existing spin fit. On cylinders above 11.5 rad/s the planner aims one turn later with a separate steering segment about 0.85 s before expected contact.
 
-[Matched octahedron and cylinder reruns](surface-pairs.csv) improved from 3/8 to 7/8. The timeout became a 7.075 s hit and three of the four missed cylinders hit. The remaining cylinder missed by a larger angle. On [19 independently drawn, validated starts](surface-pairs-hold.csv), the new calibrated default `surface_pairs` hit 14. It scored 4/4 each on torus, spiky sphere and octahedron, 2/3 on cylinder and 0/4 on cube. Of 2,704 decisions, 16 exceeded 85 ms with a peak of 140.43 ms. The worker runs in lockstep, so this is not a real-time guarantee.
+[Matched octahedron and cylinder reruns](surface-pairs.csv) improved from 3/8 to 7/8. The timeout became a 7.075 s hit and three of the four missed cylinders hit. The remaining cylinder missed by a larger angle. On [19 independently drawn, validated starts](surface-pairs-hold.csv), the previous calibrated default `surface_pairs` hit 14. It scored 4/4 each on torus, spiky sphere and octahedron, 2/3 on cylinder and 0/4 on cube. Of 2,704 decisions, 16 exceeded 85 ms with a peak of 140.43 ms. The worker runs in lockstep, so this is not a real-time guarantee.
 
 Two complete 20-start draws failed the existing geometry audit. Each contained a first contact too far inside a cylinder end cap. The cap is 42.5 cm from center with a 1 cm tolerance. Draw 842365 had a contact at 41.497642 cm on seed 1410456614. Draw 592358 had a contact at 40.935966 cm on seed 1277463624. Neither failed panel contributes scores. We reran the remaining 19 starts of the second draw from scratch. This leaves one unscored start, so the score cannot establish a full balanced hit rate.
 
@@ -2758,6 +2758,34 @@ Reproduce from the Python directory with the calibrated checkpoints and FineSpin
 & $py -m autonomous.solid_trial ../Local/half-new --seed 592358 --balanced --periods 0.5 --shapes torus spiky cube octahedron cylinder --variant surface_pairs --blackout 78 1277 --fine-spin --only-seeds 254053448 509905992 765758536 1021611080 683105269 938957813 1194810357 1450662901 1706515445 305952118 561804662 817657206 1073509750 1329362294 334098310 589950854 845803398 1101655942 1357508486
 & $py -m autonomous.surface_report ../Local/half-new.csv ../Local/half-new
 & $py -m autonomous.turn_ranking ../Local/window38.npz ../Local/new-turn-ranking.csv
+```
+
+### One turn earlier on half-second cubes
+
+The calibrated default `surface_flank` combines the learned sensor correction with a trajectory search. Glimpse supplies the initial approach. When both cameras go dark, the fish can plan one revolution earlier using its fitted motion. The first contact must fall within 25.71° of the paint. The trials below blank both cameras from 3.90 s through contact.
+
+| Matched starts | Previous | Earlier turn | Earlier turn with longer search and optional sideways approach |
+| --- | ---: | ---: | ---: |
+| [Development 592358](surface-early.csv) | 0/4 | 1/4 | 3/4 |
+| [Development 261408](surface-early-wide.csv) | 1/4 | 3/4 | 3/4 |
+| [Fresh 409137](surface-early-fresh.csv) | 0/7 | 1/7 | 2/7 |
+
+The previous controller was `surface_pairs` except on 261408, where `surface_windows` used the same cube logic. We excluded seed 781724559 from all three scores after the previous controller's first contact fell inside the cube at |X| = 41.270253 cm, outside the 1 cm tolerance on a 42.5 cm half extent. The fresh result covers seven of eight planned starts.
+
+The early search requires a cube rotating above 11.5 rad/s, an estimated gap between 2.5 and 3.6 m and 2.5 to 3.85 s to the planned crossing. The largest absolute component of the fitted sweep axis must be at least 0.84. After subtracting one period, the fish needs over 2 and at most 3.4 s left, with an estimated mean forward speed between 1 and 1.2 m/s. Otherwise the usual close approach remains available.
+
+The earlier-turn variant allows 25 revisions. The default allows 38 and, for mostly vertical sweeps, samples a 13–26 cm sideways offset and steers back across the center during the final 1.4 s. These changes were tested together. The fish hit 7/8 when the earlier turn was selected and 1/7 otherwise. Near-diagonal sweeps remain difficult. Across the default runs, 12 of 2,185 decisions took over 85 ms, peaking at 123.861 ms in lockstep.
+
+The report measures fish speed, speed relative to the moving center and radial closing speed over 0.1 s ending at the last exposure before contact. These simulator measurements are for analysis only. On the 68° replay, closing speed fell from 1.407 to 1.396 m/s while the fish converted a miss into a 25.19° hit.
+
+Reproduce the first development comparison from `python` with the simulator worker available.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'surface_pairs','surface_early','surface_flank') {
+    & $py -m autonomous.solid_trial ../Local/early-$arm --seed 592358 --balanced --periods 0.5 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/early.csv ../Local/early-surface_pairs ../Local/early-surface_early ../Local/early-surface_flank
 ```
 
 ### Reproducing the face experiments

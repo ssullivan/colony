@@ -159,6 +159,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_reconsider'
         if any(arm=='surface_pairs' for arm,_ in arms):
             baseline = 'surface_windows'
+        if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
+            baseline = 'surface_pairs'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     if seeds is not None and matched!=set(seeds):
         raise ValueError('Missing requested comparison pair')
@@ -267,7 +269,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if row.get('hull_revision',{}).get('delay_s'):
                             stream['turnTick'] = i
                             break
-                if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs') and 'planTick' in stream:
+                if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs',
+                           'surface_early','surface_flank') and 'planTick' in stream:
                     start = stream['planTick']
                     final = next((row['hull_revision'] for row in reversed(trace)
                                   if 'hull_revision' in row),trace[start]['hull_plan'])
@@ -275,7 +278,11 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         delay = final['delay_s']
                         retry = arm=='surface_reconsider' and stream.get('turnTick')==start+5
                         lead = final.get('finish_s',.85 if retry else .55)
-                        switch = start+round((trace[start]['phase_time']+delay-lead)/.05)
+                        advance = trace[start]['hull_plan'].get('advance_s',0.)
+                        if advance:
+                            stream['advanceSeconds'] = advance
+                            stream['flank'] = trace[start]['hull_plan'].get('flank',0.)
+                        switch = start+round((trace[start]['phase_time']-advance+delay-lead)/.05)
                         if switch<len(keys):
                             # Revisions after the switch cannot change a command already sent.
                             active = trace[switch].get('hull_revision',final)
