@@ -10,7 +10,9 @@ from .outer_audit import write
 from .replay import recordings
 
 PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','surface_turn':'turn_',
-          'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_'}
+          'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_',
+          'surface_clearance':'clearance_','surface_patient':'patient_','surface_axes':'axes_'}
+BLIND_MODELS = ('surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes')
 
 
 def check_blackout(eyes,visible,start,duration):
@@ -48,7 +50,7 @@ def collect(panels,shapes=None):
                 raise ValueError('Score disagrees with recording')
             if arm!='glimpse' and e.get('edge_sha256')!=cal.sha256:
                 raise ValueError('Mismatched stereo weights')
-            if arm in ('surface_fit','surface_dense'):
+            if arm in BLIND_MODELS:
                 from .surface_calibration import SurfaceCalibration
                 if blind is None:
                     blind = SurfaceCalibration()
@@ -82,7 +84,7 @@ def collect(panels,shapes=None):
                            max_ms=round(float(times.max()),3),over_85=int((times>85).sum()),
                            decisions=len(times))
                 prefix = PREFIX[arm]
-                if arm in ('surface_memory','surface_fit','surface_dense'):
+                if arm in ('surface_memory',*BLIND_MODELS):
                     stats['blind_s'] = trace[plan[0]]['hull_plan'].get('blind_s') if plan else None
                     stats.update(range_error_mm=None,paint_error_deg=None)
                     if plan:
@@ -122,7 +124,9 @@ def report(rows,arms):
               'worst swim p95',max(r[prefix+'p95_ms'] for r in rows),'peak',max(r[prefix+'max_ms'] for r in rows))
     for a,b in [('glimpse','surface_sync'),('surface_sync','spike_margin'),('spike_margin','surface_quick'),
                 ('surface_quick','surface_turn'),('surface_turn','surface_memory'),('surface_turn','surface_fit'),
-                ('surface_fit','surface_dense'),('surface_turn','surface_dense')]:
+                ('surface_fit','surface_dense'),('surface_turn','surface_dense'),
+                ('surface_dense','surface_clearance'),('surface_clearance','surface_patient'),
+                ('surface_clearance','surface_axes')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

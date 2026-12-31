@@ -9,6 +9,48 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_combined_position_checks_follow_world_axes(self):
+        from autonomous.hull_plan import proposals
+        state = np.eye(3),np.array([1.,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        axis = np.array([.6,.8])
+        def predict(t):
+            return np.tile([2.,0.,0.],(len(t),1)),cube_rotation(axis,t*9.)
+        track = SimpleNamespace(axis=axis,phase=0.,rate=9.,predict=predict)
+        offsets = []
+        def contact(path,pose,center,orientation):
+            offsets.append(center[0]-[2.,0.,0.])
+            return np.zeros(len(path),int),np.zeros(len(path)),None
+        engine = SimpleNamespace(rollout=rollout,contact=contact)
+        args = (state,None,0.,axis,0.,9.,1.)
+        next(proposals(*args,backend=engine,track=track,rolling=True,position_margin=.012))
+        self.assertEqual(len(offsets),15)
+        expected = [[dx,y,z] for dx in (-.012,.012) for s in (-.012,.012)
+                    for y,z in ((s,0.),(0.,s))]
+        np.testing.assert_allclose(offsets[7:],expected)
+        offsets.clear()
+        next(proposals(*args,backend=engine,track=track,rolling=True,near_margin=.016))
+        self.assertEqual(len(offsets),10)
+        np.testing.assert_allclose(offsets[7:],[[-.016,0.,0.]]*3)
+
+    def test_refined_retry_preserves_all_six_commands(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import retry_cube
+        for improved in (True,False):
+            def search(snapshot,**options):
+                if options.get('returning'):
+                    self.assertFalse(improved)
+                    np.testing.assert_array_equal(options['prefix'],np.arange(30).reshape(6,5))
+                    yield None,{'path':'later'}
+                    return
+                for j in range(7):
+                    before = np.arange(35).reshape(7,5)
+                    before[j+1:] = -1
+                    angle = 20. if improved and j>=5 else 42.
+                    yield before,dict(path='direct',cost=1.2,angle=angle)
+            with patch('autonomous.hull_plan.proposals',search):
+                steps = list(retry_cube([np.ones(3)],track=None,backend=None,tangent=True,refine=True))
+            self.assertEqual([r['path'] for _,r in steps],['direct']*6+['direct' if improved else 'later'])
+
     def test_retry_reuses_commitment_state_and_first_command(self):
         from unittest.mock import patch
         from autonomous.hull_plan import retry_cube
@@ -17,15 +59,17 @@ class TestHullPlan(unittest.TestCase):
             seq = np.arange(15).reshape(3,5)
             def fake(snapshot,**kwargs):
                 if kwargs.get('returning'):
+                    self.assertFalse(kwargs.get('tangent',False))
                     self.assertEqual(kwargs['turns'],1)
                     np.testing.assert_array_equal(snapshot[0],np.ones(3))
                     np.testing.assert_array_equal(kwargs['prefix'],seq[:1])
                     yield seq,{'delayed':True}
                 else:
+                    self.assertTrue(kwargs['tangent'])
                     yield seq,dict(angle=angle,cost=cost)
                     yield seq,{'delayed':False}
             with patch('autonomous.hull_plan.proposals',fake):
-                search = retry_cube(state,track=None,backend=None)
+                search = retry_cube(state,track=None,backend=None,tangent=True)
                 next(search)
                 state[0][:] = 2.
                 self.assertEqual(next(search)[1]['delayed'],delay)
@@ -282,7 +326,8 @@ class TestHullPlan(unittest.TestCase):
         pilot = Interceptor()
         from autonomous.hull_native import surface_ready
         if surface_ready():
-            retry = ('surface_turn','surface_memory','surface_fit','surface_dense')
+            retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
+                     'surface_patient','surface_axes')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -293,7 +338,10 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.retry_cube,name in retry)
                 self.assertEqual(timing.blind_outline,name in retry[1:])
                 self.assertEqual(timing.hull_plan.outline.blind_model is not None,name in retry[2:])
-                self.assertEqual(timing.hull_plan.outline.dense,name=='surface_dense')
+                self.assertEqual(timing.hull_plan.outline.dense,name in retry[3:])
+                self.assertEqual(timing.blind_clearance,name in retry[4:])
+                self.assertEqual(timing.refine_retry,name in retry[5:])
+                self.assertEqual(timing.axes_margin,name=='surface_axes')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

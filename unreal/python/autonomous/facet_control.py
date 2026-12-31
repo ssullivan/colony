@@ -33,7 +33,7 @@ MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery'
                'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
                'clock_motor','clock_limited','clock_risk')
 SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
-                'surface_memory','surface_fit','surface_dense')
+                'surface_memory','surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -752,7 +752,10 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    dense = arm=='surface_dense'
+    axes_margin = arm=='surface_axes'
+    patient = arm=='surface_patient' or axes_margin
+    clearance = arm=='surface_clearance' or patient
+    dense = arm=='surface_dense' or clearance
     learned = arm=='surface_fit' or dense
     blind = arm=='surface_memory' or learned
     next_turn = arm=='surface_turn' or blind
@@ -880,6 +883,9 @@ def experiment(visual,clock,lead,path,arm):
             timing.surface_max_rate = 9.5 if quick else 8.5
             timing.retry_cube = next_turn
             timing.blind_outline = blind
+            timing.blind_clearance = clearance
+            timing.refine_retry = patient
+            timing.axes_margin = axes_margin
             timing.spike_spread = .065 if margin else 0.
             timing.hull_plan = Approach(2,outline=True,rolling=True,calibrated=True,solid=True,rings=rings)
             if learned:

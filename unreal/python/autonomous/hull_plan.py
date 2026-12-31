@@ -106,6 +106,8 @@ class Approach:
                 args = state,None,pace.gap,axis,phase,rate,eta
             else:
                 args = state,pace.crossing[0].numpy(),pace.gap,axis,phase,rate,trace['phase_time']
+            clearance = blind and getattr(pace,'blind_clearance',False)
+            margin = .012 if clearance and getattr(pace,'axes_margin',False) and track.rate>8.5 else 0.
             if self.pose_study:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
@@ -118,10 +120,14 @@ class Approach:
             elif self.policy is not None:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
             elif self.solid and shape==2 and getattr(pace,'retry_cube',False) and track.rate>8.5:
-                self.search = retry_cube(*args,backend=self.backend,track=track)
+                self.search = retry_cube(*args,backend=self.backend,track=track,tangent=clearance,
+                                         refine=clearance and getattr(pace,'refine_retry',False),
+                                         position_margin=margin)
             else:
                 self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
-                      tangent=self.tangent,rolling=self.rolling,returning=self.returning,
+                      tangent=self.tangent or (clearance and shape==1),rolling=self.rolling,returning=self.returning,
+                      near_margin=.016 if clearance and shape in (1,4) else 0.,
+                      position_margin=margin if clearance and shape==3 else 0.,
                       spike_spread=getattr(pace,'spike_spread',0.) if self.solid and shape==1 else 0.,
                       center_tip=self.solid and shape==3 and getattr(pace,'refresh_arrival',False))
             if self.search is not None:
@@ -187,7 +193,8 @@ def return_delay(track,eta):
 
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
-              tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.):
+              tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.,
+              near_margin=0.,position_margin=0.):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
@@ -273,6 +280,25 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         # A small combined error can put a leading spike in the way even
         # when varying range and phase independently predicts a clear path.
         cases.extend((dx,turn,0.) for dx in (-dx_m,dx_m) for turn in (-spike_spread,spike_spread))
+    if near_margin:
+        # A nearer rim or spike can block the painted face before the planned touch.
+        cases.extend((-near_margin,turn,0.) for turn in (0.,spike_spread or rad,-(spike_spread or rad)))
+    cases = [(dx,angle,side*axis[0],side*axis[1]) for dx,angle,side in cases]
+    if position_margin:
+        # The crossing direction need not lie in the plane of spin.
+        for dx in (-position_margin,position_margin):
+            for side in (-position_margin,position_margin):
+                cases.extend(((dx,0.,side,0.),(dx,0.,0.,side)))
+    # All generations share the same geometry, including during revisions.
+    scenarios = []
+    for dx,angle,dy,dz in cases:
+        orientation = cube
+        if angle and ring:
+            from .cube_outline import ring_rotation
+            orientation = ring_rotation(phase+rate*t+angle)
+        elif angle:
+            orientation = cube_rotation(axis,phase+rate*t+angle)
+        scenarios.append((target+[dx,dy,dz],orientation))
     revisions = min(18,ticks-1)-len(locked) if rolling else 0
     for generation in range(rounds+revisions):
         if generation:
@@ -289,13 +315,8 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         path,pose = simulate(params)
         loss = np.zeros(count)
         nominal = None
-        for dx,angle,side in cases:
-            orientation = cube if not angle else cube_rotation(axis,phase+rate*t+angle)
-            if ring and angle:
-                from .cube_outline import ring_rotation
-                orientation = ring_rotation(phase+rate*t+angle)
+        for center,orientation in scenarios:
             contact = first_contact if backend is None else backend.contact
-            center = target+[dx,side*axis[0],side*axis[1]]
             if returning and backend is not None:
                 hit = contact(path,pose,center,orientation,edges=True)
             elif returning:
@@ -328,20 +349,29 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
                 locked[-1] = sent.copy()
 
 
-def retry_cube(*args,track,backend):
+def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.):
     """Keep a promising immediate crossing. Otherwise brake for one extra turn."""
     # IMU velocity and origin are updated in place between yields.
     args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
-    options = dict(track=track,backend=backend,rounds=2,rolling=True)
-    direct = proposals(*args,**options)
+    options = dict(track=track,backend=backend,rounds=2,rolling=True,position_margin=position_margin)
+    direct = proposals(*args,**options,tangent=tangent)
     seq,info = next(direct)
     yield seq,info
     if info['angle']<=180/7 or info['cost']<1.:
         yield from direct
         return
-    # The first command has already gone to the actuators. Lock it in the
-    # longer rollout and start the second search on the next camera tick.
-    yield from proposals(*args,**options,returning=True,turns=1,prefix=seq[:1])
+    # Early candidates can be poor before the steering search converges.
+    # Give it another quarter second while still committing one action per tick.
+    locked = 1
+    if refine:
+        for _ in range(5):
+            seq,info = next(direct)
+            locked += 1
+            yield seq,info
+        if info['angle']<=180/7 or info['cost']<1.:
+            yield from direct
+            return
+    yield from proposals(*args,**options,returning=True,turns=1,prefix=seq[:locked])
 
 
 def compete(state,offsets,gap,axis,phase,rate,eta,*,track,backend,policy=None):

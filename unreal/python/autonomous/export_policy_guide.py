@@ -11,6 +11,9 @@ from propulsion_report import events
 from .benchmark import ROOT
 from .outer_audit import clocks, worker_log
 from .replay import recordings
+from .surface_report import BLIND_MODELS, check_blackout
+
+BLACKOUT_PAIRS = tuple(f'pairs-transfer-{arm}.json' for arm in BLIND_MODELS[1:])
 
 
 def motion(positions, times):
@@ -65,7 +68,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
                        'hull_refine','hull_outline','hull_rolling','hull_calibrated','hull_fast2','hull_return',
                        'hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded',
                       'surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
-                      'surface_fit','surface_dense')
+                      *BLIND_MODELS)
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -138,6 +141,12 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_quick'
         if any(arm=='surface_dense' for arm,_ in arms):
             baseline = 'surface_fit'
+        if any(arm=='surface_clearance' for arm,_ in arms):
+            baseline = 'surface_dense'
+        if any(arm=='surface_patient' for arm,_ in arms):
+            baseline = 'surface_clearance'
+        if any(arm=='surface_axes' for arm,_ in arms):
+            baseline = 'surface_clearance'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -172,8 +181,14 @@ def publish(out,arms,scores,count,filename,comparison=False):
         reference = out/'pairs-transfer-hull_return_fresh.json'
     if filename=='pairs-transfer-surface_sync.json':
         reference = out/'pairs-transfer-surface_plan.json'
+    if filename=='pairs-transfer-surface_clearance.json':
+        reference = out/'pairs-transfer-surface_dense.json'
+    if filename in ('pairs-transfer-surface_patient.json','pairs-transfer-surface_axes.json'):
+        reference = out/'pairs-transfer-surface_clearance.json'
     reusable = ('pairs-transfer-hull_refine.json','pairs-transfer-hull_outline.json','pairs-transfer-hull_rolling.json',
-                'pairs-transfer-hull_windows.json','pairs-transfer-surface_sync.json')
+                'pairs-transfer-hull_windows.json','pairs-transfer-surface_sync.json',
+                'pairs-transfer-surface_clearance.json','pairs-transfer-surface_patient.json',
+                'pairs-transfer-surface_axes.json')
     reuse = json.loads(reference.read_text()) if filename in reusable and reference.exists() else {}
     out.mkdir(parents=True, exist_ok=True)
     for arm, panel in arms:
@@ -213,23 +228,22 @@ def publish(out,arms,scores,count,filename,comparison=False):
                             'pairs-transfer-hull_guarded.json','pairs-transfer-surface_plan.json',
                             'pairs-transfer-surface_sync.json','pairs-transfer-spike_margin.json',
                             'pairs-transfer-surface_quick.json','pairs-transfer-surface_turn.json',
-                            'pairs-transfer-surface_dense.json'):
+                            *BLACKOUT_PAIRS):
                 stream.update(tail=e['sent'][:,0].tolist())
-            if filename=='pairs-transfer-surface_dense.json':
-                from .surface_report import check_blackout
+            if filename in BLACKOUT_PAIRS:
                 start,duration_ticks = e['task']['blackout']
                 if start+duration_ticks!=e['task']['limit_ticks']:
                     raise ValueError('Expected blackout through first touch')
                 check_blackout(eyes,np.asarray(e['visible']),start,len(keys)-start)
                 stream.update(blackoutTick=start)
             if arm in ('surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
-                       'surface_fit','surface_dense'):
+                       *BLIND_MODELS):
                 trace = e.get('ring_plan',e.get('outer',[]))
                 for i,row in enumerate(trace):
                     if 'hull_plan' in row:
                         stream['planTick'] = i
                         break
-                if arm in ('surface_turn','surface_fit','surface_dense'):
+                if arm in ('surface_turn',*BLIND_MODELS):
                     for i,row in enumerate(trace):
                         if row.get('hull_revision',{}).get('delay_s'):
                             stream['turnTick'] = i
@@ -271,7 +285,9 @@ def publish(out,arms,scores,count,filename,comparison=False):
                 stream.update(period=float(score['period']),axis=score['axis'],
                               tilt=int(score['tilt_deg']) if score['tilt_deg'] else None)
             scenes[shape][arm] = stream
-            if arm in ('hull_plan','hull_refine','hull_outline','hull_return','surface_plan') and reuse.get(shape,{}).get(arm)==stream and all(
+            reusable_arms = ('hull_plan','hull_refine','hull_outline','hull_return','surface_plan',
+                             'surface_dense','surface_clearance')
+            if arm in reusable_arms and reuse.get(shape,{}).get(arm)==stream and all(
                     (out/f'{shape}-{arm}-{j//32}.webp').is_file() for j in range(0,len(keys),32)):
                 continue
             for start in range(0,len(keys),32):

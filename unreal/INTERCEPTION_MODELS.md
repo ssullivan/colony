@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_dense` with the five-shape calibration
+The mixed-shape trial selects `surface_axes` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2569,7 +2569,7 @@ Each moving target completes a revolution in 0.7 seconds. At 3.90 seconds both c
 | Stereo memory | 4 | 3 | 2 | 4 | 1 | 14/20 |
 | Every frame | 4 | 3 | 3 | 4 | 3 | 17/20 |
 
-Each shape has four trials. The default mixed-shape trial now uses `surface_dense` when its calibration is present. The visible path is unchanged. Across the five shorter dropouts and four fully visible cube checks, all 1,328 commands matched `surface_turn`.
+Each shape has four trials. The every-frame model is `surface_dense`. The visible path is unchanged. Across the five shorter dropouts and four fully visible cube checks, all 1,328 commands matched `surface_turn`.
 
 The previous controller's octahedron contact for seed 1450168797 failed the geometry check. The first batch was rejected. We reran the remaining 19 starts and excluded that seed from both learned variants for the [matched comparison](surface-blind-matched.csv). The previous controller hit 6/19, stereo memory hit 13/19 and every frame hit 16/19. All six previous hits were preserved. Their median time change was −4 ms.
 
@@ -2598,6 +2598,37 @@ $ids = (Import-Csv ../Local/dark.csv | Where-Object { $_.seed -ne '1450168797' }
 ```
 
 For GPU training, pass paths to the mixed 1.2/0.8, 1.3/0.9 and 1.0/1.5 second recordings (seeds 564320, 418621 and 718031) to `python -m autonomous.surface_calibration OUTPUT TRAIN_PANELS --validation SELECTION_PANELS`. The selection recordings use seed 721982 at 0.7 s. The module's `range_bias` function takes the training panel paths and checkpoint path and returns the fitted median offsets in meters.
+
+### Crossing direction during camera loss
+
+The mixed-shape default with the five-shape calibration is now `surface_axes`. It uses the previous visible approach. The extra checks require both eyes to be blank at the start of hull planning. Without the five-shape weights the trial falls back to `surface_turn`.
+
+* `surface_clearance` tests a 16 mm nearer surface at three paint angles for spiky spheres and cylinders. It steers tangentially on spiky spheres and the immediate fast cube approach.
+* `surface_patient` gives a high-risk cube approach five more 20 Hz steering updates before braking for another turn. The later plan must keep the six commands already sent.
+* `surface_axes` also checks eight combined offsets on cubes and octahedra above 8.5 rad/s. Each changes range by ±12 mm and one transverse coordinate by ±12 mm. Keeping these axes independent covers errors outside the spin plane. The 12 mm value was selected using both 0.7 s development sets.
+
+Both eyes went dark at 3.90 s until contact. Each 0.7 s set has four starts per shape, with both crossing directions and spin signs. We scored the first contact only.
+
+| Live comparison | Result |
+| --- | --- |
+| [First 20 starts](surface-clearance.csv) | Every frame 17/20, extra clearance 19/20. Median time change zero across 17 shared hits. |
+| [Second 20 starts](surface-clearance-new.csv) | Extra clearance 18/20. The cube and octahedron failures informed the next search. |
+| [Five more updates](surface-patient.csv) | Cubes improved from 6/8 to 7/8 over the two sets. The 42° cube hit in 6.95 s instead of missing at 7.62 s. |
+| [Separate transverse axes](surface-axes.csv) | Cubes and octahedra improved from 13/16 to 16/16. The other 24 development swims reproduced all 3,200 commands, for a combined 40/40 using reruns and replay. |
+| [Other speeds](surface-clearance-mixed.csv) | 20/20 at 0.8, 0.9, 1.1 and 1.4 s. One start per shape at each period. All 2,759 commands matched on replay with the new default. |
+| [Independent evaluation](surface-axes-hold.csv) | 18/20 at 0.7 s on seed 485179. Median successful time 7.367 s. |
+
+The independent set missed an octahedron at 62° tilt with no hull plan and a cube at 46° tilt after a retry. The cube hit at 28.85° even though the final paint direction error was just 0.35°. These results cover four independent starts per shape at one blackout onset. They do not establish performance at all angles or at faster speeds. The worker pauses for decisions in lockstep simulation. On this set 12 of 2,800 commands exceeded 85 ms and the peak was 162.2 ms.
+
+To reproduce in the Python directory, run the following with the same 120 Hz worker and native library. The two preliminary comparisons use seed 376521 or 683159. For each seed run all five shapes with `surface_clearance`, cube only with `surface_patient`, then cube and octahedron with `surface_axes`. The shared comparison uses `autonomous.surface_report` with the corresponding `--shapes` filter.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.solid_trial ../Local/axes-hold --seed 485179 --balanced --periods 0.7 --shapes torus spiky cube octahedron cylinder --variant surface_axes --blackout 78 1277 --fine-spin
+& $py -m autonomous.surface_report ../Local/axes-hold.csv ../Local/axes-hold
+& $py -m autonomous.solid_trial ../Local/axes-mixed --seed 629018 --periods 0.8 0.9 1.1 1.4 --shapes torus spiky cube octahedron cylinder --variant surface_clearance --blackout 78 1277 --fine-spin
+& $py -m autonomous.interception ../Local/axes-mixed --arm surface_axes --recorded-arm surface_clearance
+```
 
 ### Reproducing the face experiments
 
