@@ -19,6 +19,21 @@ import numpy as np
 
 
 class TestClockControl(unittest.TestCase):
+    def test_return_arc_builds_then_reverses_cross_track_aim(self):
+        from autonomous.lead_control import return_shift
+        from autonomous.return_report import transverse
+        edge = np.array([.06,0.])
+        np.testing.assert_allclose(return_shift(edge,1.6),0.)
+        np.testing.assert_allclose(return_shift(edge,.8),[.24,0.])
+        np.testing.assert_allclose(return_shift(edge,.2),[-.03,0.])
+        poses = np.zeros((5,6))
+        poses[:,1] = np.arange(5)
+        poses[:,4] = 3*np.arange(5)
+        result = transverse(poses,.05*np.arange(5),[1.,0.])
+        self.assertAlmostEqual(result['cross_mps'],-.4)
+        self.assertAlmostEqual(result['across_cm'],-8.)
+        self.assertAlmostEqual(result['closer_cm'],-8.)
+
     def test_diagonal_window_matches_direct_first_contacts(self):
         from autonomous.corner_window import window
         rate = math.tau/.8

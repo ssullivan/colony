@@ -68,6 +68,13 @@ def rim_shift(axis,eta):
     return .06*weight*np.clip((1.6-eta)/.5,0.,1.)*across[::-1].copy()/max(.1,np.linalg.norm(across))
 
 
+def return_shift(edge,eta):
+    """Pass outside the projecting corner and turn back across the face."""
+    outward = np.clip((1.6-eta)/.5,0.,1.)
+    inward = np.clip((.75-eta)/.48,0.,1.)
+    return edge*outward*(4.-4.5*inward)
+
+
 class LeadMotion(hold_control.HoldMotion):
     def step(self,sight,pace):
         rates,pred=super().step(sight,pace)
@@ -100,7 +107,12 @@ class LeadMotion(hold_control.HoldMotion):
                 if getattr(pace,'radial_entry',False):
                     shift = radial_shift(offsets,c.memory.axis,eta,c.memory.rate)
                     if getattr(pace,'rim_entry',False):
-                        shift += (2. if joint else 1.)*rim_shift(c.memory.axis,eta)
+                        if getattr(pace,'return_arc',False):
+                            if not hasattr(self,'return_edge'):
+                                self.return_edge = rim_shift(c.memory.axis,1.)
+                            shift += return_shift(self.return_edge,eta)
+                        else:
+                            shift += (2. if joint else 1.)*rim_shift(c.memory.axis,eta)
                         if getattr(pace,'landing_shift',None) is not None:
                             shift += pace.landing_shift
                 if getattr(pace,'bevel',False):

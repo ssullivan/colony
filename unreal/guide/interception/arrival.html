@@ -483,7 +483,7 @@
 <section id="transfer"><small>New starts · horizontal and vertical crossings</small><h2>Which approaches crossed the paint boundary?</h2>
 <p>We froze the clearance controller and tested 20 new moving cubes. It hit <strong>9/20</strong> and Glimpse hit <strong>4/20</strong>. The earlier 20/24 result included examples used to develop the controller. These starts were drawn separately, with four combinations of travel direction and spin per period.</p>
 <div class="bar"><label>Seconds per turn <select id="transfer-period"><option>0.8</option><option>0.9</option><option>1.0</option><option selected>1.1</option><option>1.2</option></select></label>
-<label>Compare <select id="transfer-model"><option value="transfer">Glimpse to clearance</option><option value="landing">Clearance to learned aim</option><option value="joint">Clearance to earlier approach</option><option value="corner">Clearance to corner timing</option></select></label></div>
+<label>Compare <select id="transfer-model"><option value="transfer">Glimpse to clearance</option><option value="landing">Clearance to learned aim</option><option value="joint">Clearance to earlier approach</option><option value="corner">Clearance to corner timing</option><option value="arcback">Clearance to return path</option></select></label></div>
 <div class="transfer-plot">
 <div id="transfer-tally" aria-live="polite"></div>
 <div class="transfer-line"><span>Tilt</span><div class="transfer-axis"><span>0°</span><b>25.71°</b><span>60°</span></div><span>First touch</span></div>
@@ -498,7 +498,10 @@
 <p>At 45° tilt and 0.8 seconds per turn, a point swimming straight down the center at 1.28 m/s could never touch paint first in our geometry check. Moving the track 18 cm along the paint’s path and 12 cm sideways opened a <strong>2.17 cm</strong> window in starting depth. At 1.2 seconds per turn the same offset allowed 13.08 cm. A real fish has a hull and turns as it swims, so these numbers only describe the simplified path.</p>
 <p>We used the learned contact estimate to predict how far back the fish needed to stay as the corner passed. Select <strong>Corner forecast</strong> in a replay to see when the fish chose its timing. A 17 ms advance <a href="#duel" data-corner="cube-584056900">turned a miss into a hit</a>. The same advance <a href="#duel" data-corner="cube-963291991">cost another hit</a>.</p>
 <p>Corner timing scored <strong>8/20</strong> on these development swims. At 1.2 seconds only steering changed, scoring 3/4. At faster speeds the timing model scored 5/16 against 7/16 with the original timing.</p>
-<p><a href="data/cube-transfer.csv">Original comparisons</a> · <a href="data/cube-landing.csv">Learned aim</a> · <a href="data/cube-joint.csv">Earlier approach</a> · <a href="data/cube-axis.csv">Tilt estimates</a> · <a href="data/cube-corner.csv">Corner timing</a></p>
+<h3>Did the fish turn back in time?</h3>
+<p>We kept the reference speed controller and steered farther out before asking the fish to turn back. At 0.8 seconds per turn it <a href="#duel" data-arcback="cube-701687063">cleared the first corner</a> but arrived too late. At 1.0 second it <a href="#duel" data-arcback="cube-1012078692">drifted farther from the paint’s path</a> and lost a hit.</p>
+<p>Over the last 200 ms of camera frames, the fish moved closer to the plane of rotation in only <strong>4/16</strong> swims, down from 10/16. The new path scored 6/16 against 7/16. We tested only the four fastest periods where this steering change applies.</p>
+<p><a href="data/cube-transfer.csv">Original comparisons</a> · <a href="data/cube-landing.csv">Learned aim</a> · <a href="data/cube-joint.csv">Earlier approach</a> · <a href="data/cube-axis.csv">Tilt estimates</a> · <a href="data/cube-corner.csv">Corner timing</a> · <a href="data/cube-return.csv">Return path</a></p>
 </section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>

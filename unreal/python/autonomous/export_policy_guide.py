@@ -60,7 +60,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if radial:
             allowed = ('glimpse','radial_entry','rim_entry')
         if transfer:
-            allowed = ('glimpse','rim_entry','landing','joint','corner')
+            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -104,7 +104,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
     if clocks:
         baseline = 'glimpse'
     if transfer:
-        baseline = 'rim_entry' if any(arm in ('landing','joint','corner') for arm,_ in arms) else 'glimpse'
+        baseline = 'rim_entry' if any(arm in ('landing','joint','corner','return_arc') for arm,_ in arms) else 'glimpse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:

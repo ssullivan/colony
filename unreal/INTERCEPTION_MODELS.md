@@ -1822,6 +1822,33 @@ To audit recorded panels from the Python directory, run
 python -m autonomous.landing_report runs/landing-along-1/model.pt ../Local/corner-audit.csv --arm corner --pair ../Local/sweep29-rim_entry-1.1 ../Local/sweep31-corner-1.1 --pair ../Local/sweep29-rim_entry-0.8 ../Local/sweep31-corner-0.8 --pair ../Local/sweep29-rim_entry-1.0 ../Local/sweep31-corner-1.0 --pair ../Local/sweep29-rim_entry-0.9 ../Local/sweep31-corner-0.9 --pair ../Local/sweep29-rim_entry-1.2 ../Local/sweep31-corner-1.2
 ```
 
+### Turning back toward the spin plane
+
+The point model suggests a wider interval when the swimmer approaches
+obliquely. With a 0.8 s turn, 45° tilt, a 14 cm along-track offset and
+total relative speed 1.28 m/s, the interval widened from about 2.2 cm
+at 12 cm across to 4.1 cm at 14 cm across with 0.3 m/s inward motion.
+The calculation reduced forward speed to keep total speed fixed.
+
+The return path kept the clearance speed policy and froze its initial
+edge choice. The aim moved up to 24 cm outward and then turned inward
+from 750 ms to 270 ms before planned arrival. The actual trajectory rarely
+followed the request. Over the last five camera exposures, absolute distance
+of the fish center from the rotating paint plane fell in 4/16 swims against
+10/16 for clearance. Mean absolute offset increased from 8.97 to 10.58 cm
+on the new path, while clearance decreased from 5.68 to 4.55 cm. These are
+simulator measurements for scoring, not camera inputs or hull touch points.
+
+On the [16 matched starts](cube-return.csv) with 0.8–1.1 s periods,
+the return path lost one hit and gained none. Its six shared hits averaged
+5.6 ms faster. All 2,399 decisions replayed exactly. The 1.2 s starts
+were below the 5.4 rad/s activation threshold. The next controller needs
+feedback on actual relative velocity during the turn.
+
+```sh
+python -m autonomous.return_report ../Local/return-audit.csv --pair ../Local/sweep29-rim_entry-0.8 ../Local/sweep32-return_arc-0.8 --pair ../Local/sweep29-rim_entry-1.0 ../Local/sweep32-return_arc-1.0 --pair ../Local/sweep29-rim_entry-0.9 ../Local/sweep32-return_arc-0.9 --pair ../Local/sweep29-rim_entry-1.1 ../Local/sweep32-return_arc-1.1
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

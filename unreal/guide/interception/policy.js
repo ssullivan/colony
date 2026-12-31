@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -154,6 +154,7 @@ function select(){
   names.landing='Learned aim'
   names.joint='Earlier approach'
   names.corner='Corner timing'
+  names.return_arc='Return path'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
   const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry'].find(arm=>streams[arm])
@@ -246,7 +247,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -310,7 +311,8 @@ async function load(){
       ['transfer','New starts · clearance vs Glimpse','rim_entry',files[23]],
       ['landing','New starts · learned aim','landing',files[24]],
       ['joint','Earlier approach · wider clearance','joint',files[25]],
-      ['corner','Timing from predicted corner clearance','corner',files[26]]]){
+      ['corner','Timing from predicted corner clearance','corner',files[26]],
+      ['arcback','Turn back toward the paint','return_arc',files[27]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -329,7 +331,16 @@ async function load(){
     const modelControl=document.getElementById('transfer-model')
     function renderTransfer(){
       const prefix=modelControl.value
-      const [group,a,b]=prefix==='corner'?[files[26],'rim_entry','corner']:prefix==='joint'?[files[25],'rim_entry','joint']:prefix==='landing'?[files[24],'rim_entry','landing']:[files[23],'glimpse','rim_entry']
+      const [group,a,b]={
+        transfer:[files[23],'glimpse','rim_entry'],
+        landing:[files[24],'rim_entry','landing'],
+        joint:[files[25],'rim_entry','joint'],
+        corner:[files[26],'rim_entry','corner'],
+        arcback:[files[27],'rim_entry','return_arc']
+      }[prefix]
+      const periods=new Set(Object.values(group).map(pair=>pair[b].period))
+      for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))
+      if(!periods.has(Number(periodControl.value)))periodControl.value='1.1'
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
       let before=0,after=0
