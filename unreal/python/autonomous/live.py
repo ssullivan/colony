@@ -186,6 +186,8 @@ def collect(env, world, body, student, task, options):
             result['pose_sha256'] = ranker.sha256
         if getattr(outline,'correction',None) is not None:
             result['edge_sha256'] = outline.correction.sha256
+            if getattr(outline,'blind_model',None) is not None:
+                result['blind_sha256'] = outline.blind_model.sha256
         if getattr(fish.timing,'crossing_model',None) is not None:
             result['crossing_sha256'] = fish.timing.crossing_model.sha256
         if getattr(fish.timing,'error_model',None) is not None:

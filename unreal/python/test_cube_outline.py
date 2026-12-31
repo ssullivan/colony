@@ -6,6 +6,62 @@ from projection import Vision
 
 
 class TestOutline(unittest.TestCase):
+    def test_stereo_heads_and_reserved_families(self):
+        from autonomous.surface_calibration import SurfaceCalibration,WEIGHTS,features
+        model = SurfaceCalibration()
+        with np.load(WEIGHTS) as data:
+            self.assertFalse(set(data['families']) & set(data['selection']))
+            self.assertEqual(model.families,set(data['families']) | set(data['selection']))
+        edges = np.random.default_rng(9).uniform(2.,48.,(4,2,32))
+        x = features(edges)
+        for w,b in model.layers[:-1]:
+            x = np.tanh(x@w+b)
+        w,b = model.layers[-1]
+        expected = (x@w+b).clip(-1.,2.)
+        for shape in range(1,6):
+            np.testing.assert_allclose(model(edges,shape),expected[...,shape-1],atol=1.e-10)
+        with self.assertRaises(ValueError):
+            model(edges,0)
+
+    def test_blackout_until_touch_excludes_unused_image(self):
+        from autonomous.surface_report import check_blackout
+        eyes = np.zeros((7,2,3,3),dtype=np.uint8)
+        eyes[:2] = eyes[-1] = 1
+        check_blackout(eyes,[True]*2+[False]*4,2,4)
+        eyes[-2,1,0,1] = 1
+        with self.assertRaises(ValueError):
+            check_blackout(eyes,[True]*2+[False]*4,2,4)
+
+    def test_blind_advance_matches_original_world_forecast(self):
+        from autonomous.cube_outline import Track
+        for ring in (True,False):
+            track = Track(4.,np.array([.6,.8]),1.9,-8.98,1.21,
+                          np.array([[.32,-.21],[.7,.12],[.1,.34]]),.3,.003,ring)
+            times = np.linspace(0.,1.7,33)
+            center,pose = track.predict(times+2.15)
+            travel = np.array([1.76,-.5,.16])
+            track.advance(2.15,travel)
+            now,rotation = track.predict(times)
+            np.testing.assert_allclose(now+travel,center,atol=1.e-12)
+            np.testing.assert_allclose(rotation,pose,atol=1.e-12)
+
+    def test_missing_outline_requires_imu_and_recent_history(self):
+        from unittest.mock import patch
+        tracker = Outline()
+        tracker.frames.extend((i*.05,np.zeros(3)) for i in range(0,76,3))
+        cam = Vision('warped','matched',1024,.25,3.)
+        args = (2.,[1.,0.],.4,7.,cam)
+        with patch('autonomous.cube_outline.fit',return_value=None) as fit:
+            tracker.tick=105
+            tracker.estimate(*args)
+            fit.assert_not_called()
+            tracker.estimate(*args,blind_origin=np.array([1.,0.,0.]))
+            self.assertAlmostEqual(fit.call_args.args[1],3.)
+            self.assertAlmostEqual(fit.call_args.args[3],.4-7.*1.5)
+            tracker.tick=136
+            tracker.estimate(*args,blind_origin=np.zeros(3))
+            fit.assert_called_once()
+
     def test_tip_support_matches_dense_projection(self):
         from autonomous.cube_outline import RAYS
         from autonomous.hull_native import support

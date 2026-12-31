@@ -2402,7 +2402,8 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_turn` when the Glimpse
+The mixed-shape trial selects `surface_dense` with the five-shape calibration
+or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
 commands. Run `build-hull.cmd` from the repository root to update an
@@ -2510,7 +2511,7 @@ foreach ($arm in 'surface_sync','spike_margin') {
 
 ### Faster approaches and loss of sight
 
-The current mixed-shape default is `surface_turn`. The 0.7 s target
+The visible approach uses `surface_turn`. The 0.7 s target
 rotates at 8.98 rad/s. The earlier ring fit stopped at 8 rad/s,
 so a good initial sighting could still send the fish around the wrong
 side. `surface_quick` widens the signed search to ±10 rad/s with
@@ -2558,6 +2559,45 @@ $py = '..\.venv\Scripts\python.exe'
 & $py -m autonomous.solid_trial ../Local/blind-check --seed 394167 --balanced --periods 0.7 --variant surface_turn --fine-spin --blackout 45 40 --only-seeds 393191928 649044472 904897016 1160749560 1416602104
 & $py -m autonomous.surface_report ../Local/blind-check.csv ../Local/blind-check
 ```
+
+### First contact after both eyes go dark
+
+Each moving target completes a revolution in 0.7 seconds. At 3.90 seconds both cameras go black through first contact. The 20 cases cover four starting conditions shared by five shapes, both spin signs and both crossing axes. Calibration and model selection excluded these families. The earlier 2-second dropout test restored sight before contact.
+
+| Controller | Torus | Spiky sphere | Cube | Octahedron | Cylinder | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stereo memory | 4 | 3 | 2 | 4 | 1 | 14/20 |
+| Every frame | 4 | 3 | 3 | 4 | 3 | 17/20 |
+
+Each shape has four trials. The default mixed-shape trial now uses `surface_dense` when its calibration is present. The visible path is unchanged. Across the five shorter dropouts and four fully visible cube checks, all 1,328 commands matched `surface_turn`.
+
+The previous controller's octahedron contact for seed 1450168797 failed the geometry check. The first batch was rejected. We reran the remaining 19 starts and excluded that seed from both learned variants for the [matched comparison](surface-blind-matched.csv). The previous controller hit 6/19, stereo memory hit 13/19 and every frame hit 16/19. All six previous hits were preserved. Their median time change was −4 ms.
+
+[Matched first contacts and latency](surface-blind.csv) include signed range error at handoff in mm and absolute paint direction error at the last command in degrees for solids. These measurements use simulator labels after the swim. The torus uses a different rotation convention and has no direction score in that column.
+
+The stereo network corrects silhouette measurements. Glimpse still supplies the approach and the hull planner chooses the motor sequence. The network has 14 inputs per support direction, two tanh layers with 64 and 32 units, and five outputs selected by the visual shape estimate. A linear model and a 32-unit network competed on the same selection set. With 3,636 training pairs from 24 families and 607 selection pairs from four others, the winning model reduced shape-averaged selection error from 0.172 to 0.103 pixels. Cube error rose from 0.140 to 0.143 pixels.
+
+Both variants use the last stereo fit, advance the paint phase and transverse center motion, and subtract the fish's inertial displacement. A blind fit requires at least three seconds of observations and expires three seconds after the last usable image. The ring can start planning at 2.45 m during blackout. Stereo memory uses every third exposure. Every frame also applies a median depth correction measured from 120 training swims. This comparison changes both sampling and bias correction.
+
+All three remaining misses shared a 42° tilt and 303.75° starting phase. The cube and spiky sphere missed by less than 0.2° beyond the paint boundary. The cylinder hit at 45.04° despite a paint direction error under 0.2° at the last command. Its estimated range was 13.5 mm too long. These four start families give limited evidence about other speeds, tilts or blackout lengths.
+
+Median successful interception took 7.325 s with every frame. Median time change was zero on the 14 shared successes. In lockstep simulation, 15 of 2,797 decisions exceeded 85 ms and the peak was 161.8 ms. The simulator pauses for those decisions. This is not evidence of meeting a real-time deadline.
+
+Run from the Python directory with the 120 Hz worker, native hull library and checkpoints available.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'surface_fit','surface_dense') {
+    & $py -m autonomous.solid_trial "../Local/dark-$arm" --seed 376521 --balanced --periods 0.7 --shapes torus spiky cube octahedron cylinder --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/dark.csv ../Local/dark-surface_fit ../Local/dark-surface_dense
+& $py -m autonomous.interception ../Local/dark-surface_dense --arm surface_dense
+$ids = (Import-Csv ../Local/dark.csv | Where-Object { $_.seed -ne '1450168797' }).seed
+& $py -m autonomous.solid_trial ../Local/dark-surface_turn --seed 376521 --balanced --periods 0.7 --shapes torus spiky cube octahedron cylinder --variant surface_turn --blackout 78 1277 --fine-spin --only-seeds $ids
+& $py -m autonomous.surface_report ../Local/matched.csv ../Local/dark-surface_turn ../Local/dark-surface_fit ../Local/dark-surface_dense --exclude-seed 1450168797
+```
+
+For GPU training, pass paths to the mixed 1.2/0.8, 1.3/0.9 and 1.0/1.5 second recordings (seeds 564320, 418621 and 718031) to `python -m autonomous.surface_calibration OUTPUT TRAIN_PANELS --validation SELECTION_PANELS`. The selection recordings use seed 721982 at 0.7 s. The module's `range_bias` function takes the training panel paths and checkpoint path and returns the fitted median offsets in meters.
 
 ### Reproducing the face experiments
 

@@ -9,7 +9,8 @@ from .edge_calibration import Calibration
 from .outer_audit import write
 from .replay import recordings
 
-PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','surface_turn':'turn_'}
+PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','surface_turn':'turn_',
+          'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_'}
 
 
 def check_blackout(eyes,visible,start,duration):
@@ -28,8 +29,10 @@ def check_blackout(eyes,visible,start,duration):
 
 def collect(panels,shapes=None):
     cal = Calibration()
+    blind = None
     tasks,rows = {},{}
     for panel in panels:
+        truth = None
         with (panel/'shapes.csv').open() as f:
             scores = {int(row['seed']):row for row in csv.DictReader(f)}
         for e in recordings(panel):
@@ -45,6 +48,12 @@ def collect(panels,shapes=None):
                 raise ValueError('Score disagrees with recording')
             if arm!='glimpse' and e.get('edge_sha256')!=cal.sha256:
                 raise ValueError('Mismatched stereo weights')
+            if arm in ('surface_fit','surface_dense'):
+                from .surface_calibration import SurfaceCalibration
+                if blind is None:
+                    blind = SurfaceCalibration()
+                if e.get('blind_sha256')!=blind.sha256 or seed%(61<<22) in blind.families:
+                    raise ValueError('Invalid blind weights or overlapping calibration family')
             row = rows.setdefault(seed,{k:score[k] for k in
                 ('seed','shape','axis','period','spin_sign','initial_phase_deg','tilt_deg')})
             if arm+'_hit' in row:
@@ -53,7 +62,13 @@ def collect(panels,shapes=None):
                 row[arm+'_'+k] = score[k]
             start,duration = e['task']['blackout']
             if duration:
-                check_blackout(np.load(e['source'],mmap_mode='r'),np.asarray(e['visible']),start,duration)
+                # The last image is post-contact. Verify every exposure used
+                # for a command, including the one just before first contact.
+                actual = duration
+                if start+duration==e['task']['limit_ticks']:
+                    actual = len(e['sent'])-start
+                    row[arm+'_blind_ticks'] = actual
+                check_blackout(np.load(e['source'],mmap_mode='r'),np.asarray(e['visible']),start,actual)
                 row.update(blackout_start_tick=start,blackout_ticks=duration)
             if arm in PREFIX:
                 trace = e.get('ring_plan',e.get('outer',[]))
@@ -67,6 +82,27 @@ def collect(panels,shapes=None):
                            max_ms=round(float(times.max()),3),over_85=int((times>85).sum()),
                            decisions=len(times))
                 prefix = PREFIX[arm]
+                if arm in ('surface_memory','surface_fit','surface_dense'):
+                    stats['blind_s'] = trace[plan[0]]['hull_plan'].get('blind_s') if plan else None
+                    stats.update(range_error_mm=None,paint_error_deg=None)
+                    if plan:
+                        # Read simulator labels only after the recorded swim has ended.
+                        from .hull_audit import events,worker_log
+                        from .hull_rollout import cube_rotation
+                        if truth is None:
+                            truth = events(worker_log(panel))
+                        states,_,positions,_ = truth
+                        i = plan[0]
+                        fit = trace[i]['hull_plan']
+                        xyz = positions[int(e['ack'][i])]
+                        stats['range_error_mm'] = round(1000*fit['depth_m']-10*(xyz[3]-xyz[0]),3)
+                        if score['shape']!='torus':
+                            elapsed = .05*(len(e['sent'])-1-i)
+                            phase = fit['phase']+fit['rate']*elapsed
+                            mark = -cube_rotation(fit['axis'],np.array([phase]))[0,:,0]
+                            label = states[int(e['ack'][-1])][:3]
+                            error = np.arccos(np.clip(mark@label/np.linalg.norm(label),-1.,1.))
+                            stats['paint_error_deg'] = round(float(np.degrees(error)),3)
                 row.update({prefix+k:v for k,v in stats.items()})
         if scores:
             raise ValueError('Missing recordings')
@@ -85,7 +121,8 @@ def report(rows,arms):
               'over 85 ms',sum(r[prefix+'over_85'] for r in rows),'/',sum(r[prefix+'decisions'] for r in rows),
               'worst swim p95',max(r[prefix+'p95_ms'] for r in rows),'peak',max(r[prefix+'max_ms'] for r in rows))
     for a,b in [('glimpse','surface_sync'),('surface_sync','spike_margin'),('spike_margin','surface_quick'),
-                ('surface_quick','surface_turn')]:
+                ('surface_quick','surface_turn'),('surface_turn','surface_memory'),('surface_turn','surface_fit'),
+                ('surface_fit','surface_dense'),('surface_turn','surface_dense')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows
@@ -99,8 +136,14 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('panels',type=Path,nargs='+')
     parser.add_argument('--shapes',nargs='+')
+    parser.add_argument('--exclude-seed',type=int,action='append',default=[],
+                        help='Exclude an explicitly identified invalid start for all arms')
     args = parser.parse_args()
     rows = collect(args.panels,args.shapes)
+    for seed in args.exclude_seed:
+        if not any(int(row['seed'])==seed for row in rows):
+            raise ValueError('Excluded seed not in panel')
+        rows = [row for row in rows if int(row['seed'])!=seed]
     arms = sorted({key[:-4] for row in rows for key in row if key.endswith('_hit')})
     if not arms or any(arm+'_hit' not in row for row in rows for arm in arms):
         raise ValueError('Expected identical starts for each controller')

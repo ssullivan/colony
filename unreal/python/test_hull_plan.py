@@ -282,14 +282,18 @@ class TestHullPlan(unittest.TestCase):
         pilot = Interceptor()
         from autonomous.hull_native import surface_ready
         if surface_ready():
-            for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn'):
+            retry = ('surface_turn','surface_memory','surface_fit','surface_dense')
+            for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
                 self.assertTrue(timing.glimpse)
                 self.assertEqual(timing.refresh_arrival,name not in ('solid_contact','surface_plan'))
-                self.assertEqual(timing.spike_spread,.065 if name in ('spike_margin','surface_quick','surface_turn') else 0.)
-                self.assertEqual(timing.surface_max_rate,9.5 if name in ('surface_quick','surface_turn') else 8.5)
-                self.assertEqual(timing.retry_cube,name=='surface_turn')
+                self.assertEqual(timing.spike_spread,.065 if name in ('spike_margin','surface_quick',*retry) else 0.)
+                self.assertEqual(timing.surface_max_rate,9.5 if name in ('surface_quick',*retry) else 8.5)
+                self.assertEqual(timing.retry_cube,name in retry)
+                self.assertEqual(timing.blind_outline,name in retry[1:])
+                self.assertEqual(timing.hull_plan.outline.blind_model is not None,name in retry[2:])
+                self.assertEqual(timing.hull_plan.outline.dense,name=='surface_dense')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

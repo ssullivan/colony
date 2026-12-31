@@ -47,7 +47,7 @@ for (const f of ['index.html', 'style.css', 'assets', 'unreal/index.html', 'unre
     'cube-window-models.csv', 'cube-window-policy.csv', 'cube-window-fresh.csv',
     'cube-update-live.csv', 'cube-update-fresh.csv',
     'surface-paired.csv', 'surface-retest.csv', 'surface-holdout.csv', 'spike-margin.csv',
-    'surface-fast.csv', 'surface-fast-new.csv', 'surface-retry.csv', 'surface-rings.csv', 'surface-blackout.csv', 'surface-blackout-fast.csv',
+    'surface-fast.csv', 'surface-fast-new.csv', 'surface-retry.csv', 'surface-blind.csv', 'surface-blind-matched.csv', 'surface-rings.csv', 'surface-blackout.csv', 'surface-blackout-fast.csv',
     'cube-pose-models.csv', 'cube-ranked-all.csv', 'cube-pose-ranked.csv',
     'cube-pose-development.csv', 'cube-pose-live.csv', 'cube-pose-new.csv', 'cube-history.csv',
     'motion-inputs.csv', 'motion-compact.csv', 'motion-screen.csv',

@@ -95,6 +95,11 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     outline = getattr(getattr(fish.timing,'hull_plan',None),'outline',None)
                     if e['edge_sha256']!=getattr(getattr(outline,'correction',None),'sha256',None):
                         raise ValueError('Replay requires the original stereo calibration')
+                    # Earlier variants did not use the blind model. Allow their
+                    # commands to be compared with a newer controller.
+                    blind_hash = getattr(getattr(outline,'blind_model',None),'sha256',None)
+                    if (source==arm or 'blind_sha256' in e) and e.get('blind_sha256')!=blind_hash:
+                        raise ValueError('Replay requires the original blind approach calibration')
                 if e.get('landing_sha256')!=getattr(getattr(fish.timing,'landing_model',None),'sha256',None):
                     raise ValueError('Landing replay requires its original weights')
                 if e.get('crossing_sha256')!=getattr(getattr(fish.timing,'crossing_model',None),'sha256',None):

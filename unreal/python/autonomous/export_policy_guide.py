@@ -64,7 +64,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan',
                        'hull_refine','hull_outline','hull_rolling','hull_calibrated','hull_fast2','hull_return',
                        'hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded',
-                       'surface_plan','surface_sync','spike_margin','surface_quick','surface_turn')
+                      'surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
+                      'surface_fit','surface_dense')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -135,6 +136,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'spike_margin'
         if any(arm=='surface_turn' for arm,_ in arms):
             baseline = 'surface_quick'
+        if any(arm=='surface_dense' for arm,_ in arms):
+            baseline = 'surface_fit'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -209,15 +212,24 @@ def publish(out,arms,scores,count,filename,comparison=False):
                             'pairs-transfer-hull_ranked.json','pairs-transfer-hull_update.json',
                             'pairs-transfer-hull_guarded.json','pairs-transfer-surface_plan.json',
                             'pairs-transfer-surface_sync.json','pairs-transfer-spike_margin.json',
-                            'pairs-transfer-surface_quick.json','pairs-transfer-surface_turn.json'):
+                            'pairs-transfer-surface_quick.json','pairs-transfer-surface_turn.json',
+                            'pairs-transfer-surface_dense.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
-            if arm in ('surface_plan','surface_sync','spike_margin','surface_quick','surface_turn'):
+            if filename=='pairs-transfer-surface_dense.json':
+                from .surface_report import check_blackout
+                start,duration_ticks = e['task']['blackout']
+                if start+duration_ticks!=e['task']['limit_ticks']:
+                    raise ValueError('Expected blackout through first touch')
+                check_blackout(eyes,np.asarray(e['visible']),start,len(keys)-start)
+                stream.update(blackoutTick=start)
+            if arm in ('surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
+                       'surface_fit','surface_dense'):
                 trace = e.get('ring_plan',e.get('outer',[]))
                 for i,row in enumerate(trace):
                     if 'hull_plan' in row:
                         stream['planTick'] = i
                         break
-                if arm=='surface_turn':
+                if arm in ('surface_turn','surface_fit','surface_dense'):
                     for i,row in enumerate(trace):
                         if row.get('hull_revision',{}).get('delay_s'):
                             stream['turnTick'] = i

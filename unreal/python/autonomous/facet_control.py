@@ -32,7 +32,8 @@ SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*M
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
                'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
                'clock_motor','clock_limited','clock_risk')
-SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn')
+SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn',
+                'surface_memory','surface_fit','surface_dense')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -751,7 +752,10 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    next_turn = arm=='surface_turn'
+    dense = arm=='surface_dense'
+    learned = arm=='surface_fit' or dense
+    blind = arm=='surface_memory' or learned
+    next_turn = arm=='surface_turn' or blind
     quick = arm=='surface_quick' or next_turn
     margin = arm=='spike_margin' or quick
     refresh = arm=='surface_sync' or margin
@@ -875,8 +879,13 @@ def experiment(visual,clock,lead,path,arm):
             timing.refresh_arrival = refresh
             timing.surface_max_rate = 9.5 if quick else 8.5
             timing.retry_cube = next_turn
+            timing.blind_outline = blind
             timing.spike_spread = .065 if margin else 0.
             timing.hull_plan = Approach(2,outline=True,rolling=True,calibrated=True,solid=True,rings=rings)
+            if learned:
+                from .surface_calibration import SurfaceCalibration
+                timing.hull_plan.outline.blind_model = SurfaceCalibration()
+                timing.hull_plan.outline.dense = dense
         elif slow_arm in HULL_ARMS:
             from .hull_plan import Approach as HullPlan
             timing.hull_plan = HullPlan(

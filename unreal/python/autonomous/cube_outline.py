@@ -209,6 +209,15 @@ class Track:
     residual: float
     ring: bool = False
 
+    def advance(self,elapsed,travel):
+        """Rebase the last stereo solution at the current time and IMU origin."""
+        constant,sine,cosine = self.coefficients
+        a = self.frequency*elapsed
+        c,s = np.cos(a),np.sin(a)
+        self.coefficients = np.stack([constant-travel[1:],c*sine-s*cosine,s*sine+c*cosine])
+        self.depth -= float(travel[0])
+        self.phase += self.rate*elapsed
+
     def predict(self,t):
         angle = self.frequency*t
         yz = np.column_stack((np.ones_like(t),np.sin(angle),np.cos(angle)))@self.coefficients
@@ -222,25 +231,49 @@ class Outline:
         self.correction = correction
         self.extended = extended
         self.frames = deque(maxlen=50 if extended else 30)
+        self.blind_frames = deque(maxlen=86)
+        self.dense = False
+        self.blind_model = None
         self.tick = -1
 
     def observe(self,eyes,body,origin,motion,commit,calibration):
         self.tick += 1
-        if (self.tick%3 and not commit) or motion is None or calibration.toe!=0:
+        sparse = self.tick%3==0 or commit
+        if (not sparse and not self.dense) or motion is None or calibration.toe!=0:
             return
         edge = outline(eyes,calibration.scale,calibration.exponent)
         if edge is not None:
+            row = (self.tick*.05,origin.copy()-body.velocity/48,body.R.copy(),
+                   motion[:,0].numpy()[::-1]-origin[1:])
+            if self.blind_model is not None:
+                self.blind_frames.append((*row,edge))
+            if not sparse:
+                return
             dilation = .30 if self.correction is None else self.correction(edge)
             # Correct the outer edge's subpixel dilation and end-sampled IMU integration.
-            self.frames.append((self.tick*.05,origin.copy()-body.velocity/48,body.R.copy(),
-                                motion[:,0].numpy()[::-1]-origin[1:],edge-dilation))
+            self.frames.append((*row,edge-dilation))
 
-    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5):
+    def estimate(self,depth,axis,phase,rate,calibration,*,min_rate=11.5,blind_origin=None):
         extended = self.extended and rate>min_rate
         horizon = 7.001 if extended else 4.201
-        frames = [f for f in self.frames if self.tick*.05-f[0]<=horizon]
-        if len(frames)<16 or frames[-1][0]!=self.tick*.05 or frames[-1][0]-frames[0][0]<3.:
+        now = self.tick*.05
+        history = self.blind_frames if blind_origin is not None and self.blind_model is not None else self.frames
+        last = history[-1][0] if history else now
+        age = now-last
+        if age and (blind_origin is None or age>3.):
             return None
+        frames = [f for f in history if last-f[0]<=horizon]
+        if len(frames)<16 or last-frames[0][0]<3.:
+            return None
+        if age:
+            travel = blind_origin-frames[-1][1]
+            depth += travel[0]
+            phase -= rate*age
+            if self.blind_model is not None:
+                shape = next(k for k,v in PROJECTORS.items() if v is self.projector)
+                edges = np.stack([row[-1] for row in frames])
+                adjusted = edges-self.blind_model(edges,shape)
+                frames = [(*row[:4],edge) for row,edge in zip(frames,adjusted)]
         focal = 128/np.tan(np.radians(calibration.fov/2))
         result = fit(frames,depth,axis,phase,rate,focal,calibration.baseline_cm/200,self.projector)
         if result is None:
@@ -248,8 +281,14 @@ class Outline:
         params,center,err = result
         depth,angle,phase,rate = map(float,params)
         time = np.array([f[0] for f in frames])-frames[-1][0]
-        frequency,co,residual = harmonic(time,center,refine=extended)
+        frequency,co,residual = harmonic(time,center,refine=extended or age>0.)
         if residual>.014 or not np.isfinite(co).all():
             return None
-        return Track(depth,np.array([np.cos(angle),np.sin(angle)]),phase,rate,frequency,co,err,residual,
-                     self.projector is project_torus)
+        result = Track(depth,np.array([np.cos(angle),np.sin(angle)]),phase,rate,frequency,co,err,residual,
+                       self.projector is project_torus)
+        if age:
+            result.advance(age,travel)
+            if self.dense and self.blind_model is not None:
+                # Median residual range bias at 3.9 s across 24 training families.
+                result.depth -= {1:.00575,2:.00541,3:-.00162,4:.00825,5:.00434}[shape]
+        return result

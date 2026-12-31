@@ -10,6 +10,7 @@ from .shape_intercept import make_factory
 from .facet_control import DEFAULT_READER, POLAR_READER, SPEED_MODELS, SURFACE_ARMS, VARIANTS, experiment
 from .live import run
 from .hull_native import surface_ready
+from .surface_calibration import WEIGHTS as BLIND_WEIGHTS
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
 from .spin_trial import WORLD, STUDENT, TURN, CLOCK, LEAD, VisualSteering, load_timing, load_pursuit
@@ -84,7 +85,9 @@ def controller(variant=None,facets=None):
         return 'spikes'
     if not SPEED_MODELS['glimpse'].is_file():
         return 'guided'
-    return 'surface_turn' if FINE_WORKER.is_file() and surface_ready() else 'glimpse'
+    if FINE_WORKER.is_file() and surface_ready():
+        return 'surface_dense' if BLIND_WEIGHTS.is_file() else 'surface_turn'
+    return 'glimpse'
 
 
 def set_blackout(tasks,blackout):

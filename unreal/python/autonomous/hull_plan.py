@@ -67,7 +67,8 @@ class Approach:
                     orbit = getattr(motion.ring_track,'log',None)
                     y,z,rate = orbit[-1] if orbit else (0.,0.,0.)
                     depth = motion.depth-motion.origin[0] if motion.depth is not None else np.inf
-                    ready = (self.backend is not None and .9<depth<=2. and np.hypot(y,z)>.5
+                    limit = 2.45 if self.outline.blind_model is not None and not np.any(eyes) else 2.
+                    ready = (self.backend is not None and .9<depth<=limit and np.hypot(y,z)>.5
                              and 4.<abs(rate)<max_rate and motion.track.velocity[0]>.9)
                 if ready:
                     self.outline.projector = PROJECTORS[shape]
@@ -86,14 +87,17 @@ class Approach:
                 phase = np.arctan2(memory.phase[1],memory.phase[0])
                 depth = pace.gap+.425+.15*body.R[0,0]-.04
             track = None
+            blind = getattr(pace,'blind_outline',False) and not np.any(eyes)
             if self.outline is not None:
-                track = self.outline.estimate(depth,axis,phase,rate,pace.optics.calibration)
+                options = dict(blind_origin=motion.origin-body.velocity/48) if blind else {}
+                track = self.outline.estimate(depth,axis,phase,rate,pace.optics.calibration,**options)
             if self.solid:
                 from .cube_outline import correct_depth
                 from .hull_native import Native
                 if track is None:
                     return None
-                correct_depth(track,shape)
+                if not blind or self.outline.blind_model is None:
+                    correct_depth(track,shape)
                 self.backend = Native(shape=shape)
             if ring:
                 eta = (track.depth-.23)/body.velocity[0]
@@ -130,6 +134,9 @@ class Approach:
             info.update(native=self.backend is not None,rounds=self.rounds)
             if self.solid:
                 info['shape_vote'] = shape
+                if blind:
+                    history = self.outline.blind_frames if self.outline.dense else self.outline.frames
+                    info['blind_s'] = self.outline.tick*.05-history[-1][0]
             trace['hull_plan'] = info
         elif self.recheck is not None:
             result = self.recheck.observe(self.outline,self.sequence,self.cursor,eyes,prediction,pace.optics.calibration)

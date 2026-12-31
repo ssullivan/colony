@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -59,6 +59,11 @@ function chart(){
   c.setTransform(ratio,0,0,ratio,0,0)
   c.clearRect(0,0,width,height)
   const x=t=>left+(width-left-right)*t/duration
+  const dark=lanes[0]?.stream?.blackoutTick
+  if(dark!=null){
+    c.fillStyle='rgba(255,202,130,.13)'
+    for(const top of [29,143])c.fillRect(x(dark/20),top,x(duration)-x(dark/20),73)
+  }
   const response=lanes.find(l=>l.stream.clock?.response)?.stream.clock
   if(response){
     const start=response.tick/20
@@ -196,9 +201,11 @@ function select(){
   names.spike_margin='Combined errors'
   names.surface_quick='Wider spin range'
   names.surface_turn='One more turn'
+  names.surface_fit='Stereo memory'
+  names.surface_dense='Every frame'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -227,7 +234,14 @@ function select(){
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
       b.hidden=!(s.planTick!=null||s.clock||s.landing||s.corner||streams.flight||streams.hull_plan||streams.hull_outline||streams.hull_rolling||streams.hull_return||streams.hull_history||streams.hull_ranked)
-      if(streams.surface_plan||streams.spike_margin||streams.surface_quick){
+      if(s.blackoutTick!=null&&!i){
+        b.hidden=false
+        const t=s.blackoutTick/20
+        b.textContent='Eyes dark · '+seconds(t)
+        b.onclick=()=>jump(t)
+        return 'Both eyes go dark at '+seconds(t)+'. Shading marks the time without vision.'
+      }
+      if(streams.surface_plan||streams.spike_margin||streams.surface_quick||s.blackoutTick!=null){
         if(s.turnTick!=null){
           const retry=s.turnTick/20
           b.textContent='Retry · '+seconds(retry)
@@ -335,7 +349,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -420,7 +434,8 @@ async function load(){
       ['profiles','Glimpse and five shapes','surface_plan',files[44]],
       ['spikes','Spiky sphere · combined errors','spike_margin',files[45]],
       ['rapidturn','Wider spin range · four shapes','surface_quick',files[46]],
-      ['retryturn','One more turn · cube','surface_turn',files[47]]]){
+      ['retryturn','One more turn · cube','surface_turn',files[47]],
+      ['blinddense','Blackout · every frame','surface_dense',files[48]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -464,14 +479,15 @@ async function load(){
         profiles:[files[44],'glimpse','surface_plan'],
         spikes:[files[45],'surface_sync','spike_margin'],
         rapidturn:[files[46],'spike_margin','surface_quick'],
-        retryturn:[files[47],'surface_quick','surface_turn']
+        retryturn:[files[47],'surface_quick','surface_turn'],
+        blinddense:[files[48],'surface_fit','surface_dense']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))
       if(!periods.has(Number(periodControl.value)))periodControl.value=periods.has(1.1)?'1.1':Math.max(...periods).toFixed(1)
       const rows=document.getElementById('transfer-rows')
       rows.replaceChildren()
-      const mixed=prefix==='surfaces'||prefix==='profiles'||prefix==='rapidturn'
+      const mixed=prefix==='surfaces'||prefix==='profiles'||prefix==='rapidturn'||prefix==='blinddense'
       const plot=rows.closest('.transfer-plot')
       plot.classList.toggle('mixed',mixed)
       plot.querySelector('.transfer-line span').textContent=mixed?'Target':'Tilt'
