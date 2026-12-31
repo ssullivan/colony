@@ -15,6 +15,10 @@ class Native:
         for function,n in ((self.lib.hull_path,4),(self.lib.hull_touch,5)):
             function.argtypes = [ctypes.c_int,ctypes.c_int]+[array]*n
             function.restype = None
+        self.edges = getattr(self.lib,'hull_edges',None)
+        if self.edges is not None:
+            self.edges.argtypes = self.lib.hull_touch.argtypes
+            self.edges.restype = None
 
     def rollout(self,rotation,velocity,gyro,motors,commands,origin):
         state = np.concatenate([np.ravel(x) for x in (rotation,velocity,gyro,motors,origin)]).astype(float)
@@ -27,11 +31,15 @@ class Native:
         self.lib.hull_path(n,ticks,state,u,path,poses)
         return path,poses
 
-    def contact(self,path,poses,target,cube):
+    def contact(self,path,poses,target,cube,*,edges=False):
         n,t,_ = path.shape
         args = [np.ascontiguousarray(x,dtype=float) for x in (path,poses,target,cube)]
         if [a.shape for a in args]!=[(n,t,3),(n,t,3,3),(t,3),(t,3,3)]:
             raise ValueError('Mismatched hull and cube tracks')
         result = np.empty((n,2))
-        self.lib.hull_touch(n,t,*args,result)
+        kernel = self.edges if edges and self.edges is not None else self.lib.hull_touch
+        kernel(n,t,*args,result)
+        if edges and self.edges is None:
+            from .hull_rollout import clipped_contact
+            return clipped_contact(*args,result[:,0].astype(int),result[:,1],None)
         return result[:,0].astype(int),result[:,1],None

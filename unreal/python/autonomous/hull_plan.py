@@ -6,7 +6,8 @@ from .landing import axes
 
 
 class Approach:
-    def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False):
+    def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False):
+        self.returning = returning
         self.rolling = rolling
         self.search = None
         self.tangent = tangent
@@ -45,7 +46,7 @@ class Approach:
                 track = self.outline.estimate(depth,memory.axis,phase,memory.rate,pace.optics.calibration)
             self.search = proposals(state,pace.crossing[0].numpy(),pace.gap,memory.axis,
                 phase,memory.rate,trace['phase_time'],backend=self.backend,rounds=self.rounds,track=track,
-                tangent=self.tangent,rolling=self.rolling)
+                tangent=self.tangent,rolling=self.rolling,returning=self.returning)
             self.sequence,info = next(self.search)
             if not self.rolling:
                 self.search = None
@@ -82,12 +83,32 @@ def plan(*args,**kwargs):
     return next(proposals(*args,**kwargs))
 
 
+def return_delay(track,eta):
+    """Consider the next five turns if translation reinforces an extreme spin."""
+    if track is None or track.rate<=9.5:
+        return 0.
+    delays = np.arange(6)*2*np.pi/track.rate
+    t = eta+delays
+    velocity = (track.predict(t+.01)[0]-track.predict(t-.01)[0])[:,1:]@track.axis/.02
+    if velocity[0]<=.12:
+        return 0.
+    favorable = np.flatnonzero(velocity<-.10)
+    return float(delays[favorable[0]]) if len(favorable) else 0.
+
+
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
-              tangent=False,rolling=False):
+              tangent=False,rolling=False,returning=False,turns=None):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
     R,v,w,m,origin = (np.array(x,copy=True) for x in state)
+    delay = return_delay(track,eta) if returning else 0.
+    if turns is not None:
+        if not returning or track is None or track.rate<=9.5 or turns not in range(6):
+            raise ValueError('Explicit turn search requires a fitted fast target and zero to five turns')
+        delay = turns*2*np.pi/track.rate
+    eta += delay
+    max_brake = 55. if delay else 8.
     axis = np.array(axis,copy=True)
     ticks = int(np.ceil((eta+.38)/.05))
     t = STEP*np.arange(ticks*SUBSTEPS)
@@ -109,7 +130,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         integrate = rollout if backend is None else backend.rollout
         return integrate(R,v,w,m,sequence(params),origin)
     # Estimate the local effect of braking and turning on nose position.
-    reference = np.array([3.5,0.,0.,0.,0.,0.])
+    reference = np.array([3.5+8.5*delay,0.,0.,0.,0.,0.])
     steps = np.array([1.,.15,.15,.4,.2,.2])
     path,pose = simulate(np.vstack([reference,reference+np.diag(steps)]))
     nose = path[:,at]+.14*pose[:,at,:,0]
@@ -136,14 +157,14 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         delta = rng.standard_normal((count,6))*.8
     delta += (target[at]+desired-nose[0]-delta@jacobian.T)@inverse.T
     params = reference+delta*steps
-    params[:,0] = np.clip(params[:,0],0.,8.)
+    params[:,0] = np.clip(params[:,0],0.,max_brake)
     if tangent:
         # Correct the nonlinear displacement after strong steering and clipping.
         for _ in range(2):
             path,pose = simulate(params)
             diff = target[at]+desired-path[:,at]-.14*pose[:,at,:,0]
             params += (diff@inverse.T)*steps
-            params[:,0] = np.clip(params[:,0],0.,8.)
+            params[:,0] = np.clip(params[:,0],0.,max_brake)
     # Reject plans that hit a previous corner under small range and phase
     # perturbations. Misses cost more than any difference in arrival time.
     cases = [(0.,0.,0.),(-dx_m,0.,0.),(dx_m,0.,0.),(0.,-rad,0.),(0.,rad,0.)]
@@ -161,14 +182,22 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
                 params[8:] += perturb*1.2/max(1,generation/3)**.65
             else:
                 params[8:] += perturb*1.2/generation**.75 if tangent else perturb/generation
-            params[:,0] = np.clip(params[:,0],0.,8.)
+            params[:,0] = np.clip(params[:,0],0.,max_brake)
         path,pose = simulate(params)
         loss = np.zeros(count)
         nominal = None
         for dx,angle,side in cases:
             orientation = cube if not angle else cube_rotation(axis,phase+rate*t+angle)
             contact = first_contact if backend is None else backend.contact
-            tick,error,_ = contact(path,pose,target+[dx,side*axis[0],side*axis[1]],orientation)
+            center = target+[dx,side*axis[0],side*axis[1]]
+            if returning and backend is not None:
+                hit = contact(path,pose,center,orientation,edges=True)
+            elif returning:
+                from .hull_rollout import clipped_contact
+                hit = clipped_contact(path,pose,center,orientation,*contact(path,pose,center,orientation))
+            else:
+                hit = contact(path,pose,center,orientation)
+            tick,error,_ = hit
             if nominal is None:
                 nominal = tick,error
             loss += (error>180/7)+.4*np.minimum(error/30.,3.)**2+.08*np.where(tick<0,2.,tick*STEP)
@@ -176,5 +205,8 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             j = int(loss.argmin())
             chosen = sequence(params[j:j+1])[0]
             locked.append(chosen[len(locked)].copy())
-            yield chosen,dict(seconds=float((nominal[0][j]+1)*STEP),
-                angle=float(nominal[1][j]),cost=float(loss[j]/len(cases)),params=params[j].tolist())
+            info = dict(seconds=float((nominal[0][j]+1)*STEP),
+                        angle=float(nominal[1][j]),cost=float(loss[j]/len(cases)),params=params[j].tolist())
+            if returning:
+                info['delay_s'] = delay
+            yield chosen,info

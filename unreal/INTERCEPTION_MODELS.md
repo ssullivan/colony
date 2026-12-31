@@ -2129,6 +2129,61 @@ consecutive pair with `autonomous.hull_report`. The tracker change can
 alter steering before commitment, so the equal-command prefix check
 applies only to the second comparison.
 
+### Letting a fast face return
+
+The `hull_return` variant changes two things relative to `hull_fast2`.
+First, when the boxes overlap without any swimmer vertex inside the
+cube, clip both sets of twelve edges against the opposite box. Use
+the midpoint of the longest overlapping segment as an estimate of
+contact. This is still an approximation of the physics engine's choice.
+Second, when fitted spin exceeds 9.5 rad/s and predicted center speed
+along the spin tangent exceeds 0.12 m/s at arrival, look ahead up to
+five turns. Take the first return with center speed below −0.10 m/s
+along the tangent. If none qualifies, retain the original schedule.
+The planner simulates braking and steering through the longer horizon
+and still scores the first overlap, including intervening corners.
+
+In the [48-swim contact audit](cube-edge-contact.csv), replaying measured
+controls against the measured target path reduced mean absolute angle
+error from 1.86° to 1.10°. Seed 1063611842 improved from 27.7° to 46.3°
+against a measured 46.9°. The largest error was still 32.3° on seed
+761834415, where the physics forecast touched 142 ms early. This audit
+uses ground truth for diagnosis only. The live planner uses stereo and
+body measurements.
+
+| Moving cube at 0.6 s per turn | Original | Return window | Recovered | Lost |
+| --- | --- | --- | --- | --- |
+| [Development](cube-return-window.csv) | 2/4 | 4/4 | 2 | 0 |
+| [New starts](cube-return-fresh.csv) | 4/12 | 8/12 | 4 | 0 |
+
+Four new starts selected a later turn. Three converted misses to hits
+and one still missed. One more miss became a hit without waiting.
+The four shared successes averaged 2 ms faster. The new controller's
+median initial planning step was 60.4 ms and no step from planning
+to touch exceeded 79.8 ms on the 12 new starts. On the development
+runs two longer searches exceeded 85 ms using Python clipping. The
+new starts used compiled clipping. All 28 new recordings replayed
+exactly using the compiled implementation. Four fresh misses remain
+and these comparisons cannot isolate the effect of each change.
+
+Rebuild with `build-hull.cmd`. Use the preceding fine-spin command
+with `hull_fast2` then `hull_return` and schedule seed 376179 for
+development. The three separate draws used 175062, 593414 and 818903.
+Supply the paired directories to `autonomous.hull_report`. For the
+edge audit run `python -m autonomous.hull_audit NEW.csv --edges PANELS...`
+with the earlier 0.7 and 0.8 s rolling and tangent panels, the fresh
+0.7 s rolling and calibrated panels, and both 0.6 s fast trackers.
+
+The [six-window audit](cube-window-search.csv) reconstructs every
+selected path and explores the other five arrivals from the same visual
+history. Run `python -m autonomous.hull_windows NEW.csv PANELS...` on
+the four return panels with native kernels built. The simulated score
+uses a sinusoid fitted to the measured trajectory. The extrapolation
+column shows how far beyond the final observation each score extends.
+Only the selected path has a live angle. For seed 655236293, waiting
+one turn predicts a 21.8° contact instead of 28.6°, but this extends
+0.63 seconds beyond the recorded observations and needs a live test.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

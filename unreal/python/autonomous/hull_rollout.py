@@ -72,6 +72,51 @@ def cube_rotation(axis,phase):
     return np.eye(3)+np.sin(phase)*K+(1.-np.cos(phase))*(K@K)
 
 
+def clipped_contact(path,poses,target,cube,first,angle,corner):
+    """For edge-only overlaps, locate the intersection instead of a distant vertex."""
+    ids = np.flatnonzero(first>=0)
+    if not len(ids):
+        return first,angle,corner
+    at = first[ids]
+    inv = cube[at].swapaxes(-1,-2)
+    centers = (inv@(path[ids,at]-target[at])[...,None])[...,0]
+    axes = inv@poses[ids,at]
+    signs = np.array([[x,y,z] for x in (-1,1) for y in (-1,1) for z in (-1,1)])
+    vertices = centers[:,None]+(signs*HULL)@axes.swapaxes(-1,-2)
+    mask = (abs(vertices).max(-1)>.425).all(-1)
+    if not mask.any():
+        return first,angle,corner
+    ids,centers,axes = ids[mask],centers[mask],axes[mask]
+    # Clip each of the twelve edges against the opposite box's six planes.
+    # Test both directions to cover a cube corner entering a broad hull face.
+    start,dim = np.nonzero(signs<0)
+    end = start+(4>>dim)
+    def clip(points,extent):
+        a = points[:,start]
+        d = points[:,end]-a
+        parallel = abs(d)<1.e-12
+        outside = (parallel & (abs(a)>extent)).any(-1)
+        denom = np.where(parallel,1.,d)
+        lo,hi = (-extent-a)/denom,(extent-a)/denom
+        lower = np.maximum(0.,np.where(parallel,0.,np.minimum(lo,hi)).max(-1))
+        upper = np.minimum(1.,np.where(parallel,1.,np.maximum(lo,hi)).min(-1))
+        length = np.linalg.norm(d,axis=-1)*(upper-lower)
+        return a+.5*(lower+upper)[...,None]*d,np.where(outside,-1.,length)
+    on_cube,d1 = clip(vertices[mask],.425)
+    on_hull,d2 = clip((signs*.425-centers[:,None])@axes,HULL)
+    points = np.concatenate((on_cube,centers[:,None]+on_hull@axes.swapaxes(-1,-2)),1)
+    spans = np.concatenate((d1,d2),1)
+    # Treat equal spans as a tie regardless of matrix multiplication order.
+    j = np.round(spans,10).argmax(1)
+    valid = spans.max(1)>=0
+    contact = points[np.arange(len(ids)),j]
+    angle[ids[valid]] = np.degrees(np.arctan2(np.linalg.norm(contact[valid,1:],axis=1),-contact[valid,0]))
+    if corner is not None:
+        local = ((contact-centers)[:,None]@axes)[:,0]
+        corner[ids[valid]] = local[valid]
+    return first,angle,corner
+
+
 def first_contact(path,poses,target,cube):
     """First overlapping oriented boxes. Approximate impact by nearest vertex."""
     # Keep all three face normals from each box and nine edge cross products.

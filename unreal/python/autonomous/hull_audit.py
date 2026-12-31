@@ -20,7 +20,7 @@ def attitude(frame):
     return np.eye(3)+2*(w*s+s@s)
 
 
-def audit(panel,plans=False,backend=None,rounds=1,outline=False,correction=None):
+def audit(panel,plans=False,backend=None,rounds=1,outline=False,correction=None,edges=False):
     log = worker_log(panel)
     states,touches,labels,_ = events(log)
     frames,times = clocks(log)
@@ -94,6 +94,11 @@ def audit(panel,plans=False,backend=None,rounds=1,outline=False,correction=None)
                    estimated=estimate[0],optical_match=int(optical[0]>=0 and (estimate[0]<=180/7)==(e['terminal']=='paint')))
         if outline:
             result['fitted'] = int(track is not None)
+        if edges:
+            from .hull_rollout import clipped_contact
+            _,clipped,_ = clipped_contact(path,poses,target,cube_rotation(axis,phase+rate*t),
+                                         hit,angle.copy(),corner)
+            result.update(arm=e['arm'],clipped_deg=clipped[0])
         if plans:
             from .hull_plan import plan
             args = ((body.R,body.velocity,body.gyro,motors,origin),offsets,e['outer'][i]['gap'],
@@ -125,20 +130,25 @@ if __name__=='__main__':
     parser.add_argument('--plans',action='store_true')
     parser.add_argument('--native',action='store_true')
     parser.add_argument('--outline',action='store_true')
+    parser.add_argument('--edges',action='store_true',help='Compare vertex and edge impact locations')
     parser.add_argument('--rounds',type=int,choices=range(1,5),default=1)
     args = parser.parse_args()
     backend = None
     if args.native:
         from .hull_native import Native
         backend = Native()
-    rows = [row for panel in args.panels for row in audit(panel,args.plans or args.native,backend,args.rounds,args.outline)]
+    rows = [row for panel in args.panels for row in audit(panel,args.plans or args.native,backend,args.rounds,
+                                                         args.outline,edges=args.edges)]
     write(args.output,rows)
     for k in list(rows[0])[1:]:
-        if k in ('predicted','actual','matched','estimated','optical_match'):
+        if k in ('predicted','actual','matched','estimated','optical_match','arm'):
             continue
         print(k,np.round(np.nanpercentile([abs(r[k]) for r in rows],[50,95,100]),4))
     print('matched',sum(r['matched'] for r in rows),'of',len(rows),
           'unresolved',sum(np.isnan(r['time_ms']) for r in rows))
+    if args.edges:
+        print('mean absolute angle error (vertex, edge)',
+              *[np.mean([abs(r[k]-r['actual']) for r in rows]) for k in ('predicted','clipped_deg')])
     print('optical',sum(r['optical_match'] for r in rows),'of',len(rows),
           'unresolved',sum(np.isnan(r['optical_ms']) for r in rows))
     if args.plans or args.native:

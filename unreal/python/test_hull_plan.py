@@ -103,6 +103,48 @@ class TestHullPlan(unittest.TestCase):
             self.assertEqual(timing.hull_plan.rounds,2 if arm=='hull_fast2' else 3)
             self.assertTrue(timing.hull_plan.rolling)
 
+    def test_edge_without_vertex_inside_cube(self):
+        from autonomous.hull_rollout import clipped_contact
+        pose = cube_rotation([1.,0.],np.array([np.pi/4]))[None]
+        path = np.array([[[-.44,-.44,0.]]])
+        target = np.zeros((1,3))
+        rotation = np.eye(3)[None]
+        hit = first_contact(path,pose,target,rotation)
+        tick,angle,local = clipped_contact(path,pose,target,rotation,*hit)
+        self.assertEqual(tick[0],0)
+        self.assertLess(abs(local[0,0]),.14)
+        self.assertLess(abs(local[0,1]),.036)
+        self.assertTrue(44.<angle[0]<46.)
+        point = path[0,0]+pose[0,0]@local[0]
+        np.testing.assert_allclose(point,[-.425,-.425,0.],atol=1.e-9)
+
+    def test_select_return_from_transverse_velocity(self):
+        from autonomous.hull_plan import return_delay
+        from autonomous.cube_outline import Track
+        track = Track(2.,np.array([1.,0.]),0.,math.tau/.6,1.,
+                      np.array([[0.,0.],[.6,0.],[0.,0.]]),0.,0.)
+        self.assertAlmostEqual(return_delay(track,.6),1.2)
+        self.assertEqual(return_delay(track,1.8),0.)
+        track.rate = 8.
+        self.assertEqual(return_delay(track,.6),0.)
+        self.assertEqual(return_delay(None,.6),0.)
+
+    @unittest.skipUnless(DLL.is_file(),'Build the optional CPU kernel with build-hull.cmd')
+    def test_edge_kernel_against_clipped_segments(self):
+        from autonomous.hull_rollout import clipped_contact
+        rng = np.random.default_rng(803)
+        n = 2048
+        path = rng.uniform(-.62,-.32,(n,1,3))
+        pose = cube_rotation([.8,.6],rng.uniform(-math.pi,math.pi,n))[:,None]
+        args = path,pose,np.zeros((1,3)),np.eye(3)[None]
+        original = first_contact(*args)
+        old = original[1].copy()
+        t,a,_ = clipped_contact(*args,*original)
+        self.assertGreater(np.sum(abs(a-old)>.1),10)
+        ticks,angles,_ = Native().contact(*args,edges=True)
+        np.testing.assert_array_equal(ticks,t)
+        np.testing.assert_allclose(angles,a,atol=1.e-8)
+
     def test_wait_for_recognition(self):
         planner = Approach()
         self.assertIsNone(planner.request(SimpleNamespace(correction=None),None,None,.5))

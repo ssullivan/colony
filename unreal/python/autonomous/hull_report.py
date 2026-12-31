@@ -15,11 +15,11 @@ from .hull_native import Native,DLL
 from .facet_control import FAST_HULL_ARMS
 
 
-def replay_search(a,i,backend,rounds,outline=False,tangent=False,rolling=False):
+def search_inputs(a,i,outline=False):
+    """Build a planning state using only the sensor history through tick i."""
     from course_hold import InertialTrack
     from .facet_memory import FaceTrack
     from .hull_rollout import motor_state
-    from .hull_plan import proposals
     memory,body = FaceTrack(),InertialTrack()
     memory.fast = a['arm'] in FAST_HULL_ARMS
     origin = np.zeros(3)
@@ -51,9 +51,15 @@ def replay_search(a,i,backend,rounds,outline=False,tangent=False,rolling=False):
     if outline:
         track = tracker.estimate(t['gap']+.425+.15*body.R[0,0]-.04,memory.axis,
                                  np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,calibration)
-    search = proposals(state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
-                       memory.rate,t['phase_time'],backend=backend,rounds=rounds,track=track,
-                       tangent=tangent,rolling=rolling)
+    return (state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
+            memory.rate,t['phase_time']),track
+
+
+def replay_search(a,i,backend,rounds,outline=False,tangent=False,rolling=False):
+    from .hull_plan import proposals
+    args,track = search_inputs(a,i,outline)
+    search = proposals(*args,backend=backend,rounds=rounds,track=track,
+                       tangent=tangent,rolling=rolling,returning=a['arm']=='hull_return')
     result = next(search)
     if rolling:
         for j,update in enumerate(search,i+1):
@@ -70,7 +76,7 @@ def verify_plan(a,b):
     baseline = {'hull_plan':'rim_entry','hull_refine':'rim_entry','hull_outline':'hull_refine',
                 'hull_tangent':'hull_outline','hull_rolling':'hull_outline',
                 'hull_calibrated':'hull_rolling','hull_fast':'hull_calibrated',
-                'hull_fast2':'hull_fast'}.get(b['arm'])
+                'hull_fast2':'hull_fast','hull_return':'hull_fast2'}.get(b['arm'])
     if a['task']!=b['task'] or not baseline or a['arm']!=baseline:
         raise ValueError('Require matched baseline and planned swims')
     (i,plan), = [(i,t['hull_plan']) for i,t in enumerate(b['outer']) if 'hull_plan' in t]
@@ -103,7 +109,7 @@ def paired(pairs):
                 raise ValueError('Repeated start')
             seen.add(family)
             tick,plan = verify_plan(a,b)
-            rounds = {'hull_plan':1,'hull_tangent':5,'hull_fast2':2}.get(b['arm'],3)
+            rounds = {'hull_plan':1,'hull_tangent':5,'hull_fast2':2,'hull_return':2}.get(b['arm'],3)
             if b['outer'][tick]['hull_plan'].get('rounds',1)!=rounds:
                 raise ValueError('Unexpected search configuration')
             rolling = b['arm'] in ('hull_rolling','hull_calibrated',*FAST_HULL_ARMS)
@@ -123,6 +129,8 @@ def paired(pairs):
             if rolling:
                 row.update(initial_deg=first['angle'],revisions=sum('hull_revision' in t for t in b['outer']),
                            peak_ms=float(b['control_ms'][tick:].max()))
+            if 'delay_s' in first:
+                row.update(delay_s=first['delay_s'])
             yield row
 
 

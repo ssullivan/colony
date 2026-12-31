@@ -71,8 +71,50 @@ extern "C" __declspec(dllexport) void hull_path(int n,int ticks,const double* st
     }
 }
 
-extern "C" __declspec(dllexport) void hull_touch(int n,int steps,const double* path,
-    const double* poses,const double* target,const double* cube,double* output) {
+// When no hull vertex lies in the cube, clip both sets of edges to
+// locate the longest intersection segment in the contact region.
+static double edge_angle(const double* p,const double* a,double fallback) {
+    double best=-1.e-12;
+    for(int swap=0;swap<2;++swap) {
+        for(int k=0;k<8;++k) for(int dim=0;dim<3;++dim) {
+            if(k&(4>>dim)) continue;
+            double start[3],delta[3],u[3],d[3];
+            for(int j=0;j<3;++j) {
+                double h=swap?.425:half[j];
+                start[j]=h*((k&(4>>j))?1.:-1.);
+                delta[j]=j==dim?2.*h:0.;
+            }
+            double lo=0.,hi=1.;
+            for(int i=0;i<3;++i) {
+                u[i]=swap?0.:p[i]; d[i]=0.;
+                for(int j=0;j<3;++j) {
+                    double r=swap?a[j*3+i]:a[i*3+j];
+                    u[i]+=r*(start[j]-(swap?p[j]:0.));
+                    d[i]+=r*delta[j];
+                }
+                double h=swap?half[i]:.425;
+                if(std::abs(d[i])<1.e-12) {
+                    if(std::abs(u[i])>h) hi=-1.;
+                } else {
+                    double x=(-h-u[i])/d[i],y=(h-u[i])/d[i];
+                    lo=std::max(lo,std::min(x,y));
+                    hi=std::min(hi,std::max(x,y));
+                }
+            }
+            double length=std::round((hi-lo)*delta[dim]*1.e10)/1.e10;
+            if(hi<lo || length<=best) continue;
+            best=length;
+            double q[3];
+            for(int j=0;j<3;++j)
+                q[j]=(swap?start[j]:u[j])+.5*(hi+lo)*(swap?delta[j]:d[j]);
+            fallback=std::atan2(std::hypot(q[1],q[2]),-q[0])*57.29577951308232;
+        }
+    }
+    return fallback;
+}
+
+static void touch(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output,bool edges) {
     for(int h=0;h<n;++h) {
         output[0]=-1.; output[1]=180.;
         for(int t=0;t<steps;++t) {
@@ -101,8 +143,19 @@ extern "C" __declspec(dllexport) void hull_touch(int n,int steps,const double* p
                     output[1]=std::atan2(std::hypot(u[1],u[2]),-u[0])*57.29577951308232;
                 }
             }
+            if(edges && best>.425) output[1]=edge_angle(p,a,output[1]);
             break;
         }
         output+=2; path+=steps*3; poses+=steps*9;
     }
+}
+
+extern "C" __declspec(dllexport) void hull_touch(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output) {
+    touch(n,steps,path,poses,target,cube,output,false);
+}
+
+extern "C" __declspec(dllexport) void hull_edges(int n,int steps,const double* path,
+    const double* poses,const double* target,const double* cube,double* output) {
+    touch(n,steps,path,poses,target,cube,output,true);
 }
