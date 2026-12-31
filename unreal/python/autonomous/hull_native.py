@@ -50,6 +50,12 @@ class Native:
             function.argtypes = [ctypes.c_int,ctypes.c_int]+[array]*n
             function.restype = None
         self.shape = shape
+        self.can_resume = hasattr(self.lib,'hull_prefix') and hasattr(self.lib,'hull_resume')
+        if self.can_resume:
+            self.lib.hull_prefix.argtypes = [ctypes.c_int]+[array]*5
+            self.lib.hull_prefix.restype = None
+            self.lib.hull_resume.argtypes = self.lib.hull_path.argtypes
+            self.lib.hull_resume.restype = None
         self.edges = (getattr(self.lib,'hull_edges',None) if shape==2 else
                       getattr(self.lib,SHAPES[shape]))
         if self.edges is not None:
@@ -58,13 +64,36 @@ class Native:
 
     def rollout(self,rotation,velocity,gyro,motors,commands,origin):
         state = np.concatenate([np.ravel(x) for x in (rotation,velocity,gyro,motors,origin)]).astype(float)
+        if state.size!=23:
+            raise ValueError('Invalid hull state')
+        return self._run(state,commands,self.lib.hull_path)
+
+    def prefix(self,state,commands):
+        """Integrate one shared prefix, retaining all five motor states and the flow origin."""
+        initial = np.concatenate([np.ravel(x) for x in state]).astype(float)
+        u = np.ascontiguousarray(commands,dtype=float).clip(-1.,1.)
+        if (initial.size!=23 or u.ndim!=2 or not len(u) or u.shape[1]!=5
+                or not np.isfinite(initial).all() or not np.isfinite(u).all()):
+            raise ValueError('Invalid shared prefix')
+        path = np.empty((1,len(u)*6,3))
+        poses = np.empty((1,len(u)*6,3,3))
+        checkpoint = np.empty(26)
+        self.lib.hull_prefix(len(u),initial,u,path,poses,checkpoint)
+        return path,poses,checkpoint
+
+    def resume(self,checkpoint,commands):
+        if np.shape(checkpoint)!=(26,):
+            raise ValueError('Invalid hull checkpoint')
+        return self._run(np.ascontiguousarray(checkpoint,dtype=float),commands,self.lib.hull_resume)
+
+    def _run(self,state,commands,kernel):
         u = np.ascontiguousarray(commands,dtype=float).clip(-1.,1.)
         n,ticks,width = u.shape
-        if width!=5 or state.size!=23 or not np.isfinite(u).all() or not np.isfinite(state).all():
+        if width!=5 or not np.isfinite(u).all() or not np.isfinite(state).all():
             raise ValueError('Invalid hull state or controls')
         path = np.empty((n,ticks*6,3))
         poses = np.empty((n,ticks*6,3,3))
-        self.lib.hull_path(n,ticks,state,u,path,poses)
+        kernel(n,ticks,state,u,path,poses)
         return path,poses
 
     def contact(self,path,poses,target,cube,*,edges=False):

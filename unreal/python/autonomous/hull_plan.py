@@ -70,6 +70,8 @@ class Approach:
                 from .cube_outline import PROJECTORS
                 max_rate = getattr(pace,'surface_max_rate',8.5)
                 shape = getattr(pace,'initial_shape',None)
+                if shape==2 and getattr(pace,'burst',False):
+                    max_rate = 17.
                 trace = drive.trace[-1] if getattr(drive,'trace',None) else {}
                 eta = trace.get('phase_time') or 0.
                 stride = getattr(pace,'stride',False)
@@ -397,6 +399,15 @@ def refine_route(search,state,track,backend):
         cases.append((target+(2*np.array(off)-1)*.004,cube))
     for turn in (-.012,.012):
         cases.append((target,cube_rotation(track.axis,track.phase+times*track.rate+turn)))
+    checkpoint = None
+    cut = start*SUBSTEPS
+    if getattr(backend,'can_resume',False):
+        path,pose,saved = backend.prefix((R,v,w,m,P),seq[:start])
+        # An early corner can already have made first contact in a perturbed case.
+        # Only omit the prefix if it is clear in every scenario.
+        if all(backend.contact(path,pose,c[:cut],r[:cut],edges=True)[0][0]<0 for c,r in cases):
+            checkpoint = saved
+            cases = [(c[cut:],r[cut:]) for c,r in cases]
     rng = np.random.default_rng(56)
     n = 96
     pop = np.zeros((n,8))
@@ -407,9 +418,14 @@ def refine_route(search,state,track,backend):
         if it:
             pop = pop[np.argsort(loss)[:8]][np.arange(n)%8]
         pop[8:] += rng.normal(size=(n-8,8))*[.15,.05,.05,.15,.15,.05,.05,.15]*np.exp(-it/8)
-        cmds = np.broadcast_to(seq,(n,*seq.shape)).copy()
-        cmds[:,start:,1:] += pop[:,None,:4]+taper[None,:,None]*pop[:,None,4:]
-        path,pose = backend.rollout(R,v,w,m,cmds,P)
+        tail = np.broadcast_to(seq[start:],(n,len(seq)-start,5)).copy()
+        tail[:,:,1:] += pop[:,None,:4]+taper[None,:,None]*pop[:,None,4:]
+        if checkpoint is None:
+            cmds = np.broadcast_to(seq,(n,*seq.shape)).copy()
+            cmds[:,start:] = tail
+            path,pose = backend.rollout(R,v,w,m,cmds,P)
+        else:
+            path,pose = backend.resume(checkpoint,tail)
         loss = np.zeros(n)
         for j,(center,rotation) in enumerate(cases):
             tick,angle,_ = backend.contact(path,pose,center,rotation,edges=True)
@@ -418,8 +434,12 @@ def refine_route(search,state,track,backend):
             loss += (4 if j==0 else 1)*((angle>24.8)+.6*np.minimum(angle/30,3)**2)
         if (it+1)%batch==0 or it==23:
             best = loss.argmin()
-            yield cmds[best].clip(-1.,1.),dict(info,angle=float(nominal[1][best]),
-                seconds=float((nominal[0][best]+1)*STEP),cost=float(loss[best]/14),
+            hit = nominal[0][best]
+            if checkpoint is not None and hit>=0:
+                hit += cut
+            chosen = np.vstack((seq[:start],tail[best])).clip(-1.,1.)
+            yield chosen,dict(info,angle=float(nominal[1][best]),
+                seconds=float((hit+1)*STEP),cost=float(loss[best]/14),
                 refine_tick=start,params=info['params']+pop[best].tolist())
 
 

@@ -9,6 +9,7 @@ from .policy import DT
 
 class FaceTrack(AngularTrack):
     fast = False
+    burst = False
     bridge = False
     sustained = False
     long_arc = False
@@ -188,7 +189,18 @@ class FaceTrack(AngularTrack):
             error = phi-angle-rate*t
             weights = .10/np.maximum(.10,abs(error))
         rms = math.sqrt(np.average(error**2,weights=weights))
-        if not .15<rate<(14.5 if self.fast else 9.5) or rms>.22 or abs(error[-1])>.38:
+        limit = 14.5 if self.fast else 9.5
+        if self.fast and self.burst and rate>=13.5:
+            # A fast return can alias a slower rotation with missed glimpses.
+            # Require agreement between motion within passes and across passes.
+            gaps = np.diff(t)
+            adjacent = gaps<1.5*DT
+            slopes = np.diff(phi)[adjacent]/gaps[adjacent]
+            if (len(groups)<3 or np.ptp(t)<.65 or np.sum(abs(slopes-rate)<4.)<3
+                    or abs(np.median(slopes)-rate)>3. or rms>.15):
+                return
+            limit = 17.
+        if not .15<rate<limit or rms>.22 or abs(error[-1])>.38:
             return
         self.angle,self.rate,self.axis = float(angle),float(rate),axis
         self.cov = cov*max(.065,rms)**2 + np.diag([.04**2,(.008*rate)**2])

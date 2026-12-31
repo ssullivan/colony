@@ -161,7 +161,9 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
-        if any(arm in ('surface_range','surface_polish') for arm,_ in arms):
+        if any(arm=='surface_burst' for arm,_ in arms):
+            baseline = 'surface_polish'
+        elif any(arm in ('surface_range','surface_polish') for arm,_ in arms):
             baseline = 'surface_peak'
         elif any(arm=='surface_peak' for arm,_ in arms):
             baseline = 'surface_diagonal'

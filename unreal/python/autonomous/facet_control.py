@@ -36,7 +36,7 @@ SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','su
                 'surface_memory','surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
                 'surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs',
                 'surface_early','surface_flank','surface_stride','surface_cadence','surface_restart','surface_cross',
-                'surface_diagonal','surface_duel','surface_peak','surface_range','surface_polish')
+                'surface_diagonal','surface_duel','surface_peak','surface_range','surface_polish','surface_burst')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -645,6 +645,7 @@ class FacetPace(ShapePace):
                     self.gap = self.distance(hint)
                 if self.faceted and self.fused:
                     self.correction.memory = FaceTrack()
+                    self.correction.memory.burst = self.initial_shape==2 and getattr(self,'burst',False)
                     self.correction.memory.fast = (getattr(self,'rapid_surfaces',False) or
                         (getattr(self,'fast_tracker',False) and self.initial_shape==2))
                     self.correction.memory.continuity = (self.slow_arm=='continuity' or
@@ -759,7 +760,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    polish = arm=='surface_polish'
+    burst = arm=='surface_burst'
+    polish = arm=='surface_polish' or burst
     range_fit = arm=='surface_range' or polish
     peak = arm=='surface_peak' or range_fit
     diagonal = arm=='surface_diagonal' or peak
@@ -918,6 +920,7 @@ def experiment(visual,clock,lead,path,arm):
             timing.diagonal = diagonal
             timing.peak = peak
             timing.refine_route = polish
+            timing.burst = burst
             timing.duel = duel
             timing.surface_max_rate = 13.5 if windows else 11.5 if rapid_surfaces else 9.5 if quick else 8.5
             timing.retry_cube = next_turn

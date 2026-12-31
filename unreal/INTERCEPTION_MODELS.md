@@ -2923,7 +2923,7 @@ Both controllers use the half-second schedule, 120 Hz physics, 20 Hz control and
 
 ### Independent comparison of final steering
 
-The calibrated mixed-shape controller now selects `surface_polish` when the stereo and range weights are installed. With only the stereo calibration it keeps `surface_peak`. The new range correction requires a fast cube fit above 11.5 rad/s, dense stereo history with at least 60 usable observations, and a plan at tick 78. Its benefit at other blackout times is unknown. The neural visual controller, route choice and tail commands stay the same.
+At this checkpoint the calibrated mixed-shape controller selected `surface_polish` with stereo and range weights installed. With only the stereo calibration it keeps `surface_peak`. The range correction requires a fast cube fit above 11.5 rad/s, dense stereo history with at least 60 usable observations, and a plan at tick 78. Its benefit at other blackout times is unknown. The neural visual controller, route choice and tail commands stay the same.
 
 | Half-second cube draw | Route comparison | Final steering |
 | --- | ---: | ---: |
@@ -2965,6 +2965,76 @@ foreach ($arm in 'surface_peak','surface_polish') {
 }
 & $py -m autonomous.surface_report ../Local/final.csv ../Local/final-surface_peak ../Local/final-surface_polish
 & $py -m autonomous.steering_study ../Local/steering.csv ../Local/clean56-217549-surface_polish ../Local/polish56-709231-surface_polish
+```
+
+### Reusing the approach during final steering
+
+The steering search compares 96 possible endings to the same swim. Each has the
+same motor commands up to the first steering change. The native simulator now
+runs that shared part once and saves the pose, velocity, angular velocity,
+motor state, displacement and flow origin. It checks for contact throughout
+the shared part under every perturbed target forecast. If any forecast touches
+early, the search runs the complete trajectories so a later touch cannot
+replace the first. Older kernels also run complete trajectories.
+
+On [21 development swims](steering-cache.csv), all 282 steering updates had
+identical motor sequences and forecast records. Summing the mean time per
+swim over two runs in alternating order gave 8.644 s with the previous kernel
+and 4.419 s with checkpoints, a 48.9% reduction in steering computation.
+This measures the final search alone. It does not measure the swim time or
+the cost of vision and initial planning. The CSV counts resume calls across
+both runs and reports the 95th percentile across individual updates.
+
+From the Python directory, after rebuilding the hull kernel, run
+
+```powershell
+& $py -m autonomous.steering_study ../Local/cache.csv ../Local/clean56-217549-surface_polish ../Local/polish56-709231-surface_polish --cache
+```
+
+This disables checkpoints for the comparison run. To compare against a saved
+pre-change build as in the table, append `--previous-kernel ../Local/pre58_hull.dll`.
+
+### Eight exposures per turn
+
+The calibrated default is now `surface_burst`. It extends the cube tracker
+and planning ceiling to 17 rad/s. Starting at 13.5 rad/s the tracker requires
+at least three passes spanning 0.65 s, consistent motion between adjacent
+exposures and a small fit residual. A regular series of single sightings
+cannot establish direction. The controller receives neither the true spin
+nor the target label.
+
+At 0.4 s per turn the paint moves 45° between exposures. Both eyes went dark
+at 3.9 s and stayed dark. All four [previous approaches](surface-burst.csv)
+timed out at 67.75 s. The revised controller reached the same cubes at
+6.45–7.55 s and hit the paint twice. It hit once on [four new starts](surface-burst-new.csv).
+The resulting 3/8 is insufficient for reliable interception. The first touch
+angles ranged from 25.30° to 30.74° against a 25.71° limit. The forecast
+paint direction at the last measured exposure was within 0.92° in all eight
+cases. The planner already predicted all five misses. Trying the opposite
+translation peak with short and long steering on the original two misses
+still predicted contacts outside the paint.
+
+The new tracker reproduced all commands on the earlier 11 successful
+half-second swims and [seven more recordings](surface-burst-regression.csv)
+at 0.5 and 0.6 s per turn, 2,793 decisions in total. These are replays,
+not additional independent hits. The 0.5 s panel was rerun without seed
+855413461 after its local contact radius measured 41.38 cm against the
+42.5 ± 1 cm geometry check. Unreal waits for decisions. Across the eight
+fastest swims 133 of 1,263 decisions exceeded 85 ms.
+
+```powershell
+$schedule = @('--balanced','--periods','0.4','0.5','0.6','--shapes','cube','--blackout','78','1277','--fine-spin')
+foreach ($arm in 'surface_polish','surface_burst') {
+  & $py -m autonomous.solid_trial "../Local/fast-$arm" @schedule --seed 671498 --period-filter 0.4 --variant $arm
+}
+& $py -m autonomous.solid_trial ../Local/fast-new @schedule --seed 831903 --period-filter 0.4 --variant surface_burst
+& $py -m autonomous.surface_report ../Local/fast.csv ../Local/fast-surface_polish ../Local/fast-surface_burst
+& $py -m autonomous.surface_report ../Local/fast-new.csv ../Local/fast-new
+& $py -m autonomous.solid_trial ../Local/half @schedule --seed 671498 --period-filter 0.5 --variant surface_polish --only-seeds 1175633445 761872810 956313682
+& $py -m autonomous.solid_trial ../Local/six @schedule --seed 671498 --period-filter 0.6 --variant surface_polish
+foreach ($panel in '../Local/half','../Local/six','../Local/valid57-387153-surface_polish') {
+  & $py -m autonomous.interception $panel --arm surface_burst --recorded-arm surface_polish --shapes cube
+}
 ```
 
 ### Reproducing the face experiments

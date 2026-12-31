@@ -3,6 +3,7 @@
 This is an offline sensitivity study. The measured track is reserved for scoring.
 """
 import argparse
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -151,14 +152,66 @@ def study(seed,state,tr,seq,seconds,target,rotation,live):
     return row
 
 
+def benchmark(inputs,previous=None):
+    """Time only steering updates, checking the entire command and forecast sequence."""
+    class Counter(Native):
+        calls = 0
+
+        def resume(self,*args):
+            self.calls += 1
+            return super().resume(*args)
+
+    full = Native(previous.resolve()) if previous else Native()
+    full.can_resume = False
+    cached = Counter()
+    if not cached.can_resume:
+        raise RuntimeError('Rebuild the hull kernel before benchmarking')
+
+    for i,(seed,state,tr,seq,seconds,*_) in enumerate(sorted(inputs,key=lambda x:x[0])):
+        cached.calls = 0
+        expected = None
+        timings = {full:[],cached:[]}
+        for rep in range(2):
+            for back in ((full,cached) if (i+rep)%2 else (cached,full)):
+                search = hp.refine_route([(seq,dict(seconds=seconds,params=[]))],state,tr,back)
+                next(search)
+                updates = []
+                start = time.perf_counter()
+                for cmd,log in search:
+                    timings[back].append((time.perf_counter()-start)*1000)
+                    updates.append((cmd,log))
+                    start = time.perf_counter()
+                if expected is None:
+                    expected = updates
+                if not updates or len(expected)!=len(updates):
+                    raise ValueError(f'Unexpected steering update count for {seed}')
+                for (cmd,a),(other,b) in zip(expected,updates):
+                    np.testing.assert_array_equal(cmd,other)
+                    if a!=b:
+                        raise ValueError(f'Steering forecast changed for {seed}')
+        row = dict(seed=seed,duration_s=seconds,resume_calls=cached.calls,updates=len(expected))
+        for back,label in ((full,'full'),(cached,'cached')):
+            row[label+'_ms'] = round(sum(timings[back])/2,3)
+            row[label+'_p95_ms'] = round(np.percentile(timings[back],95),3)
+        yield row
+
+
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
     parser.add_argument('panels',type=Path,nargs='+')
+    parser.add_argument('--cache',action='store_true',help='Benchmark steering checkpoints')
+    parser.add_argument('--previous-kernel',type=Path,help='Optional original DLL for the full simulation')
     args = parser.parse_args()
-    rows = [study(*data) for panel in args.panels for data in capture(panel)]
+    if args.previous_kernel and not args.cache:
+        parser.error('--previous-kernel requires --cache')
+    inputs = (data for panel in args.panels for data in capture(panel))
+    rows = list(benchmark(inputs,args.previous_kernel)) if args.cache else [study(*data) for data in inputs]
     if len({row['seed'] for row in rows})!=len(rows):
         raise ValueError('Repeated start')
     write(args.out,rows)
+    if args.cache:
+        print('Updates, full ms, cached ms',*(sum(r[k] for r in rows) for k in ('updates','full_ms','cached_ms')))
+        raise SystemExit
     for mode in MODES:
         print(mode,sum(r[mode]<=180/7 for r in rows),len(rows))

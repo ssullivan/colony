@@ -56,8 +56,8 @@ bool overlap(const double* p,const double* r) {
 }
 }
 
-extern "C" __declspec(dllexport) void hull_path(int n,int ticks,const double* state,
-    const double* controls,double* path,double* poses) {
+static void integrate(int n,int ticks,const double* state,const double* controls,
+    double* path,double* poses,const double* displacement,double* checkpoint) {
     const double response=1.-std::exp(-dt/.09);
     for(int h=0;h<n;++h) {
         double R[9],v[3],w[3],m[5],pos[3]={};
@@ -65,6 +65,7 @@ extern "C" __declspec(dllexport) void hull_path(int n,int ticks,const double* st
         std::copy_n(state+9,3,v);
         std::copy_n(state+12,3,w);
         std::copy_n(state+15,5,m);
+        if(displacement) std::copy_n(displacement,3,pos);
         for(int i=0;i<ticks*6;++i) {
             for(int j=0;j<5;++j) m[j]+=response*(controls[i/6*5+j]-m[j]);
             double water[]={v[0]-.04*std::sin((pos[2]+state[22]+4.5)/3.),
@@ -90,8 +91,32 @@ extern "C" __declspec(dllexport) void hull_path(int n,int ticks,const double* st
             std::copy_n(pos,3,path); path+=3;
             std::copy_n(R,9,poses); poses+=9;
         }
+        if(checkpoint) {
+            std::copy_n(R,9,checkpoint);
+            std::copy_n(v,3,checkpoint+9);
+            std::copy_n(w,3,checkpoint+12);
+            std::copy_n(m,5,checkpoint+15);
+            // Keep the flow origin and displacement separate for exact replay.
+            std::copy_n(state+20,3,checkpoint+20);
+            std::copy_n(pos,3,checkpoint+23);
+        }
         controls+=5*ticks;
     }
+}
+
+extern "C" __declspec(dllexport) void hull_path(int n,int ticks,const double* state,
+    const double* controls,double* path,double* poses) {
+    integrate(n,ticks,state,controls,path,poses,nullptr,nullptr);
+}
+
+extern "C" __declspec(dllexport) void hull_prefix(int ticks,const double* state,
+    const double* controls,double* path,double* poses,double* checkpoint) {
+    integrate(1,ticks,state,controls,path,poses,nullptr,checkpoint);
+}
+
+extern "C" __declspec(dllexport) void hull_resume(int n,int ticks,const double* checkpoint,
+    const double* controls,double* path,double* poses) {
+    integrate(n,ticks,checkpoint,controls,path,poses,checkpoint+23,nullptr);
 }
 
 // When no hull vertex lies in the cube, clip both sets of edges to

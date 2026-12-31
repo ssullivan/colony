@@ -9,6 +9,51 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    @unittest.skipUnless(DLL.is_file(),'Build the native hull kernel')
+    def test_resume_reproduces_every_substep(self):
+        backend = Native()
+        if not backend.can_resume:
+            self.skipTest('Rebuild the kernel to enable checkpoints')
+        rng = np.random.default_rng(58)
+        state = (np.eye(3),rng.normal(size=3),rng.normal(size=3),
+                 rng.uniform(-1,1,5),np.array([1.5,-.5,1.25]))
+        for cut in (1,45,110):
+            cmds = rng.uniform(-1.3,1.3,(8,125,5))
+            cmds[:,:cut] = cmds[0,:cut].copy()
+            path,pose = backend.rollout(*state[:4],cmds,state[-1])
+            p,q,checkpoint = backend.prefix(state,cmds[0,:cut])
+            a,b = backend.resume(checkpoint,cmds[:,cut:])
+            np.testing.assert_array_equal(p,path[:1,:cut*6])
+            np.testing.assert_array_equal(q,pose[:1,:cut*6])
+            np.testing.assert_array_equal(a,path[:,cut*6:])
+            np.testing.assert_array_equal(b,pose[:,cut*6:])
+        with self.assertRaises(ValueError):
+            backend.resume(checkpoint[:-1],cmds)
+        with self.assertRaises(ValueError):
+            backend.prefix(state,cmds[0,:0])
+
+    def test_refinement_checks_early_contact_before_skipping(self):
+        from autonomous.hull_plan import refine_route
+        class Fake:
+            can_resume = True
+            calls = 0
+            def prefix(self,state,commands):
+                return 1,None,object()
+            def resume(self,checkpoint,commands):
+                raise AssertionError('A perturbed corner has already hit')
+            def rollout(self,R,v,w,m,commands,P):
+                return len(commands),None
+            def contact(self,n,pose,center,rotation,edges):
+                self.calls += 1
+                return np.full(n,4 if self.calls==3 else -1),np.full(n,180.),None
+        tr = SimpleNamespace(axis=np.array([1.,0.]),phase=0.,rate=12.,range_correction=.003,
+                predict=lambda t:(np.zeros((len(t),3)),np.tile(np.eye(3),(len(t),1,1))))
+        back = Fake()
+        seq = np.zeros((70,5))
+        result = list(refine_route([(seq,dict(seconds=3.,params=[]))],range(5),tr,back))
+        self.assertEqual(back.calls,3+24*11)
+        self.assertEqual(result[-1][1]['seconds'],0.)
+
     def test_finish_preserves_the_first_motor_command_and_uses_lower_cost(self):
         from unittest.mock import patch
         from autonomous.hull_plan import finish_cube
@@ -637,16 +682,38 @@ class TestHullPlan(unittest.TestCase):
 
     def test_short_glimpses_at_fast_rotation(self):
         from autonomous.facet_memory import FaceTrack
-        for period in (.5,.6,.7,1.1,6.8):
+        for period in (.4,.5,.6,.7,1.1,6.8):
             for sign in (-1,1):
                 memory = FaceTrack()
                 memory.fast = True
+                memory.burst = period==.4
                 for i in range(100):
                     p = sign*math.tau*i*.05/period
                     normal = np.array([-math.cos(p),.6*math.sin(p),.8*math.sin(p)])
                     memory.advance(normal if math.cos(p)>.62 else None)
                 self.assertAlmostEqual(memory.rate,math.tau/period,places=5)
                 np.testing.assert_allclose(memory.axis,sign*np.array([.6,.8]),atol=1.e-6)
+
+    def test_burst_requires_three_consistent_passes(self):
+        from autonomous.facet_memory import FaceTrack
+        for step in (.15,math.pi/4):
+            memory = FaceTrack()
+            memory.fast = memory.burst = True
+            for i in range(18):
+                p = step*(i%8-.5)
+                memory.advance(np.array([-math.cos(p),math.sin(p),0.]) if i%8<2 else None)
+                if i<17 or step<.2:
+                    self.assertFalse((memory.rate or 0.)>=13.5)
+            if step>.2:
+                self.assertAlmostEqual(memory.rate,math.tau/.4,places=5)
+
+    def test_fast_singletons_cannot_determine_direction(self):
+        from autonomous.facet_memory import FaceTrack
+        memory = FaceTrack()
+        memory.fast = memory.burst = True
+        for i in range(80):
+            memory.advance(np.array([-1.,0.,0.]) if i%8==0 else None)
+        self.assertIsNone(memory.rate)
 
     def test_fast_tracker_factory(self):
         from autonomous.facet_control import DEFAULT_READER, experiment
@@ -660,7 +727,7 @@ class TestHullPlan(unittest.TestCase):
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
                      'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
                      'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak','surface_range',
-                     'surface_polish')
+                     'surface_polish','surface_burst')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -688,10 +755,11 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.cadence,name in retry[16:])
                 self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
                 self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
-                self.assertEqual(timing.diagonal,name in ('surface_diagonal','surface_peak','surface_range','surface_polish'))
-                self.assertEqual(timing.peak,name in ('surface_peak','surface_range','surface_polish'))
-                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in ('surface_range','surface_polish'))
-                self.assertEqual(timing.refine_route,name=='surface_polish')
+                self.assertEqual(timing.diagonal,name in ('surface_diagonal','surface_peak','surface_range','surface_polish','surface_burst'))
+                self.assertEqual(timing.peak,name in ('surface_peak','surface_range','surface_polish','surface_burst'))
+                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in ('surface_range','surface_polish','surface_burst'))
+                self.assertEqual(timing.refine_route,name in ('surface_polish','surface_burst'))
+                self.assertEqual(timing.burst,name=='surface_burst')
                 self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
