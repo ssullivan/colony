@@ -1990,6 +1990,45 @@ python -m autonomous.hull_report ../Local/one-round-check.csv --pair ../Local/fr
 python -m autonomous.hull_report ../Local/three-round-check.csv --pair ../Local/fresh34-rim_entry-1.1 ../Local/fresh34-hull_refine-1.1 --pair ../Local/fresh34-rim_entry-1.0 ../Local/fresh34-hull_refine-1.0 --pair ../Local/fresh34-rim_entry-0.9 ../Local/fresh34-hull_refine-0.9 --pair ../Local/fresh34-rim_entry-0.8 ../Local/fresh34-hull_refine-0.8 --pair ../Local/fresh34-rim_entry-0.7 ../Local/fresh34-hull_refine-0.7
 ```
 
+### Fitting the outline before planning
+
+The `hull_outline` variant uses the outer contrast edges in both eyes.
+It fits shared depth, rotation axis, angle and rate over up to 4.2 seconds,
+then fits transverse motion with a sinusoid. This assumes constant spin,
+known cube size and fixed axial position. Missing or inconsistent fits
+fall back to the three-round search. Accepted fits narrow the search
+perturbations as well as changing the forecast. This is a geometric
+estimator paired with a motor planner. No network weights changed.
+
+On [40 recorded approaches](cube-outline-audit.csv) median absolute
+depth error fell from 1.10 to 0.22 cm and paint direction error from
+3.27° to 0.20°. Replaying recorded commands with a single visual forecast
+classified 37/40 first contacts correctly, up from 27/40. Three forecasts
+extended beyond the recording and count as failures.
+
+On [20 repeated live starts](cube-stereo-fit.csv), the three-round
+baseline hit 11/20 and the stereo variant hit 17/20. Seven misses became
+hits and one hit became a miss. Across the ten shared hits the stereo
+variant averaged 19 ms faster. Median commitment cost was 46 ms and
+the maximum was 56 ms rounded up. All 2,983 commands replayed exactly.
+These results apply to moving cubes and do not justify changing the
+default across shapes.
+
+On [eight additional starts](cube-stereo-new.csv) with seed 532716
+and the same period list, the stereo planner hit 2/4 at 0.7 s and
+4/4 at 0.8 s. All 1,179 commands replayed exactly. These swims have
+no paired baseline. Across both sets, the four misses at 0.7 s were
+all predicted outside the painted cap before commitment. Keeping
+three rounds but increasing the path count from 128 to 512 put three
+of those four nominal forecasts just inside the cap (24.4–24.9°).
+This is a retrospective search on failures, with no live hit credit.
+
+Run `python -m autonomous.solid_trial OUT --seed 309684 --balanced --periods 1.1 1.0 0.9 0.8 0.7 --period-filter 0.7 --shapes cube --variant hull_outline --fine-spin`
+from the Python directory. Repeat with separate output paths for each
+period and for `hull_refine`. Supply one `--pair BASE OUT` per period to
+`python -m autonomous.hull_report NEW.csv`. For the recorded audit add
+`--outline` to the three-round hull audit.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

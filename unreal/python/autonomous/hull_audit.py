@@ -20,7 +20,7 @@ def attitude(frame):
     return np.eye(3)+2*(w*s+s@s)
 
 
-def audit(panel,plans=False,backend=None,rounds=1):
+def audit(panel,plans=False,backend=None,rounds=1,outline=False):
     log = worker_log(panel)
     states,touches,labels,_ = events(log)
     frames,times = clocks(log)
@@ -31,9 +31,17 @@ def audit(panel,plans=False,backend=None,rounds=1):
         body = InertialTrack()
         origin = np.zeros(3)
         memory = FaceTrack()
+        if outline:
+            from .cube_outline import Outline
+            from projection import Vision
+            calibration = Vision('warped','matched',1024,.25,3.)
+            images = np.load(e['source'],mmap_mode='r')
+            tracker = Outline()
         for j,s in enumerate(e['sensors'][:i+1]):
             body.update(s.numpy())
             origin += body.velocity*.05
+            if outline:
+                tracker.observe(images[j],body,origin,e['motion'][j],j==i,calibration)
             if j>=4:
                 memory.advance(e['general'][j][2])
         commands = e['sent'].numpy()
@@ -63,6 +71,12 @@ def audit(panel,plans=False,backend=None,rounds=1):
         offsets = e['motion'][i].numpy()-origin[[2,1],None]
         center,orientation = forecast(offsets,e['outer'][i]['gap'],body.R,memory.axis,
                                       np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,t)
+        track = None
+        if outline:
+            track = tracker.estimate(center[0,0],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
+                                     memory.rate,calibration)
+            if track is not None:
+                center,orientation = track.predict(t)
         optical,estimate,_ = first_contact(path,poses,center,orientation)
         at = int(round(measured/STEP))-1
         error = (center[at]-target[at])*100
@@ -76,16 +90,18 @@ def audit(panel,plans=False,backend=None,rounds=1):
                    depth_cm=error[0],side_cm=np.linalg.norm(error[1:]),phase_deg=spread,
                    optical_ms=(optical[0]-at)*1000*STEP if optical[0]>=0 else np.nan,
                    estimated=estimate[0],optical_match=int(optical[0]>=0 and (estimate[0]<=180/7)==(e['terminal']=='paint')))
+        if outline:
+            result['fitted'] = int(track is not None)
         if plans:
             from .hull_plan import plan
             args = ((body.R,body.velocity,body.gyro,motors,origin),offsets,e['outer'][i]['gap'],
                     memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,e['outer'][i]['phase_time'])
             start = perf_counter()
-            cmd,info = plan(*args,rounds=rounds)
+            cmd,info = plan(*args,rounds=rounds,track=track)
             result['numpy_ms'] = 1000*(perf_counter()-start)
             if backend is not None:
                 start = perf_counter()
-                other,stats = plan(*args,backend=backend,rounds=rounds)
+                other,stats = plan(*args,backend=backend,rounds=rounds,track=track)
                 result['native_ms'] = 1000*(perf_counter()-start)
                 np.testing.assert_allclose(other,cmd,atol=1.e-10,rtol=0.)
                 for key in ('angle','seconds','cost'):
@@ -106,13 +122,14 @@ if __name__=='__main__':
     parser.add_argument('panels',nargs='+',type=Path)
     parser.add_argument('--plans',action='store_true')
     parser.add_argument('--native',action='store_true')
+    parser.add_argument('--outline',action='store_true')
     parser.add_argument('--rounds',type=int,choices=range(1,5),default=1)
     args = parser.parse_args()
     backend = None
     if args.native:
         from .hull_native import Native
         backend = Native()
-    rows = [row for panel in args.panels for row in audit(panel,args.plans or args.native,backend,args.rounds)]
+    rows = [row for panel in args.panels for row in audit(panel,args.plans or args.native,backend,args.rounds,args.outline)]
     write(args.output,rows)
     for k in list(rows[0])[1:]:
         if k in ('predicted','actual','matched','estimated','optical_match'):

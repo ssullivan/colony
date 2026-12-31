@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -180,9 +180,10 @@ function select(){
   names.flight='Steering feedback'
   names.hull_plan='Hull planner'
   names.hull_refine='Three rounds'
+  names.hull_outline='Stereo outline'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -210,7 +211,7 @@ function select(){
     el('metric').onclick=()=>{showTail=!showTail;metric();chart()}
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
-      b.hidden=!(s.clock||s.landing||s.corner||streams.flight||streams.hull_plan)
+      b.hidden=!(s.clock||s.landing||s.corner||streams.flight||streams.hull_plan||streams.hull_outline)
       if(streams.hull_refine){
         const t=s.hull.tick/20
         b.textContent=label+' touch · '+seconds(s.seconds)
@@ -293,7 +294,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -362,7 +363,8 @@ async function load(){
       ['flight','Continuous contact feedback','flight',files[28]],
       ['hull','Hull planner · development','hull_plan',files[29]],
       ['validation','Hull planner · new starts','hull_plan',files[30]],
-      ['refined','One vs three searches','hull_refine',files[31]]]){
+      ['refined','One vs three searches','hull_refine',files[31]],
+      ['stereo','Stereo outline','hull_outline',files[32]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -390,7 +392,8 @@ async function load(){
         flight:[files[28],'rim_entry','flight'],
         hull:[files[29],'rim_entry','hull_plan'],
         validation:[files[30],'rim_entry','hull_plan'],
-        refined:[files[31],'hull_plan','hull_refine']
+        refined:[files[31],'hull_plan','hull_refine'],
+        stereo:[files[32],'hull_refine','hull_outline']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))

@@ -6,30 +6,44 @@ from .landing import axes
 
 
 class Approach:
-    def __init__(self,rounds=1):
+    def __init__(self,rounds=1,outline=False):
         from .hull_native import Native,DLL
         self.backend = Native() if DLL.is_file() else None
         self.rounds = rounds
+        self.outline = None
+        if outline:
+            from .cube_outline import Outline
+            self.outline = Outline()
         self.fin = 0.
         self.sequence = None
         self.cursor = 0
 
-    def request(self,pace,motion,sensors,previous):
+    def request(self,pace,motion,sensors,previous,eyes=None,prediction=None):
         from .hull_rollout import RESPONSE
         self.fin += (1.-(1.-RESPONSE)**SUBSTEPS)*(previous-self.fin)
         if self.sequence is None:
             drive = pace.correction
-            if getattr(pace,'initial_shape',None)!=2 or getattr(pace,'crossing',None) is None or not getattr(drive,'trace',None):
+            ready = (getattr(pace,'initial_shape',None)==2 and getattr(pace,'crossing',None) is not None
+                     and bool(getattr(drive,'trace',None)) and drive.trace[-1].get('mode_sync')=='neural'
+                     and (drive.memory.rate or 0.)>5.4)
+            if self.outline is not None:
+                self.outline.observe(eyes,motion.track,motion.origin,prediction,ready,pace.optics.calibration)
+            if not ready:
                 return None
             trace = drive.trace[-1]
             memory = drive.memory
-            if trace.get('mode_sync')!='neural' or (memory.rate or 0.)<=5.4:
-                return None
             body = motion.track
             state = body.R,body.velocity,body.gyro,np.r_[sensors[11:15],self.fin],motion.origin
+            phase = np.arctan2(memory.phase[1],memory.phase[0])
+            track = None
+            if self.outline is not None:
+                depth = pace.gap+.425+.15*body.R[0,0]-.04
+                track = self.outline.estimate(depth,memory.axis,phase,memory.rate,pace.optics.calibration)
             self.sequence,info = plan(state,pace.crossing[0].numpy(),pace.gap,memory.axis,
-                np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,trace['phase_time'],
-                backend=self.backend,rounds=self.rounds)
+                phase,memory.rate,trace['phase_time'],backend=self.backend,rounds=self.rounds,track=track)
+            if track is not None:
+                info.update(outline_px=track.pixels,depth_m=track.depth,axis=track.axis.tolist(),
+                            phase=track.phase,rate=track.rate,center_error=track.residual)
             info.update(native=self.backend is not None,rounds=self.rounds)
             trace['hull_plan'] = info
         if self.cursor>=len(self.sequence):
@@ -49,13 +63,19 @@ def commands(params,ticks):
                      sway*np.clip((24.-age)/6.,0.,1.)],-1).clip(-1.,1.)
 
 
-def plan(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1):
+def plan(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None):
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
     R,v,w,m,origin = state
     ticks = int(np.ceil((eta+.38)/.05))
     t = STEP*np.arange(ticks*SUBSTEPS)
-    target,cube = forecast(offsets,gap,R,axis,phase,rate,t)
+    if track is None:
+        target,cube = forecast(offsets,gap,R,axis,phase,rate,t)
+        dx_m,rad = .025,.075
+    else:
+        axis,phase,rate = track.axis,track.phase,track.rate
+        target,cube = track.predict(t)
+        dx_m,rad = .009,.02
     at = int(round(eta/STEP))-1
     def simulate(params):
         integrate = rollout if backend is None else backend.rollout
@@ -89,7 +109,7 @@ def plan(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1):
         path,pose = simulate(params)
         loss = np.zeros(count)
         nominal = None
-        for dx,angle in ((0.,0.),(-.025,0.),(.025,0.),(0.,-.075),(0.,.075)):
+        for dx,angle in ((0.,0.),(-dx_m,0.),(dx_m,0.),(0.,-rad),(0.,rad)):
             orientation = cube if not angle else cube_rotation(axis,phase+rate*t+angle)
             contact = first_contact if backend is None else backend.contact
             tick,error,_ = contact(path,pose,target+[dx,0.,0.],orientation)

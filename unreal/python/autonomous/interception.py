@@ -112,7 +112,7 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
             if collect_changes and e['task']['seed'] in changes:
                 continue
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
-            if e['arm'] in ('hull_plan','hull_refine'):
+            if e['arm'] in ('hull_plan','hull_refine','hull_outline'):
                 def search(trace):
                     return [(i,*r['hull_plan']['params'],r['hull_plan']['angle'],
                              r['hull_plan']['seconds'],r['hull_plan']['cost'])

@@ -60,7 +60,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         if radial:
             allowed = ('glimpse','radial_entry','rim_entry')
         if transfer:
-            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan','hull_refine')
+            allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan','hull_refine','hull_outline')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -107,6 +107,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         baseline = 'rim_entry' if any(arm not in ('rim_entry','glimpse') for arm,_ in arms) else 'glimpse'
         if any(arm=='hull_refine' for arm,_ in arms):
             baseline = 'hull_plan'
+        if any(arm=='hull_outline' for arm,_ in arms):
+            baseline = 'hull_refine'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -132,7 +134,9 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
 def publish(out,arms,scores,count,filename,comparison=False):
     scenes, tasks = {}, {}
     reference = out/'pairs-transfer-hull_fresh.json'
-    reuse = json.loads(reference.read_text()) if filename=='pairs-transfer-hull_refine.json' and reference.exists() else {}
+    if filename=='pairs-transfer-hull_outline.json':
+        reference = out/'pairs-transfer-hull_refine.json'
+    reuse = json.loads(reference.read_text()) if filename in ('pairs-transfer-hull_refine.json','pairs-transfer-hull_outline.json') and reference.exists() else {}
     out.mkdir(parents=True, exist_ok=True)
     for arm, panel in arms:
         log = worker_log(panel)
@@ -162,9 +166,10 @@ def publish(out,arms,scores,count,filename,comparison=False):
             if filename.startswith('pairs-clock_'):
                 stream.update(clock=e.get('clock_event'),tail=e['sent'][:,0].tolist())
             if filename in ('pairs-transfer-landing.json','pairs-transfer-corner.json','pairs-transfer-flight.json',
-                            'pairs-transfer-hull_plan.json','pairs-transfer-hull_fresh.json','pairs-transfer-hull_refine.json'):
+                            'pairs-transfer-hull_plan.json','pairs-transfer-hull_fresh.json','pairs-transfer-hull_refine.json',
+                            'pairs-transfer-hull_outline.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
-            if arm in ('hull_plan','hull_refine'):
+            if arm in ('hull_plan','hull_refine','hull_outline'):
                 i,plan = next((i,t['hull_plan']) for i,t in enumerate(e['outer']) if 'hull_plan' in t)
                 stream['hull'] = dict(tick=i,angle=plan['angle'],time=plan['seconds'],ms=float(e['control_ms'][i]))
             if arm=='flight':
@@ -185,7 +190,7 @@ def publish(out,arms,scores,count,filename,comparison=False):
                 stream.update(period=float(score['period']),axis=score['axis'],
                               tilt=int(score['tilt_deg']) if score['tilt_deg'] else None)
             scenes[shape][arm] = stream
-            if arm=='hull_plan' and reuse.get(shape,{}).get(arm)==stream and all(
+            if arm in ('hull_plan','hull_refine') and reuse.get(shape,{}).get(arm)==stream and all(
                     (out/f'{shape}-{arm}-{j//32}.webp').is_file() for j in range(0,len(keys),32)):
                 continue
             for start in range(0,len(keys),32):

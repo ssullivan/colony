@@ -176,7 +176,7 @@ class Independent:
         if planner is None:
             applied, motors, fin, forced = self.body.execute(sensors, selected)
         else:
-            plan = planner.request(self.timing,self.motion,sensors,float(self.previous[-1]))
+            plan = planner.request(self.timing,self.motion,sensors,float(self.previous[-1]),eyes,motion_record)
             applied, motors, fin, forced = self.body.execute(sensors,selected,plan)
         history = torch.tensor((*request_values(applied), *motors, fin), dtype=torch.float32)
         self.previous = history

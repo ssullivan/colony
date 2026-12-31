@@ -14,16 +14,24 @@ from .replay import recordings
 from .hull_native import Native,DLL
 
 
-def replay_search(a,i,backend,rounds):
+def replay_search(a,i,backend,rounds,outline=False):
     from course_hold import InertialTrack
     from .facet_memory import FaceTrack
     from .hull_rollout import motor_state
     from .hull_plan import plan
     memory,body = FaceTrack(),InertialTrack()
     origin = np.zeros(3)
+    if outline:
+        from .cube_outline import Outline
+        from projection import Vision
+        tracker = Outline()
+        calibration = Vision('warped','matched',1024,.25,3.)
+        images = np.load(a['source'],mmap_mode='r')
     for j,s in enumerate(a['sensors'][:i+1]):
         body.update(s.numpy())
         origin += body.velocity*.05
+        if outline:
+            tracker.observe(images[j],body,origin,a['motion'][j],j==i,calibration)
         if j>=4:
             memory.advance(a['general'][j][2])
     m = a['motion'][i]
@@ -31,12 +39,17 @@ def replay_search(a,i,backend,rounds):
     motors = motor_state(s.numpy(),a['sent'][:i,4].numpy())
     state = body.R,body.velocity,body.gyro,motors,origin
     t = a['outer'][i]
+    track = None
+    if outline:
+        track = tracker.estimate(t['gap']+.425+.15*body.R[0,0]-.04,memory.axis,
+                                 np.arctan2(memory.phase[1],memory.phase[0]),memory.rate,calibration)
     return plan(state,offsets,t['gap'],memory.axis,np.arctan2(memory.phase[1],memory.phase[0]),
-                memory.rate,t['phase_time'],backend=backend,rounds=rounds)
+                memory.rate,t['phase_time'],backend=backend,rounds=rounds,track=track)
 
 
 def verify_plan(a,b):
-    if a['task']!=b['task'] or a['arm']!='rim_entry' or b['arm'] not in ('hull_plan','hull_refine'):
+    baseline = 'hull_refine' if b['arm']=='hull_outline' else 'rim_entry'
+    if a['task']!=b['task'] or a['arm']!=baseline or b['arm'] not in ('hull_plan','hull_refine','hull_outline'):
         raise ValueError('Require matched baseline and planned swims')
     (i,plan), = [(i,t['hull_plan']) for i,t in enumerate(b['outer']) if 'hull_plan' in t]
     for key in ('sent','applied'):
@@ -62,17 +75,21 @@ def paired(pairs):
                 raise ValueError('Repeated start')
             seen.add(family)
             tick,plan = verify_plan(a,b)
-            rounds = 3 if b['arm']=='hull_refine' else 1
+            rounds = 1 if b['arm']=='hull_plan' else 3
             if plan.get('rounds',1)!=rounds:
                 raise ValueError('Unexpected search configuration')
-            commands,info = replay_search(a,tick,backend,rounds)
+            commands,info = replay_search(b,tick,backend,rounds,b['arm']=='hull_outline')
             np.testing.assert_allclose(info['params'],plan['params'],rtol=0,atol=1.e-6)
             np.testing.assert_allclose(commands[:len(b['sent'])-tick],b['sent'][tick:].numpy(),rtol=0,atol=1.e-6)
             old = scores[a['arm'],a['seed']]
-            yield dict(base=old['terminal'],base_angle=old['angle_deg'],base_s=old['seconds'],
+            row = dict(base=old['terminal'],base_angle=old['angle_deg'],base_s=old['seconds'],
                        **scores[b['arm'],b['seed']],tick=tick,planned_deg=plan['angle'],
                        planned_s=tick*.05+plan['seconds'],plan_ms=float(b['control_ms'][tick]),
                        p95_ms=float(np.percentile(b['control_ms'].numpy(),95)))
+            if b['arm']=='hull_outline':
+                row.update(fit_px=plan.get('outline_px'),fit_rate=plan.get('rate'),
+                           depth_m=plan.get('depth_m'),center_residual_m=plan.get('center_error'))
+            yield row
 
 
 if __name__=='__main__':
@@ -80,6 +97,8 @@ if __name__=='__main__':
     parser.add_argument('out',type=Path)
     parser.add_argument('--pair',type=Path,nargs=2,action='append',required=True)
     args = parser.parse_args()
+    if args.out.exists():
+        raise FileExistsError(args.out)
     rows = list(paired(args.pair))
     print(summary(rows))
     print('median commitment tick ms',np.median([r['plan_ms'] for r in rows]))

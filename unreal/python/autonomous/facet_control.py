@@ -18,7 +18,7 @@ from .benchmark import fingerprint
 DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
-HULL_ARMS = ('hull_plan','hull_refine')
+HULL_ARMS = ('hull_plan','hull_refine','hull_outline')
 CLEARANCE_ARMS = ('rim_entry','joint','landing','corner','return_arc','flight',*HULL_ARMS)
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn','wide_arc','wide_dash',
             'bevel','arc_38','velocity_arc','rate_arc','radial_entry',*CLEARANCE_ARMS,'deadline','deadline_wait',*END_RATES)
@@ -857,7 +857,7 @@ def experiment(visual,clock,lead,path,arm):
         timing.flight_model = flight_model
         if slow_arm in HULL_ARMS:
             from .hull_plan import Approach as HullPlan
-            timing.hull_plan = HullPlan(3 if slow_arm=='hull_refine' else 1)
+            timing.hull_plan = HullPlan(1 if slow_arm=='hull_plan' else 3,slow_arm=='hull_outline')
         timing.radial_entry = slow_arm in ('radial_entry',*CLEARANCE_ARMS)
         timing.rim_entry = slow_arm in CLEARANCE_ARMS
         timing.landing_model = landing_model

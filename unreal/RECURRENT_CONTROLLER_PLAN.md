@@ -15,6 +15,32 @@ The split model's mean one-second paint error of 46.4° exceeds the
 25.71° painted half-angle. Fast cubes also expose failures of Glimpse
 itself, so matching the teacher is an intermediate objective.
 
+## What the fast cube trials change
+
+Use the [stereo fitting trials](cube-stereo-fit.csv) as diagnostics. At
+0.7 seconds per turn, two chosen paths predicted misses of 28.5° and
+30.5°. Both predictions were within half a degree of the actual angle.
+Start recovery earlier in such cases. Test braking and a return on the
+next rotation against immediate steering, using Glimpse's corrective
+commands on the learner's own observations. Record which interventions
+actually improve first contact before using them as positive examples.
+
+In contrast, seed 1135402058 hit 217 ms early. Train the rotation head
+at several candidate contact times and predict a distribution over time
+to first contact. Compare the same recurrent actor with and without
+stereo fit features, including fit age and validity. Hide future contact
+labels at inference and mask missing fits during training. Check the
+first-contact score and time separately for each failure type before
+reinforcement learning and capacity changes. Reserve fresh start
+families for evaluation.
+
+For the fastest cubes, compare the cost and live hit rate of searching
+512 paths against a learned proposal network that selects 128. Use the
+wider search to generate candidate commands on training families only.
+Keep the physical first-contact check, score all interventions against
+the same 85 ms budget and report deadline misses. Test an earlier
+decision point for cases where even the wider search cannot reach paint.
+
 ## 1. Teach recovery on the learner's own trajectories
 
 1. Start with the split GRUs (64 target, 64 paint, 32 body) and retain
