@@ -149,6 +149,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_axes'
         if any(arm=='surface_rapid' for arm,_ in arms):
             baseline = 'surface_sparse'
+        if any(arm=='surface_finish' for arm,_ in arms):
+            baseline = 'surface_rapid'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -255,6 +257,17 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if row.get('hull_revision',{}).get('delay_s'):
                             stream['turnTick'] = i
                             break
+                if arm=='surface_finish' and 'planTick' in stream:
+                    start = stream['planTick']
+                    final = next((row['hull_revision'] for row in reversed(trace)
+                                  if 'hull_revision' in row),trace[start]['hull_plan'])
+                    if len(final['params'])==10:
+                        delay = final['delay_s']
+                        switch = start+round((trace[start]['phase_time']+delay-.55)/.05)
+                        if switch<len(keys):
+                            steering = np.clip(final['params'][6:],-1.,1.)
+                            np.testing.assert_allclose(e['sent'][switch,1:].numpy(),steering,atol=1.e-6,rtol=0)
+                            stream.update(finishTick=switch,turns=round(delay/e['task']['spin'][0]))
             if arm in ('hull_plan','hull_refine','hull_outline','hull_rolling','hull_calibrated',
                        'hull_fast2','hull_return','hull_windows','hull_history','hull_pose','hull_ranked',
                        'hull_update','hull_guarded'):

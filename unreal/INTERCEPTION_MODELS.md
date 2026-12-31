@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_rapid` with the five-shape calibration
+The mixed-shape trial selects `surface_finish` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2653,7 +2653,7 @@ foreach ($seed in 485179,218337) {
 
 ### Six tenths of a second per turn
 
-The mixed-shape default `surface_rapid` uses the short-arc face tracker on all faceted targets. The torus estimator searches up to 12 rad/s in either direction. The hull planner accepts measured speeds above 4 and below 11.5 rad/s. The normal visible approach can also change because speed estimation starts before the blackout.
+Fast rotation (`surface_rapid`) uses the short-arc face tracker on all faceted targets. The torus estimator searches up to 12 rad/s in either direction. The hull planner accepts measured speeds above 4 and below 11.5 rad/s. The normal visible approach can also change because speed estimation starts before the blackout.
 
 * [Initial comparison](surface-rapid.csv) with both cameras dark from 3.90 s through first contact. At 10.47 rad/s, the previous torus estimate saturated at 10 rad/s and the four solids had no speed estimate. The ring missed, and all four solids timed out at 67.75 s. The new controller hit 5/5 on those starts.
 * [Twenty other starts](surface-rapid-wide.csv) with both crossing axes and spin signs. The new controller hit 17/20 with a median successful interception of 7.20 s. All three misses were cubes at −32°, −26° and −54° tilt. The final paint direction errors were under 0.8°. The largest control time was 190.7 ms and 18 of 2,878 decisions exceeded 85 ms. Timing is measured in lockstep simulation.
@@ -2667,6 +2667,30 @@ foreach ($arm in 'surface_sparse','surface_rapid') {
 & $py -m autonomous.surface_report ../Local/limit.csv ../Local/limit-surface_sparse ../Local/limit-surface_rapid
 & $py -m autonomous.solid_trial ../Local/wide --seed 761403 --balanced --periods 0.6 --shapes torus spiky cube octahedron cylinder --variant surface_rapid --blackout 78 1277 --fine-spin
 & $py -m autonomous.surface_report ../Local/wide.csv ../Local/wide
+```
+
+### Final steering on fast cubes
+
+The calibrated mixed-shape default `surface_finish` inherits Fast rotation. Only a cube with a fitted rate above 9.5 rad/s gets a second steering segment. The planner can change bank, pitch, yaw and lateral thrust about 0.55 seconds before predicted contact. After sending the first command, it compares a risky approach with braking for two more turns (five for costs above 1.5). Both candidates keep the command already sent. Planned delay describes the aim time. A corner can touch the hull earlier.
+
+All rows below use 0.6 seconds per turn. The first hull contact must land within 25.71° of the paint center. Blackouts run from 3.90 seconds to the end.
+
+| Cube starts | Fast rotation | Final steering |
+| --- | ---: | ---: |
+| [Development, 761403](surface-finish.csv) | 1/4 | 4/4 |
+| [Fresh blackout, 723041 and 350162](surface-finish-fresh.csv) | 6/16 | 9/16 |
+| [Continuous vision, 584903](surface-finish-visible.csv) | 0/4 | 2/4 |
+| [Original check, 418953](surface-finish-first.csv) | 1/1 | 1/1 |
+
+The fresh result includes four gains and one regression (1043600440). The five shared hits took a median 8.3 ms longer. All 16 final plans aimed at the current turn. The fresh runs used lockstep simulation and 14 of 2,320 decisions exceeded 85 ms, peaking at 106.7 ms. These results leave both accuracy and real-time latency open.
+
+Reproduce the larger fresh set from the Python directory with the calibrated checkpoints and FineSpin worker installed.
+
+```powershell
+foreach ($arm in 'surface_rapid','surface_finish') {
+  & $py -m autonomous.solid_trial ../Local/check-$arm --seed 350162 --balanced --periods 0.6 0.6 0.6 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/check.csv ../Local/check-surface_rapid ../Local/check-surface_finish
 ```
 
 ### Reproducing the face experiments

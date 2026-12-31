@@ -127,6 +127,9 @@ class Approach:
                     self.recheck = Recheck(self.backend,state,self.sequence,track,info['seconds'],guarded=self.guarded)
             elif self.policy is not None:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
+            elif (self.solid and shape==2 and getattr(pace,'finish_cube',False)
+                  and track.rate>9.5):
+                self.search = finish_cube(*args,backend=self.backend,track=track,position_margin=margin)
             elif self.solid and shape==2 and getattr(pace,'retry_cube',False) and track.rate>8.5:
                 self.search = retry_cube(*args,backend=self.backend,track=track,tangent=clearance,
                                          refine=clearance and getattr(pace,'refine_retry',False),
@@ -205,10 +208,12 @@ def return_delay(track,eta):
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
               tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.,
-              near_margin=0.,position_margin=0.):
+              near_margin=0.,position_margin=0.,finish=0.):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
+    if finish and (not tangent or track is None or getattr(track,'ring',False) or not 0.<finish<eta):
+        raise ValueError('A final steering segment requires a fitted solid and a tangent approach')
     R,v,w,m,origin = (np.array(x,copy=True) for x in state)
     delay = return_delay(track,eta) if returning else 0.
     if turns is not None:
@@ -232,7 +237,10 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     if len(locked)>=ticks:
         raise ValueError('Command prefix covers the entire search horizon')
     def sequence(params):
-        seq = commands(params,ticks)
+        seq = commands(params[:,:6],ticks)
+        if finish:
+            # Control bank, pitch, yaw and lateral thrust independently near contact.
+            seq[:,max(0,round((eta-finish)/.05)):,1:] = params[:,None,6:].clip(-1.,1.)
         if locked:
             seq[:,:len(locked)] = locked
         return seq
@@ -243,6 +251,9 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     ring = getattr(track,'ring',False)
     reference = np.array([.5 if ring else 3.5+8.5*delay,0.,0.,0.,0.,0.])
     steps = np.array([1.,.15,.15,.4,.2,.2])
+    if finish:
+        reference = np.r_[reference,np.zeros(4)]
+        steps = np.r_[steps,.4,.35,.35,.5]
     path,pose = simulate(np.vstack([reference,reference+np.diag(steps)]))
     nose = path[:,at]+.14*pose[:,at,:,0]
     jacobian = (nose[1:]-nose[0]).T
@@ -267,11 +278,11 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
         gradient /= max(1.e-8,np.linalg.norm(gradient))
         desired = rng.uniform([-.57,.03,-.15],[-.49,.24,.15],(count,3))
         desired[:,1:] = desired[:,1:]@np.array([axis,[-axis[1],axis[0]]])
-        delta = rng.standard_normal((count,6))*1.5+rng.uniform(0.,7.,(count,1))*gradient
+        delta = rng.standard_normal((count,len(steps)))*1.5+rng.uniform(0.,7.,(count,1))*gradient
     else:
         desired = rng.uniform([-.61,-.09,-.09],[-.46,.31,.17],(count,3))
         desired[:,1:] = (desired[:,1:]@basis)[:,::-1]
-        delta = rng.standard_normal((count,6))*.8
+        delta = rng.standard_normal((count,len(steps)))*.8
     delta += (target[at]+desired-nose[0]-delta@jacobian.T)@inverse.T
     params = reference+delta*steps
     params[:,0] = np.clip(params[:,0],0.,max_brake)
@@ -317,7 +328,10 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             elite = params[np.argsort(loss)[:8]]
             params = elite[np.arange(count)%len(elite)]
             noise = rng.standard_normal(params[8:].shape)
-            perturb = noise*np.array([.24,.03,.03,.14,.06,.06])
+            scale = [.24,.03,.03,.14,.06,.06]
+            if finish:
+                scale.extend([.16,.10,.10,.14])
+            perturb = noise*np.array(scale)
             if rolling:
                 params[8:] += perturb*1.2/max(1,generation/3)**.65
             else:
@@ -358,6 +372,30 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             sent = yield chosen,info
             if sent is not None:
                 locked[-1] = sent.copy()
+
+
+def finish_cube(*args,track,backend,position_margin):
+    """Compare a fast crossing with one braking option after the first command."""
+    args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
+    options = dict(track=track,backend=backend,rounds=2,rolling=True,tangent=True,
+                   returning=True,position_margin=position_margin,finish=.55)
+    direct = proposals(*args,**options,turns=0)
+    seq,info = next(direct)
+    yield seq,info
+    if info['cost']<1.:
+        yield from direct
+        return
+    # A high predicted cost includes a miss and a large angular error.
+    # Allow more time to change the approach when that error is severe.
+    turns = 5 if info['cost']>1.5 else 2
+    later = proposals(*args,**options,turns=turns,prefix=seq[:1])
+    a,b = next(direct),next(later)
+    if b[1]['cost']<a[1]['cost']:
+        yield b
+        yield from later
+    else:
+        yield a
+        yield from direct
 
 
 def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.,probe=False):

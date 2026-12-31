@@ -9,6 +9,31 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_finish_preserves_the_first_motor_command_and_uses_lower_cost(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import finish_cube
+        for cost,turns,chosen in ((.8,0,0),(1.2,2,2),(1.6,5,5),(1.2,2,0)):
+            state = [np.ones(3)]
+            calls = []
+            def propose(snapshot,**kwargs):
+                np.testing.assert_array_equal(snapshot[0],np.ones(3))
+                k = kwargs['turns']
+                calls.append(k)
+                seq = np.full((8,5),k)
+                if k:
+                    np.testing.assert_array_equal(kwargs['prefix'],np.zeros((1,5)))
+                    seq[:1] = kwargs['prefix']
+                yield seq,{'cost':cost if not k else (.45 if chosen else 1.8)}
+                yield seq,{'cost':1.}
+            with patch('autonomous.hull_plan.proposals',propose):
+                search = finish_cube(state,track=None,backend=None,position_margin=.012)
+                next(search)
+                state[0][:] = 2.
+                seq,_ = next(search)
+                self.assertEqual(calls,[0,turns] if turns else [0])
+                np.testing.assert_array_equal(seq[0],np.zeros(5))
+                np.testing.assert_array_equal(seq[1],np.full(5,chosen))
+
     def test_sparse_spin_uses_single_sightings_and_pair_direction(self):
         from autonomous.facet_memory import FaceTrack
         for sign in (-1,1):
@@ -374,7 +399,7 @@ class TestHullPlan(unittest.TestCase):
         from autonomous.hull_native import surface_ready
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
-                     'surface_patient','surface_axes','surface_sparse','surface_rapid')
+                     'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -382,7 +407,7 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.refresh_arrival,name not in ('solid_contact','surface_plan'))
                 self.assertEqual(timing.spike_spread,.065 if name in ('spike_margin','surface_quick',*retry) else 0.)
                 limit = 9.5 if name in ('surface_quick',*retry) else 8.5
-                self.assertEqual(timing.surface_max_rate,11.5 if name=='surface_rapid' else limit)
+                self.assertEqual(timing.surface_max_rate,11.5 if name in retry[8:] else limit)
                 self.assertEqual(timing.retry_cube,name in retry)
                 self.assertEqual(timing.blind_outline,name in retry[1:])
                 self.assertEqual(timing.hull_plan.outline.blind_model is not None,name in retry[2:])
@@ -391,7 +416,8 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.refine_retry,name in retry[5:])
                 self.assertEqual(timing.axes_margin,name in retry[6:])
                 self.assertEqual(timing.sparse_spin,name in retry[7:])
-                self.assertEqual(timing.rapid_surfaces,name=='surface_rapid')
+                self.assertEqual(timing.rapid_surfaces,name in retry[8:])
+                self.assertEqual(timing.finish_cube,name=='surface_finish')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)
