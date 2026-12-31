@@ -33,17 +33,19 @@ def collect(panels):
                 raise ValueError('Repeated arm and seed')
             for k in ('hit','angle_deg','seconds'):
                 row[arm+'_'+k] = score[k]
-            if arm=='surface_sync':
+            if arm in ('surface_sync','spike_margin'):
                 trace = e.get('ring_plan',e.get('outer',[]))
                 times = np.asarray(e['control_ms'])
                 plan = [i for i,r in enumerate(trace) if 'hull_plan' in r]
                 if len(plan)>1:
                     raise ValueError('Multiple initial plans')
-                row.update(plan_tick=plan[0] if plan else None,
+                stats = dict(plan_tick=plan[0] if plan else None,
                            plan_ms=round(float(times[plan[0]]),3) if plan else None,
                            p95_ms=round(float(np.percentile(times,95)),3),
                            max_ms=round(float(times.max()),3),over_85=int((times>85).sum()),
                            decisions=len(times))
+                prefix = 'spike_' if arm=='spike_margin' else ''
+                row.update({prefix+k:v for k,v in stats.items()})
         if scores:
             raise ValueError('Missing recordings')
     return list(rows.values())
@@ -54,15 +56,19 @@ def report(rows,arms):
         hits = [row for row in rows if int(row[arm+'_hit'])]
         print(arm,len(hits),'/',len(rows),'median successful seconds',
               round(float(np.median([float(row[arm+'_seconds']) for row in hits])),3) if hits else None)
-    if 'surface_sync' in arms:
-        print('plans',sum(r['plan_tick'] is not None for r in rows),
-              'over 85 ms',sum(r['over_85'] for r in rows),'/',sum(r['decisions'] for r in rows),
-              'worst swim p95',max(r['p95_ms'] for r in rows),'peak',max(r['max_ms'] for r in rows))
-    if 'glimpse' in arms and 'surface_sync' in arms:
-        delta = [float(r['surface_sync_seconds'])-float(r['glimpse_seconds']) for r in rows
-                 if int(r['surface_sync_hit']) and int(r['glimpse_hit'])]
+    for name,prefix in [('surface_sync',''),('spike_margin','spike_')]:
+        if name not in arms:
+            continue
+        print(name,'plans',sum(r[prefix+'plan_tick'] is not None for r in rows),
+              'over 85 ms',sum(r[prefix+'over_85'] for r in rows),'/',sum(r[prefix+'decisions'] for r in rows),
+              'worst swim p95',max(r[prefix+'p95_ms'] for r in rows),'peak',max(r[prefix+'max_ms'] for r in rows))
+    for a,b in [('glimpse','surface_sync'),('surface_sync','spike_margin')]:
+        if a not in arms or b not in arms:
+            continue
+        delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows
+                 if int(r[b+'_hit']) and int(r[a+'_hit'])]
         if delta:
-            print('paired hits',len(delta),'median time change',round(float(np.median(delta)),4))
+            print(a,b,'paired hits',len(delta),'median time change',round(float(np.median(delta)),4))
 
 
 if __name__=='__main__':

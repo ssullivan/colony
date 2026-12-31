@@ -115,6 +115,7 @@ class Approach:
             else:
                 self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
                       tangent=self.tangent,rolling=self.rolling,returning=self.returning,
+                      spike_spread=getattr(pace,'spike_spread',0.) if self.solid and shape==1 else 0.,
                       center_tip=self.solid and shape==3 and getattr(pace,'refresh_arrival',False))
             if self.search is not None:
                 self.sequence,info = next(self.search)
@@ -176,7 +177,7 @@ def return_delay(track,eta):
 
 
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
-              tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False):
+              tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
     if rounds<1 or count<8 or not .05<=eta<=2.:
         raise ValueError('Invalid search size or planning horizon')
@@ -258,6 +259,10 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     cases = [(0.,0.,0.),(-dx_m,0.,0.),(dx_m,0.,0.),(0.,-rad,0.),(0.,rad,0.)]
     if rolling:
         cases.extend([(-.004,0.,-.01),(-.004,0.,.01)])
+    if spike_spread:
+        # A small combined error can put a leading spike in the way even
+        # when varying range and phase independently predicts a clear path.
+        cases.extend((dx,turn,0.) for dx in (-dx_m,dx_m) for turn in (-spike_spread,spike_spread))
     revisions = min(18,ticks-1)-len(locked) if rolling else 0
     for generation in range(rounds+revisions):
         if generation:

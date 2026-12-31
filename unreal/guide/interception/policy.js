@@ -25,7 +25,7 @@ function tile(url){
 function picture(lane,i){
   const {canvas,arm,stream} = lane
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<stream.speed.length) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -193,9 +193,10 @@ function select(){
   names.hull_guarded='Protected approach'
   names.surface_plan='Surface planner'
   names.surface_sync='Revised approach'
+  names.spike_margin='Combined errors'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -224,7 +225,7 @@ function select(){
     el('clock-note').textContent=lanes.map(({stream:s,label},i)=>{
       const b=el(i?'early-clock':'late')
       b.hidden=!(s.planTick!=null||s.clock||s.landing||s.corner||streams.flight||streams.hull_plan||streams.hull_outline||streams.hull_rolling||streams.hull_return||streams.hull_history||streams.hull_ranked)
-      if(streams.surface_plan){
+      if(streams.surface_plan||streams.spike_margin){
         if(s.planTick==null)return i?'Used Glimpse through contact.':''
         const t=s.planTick/20
         b.textContent=label+' · '+seconds(t)
@@ -326,7 +327,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -408,7 +409,8 @@ async function load(){
       ['recheck','Late correction · development','hull_update',files[41]],
       ['guarded','Protected approach · new starts','hull_guarded',files[42]],
       ['surfaces','Five moving shapes','surface_sync',files[43]],
-      ['profiles','Glimpse and five shapes','surface_plan',files[44]]]){
+      ['profiles','Glimpse and five shapes','surface_plan',files[44]],
+      ['spikes','Spiky sphere · combined errors','spike_margin',files[45]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -449,7 +451,8 @@ async function load(){
         recheck:[files[41],'hull_ranked','hull_update'],
         guarded:[files[42],'hull_ranked','hull_guarded'],
         surfaces:[files[43],'surface_plan','surface_sync'],
-        profiles:[files[44],'glimpse','surface_plan']
+        profiles:[files[44],'glimpse','surface_plan'],
+        spikes:[files[45],'surface_sync','spike_margin']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))

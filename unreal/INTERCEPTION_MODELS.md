@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial now selects `surface_sync` when the Glimpse
+The mixed-shape trial selects `spike_margin` when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
 commands. Run `build-hull.cmd` from the repository root to update an
@@ -2477,6 +2477,35 @@ foreach ($p in '1.0','1.5') {
     & $py -m autonomous.interception "../Local/hold-$p" --arm surface_sync
 }
 & $py -m autonomous.surface_report ../Local/hold.csv ../Local/hold-1.0 ../Local/hold-1.5
+```
+
+### Range and phase errors on the spiky sphere
+
+The new default extends `surface_sync` only on a visual vote for the
+spiky sphere. A leading spike can touch before the planned approach.
+Keep all seven earlier checks and add four cases crossing ±9 mm of
+range error with ±0.065 radians of phase error. The phase allowance
+was selected in replay. On two development repeats the 1.5 s miss
+went from 25.779° to 3.214° and a 0.9 s control hit stayed inside
+at 5.858°. The repeats are excluded from the new comparison.
+
+On [16 new matched starts](spike-margin.csv) at 1.5, 1.1, 0.8 and
+1.4 s per turn, hits went from 15/16 to 16/16. Maximum angular
+error fell from 25.73° to 5.20°. Median time increased by one
+physics step (8.3 ms) over the 15 shared hits. Two of 2,317 control
+steps exceeded 85 ms, peaking at 89.625 ms. The earlier planner
+had no overruns in 2,313 steps. The small panel cannot establish a
+perfect hit rate. Faster turns outside the planning window and
+long visual occlusions were not part of this comparison.
+
+Run from `python` with the same checkpoints and worker.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+foreach ($arm in 'surface_sync','spike_margin') {
+    & $py -m autonomous.solid_trial "../Local/spike-$arm" --seed 614925 --balanced --periods 1.5 1.1 0.8 1.4 --shapes spiky --variant $arm --fine-spin
+}
+& $py -m autonomous.surface_report ../Local/spike-margin.csv ../Local/spike-surface_sync ../Local/spike-spike_margin
 ```
 
 ### Reproducing the face experiments

@@ -171,6 +171,28 @@ class TestHullPlan(unittest.TestCase):
         _,after = plan(*args,count=16,rounds=2)
         self.assertLessEqual(after['cost'],before['cost'])
 
+    def test_spike_margin_preserves_original_scenarios(self):
+        from autonomous.hull_plan import proposals
+        state = np.eye(3),np.array([.85,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        axis = np.array([1.,0.])
+        target = lambda t: np.column_stack((1.85+0*t,0*t,0*t))
+        track = SimpleNamespace(axis=axis,phase=0.,rate=6.,
+            predict=lambda t:(target(t),cube_rotation(axis,6.*t)))
+        def scenarios(spread):
+            seen = []
+            def contact(path,poses,center,rotation):
+                seen.append((round(center[0,0]-1.85,4),round(center[0,1],4),
+                             round(np.arctan2(rotation[0,0,1],rotation[0,0,0]),4)))
+                return np.zeros(len(path),int),np.zeros(len(path)),None
+            backend = SimpleNamespace(rollout=rollout,contact=contact)
+            next(proposals(state,None,None,axis,0.,6.,1.25,count=8,rolling=True,
+                           backend=backend,track=track,spike_spread=spread))
+            return seen
+        base,margin = scenarios(0.),scenarios(.065)
+        self.assertEqual(len(base),7)
+        self.assertEqual(base,margin[:7])
+        self.assertEqual(set(margin[7:]),{(d,0.,a) for d in (-.009,.009) for a in (-.065,.065)})
+
     def test_tangential_search(self):
         from autonomous.hull_plan import plan, commands
         from autonomous.hull_native import Native, DLL
@@ -225,11 +247,12 @@ class TestHullPlan(unittest.TestCase):
         pilot = Interceptor()
         from autonomous.hull_native import surface_ready
         if surface_ready():
-            for name in ('solid_contact','surface_plan','surface_sync'):
+            for name in ('solid_contact','surface_plan','surface_sync','spike_margin'):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
                 self.assertTrue(timing.glimpse)
-                self.assertEqual(timing.refresh_arrival,name=='surface_sync')
+                self.assertEqual(timing.refresh_arrival,name in ('surface_sync','spike_margin'))
+                self.assertEqual(timing.spike_spread,.065 if name=='spike_margin' else 0.)
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

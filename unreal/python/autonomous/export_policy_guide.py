@@ -63,7 +63,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan',
                        'hull_refine','hull_outline','hull_rolling','hull_calibrated','hull_fast2','hull_return',
                        'hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded',
-                       'surface_plan','surface_sync')
+                       'surface_plan','surface_sync','spike_margin')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -128,6 +128,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'hull_ranked'
         if any(arm in ('surface_plan','surface_sync') for arm,_ in arms):
             baseline = 'glimpse' if any(arm=='glimpse' for arm,_ in arms) else 'surface_plan'
+        if any(arm=='spike_margin' for arm,_ in arms):
+            baseline = 'surface_sync'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -201,9 +203,9 @@ def publish(out,arms,scores,count,filename,comparison=False):
                             'pairs-transfer-hull_windows_fresh.json','pairs-transfer-hull_pose.json',
                             'pairs-transfer-hull_ranked.json','pairs-transfer-hull_update.json',
                             'pairs-transfer-hull_guarded.json','pairs-transfer-surface_plan.json',
-                            'pairs-transfer-surface_sync.json'):
+                            'pairs-transfer-surface_sync.json','pairs-transfer-spike_margin.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
-            if arm in ('surface_plan','surface_sync'):
+            if arm in ('surface_plan','surface_sync','spike_margin'):
                 trace = e.get('ring_plan',e.get('outer',[]))
                 for i,row in enumerate(trace):
                     if 'hull_plan' in row:

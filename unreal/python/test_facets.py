@@ -539,7 +539,8 @@ class TestFacets(unittest.TestCase):
                 models['glimpse'].is_file.return_value = True
                 with patch.object(solid_trial,'FINE_WORKER') as worker, patch.object(solid_trial,'surface_ready') as ready:
                     worker.is_file.return_value = ready.return_value = True
-                    self.assertEqual(solid_trial.controller(),'surface_sync')
+                    self.assertEqual(solid_trial.controller(),'spike_margin')
+                    self.assertEqual(solid_trial.controller('surface_sync'),'surface_sync')
                     self.assertEqual(solid_trial.controller('glimpse'),'glimpse')
                     ready.return_value = False
                     self.assertEqual(solid_trial.controller(),'glimpse')

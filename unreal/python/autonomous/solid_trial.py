@@ -7,7 +7,7 @@ from spiky import SOLIDS
 from .benchmark import ROOT
 from .interception import options
 from .shape_intercept import make_factory
-from .facet_control import DEFAULT_READER, POLAR_READER, SPEED_MODELS, VARIANTS, experiment
+from .facet_control import DEFAULT_READER, POLAR_READER, SPEED_MODELS, SURFACE_ARMS, VARIANTS, experiment
 from .live import run
 from .hull_native import surface_ready
 from .outer_audit import clocks, worker_log, write
@@ -16,7 +16,6 @@ from .spin_trial import WORLD, STUDENT, TURN, CLOCK, LEAD, VisualSteering, load_
 
 SHAPES={193:'torus',196:'spiky',**SOLIDS,0:'sphere'}
 FINE_WORKER = ROOT/'Local/FineSpin/Binaries/Win64/UnrealEditor-Colony.dll'
-SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync')
 
 
 def starts(rng,periods,balanced):
@@ -85,7 +84,7 @@ def controller(variant=None,facets=None):
         return 'spikes'
     if not SPEED_MODELS['glimpse'].is_file():
         return 'guided'
-    return 'surface_sync' if FINE_WORKER.is_file() and surface_ready() else 'glimpse'
+    return 'spike_margin' if FINE_WORKER.is_file() and surface_ready() else 'glimpse'
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,

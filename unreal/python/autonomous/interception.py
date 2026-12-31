@@ -5,7 +5,7 @@ from .policy import load_student
 from .outer_split import MOTION
 from .spin_trial import CLOCK, TURN, STUDENT, WORLD, LEAD, VisualSteering, load_timing, load_pursuit, Pace
 from . import phase_guard
-from .facet_control import VARIANTS, HULL_ARMS
+from .facet_control import VARIANTS, HULL_ARMS, SURFACE_ARMS
 
 
 def options(visual, clock, lead, name='intercept', path=MOTION):
@@ -123,7 +123,7 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
             if collect_changes and e['task']['seed'] in changes:
                 continue
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
-            if e['arm'] in HULL_ARMS or (arm==source and arm in ('solid_contact','surface_plan','surface_sync')):
+            if e['arm'] in HULL_ARMS or (arm==source and arm in SURFACE_ARMS):
                 def search(trace):
                     return [(i,*p['params'],p['angle'],p['seconds'],p['cost'])
                             for i,r in enumerate(trace) for key in ('hull_plan','hull_revision')

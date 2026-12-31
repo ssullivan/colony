@@ -32,7 +32,8 @@ SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*M
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
                'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
                'clock_motor','clock_limited','clock_risk')
-VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,'solid_contact','surface_plan','surface_sync',
+SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin')
+VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
             'anchored','sustained','profile','clearance','guided','neural','swept','locked','advance','lateral','fast_cube')
@@ -750,7 +751,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    refresh = arm=='surface_sync'
+    margin = arm=='spike_margin'
+    refresh = arm=='surface_sync' or margin
     rings = arm=='surface_plan' or refresh
     solid_contact = arm=='solid_contact' or rings
     if solid_contact:
@@ -869,6 +871,7 @@ def experiment(visual,clock,lead,path,arm):
         if solid_contact:
             from .hull_plan import Approach
             timing.refresh_arrival = refresh
+            timing.spike_spread = .065 if margin else 0.
             timing.hull_plan = Approach(2,outline=True,rolling=True,calibrated=True,solid=True,rings=rings)
         elif slow_arm in HULL_ARMS:
             from .hull_plan import Approach as HullPlan
