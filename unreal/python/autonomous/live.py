@@ -181,6 +181,9 @@ def collect(env, world, body, student, task, options):
         window_policy = getattr(getattr(fish.timing,'hull_plan',None),'policy',None)
         if window_policy is not None:
             result['window_sha256'] = window_policy.sha256
+        ranker = getattr(getattr(fish.timing,'hull_plan',None),'ranker',None)
+        if ranker is not None:
+            result['pose_sha256'] = ranker.sha256
         if getattr(outline,'correction',None) is not None:
             result['edge_sha256'] = outline.correction.sha256
         if getattr(fish.timing,'crossing_model',None) is not None:

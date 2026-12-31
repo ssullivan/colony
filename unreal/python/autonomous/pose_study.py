@@ -32,7 +32,7 @@ def pool(b,axis):
     return c[j],r[j],d[j]
 
 
-def shoot(b,state,track,eta,k,poses,count=24):
+def shoot(b,state,track,eta,k,poses,count=24,*,initial=None,refine=14):
     """Solve for nine motor parameters from a batch of terminal pose guesses."""
     R,v,w,m,pos=state
     delay=k*np.pi*2/track.rate
@@ -47,6 +47,9 @@ def shoot(b,state,track,eta,k,poses,count=24):
     at=(eta*120+rng.uniform(-4,12,count)-(track.phase+eta*track.rate+np.pi)%(2*np.pi)*120/track.rate+np.pi*120/track.rate).astype(int)
     if at.min()<19 or at.max()>=len(t):
         raise ValueError('Arrival outside rollout')
+    if initial is not None:
+        count=len(initial)
+        at=(np.rint(initial[:,0]*120).astype(int)-1).clip(19,len(t)-1)
     age=np.arange(ticks)[None,:]
     def motor(params):
         brake,up,right,sway,bend,turn,kick,twist,bank=params.T[:,:,None]
@@ -54,12 +57,15 @@ def shoot(b,state,track,eta,k,poses,count=24):
         arc=np.clip((eta*10-age)/7.,-1.,1.)
         late=np.clip((age-eta*20+7.)/3.,0.,1.)
         return np.stack([tail,bank+tail*0,up+arc*bend+late*kick,right+arc*turn+late*twist,sway+tail*0],-1).clip(-1,1)
-    c,r,d=poses
-    j=rng.integers(len(c),size=count)
-    h=(cube[at]@r[j])[:,:,0]
-    targetpoint=target[at]+(cube[at]@c[j,...,None])[...,0]
-    vel=120*(target[at]-target[at-1])+1.65*(cube[at]@d[j,...,None])[...,0]
-    params=np.zeros((count,9));params[:,0]=2+9*delay;params[:,8]=rng.uniform(-1,1,count)
+    if initial is None:
+        c,r,d=poses
+        j=rng.integers(len(c),size=count)
+        h=(cube[at]@r[j])[:,:,0]
+        targetpoint=target[at]+(cube[at]@c[j,...,None])[...,0]
+        vel=120*(target[at]-target[at-1])+1.65*(cube[at]@d[j,...,None])[...,0]
+        params=np.zeros((count,9));params[:,0]=2+9*delay;params[:,8]=rng.uniform(-1,1,count)
+    else:
+        params=initial[:,1:].copy()
     step=np.array([1.,.25,.25,.65,.35,.35,.8,.8,.8])
     def error(params,it):
         p,r=b.rollout(R,v,w,m,motor(params),pos)
@@ -82,7 +88,7 @@ def shoot(b,state,track,eta,k,poses,count=24):
             return np.c_[contact[:,0]+.414,np.maximum(0.,.009-clear[:,:-1]),.22*np.maximum(dist-.185,0),.03*(contact[:,1:]+.17*axis)]
         return np.c_[center-targetpoint[j%count],.10*(rot[:,:,0]-h[j%count]),.065*(speed-vel[j%count])]
     # Damped least squares with forward differences and a short line search.
-    for it in range(21):
+    for it in range(0 if initial is None else 7,7+refine):
         err=error((params[None]+np.vstack([np.zeros(9),np.eye(9)])[:,None]*step*.005).reshape(-1,9),it).reshape(10,count,-1)
         jac=((err[1:]-err[0])/.005).transpose(1,2,0)
         du=np.linalg.solve(jac.transpose(0,2,1)@jac+np.eye(9)*(.00003 if it<7 else .000005),jac.transpose(0,2,1)@err[0,:,:,None])

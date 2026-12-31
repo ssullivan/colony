@@ -2302,6 +2302,61 @@ window recordings for development and new history recordings for evaluation.
 Run `python -m autonomous.history_audit NEW.csv PANELS...` on the
 28 earlier window recordings to compare stereo fits at both speeds.
 
+### Learning which pose searches to run
+
+We used the pose solver to label eight possible turns per approach.
+Each of 40 independent clearance starts supplied three random axes and
+phase offsets at 0.5 seconds per turn. A split by starting family kept
+24 approaches for model selection and 96 for training on an RTX 3070.
+The models estimate search cost, contact time and nine motor parameters
+from the fish state and predicted motion at a candidate arrival.
+The four-proposal model trains the closest prediction and applies a
+smaller loss to the remaining proposals.
+
+| Model | Direct hits | Four turns with 14 refinement steps | One full search | Early stopping |
+| --- | --- | --- | --- | --- |
+| Linear | 0 | 4 | 17 | 20 |
+| Two dense layers of 64 units | 0 | 5 | 17 | 21 |
+| Two layers of 96 units, four proposals | 0 | 4 | 14 | 21 |
+
+Each column uses the [same 24 simulated approaches](cube-pose-models.csv).
+The direct column checks one turn, selecting among proposals by simulated
+cost. A contact time of zero marks no predicted contact. The full-search
+columns rank turns and use the original physical solver for each checked
+turn. They use nominal first contact under the input forecast. These are
+model selection results, with no independent measurement of target motion.
+
+Checking only the first turn scored 7/24 and always waiting seven turns
+scored 19/24. The full eight-turn sweep scored 21/24. Stopping at cost
+0.85 in chronological order also scored 21/24, averaging 5.00 searches.
+Dense ranking matched that score with 3.92 searches. Chronological order
+gave earlier simulated contact (2.98 vs 3.75 seconds after commitment).
+
+In Unreal, `hull_ranked` uses the dense ordering. It stops on a predicted
+hit costing at most 0.85. After checking all eight it keeps the cheapest
+path if that path predicts a hit. Otherwise it tries up to four later
+turns. On [eight new starts](cube-ranked-all.csv) it scored 4/8. Both
+choices beyond seven turns struck an earlier corner. The fastest planning
+step took 769 ms, still above the 85 ms budget.
+
+The full solver failed the surface check for seed 971070776 (41.482 cm
+against a minimum of 41.5 cm). The ranked miss remains in the total.
+We reran the other three starts of that group for both controllers.
+On the [seven valid pairs](cube-pose-ranked.csv), both controllers hit
+the same four targets. Ranking reduced median planning time from 3.56
+to 2.71 seconds. Mean swimming time on shared hits fell by 0.35 seconds.
+The longest planning step took 6.93 seconds. These small samples give
+no evidence of improved accuracy from ranking alone.
+
+Use `python -m autonomous.pose_labels NEW_DIR PANELS... --exclude HELD_OUT...`
+on the ten clearance panels, excluding the four history panels. Then run
+`python -m autonomous.pose_student NEW_DIR NEW_WEIGHTS.npz` on CUDA.
+`python -m autonomous.pose_validation NEW_DIR NEW.csv` evaluates the bundled
+weights. For Unreal use schedule seeds 852703 and 309182 with the preceding
+half-second command and variants `hull_pose` and `hull_ranked`. The matched
+repeat for 852703 adds `--only-seeds 576026157 703434526 972915783`.
+Pass the full solver first in each pair to `autonomous.pose_report`.
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

@@ -9,6 +9,37 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_pose_student_export(self):
+        import torch
+        from autonomous.pose_student import Ranker,inputs,predict,offset
+        from autonomous.cube_outline import Track
+        state = np.eye(3),np.array([.85,0.,0.]),np.zeros(3),np.zeros(5),np.zeros(3)
+        track = Track(1.82,np.array([.8,.6]),np.pi,4*np.pi,1.,np.zeros((3,2)),0.,0.)
+        net = Ranker().net
+        self.assertEqual(len(set(net['families'])),40)
+        self.assertEqual(len(set(net['validation'])),8)
+        self.assertTrue(set(net['validation'])<=set(net['families']))
+        for name,n in [('linear',1),('dense',1),('multi',4)]:
+            x = torch.tensor(((inputs(state,track,1.25)-net['mx'])/net['sx']).clip(-4,4),dtype=torch.float32)
+            for j in range(1 if name=='linear' else 3):
+                x = torch.nn.functional.linear(x if j==0 else torch.tanh(x),
+                    torch.from_numpy(net[name+'w'+str(j)]),torch.from_numpy(net[name+'b'+str(j)]))
+            cost,params = predict(net,state,track,1.25,name)
+            np.testing.assert_allclose(cost,x[:,0],atol=2.e-6)
+            expected = x[:,1:].numpy().reshape(8,n,10)*net['sy']+net['my']+offset(1.25,track)[:,None]
+            np.testing.assert_allclose(params,expected,atol=4.e-6)
+
+    def test_pose_stop_rule(self):
+        from unittest.mock import patch
+        from autonomous.pose_student import Ranker
+        track = SimpleNamespace(axis=np.array([1.,0.]),rate=4*np.pi)
+        def check(b,state,tr,eta,k,poses):
+            return (.7 if k==9 else 1.,24. if k==9 else 31.,None,np.zeros(9),2.)
+        with patch('autonomous.pose_student.predict',return_value=(np.arange(8),None)), \
+             patch('autonomous.pose_study.pool'),patch('autonomous.pose_study.shoot',side_effect=check):
+            _,info = Ranker().choose(None,None,track,1.2)
+            self.assertEqual((info['turns'],info['checks']),(9,10))
+
     @unittest.skipUnless(DLL.is_file(),'Requires native hull kernels')
     def test_pose_solver_returns_scored_motor_sequence(self):
         from autonomous.pose_study import pool,shoot
@@ -111,15 +142,16 @@ class TestHullPlan(unittest.TestCase):
         if not (WORLD.exists() and DEFAULT_READER.exists()):
             self.skipTest('Requires the recorded visual and timing checkpoints')
         pilot = Interceptor()
-        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows','hull_history','hull_pose'):
+        for arm in ('hull_calibrated','hull_fast','hull_fast2','hull_windows','hull_history','hull_pose','hull_ranked'):
             create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,arm)
             timing = create()['timing']
             self.assertEqual(timing.slow_arm,'horizon')
             self.assertEqual(timing.fast_tracker,arm!='hull_calibrated')
             self.assertEqual(timing.hull_plan.rounds,2 if arm in ('hull_fast2','hull_windows','hull_history') else 3)
             self.assertEqual(timing.hull_plan.policy is not None,arm in ('hull_windows','hull_history'))
-            self.assertEqual(timing.hull_plan.outline.extended,arm in ('hull_history','hull_pose'))
-            self.assertEqual(timing.hull_plan.pose_study,arm=='hull_pose')
+            self.assertEqual(timing.hull_plan.outline.extended,arm in ('hull_history','hull_pose','hull_ranked'))
+            self.assertEqual(timing.hull_plan.pose_study,arm in ('hull_pose','hull_ranked'))
+            self.assertEqual(timing.hull_plan.ranker is not None,arm=='hull_ranked')
             self.assertTrue(timing.hull_plan.rolling)
 
     def test_edge_without_vertex_inside_cube(self):

@@ -7,7 +7,12 @@ from .landing import axes
 
 class Approach:
     def __init__(self,rounds=1,outline=False,tangent=False,rolling=False,calibrated=False,returning=False,
-                 windows=False,history=False,pose_study=False):
+                 windows=False,history=False,pose_study=False,ranked=False):
+        self.ranker = None
+        if ranked:
+            from .pose_student import Ranker
+            self.ranker = Ranker()
+            pose_study = True
         self.pose_study = pose_study
         self.policy = None
         if windows:
@@ -55,7 +60,8 @@ class Approach:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
                     raise ValueError('Pose study requires a native backend and a half-second cube fit')
-                self.sequence,info = choose(self.backend,state,track,args[-1])
+                solve = choose if self.ranker is None else self.ranker.choose
+                self.sequence,info = solve(self.backend,state,track,args[-1])
             elif self.policy is not None:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
             else:
