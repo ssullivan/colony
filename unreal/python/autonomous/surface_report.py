@@ -17,9 +17,9 @@ PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','su
           'surface_early':'early_','surface_flank':'flank_','surface_stride':'stride_',
           'surface_cadence':'cadence_','surface_restart':'restart_','surface_cross':'cross_',
           'surface_diagonal':'diagonal_','surface_duel':'duel_','surface_peak':'peak_','surface_range':'range_',
-          'surface_polish':'polish_','surface_burst':'burst_','surface_slant':'slant_'}
+          'surface_polish':'polish_','surface_burst':'burst_','surface_slant':'slant_','surface_entry':'entry_'}
 RECOVERY_MODELS = ('surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak',
-                   'surface_range','surface_polish','surface_burst','surface_slant')
+                   'surface_range','surface_polish','surface_burst','surface_slant','surface_entry')
 FLANK_MODELS = ('surface_flank','surface_stride','surface_cadence',*RECOVERY_MODELS)
 EARLY_MODELS = ('surface_early',*FLANK_MODELS)
 WINDOW_MODELS = ('surface_windows','surface_pairs',*EARLY_MODELS)
@@ -122,8 +122,8 @@ def collect(panels,shapes=None):
                         stats['fifth_cost'] = revisions[3]['cost'] if len(revisions)>=4 else None
                         stats['restarted'] = int(any(r.get('restart') for r in revisions))
                         stats['phase_shift_s'] = revisions[-1].get('phase_shift_s',0.) if revisions else None
-                        if arm in ('surface_peak','surface_range','surface_polish','surface_burst','surface_slant'):
-                            if arm in ('surface_range','surface_polish','surface_burst','surface_slant'):
+                        if arm in ('surface_peak','surface_range','surface_polish','surface_burst','surface_slant','surface_entry'):
+                            if arm in ('surface_range','surface_polish','surface_burst','surface_slant','surface_entry'):
                                 from .range_model import RangeModel
                                 if range_model is None:
                                     range_model = RangeModel()
@@ -137,7 +137,7 @@ def collect(panels,shapes=None):
                             stats['switches'] = sum(a!=b for a,b in zip(routes,routes[1:]))
                             stats['final_advance_s'] = history[-1]['advance_s'] if routes else None
                             stats['forecast_deg'] = history[-1]['angle'] if routes else None
-                            if arm in ('surface_polish','surface_burst','surface_slant') and routes:
+                            if arm in ('surface_polish','surface_burst','surface_slant','surface_entry') and routes:
                                 start = history[-1].get('refine_tick')
                                 stats['steer_tick'] = plan[0]+start if start is not None else None
                                 stats['correction_mm'] = 1000*history[0].get('range_correction_m',0.)
@@ -201,7 +201,7 @@ def report(rows,arms):
                 ('surface_cadence','surface_diagonal'),('surface_cadence','surface_duel'),
                 ('surface_diagonal','surface_peak'),('surface_peak','surface_range'),
                 ('surface_peak','surface_polish'),('surface_polish','surface_burst'),
-                ('surface_burst','surface_slant')]:
+                ('surface_burst','surface_slant'),('surface_slant','surface_entry')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

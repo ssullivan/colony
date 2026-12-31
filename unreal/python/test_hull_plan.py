@@ -9,6 +9,58 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_entry_rejects_an_earlier_corner_or_missing_contact(self):
+        from autonomous.hull_plan import prefer_entry
+        current = dict(route='original',cost=1.8,seconds=3.)
+        other = dict(route='entry_short',cost=1.8,seconds=2.8,angle=29.)
+        self.assertFalse(prefer_entry(current,other))
+        self.assertTrue(prefer_entry(current,dict(other,cost=1.6)))
+        self.assertFalse(prefer_entry(current,dict(other,cost=1.,angle=45.)))
+        self.assertFalse(prefer_entry(current,dict(other,cost=1.,seconds=0.)))
+        self.assertTrue(prefer_entry(dict(current,route='long'),dict(other,route='entry_long')))
+
+    def test_entry_commits_to_one_sequence_without_mixing_prefixes(self):
+        from unittest.mock import patch
+        from autonomous import hull_plan
+        track = SimpleNamespace(depth=3.,axis=np.array([.95,-.312]),range_correction=.004)
+        def route(tag,cost):
+            for i in range(3):
+                yield (tag,i),dict(route='original',seconds=3.,cost=cost,angle=32.)
+        for loss,expected in [(1.,'new'),(2.,'old')]:
+            with patch.object(hull_plan,'peak_window',return_value=(3.,(np.array([1.,0.]),1))), \
+                 patch.object(hull_plan,'proposals',return_value=route('new',loss)) as search:
+                result = list(hull_plan.entry_search(route('old',1.5),3.,track=track,backend=None))
+            self.assertEqual([cmd for cmd,_ in result],[(expected,i) for i in range(3)])
+            self.assertEqual([r['route'] for _,r in result],['entry_short' if loss==1. else 'original']*3)
+            self.assertAlmostEqual(search.call_args.args[-1],2.98)
+            self.assertAlmostEqual(search.call_args.kwargs['track'].depth,2.996)
+            self.assertEqual(track.depth,3.)
+
+    def test_entry_features_exclude_measured_angles_and_validate_groups(self):
+        from autonomous.entry_study import grouped,features,OPTIONS
+        rows = [dict(seed=s,finish=f,offset=o,tilt=t,correct=True,angle=29.,cost=1.5,
+                     seconds=2.9,reference=21.) for s in (3,4) for f,o,t in OPTIONS]
+        ids,data = grouped(rows)
+        self.assertEqual(ids,[3,4])
+        x = features(data)
+        data[:,:,3] = 180.
+        np.testing.assert_array_equal(features(data),x)
+        for broken in (rows[:-1],rows+[rows[0]],[dict(r,angle=np.nan) for r in rows]):
+            with self.assertRaises(ValueError):
+                grouped(broken)
+
+    def test_entry_training_excludes_all_labels_of_the_held_out_start(self):
+        from autonomous.entry_study import held_out
+        rng = np.random.default_rng(60)
+        x = rng.normal(size=(3,12,6))
+        y = rng.random((3,12))>.5
+        for hidden in (0,16):
+            first = held_out(x,y,hidden,'cpu')
+            y[0] = ~y[0]
+            second = held_out(x,y,hidden,'cpu')
+            np.testing.assert_array_equal(first[0],second[0])
+            self.assertFalse(np.array_equal(first[1:],second[1:]))
+
     def test_slant_only_on_fast_transverse_approaches(self):
         from autonomous.hull_plan import use_slant
         track = SimpleNamespace(coefficients=np.array([[0.,0.],[1.,0.],[0.,.03]]),
@@ -787,7 +839,7 @@ class TestHullPlan(unittest.TestCase):
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
                      'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
                      'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak','surface_range',
-                     'surface_polish','surface_burst','surface_slant')
+                     'surface_polish','surface_burst','surface_slant','surface_entry')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -815,12 +867,13 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.cadence,name in retry[16:])
                 self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
                 self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
-                self.assertEqual(timing.diagonal,name in ('surface_diagonal',*retry[-5:]))
-                self.assertEqual(timing.peak,name in retry[-5:])
-                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in retry[-4:])
-                self.assertEqual(timing.refine_route,name in retry[-3:])
-                self.assertEqual(timing.burst,name in retry[-2:])
-                self.assertEqual(timing.slant,name=='surface_slant')
+                self.assertEqual(timing.diagonal,name in ('surface_diagonal',*retry[-6:]))
+                self.assertEqual(timing.peak,name in retry[-6:])
+                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in retry[-5:])
+                self.assertEqual(timing.refine_route,name in retry[-4:])
+                self.assertEqual(timing.burst,name in retry[-3:])
+                self.assertEqual(timing.slant,name in retry[-2:])
+                self.assertEqual(timing.entry_choice,name=='surface_entry')
                 self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)

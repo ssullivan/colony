@@ -99,7 +99,7 @@ def evaluate(backend,state,seq,center,rot,start,tick,*,axis=None,radius=.003,**o
     return best
 
 
-def capture(panel):
+def capture(panel,*,continuous=False):
     """Freeze each last route while verifying the deployed controller's decisions."""
     from unittest.mock import patch
     from . import hull_plan
@@ -126,7 +126,8 @@ def capture(panel):
         times = STEP*np.arange(len(seq)*SUBSTEPS)
         center,rot = track.predict(times)
         center[:,0] -= track.range_correction
-        truth = reference(e,78,labels,states)(times)
+        measured = reference(e,78,labels,states)
+        truth = measured if continuous else measured(times)
         yield e['seed'],state,seq,track,center,rot,truth,count,e['error_deg']
 
 

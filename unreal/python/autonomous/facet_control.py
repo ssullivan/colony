@@ -37,7 +37,7 @@ SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','su
                 'surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs',
                 'surface_early','surface_flank','surface_stride','surface_cadence','surface_restart','surface_cross',
                 'surface_diagonal','surface_duel','surface_peak','surface_range','surface_polish','surface_burst',
-                'surface_slant')
+                'surface_slant','surface_entry')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -761,7 +761,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    slant = arm=='surface_slant'
+    entry_choice = arm=='surface_entry'
+    slant = arm=='surface_slant' or entry_choice
     burst = arm=='surface_burst' or slant
     polish = arm=='surface_polish' or burst
     range_fit = arm=='surface_range' or polish
@@ -924,6 +925,7 @@ def experiment(visual,clock,lead,path,arm):
             timing.refine_route = polish
             timing.burst = burst
             timing.slant = slant
+            timing.entry_choice = entry_choice
             timing.duel = duel
             timing.surface_max_rate = 13.5 if windows else 11.5 if rapid_surfaces else 9.5 if quick else 8.5
             timing.retry_cube = next_turn

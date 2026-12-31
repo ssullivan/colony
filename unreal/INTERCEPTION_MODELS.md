@@ -3075,7 +3075,7 @@ steering, once per forecast. A zero projection keeps the original planner.
 This compares a complete approach against the previous controller. It
 does not isolate the contribution of the direction change.
 
-The calibrated default now selects `surface_slant`. We prioritized first
+At this checkpoint the calibrated default was `surface_slant`. We prioritized first
 contact on paint over a faster miss. On [14 matched Unreal starts](surface-slant.csv)
 at 0.4 s per turn, both controllers had stereo through 3.85 s and no
 further images from 3.90 s. The five changed swims had identical pre-blackout
@@ -3116,6 +3116,95 @@ foreach ($seed in 671498,831903,526091,302814) {
 & $py -m autonomous.surface_report ../Local/slant.csv @pairs
 & $py -m autonomous.clearance_study ../Local/clearance.csv $pairs[0] $pairs[2]
 & $py -m autonomous.clearance_study ../Local/routes.csv $pairs[0] $pairs[2] --screen
+```
+
+### Choosing an entry before the first command
+
+At 0.4 s per turn a low predicted contact angle can conceal an earlier
+corner strike. To test whether the limiting factor was ranking or route
+generation, we ran [12 complete alternatives per start](entry-grid.csv)
+on the 14 cube starts from the diagonal study. This is an offline analysis.
+The 12 routes do not include every existing route. For example, the fish
+hit start 1025370232 in Unreal, yet none of these alternatives scored a hit.
+
+Each route used the corrected range, the velocity peak of the fitted
+translation, 38 allowed revisions and the usual final steering refinement
+when eligible. The grid combines 0.55 or 1.85 seconds of steering, a timing
+offset of −20, 0 or +20 ms, and straight or diagonal aim. The option index
+is zero based in that order, with direction changing fastest. We scored
+first contact using a sinusoid fitted to recorded positions and the measured
+spin. That fit is reserved for scoring. It can differ from an Unreal rerun.
+
+| Offline selection | Starts with a hit out of 14 |
+| --- | ---: |
+| Smallest predicted angle | 5 |
+| Lowest planner cost | 7 |
+| Logistic regression | 7 |
+| Neural network with 16 tanh units | 7 |
+| Any successful route in the grid | 7 |
+
+The learned rankers predict the probability of a first touch on paint
+using angle, cost, predicted time, steering duration, timing offset and
+direction choice. Each [held-out prediction](entry-ranking.csv) excludes
+all 12 alternatives for that start from training. The network agreed with
+the cost rule on 13 starts and also missed the remaining one. CPU and
+RTX 3070 training selected identical options. Neither ranker is deployed.
+They require all 12 completed routes, which would delay the first command.
+
+The online selector (`surface_entry`) leaves the transverse diagonal
+approach unchanged. For other calibrated cube approaches at or above
+13.5 rad/s, it tests one alternative in parallel with the first plan.
+It uses a short diagonal window within 30° of the translation line and
+a longer straight window otherwise. Above a 0.7071 absolute projection
+it aims 20 ms earlier. The alternative must predict a touch inside 45°
+and improve cost plus 0.08 times estimated seconds by more than 0.04.
+For two long windows the calibrated alternative may instead trail by
+less than 0.04. These thresholds were selected on development data.
+The winner continues from the first command. No commands from the other
+route are spliced into it.
+
+The calibrated trial default is now `surface_entry`. On [16 paired Unreal
+starts](surface-entry.csv) at 0.4 seconds per turn, the selector changed
+five approaches. The camera inputs and motor commands matched before
+blackout at 3.90 s in those pairs. The other eleven command sequences
+matched throughout. All seven shared hits were preserved with zero median
+time change.
+
+| Draws | Previous default | Entry selector |
+| --- | ---: | ---: |
+| Three balanced development draws | 5/12 | 8/12 |
+| Fresh balanced draw 954031 | 2/4 | 2/4 |
+
+The 37° and 18° recoveries took 0.775 and 0.283 seconds less than the
+previous misses. The −35° recovery took 0.008 seconds longer. On the fresh
+draw one missed angle worsened from 27.89° to 30.95°. The result shows an
+improvement on known starts. It does not establish an improvement on new
+starts. Lockstep decisions over 85 ms were 219/2,497 with the new selector
+and 429/2,519 previously. The workloads differed between runs, so these
+counts cannot establish a speedup.
+
+Two additional transverse starts from the ranking study were checked by
+exact replay and remained misses. They are outside the 16 live pairs.
+The new controller also reproduced every command on the earlier 18
+successful swims at 0.5 and 0.6 s per turn.
+
+From the Python directory, use the four baseline panels in the preceding
+example to regenerate the offline data. Omit `--panels` to train and score
+directly from the published grid.
+
+```powershell
+& $py -m autonomous.entry_study ../Local/grid.csv ../Local/ranking.csv --panels $pairs[0] $pairs[2] $pairs[4] $pairs[6]
+& $py -m autonomous.entry_study ../entry-grid.csv ../Local/check-ranking.csv
+$matched = @()
+foreach ($seed in 526091,831903,671498,954031) {
+  foreach ($arm in 'surface_slant','surface_entry') {
+    $panel = "../Local/choice-$seed-$arm"
+    & $py -m autonomous.solid_trial $panel --seed $seed --balanced --periods 0.4 --shapes cube --blackout 78 1277 --fine-spin --variant $arm
+    if ($LASTEXITCODE) { throw "Invalid panel $panel" }
+    $matched += $panel
+  }
+}
+& $py -m autonomous.surface_report ../Local/choice.csv @matched
 ```
 
 ### Reproducing the face experiments

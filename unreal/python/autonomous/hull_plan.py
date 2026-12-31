@@ -183,6 +183,8 @@ class Approach:
                         self.search = slant_search(*args,track=track,backend=self.backend)
                     else:
                         self.search = peak_search(self.search,*args,track=track,backend=self.backend,original=earlier)
+                        if refine and getattr(pace,'entry_choice',False) and track.rate>=13.5:
+                            self.search = entry_search(self.search,*args,track=track,backend=self.backend)
                     if refine:
                         self.search = refine_route(self.search,state,track,self.backend)
             elif self.pose_study:
@@ -486,6 +488,53 @@ def slant_search(*args,track,backend):
                        cross_goal=(direction,pick))
     for seq,info in search:
         info.update(route='slant',advance_s=args[-1]-eta)
+        yield seq,info
+
+
+def prefer_entry(current,alternative):
+    """Require an improvement before replacing a route on the first exposure."""
+    if alternative['seconds']<=0 or alternative['angle']>=45.:
+        return False
+    # If both searches propose the long window, prefer the calibrated range
+    # for a comparable cost. Otherwise require half a second of time value.
+    same = current['route']=='long' and alternative['route']=='entry_long'
+    margin = -.04 if same else .04
+    return alternative['cost']+margin < current['cost']+.08*(current['seconds']-alternative['seconds'])
+
+
+def entry_search(active,*args,track,backend):
+    """Compare one calibrated approach before issuing any shared commands."""
+    from concurrent.futures import ThreadPoolExecutor
+    from copy import copy
+    eta,(direction,pick) = peak_window(track,args[-1])
+    j = np.argmax(abs(direction))
+    alignment = abs(track.axis[j])
+    short = alignment>=np.sqrt(.75)
+    if short:
+        direction[1-j] = np.sign(track.axis[1-j])
+        direction /= np.linalg.norm(direction)
+    if alignment>np.sqrt(.5):
+        eta -= .02
+    fitted = copy(track)
+    fitted.depth -= track.range_correction
+    other = proposals(*args[:-1],eta,backend=backend,track=fitted,rounds=2,count=96,
+                      rolling=True,tangent=True,returning=True,turns=0,finish=.55 if short else 1.85,
+                      position_margin=.005,nominal_weight=4.,revisions_limit=38,
+                      cross_goal=(direction,pick))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(next,other)
+        first = next(active)
+        seq,info = future.result()
+    route = 'entry_short' if short else 'entry_long'
+    info.update(route=route,advance_s=args[-1]-eta)
+    if not prefer_entry(first[1],info):
+        yield first
+        yield from active
+        return
+    active.close()
+    yield seq,info
+    for seq,info in other:
+        info.update(route=route,advance_s=args[-1]-eta)
         yield seq,info
 
 
