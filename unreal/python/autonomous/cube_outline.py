@@ -255,6 +255,7 @@ class Outline:
         self.blind_frames = deque(maxlen=86)
         self.dense = False
         self.blind_model = None
+        self.range_model = None
         self.tick = -1
 
     def observe(self,eyes,body,origin,motion,commit,calibration):
@@ -301,6 +302,15 @@ class Outline:
             return None
         params,center,err = result
         depth,angle,phase,rate = map(float,params)
+        if (peak and self.range_model is not None and self.blind_model is not None
+                and self.dense and age and shape==2 and rate>11.5 and self.tick==78
+                and len(frames)>=60):
+            from .range_model import features
+            x = features(frames,params,center,err,edges-adjusted,focal,calibration.baseline_cm/200)
+            correction = self.range_model(x)
+            depth -= correction
+        else:
+            correction = None
         time = np.array([f[0] for f in frames])-frames[-1][0]
         estimate = harmonic(time,center,refine=extended or age>0.)
         if cadence and (10.<rate<=11.5 or (diagonal and rate>11.5 and
@@ -313,6 +323,8 @@ class Outline:
                        self.projector is project_torus)
         if age:
             result.advance(age,travel)
+            if correction is not None:
+                result.range_correction = correction
             if self.dense and self.blind_model is not None:
                 # Median residual range bias at 3.9 s across 24 training families.
                 result.depth -= {1:.00575,2:.00541,3:-.00162,4:.00825,5:.00434}[shape]

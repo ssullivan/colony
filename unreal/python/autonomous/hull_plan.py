@@ -146,6 +146,9 @@ class Approach:
             margin = .012 if clearance and getattr(pace,'axes_margin',False) and track.rate>8.5 else 0.
             if early:
                 self.checked_early = True
+                refine = peak and getattr(pace,'refine_route',False) and hasattr(track,'range_correction')
+                if refine:
+                    track.depth += track.range_correction
                 earlier = early_crossing(track,args[-1],stride)
                 diagonal = (getattr(pace,'diagonal',False) and track.rate>11.5
                             and np.max(abs(track.axis))<.84)
@@ -175,6 +178,8 @@ class Approach:
                                                        duel=getattr(pace,'duel',False))
                 if peak:
                     self.search = peak_search(self.search,*args,track=track,backend=self.backend,original=earlier)
+                    if refine:
+                        self.search = refine_route(self.search,state,track,self.backend)
             elif self.pose_study:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
@@ -217,6 +222,10 @@ class Approach:
             info.update(native=self.backend is not None,rounds=self.rounds)
             if early:
                 info.setdefault('advance_s',args[-1]-earlier)
+                if hasattr(track,'range_correction'):
+                    info['range_correction_m'] = track.range_correction
+                    if refine:
+                        info['depth_m'] -= track.range_correction
                 info['flank'] = flank
             if self.solid:
                 info['shape_vote'] = shape
@@ -370,6 +379,48 @@ def recover_crossing(active,*args,track,backend,cross,duel=False):
         yield from compete_crossings(active,challenger())
     else:
         yield from challenger()
+
+
+def refine_route(search,state,track,backend):
+    """Keep the chosen crossing, then refine only unsent steering using corrected range."""
+    R,v,w,m,P = (np.array(a,copy=True) for a in state)
+    for seq,info in search:
+        yield seq,info
+    if not 2.4<=info['seconds']<=len(seq)*.05:
+        return
+    start = max(45,round((info['seconds']-1.85)*20))
+    times = np.arange(len(seq)*SUBSTEPS)*STEP
+    target,cube = track.predict(times)
+    target[:,0] -= track.range_correction
+    cases = [(target,cube)]
+    for off in np.ndindex(2,2,2):
+        cases.append((target+(2*np.array(off)-1)*.004,cube))
+    for turn in (-.012,.012):
+        cases.append((target,cube_rotation(track.axis,track.phase+times*track.rate+turn)))
+    rng = np.random.default_rng(56)
+    n = 96
+    pop = np.zeros((n,8))
+    taper = np.clip((np.arange(len(seq)-start)-12)/6,-1,1)
+    # At most 39 commands have already been sent. Finish all revisions before start.
+    batch = int(np.ceil(24/(start-39)))
+    for it in range(24):
+        if it:
+            pop = pop[np.argsort(loss)[:8]][np.arange(n)%8]
+        pop[8:] += rng.normal(size=(n-8,8))*[.15,.05,.05,.15,.15,.05,.05,.15]*np.exp(-it/8)
+        cmds = np.broadcast_to(seq,(n,*seq.shape)).copy()
+        cmds[:,start:,1:] += pop[:,None,:4]+taper[None,:,None]*pop[:,None,4:]
+        path,pose = backend.rollout(R,v,w,m,cmds,P)
+        loss = np.zeros(n)
+        for j,(center,rotation) in enumerate(cases):
+            tick,angle,_ = backend.contact(path,pose,center,rotation,edges=True)
+            if not j:
+                nominal = tick,angle
+            loss += (4 if j==0 else 1)*((angle>24.8)+.6*np.minimum(angle/30,3)**2)
+        if (it+1)%batch==0 or it==23:
+            best = loss.argmin()
+            yield cmds[best].clip(-1.,1.),dict(info,angle=float(nominal[1][best]),
+                seconds=float((nominal[0][best]+1)*STEP),cost=float(loss[best]/14),
+                refine_tick=start,params=info['params']+pop[best].tolist())
 
 
 def peak_window(track,eta):

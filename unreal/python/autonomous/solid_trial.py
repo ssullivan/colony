@@ -11,6 +11,7 @@ from .facet_control import DEFAULT_READER, POLAR_READER, SPEED_MODELS, SURFACE_A
 from .live import run
 from .hull_native import surface_ready
 from .surface_calibration import WEIGHTS as BLIND_WEIGHTS
+from .range_model import WEIGHTS as RANGE_WEIGHTS
 from .outer_audit import clocks, worker_log, write
 from .outer_trial import render_slot
 from .spin_trial import WORLD, STUDENT, TURN, CLOCK, LEAD, VisualSteering, load_timing, load_pursuit
@@ -86,7 +87,9 @@ def controller(variant=None,facets=None):
     if not SPEED_MODELS['glimpse'].is_file():
         return 'guided'
     if FINE_WORKER.is_file() and surface_ready():
-        return 'surface_peak' if BLIND_WEIGHTS.is_file() else 'surface_turn'
+        if not BLIND_WEIGHTS.is_file():
+            return 'surface_turn'
+        return 'surface_polish' if RANGE_WEIGHTS.is_file() else 'surface_peak'
     return 'glimpse'
 
 

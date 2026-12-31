@@ -161,7 +161,9 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
-        if any(arm=='surface_peak' for arm,_ in arms):
+        if any(arm in ('surface_range','surface_polish') for arm,_ in arms):
+            baseline = 'surface_peak'
+        elif any(arm=='surface_peak' for arm,_ in arms):
             baseline = 'surface_diagonal'
         elif any(arm=='surface_diagonal' for arm,_ in arms):
             baseline = 'surface_flank' if any(arm=='surface_flank' for arm,_ in arms) else 'surface_cadence'
@@ -283,7 +285,7 @@ def publish(out,arms,scores,count,filename,comparison=False):
                     start = stream['planTick']
                     final = next((row['hull_revision'] for row in reversed(trace)
                                   if 'hull_revision' in row),trace[start]['hull_plan'])
-                    if len(final['params'])==10:
+                    if len(final['params'])==10 or 'refine_tick' in final:
                         delay = final['delay_s']
                         retry = arm=='surface_reconsider' and stream.get('turnTick')==start+5
                         lead = final.get('finish_s',.85 if retry else .55)
@@ -304,7 +306,11 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         switch = start+round((trace[start]['phase_time']-advance+delay+shift-lead)/.05)
                         if stream.get('routeChanges'):
                             switch = max(switch,stream['routeChanges'][-1])
-                        if switch<len(keys):
+                        if 'refine_tick' in final:
+                            switch = start+final['refine_tick']
+                            stream.update(finishTick=switch,refined=True,
+                                          correctionMm=1000*trace[start]['hull_plan']['range_correction_m'])
+                        elif switch<len(keys):
                             # Revisions after the switch cannot change a command already sent.
                             active = trace[switch].get('hull_revision',final)
                             steering = np.clip(active['params'][6:],-1.,1.)

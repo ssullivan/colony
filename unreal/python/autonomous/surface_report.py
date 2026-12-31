@@ -16,8 +16,10 @@ PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','su
           'surface_reconsider':'reconsider_','surface_windows':'windows_','surface_pairs':'pairs_',
           'surface_early':'early_','surface_flank':'flank_','surface_stride':'stride_',
           'surface_cadence':'cadence_','surface_restart':'restart_','surface_cross':'cross_',
-          'surface_diagonal':'diagonal_','surface_duel':'duel_','surface_peak':'peak_'}
-RECOVERY_MODELS = ('surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak')
+          'surface_diagonal':'diagonal_','surface_duel':'duel_','surface_peak':'peak_','surface_range':'range_',
+          'surface_polish':'polish_'}
+RECOVERY_MODELS = ('surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak',
+                   'surface_range','surface_polish')
 FLANK_MODELS = ('surface_flank','surface_stride','surface_cadence',*RECOVERY_MODELS)
 EARLY_MODELS = ('surface_early',*FLANK_MODELS)
 WINDOW_MODELS = ('surface_windows','surface_pairs',*EARLY_MODELS)
@@ -53,6 +55,7 @@ def check_blackout(eyes,visible,start,duration):
 def collect(panels,shapes=None):
     cal = Calibration()
     blind = None
+    range_model = None
     tasks,rows = {},{}
     for panel in panels:
         truth = None
@@ -119,13 +122,25 @@ def collect(panels,shapes=None):
                         stats['fifth_cost'] = revisions[3]['cost'] if len(revisions)>=4 else None
                         stats['restarted'] = int(any(r.get('restart') for r in revisions))
                         stats['phase_shift_s'] = revisions[-1].get('phase_shift_s',0.) if revisions else None
-                        if arm=='surface_peak':
+                        if arm in ('surface_peak','surface_range','surface_polish'):
+                            if arm in ('surface_range','surface_polish'):
+                                from .range_model import RangeModel
+                                if range_model is None:
+                                    range_model = RangeModel()
+                                if 'range_sha256' in e and e['range_sha256']!=range_model.sha256:
+                                    raise ValueError('Changed range calibration')
+                                if seed%(61<<22) in range_model.families:
+                                    raise ValueError('Range calibration family in evaluation')
                             history = ([trace[plan[0]]['hull_plan']]+revisions) if plan else []
                             routes = [p['route'] for p in history if 'route' in p]
                             stats['route'] = routes[-1] if routes else None
                             stats['switches'] = sum(a!=b for a,b in zip(routes,routes[1:]))
                             stats['final_advance_s'] = history[-1]['advance_s'] if routes else None
                             stats['forecast_deg'] = history[-1]['angle'] if routes else None
+                            if arm=='surface_polish' and routes:
+                                start = history[-1].get('refine_tick')
+                                stats['steer_tick'] = plan[0]+start if start is not None else None
+                                stats['correction_mm'] = 1000*history[0].get('range_correction_m',0.)
                     if arm in FINISH_MODELS:
                         stats['delay_s'] = max((r.get('hull_revision',{}).get('delay_s',0.) for r in trace),default=0.)
                         if arm in WINDOW_MODELS:
@@ -184,7 +199,8 @@ def report(rows,arms):
                 ('surface_stride','surface_cadence'),('surface_cadence','surface_restart'),
                 ('surface_cadence','surface_cross'),('surface_flank','surface_diagonal'),
                 ('surface_cadence','surface_diagonal'),('surface_cadence','surface_duel'),
-                ('surface_diagonal','surface_peak')]:
+                ('surface_diagonal','surface_peak'),('surface_peak','surface_range'),
+                ('surface_peak','surface_polish')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

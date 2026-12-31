@@ -6,6 +6,30 @@ from projection import Vision
 
 
 class TestOutline(unittest.TestCase):
+    def test_range_model_reserves_related_seeds_and_limits_corrections(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from autonomous.range_model import RangeModel,train
+        seeds = np.array([2,3,4,2+(61<<22)])
+        with TemporaryDirectory() as root:
+            path = Path(root)/'model.npz'
+            train(path,seeds,np.ones((4,100)),np.array([100.,12.,14.,100.]),np.array([9.,7.,6.,12.]))
+            model = RangeModel(path)
+            self.assertEqual(model.families,{3,4})
+            self.assertEqual(model.bias,13.)
+            self.assertEqual(model(np.ones(100)),.008)
+
+    def test_range_features_ignore_a_shared_world_translation(self):
+        from autonomous.range_model import features
+        t = np.arange(78)*.05
+        yz = np.zeros((78,2))
+        params = (4.,.2,.3,12.)
+        def make(offset):
+            frames = [(s,np.array([s,0.,0.])+offset,np.eye(3),np.zeros(2),np.zeros((2,32))) for s in t]
+            return features(frames,params,yz,.1,np.zeros((78,2,32)),110.,.04)
+        self.assertEqual(make(0.).shape,(100,))
+        np.testing.assert_allclose(make(0.),make(2.),atol=1.e-10)
+
     def test_cadence_refits_nearby_modes_and_leaves_unfamiliar_motion_free(self):
         from autonomous.cube_outline import cadence_fit
         t = np.arange(-77,1)*.05

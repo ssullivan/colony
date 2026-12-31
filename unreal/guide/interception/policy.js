@@ -34,7 +34,7 @@ function picture(lane,i){
     return
   }
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse|rapidspin|finishcube|reconsider|turnsearch|halfspin|flank|stride|cadence|recross|diagonal|peakturn)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse|rapidspin|finishcube|reconsider|turnsearch|halfspin|flank|stride|cadence|recross|diagonal|peakturn|finalsteer)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<(stream.blankTail?stream.blackoutTick:stream.speed.length)) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -252,9 +252,10 @@ function select(){
   names.surface_cross='Crossing recovery'
   names.surface_diagonal='Diagonal timing'
   names.surface_peak='Route comparison'
+  names.surface_polish='Final steering'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs','surface_flank','surface_stride','surface_cadence','surface_diagonal'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs','surface_flank','surface_stride','surface_cadence','surface_diagonal','surface_peak'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -300,6 +301,11 @@ function select(){
             b.textContent='Replan · '+seconds(retry)
             b.onclick=()=>jump(retry)
             return 'At '+seconds(retry)+' the fish changes course against the sideways motion. Gold marks the new plan. Teal marks final steering at '+seconds(t)+'.'
+          }
+          if(s.refined){
+            const shift=s.correctionMm
+            const distance=Math.abs(shift).toFixed(1)+' mm '+(shift>0?'closer':'farther away')
+            return 'The range model puts the cube '+distance+'. Both fish take the same route until '+seconds(t)+'. Teal marks the start of the revised steering commands.'
           }
           if(s.route){
             const lock=s.choiceTick/20
@@ -426,7 +432,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse','-transfer-surface_rapid','-transfer-surface_finish','-transfer-surface_reconsider','-transfer-surface_windows','-transfer-surface_pairs','-transfer-surface_flank','-transfer-surface_stride','-transfer-surface_cadence','-transfer-surface_cross','-transfer-surface_diagonal','-transfer-surface_peak'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse','-transfer-surface_rapid','-transfer-surface_finish','-transfer-surface_reconsider','-transfer-surface_windows','-transfer-surface_pairs','-transfer-surface_flank','-transfer-surface_stride','-transfer-surface_cadence','-transfer-surface_cross','-transfer-surface_diagonal','-transfer-surface_peak','-transfer-surface_polish'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -527,7 +533,8 @@ async function load(){
       ['cadence','Cube · translation prior','surface_cadence',files[60]],
       ['recross','Cube · recovery','surface_cross',files[61]],
       ['diagonal','Cube · diagonal timing','surface_diagonal',files[62]],
-      ['peakturn','Cube · route comparison','surface_peak',files[63]]]){
+      ['peakturn','Cube · route comparison','surface_peak',files[63]],
+      ['finalsteer','Cube · final steering','surface_polish',files[64]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -587,7 +594,8 @@ async function load(){
         cadence:[files[60],'surface_stride','surface_cadence'],
         recross:[files[61],'surface_cadence','surface_cross'],
         diagonal:[files[62],'surface_flank','surface_diagonal'],
-        peakturn:[files[63],'surface_diagonal','surface_peak']
+        peakturn:[files[63],'surface_diagonal','surface_peak'],
+        finalsteer:[files[64],'surface_peak','surface_polish']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))

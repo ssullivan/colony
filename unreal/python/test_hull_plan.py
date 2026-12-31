@@ -94,6 +94,51 @@ class TestHullPlan(unittest.TestCase):
             track.rate = 2*math.pi/period
             self.assertIsNone(early_crossing(track,3.25,True))
 
+    def test_steering_study_preserves_prefix_and_checks_tail(self):
+        from autonomous.steering_study import alter,check_commands
+        seq = np.zeros((40,5))
+        for mode,width in [('tight',8),('curve',12),('turn',8),('tail',10)]:
+            altered = alter(seq,mode,18,np.full((1,width),.2))[0]
+            self.assertTrue(np.any(altered[18:]))
+            if mode=='tail':
+                with self.assertRaises(AssertionError):
+                    check_commands(seq,altered,18)
+            else:
+                check_commands(seq,altered,18)
+                altered[17,2] = .1
+                with self.assertRaises(AssertionError):
+                    check_commands(seq,altered,18)
+        with self.assertRaises(ValueError):
+            check_commands(seq,seq,40)
+
+    def test_refinement_preserves_sent_prefix_and_thrust(self):
+        from types import SimpleNamespace
+        from autonomous.hull_plan import refine_route
+        class Fake:
+            def rollout(self,R,v,w,m,cmds,P):
+                return cmds,None
+
+            def contact(self,path,pose,center,rotation,edges):
+                return np.full(len(path),300),25.-path[:,-1,1],None
+
+        for seconds in (2.55,4.5):
+            track = SimpleNamespace(axis=np.array([1.,0.]),phase=0.,rate=12.,range_correction=.003,
+                predict=lambda t:(np.zeros((len(t),3)),np.tile(np.eye(3),(len(t),1,1))))
+            seq = np.zeros((100,5))
+            seq[:,0] = 1.
+            info = dict(seconds=seconds,params=[0.]*10)
+            plans = refine_route([(seq,info)]*39,range(5),track,Fake())
+            for tick,(cmd,plan) in enumerate(plans):
+                if tick<39:
+                    continue
+                start = plan['refine_tick']
+                self.assertLess(tick,start)
+                np.testing.assert_array_equal(seq[:start],cmd[:start])
+                np.testing.assert_array_equal(seq[:,0],cmd[:,0])
+                self.assertLessEqual(abs(cmd).max(),1.)
+            self.assertGreater(tick,39)
+            self.assertGreater(cmd[-1,1],0.)
+
     def test_peak_window_respects_travel_time_and_signed_translation(self):
         from types import SimpleNamespace
         from autonomous.hull_plan import peak_window
@@ -614,7 +659,8 @@ class TestHullPlan(unittest.TestCase):
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
                      'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
-                     'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak')
+                     'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak','surface_range',
+                     'surface_polish')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -642,8 +688,10 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.cadence,name in retry[16:])
                 self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
                 self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
-                self.assertEqual(timing.diagonal,name in ('surface_diagonal','surface_peak'))
-                self.assertEqual(timing.peak,name=='surface_peak')
+                self.assertEqual(timing.diagonal,name in ('surface_diagonal','surface_peak','surface_range','surface_polish'))
+                self.assertEqual(timing.peak,name in ('surface_peak','surface_range','surface_polish'))
+                self.assertEqual(timing.hull_plan.outline.range_model is not None,name in ('surface_range','surface_polish'))
+                self.assertEqual(timing.refine_route,name=='surface_polish')
                 self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)

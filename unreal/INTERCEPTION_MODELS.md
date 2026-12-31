@@ -2402,8 +2402,9 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_peak` with the five-shape calibration
-or `surface_turn` without it when the Glimpse
+The mixed-shape trial selects `surface_polish` with both calibrations,
+`surface_peak` with only the five-shape calibration, or `surface_turn`
+without either when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
 commands. Run `build-hull.cmd` from the repository root to update an
@@ -2896,6 +2897,74 @@ foreach ($seed in 217549,709231) {
     }
     & $py -m autonomous.surface_report "../Local/route-$seed.csv" "../Local/route-$seed-surface_diagonal" "../Local/route-$seed-surface_peak"
 }
+```
+
+### Range correction and final steering checkpoint
+
+At this checkpoint the default was `surface_peak`. On two development misses, increasing the predicted depth by 4 mm moved first contact about 5° away from the paint center in a replay of the recorded commands. The experiments below test whether a more accurate range estimate can prevent such misses.
+
+The calibration corpus contains 326 moving cube recordings with at least 60 usable stereo observations before the 3.90 s blackout. The offline fitting procedure initializes the silhouette solver from labels. In a live swim only estimated pose, stereo outlines and inertial history are available. Every recorded target began near 7 m. We dropped the absolute depth and forward distance features because they let the model infer that fixed start. The remaining 100 values summarize viewing direction, residuals, estimated rotation and stereo corrections. Generalization to different initial distances is unverified.
+
+On 205 training and 48 validation recordings from slower spins, mean absolute range error was 3.44 mm with the fixed calibration, 1.69 mm with ridge regression (penalty 10), 1.97 mm with an ensemble of four 32-unit networks and 2.12 mm with four 128-unit networks. Each neural model used one hidden SiLU layer and 250 AdamW steps on CUDA. We refit the ridge model on all 253 slower examples and capped corrections at 8 mm. On the 73 reserved half-second recordings, mean absolute error fell from 3.72 to 1.54 mm. These are offline calibration results. We inspected this split while removing the fixed-start shortcut.
+
+Use [the model inputs](range-inputs.npz) and [recording splits](range-splits.csv) to reproduce the comparison from the Python directory. The saved arrays reproduce every fitted weight exactly on the test machine. Use a new output path each time.
+
+```powershell
+python -m autonomous.range_model ../Local/range-refit.npz --dataset ../range-inputs.npz --compare cuda
+```
+
+`surface_range` applies the correction before route selection. On the first live panel, error fell from 3.47 to 1.43 mm but hits fell from [6/12 to 4/12](surface-range.csv). On the other panel hits fell from [6/10 to 5/10](surface-range-paired.csv). These figures use the corrected factory. An earlier run that failed to load the model was discarded.
+
+`surface_polish` keeps the original route and adjusts only the remaining steering commands. It evaluates 96 variants over 24 generations against the corrected target, eight combined ±4 mm position offsets and two phase offsets of ±0.012 radians. The tail command stays fixed. The correction runs only for fast cube fits at tick 78 with at least 60 stereo observations.
+
+On [draw 217549](surface-polish.csv), first-touch hits improved from 6/11 to 8/11. The original run failed the 1 cm surface check on seed 1149292737, with contact 1.151 cm inside the cube. We reran the other 11 and compared only those matching starts. On [draw 709231](surface-polish-paired.csv), hits improved from 6/10 to 8/10. All 12 shared hits were retained with a median time change of zero on each panel. Motor commands matched through the start of refinement and tail demands matched for all overlapping commands on all 21 pairs. The new approach exceeded 85 ms on 21 of 3,427 decisions with a maximum of 154.84 ms.
+
+Both controllers use the half-second schedule, 120 Hz physics, 20 Hz control and blackout from tick 78. The two draws reuse the previous route comparison starts. The ten-start draw excludes the same two invalid contacts as before. These are development comparisons. Before changing the default, run new matched draws, check for lost hits, compare timing on shared hits, and verify the controller budget and command replay.
+
+### Independent comparison of final steering
+
+The calibrated mixed-shape controller now selects `surface_polish` when the stereo and range weights are installed. With only the stereo calibration it keeps `surface_peak`. The new range correction requires a fast cube fit above 11.5 rad/s, dense stereo history with at least 60 usable observations, and a plan at tick 78. Its benefit at other blackout times is unknown. The neural visual controller, route choice and tail commands stay the same.
+
+| Half-second cube draw | Route comparison | Final steering |
+| --- | ---: | ---: |
+| [217549, development](surface-polish.csv) | 6/11 | 8/11 |
+| [709231, development](surface-polish-paired.csv) | 6/10 | 8/10 |
+| [387153, fresh](surface-polish-new.csv) | 8/11 | 11/11 |
+
+Each draw began with 12 starts. The fresh draw varied the initial phase, tilt, sign of spin and horizontal or vertical motion. Both eyes were blank from 3.90 s until the end. The worker rejected the first panels on seed 1103096358 because the recorded first touch was 1.21 cm inside the cube for the previous controller and 1.15 cm for the new one. The tolerance stayed at 1 cm. Both arms were rerun on the remaining 11 identical starts. The fresh result is 11 confirmed hits out of 12 scheduled, with one unscored. Across the three draws there were 27 hits, five misses and four invalid starts. The development draws influenced the design and should be reported separately from the fresh draw.
+
+The revised controller kept every previous hit, with zero median paired change in time for the eight fresh shared hits. Median time over successful swims increased from 7.35 to 7.83 seconds when including the three recovered targets. We verified the matched commands before refinement and overlapping thrust commands on all 32 pairs with `steering_study.check_pair`.
+
+The simulation waits for each decision. On the fresh reruns the new controller exceeded 85 ms on 263 of 1,841 decisions (14.3%) versus 199 of 1,838 (10.8%). The worst decision took 373 ms. Other CPU work overlapped parts of these runs, so they do not isolate the cost of the new search. The calibrated default is for lockstep trials. Timing under a hard deadline remains unverified.
+
+Exact replays reproduced all 3,427 commands on the two development panels. Replaying slower cube recordings with the new controller also reproduced the original 2,144 commands across 16 starts at 0.6 seconds per turn and 580 commands across four starts at 0.7 seconds per turn. These are regression checks on existing recordings.
+
+#### Alternative steering models
+
+The [offline steering study](steering-study.csv) starts all seven searches with the same motor sequence, sensor-derived track and inertial state. For scoring only, a sinusoid fitted to measured target positions supplies the post-blackout center. Each search runs 24 generations of 96 candidates. The standard search targets 24.8° and each alternative targets 24.1°, so these comparisons include both the model and its scoring rule. The physical threshold stays at 180/7 degrees.
+
+| Search | Change to the standard steering model | Simulated hits |
+| --- | --- | ---: |
+| polish | Two steering vectors and ±4 mm spatial offsets | 17/21 |
+| tight | Reduce offsets to ±2.5 mm | 14/21 |
+| tail | Optimize thrust as well as steering | 16/21 |
+| curve | Add a third steering vector during the transition | 16/21 |
+| turn | Start 1.10 s before contact when feasible | 16/21 |
+| robust | Use ±5 mm and equal weights for all scenarios | 13/21 |
+| fine | Smaller steering changes with faster decay | 15/21 |
+
+The standard model had 16 actual hits. A forecast close to the limit can change by several degrees if contact slips by one physics step. These model comparisons do not establish a live improvement for any of the six alternatives.
+
+From the Python directory, use new output directories for the paired rerun. The study command uses the two original development recordings and checks the full motor history before comparing steering models.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+$valid = 729509624,717872640,1191346959,1196438462,1207283432,740748200,688579855,1178507069,667554308,1065713906,798302155
+foreach ($arm in 'surface_peak','surface_polish') {
+    & $py -m autonomous.solid_trial "../Local/final-$arm" --seed 387153 --balanced --periods 0.5 0.5 0.5 --shapes cube --variant $arm --blackout 78 1277 --fine-spin --only-seeds @valid
+}
+& $py -m autonomous.surface_report ../Local/final.csv ../Local/final-surface_peak ../Local/final-surface_polish
+& $py -m autonomous.steering_study ../Local/steering.csv ../Local/clean56-217549-surface_polish ../Local/polish56-709231-surface_polish
 ```
 
 ### Reproducing the face experiments

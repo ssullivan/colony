@@ -100,6 +100,9 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                     blind_hash = getattr(getattr(outline,'blind_model',None),'sha256',None)
                     if (source==arm or 'blind_sha256' in e) and e.get('blind_sha256')!=blind_hash:
                         raise ValueError('Replay requires the original blind approach calibration')
+                    if 'range_sha256' in e and source==arm:
+                        if e['range_sha256']!=getattr(getattr(outline,'range_model',None),'sha256',None):
+                            raise ValueError('Replay requires the original range correction')
                 if e.get('landing_sha256')!=getattr(getattr(fish.timing,'landing_model',None),'sha256',None):
                     raise ValueError('Landing replay requires its original weights')
                 if e.get('crossing_sha256')!=getattr(getattr(fish.timing,'crossing_model',None),'sha256',None):
@@ -139,7 +142,11 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                 else:
                     recorded = e['outer']
                     actual = fish.timing.correction.trace
-                np.testing.assert_allclose(search(recorded),search(actual),atol=1.e-7,rtol=0)
+                recorded_plans,actual_plans = search(recorded),search(actual)
+                if len(recorded_plans)!=len(actual_plans):
+                    raise ValueError('Changed number of plan revisions')
+                for expected_plan,replayed_plan in zip(recorded_plans,actual_plans):
+                    np.testing.assert_allclose(expected_plan,replayed_plan,atol=1.e-7,rtol=0)
             if 'clock_event' in e and e['clock_event']!=fish.timing.recurrent.approach.event:
                 raise ValueError('Contact forecast differs on replay')
             if 'flight_sha256' in e:
