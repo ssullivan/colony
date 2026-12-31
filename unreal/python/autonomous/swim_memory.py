@@ -154,6 +154,7 @@ class Control:
         self.net = net
         self.hidden = None
         self.collect_recovery = collect_recovery
+        self.approach = None
         self.tick = 0
 
     def choose(self,learner,mentor):
@@ -175,6 +176,8 @@ class Control:
             state = x.new_tensor(pose(pursuit.origin,pursuit.track))
             x = relative(torch.cat((x,state)))
         action,aux,self.hidden = self.net(x[None,None],self.hidden)
+        if self.approach is not None:
+            self.approach.observe(self.tick,x,aux[0,0,2],pace)
         return action[0,0,:3],aux[0,0,0]
 
 

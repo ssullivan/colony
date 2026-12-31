@@ -155,6 +155,10 @@ class Independent:
                 mentor = bounded(movement).clone()
                 proposal,value = self.timing.recurrent.step(
                     sight,timing_record,motion_record,row[64:79],self.timing,self.motion)
+                control = self.timing.recurrent
+                if control.approach is not None:
+                    base = mentor if control.approach.guided else proposal
+                    proposal = control.approach.apply(control.tick,base)
                 learner = bounded(proposal)
                 movement,use_learner = self.timing.recurrent.choose(learner,mentor)
             glide = glide.new_tensor(-1.)

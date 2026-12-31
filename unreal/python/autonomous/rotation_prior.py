@@ -67,7 +67,7 @@ def evaluate(source,checkpoint):
 
 @torch.inference_mode()
 def contacts(manifest,checkpoint,out,clock=None):
-    """Score the first predicted one-second approach against actual contact."""
+    """Score the first forecast at the trained horizon against actual contact."""
     import json
     import numpy as np
     from propulsion_report import events
@@ -97,7 +97,7 @@ def contacts(manifest,checkpoint,out,clock=None):
             x = sequence(e)
             aux = model(x[None])[1][0]
             eta = aux[:,2].expm1().clamp(0.,10.)
-            candidates = (eta<=1.).nonzero()
+            candidates = (eta<=(predict.horizon if predict else 1.)).nonzero()
             row = dict(panel=name,seed=e['seed'],period=e['task']['spin'][0],
                        shape=e['task']['lesson'],hit=int(e['terminal']=='paint'))
             rows.append(row)

@@ -151,6 +151,10 @@ def collect(env, world, body, student, task, options):
         result['timing_sha256'] = fish.timing.model.sha256
         if vars(fish.timing).get('recurrent') is not None:
             result['recurrent_sha256'] = fish.timing.recurrent.net.sha256
+            approach = fish.timing.recurrent.approach
+            if approach is not None:
+                result['clock_sha256'] = approach.sha256
+                result['clock_event'] = approach.event
             result['mentor'] = torch.stack([r['mentor'] for r in rows])
             result['learner'] = torch.stack([r['learner'] for r in rows])
             result['use_learner'] = torch.tensor([r['use_learner'] for r in rows])

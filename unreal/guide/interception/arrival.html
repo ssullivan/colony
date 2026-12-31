@@ -275,6 +275,7 @@
 <canvas id="network-eyes" width="512" height="256" aria-label="Stereo network left and right camera views"></canvas><small id="network-data"></small></div>
 </div>
 <div class="key"><button id="duel-start">Start</button><button id="duel-approach">Last second before first touch</button><button id="duel-teacher"></button><button id="duel-network"></button></div>
+<div id="duel-forecasts" hidden><div class="key"><button id="duel-late"></button><button id="duel-early-clock"></button><button id="duel-metric">Show distance</button></div><p id="duel-clock-note"></p></div>
 <div class="panel"><div class="between"><h3>How did the fish move?</h3><div class="key"><span>━ Teacher</span><span>━ Network</span></div></div>
 <canvas id="duel-plot" aria-label="Measured swim speed and distance to target center over elapsed seconds"></canvas>
 <figcaption>Each pair shows the left and right eye at 20 frames per second. Drag the time slider or select a point on the graph. Each camera stops on its last exposure before contact or timeout. The lines use Unreal positions measured every 50 ms.</figcaption></div>
@@ -436,6 +437,19 @@
 <tr><th>6.8 s</th><td>31</td><td>20.8°</td><td>15.4°</td></tr>
 <tr><th>22.1 s</th><td>24</td><td>17.5°</td><td>16.6°</td></tr></tbody></table>
 <p>The network predicted a touch within one second in 147 of 162 recordings. On those swims the refined clock reduced mean direction error from 42.6° to 20.4°. The worst tenth still exceeded 46°. Glimpse remains the default. <a href="data/recovery-clock.csv">Inspect all 162 recordings</a>.</p>
+</section>
+<section id="clock"><small>Live control · fast rotations</small><h2>Is there still time to accelerate?</h2>
+<p>Watch the <a href="#duel" data-clock="cube-740440321">moving cube</a>. When the network first expected contact within a second, it asked for another 0.12 m/s. The tail was already at full thrust. The request changed the steering slightly and the fish missed by less than a degree beyond the paint boundary.</p>
+<p>Use the forecast button to jump to the decision marked by a dashed line. The lower curves show the commands sent to the tail. Switch to distance to see how quickly the gap closed. Compare the <a href="#duel" data-clock="spiky-484587777">spiky sphere</a>, <a href="#duel" data-clock="octahedron-996292865">octahedron</a>, <a href="#duel" data-clock="cylinder-1252145409">cylinder</a> and <a href="#duel" data-clock="torus-228735233">torus</a>. The torus uses its own steering, so the clock only observes it.</p>
+<table><caption>Recorded approaches before changing the controls</caption>
+<thead><tr><th>Clock</th><th>Time error</th><th>Paint error</th><th>Full thrust</th></tr></thead>
+<tbody><tr><th>1 s</th><td>62 ms</td><td>20.4°</td><td>83 / 92</td></tr>
+<tr><th>1.5 s</th><td>85 ms</td><td>24.3°</td><td>25 / 92</td></tr></tbody></table>
+<p>The first two columns of errors average the 147 recordings where both clocks triggered. Full thrust counts the 1.1 s turns where all nine tail commands from the forecast onward were at maximum. Across all 162 recordings, adding a recurrent layer to the early clock increased mean paint error from 24.3° to 28.3°. <a href="data/clock-windows.csv">Explore the recorded forecasts</a>.</p>
+<h3>What changed in the water?</h3>
+<p>On four new fast cubes, Glimpse hit two marks and the 1.5 s clock hit three. Jump to <a href="#duel" data-earlier="cube-831095455">the recovered hit</a> at 5.45 s. Glimpse was at full thrust for only two of the next nine commands. With room to accelerate, the fish touched 17 ms sooner and the angle fell from 33.65° to 23.24°. In <a href="#duel" data-earlier="cube-661818839">the remaining miss</a> every one of those commands was already at maximum.</p>
+<p>Adding eight earlier cube starts brings the total to 8 of 12 for the early clock and 7 of 12 for Glimpse. Both controllers hit the same seven marks. Two more groups of four cubes and one fast five-shape group failed the surface check. All thirteen swims are excluded.</p>
+<p>On the original fifteen swims the 1 s clock kept Glimpse at 14 hits and the recovery network at 5. The early clock left the ten slower Glimpse swims unchanged. Glimpse remains the default. <a href="data/clock-live.csv">Compare the live commands and contacts</a>.</p>
 </section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>

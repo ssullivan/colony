@@ -1305,6 +1305,110 @@ python -m autonomous.recovery_report ../recovery-live.csv --group ../Local/memor
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/memory22-memory_split-6.8 ../Local/recovery24-memory_recovery-6.8 --recovery-panels
 ```
 
+### Live contact clocks
+
+The first control test uses the trained one-second contact clock on
+Glimpse (`clock_guided`) or the unassisted recovery policy
+(`clock_actor`). A separate ensemble (`clock_early`) triggers at
+1.5 s on Glimpse. It trained on the 1,080 original training swims
+that reached that threshold. A third offline model replaces the early
+clock's first linear layer with a 32-unit GRU over 20 observations.
+Each observation contains the same 16 features, with time remaining
+back-calculated from the current estimate and the 50 ms cadence.
+
+The [forecast window audit](clock-windows.csv) matches by recording
+panel and seed. On 147 common triggers, mean absolute contact-time
+error rose from 62 to 85 ms when moving earlier. Mean direction error
+rose from 20.4° to 24.3°. The later clock never triggered on 15 other
+swims. Across all 162 the early feedforward ensemble averaged 24.3°
+and the early recurrent ensemble averaged 28.3°. These scores reuse
+the recorded validation panel and include repeated starts.
+
+On the 92 fast approaches, 83 had full tail command for all nine
+ticks beginning with the later forecast, versus 25 with the earlier
+forecast. Full means at least 0.999 on a scale ending at 1. These
+are recorded commands before intervention. The forecast windows
+measure available thrust, not the effect of a new command.
+
+#### What the controller changes
+
+Use only the first decision below the clock threshold. Require a valid
+visual fit on a solid target, a detected spin axis, rate of at least
+0.2 rad/s, predicted contact between 0.35 s and the threshold plus
+0.35 s, and a mark within 60° of frontal. The torus retains its base
+commands. Given signed angular position at predicted contact, aim
+0.08 rad beyond frontal and limit the timing change to 65 ms.
+Translate it into a speed adjustment up to 0.22 m/s and steer toward
+the remaining lateral displacement by at most 0.12 rad/s per axis.
+The correction tapers to zero by two thirds of the predicted interval.
+The escape guard and physical limits remain active.
+
+On seed 771083, the one-second clock adjusted four of 15 Glimpse
+swims. It changed no outcomes or first-touch times. The fast cube's
+error fell from 26.50° to 26.30° but the tail remained at full thrust.
+On the recovery actor only two swims received a correction. The fast
+cube timed out originally and now missed by 133.88° at 13.10 s. The
+fast cylinder regressed from 42.33° to 144.72°. Glimpse remained at
+14/15 and the recovery policy at 5/15. These counts include unchanged
+controls. At 1.1 s per turn a solid failed the geometry check for
+the early clock, so the entire five-shape group is excluded.
+
+The early clock left the two slower panels unchanged. On a separate
+balanced panel of four moving cubes at 1.1 s per turn (seed 519804),
+the early clock hit 3/4 versus Glimpse's 2/4. One miss became a hit
+at 23.24° instead of 33.65°. First touch came one physics substep
+earlier. The two shared hits had unchanged first-touch times. This
+small panel does not establish a reliable gain. The early clock retained
+all five Glimpse hits in eight additional valid historical swims (seeds
+291735 and 639153). The other two historical groups (415683 and 503291)
+failed the solid surface check, excluding eight more swims. Across
+the twelve valid fast cubes the early clock intervened eleven times and
+hit 8/12 versus 7/12. All seven shared hits were unchanged in time or
+one physics substep faster. Glimpse stays the default.
+The [live report](clock-live.csv) checks applied commands through
+the last tick before the clock acted and measures the change in tail
+command over up to nine ticks beginning at the trigger. Replay verified
+all 56 valid new swims against their recorded commands and, where
+applicable, clock events. Among 52 clock swims the maximum per-swim
+95th percentile of control latency was 41.6 ms. One individual tick
+exceeded the 85 ms budget. All measured trigger ticks took at most
+46.6 ms on this machine.
+
+#### Reproducing the clock tests
+
+From `python`, use the original motor and visual checkpoints,
+the recovery actor, the one-second clock and the archived recordings.
+Train in the CUDA environment. Use fresh output paths and inspect
+geometry failures before comparing any results.
+
+```powershell
+python -u -m autonomous.contact_clock ../Local/swim-memory-1.pt runs/swim-memory-recovery-1/model.pt runs/contact-clock-early-1/model.pt --horizon 1.5
+python -u -m autonomous.contact_clock ../Local/swim-memory-1.pt runs/swim-memory-recovery-1/model.pt runs/contact-clock-temporal-1/model.pt --horizon 1.5 --temporal
+python -m autonomous.rotation_prior ../Local/motion-inputs20.json runs/swim-memory-recovery-1/model.pt --contacts ../Local/early-clock.csv --clock runs/contact-clock-early-1/model.pt
+python -m autonomous.rotation_prior ../Local/motion-inputs20.json runs/swim-memory-recovery-1/model.pt --contacts ../Local/temporal-clock.csv --clock runs/contact-clock-temporal-1/model.pt
+python -m autonomous.clock_report ../clock-windows.csv --windows ../Local ../recovery-clock.csv ../Local/early-clock.csv ../Local/temporal-clock.csv
+foreach ($arm in 'clock_guided','clock_actor','clock_early') {
+    foreach ($p in '1.1','6.8','22.1') {
+        $dir = "../Local/clock25-$arm-$p"
+        python -m autonomous.solid_trial $dir --seed 771083 --periods 1.1 6.8 22.1 --period-filter $p --shapes torus spiky cube octahedron cylinder --variant $arm
+        if (Test-Path "$dir/shapes.csv") { python -m autonomous.interception $dir --arm $arm }
+    }
+}
+foreach ($arm in 'glimpse','clock_early') {
+    $dir = "../Local/new25-$arm"
+    python -m autonomous.solid_trial $dir --seed 519804 --balanced --periods 1.1 --shapes cube --variant $arm
+    if (Test-Path "$dir/shapes.csv") { python -m autonomous.interception $dir --arm $arm }
+}
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/memory22-glimpse-1.1 ../Local/clock25-clock_guided-1.1 --clock-panels
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/new25-glimpse ../Local/new25-clock_early --clock-panels
+foreach ($s in 291735,415683,503291,639153) {
+    $dir = "../Local/clock25-extra-$s"
+    python -m autonomous.solid_trial $dir --seed $s --balanced --periods 1.1 --shapes cube --variant clock_early
+    if (Test-Path "$dir/shapes.csv") { python -m autonomous.interception $dir --arm clock_early }
+}
+python -m autonomous.clock_report ../clock-live.csv --pair ../Local/memory22-glimpse-1.1 ../Local/clock25-clock_guided-1.1 --pair ../Local/memory22-glimpse-6.8 ../Local/clock25-clock_guided-6.8 --pair ../Local/memory22-glimpse-22.1 ../Local/clock25-clock_guided-22.1 --pair ../Local/recovery24-memory_recovery-1.1 ../Local/clock25-clock_actor-1.1 --pair ../Local/recovery24-memory_recovery-6.8 ../Local/clock25-clock_actor-6.8 --pair ../Local/recovery24-memory_recovery-22.1 ../Local/clock25-clock_actor-22.1 --pair ../Local/memory22-glimpse-6.8 ../Local/clock25-clock_early-6.8 --pair ../Local/memory22-glimpse-22.1 ../Local/clock25-clock_early-22.1 --pair ../Local/new25-glimpse ../Local/new25-clock_early --pair ../Local/glimpse-fresh-291735 ../Local/clock25-extra-291735 --pair ../Local/compact21-glimpse-11 ../Local/clock25-extra-639153
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

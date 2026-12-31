@@ -26,7 +26,7 @@ REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','di
 RIM_ARMS = ('rim','student_speed',*REVISE_ARMS)
 SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*MARGIN_ARMS)
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
-               'memory_relative','memory_servo')
+               'memory_relative','memory_servo','clock_guided','clock_actor','clock_early')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -713,10 +713,13 @@ def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
     memory_net = None
+    clock_arm = arm if arm in ('clock_guided','clock_actor','clock_early') else None
     collect_recovery = arm=='memory_collect'
     if arm in MEMORY_ARMS:
         from .swim_memory import load
         kind = 'split' if collect_recovery else arm.split('_')[1]
+        if clock_arm:
+            kind = 'recovery'
         frame = kind if kind in ('relative','servo') else 'absolute'
         memory_net = load(RUNS/f'swim-memory-{kind}-1/model.pt',kind!='single',frame)
         arm = 'glimpse'
@@ -777,6 +780,11 @@ def experiment(visual,clock,lead,path,arm):
         if memory_net is not None:
             from .swim_memory import Control
             timing.recurrent = Control(memory_net,collect_recovery)
+            if clock_arm:
+                from .clock_control import Approach
+                clock_dir = 'contact-clock-early-1' if clock_arm=='clock_early' else 'contact-clock-1'
+                timing.recurrent.approach = Approach(RUNS/clock_dir/'model.pt',
+                                                     memory_net.sha256,clock_arm!='clock_actor')
         timing.deadline_model = deadline_model
         timing.allow_skip = slow_arm=='deadline_wait'
         timing.skipped_turn = False

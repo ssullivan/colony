@@ -41,7 +41,7 @@ def export(out, reference, student, *, period=None):
 
 
 def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False,
-                deadline=False, memory=False, radial=False, recovery=False):
+                deadline=False, memory=False, radial=False, recovery=False, clocks=False):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -61,6 +61,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('glimpse','radial_entry')
         if recovery:
             allowed = ('memory_split','memory_recovery')
+        if clocks:
+            allowed = ('glimpse','clock_guided','clock_early')
         if capacity:
             allowed = ('rapid','wide_rapid','wide_lead')
         if arm not in allowed:
@@ -90,9 +92,11 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
         baseline = 'arc_cube'
     if recovery:
         baseline = 'memory_split'
+    if clocks:
+        baseline = 'glimpse'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
-    if speed or velocity or deadline or memory or radial or recovery:
+    if speed or velocity or deadline or memory or radial or recovery or clocks:
         models = {arm for arm,_ in arms} - {baseline}
         if len(models)!=1 or not matched or len(scores)!=2*len(matched):
             raise ValueError('Compared models require identical starts')
@@ -130,6 +134,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
                 raise ValueError('Camera stream mismatch')
             stream = motion(np.stack([labels[k] for k in keys]), times)
             stream.update(seconds=round(duration,6), terminal=e['terminal'], angle=e.get('error_deg'))
+            if filename.startswith('pairs-clock_'):
+                stream.update(clock=e.get('clock_event'),tail=e['sent'][:,0].tolist())
             if comparison:
                 stream.update(period=float(score['period']),axis=score['axis'],
                               tilt=int(score['tilt_deg']) if score['tilt_deg'] else None)
@@ -161,8 +167,11 @@ if __name__=='__main__':
     mode.add_argument('--memory-panels',type=Path,nargs='*')
     mode.add_argument('--radial-panels',type=Path,nargs='*')
     mode.add_argument('--recovery-panels',type=Path,nargs='*')
+    mode.add_argument('--clock-panels',type=Path,nargs='*')
     args = parser.parse_args()
-    if args.recovery_panels is not None:
+    if args.clock_panels is not None:
+        comparisons(args.out,[args.reference,args.student,*args.clock_panels],clocks=True)
+    elif args.recovery_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.recovery_panels],recovery=True)
     elif args.radial_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.radial_panels],radial=True)

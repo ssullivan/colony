@@ -69,6 +69,9 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                 control = vars(fish.timing).get('recurrent') if fish.timing is not None else None
                 if e.get('recurrent_sha256')!=(control.net.sha256 if control else None):
                     raise ValueError('Replay requires the original recurrent controller')
+                approach = control.approach if control else None
+                if e.get('clock_sha256')!=(approach.sha256 if approach else None):
+                    raise ValueError('Replay requires the original contact clock')
                 if 'facet_sha256' in e and fish.timing.facet_sha256!=e['facet_sha256']:
                     raise ValueError('Facet replay requires the original reader weights')
                 if 'polar_sha256' in e and fish.timing.polar_sha256!=e['polar_sha256']:
@@ -101,6 +104,8 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
             if collect_changes and e['task']['seed'] in changes:
                 continue
             torch.testing.assert_close(torch.stack(decisions), expected, rtol=0, atol=0)
+            if 'clock_event' in e and e['clock_event']!=fish.timing.recurrent.approach.event:
+                raise ValueError('Contact forecast differs on replay')
             count += 1
             ticks += len(decisions)
     if count == 0 and not changes:
