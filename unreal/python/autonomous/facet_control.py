@@ -32,7 +32,7 @@ SLOW_ARMS = ('stage','close','standoff','relay','reacquire',*RIM_ARMS,'surge',*M
 MEMORY_ARMS = ('memory_split','memory_single','memory_collect','memory_recovery',
                'memory_relative','memory_servo','clock_guided','clock_actor','clock_early','clock_turn',
                'clock_motor','clock_limited','clock_risk')
-SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin')
+SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -751,7 +751,9 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    margin = arm=='spike_margin'
+    next_turn = arm=='surface_turn'
+    quick = arm=='surface_quick' or next_turn
+    margin = arm=='spike_margin' or quick
     refresh = arm=='surface_sync' or margin
     rings = arm=='surface_plan' or refresh
     solid_contact = arm=='solid_contact' or rings
@@ -821,7 +823,7 @@ def experiment(visual,clock,lead,path,arm):
     if polar:
         from .polar_reader import SectorReader
         reader = SectorReader(reader,POLAR_READER,visual)
-    spin = CircularFit(reader)
+    spin = CircularFit(reader,extended=quick)
     data = torch.load(path,map_location='cpu',weights_only=True)
     if data['steering']!=visual.sha256:
         raise ValueError('Mismatched facet optics')
@@ -871,6 +873,8 @@ def experiment(visual,clock,lead,path,arm):
         if solid_contact:
             from .hull_plan import Approach
             timing.refresh_arrival = refresh
+            timing.surface_max_rate = 9.5 if quick else 8.5
+            timing.retry_cube = next_turn
             timing.spike_spread = .065 if margin else 0.
             timing.hull_plan = Approach(2,outline=True,rolling=True,calibrated=True,solid=True,rings=rings)
         elif slow_arm in HULL_ARMS:

@@ -41,12 +41,13 @@ def export(out, reference, student, *, period=None):
 
 
 def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False,
-                deadline=False, memory=False, radial=False, recovery=False, clocks=False,transfer=False,new_starts=False):
+                deadline=False, memory=False, radial=False, recovery=False, clocks=False,transfer=False,new_starts=False,
+                shapes=None):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
         with (panel/'shapes.csv').open() as f:
-            rows = {int(r['seed']):r for r in csv.DictReader(f)}
+            rows = {int(r['seed']):r for r in csv.DictReader(f) if not shapes or r['shape'] in shapes}
         arm, = {e['arm'] for e in recordings(panel)}
         allowed = ('glimpse','rapid','entry','aligned') if speed else ('horizon','glimpse','tangent')
         if detail:
@@ -63,7 +64,7 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('glimpse','rim_entry','landing','joint','corner','return_arc','flight','hull_plan',
                        'hull_refine','hull_outline','hull_rolling','hull_calibrated','hull_fast2','hull_return',
                        'hull_windows','hull_history','hull_pose','hull_ranked','hull_update','hull_guarded',
-                       'surface_plan','surface_sync','spike_margin')
+                       'surface_plan','surface_sync','spike_margin','surface_quick','surface_turn')
         if recovery:
             allowed = ('memory_split','memory_recovery')
         if clocks:
@@ -130,6 +131,10 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'glimpse' if any(arm=='glimpse' for arm,_ in arms) else 'surface_plan'
         if any(arm=='spike_margin' for arm,_ in arms):
             baseline = 'surface_sync'
+        if any(arm=='surface_quick' for arm,_ in arms):
+            baseline = 'spike_margin'
+        if any(arm=='surface_turn' for arm,_ in arms):
+            baseline = 'surface_quick'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
@@ -203,14 +208,20 @@ def publish(out,arms,scores,count,filename,comparison=False):
                             'pairs-transfer-hull_windows_fresh.json','pairs-transfer-hull_pose.json',
                             'pairs-transfer-hull_ranked.json','pairs-transfer-hull_update.json',
                             'pairs-transfer-hull_guarded.json','pairs-transfer-surface_plan.json',
-                            'pairs-transfer-surface_sync.json','pairs-transfer-spike_margin.json'):
+                            'pairs-transfer-surface_sync.json','pairs-transfer-spike_margin.json',
+                            'pairs-transfer-surface_quick.json','pairs-transfer-surface_turn.json'):
                 stream.update(tail=e['sent'][:,0].tolist())
-            if arm in ('surface_plan','surface_sync','spike_margin'):
+            if arm in ('surface_plan','surface_sync','spike_margin','surface_quick','surface_turn'):
                 trace = e.get('ring_plan',e.get('outer',[]))
                 for i,row in enumerate(trace):
                     if 'hull_plan' in row:
                         stream['planTick'] = i
                         break
+                if arm=='surface_turn':
+                    for i,row in enumerate(trace):
+                        if row.get('hull_revision',{}).get('delay_s'):
+                            stream['turnTick'] = i
+                            break
             if arm in ('hull_plan','hull_refine','hull_outline','hull_rolling','hull_calibrated',
                        'hull_fast2','hull_return','hull_windows','hull_history','hull_pose','hull_ranked',
                        'hull_update','hull_guarded'):
@@ -281,9 +292,11 @@ if __name__=='__main__':
     mode.add_argument('--clock-panels',type=Path,nargs='*')
     mode.add_argument('--transfer-panels',type=Path,nargs='*')
     parser.add_argument('--new-starts',action='store_true')
+    parser.add_argument('--transfer-shapes',nargs='+',help='Restrict matched transfer panels to these meshes')
     args = parser.parse_args()
     if args.transfer_panels is not None:
-        comparisons(args.out,[args.reference,args.student,*args.transfer_panels],transfer=True,new_starts=args.new_starts)
+        comparisons(args.out,[args.reference,args.student,*args.transfer_panels],transfer=True,
+                    new_starts=args.new_starts,shapes=args.transfer_shapes)
     elif args.clock_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.clock_panels],clocks=True)
     elif args.recovery_panels is not None:

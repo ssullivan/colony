@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `spike_margin` when the Glimpse
+The mixed-shape trial selects `surface_turn` when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
 commands. Run `build-hull.cmd` from the repository root to update an
@@ -2415,7 +2415,7 @@ speed estimates. This is a hybrid controller. No model was retrained
 for this comparison. Only the scoring code knows the requested mesh,
 initial phase, tilt and period. The controller uses the stereo vote,
 observed paint phase, angular rate, inertial state and motor history.
-For estimated rates between 4 and 8.5 radians per second it fits the
+For estimated rates between 4 and 9.5 radians per second it fits the
 recent stereo silhouettes and predicts the center and paint at future
 physics steps. The torus silhouette determines range but carries no
 information about paint phase. The visible paint supplies that angle.
@@ -2481,7 +2481,7 @@ foreach ($p in '1.0','1.5') {
 
 ### Range and phase errors on the spiky sphere
 
-The new default extends `surface_sync` only on a visual vote for the
+The `spike_margin` variant extends `surface_sync` only on a visual vote for the
 spiky sphere. A leading spike can touch before the planned approach.
 Keep all seven earlier checks and add four cases crossing ±9 mm of
 range error with ±0.065 radians of phase error. The phase allowance
@@ -2506,6 +2506,57 @@ foreach ($arm in 'surface_sync','spike_margin') {
     & $py -m autonomous.solid_trial "../Local/spike-$arm" --seed 614925 --balanced --periods 1.5 1.1 0.8 1.4 --shapes spiky --variant $arm --fine-spin
 }
 & $py -m autonomous.surface_report ../Local/spike-margin.csv ../Local/spike-surface_sync ../Local/spike-spike_margin
+```
+
+### Faster approaches and loss of sight
+
+The current mixed-shape default is `surface_turn`. The 0.7 s target
+rotates at 8.98 rad/s. The earlier ring fit stopped at 8 rad/s,
+so a good initial sighting could still send the fish around the wrong
+side. `surface_quick` widens the signed search to ±10 rad/s with
+0.05 rad/s spacing and the same two local refinements. The planner
+accepts estimated rates strictly between 4 and 9.5 rad/s. The wider
+fit also changed early motor commands at lower rates. All [16 slower
+torus reruns](surface-rings.csv) at 0.9, 1.0, 1.3 and 1.5 s still hit.
+Two of 1,739 decisions exceeded 85 ms and the peak was 108.53 ms.
+
+With seed 721982, `spike_margin` and `surface_quick` hit [4/16 and
+14/16](surface-fast.csv) on matched 0.7 s starts. Both hit all four
+octahedra. Rings and cylinders each rose from zero to four and cubes
+from zero to two. The earlier spiky group failed the independent
+mesh check and is excluded from both sides. The wider planner hit
+3/4 spiky spheres for a standalone total of 17/20. On [a second
+schedule](surface-fast-new.csv) with seed 394167 it hit 20/20.
+Each set spans four phase and tilt families shared across five shapes.
+The second set had one 85.25 ms step among 2,811 decisions.
+
+`surface_turn` adds a cube retry above 8.5 rad/s. If the nominal
+forecast misses and the mean cost is at least 1, it searches one
+turn later on the next exposure, keeping the original IMU snapshot
+and the command already sent. On [the first four cubes](surface-retry.csv)
+this recovered one miss in 0.68 s of extra swim time. The other
+miss improved to 26.01°, still outside the paint. The two earlier
+hits were unchanged. Repeating the second four cubes kept all four
+hits. These retries are comparisons on existing starts.
+
+Two full-camera blackout checks scored 5/5 each. At [1.3 s](surface-blackout.csv)
+the earlier surface_sync controller lost frames 30–69. At [0.7 s](surface-blackout-fast.csv)
+surface_turn lost frames 45–84. The slower ring used Glimpse through
+contact. All five faster swims entered the planner and one spiky sphere
+step took 153.77 ms. Unreal waits for the controller. Each check uses
+a single horizontal start family, with the target visible again before
+contact. Neither established behavior during a blind final approach.
+
+For each arm and schedule use the following command pattern from
+`python`. Keep the matched seed and full period list when filtering.
+The blackout arguments count exposures at 20 Hz. The scorer checks
+both saved camera arrays and the visibility mask.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+& $py -m autonomous.solid_trial ../Local/fast-check --seed 394167 --balanced --periods 0.7 --shapes torus spiky cube octahedron cylinder --variant surface_turn --fine-spin
+& $py -m autonomous.solid_trial ../Local/blind-check --seed 394167 --balanced --periods 0.7 --variant surface_turn --fine-spin --blackout 45 40 --only-seeds 393191928 649044472 904897016 1160749560 1416602104
+& $py -m autonomous.surface_report ../Local/blind-check.csv ../Local/blind-check
 ```
 
 ### Reproducing the face experiments

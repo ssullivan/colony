@@ -36,3 +36,15 @@ class TestRate(unittest.TestCase):
         torch.testing.assert_close(aim, torch.tensor([[1., 1.], [0., 0.]]))
         track.spin.rate = torch.tensor(.3)
         self.assertIs(track.contact_offset(orbit, 1., 1.), orbit)
+
+    def test_extended_fit_after_three_blind_turns(self):
+        model = CircularFit(SimpleNamespace(sha256='unit'),extended=True)
+        self.assertNotEqual(self.model.sha256,model.sha256)
+        for rate in (-math.tau/.7,math.tau/.7):
+            memory = SpinMemory(model)
+            for i in range(123):
+                angle = 2.9+i*DT*rate
+                direction = [math.cos(angle),math.sin(angle)]
+                forecast = memory.step(direction if i<=80 and i%14<6 else None)
+            self.assertAlmostEqual(float(memory.rate),rate,delta=.001)
+            torch.testing.assert_close(forecast[0],torch.tensor(direction),atol=.005,rtol=0)

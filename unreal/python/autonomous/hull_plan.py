@@ -53,13 +53,14 @@ class Approach:
                      and (drive.memory.rate or 0.)>5.4)
             if self.solid:
                 from .cube_outline import PROJECTORS
+                max_rate = getattr(pace,'surface_max_rate',8.5)
                 shape = getattr(pace,'initial_shape',None)
                 trace = drive.trace[-1] if getattr(drive,'trace',None) else {}
                 ready = (shape in PROJECTORS and shape!=5 and self.backend is not None
                          and getattr(pace,'crossing',None) is not None
                          and trace.get('mode_sync') in ('corner','terminal','neural')
                          and .9<(trace.get('phase_time') or 0)<1.45 and pace.gap<1.8
-                         and 4.<(drive.memory.rate or 0.)<8.5)
+                         and 4.<(drive.memory.rate or 0.)<max_rate)
                 if ring:
                     shape = 5
                     trace = self.ring_log[-1]
@@ -67,7 +68,7 @@ class Approach:
                     y,z,rate = orbit[-1] if orbit else (0.,0.,0.)
                     depth = motion.depth-motion.origin[0] if motion.depth is not None else np.inf
                     ready = (self.backend is not None and .9<depth<=2. and np.hypot(y,z)>.5
-                             and 4.<abs(rate)<8.5 and motion.track.velocity[0]>.9)
+                             and 4.<abs(rate)<max_rate and motion.track.velocity[0]>.9)
                 if ready:
                     self.outline.projector = PROJECTORS[shape]
             if self.outline is not None:
@@ -112,6 +113,8 @@ class Approach:
                     self.recheck = Recheck(self.backend,state,self.sequence,track,info['seconds'],guarded=self.guarded)
             elif self.policy is not None:
                 self.search = compete(*args,backend=self.backend,track=track,policy=self.policy)
+            elif self.solid and shape==2 and getattr(pace,'retry_cube',False) and track.rate>8.5:
+                self.search = retry_cube(*args,backend=self.backend,track=track)
             else:
                 self.search = proposals(*args,backend=self.backend,rounds=self.rounds,track=track,
                       tangent=self.tangent,rolling=self.rolling,returning=self.returning,
@@ -184,7 +187,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
     R,v,w,m,origin = (np.array(x,copy=True) for x in state)
     delay = return_delay(track,eta) if returning else 0.
     if turns is not None:
-        if not returning or track is None or track.rate<=9.5 or turns not in range(6):
+        if not returning or track is None or track.rate<=8.5 or turns not in range(6):
             raise ValueError('Explicit turn search requires a fitted fast target and zero to five turns')
         delay = turns*2*np.pi/track.rate
     eta += delay
@@ -316,6 +319,22 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             sent = yield chosen,info
             if sent is not None:
                 locked[-1] = sent.copy()
+
+
+def retry_cube(*args,track,backend):
+    """Keep a promising immediate crossing. Otherwise brake for one extra turn."""
+    # IMU velocity and origin are updated in place between yields.
+    args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
+    options = dict(track=track,backend=backend,rounds=2,rolling=True)
+    direct = proposals(*args,**options)
+    seq,info = next(direct)
+    yield seq,info
+    if info['angle']<=180/7 or info['cost']<1.:
+        yield from direct
+        return
+    # The first command has already gone to the actuators. Lock it in the
+    # longer rollout and start the second search on the next camera tick.
+    yield from proposals(*args,**options,returning=True,turns=1,prefix=seq[:1])
 
 
 def compete(state,offsets,gap,axis,phase,rate,eta,*,track,backend,policy=None):

@@ -9,6 +9,41 @@ from autonomous.hull_rollout import cube_rotation,first_contact,rollout,motor_st
 
 
 class TestHullPlan(unittest.TestCase):
+    def test_retry_reuses_commitment_state_and_first_command(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import retry_cube
+        for angle,cost,delay in [(26.,1.2,True),(25.,1.2,False),(26.,.8,False)]:
+            state = [np.ones(3)]
+            seq = np.arange(15).reshape(3,5)
+            def fake(snapshot,**kwargs):
+                if kwargs.get('returning'):
+                    self.assertEqual(kwargs['turns'],1)
+                    np.testing.assert_array_equal(snapshot[0],np.ones(3))
+                    np.testing.assert_array_equal(kwargs['prefix'],seq[:1])
+                    yield seq,{'delayed':True}
+                else:
+                    yield seq,dict(angle=angle,cost=cost)
+                    yield seq,{'delayed':False}
+            with patch('autonomous.hull_plan.proposals',fake):
+                search = retry_cube(state,track=None,backend=None)
+                next(search)
+                state[0][:] = 2.
+                self.assertEqual(next(search)[1]['delayed'],delay)
+
+    def test_blackout_audit_checks_both_eyes_and_recovery(self):
+        from autonomous.surface_report import check_blackout
+        images = np.ones((7,2,4,4),np.uint8)
+        images[1:4] = 0
+        visible = np.array([1,0,0,0,1,1],bool)
+        check_blackout(images,visible,1,3)
+        with self.assertRaises(ValueError):
+            check_blackout(images,visible,1,6)
+        for tick in (2,4):
+            changed = images.copy()
+            changed[tick,1] ^= 1
+            with self.assertRaises(ValueError):
+                check_blackout(changed,visible,1,3)
+
     def test_legacy_cube_library_is_not_surface_ready(self):
         from unittest.mock import patch
         from autonomous.hull_native import surface_ready
@@ -247,12 +282,14 @@ class TestHullPlan(unittest.TestCase):
         pilot = Interceptor()
         from autonomous.hull_native import surface_ready
         if surface_ready():
-            for name in ('solid_contact','surface_plan','surface_sync','spike_margin'):
+            for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick','surface_turn'):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
                 self.assertTrue(timing.glimpse)
-                self.assertEqual(timing.refresh_arrival,name in ('surface_sync','spike_margin'))
-                self.assertEqual(timing.spike_spread,.065 if name=='spike_margin' else 0.)
+                self.assertEqual(timing.refresh_arrival,name not in ('solid_contact','surface_plan'))
+                self.assertEqual(timing.spike_spread,.065 if name in ('spike_margin','surface_quick','surface_turn') else 0.)
+                self.assertEqual(timing.surface_max_rate,9.5 if name in ('surface_quick','surface_turn') else 8.5)
+                self.assertEqual(timing.retry_cube,name=='surface_turn')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

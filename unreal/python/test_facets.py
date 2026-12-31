@@ -539,7 +539,8 @@ class TestFacets(unittest.TestCase):
                 models['glimpse'].is_file.return_value = True
                 with patch.object(solid_trial,'FINE_WORKER') as worker, patch.object(solid_trial,'surface_ready') as ready:
                     worker.is_file.return_value = ready.return_value = True
-                    self.assertEqual(solid_trial.controller(),'spike_margin')
+                    self.assertEqual(solid_trial.controller(),'surface_turn')
+                    self.assertEqual(solid_trial.controller('spike_margin'),'spike_margin')
                     self.assertEqual(solid_trial.controller('surface_sync'),'surface_sync')
                     self.assertEqual(solid_trial.controller('glimpse'),'glimpse')
                     ready.return_value = False
@@ -559,6 +560,16 @@ class TestFacets(unittest.TestCase):
             self.assertEqual(solid_trial.controller(),'spikes')
             faces.is_file.return_value = False
             self.assertEqual(solid_trial.controller(),'routed')
+
+    def test_camera_blackout_keeps_matched_starts(self):
+        from autonomous.solid_trial import schedule,set_blackout
+        tasks = schedule(721982,[.7],True)
+        set_blackout(tasks,(30,40))
+        for task,original in zip(tasks,schedule(721982,[.7],True)):
+            self.assertEqual(task,dict(original,blackout=[30,40]))
+        for setting in ((-1,10),(20,0),(1350,6)):
+            with self.assertRaises(ValueError):
+                set_blackout(tasks,setting)
 
     def test_bridge_requires_consistent_slow_motion(self):
         memory = FaceTrack()

@@ -84,11 +84,20 @@ def controller(variant=None,facets=None):
         return 'spikes'
     if not SPEED_MODELS['glimpse'].is_file():
         return 'guided'
-    return 'spike_margin' if FINE_WORKER.is_file() and surface_ready() else 'glimpse'
+    return 'surface_turn' if FINE_WORKER.is_file() and surface_ready() else 'glimpse'
+
+
+def set_blackout(tasks,blackout):
+    """Set the two-eye cutoff in 20 Hz exposures, independent of physics rate."""
+    start,duration = blackout
+    if start<0 or duration<1 or any(start+duration>t['limit_ticks'] for t in tasks):
+        raise ValueError('Expected a positive blackout inside the swim budget')
+    for t in tasks:
+        t['blackout'] = [start,duration]
 
 
 def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,variant=None,
-          shapes=None,period_filter=None,balanced=False,only_seeds=None,fine_spin=False):
+          shapes=None,period_filter=None,balanced=False,only_seeds=None,fine_spin=False,blackout=None):
     if shapes and torus_only:
         raise ValueError('Choose either --shapes or --torus-only')
     if baseline and variant:
@@ -105,6 +114,8 @@ def trial(out,seed,periods,slot,baseline=False,torus_only=False,facets=None,vari
         tasks=[t for t in tasks if t['seed'] in only_seeds]
         if not tasks or sorted(t['seed'] for t in tasks)!=sorted(only_seeds):
             raise ValueError('Every selected seed must occur exactly once')
+    if blackout is not None:
+        set_blackout(tasks,blackout)
     variant=controller(variant,facets) if not baseline else None
     # Keep the contact rollout and the worker on the same substep clock.
     if fine_spin or variant in SURFACE_ARMS:
@@ -153,6 +164,8 @@ if __name__=='__main__':
     parser.add_argument('--balanced',action='store_true',
                         help='Each period gets H and V crossings for both spin signs with stratified phase and tilt')
     parser.add_argument('--fine-spin',action='store_true',help='Use isolated 120 Hz worker with 20 Hz control')
+    parser.add_argument('--blackout',type=int,nargs=2,metavar=('START','DURATION'),
+                        help='Blank both cameras for DURATION exposures from START (20 Hz, zero based)')
     parser.add_argument('--torus-only',action='store_true',help='Restrict the environment to moving rings')
     parser.add_argument('--only-seeds',type=int,nargs='+',help='Keep specific seeds in schedule order')
     parser.add_argument('--facets',type=Path,help='Reader checkpoint for cube, octahedron and cylinder trials')
