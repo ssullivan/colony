@@ -385,6 +385,14 @@
 <h3>Does a larger speed network steer better?</h3>
 <p>In a separate Unreal test, we expanded Rapid from 1,009 to 19,425 parameters. At 1.6 seconds per turn, <a href="#full" data-capacity="cube-1057017001">Rapid hit all four starts and the larger network missed all four ↑</a>. Asking for speed 80 ms earlier recovered all four. At 1.1 seconds the adjustment recovered <a href="#full" data-capacity="cube-925473712">one hit in four ↑</a>. Several other runs failed the surface check, leaving only one valid four-start comparison of both network sizes.</p></section>
 <script src="inputs.js" defer></script>
+<section id="deadline"><small>Closed-loop control · moving cubes</small><h2>Can the network choose when to accelerate?</h2>
+<p>At the start of the final approach, five small networks read ten measurements. Each estimates the risk of hitting an early corner, the angle if the fish clears it, and the time to touch. The controller compares 16 timing choices and penalizes disagreement between networks. Arc still steers the fish.</p>
+<table><caption>First touch on new starts, with the same steering</caption>
+<thead><tr><th>Time per turn</th><th>Arc</th><th>Learned deadline</th></tr></thead>
+<tbody><tr><th>1.1 s</th><td>2 / 4</td><td>2 / 4</td></tr>
+<tr><th>1.0 s</th><td>1 / 4</td><td>1 / 4</td></tr></tbody></table>
+<p>Both controllers hit the same three targets. Compare <a href="#full" data-deadline="cube-801094304">a smaller miss ↑</a> with <a href="#full" data-deadline="cube-544015596">an earlier corner strike ↑</a>. In the second swim, the networks estimated 96% risk for the chosen action. Every option required attempting this pass.</p>
+<p>A separate trial allowed the fish to wait one turn. Its contact failed the surface check, as did the learned controller’s 0.9 s group. Those runs remain unscored. <a href="data/cube-deadline-live.csv">Inspect the 16 matched contacts</a>.</p></section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>

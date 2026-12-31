@@ -1005,6 +1005,46 @@ python -m autonomous.motion_screen ../Local/motion-inputs20.json ../motion-scree
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/size20-rapid-482367 ../Local/size20-wide_rapid-482367 --capacity-panels ../Local/size20-wide_rapid-482362 ../Local/size20-wide_lead-482362
 ```
 
+### Ten-input deadline policy
+
+Five networks trained on the GPU choose an adjustment when Arc commits
+to a fast cube approach. Each uses a 10 → 24 → 16 → 5 MLP with SiLU and
+15% dropout during training. Inputs are measured gap, planned time, closing
+speed, spin speed, largest transverse axis component, angular uncertainty,
+gap minus projected closing travel, paint facing, horizontal bearing and
+yaw rate. The live optical track supplies the axis and phase at commitment.
+This is a new fit at the decision tick, distinct from the earlier
+1.6 m outcome study.
+
+Each network predicts a corner threshold, angular lag, transverse error,
+time offset and response slope. A monotone model converts those quantities
+into early-contact risk, angle conditional on clearing the corner and
+time to first touch for 16 advances from zero to 75 ms. The expected miss
+score adds 0.2 times the ensemble standard deviation and 0.15 times the
+predicted time offset in seconds. The selected advance is frozen for that
+approach and scales in with measured spin. Arc retains steering, its two
+speed networks and the low-level pilot. The model has no scene IDs as inputs.
+
+Training used 54 distinct start and action combinations from 24 starts.
+An early contact means a positive signed angle along the rotation path.
+The risk estimate is uncalibrated. In [matched Unreal swims](cube-deadline-live.csv)
+on eight new starts, both policies scored 2/4 at 1.1 s and 1/4 at 1.0 s.
+The same three starts succeeded. We reproduced the ten inputs from
+recorded sensor traces and checked separation modulo the shape offset.
+Glimpse scored 1/4 at 1.1 s. Its 1.0 and 0.9 s groups and the learned
+0.9 s group failed the surface check. A separate deadline_wait experiment
+permitted one extra turn above 60% estimated early-contact risk when time
+and clearance allowed. Its 1.0 s group failed the same check (1.165 cm
+inside the cube). No rejected panel contributes a hit rate.
+
+```sh
+python -u -m autonomous.deadline_policy runs/deadline-1/model.pt ../Local/arc-708533 ../Local/arc-291735 ../Local/sr-362913-arc_cube ../Local/arc-early-708533 ../Local/arc-early-362913 ../Local/arc_38-708533 ../Local/arc_38-362913 ../Local/check38-9 ../Local/check38-10 ../Local/check38-11 ../Local/velocity19-9 ../Local/velocity19-10 ../Local/velocity19-11 ../Local/rate19-9
+python -m autonomous.solid_trial ../Local/compact21-deadline-11 --seed 639153 --balanced --periods 1.1 --shapes cube --variant deadline
+python -m autonomous.interception ../Local/compact21-deadline-11 --arm deadline
+python -m autonomous.cube_approach ../cube-deadline-live.csv --hull --group ../Local/compact21-arc_cube-11 ../Local/compact21-deadline-11 --group ../Local/compact21-arc_cube-10 ../Local/compact21-deadline-10
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/compact21-arc_cube-11 ../Local/compact21-deadline-11 --deadline-panels ../Local/compact21-arc_cube-10 ../Local/compact21-deadline-10
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

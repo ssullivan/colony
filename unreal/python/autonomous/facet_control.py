@@ -19,7 +19,7 @@ DEFAULT_READER = RUNS/'facets-2/reader.pt'
 MARGIN_ARMS = ('margin','pole','paint_lead','inbound','carry')
 END_RATES = {'follow_through':.95,'cut_back':-1.15}
 ARC_ARMS = ('arc_cube','arc_sr','arc_early','first_touch','paint_detail','late_turn',
-            'bevel','arc_38','velocity_arc','rate_arc',*END_RATES)
+            'bevel','arc_38','velocity_arc','rate_arc','deadline','deadline_wait',*END_RATES)
 ENTRY_ARMS = ('entry','tangent_cube','sweep','aligned','edge',*ARC_ARMS)
 REVISE_ARMS = ('revise','calibrated','follow','retry','relock','finish_pass','diagonal','retime',
                'continuity','horizon','drift','tangent','glimpse','rapid','wide_rapid','wide_lead',*ENTRY_ARMS)
@@ -434,6 +434,8 @@ class FacetPace(ShapePace):
                 drive.arrival = self.committed
                 drive.holding = False
                 trace.update(holding=False,phase_time=remaining)
+                if getattr(self,'skipped_turn',False) and remaining>1.30:
+                    return self.wait_for_turn(trace,drive,speed,record)
         if self.terminal and drive.arrival is not None and not drive.holding:
             eta = drive.arrival-drive.elapsed+DT
             if (self.use_speed_model(rate)
@@ -453,6 +455,26 @@ class FacetPace(ShapePace):
                         delay -= DT/3
                     if getattr(self,'advance_38',False):
                         delay -= .038
+                    if (getattr(self,'deadline_model',None) is not None and rate>5.4
+                            and (self.frozen_advance is not None or
+                                 (trace.get('phase_time') is not None and trace.get('sigma') is not None))):
+                        if self.frozen_advance is None:
+                            from .deadline_policy import inputs
+                            obs = inputs(trace,drive.memory,self.bearing_yaw,self.yaw_rate)
+                            choice,risk,angle,offset = self.deadline_model(obs)
+                            self.frozen_advance = choice
+                            trace.update(deadline_inputs=obs,corner_risk=risk,clear_angle=angle,
+                                         predicted_seconds=eta+offset)
+                            if (self.allow_skip and not self.skipped_turn and
+                                    risk>.6 and self.gap>1. and drive.remaining>eta+math.tau/rate+1.):
+                                self.skipped_turn = True
+                                self.committed += math.tau/rate
+                                self.frozen_advance = None
+                                drive.arrival = self.committed
+                                trace['phase_time'] = eta+math.tau/rate
+                                return self.wait_for_turn(trace,drive,speed,record)
+                        delay -= self.frozen_advance
+                        trace['deadline_advance'] = self.frozen_advance
                     if getattr(self,'velocity_arc',False):
                         if self.frozen_advance is None:
                             self.frozen_advance = velocity_advance(
@@ -514,6 +536,13 @@ class FacetPace(ShapePace):
             drive.last_speed = float(speed)
             trace['mode_sync'] = 'corner'
         return speed,record
+
+    def wait_for_turn(self,trace,drive,speed,record):
+        # Keep the next pass in view and brake before the hull reaches the rim.
+        request = float(np.clip(.9*(self.gap-1.28)-.28*trace['closing'],-.22,.5))
+        drive.last_speed = request
+        trace.update(mode_sync='skip_turn',holding=True)
+        return speed.new_tensor(request),record
 
     def __init__(self, clock, optics, reader, net, stereo, fused):
         super().__init__(clock,optics,reader)
@@ -625,6 +654,9 @@ def terminal_turn(rates,axis,remaining,goal):
 
 class FacetMotion(ShapeMotion):
     def step(self,sight,pace):
+        if getattr(pace,'deadline_model',None) is not None:
+            pace.bearing_yaw = float(sight[1])
+            pace.yaw_rate = float(self.track.gyro[2])
         rates,pred = self.pursue(sight,pace)
         if (rates is not None and getattr(pace,'end_rate',None) is not None
                 and pace.committed is not None and pace.initial_shape==2
@@ -677,6 +709,7 @@ def experiment(visual,clock,lead,path,arm):
         raise ValueError('Choose a facet reader checkpoint and variant')
     speed_model = None
     lateral = arm=='lateral'
+    deadline_model = None
     slow_arm = arm if arm in SLOW_ARMS else None
     crossing_model = None
     if arm=='student_speed':
@@ -701,6 +734,11 @@ def experiment(visual,clock,lead,path,arm):
                                                            swept=True,first_touch=True))
         elif arm in ENTRY_ARMS:
             speed_model = EntrySpeed(speed_model,load_speed(SPEED_MODELS['rapid'],swept=True,rapid=True))
+        if arm in ('deadline','deadline_wait'):
+            import hashlib
+            from .deadline_policy import load
+            deadline_model = load(RUNS/'deadline-1/model.pt')
+            speed_model.sha256 = hashlib.sha256((speed_model.sha256+deadline_model.sha256).encode()).hexdigest()
         arm='guided'
     advanced = arm in ('continuous','trim','depth','anchored','sustained','profile','clearance','guided')
     polar = advanced or arm in ('polar','selective','hybrid')
@@ -723,6 +761,9 @@ def experiment(visual,clock,lead,path,arm):
         timing = FacetPace(clock,visual.sight,reader,net,stereo,fused)
         timing.facet_sha256 = net.sha256
         timing.speed_model = speed_model
+        timing.deadline_model = deadline_model
+        timing.allow_skip = slow_arm=='deadline_wait'
+        timing.skipped_turn = False
         timing.crossing_model = crossing_model
         timing.error_model = error_model
         timing.drift = slow_arm in ('drift','tangent')

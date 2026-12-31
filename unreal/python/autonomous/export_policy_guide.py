@@ -40,7 +40,7 @@ def export(out, reference, student, *, period=None):
             f'pairs-{period}.json' if period else 'pairs.json')
 
 
-def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False):
+def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False, deadline=False):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -52,6 +52,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('arc_cube','glimpse','paint_detail')
         if velocity:
             allowed = ('arc_38','velocity_arc')
+        if deadline:
+            allowed = ('arc_cube','deadline')
         if capacity:
             allowed = ('rapid','wide_rapid','wide_lead')
         if arm not in allowed:
@@ -77,9 +79,11 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             raise ValueError('Detail models require identical starts')
         return publish(out,arms,scores,len(seeds),'pairs-detail.json',comparison=True)
     baseline = 'arc_38' if velocity else 'glimpse' if speed else 'horizon'
+    if deadline:
+        baseline = 'arc_cube'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
-    if speed or velocity:
+    if speed or velocity or deadline:
         models = {arm for arm,_ in arms} - {baseline}
         if len(models)!=1 or not matched or len(scores)!=2*len(matched):
             raise ValueError('Speed models require identical starts')
@@ -143,8 +147,11 @@ if __name__=='__main__':
     mode.add_argument('--detail-panels',type=Path,nargs='*')
     mode.add_argument('--velocity-panels',type=Path,nargs='*')
     mode.add_argument('--capacity-panels',type=Path,nargs='*')
+    mode.add_argument('--deadline-panels',type=Path,nargs='*')
     args = parser.parse_args()
-    if args.capacity_panels is not None:
+    if args.deadline_panels is not None:
+        comparisons(args.out,[args.reference,args.student,*args.deadline_panels],deadline=True)
+    elif args.capacity_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.capacity_panels],capacity=True)
     elif args.velocity_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.velocity_panels],velocity=True)
