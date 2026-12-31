@@ -35,6 +35,21 @@ def sequence(e):
                     torch.tensor(normal))
 
 
+def recovery_weights(e):
+    """Prioritize steering disagreements and premature acceleration."""
+    n = len(e['ack'])
+    teacher,learner = e['mentor'],e['learner']
+    use = e['use_learner']
+    if (teacher.shape!=(n,3) or learner.shape!=(n,3) or use.shape!=(n,)
+            or use.dtype!=torch.bool or not teacher.isfinite().all() or not learner.isfinite().all()):
+        raise ValueError('Invalid recovery commands')
+    if not torch.equal(e['proposed'][:,:3],torch.where(use[:,None],learner,teacher)):
+        raise ValueError('Incorrect recovery labels')
+    error = (teacher-learner).abs()
+    early = (teacher[:,2]<.5)&(learner[:,2]>1.)
+    return 1.+(error[:,:2].sum(1)*3+error[:,2]).clamp_max(2.)+early.float()
+
+
 def collect(root,manifest,out):
     from .outer_audit import worker_log
     from .replay import recordings
@@ -77,8 +92,12 @@ def collect(root,manifest,out):
                 valid = future<n
                 idx = future.clamp_max(n-1)
                 y = torch.cat((y,(pos[idx]-pos)[:,1:],mark[idx],valid[:,None]),1)
-            rows.append(dict(seed=e['seed'],period=e['task']['spin'][0],shape=e['task']['lesson'],
-                             arm=e['arm'],x=x,y=y,valid=~e['forced'].bool()))
+            row = dict(seed=e['seed'],period=e['task']['spin'][0],shape=e['task']['lesson'],
+                       arm=e['arm'],x=x,y=y,valid=~e['forced'].bool())
+            if e['arm']=='memory_collect':
+                row['recovery'] = recovery_weights(e)
+                row['parent'] = e['recurrent_sha256']
+            rows.append(row)
         if j%25==0:
             print(j,name,len(rows),flush=True)
     print(len(rows),sum(len(r['x']) for r in rows),flush=True)
@@ -86,10 +105,14 @@ def collect(root,manifest,out):
 
 
 class SwimMemory(nn.Module):
-    def __init__(self,split=True):
+    def __init__(self,split=True,frame='absolute'):
         super().__init__()
+        if frame not in ('absolute','relative','servo'):
+            raise ValueError('Unknown coordinate system')
+        self.frame = frame
         self.split = split
-        self.sizes = (23,44,14) if split else (81,)
+        width = 81 if frame=='absolute' else 87
+        self.sizes = (23,44,width-67) if split else (width,)
         units = (64,64,32) if split else (128,)
         self.cells = nn.ModuleList(nn.GRU(size,h,batch_first=True)
                                    for size,h in zip(self.sizes,units))
@@ -97,8 +120,8 @@ class SwimMemory(nn.Module):
                                     nn.Linear(128,128),nn.SiLU())
         self.actor = nn.Linear(128,5)
         self.aux = nn.Linear(128,13)
-        self.register_buffer('mean',torch.zeros(81))
-        self.register_buffer('scale',torch.ones(81))
+        self.register_buffer('mean',torch.zeros(width))
+        self.register_buffer('scale',torch.ones(width))
 
     def forward(self,x,hidden=None):
         z = ((x-self.mean)/self.scale).clamp(-6.,6.)
@@ -108,26 +131,37 @@ class SwimMemory(nn.Module):
             self.cells,z.split(self.sizes,dim=-1),hidden,strict=True)]
         feature = self.fusion(torch.cat([m[0] for m in memory],-1))
         pitch,yaw,go,hold,logit = self.actor(feature).unbind(-1)
+        if self.frame=='servo':
+            pitch,yaw = pitch+x[...,-2],yaw+x[...,-1]
         speed = torch.lerp(go,hold,logit.sigmoid())
         action = torch.stack((pitch,yaw,speed,logit),-1)
         return action,self.aux(feature),tuple(m[1] for m in memory)
 
 
-def load(path,split):
+def load(path,split,frame='absolute'):
     from .benchmark import fingerprint
     data = torch.load(path,map_location='cpu',weights_only=True)
-    if data['split']!=split or data['dt']!=DT:
+    if data['split']!=split or data['dt']!=DT or data.get('frame','absolute')!=frame:
         raise ValueError('Incompatible recurrent policy')
-    net = SwimMemory(split)
+    net = SwimMemory(split,frame)
     net.load_state_dict(data['weights'])
     net.sha256 = fingerprint(path)
     return net.eval().requires_grad_(False)
 
 
 class Control:
-    def __init__(self,net):
+    def __init__(self,net,collect_recovery=False):
         self.net = net
         self.hidden = None
+        self.collect_recovery = collect_recovery
+        self.tick = 0
+
+    def choose(self,learner,mentor):
+        # Keep both observers warm. At 20 Hz the learner controls 0.6 s
+        # then the mentor has 1.45 s to correct the resulting trajectory.
+        use = not self.collect_recovery or self.tick%41<12
+        self.tick += 1
+        return (learner if use else mentor),use
 
     def step(self,sight,timing,motion,sensors,pace,pursuit):
         correction = pace.correction
@@ -136,11 +170,15 @@ class Control:
         orbit = pursuit.ring_track.log[-1] if pursuit.ring_track is not None else (0.,0.,0.)
         x = channels(sight,timing,motion,sensors,sight.new_tensor(context(t)),
                      sight.new_tensor(orbit),sight.new_tensor(normal or [0.]*3))
+        if self.net.frame!='absolute':
+            from .relative_motion import pose,relative
+            state = x.new_tensor(pose(pursuit.origin,pursuit.track))
+            x = relative(torch.cat((x,state)))
         action,aux,self.hidden = self.net(x[None,None],self.hidden)
         return action[0,0,:3],aux[0,0,0]
 
 
-def objective(action,aux,y,valid):
+def objective(action,aux,y,valid,recovery=None):
     def bce(a,b):
         return F.binary_cross_entropy_with_logits(a,b,reduction='none')
     act = F.smooth_l1_loss(action[...,:3],y[...,:3],beta=.1,reduction='none').sum(-1)
@@ -153,7 +191,10 @@ def objective(action,aux,y,valid):
         label = y[...,7+j*6:12+j*6]
         future = aux[...,3+j*5:8+j*5]
         aux_loss = aux_loss+.12*(label-future).square().sum(-1)*y[...,12+j*6]
-    return ((act*(.25+.75*y[...,4])+aux_loss)*valid).sum()/valid.sum().clamp_min(1)
+    weights = .25+.75*y[...,4]
+    if recovery is not None:
+        weights = torch.where(recovery>0,recovery,weights)
+    return ((act*weights+aux_loss)*valid).sum()/valid.sum().clamp_min(1)
 
 
 def partition(rows):
@@ -182,28 +223,63 @@ def evaluate(model,rows,device):
     return torch.stack(errors).mean(0).tolist()
 
 
-def train(source,out,device,steps,split):
+def check_recovery(rows,extra,parent):
+    used = {r['seed']%(61<<22) for r in rows}
+    if not extra or len({r['seed'] for r in extra})!=len(extra):
+        raise ValueError('Need distinct recovery swims')
+    for r in extra:
+        if (r['period'] in (1.1,6.8,22.1) or r['seed']%(61<<22) in used
+                or r['arm']!='memory_collect' or r.get('parent')!=parent
+                or 'recovery' not in r):
+            raise ValueError('Recovery set overlaps previous data or uses a different policy')
+
+
+def train(source,out,device,steps,split,recovery=None,parent=None,seed=34225,frame='absolute'):
     if out.exists() or steps<1:
         raise ValueError('Need a fresh checkpoint and positive step count')
     torch.set_num_threads(1)
-    torch.manual_seed(34225)
-    train_rows,test = partition(torch.load(source,weights_only=True,map_location='cpu'))
+    torch.manual_seed(seed)
+    rows = torch.load(source,weights_only=True,map_location='cpu')
+    train_rows,test = partition(rows)
+    clean = len(train_rows)
+    if (recovery is None)!=(parent is None):
+        raise ValueError('Specify both recovery data and parent checkpoint')
+    model = SwimMemory(split,frame)
+    if recovery is not None:
+        collector = load(parent,split)
+        if frame=='absolute':
+            model = collector.requires_grad_(True).train()
+        extra = torch.load(recovery,weights_only=True,map_location='cpu')
+        check_recovery(rows,extra,collector.sha256)
+        train_rows.extend(extra)
+        print('Recovery swims',len(extra),'seed',seed,flush=True)
     print('Device',torch.cuda.get_device_name() if device=='cuda' else device,
           'training',len(train_rows),'held',len(test),flush=True)
-    model = SwimMemory(split).to(device)
+    model = model.to(device)
     lengths = torch.tensor([len(r['x']) for r in train_rows],device=device)
     starts = lengths.cumsum(0)-lengths
     x,y,valid = [torch.cat([r[k] for r in train_rows]).to(device) for k in ('x','y','valid')]
     x,y = x.float(),y.float()
-    model.mean.copy_(x.mean(0))
-    model.scale.copy_(x.std(0).clamp_min(.02))
-    opt = torch.optim.AdamW(model.parameters(),lr=.0025,weight_decay=.015)
+    if x.shape[1]!=sum(model.sizes):
+        raise ValueError('Training data does not match the requested frame')
+    importance = None
+    fine_tune = recovery is not None and frame=='absolute'
+    if not fine_tune:
+        model.mean.copy_(x.mean(0))
+        model.scale.copy_(x.std(0).clamp_min(.02))
+    if recovery is not None:
+        importance = torch.cat([torch.zeros_like(r['valid'],dtype=torch.float32)
+                                for r in train_rows[:clean]]+[r['recovery'] for r in extra]).to(device)
+    opt = torch.optim.AdamW(model.parameters(),lr=.0004 if fine_tune else .0025,weight_decay=.015)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt,steps,eta_min=.00012)
     batch,window = 48,128
     positions = torch.arange(window,device=device)
-    rng = torch.Generator(device=device).manual_seed(5631)
+    rng = torch.Generator(device=device).manual_seed(5631+seed-34225)
     for i in range(steps):
-        ids = torch.randint(len(lengths),(batch,),device=device,generator=rng)
+        ids = torch.randint(clean,(batch,),device=device,generator=rng)
+        if importance is not None:
+            # One quarter of each batch, spread across final and random crops.
+            ids[::4] = torch.randint(clean,len(lengths),(batch//4,),device=device,generator=rng)
         size = lengths[ids]
         u = torch.rand(batch,device=device,generator=rng)
         begin = (u*(size-window+1).clamp_min(1)).long()
@@ -212,7 +288,7 @@ def train(source,out,device,steps,split):
         t = starts[ids,None]+torch.minimum(local,size[:,None]-1)
         mask = valid[t] & (local<size[:,None]) & ((begin[:,None]==0)|(positions>=16))
         a,p,_ = model(x[t])
-        loss = objective(a,p,y[t],mask)
+        loss = objective(a,p,y[t],mask,None if importance is None else importance[t])
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(),1.,error_if_nonfinite=True)
@@ -223,7 +299,8 @@ def train(source,out,device,steps,split):
     scores = evaluate(model.eval(),test,device)
     print('held pitch yaw speed center_m paint_deg',scores,flush=True)
     out.parent.mkdir(parents=True,exist_ok=True)
-    torch.save(dict(weights=model.cpu().state_dict(),split=split,steps=steps,dt=DT,
+    torch.save(dict(weights=model.cpu().state_dict(),split=split,steps=steps,dt=DT,seed=seed,
+                    parent=getattr(model,'sha256',None),recovery_swims=len(train_rows)-clean,frame=frame,
                     scores=scores,seeds=sorted({r['seed']%(61<<22) for r in train_rows})),out)
 
 
@@ -235,8 +312,13 @@ if __name__=='__main__':
     parser.add_argument('--train',choices=['split','single'])
     parser.add_argument('--device',choices=['cpu','cuda'],default='cuda')
     parser.add_argument('--steps',type=int,default=1800)
+    parser.add_argument('--recovery',type=Path)
+    parser.add_argument('--parent',type=Path)
+    parser.add_argument('--seed',type=int,default=34225)
+    parser.add_argument('--frame',choices=['absolute','relative','servo'],default='absolute')
     args = parser.parse_args()
     if args.train:
-        train(args.root,args.manifest,args.device,args.steps,args.train=='split')
+        train(args.root,args.manifest,args.device,args.steps,args.train=='split',
+              args.recovery,args.parent,args.seed,args.frame)
     else:
         collect(args.root,args.manifest,args.out)

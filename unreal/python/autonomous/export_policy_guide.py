@@ -41,7 +41,7 @@ def export(out, reference, student, *, period=None):
 
 
 def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False,
-                deadline=False, memory=False, radial=False):
+                deadline=False, memory=False, radial=False, recovery=False):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -59,6 +59,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             allowed = ('glimpse','memory_split')
         if radial:
             allowed = ('glimpse','radial_entry')
+        if recovery:
+            allowed = ('memory_split','memory_recovery')
         if capacity:
             allowed = ('rapid','wide_rapid','wide_lead')
         if arm not in allowed:
@@ -86,12 +88,14 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
     baseline = 'arc_38' if velocity else 'glimpse' if speed or memory or radial else 'horizon'
     if deadline:
         baseline = 'arc_cube'
+    if recovery:
+        baseline = 'memory_split'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
     filename = 'pairs-corrections.json'
-    if speed or velocity or deadline or memory or radial:
+    if speed or velocity or deadline or memory or radial or recovery:
         models = {arm for arm,_ in arms} - {baseline}
         if len(models)!=1 or not matched or len(scores)!=2*len(matched):
-            raise ValueError('Speed models require identical starts')
+            raise ValueError('Compared models require identical starts')
         name = models.pop()
         filename = 'pairs-speed.json' if name=='rapid' else f'pairs-{name}.json'
     publish(out,arms,{k:v for k,v in scores.items() if k[1] in matched},len(matched),
@@ -156,8 +160,11 @@ if __name__=='__main__':
     mode.add_argument('--deadline-panels',type=Path,nargs='*')
     mode.add_argument('--memory-panels',type=Path,nargs='*')
     mode.add_argument('--radial-panels',type=Path,nargs='*')
+    mode.add_argument('--recovery-panels',type=Path,nargs='*')
     args = parser.parse_args()
-    if args.radial_panels is not None:
+    if args.recovery_panels is not None:
+        comparisons(args.out,[args.reference,args.student,*args.recovery_panels],recovery=True)
+    elif args.radial_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.radial_panels],radial=True)
     elif args.memory_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.memory_panels],memory=True)

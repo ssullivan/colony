@@ -1188,6 +1188,123 @@ python -m autonomous.cube_approach ../cube-radial.csv --hull --group ../Local/re
 python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/reg23-glimpse-1.1 ../Local/reg23-radial_entry-1.1 --radial-panels ../Local/reg23-glimpse-1.0 ../Local/reg23-radial_entry-1.0 ../Local/fresh23-glimpse-1.1 ../Local/fresh23-radial_entry-1.1
 ```
 
+### First recovery training round
+
+The split actor proposed commands at every exposure while Glimpse
+continued observing the same swim. The actor controlled 12 ticks and
+Glimpse controlled 29 ticks in each 41-tick cycle. Safety overrides
+remained active. With seed 347012 and periods 1.5, 7.6 and 18.8 seconds,
+the mixed policy hit 11/15 and collected 4,866 decisions. Those starts
+are disjoint from the original 1,244 swims modulo the shape offset.
+Only Glimpse supplied imitation targets. No forced action entered the
+loss, and the timeout supplied no fabricated contact angle or time.
+
+On the RTX 3070 we fine-tuned the split checkpoint for 500 updates.
+Twelve of 48 sequences per batch came from recovery swims. Corrective
+commands retain full weight even on failures. Their weight increases
+with steering and speed disagreement, including an extra unit for
+asking for over 1 m/s when Glimpse asked for less than 0.5 m/s.
+Mean and scale were frozen. At evaluation the actor controlled every
+unforced step. Glimpse still ran to provide the original perception
+and timing features and to record reference commands.
+
+| Seconds per turn | Original split | Recovery | Glimpse |
+| --- | ---: | ---: | ---: |
+| 1.1 | Rejected | 0/5 | 4/5 |
+| 6.8 | 0/5 | 2/5 | 5/5 |
+| 22.1 | 0/5 | 3/5 | 5/5 |
+
+On the ten matched starts timeouts fell from five to two. At 22.1 s,
+premature acceleration fell from 303/1,454 to 59/790 slow-command
+opportunities. The denominators differ because actions change the view.
+At 6.8 s the recovered cube hit took 16.90 s versus Glimpse's 16.82 s.
+The spiky sphere took 51.18 s versus 17.07 s. The two available
+successes do not establish a time advantage.
+
+Two new split models trained for 1,800 updates each on the same mix.
+They subtract the fish's integrated position from all seven forecast
+positions and add transverse velocity, heading and calculated pitch and
+yaw rates. One learns the whole action and one learns a residual on
+the calculated turn. Neither hit any of the five 6.8 s targets. The
+training schedules differ from fine-tuning, so these are comparisons
+of complete variants. [Swims and command errors](recovery-live.csv)
+include the assisted collector, clearly identified by `memory_collect`.
+Exact replay verified both proposals, control ownership and executed
+commands on all 40 new swims. The 15 evaluation starts are a diagnostic
+panel at one training seed. The [promotion gates](RECURRENT_CONTROLLER_PLAN.md)
+remain open and Glimpse remains the default.
+
+### Estimating when and where the paint arrives
+
+For each solid, fit sine and cosine coefficients independently in each
+coordinate using the last four seconds of observed unit normals and the
+current vision-based rate. Require four valid samples and a well-conditioned
+fit. For a torus propagate its estimated YZ sector at its signed angular
+velocity. When the estimate is unavailable, retain the learned forecast.
+At one second the mean error over 162 held-out swims fell from 46.97°
+to 29.07° with 69.9% average coverage by the rotation prior.
+
+The contact experiment uses the first frame where the network estimates
+at most one second remains. Five 16 → 32 → 16 → 1 networks predict a
+time correction from recent sensor, motion and planning features.
+They trained on the 1,075 of 1,082 original training swims that reached
+the trigger, using the midpoint of the final 50 ms interval as the label.
+Evaluation uses the actual collision timestamp and painted direction.
+Results are per recorded approach, including repeated starts across
+policies. The 15 held-out swims without a trigger remain in the
+[forecast table](recovery-clock.csv) with blank prediction columns.
+
+| Turn | Triggered | Rotation fit available | Original time | Refined time | Actual time supplied offline |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.1 s | 92 | 92 | 56.58° | 23.08° | 7.36° |
+| 6.8 s | 31 | 13 | 20.84° | 15.35° | 15.68° |
+| 22.1 s | 24 | 12 | 17.45° | 16.63° | 16.45° |
+| All | 147 | 117 | 42.65° | 20.40° | 10.60° |
+
+Mean absolute timing error dropped from 0.21 s to 0.06 s. The refined
+direction errors had a median of 14.88° and 90th percentile of 46.13°.
+The actual-time column is diagnostic only. Missing fits use the same
+one-second learned fallback in each column. The timing ensemble has
+not controlled any live actions. Changing speed can itself change
+contact time. A closed-loop test is necessary before adoption.
+
+#### Reproduction
+
+Use the original archive and model paths from the high-level control
+experiment, a CUDA-enabled training environment and fresh output paths.
+Run from `python`. Each trial below uses all five requested shapes.
+Review rejected panels before continuing. Collect only verified swims.
+
+```powershell
+function Invoke-MemoryTrial($arm, $seed, $periods) {
+    foreach ($p in $periods) {
+        $dir = "../Local/recovery24-$arm-$p"
+        python -m autonomous.solid_trial $dir --seed $seed --periods $periods --period-filter $p --shapes torus spiky cube octahedron cylinder --variant $arm
+        if ($LASTEXITCODE) { throw 'Inspect the failed panel' }
+        python -m autonomous.interception $dir --arm $arm
+        if ($LASTEXITCODE) { throw 'Replay failed' }
+    }
+}
+Invoke-MemoryTrial memory_collect 347012 @('1.5','7.6','18.8')
+Set-Content ../Local/recovery24.json '[{"panel":"recovery24-memory_collect-1.5"},{"panel":"recovery24-memory_collect-7.6"},{"panel":"recovery24-memory_collect-18.8"}]' -Encoding ascii
+python -u -m autonomous.swim_memory ../Local ../Local/recovery24.json ../Local/recovery24.pt
+python -u -m autonomous.swim_memory ../Local/swim-memory-1.pt runs/swim-memory-recovery-1/model.pt --train split --steps 500 --recovery ../Local/recovery24.pt --parent runs/swim-memory-split-1/model.pt
+Invoke-MemoryTrial memory_recovery 771083 @('1.1','6.8','22.1')
+python -m autonomous.relative_motion ../Local/recovery24.pt ../Local/recovery24-relative.pt
+python -m autonomous.relative_motion ../Local/swim-memory-1.pt ../Local/swim24-relative.pt
+foreach ($frame in 'relative','servo') {
+    python -u -m autonomous.swim_memory ../Local/swim24-relative.pt "runs/swim-memory-$frame-1/model.pt" --frame $frame --train split --steps 1800 --recovery ../Local/recovery24-relative.pt --parent runs/swim-memory-split-1/model.pt
+    $dir = "../Local/recovery24-memory_$frame-6.8"
+    python -m autonomous.solid_trial $dir --seed 771083 --periods 1.1 6.8 22.1 --period-filter 6.8 --shapes torus spiky cube octahedron cylinder --variant "memory_$frame"
+    python -m autonomous.interception $dir --arm "memory_$frame"
+}
+python -m autonomous.rotation_prior ../Local/swim-memory-1.pt runs/swim-memory-recovery-1/model.pt
+python -u -m autonomous.contact_clock ../Local/swim-memory-1.pt runs/swim-memory-recovery-1/model.pt runs/contact-clock-1/model.pt
+python -m autonomous.rotation_prior ../Local/motion-inputs20.json runs/swim-memory-recovery-1/model.pt --contacts ../recovery-clock.csv --clock runs/contact-clock-1/model.pt
+python -m autonomous.recovery_report ../recovery-live.csv --group ../Local/memory22-glimpse-6.8 ../Local/memory22-memory_split-6.8 ../Local/recovery24-memory_recovery-6.8 --group ../Local/memory22-glimpse-22.1 ../Local/memory22-memory_split-22.1 ../Local/recovery24-memory_recovery-22.1 --group ../Local/memory22-glimpse-1.1 ../Local/recovery24-memory_recovery-1.1 --group ../Local/recovery24-memory_servo-6.8 ../Local/recovery24-memory_relative-6.8 --group ../Local/recovery24-memory_collect-1.5 --group ../Local/recovery24-memory_collect-7.6 --group ../Local/recovery24-memory_collect-18.8
+python -m autonomous.export_policy_guide ../guide/interception/data/policy ../Local/memory22-memory_split-6.8 ../Local/recovery24-memory_recovery-6.8 --recovery-panels
+```
+
 ### Reproducing the face experiments
 
 For the ring reader use the surface crop cache from [the surface training steps](python/autonomous/EXPERIMENTS.md). The training command refuses to overwrite an existing checkpoint. These commands run from the python directory after the facet installation below.

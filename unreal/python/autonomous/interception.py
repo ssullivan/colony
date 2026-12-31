@@ -88,6 +88,11 @@ def verify(root, arm='intercept', facets=None, recorded_arm=None, shapes=None, p
                 raise ValueError('Inconsistent command and observation counts')
             for i, sensors in enumerate(e['sensors'][:-1].numpy()):
                 step = fish.step(eyes[i].copy(), sensors, e['x'][i, 79:81].tolist())
+                if not collect_changes and 'learner' in e:
+                    for key in ('learner','mentor'):
+                        torch.testing.assert_close(step[key],e[key][i],rtol=0,atol=0)
+                    if step['use_learner']!=bool(e['use_learner'][i]):
+                        raise ValueError('Different recovery handoff')
                 if collect_changes and not torch.equal(step['executed'],expected[i]):
                     # Later frames are no longer valid for this controller.
                     changes[e['task']['seed']] = i

@@ -152,6 +152,8 @@ def collect(env, world, body, student, task, options):
         if vars(fish.timing).get('recurrent') is not None:
             result['recurrent_sha256'] = fish.timing.recurrent.net.sha256
             result['mentor'] = torch.stack([r['mentor'] for r in rows])
+            result['learner'] = torch.stack([r['learner'] for r in rows])
+            result['use_learner'] = torch.tensor([r['use_learner'] for r in rows])
         # On recognizing a torus the tracker discards its solid-shape
         # correction. Preserve only the prefix that actually ran.
         if fish.timing.correction is None and hasattr(initial_correction,'variant'):

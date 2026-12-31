@@ -419,6 +419,24 @@
 <p>One solid contact failed the geometry check, so the entire fast separate-memory group is excluded. Glimpse remains the default. On the slow cube it waited until 22.30 s to hit. The separate memories reached the surface at 5.97 s, still 113° away from the paint.</p>
 <p>Compare the cameras and movement graph on the <a href="#duel" data-memory="cube-850503348">cube</a> and <a href="#duel" data-memory="cylinder-1362208436">cylinder</a>. The cylinder swims ended at the same time, but the contact angle changed from 7.3° to 42.9°. Follow the full 67.75 seconds on the <a href="#duel" data-memory="torus-338798260">torus</a>, <a href="#duel" data-memory="spiky-594650804">spiky sphere</a> or <a href="#duel" data-memory="octahedron-1106355892">octahedron</a>.</p>
 </section>
+<section id="recovery"><small>Learning from mistakes · 15 training swims</small><h2>Can the fish recover after it drifts?</h2>
+<p>During training the network swam for 0.60 s, then Glimpse took over for 1.45 s. Both controllers reported what they would do on every frame. That gave the network a steering lesson from the position it actually reached. It trained on those corrections alongside the original demonstrations.</p>
+<table><caption>Painted first contacts in Unreal with no handoffs during evaluation</caption>
+<thead><tr><th>Turn</th><th>Original GRUs</th><th>Retrained</th><th>Glimpse</th></tr></thead>
+<tbody><tr><th>1.1 s</th><td>Excluded</td><td>0 / 5</td><td>4 / 5</td></tr>
+<tr><th>6.8 s</th><td>0 / 5</td><td>2 / 5</td><td>5 / 5</td></tr>
+<tr><th>22.1 s</th><td>0 / 5</td><td>3 / 5</td><td>5 / 5</td></tr></tbody></table>
+<p>At 6.8 seconds per turn, the <a href="#duel" data-recovery="cube-850503348">cube</a> changed from a 45.3° miss to a 12.0° hit. The <a href="#duel" data-recovery="spiky-594650804">spiky sphere</a> took 51.18 s. Watch the <a href="#duel" data-recovery="octahedron-1106355892">octahedron miss</a>, the <a href="#duel" data-recovery="torus-338798260">torus</a> and the <a href="#duel" data-recovery="cylinder-1362208436">cylinder</a> to see where the controller still loses the target. The original fast group failed its contact geometry check.</p>
+<p>Two more networks received fish-relative forecasts. One learned steering directly and the other corrected a calculated turn. Both scored 0 / 5 at 6.8 s. <a href="data/recovery-live.csv">Inspect commands and outcomes by swim</a>.</p>
+<h3>How much does timing matter?</h3>
+<p>At one turn every 1.1 s, a tenth of a second moves the paint almost 33°. We fitted a rotating direction to recent observations and asked five small networks to refine the expected time to contact. This forecast ran offline on recorded swims. It had no control over the fish.</p>
+<table><caption>Mean error in paint direction at physical contact</caption>
+<thead><tr><th>Turn</th><th>Forecasts</th><th>Original time</th><th>Refined time</th></tr></thead>
+<tbody><tr><th>1.1 s</th><td>92</td><td>56.6°</td><td>23.1°</td></tr>
+<tr><th>6.8 s</th><td>31</td><td>20.8°</td><td>15.4°</td></tr>
+<tr><th>22.1 s</th><td>24</td><td>17.5°</td><td>16.6°</td></tr></tbody></table>
+<p>The network predicted a touch within one second in 147 of 162 recordings. On those swims the refined clock reduced mean direction error from 42.6° to 20.4°. The worst tenth still exceeded 46°. Glimpse remains the default. <a href="data/recovery-clock.csv">Inspect all 162 recordings</a>.</p>
+</section>
 <section id="launch"><small>Follow · moving solids</small><h2>Can the fish correct its course after launch?</h2>
 <p>On the octahedron at 7.6 seconds per turn, the forecast changed sharply. When the fish launched, it expected the paint to be 7° past its aim point. Just 300 ms later, the camera estimate had grown to 44°.</p>
 <p>We tried two ways to use that update. A model trained on 28 contacts predicts the error if the fish stays on course. When the prediction is too high, the fish steers with the paint and accelerates earlier. A second controller checks the angular gap directly, can steer farther and looks again at 700 ms if it hasn’t already corrected.</p>
