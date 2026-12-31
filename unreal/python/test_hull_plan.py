@@ -58,6 +58,39 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(opts['turns'],1)
                 self.assertEqual(opts['position_margin'],.006 if brake else .012)
 
+    def test_compare_turns_preserves_commands_across_multiple_switches(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import compare_turns
+        state = [np.ones(3)]
+        first = [(np.zeros((15,5)),dict(cost=1.,delay_s=0.))]*7
+        sent = []
+        def propose(snapshot,**kw):
+            np.testing.assert_array_equal(snapshot[0],np.ones(3))
+            np.testing.assert_array_equal(kw['prefix'],sent)
+            k = kw['turns']
+            seq = np.full((15,5),k)
+            seq[:len(sent)] = sent
+            for cost in ([.85,.75] if k==2 else [.65,.55,.45]):
+                yield seq,dict(cost=cost,delay_s=k*.6)
+        with patch('autonomous.hull_plan.reconsider_cube',return_value=iter(first)), \
+             patch('autonomous.hull_plan.proposals',propose):
+            for seq,_ in compare_turns(state,track=None,backend=None,position_margin=.012):
+                state[0][:] = 2.
+                sent.append(seq[len(sent)])
+        self.assertEqual([row[0] for row in sent],[0]*5+[2,3,3,3])
+
+    def test_periodic_singletons_allow_only_one_weak_neighbor(self):
+        from autonomous.facet_memory import FaceTrack
+        memory = FaceTrack()
+        for ticks,ok in [([7,17],False),([7,17,27],True),([7,17,27,28],False),
+                         ([7,17,27,28,37],True),([7,18,27],False),([7,27,47],False)]:
+            memory.history.clear()
+            memory.history.extend((t,-1.,0.,0.) for t in ticks)
+            memory.tick = ticks[-1]
+            self.assertEqual(memory.expect_neighbor(),ok)
+            memory.tick += 1
+            self.assertFalse(memory.expect_neighbor())
+
     def test_sparse_spin_uses_single_sightings_and_pair_direction(self):
         from autonomous.facet_memory import FaceTrack
         for sign in (-1,1):
@@ -423,7 +456,8 @@ class TestHullPlan(unittest.TestCase):
         from autonomous.hull_native import surface_ready
         if surface_ready():
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
-                     'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider')
+                     'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
+                     'surface_windows','surface_pairs')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -431,7 +465,7 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.refresh_arrival,name not in ('solid_contact','surface_plan'))
                 self.assertEqual(timing.spike_spread,.065 if name in ('spike_margin','surface_quick',*retry) else 0.)
                 limit = 9.5 if name in ('surface_quick',*retry) else 8.5
-                self.assertEqual(timing.surface_max_rate,11.5 if name in retry[8:] else limit)
+                self.assertEqual(timing.surface_max_rate,13.5 if name in retry[11:] else 11.5 if name in retry[8:] else limit)
                 self.assertEqual(timing.retry_cube,name in retry)
                 self.assertEqual(timing.blind_outline,name in retry[1:])
                 self.assertEqual(timing.hull_plan.outline.blind_model is not None,name in retry[2:])
@@ -442,7 +476,9 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.sparse_spin,name in retry[7:])
                 self.assertEqual(timing.rapid_surfaces,name in retry[8:])
                 self.assertEqual(timing.finish_cube,name in retry[9:])
-                self.assertEqual(timing.reconsider_cube,name=='surface_reconsider')
+                self.assertEqual(timing.reconsider_cube,name in retry[10:])
+                self.assertEqual(timing.compare_turns,name in retry[11:])
+                self.assertEqual(timing.pair_glimpses,name=='surface_pairs')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
                 self.assertEqual(timing.hull_plan.rounds,2)

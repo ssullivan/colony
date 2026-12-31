@@ -34,7 +34,7 @@ function picture(lane,i){
     return
   }
   const n = Math.floor(i/32)
-  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse|rapidspin|finishcube|reconsider)-/,'')+'-'+arm+'-'+j+'.webp'
+  const url = j=>'data/policy/'+shape.value.replace(/^(new|entry|aligned|detail|velocity|capacity|deadline|memory|radial|recovery|clock|earlier|turn|motor|limited|risk|sweep|rim|check|transfer|landing|joint|corner|arcback|flight|hull|validation|refined|stereo|rolling|calibration|windowed|unseen|choice|stress|pose|ranked|recheck|guarded|surfaces|profiles|spikes|rapidturn|retryturn|blinddense|clearance|patient|bothaxes|sparse|rapidspin|finishcube|reconsider|turnsearch|halfspin)-/,'')+'-'+arm+'-'+j+'.webp'
   const img = tile(url(n))
   if((n+1)*32<(stream.blankTail?stream.blackoutTick:stream.speed.length)) tile(url(n+1))
   const c = canvas.getContext('2d')
@@ -225,9 +225,11 @@ function select(){
   names.surface_rapid='Fast rotation'
   names.surface_finish='Final steering'
   names.surface_reconsider='One more turn'
+  names.surface_windows='Compare turns'
+  names.surface_pairs='Paired glimpses'
   names.wide_rapid='Larger network'
   names.wide_lead='Larger · 80 ms earlier'
-  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes','surface_sparse','surface_rapid','surface_finish'].find(arm=>streams[arm])
+  const first=['guided','follow','horizon','glimpse','arc_cube','arc_38','rapid','wide_rapid','memory_split','clock_guided','radial_entry','rim_entry','hull_plan','hull_refine','hull_outline','hull_rolling','hull_fast2','hull_return','hull_history','hull_pose','hull_ranked','surface_plan','surface_sync','spike_margin','surface_quick','surface_fit','surface_dense','surface_clearance','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows'].find(arm=>streams[arm])
   const arms=[first,Object.keys(streams).find(arm=>arm!==first)]
   for(const lane of lanes){
     const j=lanes.indexOf(lane)
@@ -268,7 +270,7 @@ function select(){
           const t=s.finishTick/20
           b.textContent='Final steering · '+seconds(t)
           b.onclick=()=>jump(t)
-          return (s.turns?'The fish aims '+s.turns+' turns later. ':'The fish takes the current turn. ')+'Teal marks the final steering commands from '+seconds(t)+'.'
+          return (s.turns?'The fish aims '+s.turns+(s.turns===1?' turn later. ':' turns later. '):'The fish takes the current turn. ')+'Teal marks the final steering commands from '+seconds(t)+'.'
         }
         if(s.turnTick!=null){
           const retry=s.turnTick/20
@@ -377,7 +379,7 @@ new ResizeObserver(chart).observe(plot)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 async function load(){
   try{
-    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse','-transfer-surface_rapid','-transfer-surface_finish','-transfer-surface_reconsider'].map(async suffix=>{
+    const files=await Promise.all(['','-6.8','-22.1','-corrections','-speed','-entry','-aligned','-detail','-velocity_arc','-capacity','-deadline','-memory_split','-radial_entry','-memory_recovery','-clock_guided','-clock_early','-clock_turn','-clock_motor','-clock_limited','-clock_risk','-radial_fine','-rim_entry','-edge_check','-transfer-rim_entry','-transfer-landing','-transfer-joint','-transfer-corner','-transfer-return_arc','-transfer-flight','-transfer-hull_plan','-transfer-hull_fresh','-transfer-hull_refine','-transfer-hull_outline','-transfer-hull_rolling','-transfer-hull_calibrated','-transfer-hull_return','-transfer-hull_return_fresh','-transfer-hull_windows','-transfer-hull_windows_fresh','-transfer-hull_pose','-transfer-hull_ranked','-transfer-hull_update','-transfer-hull_guarded','-transfer-surface_sync','-transfer-surface_plan','-transfer-spike_margin','-transfer-surface_quick','-transfer-surface_turn','-transfer-surface_dense','-transfer-surface_clearance','-transfer-surface_patient','-transfer-surface_axes','-transfer-surface_sparse','-transfer-surface_rapid','-transfer-surface_finish','-transfer-surface_reconsider','-transfer-surface_windows','-transfer-surface_pairs'].map(async suffix=>{
       const response=await fetch('data/policy/pairs'+suffix+'.json')
       if(!response.ok)throw Error(response.status)
       return response.json()
@@ -470,7 +472,9 @@ async function load(){
       ['sparse','Blackout · short sightings','surface_sparse',files[52]],
       ['rapidspin','Blackout · 0.6 seconds per turn','surface_rapid',files[53]],
       ['finishcube','Cube · final steering','surface_finish',files[54]],
-      ['reconsider','Cube · one more turn','surface_reconsider',files[55]]]){
+      ['reconsider','Cube · one more turn','surface_reconsider',files[55]],
+      ['turnsearch','Cube · changed swims','surface_windows',files[56]],
+      ['halfspin','Half-second turns','surface_pairs',files[57]]]){
       const group=document.createElement('optgroup')
       group.label=label
       for(const [key,s] of Object.entries(streams)){
@@ -522,7 +526,9 @@ async function load(){
         sparse:[files[52],'surface_axes','surface_sparse'],
         rapidspin:[files[53],'surface_sparse','surface_rapid'],
         finishcube:[files[54],'surface_rapid','surface_finish'],
-        reconsider:[files[55],'surface_finish','surface_reconsider']
+        reconsider:[files[55],'surface_finish','surface_reconsider'],
+        turnsearch:[files[56],'surface_reconsider','surface_windows'],
+        halfspin:[files[57],'surface_windows','surface_pairs']
       }[prefix]
       const periods=new Set(Object.values(group).map(pair=>pair[b].period))
       for(const option of periodControl.options)option.disabled=!periods.has(Number(option.value))

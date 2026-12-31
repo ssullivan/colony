@@ -13,7 +13,13 @@ class TestRate(unittest.TestCase):
         reader = SimpleNamespace(sha256='unit')
         rapid = CircularFit(reader,rapid=True)
         self.assertNotEqual(rapid.sha256,CircularFit(reader,extended=True).sha256)
-        for rate in (-math.tau/.6,math.tau/.6):
+        half = CircularFit(reader,half_second=True)
+        self.assertNotEqual(rapid.sha256,half.sha256)
+        for model,period in ((rapid,.6),(half,.5)):
+            self.check_dropout(model,period)
+
+    def check_dropout(self,rapid,period):
+        for rate in (-math.tau/period,math.tau/period):
             memory = SpinMemory(rapid)
             for i in range(141):
                 angle = 2.9+i*DT*rate

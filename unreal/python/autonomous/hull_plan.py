@@ -130,7 +130,12 @@ class Approach:
             elif (self.solid and shape==2 and getattr(pace,'finish_cube',False)
                   and track.rate>9.5):
                 planner = reconsider_cube if getattr(pace,'reconsider_cube',False) else finish_cube
+                if getattr(pace,'compare_turns',False):
+                    planner = compare_turns
                 self.search = planner(*args,backend=self.backend,track=track,position_margin=margin)
+            elif self.solid and shape==4 and getattr(pace,'pair_glimpses',False) and track.rate>11.5:
+                self.search = proposals(*args,track=track,backend=self.backend,rounds=2,rolling=True,
+                                        tangent=True,returning=True,turns=1,finish=.85,position_margin=margin)
             elif self.solid and shape==2 and getattr(pace,'retry_cube',False) and track.rate>8.5:
                 self.search = retry_cube(*args,backend=self.backend,track=track,tangent=clearance,
                                          refine=clearance and getattr(pace,'refine_retry',False),
@@ -371,6 +376,8 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
                         angle=float(nominal[1][j]),cost=float(loss[j]/(len(cases)+nominal_weight)),params=params[j].tolist())
             if returning:
                 info['delay_s'] = delay
+                if finish:
+                    info['finish_s'] = finish
             sent = yield chosen,info
             if sent is not None:
                 locked[-1] = sent.copy()
@@ -417,6 +424,35 @@ def reconsider_cube(*args,track,backend,position_margin):
                          returning=True,turns=1,prefix=seq[:5],finish=.85,revisions_limit=25,
                          position_margin=position_margin*.5 if braking else position_margin,
                          nominal_weight=6. if braking else 0.)
+
+
+def compare_turns(*args,track,backend,position_margin):
+    """Probe one more arrival window per tick while risk remains high."""
+    args = (tuple(np.array(x,copy=True) for x in args[0]),*args[1:])
+    active = reconsider_cube(*args,track=track,backend=backend,position_margin=position_margin)
+    for _ in range(5):
+        seq,info = next(active)
+        yield seq,info
+    if not info['delay_s'] and info['cost']<.9:
+        yield from active
+        return
+    # A two-turn plan is already one of the early braking choices.
+    order = (4,3,2) if info['delay_s'] else (2,3,2,4)
+    for tick,turns in enumerate(order,5):
+        keep = next(active)
+        if keep[1]['cost']<.6:
+            yield keep
+            break
+        # A repeated window may become easier to reach as braking settles.
+        other = proposals(*args,track=track,backend=backend,rounds=2,rolling=True,tangent=True,
+                          returning=True,turns=turns,prefix=seq[:tick],finish=.85,revisions_limit=25,
+                          position_margin=position_margin*.5,nominal_weight=6.)
+        trial = next(other)
+        if trial[1]['cost']<keep[1]['cost']:
+            active,keep = other,trial
+        seq,info = keep
+        yield keep
+    yield from active
 
 
 def retry_cube(*args,track,backend,tangent=False,refine=False,position_margin=0.,probe=False):

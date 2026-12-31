@@ -13,9 +13,9 @@ PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','su
           'surface_memory':'memory_','surface_fit':'fit_','surface_dense':'dense_',
           'surface_clearance':'clearance_','surface_patient':'patient_','surface_axes':'axes_',
           'surface_sparse':'sparse_','surface_rapid':'rapid_','surface_finish':'finish_',
-          'surface_reconsider':'reconsider_'}
+          'surface_reconsider':'reconsider_','surface_windows':'windows_','surface_pairs':'pairs_'}
 BLIND_MODELS = ('surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
-                'surface_sparse','surface_rapid','surface_finish','surface_reconsider')
+                'surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs')
 
 
 def check_blackout(eyes,visible,start,duration):
@@ -89,10 +89,13 @@ def collect(panels,shapes=None):
                 prefix = PREFIX[arm]
                 if arm in ('surface_memory',*BLIND_MODELS):
                     stats['blind_s'] = trace[plan[0]]['hull_plan'].get('blind_s') if plan else None
-                    if arm in ('surface_sparse','surface_rapid','surface_finish','surface_reconsider'):
+                    if arm in ('surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs'):
                         stats['recovered_rate'] = trace[plan[0]]['hull_plan'].get('sparse_rate') if plan else None
-                    if arm in ('surface_finish','surface_reconsider'):
+                    if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs'):
                         stats['delay_s'] = max((r.get('hull_revision',{}).get('delay_s',0.) for r in trace),default=0.)
+                        if arm in ('surface_windows','surface_pairs'):
+                            stats['final_delay_s'] = next((r['hull_revision']['delay_s'] for r in reversed(trace)
+                                                          if 'delay_s' in r.get('hull_revision',{})),0.)
                     stats.update(range_error_mm=None,paint_error_deg=None)
                     if plan:
                         # Read simulator labels only after the recorded swim has ended.
@@ -135,7 +138,8 @@ def report(rows,arms):
                 ('surface_dense','surface_clearance'),('surface_clearance','surface_patient'),
                 ('surface_clearance','surface_axes'),('surface_axes','surface_sparse'),
                 ('surface_sparse','surface_rapid'),('surface_rapid','surface_finish'),
-                ('surface_finish','surface_reconsider')]:
+                ('surface_finish','surface_reconsider'),('surface_reconsider','surface_windows'),
+                ('surface_windows','surface_pairs')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

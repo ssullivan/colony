@@ -58,6 +58,21 @@ class FaceTrack(AngularTrack):
         super().__init__()
         self.history = deque(maxlen=400)
 
+    def expect_neighbor(self):
+        """Allow one adjacent sample after three regularly recurring glimpses."""
+        if len(self.history)<3 or self.history[-1][0]!=self.tick:
+            return False
+        gaps = np.diff([r[0] for r in self.history])
+        # Never chain weak sightings. Ignore the second frame of older pairs.
+        if gaps[-1]<8:
+            return False
+        starts = np.r_[True,gaps>2]
+        ticks = np.array([r[0] for r in self.history])[starts]
+        if len(ticks)<3:
+            return False
+        a,b = np.diff(ticks[-3:])
+        return 9<=a<=11 and 9<=b<=11 and abs(a-b)<=1
+
     def sparse_spin(self):
         """Check short arcs and isolated sightings for a missed fast rotation."""
         if len(self.history)<7 or (self.rate or 0.)>4.:

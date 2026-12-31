@@ -9,13 +9,16 @@ class CircularFit:
     """Fit phase and rate jointly, without unwrapping across blind gaps."""
     project = staticmethod(RingSpin.project)
 
-    def __init__(self, reader, *, extended=False, rapid=False):
+    def __init__(self, reader, *, extended=False, rapid=False, half_second=False):
         self.reader = reader.sha256
         self.sha256 = 'circular-fit-10-v1' if extended else 'circular-fit-v1'
         self.limit = 10. if extended else 8.
         if rapid:
             self.sha256 = 'circular-fit-12-v1'
             self.limit = 12.
+        if half_second:
+            self.sha256 = 'circular-fit-14-v1'
+            self.limit = 14.
         self.ages = torch.arange(WINDOW) * DT
         self.rates = torch.linspace(-self.limit,self.limit,int(40*self.limit)+1)
         angles = self.rates[:, None] * self.ages

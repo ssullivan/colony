@@ -45,7 +45,7 @@ def export(out, reference, student, *, period=None):
 
 def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capacity=False,
                 deadline=False, memory=False, radial=False, recovery=False, clocks=False,transfer=False,new_starts=False,
-                shapes=None):
+                shapes=None, seeds=None):
     """Only include scored reruns paired with the complete original task."""
     arms, scores = [], {}
     for panel in panels:
@@ -79,6 +79,8 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             raise ValueError('Unexpected comparison arm')
         arms.append((arm,panel))
         for seed,r in rows.items():
+            if seeds is not None and seed not in seeds:
+                continue
             if (arm,seed) in scores:
                 raise ValueError('Duplicate swim')
             scores[arm,seed] = dict(r,shape=r['shape']+'-'+str(seed))
@@ -153,7 +155,13 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_rapid'
         if any(arm=='surface_reconsider' for arm,_ in arms):
             baseline = 'surface_finish'
+        if any(arm=='surface_windows' for arm,_ in arms):
+            baseline = 'surface_reconsider'
+        if any(arm=='surface_pairs' for arm,_ in arms):
+            baseline = 'surface_windows'
     matched = {seed for arm,seed in scores if arm!=baseline and (baseline,seed) in scores}
+    if seeds is not None and matched!=set(seeds):
+        raise ValueError('Missing requested comparison pair')
     filename = 'pairs-corrections.json'
     if speed or velocity or deadline or memory or radial or recovery or clocks or transfer:
         models = {arm for arm,_ in arms} - {baseline}
@@ -259,14 +267,14 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if row.get('hull_revision',{}).get('delay_s'):
                             stream['turnTick'] = i
                             break
-                if arm in ('surface_finish','surface_reconsider') and 'planTick' in stream:
+                if arm in ('surface_finish','surface_reconsider','surface_windows','surface_pairs') and 'planTick' in stream:
                     start = stream['planTick']
                     final = next((row['hull_revision'] for row in reversed(trace)
                                   if 'hull_revision' in row),trace[start]['hull_plan'])
                     if len(final['params'])==10:
                         delay = final['delay_s']
                         retry = arm=='surface_reconsider' and stream.get('turnTick')==start+5
-                        lead = .85 if retry else .55
+                        lead = final.get('finish_s',.85 if retry else .55)
                         switch = start+round((trace[start]['phase_time']+delay-lead)/.05)
                         if switch<len(keys):
                             # Revisions after the switch cannot change a command already sent.
@@ -349,10 +357,11 @@ if __name__=='__main__':
     mode.add_argument('--transfer-panels',type=Path,nargs='*')
     parser.add_argument('--new-starts',action='store_true')
     parser.add_argument('--transfer-shapes',nargs='+',help='Restrict matched transfer panels to these meshes')
+    parser.add_argument('--transfer-seeds',nargs='+',type=int,help='Export these matched live reruns')
     args = parser.parse_args()
     if args.transfer_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.transfer_panels],transfer=True,
-                    new_starts=args.new_starts,shapes=args.transfer_shapes)
+                    new_starts=args.new_starts,shapes=args.transfer_shapes,seeds=args.transfer_seeds)
     elif args.clock_panels is not None:
         comparisons(args.out,[args.reference,args.student,*args.clock_panels],clocks=True)
     elif args.recovery_panels is not None:

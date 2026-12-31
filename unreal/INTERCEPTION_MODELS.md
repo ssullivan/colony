@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_reconsider` with the five-shape calibration
+The mixed-shape trial selects `surface_pairs` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2695,7 +2695,7 @@ foreach ($arm in 'surface_rapid','surface_finish') {
 
 ### Reconsidering a direct crossing
 
-The calibrated default `surface_reconsider` runs the same final steering search for cubes above 9.5 rad/s. After five commands it keeps any existing delay and any direct plan with cost below 0.9. Otherwise it tries the next revolution. The new trajectory must preserve the five commanded motor vectors. Final steering starts 0.85 seconds before the new projected contact, with up to 25 revisions from the original planning tick. If still braking at command five, the nominal forecast gets six extra votes and the position margin is halved. The timing choice is a heuristic. The controller receives no simulator measurements.
+The `surface_reconsider` controller runs the same final steering search for cubes above 9.5 rad/s. After five commands it keeps any existing delay and any direct plan with cost below 0.9. Otherwise it tries the next revolution. The new trajectory must preserve the five commanded motor vectors. Final steering starts 0.85 seconds before the new projected contact, with up to 25 revisions from the original planning tick. If still braking at command five, the nominal forecast gets six extra votes and the position margin is halved. The timing choice is a heuristic. The controller receives no simulator measurements.
 
 | Paired cube starts at 0.6 s per turn | Final steering | Reconsider |
 | --- | ---: | ---: |
@@ -2713,6 +2713,51 @@ foreach ($arm in 'surface_finish','surface_reconsider') {
   & $py -m autonomous.solid_trial ../Local/retry-$arm --seed 652491 --balanced --periods 0.6 0.6 --shapes cube --variant $arm --blackout 78 1277 --fine-spin
 }
 & $py -m autonomous.surface_report ../Local/retry.csv ../Local/retry-surface_finish ../Local/retry-surface_reconsider
+```
+
+### Choosing a turn and reading half-second rotations
+
+At 20 Hz a 0.5 s revolution spans ten frames. The calibrated mixed-shape controller uses a ±14 rad/s grid on rings and allows hull planning below 13.5 rad/s. On a fast cube above 9.5 rad/s, `surface_windows` spends at most four more commands comparing alternative turns. Every new trajectory starts from the original inertial snapshot with the executed motor prefix locked. The search stops comparing when cost falls below 0.6. Delays refer to the planned turn. They can change as the search proceeds.
+
+At 0.6 s per turn, [12 new cube starts](surface-windows-fresh.csv) gave the same eight hits in both arms with unchanged hit times. The new search exceeded 85 ms on 26 of 1,801 decisions compared with 8 of 1,790. On [20 earlier starts](surface-windows-replay.csv), 14 replayed exactly and six were rerun in Unreal. Two misses became hits, moving the combined result from 13 to 15. Both shared hits among the six changed swims took longer. These were development cases.
+
+At 0.5 s per turn the [first five swims](surface-windows-half.csv) produced 4/5. The [balanced panel](surface-windows-wide.csv) produced 11/20. The octahedron timeout had seven strong observations spaced ten ticks apart. The updated reader allows one weaker adjacent reading after three sightings spaced 9 to 11 ticks apart with gaps differing by at most one tick. A second weak reading cannot follow the first. This supplies a local direction for the existing spin fit. On cylinders above 11.5 rad/s the planner aims one turn later with a separate steering segment about 0.85 s before expected contact.
+
+[Matched octahedron and cylinder reruns](surface-pairs.csv) improved from 3/8 to 7/8. The timeout became a 7.075 s hit and three of the four missed cylinders hit. The remaining cylinder missed by a larger angle. On [19 independently drawn, validated starts](surface-pairs-hold.csv), the new calibrated default `surface_pairs` hit 14. It scored 4/4 each on torus, spiky sphere and octahedron, 2/3 on cylinder and 0/4 on cube. Of 2,704 decisions, 16 exceeded 85 ms with a peak of 140.43 ms. The worker runs in lockstep, so this is not a real-time guarantee.
+
+Two complete 20-start draws failed the existing geometry audit. Each contained a first contact too far inside a cylinder end cap. The cap is 42.5 cm from center with a 1 cm tolerance. Draw 842365 had a contact at 41.497642 cm on seed 1410456614. Draw 592358 had a contact at 40.935966 cm on seed 1277463624. Neither failed panel contributes scores. We reran the remaining 19 starts of the second draw from scratch. This leaves one unscored start, so the score cannot establish a full balanced hit rate.
+
+The wider ring search changed commands on eight of twelve prior torus starts between 0.7 and 1.4 seconds per turn. All eight hit in live reruns. The other four replayed exactly.
+
+#### Learning to select a turn
+
+We reused the six-window simulation data generated by `autonomous.window_policy` from 40 prior approach families. Each of five folds held out eight complete families. The recurrent model sees the six possible future windows computed from a common sensor history. It has no access to future measurements. The probe adds the predicted first-touch angle after two generations of trajectory search for each window. Labels use the predicted angle after refinement. These are simulated choices under an earlier planner, separate from live first-touch results.
+
+| Choice on 320 simulated approaches | Predicted hits | Median seconds from planning on hits |
+| --- | ---: | ---: |
+| Immediate | 199 | 1.33 |
+| Lowest initial angle | 250 | 2.53 |
+| Angle with a time penalty fitted on training families | 247 | 1.97 |
+| Linear classifier | 222 | 2.20 |
+| Two hidden layers | 209 | 1.96 |
+| Bidirectional GRU | 221 | 1.38 |
+| Three-model average | 222 | 1.99 |
+| Linear with probe | 250 | 2.47 |
+| Two hidden layers with probe | 246 | 1.94 |
+| Bidirectional GRU with probe | 242 | 1.37 |
+| Three-model average with probe | 250 | 1.99 |
+
+Only 273 approaches contained any successful window. Successful subsets vary by model. With the probe, the ensemble traded 11 previous hits for 11 new ones compared with choosing the smallest angle. On the 239 shared hits it was faster on 66 and slower on 33. The median change was zero. The probe GRU was 0.575 s faster at the median on 229 shared hits with the angle rule, at a cost of eight fewer hits overall. None of the trained classifiers surpassed the best hit count of a simple angle comparison. The live controller still uses explicit trajectory scoring. [All out-of-fold predictions](turn-ranking.csv).
+
+Reproduce from the Python directory with the calibrated checkpoints and FineSpin worker. Use CUDA-enabled PyTorch for the final training command and the simulation dataset generated in the earlier window experiment.
+
+```powershell
+& $py -m autonomous.solid_trial ../Local/half-wide --seed 261408 --balanced --periods 0.5 --shapes torus spiky cube octahedron cylinder --variant surface_windows --blackout 78 1277 --fine-spin
+& $py -m autonomous.solid_trial ../Local/half-rerun --seed 261408 --balanced --periods 0.5 --shapes octahedron cylinder --variant surface_pairs --blackout 78 1277 --fine-spin
+& $py -m autonomous.surface_report ../Local/half-rerun.csv ../Local/half-wide ../Local/half-rerun --shapes octahedron cylinder
+& $py -m autonomous.solid_trial ../Local/half-new --seed 592358 --balanced --periods 0.5 --shapes torus spiky cube octahedron cylinder --variant surface_pairs --blackout 78 1277 --fine-spin --only-seeds 254053448 509905992 765758536 1021611080 683105269 938957813 1194810357 1450662901 1706515445 305952118 561804662 817657206 1073509750 1329362294 334098310 589950854 845803398 1101655942 1357508486
+& $py -m autonomous.surface_report ../Local/half-new.csv ../Local/half-new
+& $py -m autonomous.turn_ranking ../Local/window38.npz ../Local/new-turn-ranking.csv
 ```
 
 ### Reproducing the face experiments
