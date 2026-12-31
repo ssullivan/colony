@@ -2402,7 +2402,7 @@ replaying the updated controllers reproduced all issued commands.
 
 ### Planning first contact on five moving shapes
 
-The mixed-shape trial selects `surface_diagonal` with the five-shape calibration
+The mixed-shape trial selects `surface_peak` with the five-shape calibration
 or `surface_turn` without it when the Glimpse
 checkpoints, calibrated stereo edges, multi-shape CPU kernel and
 FineSpin worker are available. It uses 120 Hz physics and 20 Hz
@@ -2823,7 +2823,7 @@ foreach ($arm in 'surface_flank','surface_stride','surface_cadence') {
 
 ### Timing a diagonal crossing and recovering from a predicted miss
 
-The calibrated default `surface_diagonal` changes fast cube approaches during stereo blackout. For a fitted spin above 11.5 rad/s and a sweep axis with both absolute components below 0.84, the fish estimates the dominant direction of center movement. It uses the guarded translation fit and compares crossing times one turn earlier through six turns later. A strong sideways sweep can favor the earlier approach. When the sweep follows the direction of travel, the fish can aim one turn later. Otherwise it selects the strongest opposing velocity from the current through the sixth later turn.
+The previous default `surface_diagonal` changes fast cube approaches during stereo blackout. For a fitted spin above 11.5 rad/s and a sweep axis with both absolute components below 0.84, the fish estimates the dominant direction of center movement. It uses the guarded translation fit and compares crossing times one turn earlier through six turns later. A strong sideways sweep can favor the earlier approach. When the sweep follows the direction of travel, the fish can aim one turn later. Otherwise it selects the strongest opposing velocity from the current through the sixth later turn.
 
 The fish targets a paint phase near 1.43 rad when the center moves with the sweep and −0.04 rad otherwise. The search samples nose positions on the moving face, biases the approach velocity against translation and refines steering over 35 revisions. All positions and rates at decision time come from the sensor history.
 
@@ -2866,6 +2866,37 @@ foreach ($arm in 'surface_cadence','surface_diagonal') {
 ```
 
 For risk prediction run `python -m autonomous.crossing_risk OUTPUT.csv PANELS --device cuda` with the original `surface_cadence` recordings in draw order 286149, 376245, 653891 and 917613. The saved CSV gives the exact family seeds. For selected comparisons use `--only-seeds` on both the trial and report commands.
+
+### Choosing a route after stereo blackout
+
+`surface_peak` extends `surface_diagonal` for moving cubes above 11.5 rad/s. It can start during synchronization, uses the guarded translation fit across tilts, and retries a failed fit from a nearer starting depth when the initial estimate exceeds 4 m. The same residual checks apply. The planner receives only sensor history and its own commands.
+
+For each of the next twelve feasible crossings, estimate the signed lateral velocity of the cube at a chosen paint phase. Prefer higher speed with a small penalty for waiting. At the selected crossing, compare 0.55 s and 1.85 s of final steering with the original approach when available. The two new searches each sample 96 candidate paths per generation. Every route incorporates the same executed motor command at every comparison. After 19 commands the winning route continues refining alone. The comparison reduces the time penalty from 0.08 to 0.005 per second to prioritize first contact on paint. This is a planning change using the existing learned perception, with no new network weights.
+
+| Moving cube at two turns per second | Diagonal timing | Route comparison |
+| --- | ---: | ---: |
+| [Development draw 217549](surface-peak.csv) | 3/12 | 6/12 |
+| [Fresh draw 709231, validated pairs](surface-peak-fresh.csv) | 3/10 | 6/10 |
+
+Both cameras went dark at 3.90 s. The worker ran at 120 Hz with 20 Hz control. Only first touch within 25.71° counts. The fresh draw originally had 12 pairs. Unreal logged first contacts 1.050 cm and 1.013 cm inside the surface for seeds 1065588195 and 1004747185 on the new arm. The existing 1 cm check rejected the panel. We reran both arms on the other ten seeds. Both exclusions were misses for the reference. All three previous hits were retained with median time change zero. The three extra hits took 1.02 to 3.18 s longer than the corresponding misses. Median successful time rose from 6.96 to 8.18 s. There were 11 decisions above 85 ms out of 1,656 with a peak of 193.46 ms. This small draw supports the new calibrated default but leaves four misses. Two were forecast as hits and two as misses.
+
+The three shared development hits had a median time change of zero. The median over successful swims moved from 6.77 to 7.21 s. The new controller exceeded 85 ms on 12 of 1,954 decisions with a peak of 169.70 ms. The full development replay matched every motor command. Slower cube replays reproduced 2,144 commands from 16 swims at 0.6 s per turn and 580 commands from four swims at 0.7 s per turn.
+
+Three development misses were already predicted by the final plan. Three others had predicted angles just inside the paint. On 526829847 and 838055378 the final forecasts were 25.29° and 25.63° but measured contacts were 30.59° and 30.58°. Both had about 5 mm of range error and only 0.03° of paint direction error. Check the sensitivity of first contact to range and physics substep timing before attributing those failures to rotation tracking.
+
+Run from `python` with the calibrated weights and the FineSpin worker.
+
+```powershell
+$py = '..\.venv\Scripts\python.exe'
+$valid = 723583513,588808369,1073184966,1183358550,1012038465,536617700,783160435,1158832416,545819715,1044143978
+foreach ($seed in 217549,709231) {
+    $subset = if ($seed -eq 709231) { @('--only-seeds') + $valid }
+    foreach ($arm in 'surface_diagonal','surface_peak') {
+        & $py -m autonomous.solid_trial "../Local/route-$seed-$arm" --seed $seed --balanced --periods 0.5 0.5 0.5 --shapes cube --variant $arm --blackout 78 1277 --fine-spin @subset
+    }
+    & $py -m autonomous.surface_report "../Local/route-$seed.csv" "../Local/route-$seed-surface_diagonal" "../Local/route-$seed-surface_peak"
+}
+```
 
 ### Reproducing the face experiments
 

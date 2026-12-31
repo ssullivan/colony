@@ -36,7 +36,7 @@ SURFACE_ARMS = ('solid_contact','surface_plan','surface_sync','spike_margin','su
                 'surface_memory','surface_fit','surface_dense','surface_clearance','surface_patient','surface_axes',
                 'surface_sparse','surface_rapid','surface_finish','surface_reconsider','surface_windows','surface_pairs',
                 'surface_early','surface_flank','surface_stride','surface_cadence','surface_restart','surface_cross',
-                'surface_diagonal','surface_duel')
+                'surface_diagonal','surface_duel','surface_peak')
 VARIANTS = (*SLOW_ARMS,*MEMORY_ARMS,*SURFACE_ARMS,
             'facets','stereo','fused','corner','through','spikes','confirm',
             'terminal','repeat_arc','polar','selective','hybrid','continuous','trim','depth',
@@ -759,7 +759,8 @@ class FacetMotion(ShapeMotion):
 def experiment(visual,clock,lead,path,arm):
     if path is None or arm not in VARIANTS:
         raise ValueError('Choose a facet reader checkpoint and variant')
-    diagonal = arm=='surface_diagonal'
+    peak = arm=='surface_peak'
+    diagonal = arm=='surface_diagonal' or peak
     duel = arm=='surface_duel'
     cross = arm=='surface_cross' or duel
     restart = arm=='surface_restart' or cross
@@ -913,6 +914,7 @@ def experiment(visual,clock,lead,path,arm):
             timing.restart = restart
             timing.cross = cross
             timing.diagonal = diagonal
+            timing.peak = peak
             timing.duel = duel
             timing.surface_max_rate = 13.5 if windows else 11.5 if rapid_surfaces else 9.5 if quick else 8.5
             timing.retry_cube = next_turn

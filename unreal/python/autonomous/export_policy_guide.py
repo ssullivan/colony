@@ -161,7 +161,9 @@ def comparisons(out, panels, *, speed=False, detail=False, velocity=False, capac
             baseline = 'surface_windows'
         if any(arm in ('surface_early','surface_flank') for arm,_ in arms):
             baseline = 'surface_pairs'
-        if any(arm=='surface_diagonal' for arm,_ in arms):
+        if any(arm=='surface_peak' for arm,_ in arms):
+            baseline = 'surface_diagonal'
+        elif any(arm=='surface_diagonal' for arm,_ in arms):
             baseline = 'surface_flank' if any(arm=='surface_flank' for arm,_ in arms) else 'surface_cadence'
         elif any(arm in ('surface_cross','surface_restart') for arm,_ in arms):
             baseline = 'surface_cadence'
@@ -285,7 +287,12 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         delay = final['delay_s']
                         retry = arm=='surface_reconsider' and stream.get('turnTick')==start+5
                         lead = final.get('finish_s',.85 if retry else .55)
-                        advance = trace[start]['hull_plan'].get('advance_s',0.)
+                        advance = final.get('advance_s',trace[start]['hull_plan'].get('advance_s',0.))
+                        if 'route' in final:
+                            routes = [trace[start]['hull_plan']['route']]
+                            routes.extend(row['hull_revision']['route'] for row in trace if 'hull_revision' in row)
+                            stream.update(route=final['route'],choiceTick=start+min(len(routes)-1,18),
+                                          routeChanges=[start+i for i in range(1,len(routes)) if routes[i]!=routes[i-1]])
                         if advance:
                             stream['advanceSeconds'] = advance
                             stream['flank'] = trace[start]['hull_plan'].get('flank',0.)
@@ -295,6 +302,8 @@ def publish(out,arms,scores,count,filename,comparison=False):
                         if final.get('restart'):
                             stream.update(restartTick=start+5,cross=final['cross'],phaseShift=shift)
                         switch = start+round((trace[start]['phase_time']-advance+delay+shift-lead)/.05)
+                        if stream.get('routeChanges'):
+                            switch = max(switch,stream['routeChanges'][-1])
                         if switch<len(keys):
                             # Revisions after the switch cannot change a command already sent.
                             active = trace[switch].get('hull_revision',final)

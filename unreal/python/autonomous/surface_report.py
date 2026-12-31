@@ -16,8 +16,8 @@ PREFIX = {'surface_sync':'','spike_margin':'spike_','surface_quick':'quick_','su
           'surface_reconsider':'reconsider_','surface_windows':'windows_','surface_pairs':'pairs_',
           'surface_early':'early_','surface_flank':'flank_','surface_stride':'stride_',
           'surface_cadence':'cadence_','surface_restart':'restart_','surface_cross':'cross_',
-          'surface_diagonal':'diagonal_','surface_duel':'duel_'}
-RECOVERY_MODELS = ('surface_restart','surface_cross','surface_diagonal','surface_duel')
+          'surface_diagonal':'diagonal_','surface_duel':'duel_','surface_peak':'peak_'}
+RECOVERY_MODELS = ('surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak')
 FLANK_MODELS = ('surface_flank','surface_stride','surface_cadence',*RECOVERY_MODELS)
 EARLY_MODELS = ('surface_early',*FLANK_MODELS)
 WINDOW_MODELS = ('surface_windows','surface_pairs',*EARLY_MODELS)
@@ -119,6 +119,13 @@ def collect(panels,shapes=None):
                         stats['fifth_cost'] = revisions[3]['cost'] if len(revisions)>=4 else None
                         stats['restarted'] = int(any(r.get('restart') for r in revisions))
                         stats['phase_shift_s'] = revisions[-1].get('phase_shift_s',0.) if revisions else None
+                        if arm=='surface_peak':
+                            history = ([trace[plan[0]]['hull_plan']]+revisions) if plan else []
+                            routes = [p['route'] for p in history if 'route' in p]
+                            stats['route'] = routes[-1] if routes else None
+                            stats['switches'] = sum(a!=b for a,b in zip(routes,routes[1:]))
+                            stats['final_advance_s'] = history[-1]['advance_s'] if routes else None
+                            stats['forecast_deg'] = history[-1]['angle'] if routes else None
                     if arm in FINISH_MODELS:
                         stats['delay_s'] = max((r.get('hull_revision',{}).get('delay_s',0.) for r in trace),default=0.)
                         if arm in WINDOW_MODELS:
@@ -176,7 +183,8 @@ def report(rows,arms):
                 ('surface_windows','surface_cadence'),('surface_flank','surface_cadence'),
                 ('surface_stride','surface_cadence'),('surface_cadence','surface_restart'),
                 ('surface_cadence','surface_cross'),('surface_flank','surface_diagonal'),
-                ('surface_cadence','surface_diagonal'),('surface_cadence','surface_duel')]:
+                ('surface_cadence','surface_diagonal'),('surface_cadence','surface_duel'),
+                ('surface_diagonal','surface_peak')]:
         if a not in arms or b not in arms:
             continue
         delta = [float(r[b+'_seconds'])-float(r[a+'_seconds']) for r in rows

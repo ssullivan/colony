@@ -62,6 +62,7 @@ class Approach:
             drive = pace.correction
             alternate = None
             early = False
+            peak = False
             ready = (getattr(pace,'initial_shape',None)==2 and getattr(pace,'crossing',None) is not None
                      and bool(getattr(drive,'trace',None)) and drive.trace[-1].get('mode_sync')=='neural'
                      and (drive.memory.rate or 0.)>5.4)
@@ -72,11 +73,14 @@ class Approach:
                 trace = drive.trace[-1] if getattr(drive,'trace',None) else {}
                 eta = trace.get('phase_time') or 0.
                 stride = getattr(pace,'stride',False)
-                early = (shape==2 and getattr(pace,'early_crossing',False) and not self.checked_early and 2.5<eta<3.85
-                         and 2.5<pace.gap<3.6 and not np.any(eyes) and (drive.memory.rate or 0.)>(10. if stride else 11.5))
+                peak = shape==2 and getattr(pace,'peak',False) and (drive.memory.rate or 0.)>11.5
+                early = (shape==2 and getattr(pace,'early_crossing',False) and not self.checked_early
+                         and 2.5<eta<(5.5 if peak else 3.85) and 2.5<pace.gap<(4.2 if peak else 3.6)
+                         and not np.any(eyes) and (drive.memory.rate or 0.)>(10. if stride else 11.5))
                 ready = (shape in PROJECTORS and shape!=5 and self.backend is not None
                          and getattr(pace,'crossing',None) is not None
-                         and trace.get('mode_sync') in ('corner','terminal','neural')
+                         and (trace.get('mode_sync') in ('corner','terminal','neural')
+                              or (peak and early and trace.get('mode_sync')=='synchronize'))
                          and (early or (.9<eta<1.45 and pace.gap<1.8)))
                 if ready and not ring:
                     if (getattr(pace,'sparse_spin',False) and not np.any(eyes)
@@ -118,7 +122,11 @@ class Approach:
                 if early and getattr(pace,'cadence',False):
                     options['cadence'] = True
                     options['diagonal'] = getattr(pace,'diagonal',False)
+                    if peak:
+                        options['peak'] = True
                 track = self.outline.estimate(depth,axis,phase,rate,pace.optics.calibration,**options)
+                if peak and early and track is None and depth>4.:
+                    track = self.outline.estimate(depth-.5,axis,phase,rate,pace.optics.calibration,**options)
             if self.solid:
                 from .cube_outline import correct_depth
                 from .hull_native import Native
@@ -143,9 +151,14 @@ class Approach:
                             and np.max(abs(track.axis))<.84)
                 if diagonal:
                     earlier = diagonal_window(track,args[-1])
-                if earlier is None:
+                peak = peak and track.rate>11.5
+                if peak and (earlier is None or earlier>7.5):
+                    earlier = args[-1]
+                    flank = 0.
+                    self.search = None
+                elif earlier is None:
                     return None
-                if diagonal:
+                elif diagonal:
                     flank = 0.
                     self.search = diagonal_search(*args[:-1],earlier,track=track,backend=self.backend)
                 else:
@@ -160,6 +173,8 @@ class Approach:
                         self.search = recover_crossing(self.search,*args[:-1],earlier,track=track,
                                                        backend=self.backend,cross=pace.cross,
                                                        duel=getattr(pace,'duel',False))
+                if peak:
+                    self.search = peak_search(self.search,*args,track=track,backend=self.backend,original=earlier)
             elif self.pose_study:
                 from .pose_study import choose
                 if self.backend is None or track is None or abs(track.rate-4*np.pi)>.2:
@@ -201,7 +216,7 @@ class Approach:
                             phase=track.phase,rate=track.rate,center_error=track.residual)
             info.update(native=self.backend is not None,rounds=self.rounds)
             if early:
-                info['advance_s'] = args[-1]-earlier
+                info.setdefault('advance_s',args[-1]-earlier)
                 info['flank'] = flank
             if self.solid:
                 info['shape_vote'] = shape
@@ -287,11 +302,14 @@ def diagonal_search(*args,track,backend):
     j = np.linalg.norm(track.coefficients[1:],axis=0).argmax()
     # Longer steering allows the fish to reach the side of a translating face.
     finish = 1.25 if eta>5. or (pick!=j and abs(track.axis[j])<=.78) else .55
-    for seq,info in proposals(*args[:-1],eta,backend=backend,track=track,rounds=2,rolling=True,
-                              tangent=True,returning=True,turns=0,finish=finish,position_margin=.004,
-                              nominal_weight=6.,revisions_limit=35,cross_goal=(direction,pick)):
-        info.update(diagonal=True,phase_shift_s=eta-args[-1])
-        yield seq,info
+    search = proposals(*args[:-1],eta,backend=backend,track=track,rounds=2,rolling=True,
+                       tangent=True,returning=True,turns=0,finish=finish,position_margin=.004,
+                       nominal_weight=6.,revisions_limit=35,cross_goal=(direction,pick))
+    plan = next(search,None)
+    while plan is not None:
+        plan[1].update(diagonal=True,phase_shift_s=eta-args[-1])
+        sent = yield plan
+        plan = search.send(sent) if sent is not None else next(search,None)
 
 
 def crossing_goal(track,eta):
@@ -354,12 +372,61 @@ def recover_crossing(active,*args,track,backend,cross,duel=False):
         yield from challenger()
 
 
+def peak_window(track,eta):
+    """Prefer a fast relative sweep that exposes the paint before a corner."""
+    j = np.linalg.norm(track.coefficients[1:],axis=0).argmax()
+    _,s,k = track.coefficients
+    along = abs(track.axis[j])>np.sqrt(.5)
+    sign = np.sign(track.axis[j])*(1 if along else -1)
+    offset = 1.85 if along else -.5
+    base = eta+(offset-(track.phase+eta*track.rate+np.pi)%(2*np.pi)+np.pi)/track.rate
+    period = 2*np.pi/track.rate
+    start = base+period*np.ceil((max(2.4,(track.depth-.565)/1.22)-base)/period)
+    choices = start+period*np.arange(12)
+    a = choices*track.frequency
+    speed = (s[j]*np.cos(a)-k[j]*np.sin(a))*track.frequency*sign
+    t = choices[np.argmax(speed-.03*(choices-start))]
+    goal = np.zeros(2)
+    goal[j] = -sign
+    return float(t),(goal,1-j if along else j)
+
+
+def peak_search(active,*args,track,backend,original):
+    """Compare the existing crossing with short and long steering at peak translation."""
+    from concurrent.futures import ThreadPoolExecutor
+    eta,goal = peak_window(track,args[-1])
+    routes = []
+    if active is not None:
+        routes.append(('original',original,active))
+    for finish in (.55,1.85):
+        other = proposals(*args[:-1],eta,backend=backend,track=track,rounds=2,count=96,
+                          rolling=True,tangent=True,returning=True,turns=0,finish=finish,
+                          position_margin=.005,nominal_weight=4.,revisions_limit=38,cross_goal=goal)
+        routes.append(('short' if finish<1. else 'long',eta,other))
+    # Every candidate sees the same command prefix. Retain a small time penalty
+    # while the initial trajectories are still being refined.
+    sent = None
+    with ThreadPoolExecutor(max_workers=len(routes)) as pool:
+        for tick in range(19):
+            futures = [pool.submit(search.send,sent) for _,_,search in routes]
+            choices = [job.result() for job in futures]
+            winner = min(range(len(routes)),key=lambda i: choices[i][1]['cost']-.075*choices[i][1]['seconds'])
+            name,when,search = routes[winner]
+            seq,info = choices[winner]
+            info.update(route=name,advance_s=args[-1]-when)
+            sent = seq[tick]
+            yield seq,info
+    for seq,info in search:
+        info.update(route=name,advance_s=args[-1]-when)
+        yield seq,info
+
+
 def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,rounds=1,track=None,
               tangent=False,rolling=False,returning=False,turns=None,prefix=(),center_tip=False,spike_spread=0.,
               near_margin=0.,position_margin=0.,finish=0.,nominal_weight=0.,revisions_limit=18,flank=0.,
               cross_goal=None):
     """Yield one plan per command, keeping the initial forecast and executed prefix fixed."""
-    horizon = 7.5 if cross_goal is not None else 3.4 if finish else 2.
+    horizon = 11. if cross_goal is not None else 3.4 if finish else 2.
     if rounds<1 or count<8 or not .05<=eta<=horizon:
         raise ValueError('Invalid search size or planning horizon')
     if finish and (not tangent or track is None or getattr(track,'ring',False) or not 0.<finish<eta):
@@ -371,7 +438,7 @@ def proposals(state,offsets,gap,axis,phase,rate,eta,count=128,backend=None,round
             raise ValueError('Explicit turn search requires a fitted fast target and zero to five turns')
         delay = turns*2*np.pi/track.rate
     eta += delay
-    max_brake = 55. if delay or cross_goal is not None else 8.
+    max_brake = 100. if cross_goal is not None and eta>7.5 else 55. if delay or cross_goal is not None else 8.
     axis = np.array(axis,copy=True)
     ticks = int(np.ceil((eta+.38)/.05))
     t = STEP*np.arange(ticks*SUBSTEPS)

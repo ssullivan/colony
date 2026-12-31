@@ -94,6 +94,50 @@ class TestHullPlan(unittest.TestCase):
             track.rate = 2*math.pi/period
             self.assertIsNone(early_crossing(track,3.25,True))
 
+    def test_peak_window_respects_travel_time_and_signed_translation(self):
+        from types import SimpleNamespace
+        from autonomous.hull_plan import peak_window
+        for j in (0,1):
+            for along in (False,True):
+                axis = np.array([-.8,.6])
+                if (j==0)!=along:
+                    axis = axis[::-1]
+                coeff = np.zeros((3,2))
+                coeff[1,j] = .65
+                track = SimpleNamespace(coefficients=coeff,axis=axis,rate=4*np.pi,
+                                        frequency=1.,depth=3.95,phase=.37)
+                t,(goal,pick) = peak_window(track,3.4)
+                self.assertGreaterEqual(t,(track.depth-.565)/1.22)
+                self.assertLess(t,(track.depth-.565)/1.22+6.)
+                self.assertAlmostEqual(np.cos(track.phase+t*track.rate-(1.85 if along else -.5)),1.)
+                self.assertEqual(pick,1-j if along else j)
+                self.assertLess(goal[j]*np.cos(t),0.)
+                self.assertEqual(goal[1-j],0.)
+
+    def test_peak_search_keeps_one_shared_history_and_commits(self):
+        from unittest.mock import patch
+        from autonomous.hull_plan import peak_search
+        histories = {0:[],1:[],2:[]}
+        def route(i):
+            for tick in range(24):
+                seq = np.full((24,5),i,dtype=float)
+                seq[:tick] = np.array(histories[i]).reshape(-1,5)
+                cost = .45 if i==tick%3 else 1.
+                sent = yield seq,dict(cost=cost,seconds=3.+i)
+                histories[i].append(seq[tick] if sent is None else sent.copy())
+        def proposal(*args,finish,**kwargs):
+            return route(1 if finish<1 else 2)
+        with patch('autonomous.hull_plan.proposals',proposal),patch(
+                'autonomous.hull_plan.peak_window',return_value=(5.,None)):
+            result = list(peak_search(route(0),3.,track=None,backend=None,original=3.))
+        self.assertEqual(len(result),24)
+        self.assertEqual([info['route'] for _,info in result[:3]],['original','short','long'])
+        self.assertEqual(result[1][1]['advance_s'],-2.)
+        for t,(seq,info) in enumerate(result):
+            np.testing.assert_array_equal(seq[:t,0],[j%3 if j<19 else 0 for j in range(t)])
+            if t>=18:
+                self.assertEqual(info['route'],'original')
+
     def test_diagonal_window_considers_early_and_late_motion(self):
         from types import SimpleNamespace
         from autonomous.hull_plan import diagonal_window
@@ -570,7 +614,7 @@ class TestHullPlan(unittest.TestCase):
             retry = ('surface_turn','surface_memory','surface_fit','surface_dense','surface_clearance',
                      'surface_patient','surface_axes','surface_sparse','surface_rapid','surface_finish','surface_reconsider',
                      'surface_windows','surface_pairs','surface_early','surface_flank','surface_stride','surface_cadence',
-                     'surface_restart','surface_cross','surface_diagonal','surface_duel')
+                     'surface_restart','surface_cross','surface_diagonal','surface_duel','surface_peak')
             for name in ('solid_contact','surface_plan','surface_sync','spike_margin','surface_quick',*retry):
                 create = experiment(pilot.visual,pilot.clock,pilot.lead,DEFAULT_READER,name)
                 timing = create()['timing']
@@ -598,7 +642,8 @@ class TestHullPlan(unittest.TestCase):
                 self.assertEqual(timing.cadence,name in retry[16:])
                 self.assertEqual(timing.restart,name in ('surface_restart','surface_cross','surface_duel'))
                 self.assertEqual(timing.cross,name in ('surface_cross','surface_duel'))
-                self.assertEqual(timing.diagonal,name=='surface_diagonal')
+                self.assertEqual(timing.diagonal,name in ('surface_diagonal','surface_peak'))
+                self.assertEqual(timing.peak,name=='surface_peak')
                 self.assertEqual(timing.duel,name=='surface_duel')
                 self.assertEqual(timing.hull_plan.rings,name!='solid_contact')
                 self.assertTrue(timing.hull_plan.rolling and timing.hull_plan.solid)
