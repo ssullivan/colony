@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the fish reads a frame · Colony Unreal Reef Lab</title>
+<link rel="stylesheet" href="../guide.css"><link rel="stylesheet" href="replay.css">
+<style>
+h2{font-size:clamp(27px,3.2vw,40px)}
+h3{font-size:21px;margin-bottom:10px}
+p{max-width:78ch}
+header p{max-width:71ch}
+.panel p{font-size:15px}
+.panel+.panel{margin-top:0}
+.stage{scroll-margin-top:1em}
+.tape{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:16px 0}
+.tape figure{min-width:0}
+.tape strong{font-size:15px;display:block}
+.eye{aspect-ratio:1;overflow:hidden;position:relative;border-radius:6px;background:var(--panel)}
+.eye img{width:1280%;left:-670%;top:-1150%;position:absolute;max-width:none;border-radius:0}
+.gallery .controls{margin:0}
+.bar-nav{display:flex;gap:.5em 1.5em;flex-wrap:wrap;margin:18px 0 0;font-size:15px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trio figure{min-width:0}
+.trio img{image-rendering:auto}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:26px;margin:22px 0}
+.detail svg{background:#081f2a}
+.detail .panel{margin:0}
+.detail input{width:100%;margin:14px 0;cursor:pointer}
+output{font-weight:650;color:var(--sea)}
+.metric{font-size:clamp(28px,4vw,44px);line-height:1.2;margin:6px 0 12px;color:var(--sea)}
+#polar{display:grid;grid-template-columns:1fr 2.1fr;gap:20px;align-items:center}
+#polar canvas{max-width:100%;border-radius:6px;image-rendering:pixelated}
+#band{aspect-ratio:64/14}
+.axisline{display:flex;justify-content:space-between;color:var(--muted);font:13px ui-monospace,monospace;margin:8px 0}
+#polar .code{margin:0 0 10px}
+.angles{font-variant-numeric:tabular-nums}
+.angles b{color:var(--sun)}
+.angles figure{min-width:0}
+details{margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:9px}
+summary{color:var(--sea);cursor:pointer}
+details p{margin-top:12px}
+.sources{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:10px}
+svg text{font:14px system-ui,sans-serif;fill:var(--muted)}
+iframe{display:block;width:100%;height:540px;border:0}
+@media(max-width:560px){iframe{height:calc(50vw + 257px)}}
+@media(max-width:900px){.tape{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.detail,#polar{grid-template-columns:1fr;gap:14px}.trio{gap:8px}.trio figcaption,.tape figcaption{font-size:12px}.tape strong{font-size:13px}.trio .tile+figcaption{font-size:13px}#polar figure:first-child{max-width:220px;margin:auto}.trio figcaption{line-height:1.4}.tape{gap:9px}.panel{padding:12px}}
+@media(max-width:420px){.tape{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.experiments article{display:flex;flex-direction:column}.experiments article a{margin-top:auto}.experiments svg{margin-bottom:12px}@media(max-width:780px){.experiments{grid-template-columns:1fr}.experiments svg{max-width:260px;margin:auto auto 12px}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Lab"><a href="../../index.html">← Unreal Reef Lab</a>
+<a href="../brain.html">Fish brain</a><a href="../vision.html">Visual processing</a><a href="../memory.html">Memory</a></nav>
+<nav class="chapters" aria-label="Interception"><a href="index.html">Overview</a>
+<a href="moving.html">Moving targets</a><a href="rotation.html">Rotating marks</a>
+<a href="pulses.html">Pulsating targets</a><a href="calibration.html">Timing calibration</a>
+<a href="translation.html">Moving marks</a><a href="arrival.html">Arrival timing</a>
+<a href="vision-pipeline.html" aria-current="page">Video processing</a></nav>
+<header><small>Colony / Camera to controller</small>
+<h1>How the fish reads a frame</h1>
+<p>Where is the target going? Which way is the paint turning? A moving outline helps answer the first question. For the second, watch the dark patch travel across the surface.</p></header>
+<section class="gallery panel" aria-label="Six recorded target shapes">
+<div class="between"><small>Recorded left eyes</small><div class="controls" role="group" aria-label="Compare exposure times" id="moments" hidden>
+<button data-frame="54" aria-pressed="false">2.70 s</button><button data-frame="62" aria-pressed="true">3.10 s</button><button data-frame="72" aria-pressed="false">3.60 s</button></div></div>
+<div class="tape">
+<figure><div class="eye"><img src="data/direct-B-1.webp" alt="Sphere from the left camera during a recorded swim"></div><figcaption><strong>Sphere</strong>A curved cap</figcaption></figure>
+<figure><div class="eye"><img src="data/policy/torus-191361553-surface_dense-1.webp" alt="Torus from the left camera during a recorded swim"></div><figcaption><strong>Torus</strong>A painted sector</figcaption></figure>
+<figure><div class="eye"><img src="data/policy/spiky-261925270-surface_sparse-1.webp" alt="Spiky sphere from the left camera during a recorded swim"></div><figcaption><strong>Spiky sphere</strong>A broken rim</figcaption></figure>
+<figure><div class="eye"><img src="data/policy/cube-632482987-surface_inverse-1.webp" alt="Cube from the left camera during a recorded swim"></div><figcaption><strong>Cube</strong>Flat faces</figcaption></figure>
+<figure><div class="eye"><img src="data/policy/octahedron-1011444804-surface_sync-1.webp" alt="Octahedron from the left camera during a recorded swim"></div><figcaption><strong>Octahedron</strong>Pointed tips</figcaption></figure>
+<figure><div class="eye"><img src="data/policy/cylinder-1029482902-surface_sparse-1.webp" alt="Cylinder from the left camera during a recorded swim"></div><figcaption><strong>Cylinder</strong>Two end disks</figcaption></figure>
+</div>
+<p class="note"><span id="moment">3.10 s</span> · Six separate swims, each cropped to the central 160 × 160 pixels of the warped eye. Follow the ring’s painted sector while its outside edge stays round. Then compare the changing corners of the cube.</p>
+</section>
+<div class="bar-nav" aria-label="On this page"><a href="#capture">Sampling</a><a href="#locate">Finding the target</a><a href="#depth">Stereo depth</a><a href="#paint">Reading paint</a><a href="#outline">Fitting outlines</a><a href="#memory">Motion and memory</a><a href="#detail">Experiments</a></div>
+<section id="capture" class="stage" style="margin-top:36px"><small>01 / Capture and sampling</small><h2>Spend more pixels near the gaze</h2>
+<p>The calibrated interception setup takes 20 stereo pairs per simulated second. Each eye starts with a 1024 × 1024 Unreal render. A shader combines 60% green and 40% blue into one brightness value, then packs a 256 × 256 grayscale view. A dark mark can survive this conversion because it differs from its surroundings in brightness.</p>
+<figure class="instrument"><div class="trio">
+<figure><div class="tile" style="--x:-118.75%;--y:-35.15625%"><img loading="lazy" src="../retina.png" alt="Uniform left-eye view of a sphere behind a coral shelf"></div><figcaption>Uniform reference</figcaption></figure>
+<figure><div class="tile" style="--x:-337.5%;--y:-35.15625%"><img loading="lazy" src="../retina.png" alt="Warped left eye with more samples around the center"></div><figcaption>Warped input</figcaption></figure>
+<figure><div class="tile" style="--x:-118.75%;--y:-272.65625%"><img loading="lazy" src="../retina.png" alt="Sampling density from high at the yellow center to low at the blue edges"></div><figcaption>Sampling density</figcaption></figure>
+</div><figcaption>Reef 42 · Same pose and field of view. The yellow center has the highest sampling density. <a href="../vision.html">Compare both eyes and the foveated baseline</a>.</figcaption></figure>
+<div class="notes">
+<div><h3>Keep the wide view</h3><p>The warp gives the center four times the linear sampling density. Halfway to the edge of the delivered image, the shader reads from just 21.875% of the source radius. The outer edge still reaches the edge of the scene.</p></div>
+<div><h3>Keep a second view of time</h3><p>The world model averages each 8 × 8 tile into either 16 or four values. This gives 12,040 values per eye. It receives the current pair and the pair from 0.20 s earlier, plus measured eye poses and body sensors. At startup it reuses the oldest available frame.</p></div>
+</div>
+<details><summary>How the same pixels reach different readers</summary><p>The matched encoder interleaves 662 fine tiles and 362 coarse ones. A separate target reader keeps the image grid for precise measurements. It can straighten the warp by looking up each camera ray, or find contrast changes directly in the warped eye and transform only their positions.</p>
+<div class="sources"><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/projection.py">Camera projection</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/matched_retina.py">Tile packing</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/runtime.py">Frame history</a></div></details></section>
+<section id="locate" class="stage"><small>02 / Detection</small><h2>Find the object before looking for paint</h2>
+<p>Rectification puts each brightness sample on the grid of a straight-ahead camera. It undoes the center magnification so the same geometry works across the view. Fine detail lost at the edges stays lost.</p>
+<div class="detail">
+<figure><svg viewBox="0 0 426 214" role="img" aria-label="A coarse detection circle enclosing a target and its sharp contour in the next frame">
+<defs><radialGradient id="ball" cx=".3" cy=".23" r=".84"><stop stop-color="#e3edea"/><stop offset="1" stop-color="#587482"/></radialGradient></defs>
+<g fill="#102e39"><rect x="12" y="12" width="194" height="157" rx="6"/><rect x="220" y="12" width="194" height="157" rx="6"/></g>
+<g fill="url(#ball)"><circle cx="108" cy="88" r="52"/><circle cx="324" cy="87" r="55"/></g>
+<g fill="#273840"><ellipse cx="93" cy="74" rx="20" ry="22"/><ellipse cx="348" cy="75" rx="17" ry="22"/></g>
+<g fill="none" stroke-width="2"><g stroke="#ffca82" stroke-dasharray="5 4"><circle cx="104" cy="91" r="59"/><circle cx="312" cy="91" r="59"/></g>
+<g stroke="#75ead4"><circle cx="324" cy="87" r="55"/><path d="M313 87h22m-11-11v22"/></g></g>
+<path d="M94 91h20m-10-10v20" stroke="#ffca82" stroke-width="2"/>
+<g text-anchor="middle"><text x="109" y="194">Detector estimate</text><text x="317" y="194">Updated outline</text></g></svg>
+<figcaption>Diagram · The dark patch moves farther than the object center. A fit to the full outline helps the fish avoid steering after the patch.</figcaption></figure>
+<div><h3>Round targets</h3><p>A small convolutional network called RimNet scores a 64 × 64 grid for each rectified eye. It keeps local peaks, refines their positions within a cell and estimates an apparent radius. The steering reader combines the strongest detection from each eye with the gaze angle.</p>
+<p>Once the fish has a plausible outline, it can update that contour in the next frame. A failed fit or sudden jump in range prompts another detector pass.</p></div>
+</div>
+<div class="panel"><h3>Solids and spikes</h3><p>On the open-water test background, a second detector looks for strong brightness changes inside the central 192 × 192 pixels. It trims extreme edge positions and rejects incomplete boxes. A neural reader examines three 32 × 32 crops at different scales, predicting shape, center correction, size, paint visibility and paint direction.</p>
+<p>For example, the cube may present a broad face in one frame and a narrow edge in the next. The controller adds up evidence from five usable proposals before settling on its initial shape. The replay labels are for viewers. The fish makes this decision from pixels.</p></div>
+<div class="sources"><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/rim_detector.py">RimNet</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/paint.py">Contour tracking</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/facet_control.py">Three-scale reader</a></div></section>
+<section id="depth" class="stage"><small>03 / Stereo geometry</small><h2>Turn a horizontal shift into distance</h2>
+<p>With the two eyes parallel, a matching feature falls on the same row after rectification. Its horizontal displacement is called disparity. The closer the feature, the larger the shift.</p>
+<div class="detail panel">
+<figure><svg viewBox="0 0 394 245" role="img" aria-label="Top view of two camera rays meeting at the target as distance changes">
+<g stroke="#24505c" stroke-dasharray="3 4"><path d="M35 37H359M35 78H359M35 119H359M35 160H359M197 12V204"/></g>
+<path id="leftRay" d="M116 198L197 119" stroke="#75ead4" stroke-width="2.5"/><path id="rightRay" d="M278 198L197 119" stroke="#ffca82" stroke-width="2.5"/>
+<circle cx="116" cy="198" r="9" fill="#75ead4"/><circle cx="278" cy="198" r="9" fill="#ffca82"/><circle id="match" cx="197" cy="119" r="9" fill="#f0f9f8"/>
+<g text-anchor="middle"><text x="116" y="229">Left eye</text><text x="197" y="204">6 cm</text><text x="278" y="229">Right eye</text></g>
+</svg><figcaption>Illustration · Top view with eye spacing exaggerated. Move the slider to bring the same feature closer.</figcaption></figure>
+<div><label for="shift">Horizontal displacement <output id="disparity" for="shift">4.0 px</output></label><input id="shift" type="range" min="2" max="12" step=".5" value="4">
+<div>Depth along the camera axis</div><div class="metric" id="depthReading" aria-live="polite">2.10 m</div>
+<p>Multiply the focal length of about 140 pixels by the 0.06 m eye spacing. Divide by the shift in pixels. Changing the shift from four to two pixels doubles the estimated depth from about 2.1 to 4.2 m.</p></div></div>
+<p>For a solid, the fish slides one target patch across the other eye and compares squared brightness differences. It fits a curve through the best match and its two neighbors for a fraction-of-a-pixel estimate. A flat or boundary minimum is unreliable. With no usable stereo scale, the crop reader can fall back to the image outline.</p>
+<details><summary>Why the hole in a torus matters</summary><p>A rock visible through the opening belongs to the background. The annular stereo matcher used in shape-aware tracking ignores the hole, checks contrast on at least two sides of the rim and weights horizontal brightness gradients. The ring’s paint reader separately looks around the tube.</p><a href="../vision.html">See a recorded stereo depth map</a></details></section>
+<section id="paint" class="stage"><small>04 / Surface measurements</small><h2>Where is the paint on the object?</h2>
+<div class="notes"><div><h3>Fit the cap on a sphere</h3><p>A dark spot is a candidate. The reader looks for a closed contrasting boundary, fits the patch on the sphere and estimates a direction from the center toward the paint. It rejects patches seen too close to the limb, where shading can look like a mark.</p><a href="rotation.html#direct">Watch the sphere turn</a></div>
+<div><h3>Estimate a direction on a solid</h3><p>The crop network predicts a visibility score and a three-component direction separately. A weak direction can mean the observations disagree. The fish checks the score, how directly the paint faces the camera and the vector length before accepting it.</p><a href="arrival.html#inverse-approach">Compare cube approaches</a></div></div>
+<h3 style="margin-top:30px">Unwrap a painted ring</h3>
+<p>A torus can spin without changing its outer silhouette. A 24 × 24 crop lets the shape reader see the hole. The polar reader samples 14 distances from the center at 64 angles. It subtracts the mean brightness around each radius to suppress shading shared by the whole tube.</p>
+<div class="instrument angles" id="polar">
+<figure><canvas id="ring" width="300" height="300" role="img" aria-label="Recorded torus with the selected radial sample marked in gold"></canvas><figcaption>Left eye · 3.10 s</figcaption></figure>
+<div><span class="code">Outer radius</span><canvas id="band" width="640" height="140" role="img" aria-label="Ring brightness unwrapped by angle with a gold line on the selected column"></canvas>
+<div class="axisline"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
+<div class="between"><label for="azimuth">Selected direction <b id="degree">90°</b></label><label><input type="checkbox" id="shading"> Remove shading</label></div>
+<input id="azimuth" aria-label="Selected direction around the tube" type="range" value="16" min="0" max="63" step="1" style="width:100%;margin:14px 0">
+<p class="note" id="ringHelp">Start at the right edge and move counterclockwise. Each column runs from the inner radius at the bottom to the outer radius at the top. The circular filter treats the two ends of the strip as neighbors.</p>
+</div></div>
+<p class="note">Teaching reconstruction from the compressed torus replay. The display uses an approximate center and radius, and boosts residual contrast when you remove shading. The gold line marks your selection. The live reader uses the uncompressed crop and combines its angle scores into a direction vector.</p>
+<div class="sources"><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/surface_reader.py">Surface crops</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/polar_reader.py">Polar filter</a><a href="translation.html#ring">Watch a moving ring</a></div></section>
+<section id="outline" class="stage"><small>05 / Shape and pose</small><h2>Watch the outline change as the cube turns</h2>
+<p>In this −73° swim the cube turns once every 0.40 s. At 20 exposures per second that leaves eight views per turn. Compare the raw stereo pair with the straightened view and switch on the outline measurements.</p>
+<iframe src="vision-example.html" title="Recorded cube edge detection" loading="lazy"></iframe>
+<p>Drag across the graph to choose a frame. The teal boundary joins the 32 directional measurements from each original eye before calibration. The viewer uses compressed copies of the images. The shaded interval begins when both cameras go dark.</p>
+<p class="note"><a href="vision-example.html">Open the viewer separately</a> · The left-eye width goes from 36.90 rectified pixels at 2.40 s to 46.47 at 3.85 s. Both distance and rotation affect width. The cameras go black at 3.90 s.</p>
+<div class="notes">
+<div><h3>Measure the silhouette</h3><p>The outline tracker scans rows and columns from both ends for the first strong brightness step. It converts the edge points to straight camera coordinates. For each eye it keeps the farthest point projected along each of 32 directions. Opposite measurements give a width.</p></div>
+<div><h3>Test a moving shape</h3><p>The tracker projects possible outlines into both eyes, then fits distance, spin and the changing center. A cube uses eight corners, an octahedron six vertices, a spiky sphere its raised tips and a cylinder the tangent edges of its two end disks. The ring’s outside edge constrains position while the paint supplies phase.</p></div></div>
+<details><summary>What the calibration models correct</summary><p>Brightness transitions can make an object appear slightly too large. The edge model uses nearby and opposite directions to correct fractions of a pixel. The blackout path has shape-specific calibration. A separate range model estimates remaining cube depth error from the pre-blackout fit. Training uses earlier swims. At run time these models operate on measurements available to the fish.</p>
+<div class="sources"><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/cube_outline.py">Shape projection</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/edge_calibration.py">Edge calibration</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/surface_calibration.py">Surface calibration</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/range_model.py">Range correction</a></div></details></section>
+<section id="memory" class="stage"><small>06 / Motion and memory</small><h2>Keep tracking when the paint disappears</h2>
+<p>The fish uses measured body rotation to express each accepted direction in a common frame. Otherwise a turn of the fish itself could look like a turn of the target.</p>
+<div class="detail">
+<figure><svg viewBox="0 0 442 222" role="img" aria-label="Observed rotation samples, followed by a dashed forecast when the paint passes out of view">
+<rect width="442" height="222" fill="#081f2a"/><rect x="226" y="39" width="196" height="138" fill="#112e3c"/>
+<path d="M20 39H422M20 108H422M20 177H422" stroke="#24505c"/>
+<path d="M20 137C70 26 153 19 211 98" stroke="#75ead4" fill="none" stroke-width="3"/>
+<path d="M211 98C285 200 367 183 422 74" stroke="#ffca82" stroke-width="3" fill="none" stroke-dasharray="7 5"/>
+<g fill="#75ead4"><circle cx="20" cy="137" r="5"/><circle cx="54" cy="85" r="5"/><circle cx="94" cy="57" r="5"/><circle cx="133" cy="50" r="5"/><circle cx="174" cy="63" r="5"/><circle cx="211" cy="98" r="5"/></g>
+<text x="20" y="25">Visible paint</text><text x="237" y="25">Missing readings</text><text x="20" y="204" style="fill:#75ead4">Observed</text><text x="237" y="204" style="fill:#ffca82">Predicted</text>
+</svg><figcaption>Illustration · One component of the paint direction over time. The forecast can change sign while no new paint measurement arrives.</figcaption></figure>
+<div><h3>Separate the two motions</h3><p>The outline history tracks the center as the target moves sideways or vertically. The face tracker joins short visible arcs and tests how many turns could fit between them. The ring tracker tries candidate spin rates and asks which one best aligns the observed directions at the current time.</p>
+<p>A hidden mark leaves a gap in the direction history. During total blackout the center must also be forecast. The fish can still use body feedback to update its own movement.</p></div></div>
+<p><strong>Follow the decision.</strong> In the cube recording, the fish switches approaches at 4.60 s, fourteen commands after the blackout. It predicts where the face will be and checks whether a corner will touch the hull first. Select the <a href="arrival.html#inverse-approach">−73° cube in the arrival guide</a> to watch the rest of this swim.</p>
+<div class="sources"><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/facet_memory.py">Face history</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/ring_rate.py">Ring rotation</a><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/hull_plan.py">Contact planning</a></div></section>
+<section id="detail" class="stage"><small>07 / Experimental readers</small><h2>What else can the same video tell us?</h2>
+<p>These are separate test variants. The calibrated solid controller uses the outline and surface processing described above.</p>
+<div class="trio experiments">
+<article class="panel"><svg viewBox="0 0 240 123" role="img" aria-label="Rays around a proposed circular rim with samples on either side"><circle cx="120" cy="60" r="41" stroke="#75ead4" fill="#153c42" stroke-width="2"/><circle cx="120" cy="60" r="31" stroke="#7fabb2" fill="none" stroke-dasharray="3 3"/><circle cx="120" cy="60" r="51" stroke="#7fabb2" fill="none" stroke-dasharray="3 3"/><path d="M120 60l54-20M120 60l43-38M120 60l56 4M120 60l51 27" stroke="#ffca82" stroke-width="2"/></svg>
+<h3>Outer-edge super-resolution</h3><p>Native samples fall into a strip around a proposed circle. At 64 angles the reader searches for contrast peaks between pixels, then fits a corrected circle. This refines the outer edge. It cannot reveal paint on the far side.</p><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/object_sr.py">Inspect ObjectSR</a></article>
+<article class="panel"><svg viewBox="0 0 240 123" role="img" aria-label="Two offset eye samples registered on one front plane"><g fill="#143844" stroke="#749eaa"><rect x="18" y="35" width="53" height="53"/><rect x="91" y="35" width="53" height="53"/></g><g fill="#75ead4"><circle cx="49" cy="59" r="14"/><circle cx="113" cy="59" r="14"/></g><path d="M153 61h15l-5-6m5 6-5 6" fill="none" stroke="#ffca82" stroke-width="2"/><rect x="179" y="38" width="46" height="46" fill="#133e43" stroke="#75ead4"/><circle cx="202" cy="59" r="14" fill="#75ead4"/></svg>
+<h3>Paint detail</h3><p>Both native eyes sample a common 65 × 65 front plane. Recent patches can be aligned using predicted movement. A new reading must improve agreement with an established rotation estimate.</p><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/paint_detail.py">Inspect PaintDetail</a></article>
+<article class="panel"><svg viewBox="0 0 240 123" role="img" aria-label="Pooled stereo grids feed a recurrent controller"><defs><pattern id="pool" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#4c9e9e"/></pattern></defs><path d="M18 36h54v54H18zM81 36h54v54H81z" fill="url(#pool)"/><path d="M144 63h19l-6-6m6 6-6 6" stroke="#ffca82" stroke-width="2" fill="none"/><circle cx="193" cy="63" r="21" fill="#163a41" stroke="#75ead4"/><path d="M184 42c-12-28 36-28 22 1l-2-7m2 7 7-2" fill="none" stroke="#75ead4" stroke-width="2"/></svg>
+<h3>Direct pixel control</h3><p>A separate student averages each eye down to 32 × 32. A convolutional encoder reads both channels together. A recurrent controller carries information between frames and learns motor decisions.</p><a href="https://github.com/ssullivan/colony/blob/main/unreal/python/autonomous/pixel_policy.py">Inspect PixelStudent</a></article>
+</div>
+</section>
+<footer><a href="../vision.html">← Visual processing</a><a href="arrival.html">Arrival timing →</a></footer>
+</main>
+
+<script type="module">
+const $=id=>document.getElementById(id)
+$('moments').hidden=false
+$('moments').addEventListener('click',e=>{
+  const n=Number(e.target.dataset.frame)
+  if(!n)return
+  for(const b of $('moments').children)b.setAttribute('aria-pressed',String(b===e.target))
+  for(const img of document.querySelectorAll('.eye img')){
+    img.src=img.src.replace(/-\d+\.webp$/,'-'+Math.floor(n/32)+'.webp')
+    img.style.left=-(512*(n%4)+48)/1.6+'%'
+    img.style.top=-(256*Math.floor(n%32/4)+48)/1.6+'%'
+  }
+  $('moment').textContent=(n/20).toFixed(2)+' s'
+})
+$('shift').oninput=()=>{
+  const v=Number($('shift').value),z=140*.06/v,y=198-z*37.5
+  $('leftRay').setAttribute('d','M116 198L197 '+y)
+  $('rightRay').setAttribute('d','M278 198L197 '+y)
+  $('match').setAttribute('cy',y)
+  $('depthReading').textContent=z.toFixed(2)+' m'
+  $('disparity').textContent=v.toFixed(1)+' px'
+}
+const image=new Image()
+image.onload=()=>{
+  const raw=document.createElement('canvas')
+  raw.width=raw.height=256
+  const ctx=raw.getContext('2d')
+  ctx.drawImage(image,1024,1792,256,256,0,0,256,256)
+  const gray=ctx.getImageData(0,0,256,256).data
+  const ring=$('ring').getContext('2d'),band=$('band').getContext('2d')
+  const tau=2*Math.PI
+  function xy(a,r){
+    const u=2.3+17*r*Math.cos(a),v=-1.5-17*r*Math.sin(a)
+    const d=Math.max(Math.abs(u),Math.abs(v))/128
+    let lo=0,hi=1
+    for(let i=0;i<18;i++){
+      const m=(lo+hi)/2
+      if(.25*m+.75*m**3<d)lo=m
+      else hi=m
+    }
+    return [127.5+u*hi/d,127.5+v*hi/d]
+  }
+  const rows=Array.from({length:14},(_,j)=>Array.from({length:64},(_,i)=>{
+    const [x,y]=xy(i*tau/64,1.15-.77*j/13)
+    return gray[4*(Math.round(y)*256+Math.round(x))]
+  }))
+  function show(){
+    const k=Number($('azimuth').value),a=k*tau/64
+    $('degree').textContent=Number((360*k/64).toFixed(2))+'°'
+    ring.drawImage(raw,55,52,150,150,0,0,300,300)
+    ring.beginPath()
+    for(let j=0;j<=24;j++){
+      const [x,y]=xy(a,.38+j*.77/24)
+      ring.lineTo((x+.5-55)*2,(y+.5-52)*2)
+    }
+    ring.strokeStyle='#ffca82'
+    ring.lineWidth=4
+    ring.stroke()
+    rows.forEach((row,j)=>{
+      const mean=row.reduce((a,b)=>a+b,0)/64
+      row.forEach((val,i)=>{
+        const q=$('shading').checked?Math.round(128+(val-mean)*2):val
+        band.fillStyle='rgb('+q+','+q+','+q+')'
+        band.fillRect(i*10,j*10,10,10)
+      })
+    })
+    band.strokeStyle='#ffca82'
+    band.lineWidth=3
+    band.strokeRect(k*10+1.5,1.5,7,137)
+  }
+  $('shading').onchange=$('azimuth').oninput=show
+  show()
+}
+image.onerror=()=>{$('ringHelp').textContent='The torus recording could not load. Open the moving ring replay below.'}
+image.src='data/policy/torus-191361553-surface_dense-1.webp'
+</script>
+</body></html>

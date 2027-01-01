@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measuring the cube · Colony</title>
+<link rel="stylesheet" href="../guide.css">
+<style>
+body{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row{flex-wrap:wrap}
+.pair{gap:4px;margin:10px auto;max-width:520px}
+figure{margin:0;flex:1;min-width:0;position:relative}
+canvas{display:block;width:100%;border-radius:6px}
+figcaption{position:absolute;left:6px;top:6px;background:#051820dc;color:white;padding:2px 6px;border-radius:4px;font:12px monospace}
+input{accent-color:var(--sea)}
+input[type=range]{flex:1;min-width:40px;cursor:pointer}
+button{padding:6px 10px;font:600 13px system-ui;letter-spacing:normal;min-height:32px}
+#play{min-width:65px}
+#time{font-variant-numeric:tabular-nums}
+#plot{height:80px;margin:4px 0 8px;cursor:crosshair;touch-action:pan-y}
+#value{color:var(--sea)}
+label{display:flex;gap:4px;align-items:center}
+#notice{color:var(--sun)}
+@media(max-width:450px){body{padding:10px;font-size:13px}button{font-size:12px;padding:5px 7px}.row{gap:6px}}
+</style>
+<script defer src="vision-edges.js"></script>
+<script defer src="vision-example.js"></script>
+</head>
+<body>
+<div class="row">
+  <div role="group" aria-label="Image projection">
+    <button id="warped" aria-pressed="true">Camera</button>
+    <button id="flat" aria-pressed="false">Rectified</button>
+  </div>
+  <label><input type="checkbox" id="edges" checked> Outline</label>
+</div>
+<div class="pair">
+  <figure><canvas id="left" width="512" height="512" aria-label="Left eye"></canvas><figcaption>Left eye</figcaption></figure>
+  <figure><canvas id="right" width="512" height="512" aria-label="Right eye"></canvas><figcaption>Right eye</figcaption></figure>
+</div>
+<div class="row"><strong>Left eye · width</strong><output id="value"></output></div>
+<canvas id="plot" aria-label="Left-eye silhouette width in rectilinear pixels over time. The shaded region begins when the cameras go dark."></canvas>
+<div class="row">
+<button id="play">Play</button><input type="range" id="seek" min="0" max="92" value="48" aria-label="Exposure"><output id="time"></output>
+</div>
+<div class="row" style="margin-top:12px">
+<button data-tick="0">Start</button><button data-tick="77">Last view</button>
+<button data-tick="78">Blackout</button><button data-tick="92">Plan change</button>
+</div>
+<div id="notice" role="status"></div>
+</body>
+</html>
